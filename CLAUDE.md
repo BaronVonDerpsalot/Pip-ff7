@@ -77,6 +77,7 @@ You ran it, looked at the result, and said on the issue what you saw. For game w
 - Screenshots you read: about 1,000 px on the long edge, cropped or tiled into one sheet. Logs from Godot runs go to a file; read only errors, warnings or the tail. Detail: `docs/recipes/godot.md`, "Save quota".
 
 ## Never
+- Write or show Pip asleep. He rests his eyes and keeps a leaf in the air (`docs/recipes/pip-loops.md`).
 - Commit `.blend` files, raw Flow output or secrets.
 - Generate Pip. He comes from the Blender rig. The one exception is a cinematic too complex to stage in-engine, which Flow, or ComfyUI with a Pip LoRA, may make (DECISIONS, 2026-11-21 and 2026-11-24).
 - Build ahead of the active milestone, or build tooling for later games.

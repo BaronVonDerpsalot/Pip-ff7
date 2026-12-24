@@ -2175,13 +2175,13 @@ func _people_probe() -> void:
 	GameState.from_dict(csaved)
 	_check(GameState.get_flag("wickwater_done") == true and QuestLog.is_done("murk_push"), "cinematics: the finale survives save and load")
 	GameState.set_flag("cutscene:festival_lights")   # long past by now; unset, it plays again here if the Green is already built
-	GameState.remove_item("pressed_bluebell", GameState.item_count("pressed_bluebell"))
+	# Keep the bluebell if he has one: the night may already have run at the end of the push above, and it won't play twice.
 	await _play_until(Vector2(262, -10), "night_piano_done")   # the dream starts by itself soon after, sometimes before the next line
 	_check(GameState.get_flag("night_piano_done") == true and StorySpine.is_done("wk_night") == (GameState.get_flag("dream_seen") == true), "cinematics: that night Pip plays the piano on the Green")
 	_check(_story.cinema.night == null and not is_instance_valid(get_node_or_null("NightPiano")) and _pip.is_visible_in_tree() and not _story.cinema.holds_pip(), "cinematics: the piano is gone and Pip is his own again")
 	await _play_until(Vector2(256.6, 17), "dream_seen")
 	_check(GameState.get_flag("dream_seen") == true and StorySpine.is_done("wk_night"), "cinematics: then he dreams of the woman, and the night's chapter is done")
-	_check(GameState.item_count("pressed_bluebell") == 1 and _story.cinema.dream == null, "cinematics: he wakes with the bluebell, and the dream is over")
+	_check(GameState.item_count("pressed_bluebell") == 1 and _story.cinema.dream == null, "cinematics: he wakes with the bluebell, and the dream is over (%d bluebells, dream %s)" % [GameState.item_count("pressed_bluebell"), _story.cinema.dream])
 	_check(_sync_and_light() == "bluehour", "cinematics: the evening holds for the road down (%s)" % _light_name)
 	_check(GameState.get_flag("road_lit") != true, "cinematics: the road lamps wait for Pip")
 	await _play_trigger(Vector2(305, 351))

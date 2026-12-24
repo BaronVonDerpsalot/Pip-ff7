@@ -307,6 +307,7 @@ func dud() -> void:
 	tween.tween_property(sprite, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	if PipSounds.fart_stream() != null:
 		var player := AudioStreamPlayer2D.new()
+		player.bus = GameSettings.bus("Effects")
 		player.stream = PipSounds.fart_stream()
 		player.pitch_scale = 2.1
 		player.volume_db = -16.0

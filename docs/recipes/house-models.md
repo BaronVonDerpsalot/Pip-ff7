@@ -34,3 +34,10 @@ The coordinator runs Meshy (the account on the cloud connector); a thread withou
 - **Facing:** `tools/town3d/facing_sheet.tscn` renders each model from four sides so the door can be read off. All six `town3d` models and the four Wickwater houses have their door on +Z in Godot, so "front is +Z" was right. `FRONT_YAW` in `scripts/market_square_look.gd` is where an exception goes. `--probe-facing` on `scenes/market_square_look.tscn` prints PASS/FAIL for each building's front against the square's centre.
 - **Tower:** placed in the Market Square probe at `TOWER_POS`, 17 m tall, behind the north-east houses.
 - **Outline:** the Meshy textures carry ink on timber, windows and edges inside the model, not round the silhouette. The hull line (0.035 m plus 0.0011 per metre of distance) only shows outside the silhouette and is about 2 px at the default camera, so it does not double the baked lines. No change was needed; `--nohull` on the look scene is the A/B.
+
+## 6. A Meshy house made from a concept, into the game (THE-190, 2026-12-23)
+- Meshy bakes the concept's trees and ground slab into the house, and leaves out walls the concept never showed. `python3 -I tools/houses/crop_base.py in.glb out.glb [slab] [--roofbox] [--core=x0,x1,y0,y1,z0,z1]` removes the leaf-green faces, the slab and loose scraps; `--roofbox` clips to the roof's footprint, `--core` puts a plain plaster box inside so you can't see through. Render all four sides of the original before blaming the crop for a hole. Then shrink (section above).
+- Exact runs: single `--core=-0.215,0.250,-0.325,-0.095,-0.195,0.180`; shop `--roofbox --core=-0.140,0.255,-0.250,0.000,-0.100,0.170`; row `--roofbox --core=-0.300,0.300,-0.180,0.030,-0.210,0.050`; stilt and inn no flags. Sources: project files `houses/wick_*_meshy.glb`.
+- A new model needs new window marks in `tools/night_windows/bake.gd`, then a re-bake (night-look.md), and its footprint in `FOOT` (`scripts/district_3d.gd`).
+- A house for one named spot goes in `PINNED` (same file): square id, model, width.
+

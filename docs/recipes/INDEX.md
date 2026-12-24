@@ -44,13 +44,14 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | flash, pair or tune the cartridge board | `cartridge.md` |
 | make new 3D models, put them in the town, or add shared animations | `new-models.md` |
 | use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |
+| compare voice models or make spoken lines on RunPod | `../../tools/voice_bakeoff/README.md` |
 | build a screen, wire it in, change the flow | `screens-flow.md`, `screens-bulk-wiring.md` |
 | change the renderer, the default look, or a full-screen shader | `renderer.md` |
 | change the ground grass, camera distance or house outline strength | `grass-jam.md` |
 | change how the grass or reeds move for Pip's feet and farts, or make another plant do it | `grass-stir.md` |
 | change the roads, cobbles, square floors or how they meet the grass | `roads.md` |
 | change the steam at the baths or the chimney smoke | `town-steam.md` |
-| change Washing Lane's washing, or give another district a landmark | `washing-lane.md` |
+| change a district's landmark (washing, brass pipes, lantern tree, maypole, flags), or add one | `landmarks.md` |
 | change the ponds' or the lake's water, the rings Pip leaves in it or the lamps' shine on it, or add a pond | `village-water.md` |
 | change the map, minimap, district fog or the signs at the district gates | `map.md` |
 | shorten a loading wait, or make the build smaller | `loading.md` |

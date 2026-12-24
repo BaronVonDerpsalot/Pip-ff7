@@ -454,7 +454,7 @@ static func _dream_bus() -> StringName:
 		AudioServer.add_bus()
 		var i := AudioServer.bus_count - 1
 		AudioServer.set_bus_name(i, NAME)
-		AudioServer.set_bus_send(i, GameSettings.bus("Effects"))
+		AudioServer.set_bus_send(i, GameSettings.bus("Voice"))
 		var echo := AudioEffectDelay.new()
 		echo.tap1_delay_ms = 340.0
 		echo.tap1_level_db = -9.0

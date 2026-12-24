@@ -2,7 +2,7 @@
 # the user to change. The credits themselves are lines/credits.txt, and the dedication is set on the scene.
 # A line in (brackets) or with no speaker is narration. Speaker lines work as everywhere else: Pip [happy]: ...
 
-# Over the village at dusk, one line at a time. It looks back at the festival: Pip has slept since (dream_of_her) and seen the
+# Over the village at dusk, one line at a time. It looks back at the festival: a night has gone by since (dream_of_her) and seen the
 # road's lamps lit (road_lights), so nothing here may happen "that night" again.
 == evening
 The night of the festival, Wickwater kept time until long past bedtime.

@@ -121,6 +121,7 @@ func stop() -> void:
 func _ready() -> void:
 	for i in 2:
 		var p := AudioStreamPlayer.new()
+		p.bus = GameSettings.bus("Voice")
 		add_child(p)
 		p.bus = GameSettings.bus("Voice")
 		_players.append(p)

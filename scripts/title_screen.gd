@@ -45,6 +45,8 @@ var _t := 0.0
 var world: TitleWorld
 var _veil: ColorRect
 var _busy := true
+## Christine's updates (scripts/updater.gd): the news of one, and the small line under it saying which she has.
+var _news: Label
 
 
 func _ready() -> void:
@@ -79,6 +81,8 @@ func _ready() -> void:
 	add_child(_hints)
 	_nav.moved.connect(_on_moved)
 	add_child(_nav)
+	_show_update()
+	Updater.changed.connect(_show_update)
 
 	_veil = ColorRect.new()
 	_veil.color = Color.BLACK
@@ -127,6 +131,41 @@ func _build_logo() -> void:
 	_dot.pivot_offset = _dot.size * 0.5
 	_dot.position = DOT * LOGO_WIDE - _dot.size * 0.5
 	_logo.add_child(_dot)
+
+
+## In the top right corner: an update that has arrived (said once) or is waiting for the next start, and small under it
+## the day of the one she has. Nothing at all in a game with no updates.
+func _show_update() -> void:
+	if _news == null:
+		_news = _corner_note(34, 56)
+		if Updater.version > 0:
+			_corner_note(22, 108).text = "Updated %s" % _day(Updater.version)
+	match Updater.note:
+		Updater.Note.ARRIVED:
+			_news.text = "Something new has arrived."
+			Updater.told()
+		Updater.Note.WAITING:
+			_news.text = "Something new is ready. You'll see it next time you start the game."
+		_:
+			return
+	_news.modulate.a = 0.0
+	_news.create_tween().tween_property(_news, "modulate:a", 1.0, 1.2)
+
+
+func _corner_note(font_size: int, y: float) -> Label:
+	var l := _label("", font_size, Color(1.0, 0.95, 0.84))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.position = Vector2(620, y)
+	l.size.x = 1240
+	return l
+
+
+## 2612251030 is 25 December.
+static func _day(version: int) -> String:
+	const MONTHS := ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+			"November", "December"]
+	var month := version / 1000000 % 100
+	return "%d %s" % [version / 10000 % 100, MONTHS[clampi(month, 1, 12) - 1]]
 
 
 ## Brings the place up behind the menu once it is built.

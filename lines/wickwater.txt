@@ -842,7 +842,8 @@ Fennick: It's festival. Places, everybody! You, small one, stand there and don't
 == wk_pellicott_next_band
 Pellicott: That's my list done, bar one. Fennick still hasn't got a band, only some frogs near some instruments. He's at the Bandstand.
 Pellicott: Have a sleep first. The pots are out, so there's an empty crate. No charge.
-Pip [happy]: A whole crate!
+Pip [neutral]: I never sleep.
+Pip [happy]: ...A WHOLE crate?
 
 == wk_pellicott_next_festival
 Pellicott: And that's the last thing on my list. The band's in tune, the pots are over, and nothing has caught fire.

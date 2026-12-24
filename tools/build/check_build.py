@@ -56,15 +56,22 @@ RUNS = [
 RUNS += [(pathlib.Path(s).stem.replace("_", " "), s, [], 120, None) for s in sorted(set(re.findall(
     r'"scene": "(res://[^"]+)"', (ROOT / "data/minigames/spots.json").read_text())))]
 IDLE_FRAMES = 900
+RUNNER = os.path.expanduser("~/.local/share/godot/export_templates/4.7.2.stable/linux_release.x86_64")
+WINDOWS = os.name == "nt"
 # Godot prints this while it shuts down, once the game itself is over. With the 3D village loaded, the no-graphics renderer
 # often crashes just after it, so a crash there isn't the game's; one before it still fails the run.
-CLOSING = "Pages in use exist at exit in PagedAllocator"
+# ScreenChanger says it is closing too: on Windows that crash comes before Godot's own line, and takes the unwritten log with it.
+CLOSING = re.compile(r"^CLOSING$|Pages in use exist at exit in PagedAllocator", re.M)
 BAD = re.compile(r"SCRIPT ERROR|Parse Error|Failed loading|Failed to load|Cannot open file|No loader found|"
                  r"Resource file not found|Can't open|KitCreature: no |no longer exists|^\s*FAIL\b", re.M)
 
 
 def pack_paths(path):
-    """The files in a .pck, or in an .exe with the pack inside it."""
+    return [name for name, _ in pack_entries(path)]
+
+
+def pack_entries(path):
+    """The files in a .pck, or in an .exe with the pack inside it: (path, True if a patch takes it out)."""
     with open(path, "rb") as f:
         start = 0
         if f.read(4) != b"GDPC":
@@ -83,8 +90,9 @@ def pack_paths(path):
         out = []
         for _ in range(struct.unpack("<I", f.read(4))[0]):
             n = struct.unpack("<I", f.read(4))[0]
-            out.append(f.read(n).rstrip(b"\0").decode().removeprefix("res://"))
-            f.seek(8 + 8 + 16 + 4, 1)
+            name = f.read(n).rstrip(b"\0").decode().removeprefix("res://")
+            f.seek(8 + 8 + 16, 1)
+            out.append((name, bool(struct.unpack("<I", f.read(4))[0] & 2)))  # PACK_FILE_REMOVAL
         return out
 
 
@@ -156,11 +164,24 @@ def file_check(have):
     return problems
 
 
-def run_all(pack, runner, jobs):
+def lay_update(home, base, update):
+    """Puts an update in a player's folder as the one already kept, so the game starts with it (scripts/updater.gd)."""
+    folder = home / ("Godot" if WINDOWS else "godot") / "app_userdata" / "Pip FF7" / "updates"
+    folder.mkdir(parents=True)
+    (folder / update.name).symlink_to(update.resolve()) if not WINDOWS else shutil.copy(update, folder)
+    slot = f'{{"file": "{update.name}", "size": {update.stat().st_size}, "version": {re.sub(r"[^0-9]", "", update.stem)}}}'
+    (folder / "state.cfg").write_text(f'[updates]\n\nbase="{base}"\ngood={slot}\n')
+
+
+def run_all(pack, runner, jobs, update=None):
+    """`update`: a patch to lay over the pack, which is then a gift build kept as <its base>.exe (update.py)."""
     work = pathlib.Path(tempfile.mkdtemp(prefix="pipcheck-"))
-    shutil.copy(runner, work / "pip")
-    (work / "pip").chmod(0o755)
-    (work / "pip.pck").symlink_to(pathlib.Path(pack).resolve())  # Godot opens <its own name>.pck, exe or pck alike
+    game = pathlib.Path(pack).resolve()
+    if not WINDOWS:  # Godot opens <its own name>.pck, exe or pck alike. On Windows the .exe just runs.
+        shutil.copy(runner, work / "pip")
+        (work / "pip").chmod(0o755)
+        (work / "pip.pck").symlink_to(game)
+        game = work / "pip"
     waiting, live, failed = list(RUNS), [], []
     while waiting or live:
         while waiting and len(live) < jobs:
@@ -169,12 +190,17 @@ def run_all(pack, runner, jobs):
             home.mkdir()
             # line by line: a release build keeps its last few KB of output to itself, and Godot sometimes aborts while
             # closing, which lost the closing PROBE RESULT line and failed runs that had passed every check
-            cmd = ["stdbuf", "-oL"] if shutil.which("stdbuf") else []
-            cmd += [str(work / "pip"), "--headless", "--fixed-fps", "60"]
+            cmd = ["stdbuf", "-oL"] if not WINDOWS and shutil.which("stdbuf") else []
+            cmd += [str(game), "--headless", "--fixed-fps", "60"]
             cmd += [] if done else ["--quit-after", str(IDLE_FRAMES)]
             cmd += ["--"] + ([f"--open-scene={scene}"] if scene else []) + args
-            log = open(home / "log.txt", "w")
-            env = dict(os.environ, HOME=str(home), XDG_DATA_HOME=str(home))
+            if update:
+                lay_update(home, game.stem if WINDOWS else pathlib.Path(pack).stem, pathlib.Path(update))
+                cmd.append("--update-url=http://127.0.0.1:9/")  # nobody there: only this update is played
+            if WINDOWS:  # a windowed .exe has no output to catch
+                cmd[1:1] = ["--log-file", str(home / "log.txt")]
+            log = open(home / ("output.txt" if WINDOWS else "log.txt"), "w")
+            env = dict(os.environ, HOME=str(home), XDG_DATA_HOME=str(home), APPDATA=str(home))
             proc = subprocess.Popen(cmd, cwd=home, env=env, stdout=log, stderr=subprocess.STDOUT)
             live.append((name, proc, time.time(), limit, done, home / "log.txt", scene))
         time.sleep(0.5)
@@ -187,15 +213,17 @@ def run_all(pack, runner, jobs):
                 proc.kill()
                 proc.wait()
             live.remove(item)
-            text = log.read_text(errors="replace")
+            text = log.read_text(errors="replace") if log.exists() else ""
             bad = [l.strip() for l in text.splitlines() if BAD.search(l)]
             why = []
             if hung:
                 why.append(f"never finished ({limit} s)")
             elif done and done not in text:
                 why.append(f"didn't print '{done}' (stopped with code {proc.returncode})")
-            elif not done and proc.returncode != 0 and CLOSING not in text:
+            elif not done and proc.returncode != 0 and not CLOSING.search(text):
                 why.append(f"stopped with code {proc.returncode}")
+            if update and "Updater: running update" not in text:
+                why.append("ran without the update")
             if bad:
                 why.append(f"{len(bad)} errors")
             passes = len(re.findall(r"^PASS\b", text, re.M))
@@ -213,8 +241,7 @@ def run_all(pack, runner, jobs):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pack")
-    ap.add_argument("--runner", default=os.path.expanduser(
-        "~/.local/share/godot/export_templates/4.7.2.stable/linux_release.x86_64"))
+    ap.add_argument("--runner", default=RUNNER)
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--list", action="store_true", help="only the file check")
     a = ap.parse_args()

@@ -1,0 +1,57 @@
+extends SmokeTest
+## Christine's updater (scripts/updater.gd) and what the title says about it. The updating itself needs a packaged gift
+## build: tools/build/test_updater.py.
+
+const TITLE := "res://scenes/title_screen.tscn"
+
+
+func _exit_tree() -> void:
+	_set_updater(0, Updater.Note.NOTHING)
+
+
+func test_off_outside_the_gift() -> void:
+	check(Updater.version == 0 and Updater.note == Updater.Note.NOTHING, "the updater is awake outside the gift build")
+	check(Updater.KEEP_RENDERER == RendererRelaunch.NO_CHOICE_ARG, "the updater's copy of the renderer argument is out of date")
+
+
+func test_title_says_nothing_without_updates() -> void:
+	_set_updater(0, Updater.Note.NOTHING)
+	check(await _title_says() == "", "the title talks about updates in a game with none")
+
+
+func test_title_tells_of_an_update_once() -> void:
+	_set_updater(2612251030, Updater.Note.ARRIVED)
+	var said := await _title_says()
+	check("arrived" in said and "Updated 25 December" in said, "the title didn't tell of the update: %s" % said)
+	said = await _title_says()
+	check(not "arrived" in said and "Updated 25 December" in said, "the title told of it twice: %s" % said)
+
+
+func test_title_hears_of_one_downloaded_later() -> void:
+	_set_updater(0, Updater.Note.NOTHING)
+	check("next time you start" in await _title_says(Updater.Note.WAITING), "the title didn't hear the download finish")
+
+
+func _set_updater(version: int, note: Updater.Note) -> void:
+	Updater.version = version
+	Updater.note = note
+
+
+func _title_says(then := Updater.Note.NOTHING) -> String:
+	SaveGame.folder = "user://test_saves_updater/"
+	TitleWorld.enabled = false
+	var title := (load(TITLE) as PackedScene).instantiate()
+	add_child(title)
+	await frames(2)
+	if then != Updater.Note.NOTHING:
+		Updater.note = then
+		Updater.changed.emit()
+	var said := ""
+	for child in title.get_children():
+		if child is Label and (child as Label).horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT:
+			said += (child as Label).text + "\n"
+	title.queue_free()
+	await frames(2)
+	SaveGame.folder = SaveGame.PLAYER_FOLDER
+	TitleWorld.enabled = true
+	return said.strip_edges()

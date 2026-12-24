@@ -762,7 +762,7 @@ radius: 5000
 cutscene: night_piano
 when: ch:wk_night
 
-# Then he falls asleep and dreams of the woman in the bluebells (THE-245). Nobody can miss it.
+# Then he rests his eyes (he never sleeps) and sees the woman in the bluebells (THE-245). Nobody can miss it.
 == trigger dream_of_her
 at: 0,0
 radius: 5000

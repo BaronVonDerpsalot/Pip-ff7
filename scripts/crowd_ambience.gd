@@ -53,6 +53,7 @@ func _make_player(name_: String) -> AudioStreamPlayer:
 		return null
 	stream.loop = true
 	var p := AudioStreamPlayer.new()
+	p.bus = GameSettings.bus("Effects")
 	p.stream = stream
 	p.volume_db = QUIET_DB
 	p.name = name_

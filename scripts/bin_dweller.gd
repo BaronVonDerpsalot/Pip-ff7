@@ -180,6 +180,7 @@ func _stand_in() -> void:
 			if not top:
 				_rim = maxf(_rim, part.get_aabb().end.y)
 	_noise.unit_size = 5.0
+	_noise.bus = GameSettings.bus("Effects")
 	add_child(_noise)
 	var way := _to_pip()
 	var mid := _piece.global_position.lerp(_host.pip_node().global_position, 0.3)

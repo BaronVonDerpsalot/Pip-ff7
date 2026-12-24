@@ -60,6 +60,8 @@ const LIE_THIGHS := -28.0
 ## Degrees his chest lifts as he breathes in for a puff, and how far open the eye goes that peeks.
 const PUFF_CHEST := -7.0
 const PEEK_OPEN := 0.6
+## Degrees his chin comes up when he rests his eyes on his feet, to blow at the leaf over him.
+const CHIN_UP := -20.0
 
 
 func _process_modification() -> void:
@@ -103,6 +105,7 @@ func _process_modification() -> void:
 			if bone >= 0:
 				skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_pose_rotation(bone).slerp(shut_lids[lid], doze * (1.0 - PEEK_OPEN * maxf(peek * (1.0 if lid.ends_with(".L") else -1.0), 0.0))))
 		_pitch(skeleton, "chest", PUFF_CHEST * breath)
+		_pitch(skeleton, "head", CHIN_UP * doze * (1.0 - maxf(sit, lie)))
 
 
 ## One foot scrapes back along the mat and lifts forward again, twice, then the other. He leans into it.

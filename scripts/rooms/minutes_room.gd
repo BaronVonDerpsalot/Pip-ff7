@@ -230,6 +230,8 @@ func _motion() -> void:
 	hint("{fart}: aye     {cancel}: say nothing")
 	while _vote == &"":
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	hint("")
 	if _vote == &"fart":
 		let_fart()
