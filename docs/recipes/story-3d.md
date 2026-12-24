@@ -33,7 +33,7 @@ How a conversation, a cutscene and a quest step play in the 3D Lantern Market di
 - `cam_scene` on the district moves the camera in for a quiet talk (`BluebellGlade._frame`). Set it back to `{}` afterwards.
 
 ## Adding a cutscene
-1. Add `== name` to `lines/cutscenes.txt`. In 3D these steps play: `camera <npc id | x,z> [s]`, `camera follow [s]`, `walk Pip <npc id | x,z>`, `face Pip <npc id | x,z>`, spoken lines, `say <conversation> [file]`, `box top|bottom`, `wait`, `fade out|in`, `flag <id>`, `quest <id>`. `zoom` is skipped, so one cutscene can serve a painted screen and a 3D square. Planned shots, the band, crowds and the murk: `cinematics-3d.md`. Positions are metres, `x,z` (x east, z south).
+1. Add `== name` to `lines/cutscenes.txt`. In 3D these steps play: `camera <npc id | x,z> [s]`, `camera follow [s]`, `walk Pip <npc id | x,z>`, `face Pip <npc id | x,z>`, spoken lines, `say <conversation> [file]`, `box top|bottom`, `wait`, `fade out|in` (with `wash` or `swirl` on the end, a watercolour or murk transition; pictures: `scratch/transitions/look.tscn`), `flag <id>`, `quest <id>`. `zoom` is skipped, so one cutscene can serve a painted screen and a 3D square. Planned shots, the band, crowds and the murk: `cinematics-3d.md`. Positions are metres, `x,z` (x east, z south).
 2. In `lines/story_3d.txt` add `== trigger <id>` with `at: x,z`, `radius`, `cutscene` and, if it needs an NPC in the square, `needs: <npc id>`. It plays once per save (`cutscene:<name>` flag).
 3. `tests/test_cutscenes.gd` reads every cutscene in the file and checks the `say` lines exist.
 

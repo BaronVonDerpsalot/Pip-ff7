@@ -38,6 +38,9 @@ var _races: Array[Dictionary] = []
 var _box_top := false
 var _fade: ColorRect
 var _fade_tw: Tween
+## The two special ways to cover the picture (`fade out 2 wash`), and the colour each leaves it.
+const WAYS := {"wash": Color("aab4e0"), "swirl": Color(0.1, 0.05, 0.14)}
+const WASH_EDGE := Color("5660a8")
 var _playing := 0           # which run of `play` this is, so a walk a skip left behind knows it is over
 var _painted: TextureRect   # the painted still crossfaded in at a `mark` (route B, docs/recipes/cinematic-polish.md)
 var _cs_id := ""
@@ -790,7 +793,7 @@ func _run(step: Dictionary) -> void:
 		"wait":
 			await get_tree().create_timer(_num(args, 0, 1.0)).timeout
 		"fade":
-			await _fade_to(1.0 if args.size() > 0 and args[0] == "out" else 0.0, _num(args, 1, 0.6))
+			await _fade_to(1.0 if args.size() > 0 and args[0] == "out" else 0.0, _num(args, 1, 0.6), args[2] if args.size() > 2 else "")
 		"flag":
 			if args.size() > 0:
 				GameState.set_flag(args[0])
@@ -1030,10 +1033,37 @@ func _clear_painted(secs: float) -> void:
 		_set_people_layer(false)
 
 
-func _fade_to(alpha: float, secs: float) -> void:
+## `how`: "" the black fade, or a way out and in kept for the odd big moment: "wash" (watercolour soaks in, the blue of
+## bluebells) or "swirl" (the picture twists and drowns in murk). Whatever covers the picture, a plain fade can lift it.
+func _fade_to(alpha: float, secs: float, how := "") -> void:
 	if _fade_tw != null:
 		_fade_tw.kill()
 	_fade_tw = create_tween()
+	if how in WAYS and DisplayServer.get_name() != "headless":
+		var mat := _fade.material as ShaderMaterial
+		if mat == null:
+			mat = ShaderMaterial.new()
+			mat.shader = ScreenChanger.TRANSITION
+			mat.set_shader_parameter("progress", 1.0 if _fade.color.a > 0.5 else 0.0)
+			_fade.material = mat
+		mat.set_shader_parameter("mode", 1 if how == "wash" else 2)
+		mat.set_shader_parameter("view", _fade.size)
+		mat.set_shader_parameter("paper", WAYS["wash"])
+		mat.set_shader_parameter("pigment", WASH_EDGE)
+		mat.set_shader_parameter("murk_colour", WAYS["swirl"])
+		_fade.color = Color(WAYS[how], 1.0)   # the shader paints over it; this is for a plain fade after it
+		_fade_tw.tween_method(func(v: float) -> void: mat.set_shader_parameter("progress", v),
+				float(mat.get_shader_parameter("progress")), alpha, maxf(secs, 0.01))
+		await _fade_tw.finished
+		if alpha <= 0.0:
+			_fade.material = null
+			_fade.color = Color(0, 0, 0, 0)
+		return
+	if _fade.material != null:
+		_fade.color.a = float((_fade.material as ShaderMaterial).get_shader_parameter("progress"))
+		_fade.material = null
+	elif _fade.color.a <= 0.0:
+		_fade.color = Color(0, 0, 0, 0)
 	_fade_tw.tween_property(_fade, "color:a", alpha, maxf(secs, 0.01))
 	await _fade_tw.finished
 
