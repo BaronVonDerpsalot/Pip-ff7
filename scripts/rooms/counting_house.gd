@@ -318,7 +318,6 @@ func _step(delta: float) -> void:
 		play("res://assets/audio/skim/plop.ogg", -6.0, 0.5)
 		float_word(["glorp", "blub", "grrrl"].pick_random(), pip.position + Vector3(-0.3, 0.6, 0), Color("cfe39a"), 0.0034)
 	_swell()
-	rester.pose.swing = sin(clock * 2.6) * (1.0 - smoothstep(0.3, 0.6, _wind))   # his feet go still as it builds
 	_next -= delta
 	if _next <= 0.0:
 		_next = EACH
@@ -340,5 +339,6 @@ func _swell() -> void:
 	var fat := 1.0 + 0.16 * clampf(_wind, 0.0, 1.0) - 0.12 * _squash
 	pip.scale = Vector3(fat, 2.0 - fat, fat) * StageGame3D.PIP_SCALE
 	pip.rotation.z = sin(clock * 38.0) * 0.03 * smoothstep(0.55, 1.0, _wind)
+	rester.pose.swing = sin(clock * 2.6) * (1.0 - smoothstep(0.3, 0.6, _wind))   # his feet go still as it builds
 	if _wind > 0.7:
 		_face.flash(&"puffed", 0.3)
