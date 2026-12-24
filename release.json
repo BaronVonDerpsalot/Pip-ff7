@@ -12,7 +12,7 @@
 		"lowmere": true
 	},
 	"christmas": {
-		"extras": false,
+		"extras": true,
 		"regions": {
 			"prologue": [
 				"m1_arrival_morning_01",
