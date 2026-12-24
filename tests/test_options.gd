@@ -82,3 +82,13 @@ func test_voice_volume() -> void:
 	babble.queue_free()
 	GameSettings.volume_voice = was
 	GameSettings.apply_volumes()
+
+
+## Pip babbles (tools/voice/pip_simlish.py), and his bank has statements and questions to pick from. Deleting "pip" from
+## assets/voice/presets.json makes him silent again.
+func test_pip_has_a_voice() -> void:
+	check(Babble.has_voice("Pip"), "Pip has no voice")
+	var bank := Babble._bank("pip", "neutral")
+	check(not bank.is_empty() and bank.kind == "phrases", "no phrase bank for Pip")
+	if not bank.is_empty():
+		check(bank.units.any(func(u: Dictionary) -> bool: return u.question), "no questions in Pip's bank")

@@ -1,6 +1,10 @@
 {
   "_how": "Written by tools/voice/pack_voices.py (change the cast there). rate: speaking speed in game. mood: the bank used when a line gives none.",
   "characters": {
+    "pip": {
+      "rate": 1.0,
+      "mood": "neutral"
+    },
     "firefly": {
       "rate": 1.0,
       "mood": "neutral"
