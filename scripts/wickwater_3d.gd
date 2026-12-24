@@ -2241,6 +2241,7 @@ func _people_probe() -> void:
 	# 4. rubbish bins: found in the Lantern Market squares, Talk searches each once, the first is useful, a grumble comes by the 12th
 	GameState.reset()
 	GameState.set_flag("cutscene:organ_stewards")   # or it starts as the round of the bins passes the Organ
+	GameState.set_flag("cutscene:mothrag_tale")   # or Nanny starts her story as he passes, and the Talk meant for a bin goes into it (--moments plays it)
 	var bins: Array[Array] = []
 	for def in _defs():
 		if def["kind"] != "square":
