@@ -8,7 +8,7 @@
 	"pr": 590,
 	"card": "THE-320",
 	"added": "2026-12-23",
-	"order": 24,
+	"order": -96,
 	"jump": {
 		"chapter": "wk_arrive",
 		"flags": {

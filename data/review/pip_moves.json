@@ -2,10 +2,8 @@
 	"no": 9,
 	"title": "Pip's new walk, run and face",
 	"look": [
-		"Walk, then run, across the square. Does he stride now, or is it too bouncy?",
-		"Stand still for ten seconds. He should breathe, blink, look about and fidget.",
-		"Fart, and look at his face just after.",
-		"Talk to someone and wait for one of Pip's own lines. His picture blinks, talks and changes mood."
+		"Leave Pip standing for about half a minute. He sits, lies back and keeps a leaf up by blowing on it, and the camera comes in closer.",
+		"Then walk off. Does he get up quickly enough?"
 	],
 	"pr": 542,
 	"card": "THE-297",
@@ -21,5 +19,6 @@
 			0,
 			80
 		]
-	}
+	},
+	"rev": 2
 }

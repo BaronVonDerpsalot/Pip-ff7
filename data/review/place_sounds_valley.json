@@ -8,7 +8,7 @@
 	"pr": 603,
 	"card": "THE-312",
 	"added": "2026-12-23",
-	"order": 22,
+	"order": -97,
 	"jump": {
 		"scene": "res://scenes/prologue_overworld.tscn",
 		"flags": {

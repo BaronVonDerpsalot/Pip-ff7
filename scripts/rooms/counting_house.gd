@@ -43,10 +43,10 @@ func _furnish() -> void:
 	furniture("desk", DESK, 0.0, 1.15)
 	_counter = creature("squirrel_lady", "", 1.05, DESK + Vector3(0, 0.68, -0.66), 0.0, "idle_2")
 	box(Vector3(0.8, 0.68, 0.5), KitForms.paint(Color("4f5f55"), INK_LINE), DESK + Vector3(0, 0, -0.75))
-	KitForms.tube(_set, 0.3, 0.26, 0.06, KitForms.paint(Color("c9743f"), INK_LINE), STOOL + Vector3(0, 0.3, 0))
+	KitForms.tube(_set, 0.25, 0.22, 0.06, KitForms.paint(Color("c9743f"), INK_LINE), STOOL + Vector3(0, 0.3, 0))
 	for i in 3:
 		var a := TAU * i / 3.0
-		KitForms.tube(_set, 0.03, 0.03, 0.31, KitForms.paint(Color("7a5236"), 0.01), STOOL + Vector3(sin(a) * 0.19, 0, cos(a) * 0.19))
+		KitForms.tube(_set, 0.03, 0.03, 0.31, KitForms.paint(Color("7a5236"), 0.01), STOOL + Vector3(sin(a) * 0.16, 0, cos(a) * 0.16))
 	blockers.append({"c": Vector2(STOOL.x, STOOL.z), "r": 0.24})
 	for h: Array in [[Vector3(-2.65, 0, -1.7), 1.0], [Vector3(2.65, 0, -1.6), 1.1], [Vector3(-3.0, 0, 0.45), 0.7], [Vector3(3.0, 0, 0.5), 0.62]]:
 		_heap(h[0], h[1])
@@ -129,10 +129,10 @@ func _ask() -> void:
 
 func _sit() -> void:
 	captive = true
-	put(STOOL + Vector3(0, 0.14, 0.02), 0.0)
+	put(STOOL + Vector3(0, 0, 0.12), 0.0)
 	clip("pip_idle")
-	shot = {"at": Vector3(0.9, 2.3, 4.7), "look": Vector3(0, 1.15, -0.5), "fov": 36.0}
-	rester.pose.sit = 1.0
+	shot = {"at": Vector3(0.9, 2.3, 4.7), "look": Vector3(0, 1.1, -0.5), "fov": 36.0}
+	perch(0.36)
 	if not GameState.get_flag("room_count_met"):
 		GameState.set_flag("room_count_met")
 		await say("count_sit")
@@ -278,6 +278,7 @@ func _step(delta: float) -> void:
 	var fat := 1.0 + 0.16 * clampf(_wind, 0.0, 1.0) - 0.12 * _squash
 	pip.scale = Vector3(fat, 2.0 - fat, fat) * StageGame3D.PIP_SCALE
 	pip.rotation.z = sin(clock * 38.0) * 0.03 * smoothstep(0.55, 1.0, _wind)
+	rester.pose.swing = sin(clock * 2.6) * (1.0 - smoothstep(0.3, 0.6, _wind))   # his feet go still as it builds
 	if _wind > 0.7:
 		_face.flash(&"puffed", 0.3)
 	_next -= delta

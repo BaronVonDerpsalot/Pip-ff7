@@ -10,7 +10,7 @@
 	"rev": 5,
 	"card": "THE-245",
 	"added": "2026-12-22",
-	"order": 43,
+	"order": -190,
 	"jump": {
 		"chapter": "wk_tutorial",
 		"quest": "bluebells",

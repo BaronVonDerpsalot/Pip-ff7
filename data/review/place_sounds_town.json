@@ -9,7 +9,7 @@
 	"pr": 603,
 	"card": "THE-312",
 	"added": "2026-12-23",
-	"order": 14,
+	"order": -100,
 	"jump": {
 		"chapter": "wk_arrive",
 		"flags": {
