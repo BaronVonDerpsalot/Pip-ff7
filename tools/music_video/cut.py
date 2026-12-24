@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Puts the frames film.gd saved to the song: python3 cut.py FRAMES SONG OUT.mp4 [WIDTH] [PRESET]
+"""Puts the frames film.gd saved to the song: python3 cut.py FRAMES SONG OUT.mp4[,OUT.ogv] [WIDTH] [PRESET]
 
 The order and length of every shot come from the SHOTS table in film_shots.gd. Two or three shots that start
 together (split_a1, split_a2) are shown side by side, like the clock-watching TV series. A last frame is held where a
-shot is a frame short. The song is private: it and what this makes stay out of the repo (docs/recipes/extras.md).
+shot is a frame short. An .ogv is the kind the game plays. FFMPEG names an ffmpeg to use instead of the one on the
+path (it needs libx264 for .mp4, libtheora and libvorbis for .ogv). The song is private: it and what this makes stay out of the repo (docs/recipes/extras.md).
 """
+import os
 import pathlib
 import re
 import subprocess
 import sys
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 FPS = 24
 BAR = 4 * 60 / 140
@@ -18,11 +20,10 @@ DROP = 40.54
 END = 221.0
 FADE_IN, FADE_OUT = 2.5, 7.0
 HERE = pathlib.Path(__file__).parent
-FONTS = [*sorted((HERE.parents[1] / "assets").rglob("*.ttf")), *sorted((HERE.parents[1] / "assets").rglob("*.otf"))]
 
 
 def table():
-    text = (HERE / "film_shots.gd").read_text()
+    text = (HERE / "film_shots.gd").read_text(encoding="utf-8")
     text = text[text.index("const SHOTS"):]
     text = text[:text.index("\n}")]
     out = []
@@ -30,13 +31,6 @@ def table():
         at, long = (eval(v, {"__builtins__": {}}, {"DROP": DROP, "BAR": BAR}) for v in (start, bars))
         out.append((name, DROP + at * BAR, long * BAR))
     return out
-
-
-def font(size, like=""):
-    for f in FONTS:
-        if like and like.lower() in f.name.lower():
-            return ImageFont.truetype(str(f), size)
-    return ImageFont.truetype(str(FONTS[0]), size) if FONTS else ImageFont.load_default(size)
 
 
 def frame(frames, name, i):
@@ -101,28 +95,19 @@ def panels(shots, size, t, clock):
     return page
 
 
-def title(im, t):
-    """The song's name, in the sky over the sunrise, there and gone."""
-    a = min(ease((t - 4.0) / 1.2), 1 - ease((t - 9.6) / 1.2))
-    if a <= 0:
-        return im
-    w, h = im.size
-    over = Image.new("RGBA", im.size)
-    d = ImageDraw.Draw(over)
-    for y, size, text in [(0.11, 9, "I Was the Sun"), (0.215, 18, "(Before It Was Cool)")]:
-        d.text((w / 2, h * y), text, font=font(h // size), fill=(92, 38, 58, int(255 * a)), anchor="mm")
-    return Image.alpha_composite(im.convert("RGBA"), over).convert("RGB")
-
-
 def main():
     frames, song, out = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
     width = int(sys.argv[4]) if len(sys.argv) > 4 else 960
     size = (width, width * 9 // 16)
     shots = table()
+    preset = sys.argv[5] if len(sys.argv) > 5 else "medium"
+    fade = ["-map", "0:v", "-map", "1:a", "-t", str(END), "-af", f"afade=t=out:st={END - FADE_OUT}:d={FADE_OUT}", "-pix_fmt", "yuv420p"]
+    kinds = {".mp4": ["-c:v", "libx264", "-crf", "18", "-preset", preset, "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart"],
+             ".ogv": ["-c:v", "libtheora", "-q:v", "9", "-g", "48", "-c:a", "libvorbis", "-q:a", "7", "-ar", "48000", "-ac", "2"]}
+    outs = [a for o in out.split(",") for a in [*fade, *kinds[pathlib.Path(o).suffix], o]]
     pipe = subprocess.Popen(
-        ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size[0]}x{size[1]}", "-r", str(FPS), "-i", "-",
-         "-i", song, "-t", str(END), "-af", f"afade=t=out:st={END - FADE_OUT}:d={FADE_OUT}", "-c:v", "libx264", "-crf", "18", "-preset",
-         sys.argv[5] if len(sys.argv) > 5 else "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+        [os.environ.get("FFMPEG", "ffmpeg"), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size[0]}x{size[1]}",
+         "-r", str(FPS), "-i", "-", "-i", song, *outs], stdin=subprocess.PIPE)
     for f in range(round(END * FPS)):
         now = f / FPS
         on = [s for s in shots if s[1] - 0.5 / FPS <= now < s[1] + s[2] - 0.5 / FPS] or [max((s for s in shots if s[1] <= now + 0.05), key=lambda s: s[1])]
@@ -133,8 +118,6 @@ def main():
             im = panels(ims, size, t, 41 * 60 + int(now * 1.0))
         else:
             im = ims[0] if ims[0].size == size else ims[0].resize(size, Image.LANCZOS)
-        if now < 12:
-            im = title(im, now)
         light = min(1.0, now / FADE_IN, (END - now) / FADE_OUT)
         if light < 1.0:
             im = im.point([int(v * light) for v in range(256)] * 3)
