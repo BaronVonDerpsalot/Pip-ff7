@@ -25,6 +25,7 @@ var last_from := ""
 var last_to := ""
 var last_entry: StringName = &""
 var _veil: ColorRect
+var _sticks_down := false
 
 signal arrived
 
@@ -63,13 +64,25 @@ func _exit_tree() -> void:
 		printerr("CLOSING")
 
 
+## L3 + R3 together shows or hides the debug things (DebugMenu.unlocked). Polled, so it doesn't matter which stick
+## clicked first, or that the review list takes R3 once it's out.
+func _process(_delta: float) -> void:
+	var down := false
+	for device: int in [0] + Input.get_connected_joypads():
+		down = down or (Input.is_joy_button_pressed(device, JOY_BUTTON_LEFT_STICK)
+				and Input.is_joy_button_pressed(device, JOY_BUTTON_RIGHT_STICK))
+	if down and not _sticks_down and not busy:
+		DebugMenu.toggle_unlocked(get_tree())
+	_sticks_down = down
+
+
 ## Select (View) on the pad opens the debug menu too, or brings it back if it was slid out. It looks at the raw event
 ## first because Pip's own handler would otherwise open Options on it (Options is in the debug menu and in Start's menu).
 func _input(event: InputEvent) -> void:
 	var pad := event as InputEventJoypadButton
 	if pad == null or not pad.pressed or event.is_echo() or pad.button_index != DebugMenu.OPEN_BUTTON:
 		return
-	if DebugMenu.enabled() and not busy and not DebugMenu.is_showing() and not OptionsMenu.is_open() \
+	if DebugMenu.shown() and not busy and not DebugMenu.is_showing() and not OptionsMenu.is_open() \
 			and not PauseMenu.is_open:
 		get_viewport().set_input_as_handled()
 		DebugMenu.open(get_tree())
@@ -81,7 +94,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		FpsLogger.set_on(get_tree(), true)
 		return
-	if DebugMenu.enabled() and event.is_action_pressed(DebugMenu.ACTION) and not event.is_echo() and not busy:
+	if DebugMenu.enabled() and event.is_action_pressed(DebugMenu.ACTION) and not event.is_echo() and not busy \
+			and (DebugMenu.unlocked or not event is InputEventJoypadButton):
 		get_viewport().set_input_as_handled()
 		DebugMenu.open(get_tree())
 

@@ -116,7 +116,7 @@ func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	_hint = _make_label(36, 12)
 	_hint.position = Vector2(0, 246)
 	_hud_layer.add_child(_hint)
-	if DebugMenu.enabled():
+	if DebugMenu.shown():
 		_add_skip_button()
 	_murmur = AudioStreamPlayer.new()
 	_murmur.stream = MURMUR

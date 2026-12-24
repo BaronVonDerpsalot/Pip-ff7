@@ -137,6 +137,7 @@ func _ready() -> void:
 	# Slide out, check the scene unfreezes; Select brings it back.
 	menu.set_shown(false)
 	check(not scene.debug_frozen and not DebugMenu.is_showing(), "sliding out unfreezes")
+	DebugMenu.unlocked = true  # as after L3 + R3
 	var sel := InputEventJoypadButton.new()
 	sel.button_index = JOY_BUTTON_BACK
 	sel.pressed = true
