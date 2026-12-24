@@ -32,6 +32,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | write barks, signs, lore books, filler text | `world-filler.md` |
 | add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md`, `minigames-3d.md` (3D contract, arena host) |
 | change the zorbing hill, its ball or Pip's outfit in it | `zorbing.md` |
+| add a question whose answer becomes canon, use an answer in a line, or read what she picked | `canon-questions.md` |
 | work on the Hello snap game, or give it Pip's own voice | `hello-snap.md` |
 | make villagers walk, chat, queue, gather or follow a day, or change what passers-by or Pip and Firefly say as they walk | `npc-routines.md`, `npc-wander.md` |
 | change Pip's hellos, swap in his recorded voice, or change what a fart does to people nearby | `hello.md` |

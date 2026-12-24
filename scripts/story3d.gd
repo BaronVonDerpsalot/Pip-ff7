@@ -593,6 +593,9 @@ func check_triggers(pip: Vector2) -> void:
 		for chk in when.split("+", false):
 			if not QuestLog.passes(chk.strip_edges()):
 				gated = true
+		var quiet := float(t.get("quiet", 0.0))
+		if quiet > 0.0 and not (links_on and _free_s >= quiet and _host.call("free_to_chat") and not _host.call("road_chatting")):
+			continue  # it waits for a lull
 		if gated:
 			continue  # its story chapter hasn't opened (lines/story.txt)
 		var need: String = t.get("needs", "")

@@ -3782,6 +3782,11 @@ func free_to_chat() -> bool:
 			and not _in_zone(_carry, Vector2(_pip.position.x, _pip.position.z)) and not murk_fight.fighting and not _story.cinema.holds_pip()
 
 
+## Whether one of their chats is up over their heads now.
+func road_chatting() -> bool:
+	return _firefly != null and _firefly.chat.talking()
+
+
 ## What he and Firefly could remark on (RoadChat, `near:` in lines/road_chat.txt): every kind of thing the builder has
 ## stood somewhere, by where it stands. The places never move, so what has been built once is remembered.
 const SIGHT_M := {"house": 9.0, "building": 9.0, "pond": 8.0, "fountain": 8.0, "awning_maze": 9.0}   # how near counts; SIGHT_NEAR for the rest

@@ -780,6 +780,34 @@ flag dream_seen
 bars off 0.8 &
 camera follow 1.4
 
+# Firefly asks him something as they walk (lines/canon.txt). The camera comes in close, and the words do the rest.
+== canon_warm
+box bottom
+bars on 0.6 &
+face Pip Pip+-0.42,-0.9
+shot Pip 4.2 205 8 1.6 up=0.8 fov=42 &
+say cn_warm res://lines/canon.txt
+bars off 0.6 &
+camera follow 1
+
+== canon_first
+box bottom
+bars on 0.6 &
+face Pip Pip+-0.42,-0.9
+shot Pip 4.2 205 8 1.6 up=0.8 fov=42 &
+say cn_first res://lines/canon.txt
+bars off 0.6 &
+camera follow 1
+
+== canon_looking
+box bottom
+bars on 0.6 &
+face Pip Pip+-0.42,-0.9
+shot Pip 4.2 205 8 1.6 up=0.8 fov=42 &
+say cn_looking res://lines/canon.txt
+bars off 0.6 &
+camera follow 1
+
 == road_lights
 # The far road out past Reed Row, the first time Pip comes to it after the push: it was black as a boot, and now the lamps
 # follow the music down it. The last thing he sees before the way to Tidesend.

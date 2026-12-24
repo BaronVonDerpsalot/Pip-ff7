@@ -25,6 +25,7 @@
 #   cutscene: <name>
 #   when: ch:<id>    only once these checks pass (a story chapter is open, lines/story.txt; join with +, ! negates)
 #   needs: <npc id>  wait until that npc is placed (its square has been built)
+#   quiet: 25        only once nothing has happened for this many seconds, and Pip and Firefly could chat (not in a game or a carry)
 #   moment: yes      Cancel or Menu may skip it (its flags, quests and last light are set all the same)
 
 == npc market_stallholders
@@ -286,9 +287,14 @@ sets: treaty_asked
 == npc ondine_twitch
 square: Committee Hall, Hall Steps
 name: Secretary Twitch
+# Her form (lines/canon.txt): after her hello or the treaty talk, whichever comes first; she reads it back the next time.
+case: flag:treaty_asked + !flag:treaty_twitch | wk_twitch_treaty res://lines/wickwater.txt | treaty_twitch
+case: canon:business + !flag:form_read_back | cn_form_back res://lines/canon.txt | form_read_back
+case: flag:treaty_twitch + !canon:business | cn_form res://lines/canon.txt
 case: flag:treaty_twitch | wk_twitch_after res://lines/wickwater.txt
-case: flag:treaty_asked | wk_twitch_treaty res://lines/wickwater.txt | treaty_twitch
 talk: wk_twitch_hello res://lines/wickwater.txt
+then: wk_twitch_hello | !canon:business | cn_form res://lines/canon.txt
+then: wk_twitch_treaty | !canon:business | cn_form res://lines/canon.txt
 
 # Tiptoe past the Organ (THE-202): she hands Pip a crate of pots (flag tiptoe_given), he carries it across the courtyard
 # (== carry pots, end of this file: slower, noisy if he runs or bumps), and she pays him there (pellicott_pond, below).
@@ -768,6 +774,29 @@ at: 0,0
 radius: 5000
 cutscene: dream_of_her
 when: ch:wk_night + flag:night_piano_done
+
+# Firefly's three questions (lines/canon.txt): one a chapter, on the way somewhere, when it has gone quiet. The last is after
+# the dream and before the far road. No `moment: yes`: a skipped question would never be asked again.
+== trigger canon_warm
+at: 0,0
+radius: 5000
+cutscene: canon_warm
+when: ch:wk_tutorial + !ch:wk_visitors
+quiet: 25
+
+== trigger canon_first
+at: 0,0
+radius: 5000
+cutscene: canon_first
+when: ch:wk_festival_prep + canon:she + !ch:wk_murk
+quiet: 40
+
+== trigger canon_looking
+at: 0,0
+radius: 5000
+cutscene: canon_looking
+when: ch:wk_road
+quiet: 10
 
 # 4. The far road past Reed Row: its lamps (lamps_need flag:road_lit) catch as Pip comes to it after the push (THE-243).
 == trigger road_lights
