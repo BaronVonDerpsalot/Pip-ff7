@@ -53,8 +53,8 @@ func _process(delta: float) -> void:
 	_tick = 0.2
 	for n: Dictionary in _host.get("_active_npcs"):
 		var id := String(n.get("story", ""))
-		if id == "" or n.has("reacting"):
-			continue
+		if id == "" or n.has("reacting") or n.has("swirl_node"):   # VisitorGroups takes those away and brings them back: with
+			continue   # both at it, one could keep the other's nowhere as their place, and that visitor could never be woken
 		var def := story.npc_def(id)
 		if not def.has("here") and not def.has("away"):
 			continue
