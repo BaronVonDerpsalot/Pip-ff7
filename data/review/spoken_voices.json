@@ -1,6 +1,6 @@
 {
 	"title": "Everybody talks",
 	"look": ["Talk to people round the village and listen. Is each one a character, or just a voice?", "Listen for clipped first or last words, and lines that end too soon.", "Name anyone who needs recasting. Options, Sound turns spoken voices off."],
-	"pr": 0, "card": "THE-326", "added": "2026-12-24", "order": 5,
+	"no": 175, "pr": 633, "card": "THE-326", "added": "2026-12-24", "order": 5,
 	"jump": {"chapter": "wk_arrive", "flags": {"lm_welcomed": true, "firefly_joined": true}, "at": [0, 6]}
 }
