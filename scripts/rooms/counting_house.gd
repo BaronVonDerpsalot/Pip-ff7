@@ -148,7 +148,7 @@ func _sit() -> void:
 	captive = true
 	put(STOOL + Vector3(0, 0, 0.12), 0.0)
 	clip("pip_idle")
-	shot = {"at": Vector3(0.9, 2.3, 4.7), "look": Vector3(0, 1.42, -0.5), "fov": 38.0}
+	shot = {"at": Vector3(0.9, 2.3, 4.7), "look": Vector3(0, 1.2, -0.5), "fov": 46.0}
 	perch(0.36)
 	if not GameState.get_flag("room_count_met"):
 		GameState.set_flag("room_count_met")
