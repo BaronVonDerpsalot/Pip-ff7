@@ -8,7 +8,7 @@ const BPM := 88.0
 const SPEEDS: Array[float] = [84.0, 88.0, 94.0, 101.0, 109.0, 118.0, 128.0, 139.0, 150.0, 162.0]
 const UP: Array[int] = [0, 0, 0, 1, 1, 2, 2, 3, 4, 5]
 const TAKE := 16.0        # beats in one
-const MUSIC_DB := -6.0
+const MUSIC_DB := -7.5
 ## Which way brings in what, and the light it switches on.
 const PARTS: Array[Dictionary] = [
 	{"key": &"move_left", "stem": "bass", "says": "tuba", "colour": Color("ff6fa8")},

@@ -7,7 +7,7 @@ everything it writes may be shipped. Same set-up as nursery_tunes.py, plus numpy
 - rap_drums, rap_bass, rap_plucks, rap_bells: four parts of 8 bars that lock together, for the decks and while he plays for time.
 - rap_0 to rap_9: one verse (4 bars) each for the rap itself. Every one is quicker, higher and busier than the last: they are
   separate takes, not one sped up, so his band doesn't turn into chipmunks. SPEEDS and UP in scripts/rooms/backstage_tent.gd are the same numbers.
-- rap_word: one "wah" on a muted trumpet, G4, which the game plays for each syllable (he has no voice of his own).
+His voice over the top is rap_voice.py.
 """
 import os
 import subprocess
@@ -222,17 +222,9 @@ def decks(folder):
         take.write(f"{folder}/rap_{name}.ogg", {"drums": .13, "bass": .12, "plucks": .07, "bells": .06}[name])
 
 
-def word(folder):
-    take = Take(120, 1)
-    take.played([(59, 118, 64, [(0, .3, 67, 112)])], 120, 1)
-    take.x = take.x[:int(.34 * RATE)] * np.minimum((.34 * RATE - np.arange(int(.34 * RATE))) / (.06 * RATE), 1)[:, None]
-    take.write(f"{folder}/rap_word.ogg", .16)
-
-
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "assets/music/rap"
     os.makedirs(out, exist_ok=True)
     decks(out)
-    word(out)
     for n in range(len(BPMS)):
         verse(n, out)

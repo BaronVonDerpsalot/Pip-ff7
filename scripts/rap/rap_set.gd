@@ -12,7 +12,6 @@ const FIRST_VERSE := 45.0     # seconds he will play for time before he does one
 const STALLS := 2             # things he always says first, however quick it is
 const DRY := 12.0             # seconds he'll wait mid-rap for the next line
 const LEAD := 1.5             # beats of warning before he comes in
-const WAH := preload("res://assets/music/rap/rap_word.ogg")   # a G
 ## The tune his syllables are played to, a bar to a row and a note to a beat, in semitones from C. It rhymes when he does.
 const TUNE: Array[Array] = [[7, 3, 7, 12], [7, 3, 5, 0], [8, 12, 8, 3], [7, 5, 2, -1]]
 
@@ -34,11 +33,12 @@ var _choice := 0
 var _picks: Array[String] = []
 var _hearing := false
 var _rapping := false
+var _performing := false      # from playing for time to the fart, when nothing is waiting for a press
 var _line_at := 0.0           # the beat of the song the line on the screen starts on
 var _bar := 0                 # which line of its verse it is
 var _take := -1               # the music waiting to come in, at beat _take_at
 var _take_at := 0.0
-var _wah: AudioStreamPlayer
+var _voice: RapVoice
 var _lines: Array[String] = []
 var _written := false
 var _broke := false
@@ -53,11 +53,8 @@ func _ready() -> void:
 	add_child(ears)
 	ears.told.connect(_on_told)
 	add_child(_babble)
-	_wah = AudioStreamPlayer.new()
-	_wah.stream = WAH
-	_wah.bus = GameSettings.bus("Voice")
-	_wah.max_polyphony = 2
-	add_child(_wah)
+	_voice = RapVoice.new()
+	add_child(_voice)
 	_make_mic()
 	var skeleton := _tent.pip.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	_outfit = ZorbOutfit.build(skeleton)
@@ -168,9 +165,11 @@ func start() -> void:
 			await _tent.wait(1.5)
 			if go != _go:
 				return
+		_performing = true
 		await _perform(given, go)
 		if go != _go:
 			return
+		_performing = false
 		_clear()
 		if not GameState.get_flag("room_rap_done"):
 			GameState.set_flag("room_rap_done", true)
@@ -186,6 +185,7 @@ func stop() -> void:
 	_go += 1
 	_hearing = false
 	_rapping = false
+	_performing = false
 	ears.stop()
 	_woke.emit(&"left", "")
 	_clear()
@@ -199,6 +199,9 @@ func stop() -> void:
 
 ## Backstage_tent.gd hands over his presses while he's on.
 func press(action: StringName) -> void:
+	if _performing and action == &"cancel":
+		stop()
+		return
 	_woke.emit(action, "")
 
 
@@ -462,12 +465,10 @@ func _process(delta: float) -> void:
 	_show.follow(now - _line_at, delta, _tent._late * _tent.tempo() / 60.0)
 
 
-## Each syllable is a note on a muted trumpet, louder on the beat.
-func _on_ticked(beat: float, strong: bool) -> void:
+## Each syllable is a note in his own voice, louder on the beat.
+func _on_ticked(beat: float, strong: bool, sound: String) -> void:
 	var note: int = TUNE[_bar][clampi(floori(beat + 0.01), 0, 3)]
-	_wah.pitch_scale = pow(2.0, (note - 7 + _tent.UP[maxi(_tent._verse, 0)]) / 12.0)
-	_wah.volume_db = -3.0 if strong else -11.0
-	_wah.play()
+	_voice.sing(sound, note + _tent.UP[maxi(_tent._verse, 0)], -0.5 if strong else -5.5)
 
 
 func _on_landed(_word: String) -> void:
