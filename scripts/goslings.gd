@@ -70,7 +70,7 @@ static func make(host: Node3D, i: int, p: Vector2) -> Node3D:
 	var body: Node3D = host._creature(MODEL, Vector3.ZERO, 0.0, TALL[i], null, YELLOW, 0.005)
 	body.scale *= Vector3(1.2, 0.92, 1.2)   # a gosling is mostly fluff
 	body.set_meta("rise", body.position.y * 0.92)
-	body.position = Vector3(p.x, host._ground_y(p.x, p.y) + float(body.get_meta("rise")), p.y)
+	body.position = Vector3(p.x, host.stand_y(p.x, p.y) + float(body.get_meta("rise")), p.y)
 	return body
 
 
@@ -175,14 +175,14 @@ func _follow(o: Dictionary, i: int, delta: float, pip: Node3D, dancing: bool) ->
 	if dancing:
 		up = absf(sin((_t + i * 0.11) * PI * ClockStrikes.BPM / 60.0)) * 0.22
 	up += float(o.get("jump", 0.0))
-	var y: float = _host._ground_y(next.x, next.y)
+	var y: float = _host.stand_y(next.x, next.y)
 	body.global_position = Vector3(next.x, y + float(body.get_meta("rise")) + up, next.y)
 	var way := (next - at) if moving else _flat(pip.position) - next
 	if way.length() > 0.001:
 		body.rotation.y = lerp_angle(body.rotation.y, atan2(way.x, way.y), minf(delta * 9.0, 1.0))
 	body.rotation.z = sin(step * PI) * 0.22 * float(moving)
 	if is_instance_valid(o["blob"]):
-		(o["blob"] as Node3D).global_position = Vector3(next.x, y + 0.12, next.y)
+		(o["blob"] as Node3D).global_position = Vector3(next.x, y + 0.04, next.y)
 
 
 ## Each of them has a go, in order, a little higher every time.

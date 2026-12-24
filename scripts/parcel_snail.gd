@@ -208,7 +208,7 @@ func _step(delta: float) -> void:
 	var way := ((PLACES[place][2] as Vector2) - from).normalized()
 	var gone := REACHES * (1.0 - exp(-_t * PACE / REACHES))
 	var p := from + way * gone
-	var pos := Vector3(p.x, _host._ground_y(p.x, p.y), p.y)
+	var pos := Vector3(p.x, _host.stand_y(p.x, p.y), p.y)
 	_snail.global_position = pos
 	_snail.rotation.y = atan2(way.x, way.y) + _turned
 	entry["pos"] = pos

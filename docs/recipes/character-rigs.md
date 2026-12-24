@@ -24,3 +24,11 @@ Meshy's rigger expects people. It ties tails to legs or arms, wings to arms and 
 - **Clothes baked from weights** (`VillagerLook.bake`, the old crowd test only) now count a tail as torso, because it is on the hips.
 - **A `-s` script's poses all come out at rest** unless it waits a frame before `seek`.
 - Not fixed, because no scene uses them: `squirrel_cel` and Fitchwell. Lodgemoor still stretches at the legs.
+- **Stand people on `stand_y`, not `_ground_y`** (2026-12-24): paving and trodden earth are drawn `RoadGround.LIFT` (8.5 cm) over the
+  ground they lie on, so everybody was in it up to the ankles. `District3D.stand_y(x, z)` is the floor you see. A creature placed by a
+  square gets it by itself (`on_ground`). `tools/stand_probe/probe.tscn -- --squares=A,B` measures soles against the floor, and
+  `clips.tscn` every body in every standing clip.
+- **A bought clip fitted to another body stands too deep or too high** (2026-12-24): `KitCreature._feet_down` shifts the standing and
+  dancing ones until the lower foot is where it is at rest. The clip probe still lists the otter and one squirrel: that is the tail.
+- **The heron has his own rig** (2026-12-24): `tools/creatures/rig_heron.py <still.glb> <out.glb>` builds it from Meshy's still model, with
+  `idle` and `walk`. He now faces +Z like everybody else (he was 50 degrees off). Kit clips don't fit him; `play_clip("walk")` finds his own.

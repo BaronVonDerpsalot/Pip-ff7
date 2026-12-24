@@ -98,7 +98,7 @@ func tick(host: Node, npcs: Array, pip: Vector2, delta: float, hold: bool) -> vo
 
 func _first_time(host: Node, n: Dictionary, w: Dictionary, node: Node3D, here: Vector2) -> void:
 	w["home"] = here
-	var gy := float(host.call("_ground_y", here.x, here.y))
+	var gy := float(host.call("stand_y", here.x, here.y))
 	w["yoff"] = node.position.y - gy
 	var blob: Node3D = (node.get_meta("blob") if node.has_meta("blob") else null)
 	w["blob"] = blob
@@ -170,7 +170,7 @@ func _step(host: Node, n: Dictionary, w: Dictionary, node: Node3D, here: Vector2
 	_face(node, to, delta)
 	_set_anim(w, true)
 	moved_now += 1
-	var gy := float(host.call("_ground_y", next.x, next.y))
+	var gy := float(host.call("stand_y", next.x, next.y))
 	var pos := Vector3(next.x, gy + float(w["yoff"]), next.y)
 	if not w["walks"]:
 		w["bob"] = float(w["bob"]) + delta * 9.0

@@ -149,7 +149,7 @@ static func load_script(id: String, path := FILE) -> Array[Dictionary]:
 const VERBS := ["camera", "zoom", "shake", "walk", "face", "say", "fart", "wait", "fade", "box", "flag", "quest", "light", "wake", "mark",
 		"cue", "prop", "firefly", "wipe", "view",
 		# 3D only (Cinema3D)
-		"bars", "shot", "music", "beat", "ready", "lamps", "cast", "uncast", "keep", "place", "move", "march", "dance", "act", "aside", "stomp", "murk", "drink",
+		"bars", "shot", "music", "beat", "ready", "lamps", "cast", "uncast", "leave", "keep", "place", "move", "march", "dance", "act", "aside", "stomp", "murk", "drink",
 		"glow", "spot", "track", "festoon", "crowd", "behind", "skylanterns", "fireworks", "piano", "dream", "rest", "lair", "item", "room", "bend", "tap", "lean",
 		"hold", "sound", "breathe", "if", "end", "sky"]
 ## Things a `prop` step can stand on a painted screen.

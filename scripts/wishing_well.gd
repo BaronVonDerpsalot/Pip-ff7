@@ -181,7 +181,7 @@ func _spout() -> void:
 	frog.action = "idle_2"
 	frog.walking = true
 	add_child(frog)
-	var floor_y: float = _host._ground_y(global_position.x, global_position.z) - global_position.y
+	var floor_y: float = _host.stand_y(global_position.x, global_position.z) - global_position.y
 	var out := Vector3(1.9, floor_y, 1.7)   # beside Pip, not on him
 	var down := Vector3(0.0, RIM - 0.7, 0.0)
 	var hop := func(k: float, from: Vector3, to: Vector3, up: float) -> void:

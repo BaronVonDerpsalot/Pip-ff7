@@ -12,7 +12,7 @@ var _turns := {}   # bone name -> degrees
 var _taps := {}    # bone name -> degrees at the top of the lift; it comes down on the beat
 
 
-## The one on this body, made if it has none. Null for a body without a skeleton (the heron).
+## The one on this body, made if it has none. Null for a body without a skeleton.
 static func on(who: Node3D) -> BoneBend:
 	var skel: Skeleton3D = null
 	for s: Skeleton3D in who.find_children("*", "Skeleton3D", true, false):
@@ -28,6 +28,11 @@ static func on(who: Node3D) -> BoneBend:
 	made.body = who
 	skel.add_child(made)
 	return made
+
+
+## The bones that have a turn on them now.
+func turned() -> Array:
+	return _turns.keys()
 
 
 func turn_of(bone: String) -> Vector3:

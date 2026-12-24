@@ -144,12 +144,12 @@ func _stand(body: Node3D, p: Vector2, up: float, tall: float) -> void:
 	if not body.has_meta("size"):
 		body.set_meta("size", body.scale.x)
 	var size: float = body.get_meta("size")
-	var ground := float(_host.call("_ground_y", p.x, p.y))
+	var ground := float(_host.call("stand_y", p.x, p.y))
 	body.position = Vector3(p.x, ground + float(body.get_meta("lift")) * tall + up, p.y)
 	body.scale = Vector3(size / sqrt(tall), size * tall, size / sqrt(tall))
 	var blob: Node3D = (body.get_meta("blob") if body.has_meta("blob") else null)
 	if is_instance_valid(blob):
-		blob.position = Vector3(p.x, ground + 0.12, p.y)
+		blob.position = Vector3(p.x, ground + 0.04, p.y)
 
 
 ## Three big hops to whoever was missing them, and gone.

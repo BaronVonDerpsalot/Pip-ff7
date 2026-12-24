@@ -1,0 +1,16 @@
+{
+	"no": 197,
+	"title": "Feet on the floor, not in it",
+	"look": [
+		"Look at anybody's feet, Pip's too, on the paving, on the earth and on the grass. Are whole feet showing now, and is nobody floating?"
+	],
+	"pr": 680,
+	"card": "THE-243",
+	"added": "2026-12-24",
+	"order": -197,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {"lm_welcomed": true, "firefly_joined": true},
+		"at": [4, 8]
+	}
+}

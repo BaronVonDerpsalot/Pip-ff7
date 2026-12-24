@@ -76,6 +76,8 @@ var _acting: Array[Node3D] = []
 var _aside: Array[Node3D] = []   # passers-by left out of the picture while a scene is on (`aside`)
 var _aside_shot: Array[Node3D] = []   # and those only in the way of the shot that is up
 var _parting := false
+var _off_for := 0.0     # seconds since the last scene let go of the place
+var _leavers: Array[Dictionary] = []   # {"node", "to", "speed", "t"}: walking off (`leave`), scene or no scene
 var _floaters: Array[Dictionary] = []    # sky lanterns: {"mm", "seeds", "t", "at"}
 var _drink: Dictionary = {}
 var _glows := {}              # cast id -> halo material
@@ -89,6 +91,9 @@ var _visitor_level := -1.0    # how far up the band's moods the visitors' music 
 var _visitors_heard := -1
 var _sounds := {}
 var _players: Array[AudioStreamPlayer] = []
+const MELT := 0.7              ## seconds somebody takes to fade out of the picture, or back into it
+const REST_BLEND := 0.8        ## seconds from the last dance step to standing
+const REST_SPREAD := 0.7       ## and how far apart the first and the last of them stop
 const DREAM_RADIUS := 7.2      ## metres of bluebells, as in the village's glade
 const DREAM_SEED := 245
 
@@ -169,6 +174,8 @@ func run(verb: String, args: PackedStringArray) -> void:
 				_uncast(id)
 		"crowd":
 			_crowd_step(plain, opt)
+		"leave":
+			_leave(plain)
 		"keep":
 			for id in plain:
 				for who: String in (_crowd_ids() if id == "crowd" else [id]):
@@ -257,7 +264,7 @@ func _away(p: Vector3) -> Node3D:
 ## The ground a scene stands on: the district's, or a far-off set's own floor while a cutaway is there.
 func _floor(x: float, z: float) -> float:
 	var set_ := _away(Vector3(x, 0, z))
-	return set_.position.y if set_ != null else float(host.call("_ground_y", x, z))
+	return set_.position.y if set_ != null else float(host.call("stand_y", x, z))
 
 
 ## Where someone brought in for the scene stands, or Vector3.INF.
@@ -277,14 +284,18 @@ func end() -> void:
 	_end_acting_kit()
 	_dance_on = false
 	_dance_k = 0.0
-	_drop_dancers()
+	_rest_dancers()
 	_end_lamps()
 	_light_t = -1.0
 	_light_was = ""
 	_march_clear()
 	for id: String in _cast.keys():
 		if not _keep.has(id):
+			var going: Variant = _cast[id]
+			_cast.erase(id)
 			_uncast(id)
+			if is_instance_valid(going):
+				_melt(going, true)
 	for id: String in _glows.keys():
 		if not _cast.has(id):
 			(_glows[id][1] as Node).queue_free()
@@ -300,12 +311,25 @@ func end() -> void:
 	for node: Node3D in _aside + _aside_shot:
 		if is_instance_valid(node):
 			_see(node, true)
+			_melt(node, false)   # the camera is on its way home by now, looking right at them
 	_aside.clear()
 	_aside_shot.clear()
 	for node: Node3D in _acting.duplicate():
 		_stop_acting(node)
 	if on:
 		_bars_to(false, 0.6)
+
+
+## Somebody the player can see goes, or comes back, over MELT seconds and not between two frames. The see-through part needs
+## Forward+; under the compatibility renderer they still go at once, at the end of it.
+func _melt(body: Node3D, away: bool) -> void:
+	var tw := body.create_tween().set_parallel()
+	for g: GeometryInstance3D in body.find_children("*", "GeometryInstance3D", true, false):
+		g.transparency = 0.0 if away else 1.0
+		tw.tween_property(g, "transparency", 1.0 if away else 0.0, MELT)
+	tw.tween_interval(MELT)
+	if away:
+		tw.chain().tween_callback(body.queue_free)
 
 
 ## Lets go of the camera (a slow `shot ... &` may still be running), so Story3D can glide it home.
@@ -919,16 +943,25 @@ func _crowd_ids() -> Array[String]:
 	return out
 
 
-## Those who stayed on after the scene step out of Pip's way as he comes through.
+## Those who stayed on after the scene step out of Pip's way as he comes through, and out of the way of whoever is leaving.
 func _make_way(delta: float) -> void:
-	var pip: Node3D = host.get("_pip")
+	var coming: Array[Node3D] = []
+	if not on:
+		coming.append(host.get("_pip"))
+	for l in _leavers:
+		if is_instance_valid(l["node"]):
+			coming.append(l["node"])
 	for id in _keep:
 		if not id.begins_with("crowd_") or not is_instance_valid(_cast.get(id)):
 			continue
 		var node := _cast[id] as Node3D
-		var off := Vector2(node.position.x - pip.position.x, node.position.z - pip.position.z)
-		if off.length() < CROWD_ROOM:
-			var to := off.normalized() * (CROWD_ROOM - off.length()) * minf(1.0, delta * 9.0)
+		for who in coming:
+			var off := Vector2(node.position.x - who.position.x, node.position.z - who.position.z)
+			if off.length() >= CROWD_ROOM:
+				continue
+			# a shuffle for a heron, or for a Pip who was standing among them as the scene ended; a hop aside once he is running
+			var haste := 1.5 if on or who != host.get("_pip") else lerpf(1.0, 9.0, clampf(_off_for / 2.5, 0.0, 1.0))
+			var to := off.normalized() * (CROWD_ROOM - off.length()) * minf(1.0, delta * haste)
 			if host.call("_free", Vector2(node.position.x, node.position.z) + to):
 				node.position += Vector3(to.x, 0, to.y)
 
@@ -1054,7 +1087,7 @@ func _step_march(delta: float) -> void:
 		var p := a + dir * minf(left, a.distance_to(b)) if s >= 0.0 else a + dir * s
 		# nobody quite holds the line, and the mist at the front winds from side to side
 		p += Vector3(dir.z, 0, -dir.x) * (float(m["side"]) + float(m.get("wind", 0.25)) * sin(_march_s * 0.45 + float(m["phase"])))
-		p.y = float(host.call("_ground_y", p.x, p.z))
+		p.y = float(host.call("stand_y", p.x, p.z))
 		if delta <= 0.0:
 			node.rotation.y = atan2(dir.x, dir.z)
 		node.rotation.y = lerp_angle(node.rotation.y, atan2(dir.x, dir.z), minf(1.0, delta * 5.0))
@@ -1105,6 +1138,8 @@ func _dance_step(args: PackedStringArray) -> void:
 	for d in _dancers:
 		i += 1
 		if d["node"] == pip:
+			d["steps"] = host.get("_pip_anim")
+			PipLoops.dance(d["steps"], beat, BPM)
 			continue
 		var kc := d["node"] as KitCreature
 		if kc != null:
@@ -1130,6 +1165,8 @@ func _step_dance(delta: float) -> void:
 		if not _stomper.is_empty() and _stomper["node"] == node:
 			continue
 		if d.has("steps"):   # a proper dance: only the turn toward the band is ours
+			if node == host.get("_pip") and (d["steps"] as AnimationPlayer).current_animation == "pip_idle":
+				PipLoops.dance(d["steps"], beat, BPM)   # he walked somewhere meanwhile
 			_face_dance(d, node, delta)
 			continue
 		var hop := absf(sin(beat * PI)) * _dance_k * (0.35 if node is KitCreature and (node as KitCreature).instrument != "none" else 1.0)
@@ -1153,6 +1190,8 @@ func _drop_dancers() -> void:
 		if steps != null and is_instance_valid(steps):
 			if steps is KitCreature:
 				(steps as KitCreature).play_clip("")
+			elif d["node"] == host.get("_pip"):
+				PipLoops.stop_dance(steps)
 			else:
 				(steps as AnimationPlayer).speed_scale = (steps as AnimationPlayer).get_meta("speed_was", 1.0)
 				SharedClips.stop_dance(steps)
@@ -1708,6 +1747,75 @@ func _end_room() -> void:
 	drop_music(2.0)
 
 
+## The scene is over: they stop dancing one by one, each easing to a stand, and not the whole square on one frame.
+func _rest_dancers() -> void:
+	var pip: Node3D = host.get("_pip")
+	for d in _dancers:
+		var node: Variant = d["node"]
+		if not is_instance_valid(node):
+			continue
+		if node == pip:
+			if d.has("steps") and is_instance_valid(d["steps"]):
+				PipLoops.stop_dance(d["steps"])
+			continue
+		var tw := (node as Node3D).create_tween()
+		tw.tween_property(node, "position:y", float(d["y"]), 0.3)
+		tw.parallel().tween_property(node, "scale", d["scale"], 0.3)
+		if d.has("steps"):
+			var wait := (node as Node3D).create_tween()
+			wait.tween_interval(maxf(randf() * REST_SPREAD, 0.01))
+			wait.tween_callback(_rest_one.bind(d))
+	_dancers.clear()
+
+
+func _rest_one(d: Dictionary) -> void:
+	var steps: Variant = d["steps"]
+	if not is_instance_valid(steps) or _dancers.any(func(o: Dictionary) -> bool: return is_same(o["node"], d["node"])):
+		return   # gone, or dancing again already
+	if steps is KitCreature:
+		(steps as KitCreature).play_clip("", 1.0, 0.0, REST_BLEND)
+	else:
+		(steps as AnimationPlayer).speed_scale = (steps as AnimationPlayer).get_meta("speed_was", 1.0)
+		SharedClips.stop_dance(steps, REST_BLEND)
+
+
+## leave <cast id> <x,z> <metres a second> [how fast the clip runs]: walks off to there on their own feet (the creature's `walk`), whatever the scene does
+## next, and fades out at the end of it. Those who were kept make way. Any bend eases out as they go.
+func _leave(args: PackedStringArray) -> void:
+	var node := _cast.get(args[0]) as KitCreature if args.size() >= 2 else null
+	var to := _point(args[1]) if node != null else Vector3.INF
+	if to == Vector3.INF:
+		return
+	_cast.erase(args[0])
+	_uncast(args[0])
+	_leavers.append({"node": node, "to": to, "speed": maxf(_num(args, 2, 1.0), 0.1), "t": 0.0})
+	for bend in _bends.duplicate():
+		if is_instance_valid(bend) and bend.body == node:
+			_bends.erase(bend)
+			for bone in bend.turned():
+				create_tween().set_trans(Tween.TRANS_SINE).tween_method(bend.set_turn.bind(bone), bend.turn_of(bone), Vector3.ZERO, 2.2)
+	node.play_clip("walk", _num(args, 3, 1.0), 0.0, 0.5)
+
+
+func _step_leavers(delta: float) -> void:
+	for l in _leavers.duplicate():
+		if not is_instance_valid(l["node"]):
+			_leavers.erase(l)
+			continue
+		var node := l["node"] as Node3D
+		l["t"] += delta
+		var to := (l["to"] as Vector3) - node.position
+		to.y = 0.0
+		var step := float(l["speed"]) * minf(float(l["t"]) / 0.8, 1.0) * delta
+		if to.length() <= step:
+			_leavers.erase(l)
+			_melt(node, true)
+			continue
+		node.rotation.y = lerp_angle(node.rotation.y, atan2(to.x, to.z), minf(1.0, delta * 3.0))
+		node.position += to.normalized() * step
+		node.position.y = _floor(node.position.x, node.position.z)
+
+
 func _bent(id: String) -> BoneBend:
 	var who: Node3D = host.get("_pip") if id.to_lower() == "pip" else _somebody(id)
 	var bend := BoneBend.on(who) if who != null else null
@@ -1740,7 +1848,7 @@ func _tap_step(args: PackedStringArray) -> void:
 		bend.set_tap(_degrees(args[2]), args[1])
 
 
-## lean <cast id> <degrees> [seconds]: the whole body tips, back for less than 0, for somebody with no bones to bend (the heron).
+## lean <cast id> <degrees> [seconds]: the whole body tips, back for less than 0, without a bone of theirs bending.
 func _lean_step(args: PackedStringArray) -> void:
 	var who := _somebody(args[0]) if args.size() >= 2 else null
 	if who == null:
@@ -2015,6 +2123,7 @@ func _process(delta: float) -> void:
 	_step_dance(delta)
 	_step_drink(delta)
 	_step_floaters(delta)
+	_step_leavers(delta)
 	for b in _bends:
 		if is_instance_valid(b):
 			b.beat = beat
@@ -2032,7 +2141,8 @@ func _process(delta: float) -> void:
 		Music.ensure(self).drive(_fight_level)
 	if _visitor_level >= 0.0 and _music_home != Vector2.INF:
 		Music.ensure(self).drive(_visitor_level)
-	if not on and not _keep.is_empty():
+	_off_for = 0.0 if on or story.get("busy") == true else _off_for + delta
+	if (not on or not _leavers.is_empty()) and not _keep.is_empty():
 		_make_way(delta)
 	_poll -= delta
 	if _poll > 0.0 or story.get("busy") == true:

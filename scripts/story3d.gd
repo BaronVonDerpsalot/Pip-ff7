@@ -51,7 +51,7 @@ var cinema: Cinema3D   # every step this file doesn't know: planned shots, bars,
 
 
 ## Reads lines/story_3d.txt. `host` is the 3D scene: it needs `_pip` (Node3D), `_cam` (Camera3D), `_cam_follow`, `_cam_focus`,
-## `_cam_yaw`, `_cam_pitch_eff`, `_cam_dist`, `_ground_y(x, z)`, `npc_position(id)` and `npc_stand(id)` (both Vector3.INF while that
+## `_cam_yaw`, `_cam_pitch_eff`, `_cam_dist`, `stand_y(x, z)`, `npc_position(id)` and `npc_stand(id)` (both Vector3.INF while that
 ## NPC isn't loaded).
 func setup(host: Node3D, file := FILE) -> void:
 	_host = host
@@ -836,14 +836,14 @@ func _point(text: String) -> Vector3:
 		if from == Vector3.INF or by.size() < 2:
 			return Vector3.INF
 		var to := Vector2(from.x + float(by[0]), from.z + float(by[1]))
-		return Vector3(to.x, float(_host.call("_ground_y", to.x, to.y)), to.y)
+		return Vector3(to.x, float(_host.call("stand_y", to.x, to.y)), to.y)
 	if text.to_lower() == "pip":
 		return (_host.get("_pip") as Node3D).position
 	if text.find(",") > 0:
 		var xy := text.split(",")
 		var x := float(xy[0])
 		var z := float(xy[1])
-		return Vector3(x, float(_host.call("_ground_y", x, z)), z)
+		return Vector3(x, float(_host.call("stand_y", x, z)), z)
 	return _where(text)
 
 

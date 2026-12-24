@@ -106,7 +106,7 @@ static func _xz(text: String) -> Vector2:
 
 
 func _ground(p: Vector2) -> float:
-	return float(_host.call("_ground_y", p.x, p.y))
+	return float(_host.call("stand_y", p.x, p.y))
 
 
 ## The metre of the route nearest a spot, looking only at one leg (the road is run both ways).
