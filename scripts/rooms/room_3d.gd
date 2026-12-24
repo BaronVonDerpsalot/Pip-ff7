@@ -261,6 +261,12 @@ func shell(wall: Color, wood: Color, planks: Color, gaps: Array[Dictionary] = []
 	box(Vector3(w + 0.3, 0.26, 0.28), post, Vector3(0, WALL_HIGH - 0.2, -d / 2.0 + 0.08))
 
 
+## A big book on a stand to read, open towards `yaw`: `words` for the prompt, `id` its conversation in lines/rooms.txt.
+func book(at: Vector3, yaw: float, words: String, id: String) -> void:
+	model("res://assets/rooms/guest_book.glb", 1.05, at, yaw)
+	spots.append({"at": at + Vector3(0, 0, 0.7).rotated(Vector3.UP, deg_to_rad(yaw)), "r": 0.75, "words": words, "call": say.bind(id)})
+
+
 ## A piece of the furniture set (assets/rooms/furniture.glb) with its foot on `at`. `solid` keeps Pip out of it.
 func furniture(piece: String, at: Vector3, yaw := 0.0, k := 1.0, solid := true) -> MeshInstance3D:
 	var scene := (load(FURNITURE) as PackedScene).instantiate()
