@@ -34,6 +34,15 @@ function Update-Main {
         Write-Host "Moved $($inTheWay.Count) local file(s) that main now has into $aside"
     }
 
+    # Godot's import also rewrites committed .import files. Where main has changed the same one, yours is only
+    # generated settings and would block the update, so it goes back to the committed version.
+    $changed = @(git -c core.quotepath=off diff --name-only HEAD origin/main)
+    $stale = @(git -c core.quotepath=off diff --name-only HEAD | Where-Object { $_.EndsWith('.import') -and ($changed -ccontains $_) })
+    if ($stale.Count -gt 0) {
+        git checkout --quiet HEAD -- $stale
+        Write-Host "Reset $($stale.Count) import settings file(s) that Godot had rewritten."
+    }
+
     git merge --ff-only --quiet origin/main
     if ($LASTEXITCODE -ne 0) {
         Warn 'NOT UPDATED: your own changes are in the way (listed above). Nothing was touched. Ask Claude to sort it out.'
