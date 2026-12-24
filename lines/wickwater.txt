@@ -1039,12 +1039,6 @@ Pip [happy]: I SAID she was warm.
 (Every step brings him no nearer. But in the grass by his foot there is one bluebell, already picked, already pressed, as if it had been waiting for him.)
 (Pip tucks it into his bundle, very carefully.)
 
-== wk_bluebell_woman_again
-(She is still there among the bluebells, in the light.)
-A voice: Still brave?
-Pip: Still brave. A bit loud.
-(He stands for a while. It is a good place to stand.)
-
 == wk_bluebell_wisp_night
 (The little light has tucked itself away for the night. It will be back when the day is.)
 # Steam Baths and Bandstand Green: four named villagers (brainstorm wording, not quest givers; THE-244)
