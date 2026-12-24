@@ -7,6 +7,6 @@
 	],
 	"pr": 627,
 	"added": "2026-12-24",
-	"order": 1,
+	"order": -200,
 	"jump": {"chapter": "wk_arrive", "flags": {"lm_welcomed": true, "firefly_joined": true}, "at": [325.7, -16.4]}
 }
