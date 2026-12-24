@@ -20,7 +20,7 @@ public static class Practice
             "I *asked for a *word and you *gave me a *{0},",
             "I *thought about *that and I *sat on a *log.",
             "I *showed a new *{0} to a *frog that I *know,",
-            "He *had a good *look and he *said, \"Hello.\"",
+            "He *looked at it *hard and he *said, \"Is that *so?\"",
             "I *gave him a *bun and he *gave me a *shoe,",
             "I *said, \"Is that *fair?\" and he *said that it'd *do.",
             "So *now I've a *shoe and I've *nowhere to *sit,",
