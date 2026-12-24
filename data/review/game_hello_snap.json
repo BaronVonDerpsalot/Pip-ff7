@@ -1,17 +1,34 @@
 {
 	"no": 165,
-	"title": "Minigame: Hello snap",
+	"title": "Minigame: Hello snap, now in the village",
 	"look": [
-		"Pip talks with his mouth and hands, teases you on \"Hel...\", throws his arms up when he bellows, and fidgets while he waits.",
-		"He stands on a 3D village green now. Is he funny enough? It still isn't placed in the world."
+		"Talk to the hedgehog at the bottom of Stair Alley, play a go, and hear what it says after.",
+		"Pip says the words and you answer only a whole, proper hello. Is it funny enough?"
 	],
-	"pr": 521,
+	"pr": 0,
 	"card": "",
-	"added": "2026-12-22",
-	"rev": 2,
-	"order": 270,
+	"added": "2026-12-24",
+	"rev": 3,
+	"order": 20,
 	"jump": {
-		"scene": "res://scenes/snap/hello_snap.tscn",
-		"flags": {}
+		"chapter": "wk_tutorial",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			6,
+			-84
+		],
+		"see": [
+			{
+				"at": [
+					6.5,
+					-91.5
+				],
+				"say": "Talk to the hedgehog.",
+				"h": 1.4
+			}
+		]
 	}
 }

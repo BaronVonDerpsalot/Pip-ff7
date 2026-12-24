@@ -232,3 +232,7 @@ I'm not blocking the road. I'm the bit of the road that's a goose.
 I know what you did. You don't. But I do.
 I've decided to let you pass. Remember that.
 I've bitten better than you. I've bitten a door.
+
+== game_snap
+when: ch:wk_tutorial + !ch:wk_tutorial_done + !flag:played_hello_snap
+I sneezed at the bottom of Stair Alley, and a hedgehog said, "Hello to you too." It seemed so pleased, I left it.

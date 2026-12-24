@@ -1,8 +1,8 @@
 extends Node2D
 ## Hello snap (the user's idea, 2026-12-22). Pip turns words over like a game of snap, and very nearly says hello
 ## a great many times. Answer only a whole, proper hello. Miss one and he bellows HELLO!?!.
-## How-to and the voice clip names: docs/recipes/hello-snap.md. Open the scene and run it (F6); it has no spot in
-## the world yet, on purpose.
+## How-to and the voice clip names: docs/recipes/hello-snap.md. Open the scene and run it (F6). In the village a hedgehog
+## at the bottom of Stair Alley wants the practice (data/minigames/spots.json).
 ## Controls: talk starts, answers and plays again; ui_cancel leaves from the first and last cards (MinigameLink).
 ## A microphone or the cartridge later only has to call `answer()`.
 
@@ -271,6 +271,7 @@ func _right() -> void:
 	if _score >= WIN:
 		_state = "won"
 		GameState.set_flag(DONE_FLAG)
+		MinigameLink.went("great" if _lollies == LOLLIES else "won", _score)
 		_say("Pip has never felt so greeted.")
 	else:
 		_deal()
@@ -314,6 +315,7 @@ func _lose_lolly(why: String) -> void:
 		_deal()
 		return
 	_state = "over"
+	MinigameLink.went_by(_score, WIN, WIN + 1)
 	_say("Pip isn't speaking to you. For nearly a minute.")
 
 
