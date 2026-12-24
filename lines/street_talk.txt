@@ -106,6 +106,32 @@ The band played further into Fennick's tune than anybody's ever got! He's had to
 We're keeping your wet footprints, the ones from when you arrived. We've put a rope round them.
 I hear you're off down the big road next. Wipe your feet when you come back.
 
+# --- What Pip told Nanny Thrupp (docs/recipes/her-canon.md) -----------------------------------------------------------
+
+== tale_king_hero
+when: flag:tale_king_hero
+Have you seen the new statue of King Mothrag in the market? I always said he was a good one. I never said it out loud.
+
+== tale_king_villain
+when: flag:tale_king_villain
+You can throw fruit at King Mothrag's statue in the market, a pebble a go. I've been round four times.
+
+== tale_folk_asleep
+when: flag:tale_folk_asleep
+There's a giant cotton reel by the bandstand. I knocked on one of its little doors, and somebody said "five more minutes".
+
+== tale_folk_us
+when: flag:tale_folk_us
+I've looked under my house, and it's standing on a giant cotton reel. That does explain the stairs.
+
+== tale_moth_due
+when: flag:tale_moth_due
+Something enormous flew across the stars last night. My husband says it was a cloud. Clouds don't flap.
+
+== tale_moth_hill
+when: flag:tale_moth_hill
+You know the big hill behind the market? I say good morning to it every day. Today it sighed.
+
 # --- The games, until Pip has had a go (THE-322) ----------------------------------------------------------------------
 
 == game_zorbing

@@ -518,7 +518,8 @@ wait 0.8
 shot organ_1 6 25 5 0 up=1.1 fov=36
 shot organ_1 4.6 10 4 6 up=1.1 fov=36 &
 wait 1
-Firefly [worried]: Pip. It's here. The swirl-eyed ones are standing by the Organ's pond, and the music's slipping through their fingers.
+Firefly [worried]: Pip. That's MURK. It's what the Mouldworks was for. It's what's been in everybody's eyes, and now all of it's here at once.
+Firefly [worried]: The swirl-eyed ones are standing by the Organ's pond, and the music's slipping through their fingers.
 shot Pip 4.6 215 5 0 up=0.95 fov=42
 Pip: Can't you eat it? You ate the last bit!
 Firefly [worried]: That was a mouthful, and it was holding still. Murk only holds still for music. Everybody playing, all in time.
@@ -839,7 +840,7 @@ shot 322,381 34 209 13 0 up=4 fov=50
 shot 340,415 72 209 21 7 up=4 fov=52 &
 Firefly: That's not the end of it. But it's a good way down.
 shot Pip 3.2 24 6 0 up=0.95 fov=46
-Firefly: There's a town first. Tidesend. It's by the sea, and that's all anybody ever says about it.
+Firefly: First it's Tidesend, then. "The town by the sea." That's all anybody ever says about it.
 Pip [surprised]: What's it LIKE?
 Firefly: I've never been. What do YOU think it's like?
 > It's a proper town! With a pier, and boats, and chips! -> tale_tidesend_town
@@ -1387,8 +1388,7 @@ Nanny Thrupp: ...and THAT is why you never lend a ladder to a heron. Right! Who'
 Pip [happy]: Hoiiiiiii! Is it a story?
 shot nanny_thrupp 2.7 14 2 0 up=1.45 fov=42
 Nanny Thrupp: It's THE story. King Mothrag, and the night the lights went out. Every child in Wickwater gets it at bedtime.
-Nanny Thrupp: But I'm a hundred and six, and I've told it every night since I was nine. Bits have dropped off. Big bits.
-Nanny Thrupp: So when I stop, you'll have to help me out.
+Nanny Thrupp: But I'm a hundred and six, and bits have dropped off it. Big bits. So when I stop, you'll have to help me out.
 shot Pip 2.6 200 5 0 up=0.7 fov=42
 Pip [surprised]: But I've never HEARD it!
 Nanny Thrupp: Good. Then you won't get it wrong. Eyes shut.
@@ -1407,9 +1407,7 @@ wait 1.6
 Nanny Thrupp: Once, there was a city wound round a giant reel of thread. They called it the Spool. Nobody in it had a flat floor.
 shot 0,2597.4 7.5 -16 9 0 up=1.0 fov=44
 shot 0,2597.4 6.2 10 8 8 up=1.0 fov=44 &
-Nanny Thrupp: And in the very middle of it, fast asleep, was a moth as big as a church. The whole city went about on tiptoe.
-Pip [surprised]: The WHOLE city?
-Nanny Thrupp: They'd felt soles. They had a man who went round shushing the soup.
+Nanny Thrupp: And in the very middle, fast asleep, was a moth as big as a church. Everybody went on tiptoe. They'd a man who shushed the soup.
 room king
 shot -4.0,2598.2 5.0 24 6 0 up=1.2 fov=44
 shot -4.0,2598.2 4.2 34 6 6 up=1.1 fov=44 &
@@ -1427,14 +1425,13 @@ music murk 1
 shot 0,2593 21 10 9 0 up=5.0 fov=52
 room fly 9 &
 shot 0,2592 23 -24 5 9 up=5.6 fov=52 &
-Nanny Thrupp: Round and round it went. And every light it flew over went OUT.
-Nanny Thrupp: The windows. The lamps. The candles on the cakes. One after another, until there wasn't a light left in the world.
+Nanny Thrupp: Round and round it went, and every light it flew over went OUT. The windows. The lamps. The candles on the cakes.
 Pip [worried]: Not even a small one?
 (Firefly, who is a small one, has stopped pretending not to listen.)
 wait 1.5
 music silent
 shot 0,2597.4 11 0 6 0 up=3.0 fov=46
-Nanny Thrupp: And then it stopped. And THIS is a bit that's dropped off. It was something to do with the King.
+Nanny Thrupp: And then it stopped, because of the King. And this is a bit that's dropped off.
 Nanny Thrupp: Either he was the best king there ever was, or he was the worst. Which was it, peach?
 > The BEST! He sang to it, and he saved everybody! -> tale_king_hero
 > The WORST. It was HIS spoon. He did it on purpose. -> tale_king_villain
@@ -1442,8 +1439,8 @@ if tale_king_hero
 music string 1
 room settle hero &
 shot -1.6,2597.8 10 6 7 5 up=2.0 fov=46 &
-Nanny Thrupp: He SANG to it. All by himself, in the dark, with everybody hiding under the tables. That's it. That's my King.
-Nanny Thrupp: He'd a dreadful voice. It was the only song he knew. And down it came, and shut its eyes, and he never stopped till it was snoring.
+Nanny Thrupp: He SANG to it. All by himself, in the dark. That's it. That's my King.
+Nanny Thrupp: He'd a dreadful voice, and he only knew the one song. And down it came, and shut its eyes.
 Pip [happy]: I KNEW he was good! He's got a good face!
 end
 if tale_king_villain
@@ -1477,8 +1474,7 @@ if tale_folk_asleep
 room folk asleep &
 shot 0,2592 17 -12 6 0 up=4.4 fov=48
 shot 0,2592 14 10 8 8 up=4.6 fov=48 &
-Nanny Thrupp: Asleep. Wound up safe in the middle, every one of them, tucked in tight, with the end of the thread left out.
-Nanny Thrupp: Well, they'd have to leave the end out. Or how would anybody ever find them?
+Nanny Thrupp: Asleep. Wound up safe in the middle, every one of them, with the end of the thread left out, so that somebody could find them.
 Pip [happy]: I'll find them! I'm brilliant at finding.
 end
 if tale_folk_us
@@ -1486,7 +1482,7 @@ room folk us &
 shot 0,2600.6 9 4 7 0 up=0.8 fov=48
 shot 1.5,2600.6 8 -10 7 8 up=0.8 fov=48 &
 Nanny Thrupp: ...US?
-Nanny Thrupp: They'd have come over the hills with whatever they could carry. They'd have wanted lamps. Hundreds of lamps. Just in case.
+Nanny Thrupp: They'd have come over the hills in the dark. They'd have wanted lamps. Hundreds of lamps. Just in case.
 Nanny Thrupp: My nan had a cotton reel for a doorstop as big as a goat. She never would say where she'd got it.
 end
 wait 0.5
@@ -1500,7 +1496,7 @@ shot 0,2597.4 5.4 6 7 0 up=0.9 fov=44
 room moth due &
 shot 0,2597.4 4.0 0 5 7 up=0.8 fov=44 &
 fade in 0.6
-Nanny Thrupp: Yes. That's how my nan finished it. Three times it's stirred. There'll be a fourth.
+Nanny Thrupp: Yes. Three times it's stirred. There'll be a fourth.
 (It turns over.)
 Nanny Thrupp: So keep a lamp lit, and tread softly, and NEVER drop a spoon.
 end
