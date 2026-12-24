@@ -5,7 +5,7 @@ extends Control
 ## in colour, and the line so far is written small underneath.
 
 signal landed(word: String)   # one of hers
-signal ticked(beat: float, strong: bool)   # a syllable
+signal ticked(beat: float, strong: bool, sound: String)   # a syllable, and what Pip makes of it
 
 const BEATS := 4.0
 const RHYME := 3.0            # the beat the last word falls on
@@ -16,6 +16,7 @@ var _line: PackedStringArray = []
 var _times: Array[float] = []
 var _ticks: Array[Vector2] = []
 var _ticked := 0
+var _sounds: Array[String] = []
 var _at := -1
 var _pop := 0.0
 var _hers := 0
@@ -35,6 +36,9 @@ func start(line: String) -> void:
 	_times = times(marked)
 	_line = plain(line).split(" ", false)
 	_ticks = ticks(marked, _times)
+	_sounds = []
+	for word in marked:
+		_sounds.append_array(RapVoice.sounds(word))
 	_at = -1
 	_ticked = 0
 
@@ -156,7 +160,7 @@ func follow(beat: float, delta: float, ahead := 0.0) -> void:
 	while _ticked < _ticks.size() and beat + ahead >= _ticks[_ticked].x:
 		_ticked += 1
 	if _ticked > last:   # on a slow frame, only the newest
-		ticked.emit(_ticks[_ticked - 1].x, _ticks[_ticked - 1].y > 0.0)
+		ticked.emit(_ticks[_ticked - 1].x, _ticks[_ticked - 1].y > 0.0, _sounds[_ticked - 1])
 	queue_redraw()
 
 

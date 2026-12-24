@@ -291,12 +291,25 @@ func _rap() -> void:
 	var farts := _room.farts
 	await _pass(3.0)
 	check(_room.farts > farts, "it ends with a fart")
-	await _pass(3.0)
+	while rap._performing and Time.get_ticks_msec() - from < 300000:
+		await _pass(0.2)
+	await _pass(0.3)
 	await _talk_through()
 	_room._press(&"cancel")
 	await _pass(0.3)
 	check(not _room.captive and not rap.on, "he can put the microphone down")
 	check(not rap._outfit[0].visible, "the jacket comes off")
+	if listening:
+		return
+	_use("take the microphone")
+	from = Time.get_ticks_msec()
+	while not rap._rapping and Time.get_ticks_msec() - from < 90000:
+		_room._press(&"talk")
+		await _pass(0.3)
+	await _pass(2.0)
+	_room._press(&"cancel")
+	await _pass(0.5)
+	check(not _room.captive and not rap.on and not rap._rapping and _room._verse == -1, "he can walk off in the middle of a rap")
 
 
 func _store_room() -> void:
