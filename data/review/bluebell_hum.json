@@ -1,0 +1,18 @@
+{
+	"no": 186,
+	"title": "Bluebells: a sound while the light is there",
+	"look": [
+		"Walk up to the light in the bluebells and listen: soft glass and a few tiny bells that swell as you get near. Lovely, or a haunted fridge?",
+		"Is it too loud under the music, or too quiet to notice?",
+		"Talk to her. Once she has gone the sound should go too."
+	],
+	"pr": 660,
+	"card": "THE-278",
+	"added": "2026-12-24",
+	"order": -188,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"flags": {"lm_welcomed": true, "firefly_joined": true, "bluebell_wisp_1_found": true, "bluebell_wisp_2_found": true, "bluebell_wisp_3_found": true},
+		"at": [317, -15]
+	}
+}

@@ -27,7 +27,7 @@ moment, a new item). Code: `scripts/game_state.gd`, `scripts/save_game.gd`, `scr
 - **Tests** set `SaveGame.folder` to their own folder so they never touch the player's saves
   (`tests/test_save_game.gd`). Don't call `load_slot` inside the test runner: it changes scene and ends the run.
 - **A 3D scene that can be saved on** (THE-239) has `save_spot()`, giving `{"position": Vector3, "heading": yaw}`, or `{}`
-  while a talk, a cutscene or a room has Pip; in `_ready` it takes them back with `SaveGame.take_arrival(scene_file_path)`.
+  while a talk or a cutscene has Pip (in a walk-in room it is the doorstep outside, `room_in`); in `_ready` it takes them back with `SaveGame.take_arrival(scene_file_path)`.
   Without it the scene can't be saved and the pause menu won't open there. `district_3d.gd` and `prologue_overworld.gd`
   have it (the 3D marsh inherits it). Give the scene a name for the slot list under `[places]` in `lines/menu.cfg`.
 - **Proof**: `tools/save_probe/probe.tscn` arrives, walks, saves and loads in each 3D scene, and leaves Wickwater while it
@@ -41,6 +41,9 @@ moment, a new item). Code: `scripts/game_state.gd`, `scripts/save_game.gd`, `scr
 ## Trying to break it
 `tools/break_probe/` has `damage.tscn` (damaged saves and settings), `soak.tscn` (round after round of scenes, printing what
 memory holds; `--stay=wickwater_3d` for one place), `quit.tscn` (close the game mid-scene) and `sizes.tscn` (screen sizes).
+`skip.tscn` skips every scene Cancel may
+skip (moments and quest openings) at several moments and loads over each; run one with `-- --bot --as-gift --scene=<id>`,
+as all of them take over ten minutes.
 `monkey.tscn` presses random keys and pad buttons round Wickwater in any chapter and checks after every burst that Pip can
 still walk; `games.tscn` does the same in every minigame and the murk fight, with the pad pulled out and an alt-tab. Run both
 after adding a game, a menu or anything that takes the controls away; a new game is picked up by itself.

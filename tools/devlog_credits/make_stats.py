@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 NOTED = [
-    {"label": "Cards on the board", "value": 261, "source": "Linear, team THE, all issues, 2026-12-22"},
+    {"label": "Cards on the board", "value": 326, "source": "Linear, team THE, all issues, 2026-12-24"},
     {"label": "Same error, one log", "value": 130628, "source": "THE-239 and the 21 Dec 22:51 roll-up: the user's game log"},
 ]
 

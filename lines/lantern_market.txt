@@ -124,15 +124,26 @@ Mistle [neutral, neutral]: The festival's down past the market, round the pond. 
 Seller: Carved frogs! Every one a minor royal, so mind how you hold them.
 Pip [happy]: Hoiiiiiii! Can you carve anything?
 Seller: Anything with a face. Not King Mothrag, though. He's in all the old stories, and nobody knows what he looks like.
-Pip [happy]: I know what he looks like! He's big. And he's a moth. And all the lights go out when he flies past!
-Seller: That's not what he LOOKS like. That's what he DOES.
-Pip [worried]: ...It's the only thing I know.
+Pip [happy]: I know what he looks like! He's got WINGS. And there was a night when all the lights went out!
+Seller: The second bit's not what he LOOKS like. That's what HAPPENED.
+Pip [worried]: ...They're the only two bits I know.
 Seller: Hold still, then. I'll try.
 (Shavings fly. The carver puts something small in Pip's hand. It has wings. It also has, unmistakably, a frog's face.)
 Seller: King Mothrag. I've done my best. It's a frog.
 Pip [happy]: It's PERFECT! It's the best Mothrag I've ever seen!
 Seller: You've seen one?
 Pip [happy]: Now I have!
+
+== lm_carver_mothrag_told
+# The same, once Pip has helped Nanny Thrupp with her story and there's a statue to copy (docs/recipes/her-canon.md)
+Seller: Carved frogs! Every one a minor royal, so mind how you hold them.
+Pip [happy]: Hoiiiiiii! Can you carve King Mothrag?
+Seller: Can I? It's all anybody's asked for since that statue went up. I can't get the face.
+Pip [happy]: It's a REALLY good face!
+Seller: They're all good faces till I start on them. Hold still. Look like a king.
+(Shavings fly. The carver puts something small in Pip's hand. It has wings, and, unmistakably, a frog's face.)
+Seller: I've carved nine hundred frogs. It turns out that I was practising.
+Pip [happy]: It's PERFECT! That's EXACTLY him!
 
 == lm_carver_again
 Seller: Three more people have asked me for a Mothrag since you. I carved them each a frog. They said it was just how they'd pictured him.

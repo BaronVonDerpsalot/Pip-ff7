@@ -1,0 +1,42 @@
+{
+	"no": 187,
+	"title": "What your answers left in the village",
+	"look": [
+		"The strip takes you to the cotton reel by the bandstand green, then back to the market.",
+		"From the market fountain, look north-west over the roofs: is the hill lovely, or alarming?",
+		"This jump has 'asleep in the Spool' and 'that hill' picked. Tell Nanny Thrupp the other answers to see the rest."
+	],
+	"pr": 661,
+	"card": "THE-274",
+	"added": "2026-12-24",
+	"order": 2,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"cutscene:lm_welcome": true,
+			"cutscene:mothrag_tale": true,
+			"tale_told": true,
+			"tale_king_hero": true,
+			"tale_folk_asleep": true,
+			"tale_moth_hill": true
+		},
+		"at": [
+			254,
+			0
+		],
+		"see": [
+			{
+				"at": "spool_reel",
+				"say": "See the cotton reel.",
+				"h": 5
+			},
+			{
+				"at": "A",
+				"say": "Look at the hill from the market.",
+				"h": 5
+			}
+		]
+	}
+}

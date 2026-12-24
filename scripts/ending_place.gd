@@ -349,6 +349,10 @@ func _road() -> void:
 	_hills()
 	_stars()
 	_marsh_lights()
+	if TaleSky.sea_answer() != "":   # the town he is off to, as she had it
+		var sea := TaleSky.tidesend(26.0)
+		sea.position = Vector3(20.0, -1.0, -128.0)
+		add_child(sea)
 	_add_pip()
 	firefly = Firefly3D.new()
 	firefly.follow_story = false

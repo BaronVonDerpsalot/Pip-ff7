@@ -8,6 +8,7 @@ extends CanvasLayer
 ## A line can end in choices: lines starting ">" straight after it. move_up / move_down pick one and `talk`
 ## takes it. "> Text -> other_conversation" goes on with that conversation; "> Text" alone carries on with the
 ## next line. Either way `chose` is emitted with the choice's index and its conversation ("" for none).
+## "-> reply + next" goes on with both, one after the other. "| canon:crate=all" after it keeps the answer for good (Canon).
 ##
 ## A speaker can carry a tag: "Mole [worried, scared]: ..." is the speaker Mole with the portrait expression
 ## `worried` and the babble mood `scared`. "Pip [happy]: ..." gives only an expression. Both are optional.
@@ -28,6 +29,8 @@ const PORTRAIT_SIZE := 200.0
 ## How long a speaker's mouth moves on a line: at least this many seconds, and this much a letter (about as long as the babble).
 const TALK_LEAST := 0.6
 const TALK_A_LETTER := 0.045
+## An answer that is kept for good (Canon) can't be taken this soon after it comes up, in milliseconds.
+const THINK_MS := 500
 
 
 ## The line on show in any box: {"speaker", "expression", "talking"}, or empty when no box is open. PipFace reads it.
@@ -42,6 +45,7 @@ var _shown := 0.0  # letters typed so far on this line
 var _talk_left := 0.0  # seconds the speaker's mouth goes on moving
 var _choice := 0
 var _choices: Array[Dictionary] = []
+var _asked_at := 0  # when the choices came up, in ticks
 var _window: UIWindow
 var _portrait: Control
 var _portrait_image: TextureRect
@@ -115,9 +119,14 @@ static var score := -1
 
 
 ## The lines of conversation `id`, as {"speaker", "expression", "mood", "text", "choices"}; narration has
-## speaker "". Each choice is {"text": String, "goto": String}, goto "" for "carry on".
+## speaker "". Each choice is {"text", "goto", "canon", "file"}: goto "" for "carry on", file the one its goto is in.
+## "one + two" is both, one after the other.
 static func load_conversation(id: String, path := LINES_FILE, name_buttons := true) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if id.contains("+"):
+		for part in id.split("+", false):
+			out.append_array(load_conversation(part.strip_edges(), path, name_buttons))
+		return out
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		push_error("Can't read %s" % path)
@@ -136,7 +145,9 @@ static func load_conversation(id: String, path := LINES_FILE, name_buttons := tr
 			if out.is_empty():
 				push_warning("A choice before any line in '%s' (%s): %s" % [id, path, line])
 				continue
-			out[-1].choices.append(parse_choice(line))
+			var choice := parse_choice(line)
+			choice["file"] = path
+			out[-1].choices.append(choice)
 		elif line.begins_with("("):
 			out.append({"speaker": "", "text": line, "choices": []})
 		else:
@@ -148,6 +159,11 @@ static func load_conversation(id: String, path := LINES_FILE, name_buttons := tr
 				out.append(who)
 			else:
 				out.append({"speaker": "", "text": line, "choices": []})
+	for l: Dictionary in out.duplicate():
+		if l["text"].contains("{canon:"):
+			l["text"] = Canon.fill(l["text"])
+			if l["text"] == "":  # nobody has asked him that yet
+				out.erase(l)
 	if score >= 0:
 		for l in out:
 			l["text"] = ScoreWords.fill(l["text"], score)
@@ -170,13 +186,18 @@ static func parse_speaker(label: String) -> Dictionary:
 	return out
 
 
-## "> Text -> conversation" as {"text", "goto"}.
+## "> Text -> conversation | canon:question=answer" as {"text", "goto", "canon"}, "" for what isn't there.
 static func parse_choice(line: String) -> Dictionary:
 	var body := line.trim_prefix(">").strip_edges()
+	var canon := ""
+	var tag := body.rfind("| canon:")
+	if tag >= 0:
+		canon = body.substr(tag + 8).strip_edges()
+		body = body.left(tag).strip_edges()
 	var arrow := body.rfind("->")
 	if arrow < 0:
-		return {"text": body, "goto": ""}
-	return {"text": body.left(arrow).strip_edges(), "goto": body.substr(arrow + 2).strip_edges()}
+		return {"text": body, "goto": "", "canon": canon}
+	return {"text": body.left(arrow).strip_edges(), "goto": body.substr(arrow + 2).strip_edges(), "canon": canon}
 
 
 func _ready() -> void:
@@ -317,6 +338,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_line_done()
 		return
 	if not _choices.is_empty():
+		if _choices[_choice].get("canon", "") != "" and Time.get_ticks_msec() - _asked_at < THINK_MS:
+			return   # the press that hurried the question along mustn't answer it as well
 		_take_choice()
 		return
 	_next()
@@ -337,13 +360,16 @@ func _next() -> void:
 
 func _take_choice() -> void:
 	var picked: Dictionary = _choices[_choice]
+	if picked.get("canon", "") != "":
+		Canon.pick(picked.canon, _lines[_at].speaker, _lines[_at].text, picked.text)
 	chose.emit(_choice, picked.goto)
 	if picked.goto == "":
 		_next()
 		return
-	var lines := load_conversation(picked.goto, _file)
+	var from: String = picked.get("file", _file)
+	var lines := load_conversation(picked.goto, from)
 	if lines.is_empty():
-		push_warning("No conversation '%s' in %s" % [picked.goto, _file])
+		push_warning("No conversation '%s' in %s" % [picked.goto, from])
 		_next()
 		return
 	_lines = lines
@@ -397,6 +423,7 @@ func _line_done() -> void:
 	if _choices.is_empty():
 		_more.visible = true
 		return
+	_asked_at = Time.get_ticks_msec()
 	for c: Dictionary in _choices:
 		var l := UIStyle.label(Babble.shown(c.text), 0, "text")
 		l.custom_minimum_size.x = 400

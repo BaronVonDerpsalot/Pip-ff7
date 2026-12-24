@@ -45,4 +45,6 @@ static func free_to_walk(tree: SceneTree) -> bool:
 	var here := tree.current_scene
 	if here is Screen:
 		return not ((here as Screen).pip.talking or (here as Screen).pip.scripted)
+	if here != null and here.get("_interior_open") == true:
+		return false   # the town is off while he is in a room
 	return here != null and here.has_method("save_spot") and not (here.call("save_spot") as Dictionary).is_empty()
