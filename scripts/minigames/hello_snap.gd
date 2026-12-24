@@ -36,6 +36,8 @@ const PIP_SCALE := 1.0
 @export var rest_time := 0.9
 
 var _rng := RandomNumberGenerator.new()
+## The take last played for each word, so it isn't played twice running.
+var _last_clip := {}
 ## idle, typing, open (a hello is up and may be answered), showing (a near miss is up), judging, won, over, leaving
 var _state := "idle"
 var _word := ""
@@ -324,16 +326,21 @@ func _show_card(text: String) -> void:
 	_word_label.text = text
 
 
-## The user's own take for a word, if one has been dropped in (CLIPS + the word's letters), else null.
+## One of the user's own takes for a word, if any have been dropped in (CLIPS + the word's letters, then _2, _3 and
+## so on), else null. Never the same one twice running.
 func _clip(word: String) -> AudioStream:
 	var slug := ""
 	for c in word.to_lower():
 		if c >= "a" and c <= "z":
 			slug += c
-	for ext: String in [".ogg", ".wav"]:
-		if ResourceLoader.exists(CLIPS + slug + ext):
-			return load(CLIPS + slug + ext)
-	return null
+	var takes := PipSounds._load_from(CLIPS, slug)
+	if takes.is_empty():
+		return null
+	var i := randi() % takes.size()
+	if takes.size() > 1 and i == int(_last_clip.get(slug, -1)):
+		i = (i + 1) % takes.size()
+	_last_clip[slug] = i
+	return takes[i]
 
 
 func _play(stream: AudioStream) -> void:

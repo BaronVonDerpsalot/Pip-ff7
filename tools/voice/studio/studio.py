@@ -3,7 +3,7 @@
     python tools/voice/studio/studio.py          (or double-click start.bat)
 
 The list of lines is script.json beside this file. Recordings stay outside git: one folder per line, every take
-kept and numbered, with studio.json (starred takes, notes, his own extra lines) beside them. Nothing is deleted:
+kept and numbered, with studio.json (the takes ticked for the game, notes, his own extra lines) beside them. Nothing is deleted:
 a binned take moves to _binned/. Only this computer can reach the page.
 """
 import json
@@ -29,7 +29,9 @@ LOCK = threading.Lock()
 def state() -> dict:
     path = DATA / "studio.json"
     saved = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    return {"stars": saved.get("stars", {}), "notes": saved.get("notes", {}), "custom": saved.get("custom", [])}
+    # Any number of takes per line can be ticked. Older files hold one name per line.
+    stars = {k: [v] if isinstance(v, str) else v for k, v in saved.get("stars", {}).items()}
+    return {"stars": stars, "notes": saved.get("notes", {}), "custom": saved.get("custom", [])}
 
 
 def save_state(s: dict) -> None:
@@ -118,13 +120,9 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/bin" and TAKE.match(name) and (DATA / line / name).is_file():
                 (DATA / "_binned").mkdir(exist_ok=True)
                 (DATA / line / name).replace(DATA / "_binned" / name)
-                if s["stars"].get(line) == name:
-                    del s["stars"][line]
+                s["stars"][line] = [n for n in s["stars"].get(line, []) if n != name]
             elif url.path == "/api/star" and TAKE.match(name):
-                if s["stars"].get(line) == name:
-                    del s["stars"][line]
-                else:
-                    s["stars"][line] = name
+                s["stars"][line] = sorted(set(s["stars"].get(line, [])) ^ {name})
             elif url.path == "/api/note":
                 s["notes"][line] = body.decode("utf-8", "replace")[:500]
             elif url.path == "/api/custom":
