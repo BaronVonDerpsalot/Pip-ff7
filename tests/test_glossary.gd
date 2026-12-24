@@ -6,7 +6,7 @@ const TALKS := "res://lines/story_3d.txt"
 ## Shelves whose entries are people, so each needs a still. The woman's face is never shown.
 const NO_STILL := ["the_woman"]
 ## The second answer to each of Nanny Thrupp's questions (docs/recipes/her-canon.md)
-const OTHER_ANSWERS := ["tale_king_villain", "tale_folk_us", "tale_moth_hill"]
+const OTHER_ANSWERS := ["tale_king_villain", "tale_folk_us", "tale_moth_hill", "tale_tidesend_crab"]
 
 
 func _exit_tree() -> void:

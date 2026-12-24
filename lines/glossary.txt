@@ -655,6 +655,17 @@ Since the bang there is a lot of it about. It gets into people as a purple swirl
 Firefly says that it's only wind, gone bad, and that she can eat it if it holds still. It holds still for music, in time, and for nothing else.
 more: flag:murk_arrived | On festival night it came over the village wall by itself.
 
+== tidesend
+name: Tidesend
+shelf: world
+group: The marsh
+who: The town by the sea
+when: ch:wk_road
+source: lines/wickwater.txt, lines/cutscenes.txt
+It's the first place down the far road. It's by the sea, and that's all anybody ever says about it.
+more: flag:tale_tidesend_town | Pip has seen its lights from the top of the road. It's a proper town, with a pier, and boats, and chips.
+more: flag:tale_tidesend_crab | Pip has seen its lights from the top of the road. They stood up and moved along a bit. It's on the back of a giant crab, and it's never where you left it.
+
 == lowmere
 name: The Lowmere
 shelf: world
