@@ -53,22 +53,23 @@ func _process(delta: float) -> void:
 		return
 	_row = _row + 1 if _since < ROW_S else 1
 	_since = 0.0
-	_catch(pip.global_position, ROUND if _row >= IN_A_ROW else REACH)
+	_catch(pip.global_position, _row >= IN_A_ROW, REACH * float(_host.get("fart_size")))
 
 
-func _catch(from: Vector3, reach: float) -> void:
+## `round_`: it goes round the square. A bigger fart (TownFart) reaches further by itself.
+func _catch(from: Vector3, round_: bool, reach: float) -> void:
 	await get_tree().create_timer(WAIT).timeout
 	var near := []
 	for l: Variant in _host._lamp_lights:
 		if is_instance_valid(l) and (l as Node3D).is_inside_tree():
 			near.append([Vector2(l.global_position.x - from.x, l.global_position.z - from.z).length(), l])
 	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	if near.is_empty() or near[0][0] > REACH:
+	if near.is_empty() or near[0][0] > reach:
 		_row = 0
 		return   # nothing by him to catch
-	var round_ := reach > REACH
 	if round_:
 		_row = 0
+		reach = ROUND
 	for e: Array in near:
 		if e[0] <= reach:
 			get_tree().create_timer(maxf(e[0] * DRIFT, 0.01)).timeout.connect(_flare.bind(weakref(e[1]), 1.5 if round_ else 1.0))

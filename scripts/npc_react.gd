@@ -191,7 +191,7 @@ func _tip(body: Node3D, by: float, over: float, held: float) -> void:
 
 ## Pip has let one off at `at`: the nearest few people go green and are sick, nearest first. The swirl-eyed, whom it wakes
 ## instead, are spared this one.
-func fart(at: Vector2, waking: Array[String] = []) -> void:
+func fart(at: Vector2, waking: Array[String] = [], size := 1.0) -> void:
 	var near: Array = []
 	for n: Dictionary in _host.get("_active_npcs"):
 		if waking.has(String(n.get("story", ""))) or n.has("waking") or n.has("reacting"):
@@ -203,10 +203,10 @@ func fart(at: Vector2, waking: Array[String] = []) -> void:
 			if is_instance_valid(b):
 				var p := (b as Node3D).global_position
 				var d := at.distance_to(Vector2(p.x, p.z))
-				if d <= SICK_RANGE:
+				if d <= SICK_RANGE * size:
 					near.append([d, n, b])
 	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	var lot := mini(near.size(), SICK_MAX)
+	var lot := mini(near.size(), roundi(SICK_MAX * minf(size, 1.5)))
 	for i in lot:
 		var one: Array = near[i]
 		_be_sick(one[1], one[2], i == 0 or (i == lot - 1 and lot > 2), 0.15 + float(one[0]) * 0.14 + rng.randf_range(0.0, 0.25))

@@ -1,0 +1,13 @@
+{
+	"no": 190,
+	"title": "Hold the button for a bigger fart",
+	"look": [
+		"In the town, tap to fart as before. Now hold for half a second and let go, then hold until the ring is full.",
+		"Is the big one funny enough, and is the ring over his head in the way?"
+	],
+	"pr": 0,
+	"card": "",
+	"added": "2026-12-24",
+	"order": 20,
+	"jump": {"chapter": "wk_tutorial", "flags": {"lm_welcomed": true, "firefly_joined": true}, "at": [6, 6]}
+}
