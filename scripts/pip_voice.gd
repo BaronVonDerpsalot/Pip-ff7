@@ -10,11 +10,23 @@ const WORDS := {1: ["Hello!", "Hiya!", "Oh, hello!"], 2: ["Hel-LOOO?", "Helloooo
 
 static var _takes := {}
 static var _last := {}
+static var _quiet_until := {}
 
 
 ## Says a hello from `host` (any node in the tree).
 static func hello(host: Node, level: int) -> void:
 	play(host, _kinds(level), 1.0, 0.0)
+
+
+## His noises as he goes about (jumping, a splash, a game won): one of `kinds`, `chance` of the time, and not again
+## within `rest` seconds, so none of them wears thin.
+static func now(host: Node, kinds: Array, chance := 1.0, rest := 0.0, db := -2.0) -> void:
+	var key := ",".join(kinds)
+	var at := Time.get_ticks_msec() / 1000.0
+	if host == null or not host.is_inside_tree() or at < float(_quiet_until.get(key, 0.0)) or randf() >= chance:
+		return
+	_quiet_until[key] = at + rest
+	play(host, kinds, 1.0, db)
 
 
 ## Plays one take of any of these kinds of file (PipSounds' folders and naming).

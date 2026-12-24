@@ -11,8 +11,8 @@ http://localhost:8765 with every line still to record. Closing the black window 
 - **Versions:** a line can have any number of takes. The ones ticked "Use in game" (`stars` in `studio.json`) are the
   ones to copy in; with none ticked, any take still in the line's folder. Copy every chosen one, numbered, and the game
   picks between them without repeating: hellos and `pip_name` / `pip_mynameis` as `<line id>_1.wav`, `_2`…
-  (`hello.md`); Hello snap as `<word>.wav`, `<word>_2.wav`… (`hello-snap.md`). Most other studio lines aren't played
-  anywhere in the game yet.
+  (`hello.md`); Hello snap as `<word>.wav`, `<word>_2.wav`… (`hello-snap.md`). His other noises with a place in
+  the game are the `NOISES` in `use_takes.py`, played with `PipVoice.now`; the rest of the lines aren't played yet.
 - **Putting them in:** `python tools/voice/studio/use_takes.py` does the trimming, loudness and naming (ticked takes,
   else all), then import and commit the `.ogg` and `.import` files. The user's takes first went in 2026-12-24.
 - **Using a take in the game** means copying it into `assets/`, and the repo is public: ask the user first.

@@ -241,6 +241,8 @@ func talk(id: String) -> void:
 	var scene := opening_of(def, conv)
 	var picked: Array[String] = []   # the talks chosen on the way through this one
 	busy = true
+	if GameState.get_npc_flag(id, "met") != true:   # Pip greets someone new (his "Hoiiii!")
+		PipVoice.now(_host, ["hoi_classic", "hoi_short", "hoi_then"], 1.0, 5.0)
 	GameState.set_npc_flag(id, "met", true)
 	var at := _where(id)
 	if at != Vector3.INF:

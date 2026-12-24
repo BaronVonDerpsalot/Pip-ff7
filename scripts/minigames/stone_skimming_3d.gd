@@ -434,6 +434,7 @@ func _throw() -> void:
 	_state = "flying"
 	_big.text = ""
 	_throws += 1
+	PipVoice.now(self, ["game_throw"])
 	_stone = Stone.new()
 	_stone.launch(_power, _angle, _rng.randf_range(-0.4, 0.4), sweet_angle)
 	_windup = WINDUP
