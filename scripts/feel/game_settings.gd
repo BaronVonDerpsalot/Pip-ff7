@@ -23,6 +23,12 @@ const TEXT_SPEED_NAMES: Array[String] = ["Slow", "Normal", "Fast", "Instant"]
 const STRENGTHS: Array[float] = [0.0, 0.5, 1.0]
 const STRENGTH_NAMES: Array[String] = ["Off", "Low", "Full"]
 
+## How the pad's face buttons are lettered. Only the letters shown change: a button is bound by where it sits.
+## Auto goes by the pad's name.
+const PAD_LAYOUTS: Array[String] = ["Auto", "Xbox", "Nintendo / SNES"]
+## Bits of a pad's name that mean it is lettered the Nintendo way (B at the bottom, A on the right, X on top).
+const NINTENDO_PADS: Array[String] = ["nintendo", "switch", "joy-con", "snes", "sn30", "sf30", "8bitdo"]
+
 ## Actions the player can remap, with the names the menu shows. Creep has no pad button (the stick's
 ## gentle push creeps), so the menu only offers its key.
 const REMAPPABLE: Array[Array] = [
@@ -38,6 +44,7 @@ const BUSES: Array[String] = ["Music", "Effects", "Voice"]
 
 # --- The settings, with their defaults ---
 static var text_speed := 1  # index into TEXT_SPEEDS
+static var pad_layout := 0  # index into PAD_LAYOUTS
 static var shake := 2  # index into STRENGTHS
 static var rumble := 2
 static var hit_stop := true
@@ -60,6 +67,7 @@ static func value(setting: String) -> Variant:
 	ensure()
 	match setting:
 		"text_speed": return text_speed
+		"pad_layout": return pad_layout
 		"shake": return shake
 		"rumble": return rumble
 		"hit_stop": return hit_stop
@@ -81,6 +89,7 @@ static func set_value(setting: String, to: Variant) -> void:
 	ensure()
 	match setting:
 		"text_speed": text_speed = to
+		"pad_layout": pad_layout = to
 		"shake": shake = to
 		"rumble": rumble = to
 		"hit_stop": hit_stop = to
@@ -113,6 +122,7 @@ static func ensure() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) == OK:
 		text_speed = clampi(_read(cfg, "feel", "text_speed", text_speed), 0, TEXT_SPEEDS.size() - 1)
+		pad_layout = clampi(_read(cfg, "controls_shown", "pad_layout", pad_layout), 0, PAD_LAYOUTS.size() - 1)
 		shake = clampi(_read(cfg, "feel", "shake", shake), 0, STRENGTHS.size() - 1)
 		rumble = clampi(_read(cfg, "feel", "rumble", rumble), 0, STRENGTHS.size() - 1)
 		hit_stop = _read(cfg, "feel", "hit_stop", hit_stop)
@@ -147,6 +157,7 @@ static func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("feel", "text_speed", text_speed)
 	cfg.set_value("feel", "shake", shake)
+	cfg.set_value("controls_shown", "pad_layout", pad_layout)
 	cfg.set_value("feel", "rumble", rumble)
 	cfg.set_value("feel", "hit_stop", hit_stop)
 	cfg.set_value("feel", "juicy_moves", juicy_moves)
@@ -171,6 +182,7 @@ static func save() -> void:
 ## Puts every setting back to its default and the controls back to the project's, and saves.
 static func reset_all() -> void:
 	text_speed = 1
+	pad_layout = 0
 	shake = 2
 	rumble = 2
 	hit_stop = true
@@ -366,8 +378,24 @@ static func binding_name(action: StringName, pad: bool) -> String:
 	return " / ".join(names) if not names.is_empty() else "—"
 
 
-## Xbox names, as the game is played on an Xbox pad first (BRIEF).
+## Whether the face buttons are to be lettered the Nintendo way: as chosen in Options, or on Auto by what is plugged in.
+static func nintendo_letters() -> bool:
+	ensure()
+	if pad_layout != 0:
+		return pad_layout == 2
+	for pad in Input.get_connected_joypads():
+		var called := Input.get_joy_name(pad).to_lower()
+		for bit in NINTENDO_PADS:
+			if called.contains(bit) and not called.contains("xbox"):
+				return true
+	return false
+
+
+## Xbox names unless the pad is lettered the Nintendo way, which swaps A with B and X with Y.
 static func pad_button_name(button: JoyButton) -> String:
+	const SWAPPED := {JOY_BUTTON_A: "B", JOY_BUTTON_B: "A", JOY_BUTTON_X: "Y", JOY_BUTTON_Y: "X"}
+	if SWAPPED.has(button) and nintendo_letters():
+		return SWAPPED[button]
 	const NAMES := {
 		JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
 		JOY_BUTTON_BACK: "View", JOY_BUTTON_START: "Menu", JOY_BUTTON_LEFT_STICK: "L3",

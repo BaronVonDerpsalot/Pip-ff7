@@ -262,7 +262,10 @@ func _main_rows() -> Array[Dictionary]:
 
 
 func _control_rows() -> Array[Dictionary]:
-	var rows: Array[Dictionary] = []
+	var rows: Array[Dictionary] = [
+		_pick("Pad buttons", GameSettings.PAD_LAYOUTS, "pad_layout",
+				"The letters shown for your pad. Nintendo / SNES: X on top, Y left, A right, B bottom. Auto goes by the pad's name."),
+	]
 	for entry: Array in GameSettings.REMAPPABLE:
 		var action: StringName = entry[0]
 		if not InputMap.has_action(action):

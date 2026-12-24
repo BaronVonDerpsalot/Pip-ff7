@@ -244,7 +244,7 @@ func _finish() -> void:
 func _prompt() -> void:
 	var go := _puff_button()
 	var again := "roll" if state == "title" else "go again"
-	var leave := "B" if _pad else "Esc"
+	var leave := GameSettings.pad_button_name(JOY_BUTTON_B) if _pad else "Esc"
 	_card_prompt.text = "%s to %s      %s to leave" % [go, again, leave]
 
 

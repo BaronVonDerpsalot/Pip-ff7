@@ -25,8 +25,6 @@ const COLOURS: Array[Color] = [Color("f3a6c8"), Color("a9c8ff"), Color("b9b0ff")
 ## their diamond on the right. Lane order in each: left, bottom, top, right.
 const PADS: Array[Vector2] = [Vector2(560, 868), Vector2(1360, 868)]
 const SPOTS: Array[Vector2] = [Vector2(-104, 0), Vector2(0, 96), Vector2(0, -96), Vector2(104, 0)]
-## The letters on the pad's buttons in that order, as the user's pad has them: X top, Y left, A right, B bottom.
-const LETTERS: Array[String] = ["Y", "B", "X", "A"]
 ## Seconds a note takes from the strings to the row.
 const LEAD := 2.0
 ## How near the beat counts, in seconds: a lullaby's worth of room.
@@ -1063,7 +1061,7 @@ func _draw_mark(lane: int, at: Vector2, size: float, colour: Color, solid: bool)
 		_hud.draw_circle(at, size * 0.95, colour, true, -1.0, true)
 	_hud.draw_arc(at, size * 0.95, 0, TAU, 40, ink if solid else colour, maxf(size * 0.1, 1.5), true)
 	if size > 14.0:
-		var letter := LETTERS[lane - 4] if _pad else GameSettings.binding_name(BUTTONS[lane - 4][0], false).get_slice(" / ", 0)
+		var letter := GameSettings.pad_button_name(BUTTONS[lane - 4][1]) if _pad else GameSettings.binding_name(BUTTONS[lane - 4][0], false).get_slice(" / ", 0)
 		var points := int(size * 1.15)
 		var wide := _font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
 		_hud.draw_string(_font, at + Vector2(-wide * 0.5, points * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, points, ink if solid else colour)

@@ -392,7 +392,7 @@ func _refresh_words() -> void:
 			_big.text = "%s: set the angle (green is best)" % _button(&"talk")
 		"done":
 			_big.text = "%s\n%s: throw again%s" % [_result, _button(&"talk"),
-					"     Hold %s: leave" % ("B" if _pad else "Esc") if MinigameLink.active() else ""]
+					"     Hold %s: leave" % (GameSettings.pad_button_name(JOY_BUTTON_B) if _pad else "Esc") if MinigameLink.active() else ""]
 		_:
 			_big.text = ""
 

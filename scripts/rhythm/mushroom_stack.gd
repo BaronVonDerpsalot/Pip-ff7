@@ -508,7 +508,7 @@ func _key(action: StringName) -> String:
 
 func _refresh() -> void:
 	var go := _key(&"talk")
-	var leave := "      %s: leave" % ("B" if _pad else "Esc") if MinigameLink.active() else ""
+	var leave := "      %s: leave" % (GameSettings.pad_button_name(JOY_BUTTON_B) if _pad else "Esc") if MinigameLink.active() else ""
 	match _state:
 		"idle":
 			_card_text.text = "%s\n\n%s: start%s" % [_card_words, go, leave]

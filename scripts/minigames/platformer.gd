@@ -604,7 +604,7 @@ func _refresh_card() -> void:
 		lines[1] += "     Best: %s" % _clock(_best_of(level.meta))
 		lines.append("Hidden ice cream found!" if _has_secret(level.meta) else "There's a hidden ice cream here somewhere...")
 		lines.append("")
-		lines.append("%s: next level     %s: pick a level" % [_key(&"talk"), "B" if _pad else "Esc"])
+		lines.append("%s: next level     %s: pick a level" % [_key(&"talk"), GameSettings.pad_button_name(JOY_BUTTON_B) if _pad else "Esc"])
 		_hint.text = "\n".join(lines)
 
 
@@ -846,7 +846,7 @@ func _refresh_picker() -> void:
 	if _can_carry_on():
 		lines[3] += "     %s: start again" % _key(&"fart")
 	if MinigameLink.active():
-		lines[3] += "     %s: leave" % ("B" if _pad else "Esc")
+		lines[3] += "     %s: leave" % (GameSettings.pad_button_name(JOY_BUTTON_B) if _pad else "Esc")
 	_picker_keys.text = "\n".join(lines)
 
 
