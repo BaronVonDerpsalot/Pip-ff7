@@ -8,7 +8,7 @@ Christine's copy.
 ## Open it (the user)
 On the PC, double-click **Review** in the Pip FF7 folder (it calls `tools/review/review.bat`). It gets the latest
 main, imports, and opens the game. It never discards or overwrites local work: if it can't update, it says why in
-yellow and opens what is there. New untracked files that main now has are moved to `Pip FF7/review-aside/`.
+yellow and opens what is there. New untracked files that main now has are moved to `Pip FF7/review-aside/`. A `.import` file Godot rewrote that main also changed is put back first.
 
 ## Nothing gets left off
 `tools/review/check_review.py` flags a change to `scripts/`, `scenes/`, `assets/`, `data/` or `lines/` that adds or
@@ -22,6 +22,7 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
 
 ```json
 {
+	"no": 171,
 	"title": "Stone skimming and lake sounds",
 	"look": ["Talk to the donkey on the jetty and throw a few stones.", "Listen for the lapping and the splash."],
 	"pr": 402, "card": "THE-232", "added": "2026-12-22", "order": 80,
@@ -29,6 +30,8 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
 }
 ```
 
+- `no`: the number shown beside the title, which the user reads out on a call. One more than the highest in
+  `data/review/`; never changed or reused (`only=review` fails on a missing or doubled one).
 - `look`: one to three short lines, in plain words, saying what to do and what to judge.
 - `jump`: `scene` (default Wickwater 3D), `at` [x, z] in that scene (a spot inside a stall is nudged clear), or `game`
   (a minigame id from `data/minigames/spots.json`), or `entry` (a painted screen's entry point). `chapter` opens
