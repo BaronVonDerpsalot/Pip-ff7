@@ -62,6 +62,7 @@ func _furnish() -> void:
 	furniture("pottedPlant", Vector3(-3.5, 0, 1.3))
 	for i in 5:   # what the shelves wouldn't hold
 		furniture("books", Vector3(2.55 + 0.1 * sin(i * 2.0), 0.24 * i, -2.45), i * 37.0, 1.1, i == 0)
+	model("res://assets/rooms/clock.glb", 2.3, Vector3(-3.6, 0, -0.1), 90.0)
 	hide_lost(Vector3(3.15, 0, 1.25), -20.0, 0.95)
 	lamp(Vector3(-2.2, 2.5, -0.6), Color(1.0, 0.8, 0.5), 2.0, 5.5, true)
 	lamp(Vector3(1.4, 2.6, 0.2), Color(1.0, 0.86, 0.66), 1.5, 5.5)

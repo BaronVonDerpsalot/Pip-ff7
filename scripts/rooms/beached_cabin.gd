@@ -82,27 +82,16 @@ func _furnish() -> void:
 
 
 func _wheel(z: float) -> void:
-	var wood := KitForms.paint(Color("8a5a34"), 0.012)
-	var at := Vector3(0, 0.95, z + 0.42)
-	KitForms.tube(_set, 0.12, 0.09, 0.95, wood, Vector3(0, 0, z + 0.25))
-	KitForms.ring(_set, 0.3, 0.38, wood, at, Vector3(PI / 2.0, 0, 0))
-	for i in 4:
-		KitForms.tube(_set, 0.022, 0.022, 0.96, wood, at - Vector3(sin(PI * i / 4.0), cos(PI * i / 4.0), 0) * 0.48, Vector3(0, 0, -PI * i / 4.0), 6)
-	KitForms.ball(_set, 0.07, KitForms.paint(Color("d9a23c"), 0.01), at + Vector3(0, 0, 0.04))
+	model("res://assets/rooms/ship_wheel.glb", 1.5, Vector3(0, 0, z + 0.3), 0.0, false)
 	block(Rect2(-0.4, z, 0.8, 0.45))
 
 
 func _chair_and_otter() -> void:
 	var holder := Node3D.new()
 	add_child(holder)
-	var chair := furniture("loungeChair", Vector3.ZERO, 0.0, 1.05, false)
+	var chair := model("res://assets/rooms/otter_chair.glb", 1.15, Vector3(0, 0, 0), 0.0, false)
 	chair.reparent(holder)
-	chair.position = Vector3(0, 0.1, 0)
-	var middle := chair.transform * chair.get_aabb()
-	chair.position -= Vector3(middle.get_center().x, 0, middle.get_center().z)
-	for sx: float in [-1.0, 1.0]:
-		for sz: float in [-1.0, 1.0]:
-			KitForms.ball(holder, 0.07, KitForms.paint(Color("3a3444"), 0.01), Vector3(sx * 0.38, 0.06, sz * 0.36))
+	chair.position = Vector3.ZERO
 	_otter = creature("otter", "", 1.0, Vector3.ZERO, 0.0, "sit_doze")
 	_otter.reparent(holder)
 	_otter.position = Vector3(0, 0.55, 0.15)   # on the seat, not in it

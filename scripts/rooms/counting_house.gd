@@ -57,6 +57,7 @@ func _furnish() -> void:
 	blockers.append({"c": Vector2(STOOL.x, STOOL.z), "r": 0.24})
 	for h: Array in [[Vector3(-2.65, 0, -1.7), 1.0], [Vector3(2.65, 0, -1.6), 1.1], [Vector3(-3.0, 0, 0.45), 0.7], [Vector3(3.0, 0, 0.5), 0.62]]:
 		_heap(h[0], h[1])
+	model("res://assets/rooms/abacus.glb", 1.5, Vector3(-3.55, 0, -0.6), 90.0)
 	for sx: float in [-1.0, 1.0]:   # hush
 		box(Vector3(0.95, 0.42, 0.04), KitForms.paint(Color("f3dfb8"), 0.012), Vector3(sx * 2.45, 1.95, z + 0.05))
 		words_on("SHH" if sx < 0.0 else "SHHHH", Vector3(sx * 2.45, 2.16, z + 0.09), 0.0036, Color("a02c24"))
