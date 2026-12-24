@@ -31,6 +31,7 @@ var _card: Label
 var _card_time := 0.0
 var _hints: ButtonHints
 var _flash: ColorRect
+var _flash_fade: Tween
 var _busy := true
 var _was_paused := false
 # 3D
@@ -236,6 +237,9 @@ func take() -> Dictionary:
 	_busy = true
 	_card.text = ""
 	_hints.visible = false
+	if _flash_fade != null:
+		_flash_fade.kill()  # the last photo's flash isn't in this one
+	_flash.color.a = 0.0
 	var image: Image = null
 	if DisplayServer.get_name() == "headless":
 		image = Image.create_empty(64, 36, false, Image.FORMAT_RGB8)  # nothing is drawn there
@@ -246,7 +250,8 @@ func take() -> Dictionary:
 	var photo := PhotoAlbum.add(image, PhotoAlbum.caption_for(_tags()), _place())
 	_hints.visible = true
 	_flash.color.a = 0.85
-	create_tween().tween_property(_flash, "color:a", 0.0, 0.35)
+	_flash_fade = create_tween()
+	_flash_fade.tween_property(_flash, "color:a", 0.0, 0.35)
 	MenuSound.play(MenuSound.Kind.PICK)
 	_card.text = "The camera's broke." if photo.is_empty() else String(photo["caption"])
 	_card_time = 3.0

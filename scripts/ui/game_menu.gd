@@ -125,8 +125,7 @@ func _notification(what: int) -> void:
 
 ## Not a probe or a screenshot run, which are started with arguments of their own.
 func _players_run() -> bool:
-	var args := OS.get_cmdline_user_args()
-	return args.is_empty() or args.has("--bot")
+	return RendererRelaunch.players_run()
 
 
 ## The window is being closed (the cross, Alt+F4): autosaves Pip where he stands, so quitting loses nothing. In the

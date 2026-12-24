@@ -46,10 +46,19 @@ static func any_at(some: Array, p: Vector2, margin: float, own: Dictionary, from
 				if not is_same(b, own):
 					return true
 		else:
-			var local := (p - c).rotated(deg_to_rad(float(b["yaw"])))
-			if absf(local.x) < float(b["hx"]) + margin and absf(local.y) < float(b["hz"]) + margin and not is_same(b, own):
+			var deep := _depth(b, p, margin)
+			if deep > 0.0 and not is_same(b, own):
+				# the same for a box (a street that came up round him, or a sign put up since where he saved): out by the nearest side
+				if from != Vector2.INF and deep <= _depth(b, from, margin):
+					continue
 				return true
 	return false
+
+
+## How far inside a box `p` is, from its nearest side: 0 or less is outside.
+static func _depth(b: Dictionary, p: Vector2, margin: float) -> float:
+	var local := (p - (b["c"] as Vector2)).rotated(deg_to_rad(float(b["yaw"])))
+	return minf(float(b["hx"]) + margin - absf(local.x), float(b["hz"]) + margin - absf(local.y))
 
 
 ## Looks whether the next `n` of the fixed ones still stand where they were sorted. One that has gone is a mover from now on.

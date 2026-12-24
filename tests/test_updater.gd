@@ -14,6 +14,12 @@ func test_off_outside_the_gift() -> void:
 	check(Updater.KEEP_RENDERER == RendererRelaunch.NO_CHOICE_ARG, "the updater's copy of the renderer argument is out of date")
 
 
+func test_simple_graphics_is_still_a_player() -> void:
+	check(RendererRelaunch.players_run([]), "an ordinary start isn't taken for a player's: nothing would autosave")
+	check(RendererRelaunch.players_run([RendererRelaunch.NO_CHOICE_ARG]), "on simple graphics nothing would autosave")
+	check(not RendererRelaunch.players_run(["--probe"]), "a probe is taken for a player")
+
+
 func test_title_says_nothing_without_updates() -> void:
 	_set_updater(0, Updater.Note.NOTHING)
 	check(await _title_says() == "", "the title talks about updates in a game with none")
