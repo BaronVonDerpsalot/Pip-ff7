@@ -94,7 +94,7 @@ func _ready() -> void:
 	_set = null
 	_key(Color(1.0, 0.95, 0.88), 0.75, Vector3(-46, -24, 0))
 	_key_light = get_child(get_child_count() - 1) as DirectionalLight3D
-	_moth = _winged("story_moth", 3.0, 0.11)
+	_moth = winged("story_moth", 3.0, 0.11)
 	_moth_mat = _moth.get_meta("mat")
 	_moth.position = NEST + Vector3(0, 0.35, 0)
 	add_child(_moth)
@@ -102,7 +102,7 @@ func _ready() -> void:
 
 
 ## A model whose wings can fold: `tall` high, foot on the origin, `body` the half width of what isn't wing.
-func _winged(id: String, tall: float, body: float) -> Node3D:
+static func winged(id: String, tall: float, body: float) -> Node3D:
 	var hold := KitForms.model(DIR_MODELS + id + ".glb", tall)
 	var mat := ShaderMaterial.new()
 	mat.shader = Shader.new()
@@ -261,7 +261,7 @@ func _seat(up: float, ahead: float) -> Vector3:
 
 func _bring_king() -> void:
 	var kc := creature("king_frog", "", 1.7, _seat(0, 1.5), 28.0, "idle")
-	var wings := _winged("moth_wings", 1.5, 0.12)
+	var wings := winged("moth_wings", 1.5, 0.12)
 	_king_wings = wings.get_meta("mat")
 	wings.position = Vector3(0, 0.45, -0.32)
 	kc.add_child(wings)

@@ -3267,7 +3267,8 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			return   # its keeper is the one with the story
 		"tale":   # what her answers to Nanny Thrupp's story leave here (TaleMarks)
 			TaleMarks.attach(self, String(it["what"]), pos, yaw)
-			_blockers.append({"c": p, "r": float(it.get("block", 1.3))})
+			if String(it["what"]) == "plinth":   # the rest are only in the way once they are there
+				_blockers.append({"c": p, "r": float(it.get("block", 1.3))})
 		"rope_stake":
 			RopeWalk.stake(self, pos)
 			_blockers.append({"c": p, "r": 0.3})

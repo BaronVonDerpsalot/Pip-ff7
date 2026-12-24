@@ -199,6 +199,8 @@ func run(verb: String, args: PackedStringArray) -> void:
 			_spot_step(plain, opt)
 		"festoon":
 			_festoon()
+		"sky":   # sky moth: what is still asleep crosses the stars, if that is how the player told it (TaleSky)
+			(host.get_node(^"TaleSky") as TaleSky).cross()
 		"skylanterns":
 			_sky_lanterns(plain)
 		"fireworks":
