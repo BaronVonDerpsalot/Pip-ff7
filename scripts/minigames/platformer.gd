@@ -1141,6 +1141,7 @@ func _kick_up(at: Vector2, colour: Color, many: int, speed: float) -> void:
 
 
 func _win() -> void:
+	MinigameLink.went("great" if tumbles == 0 else "won", tumbles)
 	state = State.WON
 	_state_time = 0.0
 	var tenths := maxi(1, roundi(time_played * 10.0))
@@ -1213,6 +1214,7 @@ func _die(why: String) -> void:
 		return
 	death_reason = why
 	tumbles += 1
+	MinigameLink.went("close" if pos.x >= level.width * 0.6 else "low", tumbles)
 	state = State.DEAD
 	_state_time = 0.0
 	_play("fall")

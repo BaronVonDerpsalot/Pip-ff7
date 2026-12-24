@@ -16,6 +16,11 @@ static var _return := {}
 static var _current: MinigameLink
 static var _leaving := false
 
+## How a go went, worst to best. "left" is a go nobody finished: walked out, or skipped.
+const HOW: Array[String] = ["left", "low", "close", "won", "great"]
+## How the visit to the last game went, for its host to talk about: {game, how, score}, {} once it has been said.
+static var _went := {}
+
 ## For a game played in the place (MinigamePlace): called instead of a scene change on leaving.
 var _on_leave := Callable()
 
@@ -48,6 +53,7 @@ static func start_game(tree: SceneTree, game_id: String, back_to: String, positi
 	if scene == "" or back_to == "" or busy():
 		return
 	_return = {"screen": back_to, "position": position, "heading": heading}
+	_went = {"game": game_id, "how": "left", "score": 0}
 	_hush(game)
 	GameState.set_flag("played_" + game_id)
 	var link := MinigameLink.new()
@@ -61,6 +67,7 @@ static func start_game(tree: SceneTree, game_id: String, back_to: String, positi
 static func start_here(tree: SceneTree, game_id: String, on_leave: Callable) -> void:
 	if busy():
 		return
+	_went = {"game": game_id, "how": "left", "score": 0}
 	_hush(MinigameSpots.minigames().get(game_id, {}))
 	GameState.set_flag("played_" + game_id)
 	var link := MinigameLink.new()
@@ -82,8 +89,31 @@ static func active() -> bool:
 	return _current != null
 
 
+## A game says how a go went (one of HOW) as its win or lose card comes up. The best go of the visit is the one its host
+## talks about; between two alike, the later. `score` is what {score} in the host's words stands for.
+static func went(how: String, score := 0) -> void:
+	if _current == null or HOW.find(how) < HOW.find(_went.get("how", "left")):
+		return
+	_went = {"game": _current._game_id, "how": how, "score": score}
+
+
+## The same, for a game that counts up to a number: won at `goal`, great at `great`, close from six tenths of the way.
+static func went_by(score: int, goal: int, great: int) -> void:
+	went("great" if score >= great else "won" if score >= goal else "close" if score >= goal * 0.6 else "low", score)
+
+
+static func how_it_went() -> Dictionary:
+	return _went
+
+
+## The host has said it, or Pip has wandered off.
+static func forget_went() -> void:
+	_went = {}
+
+
 ## Forgets an in-place game whose world has gone, without calling back into it.
 static func drop() -> void:
+	_went = {}
 	MinigameAssist.dismiss()
 	if _current != null:
 		if _current.get_parent() != null:

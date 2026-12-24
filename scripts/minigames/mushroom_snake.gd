@@ -20,6 +20,8 @@ const GULP_SOUND := preload("res://assets/audio/skim/plop.ogg")
 
 ## Ice creams that win the game.
 const WIN_SCORE := 15
+## Ice creams, encore and all, that the snail has special words for.
+const GREAT_SCORE := 25
 ## Seconds he teeters at a wall or his tail before he crashes.
 const TEETER := 0.3
 const EASY_TEETER := 0.7
@@ -526,6 +528,7 @@ func _eat() -> void:
 
 
 func _win() -> void:
+	MinigameLink.went_by(_score, WIN_SCORE, GREAT_SCORE)
 	GameState.set_flag(DONE_FLAG)
 	_prev = _cells.duplicate()
 	_treat = Vector2i(-1, -1)
@@ -545,6 +548,7 @@ func _win() -> void:
 
 
 func _crash() -> void:
+	MinigameLink.went_by(_score, WIN_SCORE, GREAT_SCORE)
 	_state = "over"
 	_teetering = false
 	_play(PipSounds.fart_stream(), 0.8)

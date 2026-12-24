@@ -1156,8 +1156,13 @@ func _lake_game_probe() -> void:
 	await get_tree().create_timer(1.2).timeout
 	Input.action_release("ui_cancel")
 	_check(place_game == null and not MinigameLink.active() and not _int_busy and _cam_follow, "holding Esc or B leaves: Pip and the camera are free")
-	await get_tree().create_timer(1.0).timeout
+	print("PROBE Pip comes back %.1f m from the donkey" % Vector2(_pip.position.x, _pip.position.z).distance_to(host_at))
+	await get_tree().create_timer(3.0).timeout
+	_check(_story.busy and MinigameLink.how_it_went().get("score", 0) > 0, "the donkey talks about the throw by himself")
 	await _lake_shot("lake_game_after")
+	while _story.busy or _starting:
+		await _press_talk()
+	await get_tree().create_timer(0.5).timeout
 	Input.action_press("move_down")
 	await get_tree().create_timer(0.8).timeout
 	Input.action_release("move_down")
@@ -1223,6 +1228,7 @@ func _host_probe(spot: Dictionary) -> void:
 		await get_tree().create_timer(0.3).timeout
 	if spot.has("won_talk"):
 		await _host_thanks_probe(spot, sp)
+	await _host_after_probe(spot)
 
 
 ## Once the game is won the host speaks first, pays, and has done with it. One that is waiting for the story says so.
@@ -1253,6 +1259,29 @@ func _host_thanks_probe(spot: Dictionary, sp: Dictionary) -> void:
 	while _starting and Time.get_ticks_msec() - t0 < 120000:
 		await _press_talk()
 	_check(GameState.pebbles == had + MinigameSpots.WIN_PEBBLES and not _story.busy, "%s: and pays, once" % id)
+
+
+## Back from a bad go and from a very good one, the host says so by themselves, once.
+func _host_after_probe(spot: Dictionary) -> void:
+	var id: String = spot["minigame"]
+	for how: String in ["low", "won" if spot.has("sets") else "great"]:
+		MinigameLink.start_here(get_tree(), id, func() -> void: pass)
+		MinigameLink.went(how, 3 if how == "low" else 27)
+		MinigameLink.leave()
+		var t0 := Time.get_ticks_msec()
+		while not _story.busy and Time.get_ticks_msec() - t0 < 20000:
+			await get_tree().process_frame
+		var box := get_tree().get_first_node_in_group(&"dialogue_box") as DialogueBox
+		var spec := MinigameSpots.word_due(spot)
+		var said := DialogueBox.load_conversation(spec.get_slice(" ", 0), spec.get_slice(" ", 1))
+		_check(box != null and not said.is_empty() and box.text_at(0) == said[0]["text"], "%s: `%s` plays by itself" % [id, spec])
+		if box != null:
+			await get_tree().create_timer(2.5).timeout
+			await _still("%s_after_%s" % [id, how])
+		while _starting and Time.get_ticks_msec() - t0 < 120000:
+			await _press_talk()
+		await get_tree().create_timer(0.8).timeout
+		_check(not _story.busy and MinigameSpots.word_due(spot) == "", "%s: and only once" % id)
 
 
 ## `-- --stage-games [--game=dance_off] [--shot=<dir>]`: the minigames with a `stage` in spots.json, each started from its
