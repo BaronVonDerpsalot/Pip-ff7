@@ -47,6 +47,16 @@ func test_every_item_has_its_own_number() -> void:
 		seen[no] = it["id"]
 
 
+func test_every_item_says_who_judges_it() -> void:
+	for it in ReviewList.items():
+		check(it.get("who", "") in ReviewList.GROUPS, "%s: \"who\" is not one of %s" % [it["id"], ReviewList.GROUPS])
+	var last := 0
+	for it in ReviewList.pending():
+		var at := ReviewList.GROUPS.find(ReviewList.who_of(it))
+		check(at >= last, "%s: the list isn't a group at a time" % it["id"])
+		last = at
+
+
 func test_verdicts_are_remembered() -> void:
 	var items := ReviewList.items()
 	var first := items[0]

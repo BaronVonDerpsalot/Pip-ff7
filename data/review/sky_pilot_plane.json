@@ -1,5 +1,6 @@
 {
 	"no": 175,
+	"who": "me",
 	"title": "The sky pilot's new biplane",
 	"look": ["Play the dev log and watch to the very end (Esc or B skips out). Do the plane, Pip and his passenger in it look right?"],
 	"pr": 639, "card": "THE-263", "added": "2026-12-24", "order": 40,

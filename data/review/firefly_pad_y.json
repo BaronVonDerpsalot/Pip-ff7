@@ -1,5 +1,6 @@
 {
 	"no": 64,
+	"who": "claude",
 	"title": "Ask Firefly on the control pad",
 	"look": [
 		"Press Y on the pad (or on the keyboard) while walking: she tells you what to do next. It's in Options, Controls too, if you want another button."
