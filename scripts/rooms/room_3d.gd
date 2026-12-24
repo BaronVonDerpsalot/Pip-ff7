@@ -729,9 +729,16 @@ func float_word(words: String, at: Vector3, colour := Color("fff1d0"), big := 0.
 func stand() -> void:
 	rester.alone = 0.0
 	rester.pose.sit = 0.0
+	rester.pose.perch = 0.0
 	rester.pose.lie = 0.0
 	rester.pose.doze = 0.0
 	rester.leaf.on = false
+
+
+## Sits him up on the stool he has been `put` at, its top `high` metres off the floor. `stand` gets him down.
+func perch(high: float) -> void:
+	rester.pose.seat = high / pip.scale.x
+	rester.pose.perch = 1.0
 
 
 ## Puts him at `at` facing `yaw`, for a scene or a game that has his controls.

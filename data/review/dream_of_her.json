@@ -9,7 +9,7 @@
 	"pr": 535,
 	"card": "THE-245",
 	"added": "2026-12-23",
-	"order": 16,
+	"order": -180,
 	"jump": {
 		"chapter": "wk_night",
 		"flags": {

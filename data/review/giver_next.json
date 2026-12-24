@@ -9,7 +9,7 @@
 	],
 	"card": "THE-242",
 	"added": "2026-12-23",
-	"order": 45,
+	"order": -192,
 	"jump": {
 		"chapter": "wk_tutorial",
 		"quest": "lost_tadpoles",

@@ -25,14 +25,25 @@ static func is_level(id: String) -> bool:
 static func build(src: Mesh, level: String, height: float) -> Mesh:
 	if level == "ORIG":
 		return src
+	return joined(src, arrays_of(src).map(func(arrays: Array) -> Array: return shape(arrays, level, height)))
+
+
+## The three steps of `build`, for making a level on another thread. Only `shape` may run there: the other two talk to the
+## renderer, which answers on the main thread, so a main thread waiting for them would wait for ever.
+static func arrays_of(src: Mesh) -> Array:
+	return range(src.get_surface_count()).map(func(s: int) -> Array: return src.surface_get_arrays(s))
+
+
+static func shape(arrays: Array, level: String, height: float) -> Array:
+	if GLITCH.has(level):
+		return _glitch(arrays, GLITCH[level], height)
+	return _voxel(arrays, height / float(VOXEL[level])) if VOXEL.has(level) else []
+
+
+static func joined(src: Mesh, surfaces: Array) -> Mesh:
 	var out := ArrayMesh.new()
-	for s in src.get_surface_count():
-		var arrays := src.surface_get_arrays(s)
-		var made: Array = []
-		if GLITCH.has(level):
-			made = _glitch(arrays, GLITCH[level], height)
-		elif VOXEL.has(level):
-			made = _voxel(arrays, height / float(VOXEL[level]))
+	for s in surfaces.size():
+		var made: Array = surfaces[s]
 		if made.is_empty():
 			continue
 		var flags := 0

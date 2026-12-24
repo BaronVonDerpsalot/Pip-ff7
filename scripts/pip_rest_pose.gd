@@ -32,6 +32,12 @@ var wipe := 0.0
 var wipe_stroke := 0.0
 var pocket := 0.0
 
+## 0 standing to 1 sitting up on a stool, his legs over the front of it. `seat` is how high the top of the stool is over his
+## feet, in his model's units; `swing` kicks his feet, -1 to 1.
+var perch := 0.0
+var seat := 1.4
+var swing := 0.0
+
 const WIPE_SWING := 46.0
 const WIPE_KNEE := 40.0
 
@@ -62,6 +68,15 @@ const PUFF_CHEST := -7.0
 const PEEK_OPEN := 0.6
 ## Degrees his chin comes up when he rests his eyes on his feet, to blow at the leaf over him.
 const CHIN_UP := -20.0
+## On a stool: his hips over the seat (model units), and how his legs bend over its edge, in degrees.
+const PERCH_HIPS := 0.36
+const PERCH_THIGHS := -80.0
+const PERCH_SHINS := 68.0
+const PERCH_SWING := 18.0
+## His hands come in off his sides and forward on to his knees.
+const PERCH_ARMS_IN := 24.0
+const PERCH_ARMS_ON := 34.0
+const HIPS_STAND := 0.91
 
 
 func _process_modification() -> void:
@@ -80,6 +95,8 @@ func _process_modification() -> void:
 		_wipe_feet(skeleton)
 	if pocket > 0.0:
 		_reach_pocket(skeleton)
+	if perch > 0.0:
+		_sit_up(skeleton)
 	if (sit <= 0.0 and lie <= 0.0 and sink <= 0.0 and doze <= 0.0):
 		return
 	var hips := skeleton.find_bone("hips")
@@ -106,6 +123,19 @@ func _process_modification() -> void:
 				skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_pose_rotation(bone).slerp(shut_lids[lid], doze * (1.0 - PEEK_OPEN * maxf(peek * (1.0 if lid.ends_with(".L") else -1.0), 0.0))))
 		_pitch(skeleton, "chest", PUFF_CHEST * breath)
 		_pitch(skeleton, "head", CHIN_UP * doze * (1.0 - maxf(sit, lie)))
+
+
+## Up on a stool, legs hanging. Hands down on his thighs.
+func _sit_up(skeleton: Skeleton3D) -> void:
+	var hips := skeleton.find_bone("hips")
+	var at := skeleton.get_bone_pose_position(hips)
+	at.y += (seat + PERCH_HIPS - HIPS_STAND) * perch
+	skeleton.set_bone_pose_position(hips, at)
+	for side: Array in [[".L", 1.0], [".R", -1.0]]:
+		_pitch(skeleton, "thigh" + String(side[0]), PERCH_THIGHS * perch)
+		_pitch(skeleton, "shin" + String(side[0]), (PERCH_SHINS + PERCH_SWING * swing * float(side[1])) * perch)
+		_turn(skeleton, "upper_arm" + String(side[0]), Vector3.BACK, -PERCH_ARMS_IN * float(side[1]) * perch)
+		_pitch(skeleton, "upper_arm" + String(side[0]), -PERCH_ARMS_ON * perch)
 
 
 ## One foot scrapes back along the mat and lifts forward again, twice, then the other. He leans into it.
