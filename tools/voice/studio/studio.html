@@ -75,7 +75,7 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
 const count = l => (data.takes[l.id] || []).length;
 const done = l => count(l) >= l.takes;
 // Lines the game has a slot for (voice-studio.md). Keep in step with what scripts/ actually plays.
-const inGame = l => /^(hello_(l[123]|hi)|pip_name|pip_mynameis|snap_.+)$/.test(l.id);
+const inGame = l => /^(hello_(l[123]|hi)|pip_name|pip_mynameis|snap_.+|hoi_(classic|short|then)|move_(jump|land|fall|splash|pant)|react_(yay|yes|no|oh|sorry|uhoh)|feel_(laugh|hum|sigh)|fart_(oops|relief|proud)|game_(miss|again|throw))$/.test(l.id);
 const READY = "Ready. Press Space (or Record) and say the big words.";
 function say(text, kind) { $("state").textContent = text; $("state").className = kind || ""; }
 
