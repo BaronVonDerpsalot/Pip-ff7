@@ -20,12 +20,15 @@ func test_simple_graphics_is_still_a_player() -> void:
 	check(not RendererRelaunch.players_run(["--probe"]), "a probe is taken for a player")
 
 
-func test_vulkan_only_where_direct3d_fails() -> void:
-	var nvidia := "NVIDIA GeForce GTX 1050 Ti"
-	check(RendererRelaunch.wants_vulkan("d3d12", "Intel(R) UHD Graphics 630", false), "Intel graphics stay on Direct3D 12, where the title dies")
-	check(not RendererRelaunch.wants_vulkan("vulkan", "Intel(R) UHD Graphics 630", true), "a game already on Vulkan would restart")
-	check(not RendererRelaunch.wants_vulkan("d3d12", nvidia, false), "a card that works was moved off Direct3D 12")
-	check(RendererRelaunch.wants_vulkan("d3d12", nvidia, true), "a card that lost the picture is put back on Direct3D 12")
+func test_the_right_driver_for_the_card() -> void:
+	var amd := "AMD Radeon(TM) Graphics"
+	var intel := "Intel(R) UHD Graphics 630"
+	check(RendererRelaunch.driver_for(amd, []) == "vulkan", "the game doesn't start on Vulkan")
+	check(RendererRelaunch.driver_for(amd, ["vulkan"]) == "d3d12", "a card lost on Vulkan is put back on it")
+	check(RendererRelaunch.driver_for(amd, ["d3d12"]) == "vulkan", "a card lost on Direct3D 12 is put back on it")
+	check(RendererRelaunch.driver_for(amd, ["vulkan", "d3d12"]) == "", "with both lost it never tries simple graphics")
+	check(RendererRelaunch.driver_for(intel, []) == "vulkan", "Intel can be put on Direct3D 12, where the title dies")
+	check(RendererRelaunch.driver_for(intel, ["vulkan"]) == "", "Intel goes to Direct3D 12 after losing Vulkan")
 
 
 func test_title_says_nothing_without_updates() -> void:
