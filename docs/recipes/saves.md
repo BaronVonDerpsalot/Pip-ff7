@@ -41,6 +41,9 @@ moment, a new item). Code: `scripts/game_state.gd`, `scripts/save_game.gd`, `scr
 ## Trying to break it
 `tools/break_probe/` has `damage.tscn` (damaged saves and settings), `soak.tscn` (round after round of scenes, printing what
 memory holds; `--stay=wickwater_3d` for one place), `quit.tscn` (close the game mid-scene) and `sizes.tscn` (screen sizes).
+`skip.tscn` skips every scene Cancel may
+skip (moments and quest openings) at several moments and loads over each; run one with `-- --bot --as-gift --scene=<id>`,
+as all of them take over ten minutes.
 `monkey.tscn` presses random keys and pad buttons round Wickwater in any chapter and checks after every burst that Pip can
 still walk; `games.tscn` does the same in every minigame and the murk fight, with the pad pulled out and an alt-tab. Run both
 after adding a game, a menu or anything that takes the controls away; a new game is picked up by itself.

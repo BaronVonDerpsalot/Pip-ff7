@@ -13,7 +13,8 @@ const SCENES: Array[String] = [
 	"res://scenes/minigames/fart_flight.tscn", "res://scenes/minigames/symbol_sudoku.tscn",
 	"res://scenes/minigames/tune_choir.tscn", "res://scenes/minigames/stone_skimming.tscn",
 	"res://scenes/rhythm/frog_choir.tscn", "res://scenes/rhythm/dance_off.tscn", "res://scenes/rhythm/lullaby.tscn",
-	"res://scenes/rhythm/mushroom_stack.tscn", "res://scenes/credits.tscn", "res://scenes/ending.tscn",
+	"res://scenes/rhythm/mushroom_stack.tscn", "res://scenes/credits.tscn", "res://scenes/ending.tscn", "res://scenes/devlog_credits.tscn", "res://scenes/extras.tscn",
+	"res://scenes/minigames/zorbing.tscn",
 ]
 const BUTTONS: Array[String] = ["move_up", "move_down", "move_left", "move_right", "talk", "fart", "run_toggle", "cancel"]
 
