@@ -1445,10 +1445,12 @@ const MOMENTS := {
 	"reed_row_foot": {"chapter": "wk_visitors", "at": Vector2(60, 0)},
 	"baths_silent": {"chapter": "wk_visitors", "at": Vector2(-20, 400)},
 	"murk_push": {"chapter": "wk_murk", "npc": "toad_stomper", "at": Vector2(8, 200), "leaves": "wickwater_done", "wake": ["organ_1", "organ_2", "organ_3"],
-			"flags": ["murk_arrived"]},
+			"flags": ["murk_arrived"], "piano": true},
 	"committee_vote": {"chapter": "wk_road", "at": Vector2(0, -222)},
 }
 
+
+const AT_PIANO := 1.0e6   # skip it while Pip is playing
 
 ## Probe (`-- --moments [--only=a,b]`): each district's moment starts by itself, plays to the end and hands everything back; and Cancel
 ## skips it, a second or so in and again halfway, with the story just as far on and nothing left behind.
@@ -1468,8 +1470,8 @@ func _moments_probe() -> void:
 			_check(MOMENTS.has(id), "%s is in MOMENTS" % id)
 			continue
 		var m: Dictionary = MOMENTS[id]
-		for skip_at: float in [-1.0, 1.2, 9.0]:
-			var how := "played" if skip_at < 0.0 else "skipped after %.0f s" % skip_at
+		for skip_at: float in [-1.0, 1.2, 9.0] + ([AT_PIANO] if m.has("piano") else []):
+			var how := "played" if skip_at < 0.0 else ("skipped at the piano" if skip_at == AT_PIANO else "skipped after %.0f s" % skip_at)
 			GameState.reset()
 			QuestLog.refresh(true)
 			StorySpine.jump(m["chapter"])
@@ -1494,7 +1496,7 @@ func _moments_probe() -> void:
 			_check(_story.busy and GameState.get_flag("cutscene:" + id) == true, "%s: starts" % id)
 			var s := 0.0
 			while _story.busy and s < 200.0:
-				if skip_at >= 0.0 and s >= skip_at:
+				if skip_at >= 0.0 and s >= skip_at or skip_at == AT_PIANO and _story.cinema.night != null and _story.cinema.night._state == "playing":
 					await _press("cancel")
 					skip_at = INF
 					s = 190.0   # it has ten seconds to be over
