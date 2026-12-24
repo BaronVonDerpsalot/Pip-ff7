@@ -5,6 +5,8 @@ extends Node3D
 ##     scout=OC.c,BG.a1   two stills of each place, to choose where to film
 ##     shot=<name>[,..]   those shots from FilmShots, one JPEG a frame
 ##     every=12           only one frame in so many, for a quick look
+##     check              with shot=: draws nothing (so --headless will do) and lists whoever blinks in or out of the picture,
+##                        jumps, or walks on the spot
 ## The song, the pictures and the film stay out of the repo.
 
 const TOWN := "res://scenes/wickwater_3d.tscn"
@@ -24,7 +26,7 @@ func _ready() -> void:
 	out = _opts.get("out", out)
 	DirAccess.make_dir_recursive_absolute(out)
 	seed(300)
-	if RenderingServer.get_current_rendering_method() != "forward_plus":   # it falls back to the plain look without a word
+	if RenderingServer.get_current_rendering_method() != "forward_plus" and not _opts.has("check"):   # it falls back to the plain look without a word
 		push_error("FILM needs Forward+, and this run has %s" % RenderingServer.get_current_rendering_method())
 		get_tree().quit(1)
 		return
@@ -92,7 +94,7 @@ func hide_marks() -> void:
 		var g := n as GeometryInstance3D
 		var size := (g as MeshInstance3D).get_aabb().size if g is MeshInstance3D else Vector3.ZERO
 		var beam := absf(size.y - 7.0) < 0.05 and size.x < 1.2 and g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if beam or (g is Label3D and not String(g.get_path()).contains("GateSign")):
+		if beam or (g is Label3D and not g.has_meta("painted") and not String(g.get_path()).contains("GateSign")):
 			g.layers = 0   # the game turns some of them on and off itself
 
 
@@ -211,6 +213,8 @@ func _serve() -> void:
 			_opts[a.get_slice("=", 0)] = a.get_slice("=", 1)
 		if words.begins_with("cover="):
 			await _list_cover()
+		elif words.begins_with("view="):
+			await _views()
 		else:
 			await _film()
 		DirAccess.remove_absolute(ask)
@@ -231,6 +235,10 @@ func _film() -> void:
 			DirAccess.remove_absolute(dir.path_join(f))
 		await shots.begin(named)
 		var frames := roundi(shots.seconds(named) * FPS)
+		if _opts.has("check"):
+			await _check(shots, named, frames)
+			shots.end()
+			continue
 		for f in frames:
 			shots.step(f / FPS)
 			if f % every == 0 or f == frames - 1:
@@ -243,3 +251,38 @@ func _film() -> void:
 		shots.end()
 		print("FILM %s: %d frames, %.0f s" % [named, frames, (Time.get_ticks_msec() - since) / 1000.0])
 	shots.close()
+
+
+## Goes through a shot without drawing it, looking for the things that spoil it.
+func _check(shots: RefCounted, named: String, frames: int) -> void:
+	var was := {}
+	var still_for := {}
+	for f in frames:
+		shots.step(f / FPS)
+		var seen := {}
+		for d: Dictionary in shots._d:
+			var clip := String((d["anim"] as AnimationPlayer).current_animation)
+			seen["pip%d" % shots._d.find(d)] = [d["pip"], clip in ["anime/run", "pip_walk", "pip_creep", "pip_run"]]
+		for v: Dictionary in shots._folk():
+			seen["folk %s %s" % [v.get("story", ""), (v["node"] as Node).name]] = [v["node"], false]
+		for k: String in seen:
+			var n := seen[k][0] as Node3D
+			var mid := n.global_position + Vector3.UP * 0.5
+			var on := n.is_visible_in_tree() and n.scale.length() > 0.05 and cam.is_position_in_frustum(mid)
+			var px := cam.unproject_position(mid) / get_viewport().get_visible_rect().size if on else Vector2.ZERO
+			if was.has(k):
+				var old: Array = was[k]
+				if on != bool(old[0]):
+					var p: Vector2 = px if on else old[2]
+					if n.is_visible_in_tree() != bool(old[3]):
+						print("CHECK %s f%d %s %s at (%.2f, %.2f), %.1f m off" % [named, f, k, "appears" if on else "vanishes", p.x, p.y,
+								cam.position.distance_to(mid)])
+				elif on and k.begins_with("folk") and mid.distance_to(old[1]) > 0.5:
+					print("CHECK %s f%d %s jumps %.1f m" % [named, f, k, mid.distance_to(old[1])])
+				var stuck := on and bool(seen[k][1]) and mid.distance_to(old[1]) < 0.004
+				still_for[k] = int(still_for.get(k, 0)) + 1 if stuck else 0
+				if still_for[k] == 5:
+					print("CHECK %s f%d %s walks on the spot at (%.2f, %.2f)" % [named, f, k, px.x, px.y])
+			was[k] = [on, mid, px, n.is_visible_in_tree()]
+		await get_tree().process_frame
+	print("CHECKED %s, %d villagers in it, %d kept out, %d held" % [named, shots._there.size(), shots._away.size(), shots._held.size()])

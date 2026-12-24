@@ -44,12 +44,15 @@ const MOWN := {
 	"split_b2": [Vector3(268, -68, 5), Vector3(272, -72, 6)], "split_b3": [Vector3(-2, 212, 4)],
 }
 const RUN := 9.0              ## metres a second, his anime run
+const RUN_ON := 0.7           ## and how much of a dash he runs before it and after it, so that he comes and goes out of sight
 const TOWN := Vector2(0, 0)
 const ROAD := Vector2(0, 62)  ## the straight road south out of Market Square
 const STALL := Vector2(6.6, -16.2)
 const HOUSE_A := Vector2(15.4, 25.1)
 const HOUSE_B := Vector2(23.3, 18.1)
 ## Where the camera stands in Market Square for the pops, and what it looks at.
+const HOUSE_C := Vector2(19.0, 12.2)
+const ROOFS_EYE := Vector3(2.4, 2.1, 16.5)
 const SQUARE_EYE := Vector2(-9.0, 4.0)
 const SQUARE_AIM := Vector2(4.0, -6.0)
 const NEW := "res://assets/new_models/"
@@ -68,6 +71,11 @@ var _layer := CanvasLayer.new()
 var _rng := RandomNumberGenerator.new()
 var _spot := Vector3.ZERO     # worked out once a shot, for whatever it needs
 var _things: Array[Node3D] = []
+var _room: Array[Array] = []  # places the shot needs clear: [where, metres, whether it is the camera's]
+var _there := {}              # villagers in the shot from its first picture
+var _away := {}               # and those kept out of it
+var _moved := {}              # what of the town was put elsewhere or out of sight for the shot: where it was
+var _held := {}               # and those told to stand still, with their record
 
 
 func _init(f: Node3D) -> void:
@@ -100,10 +108,15 @@ func begin(named: String) -> void:
 	tint = {"morning": Color.WHITE, "golden": Color(1.0, 0.92, 0.80), "dusk": Color(0.98, 0.78, 0.80), "bluehour": Color(0.72, 0.62, 0.86)}[_time_of_day(named)]
 	await call("_set_" + named)
 	film.hide_marks()
+	if named.contains("stall") or named in ["split_b1", "night_dash3"]:
+		_ready_stall()
 	if _place(named) == TOWN:
 		film.mow(STALL, 3.4)
 	for m: Vector3 in MOWN.get(named, []):   # x, z, and how far round it
 		film.mow(Vector2(m.x, m.y), m.z)
+	for i in 16:   # the villagers find their places
+		await film.get_tree().process_frame
+	_cast()
 
 
 func _place(named: String) -> Vector2:
@@ -130,12 +143,16 @@ func _time_of_day(named: String) -> String:
 
 
 func step(t: float) -> void:
+	_play_to(t)
+	_hold_folk()
+
+
+func _play_to(t: float) -> void:
 	call("_do_" + _shot, t)
 	for p in _pops:
 		_step_pop(p, t)
 	for p in _puffs:
 		_step_puff(p, t)
-	_clear_path()
 
 
 func end() -> void:
@@ -148,9 +165,19 @@ func end() -> void:
 	_d.clear()
 	_things.clear()
 	_flock = null
-	for d: Dictionary in film.host.get("_active_npcs"):
-		if is_instance_valid(d.get("node")):
-			(d["node"] as Node3D).visible = true
+	for v in _folk():
+		if _held.has(v["node"]):
+			v.erase("reacting")
+		if not v.has("inside"):
+			_see(v["node"], true)
+	_away.clear()
+	_held.clear()
+	_there.clear()
+	for n: Node3D in _moved:
+		if is_instance_valid(n):
+			n.transform = _moved[n]
+			n.visible = true
+	_moved.clear()
 
 
 # --- what the shots are made of --------------------------------------------------------------------------------
@@ -228,8 +255,8 @@ func _act(d: Dictionary, at: Vector3, yaw: float, clip: StringName, poses := {},
 ## Dashes one from `a` to `b` between two moments of the shot, and hides him the rest of the time.
 func _dash(d: Dictionary, a: Vector3, b: Vector3, from: float, to: float, t: float) -> void:
 	var k := (t - from) / (to - from)
-	_act(d, a.lerp(b, clampf(k, 0.0, 1.0)), atan2(b.x - a.x, b.z - a.z), &"anime/run", {}, t, 1.35)
-	(d["pip"] as Node3D).visible = k >= 0.0 and k <= 1.0
+	_act(d, a.lerp(b, clampf(k, -RUN_ON, 1.0 + RUN_ON)), atan2(b.x - a.x, b.z - a.z), &"anime/run", {}, t, 1.35)
+	(d["pip"] as Node3D).visible = k >= -RUN_ON and k <= 1.0 + RUN_ON
 
 
 ## Cartwheels one along from `a` to `b`, `turns` times over.
@@ -286,32 +313,100 @@ func _shadow_only(d: Dictionary, dark := 0.05) -> void:
 				mat.set_shader_parameter("tex_bright", 1.0)
 
 
-## Villagers keep out of the way of the shot, and of the camera.
-func _clear_path() -> void:
+## How near the camera a villager may be in this shot.
+func _camera_room() -> float:
+	if _shot in ["dash_fin", "night_fins", "night_crate", "dash_crate", "night_barrels", "dash_tree"]:
+		return 9.0
+	if _shot in ["dawn_street", "dash_street", "night_dash2", "night_dash4"] or _shot == "hide_post":   # seen through a long lens
+		return 14.0
+	if _shot.contains("stall") or _shot == "split_b1" or _shot == "boom_far":
+		return 7.5
+	if _shot.begins_with("bang") or _shot.begins_with("hide_b"):
+		return 5.0
+	return 5.5
+
+
+## Before the first picture: runs through the shot unseen to learn where the camera and the Pips will go, and sends away
+## whoever stands there. Nobody comes or goes after that (`_hold_folk`), so no villager ever blinks out of the picture.
+func _cast() -> void:
+	_room.clear()
+	_away.clear()
+	_held.clear()
+	var last := seconds(_shot)
+	var clear := _camera_room()
+	var t := 0.0
+	while t <= last:
+		_play_to(t)
+		_room.append([film.cam.position, clear, true])
+		for d in _d:
+			if (d["pip"] as Node3D).visible and not d.has("mixes"):
+				_room.append([(d["pip"] as Node3D).global_position, 1.7, false])
+		t += 0.1
+	for v: Dictionary in _folk():
+		if _in_the_way(v, 0.0) or v.has("inside") or not (v["node"] as Node3D).visible \
+				or (v["node"] as Node3D).scale.x < _full_size(v) * 0.98:
+			_away[v["node"]] = true
+		else:
+			_there[v["node"]] = true
+
+
+func _folk() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for v: Dictionary in film.host.get("_active_npcs"):
+		if is_instance_valid(v.get("node")):
+			out.append(v)
+	return out
+
+
+func _full_size(v: Dictionary) -> float:
+	for s: Dictionary in (film.host.get("_routines") as Object).get("states"):
+		if is_same(s["n"], v):
+			return (s["scale"] as Vector3).x
+	return 0.0
+
+
+func _in_the_way(v: Dictionary, more: float) -> bool:
+	var there := (v["node"] as Node3D).global_position
+	if _flock != null and _place(_shot) != TOWN and absf(there.x - ROAD.x) < 7.0 + more:
+		return true
+	if _moved.has(v["node"]):   # the frog minds the stall, whatever happens
+		return false
+	for r: Array in _room:
+		if there.distance_to(r[0]) < float(r[1]) + more:
+			return true
+	return false
+
+
+## The villagers during the shot: whoever is away stays away, and whoever is there stops short of the Pips and the camera
+## and doesn't go home.
+func _hold_folk() -> void:
 	for l: Node in film.get_tree().get_nodes_in_group(&"speech"):
 		(l as VisualInstance3D).layers = 0
-	var clear := 2.8
-	if _shot in ["dash_fin", "night_fins", "night_crate", "dash_crate", "night_barrels", "dash_tree"]:
-		clear = 9.0
-	elif _shot == "hide_post":
-		clear = 14.0
-	elif _shot.contains("stall") or _shot == "split_b1" or _shot == "boom_far":
-		clear = 7.5
-	elif _shot.begins_with("bang") or _shot.begins_with("hide_b"):
-		clear = 5.0
-	for v: Dictionary in film.host.get("_active_npcs"):
-		var n := v.get("node") as Node3D
-		if n == null:
+	var going := {}
+	for s: Dictionary in (film.host.get("_routines") as Object).get("states"):
+		if s["phase"] == "vanish" or (s.get("home_after", false) and s["phase"] == "walk" and (s["goal"] as Vector2).distance_to(s["pos"]) < 0.5):
+			going[s["node"]] = s["scale"]
+	for v in _folk():
+		var n := v["node"] as Node3D
+		if not _there.has(n):
+			_away[n] = true
+		if _away.has(n):
+			_see(n, false)
 			continue
-		var there := n.global_position
-		if there.distance_to(film.cam.position) < clear:
-			n.visible = Vector2(there.x, there.z).distance_to(STALL) < 1.6   # the frog minds the stall
-			continue
-		for d in _d:
-			if there.distance_to((d["pip"] as Node3D).position) < 1.7 and not d.has("mixes"):
-				n.visible = false
-		if _flock != null and _place(_shot) != TOWN and absf(there.x - ROAD.x) < 7.0:
-			n.visible = false
+		if not _held.has(n) and not v.has("reacting") and (going.has(n) or _in_the_way(v, 0.25)):
+			_held[n] = v
+			v["reacting"] = true   # the routines leave whoever has this alone
+			for a: AnimationPlayer in n.find_children("*", "AnimationPlayer", true, false):
+				SharedClips.stand(a)
+		if _held.has(n) and going.has(n):
+			n.scale = going[n]
+
+
+func _see(n: Node3D, on: bool) -> void:
+	n.visible = on
+	var blob: Variant = n.get_meta("blob") if n.has_meta("blob") else null
+	if is_instance_valid(blob):
+		(blob as Node3D).visible = on
 
 
 ## A Pip who pops up at `beat` of the shot: `at` is where his feet end up, `from` where he comes from (added to it).
@@ -389,33 +484,42 @@ func _step_puff(p: Dictionary, t: float) -> void:
 			b.scale = Vector3.ONE * (0.45 * (1.0 - k * k) * (0.7 + 0.3 * sin(i * 1.7)) * float(p["size"]))
 
 
-## The highest thing at a spot, by dropping a ray on the meshes there.
-func _roof(p: Vector2) -> float:
+## The highest thing at a spot, by dropping a ray on the meshes there. `among`: from `_tall`, when many spots are asked about.
+func _roof(p: Vector2, among: Array[Array] = []) -> float:
 	var best: float = film.ground(p)
-	for f: Array in film.cover(p, 9.0, 3.0, 30.0):
+	for f: Array in (_tall(p, 9.0) if among.is_empty() else among):
 		var box: AABB = f[0]
-		if box.position.y > 2.0:   # smoke, bunting, lanterns
+		if p.x < box.position.x or p.x > box.end.x or p.y < box.position.z or p.y > box.end.z:
 			continue
+		var at: Transform3D = f[1]
+		var inv := at.affine_inverse()
+		var hit := (f[2] as TriangleMesh).intersect_ray(inv * Vector3(p.x, 60.0, p.y), (inv.basis * Vector3.DOWN).normalized())
+		if not hit.is_empty():
+			best = maxf(best, (at * (hit["position"] as Vector3)).y)
+	return best
+
+
+## The buildings round a spot, ready for rays: [box, where, triangles].
+func _tall(p: Vector2, reach: float) -> Array[Array]:
+	var out: Array[Array] = []
+	for f: Array in film.cover(p, reach, 3.0, 30.0):
 		var mi := f[1] as MeshInstance3D
-		if mi == null or mi.mesh == null or p.x < box.position.x or p.x > box.end.x or p.y < box.position.z or p.y > box.end.z:
+		if (f[0] as AABB).position.y > 2.0 or mi == null or mi.mesh == null:   # smoke, bunting, lanterns
 			continue
 		var tri := mi.mesh.generate_triangle_mesh()
-		if tri == null:
-			continue
-		var inv := mi.global_transform.affine_inverse()
-		var hit := tri.intersect_ray(inv * Vector3(p.x, 60.0, p.y), (inv.basis * Vector3.DOWN).normalized())
-		if not hit.is_empty():
-			best = maxf(best, (mi.global_transform * (hit["position"] as Vector3)).y)
-	return best
+		if tri != null:
+			out.append([f[0], mi.global_transform, tri])
+	return out
 
 
 ## The top of a house: the highest spot within `reach` of its middle.
 func _peak(house: Vector2, reach := 3.0) -> Vector3:
 	var best := Vector3(house.x, -INF, house.y)
+	var among := _tall(house, 9.0 + reach)
 	for ix in range(-4, 5):
 		for iz in range(-4, 5):
 			var p := house + Vector2(ix, iz) * reach / 4.0
-			var y := _roof(p)
+			var y := _roof(p, among)
 			if y > best.y:
 				best = Vector3(p.x, y, p.y)
 	return best
@@ -506,10 +610,10 @@ func _set_dash_rocks() -> void:
 func _do_dash_rocks(t: float) -> void:
 	_drift(_at(285.6, 195.0, 0.9), _at(291.8, 205.2, 0.9), Vector3(0.4, 0.0, 0.0), t, 42.0)
 	if t < 4.0 * BEAT:
-		_cartwheel(_d[0], _at(291.6, 202.8), _at(286.9, 205.0), 0.5 * BEAT, 3.6 * BEAT, 2.0, t)
+		_cartwheel(_d[0], _at(291.6, 202.8), _at(286.9, 205.0, -0.5), 0.5 * BEAT, 3.6 * BEAT, 2.0, t)
 	else:   # and only his eyes over the top of it, a moment too late
 		var up := smoothstep(4.6, 5.0, t / BEAT) * (1.0 - smoothstep(6.6, 6.9, t / BEAT))
-		_act(_d[0], _at(287.0, 204.7) + Vector3.UP * (0.75 * up + 0.05), _yaw_to(_at(287.0, 204.7), film.cam.position), &"pip_idle")
+		_act(_d[0], _at(287.0, 204.7) + Vector3.UP * (1.2 * up - 0.4), _yaw_to(_at(287.0, 204.7), film.cam.position), &"pip_idle")
 
 
 func _set_dash_roofs() -> void:
@@ -529,9 +633,16 @@ func _do_dash_roofs(t: float) -> void:
 		_act(_d[0], a - Vector3.UP * lerpf(1.2, 0.0, smoothstep(0.0, 0.5 * BEAT, t)), _yaw_to(a, b), &"pip_idle", {&"crouch": 1.0}, t)
 	else:
 		_leap(_d[0], a, b, 1.0 * BEAT, 3.4 * BEAT, 1.9, 2.0, t)
-		if t > 3.4 * BEAT:
-			_act(_d[0], b - Vector3.UP * 1.5 * smoothstep(5.0 * BEAT, 5.4 * BEAT, t), _yaw_to(b, film.cam.position), &"pip_idle",
-					{&"crouch": 1.0}, t)
+		if t > 5.4 * BEAT:   # and on over the next roof, right out of the picture
+			_leap(_d[0], b, _beyond(a, b), 5.4 * BEAT, 7.6 * BEAT, 1.9, 2.0, t)
+		elif t > 3.4 * BEAT:
+			_act(_d[0], b, _yaw_to(b, film.cam.position), &"pip_idle", {&"crouch": 1.0}, t)
+
+
+## Where a leap from `a` to `b` goes next, far enough that the camera has lost him.
+func _beyond(a: Vector3, b: Vector3) -> Vector3:
+	var way := Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
+	return b + way * 11.0 + Vector3.DOWN * 1.0
 
 
 ## The frog's stall as the camera sees it: its middle, the way in and the way across.
@@ -542,6 +653,23 @@ func _stall() -> Array[Vector3]:
 	return [middle, deep, deep.cross(Vector3.UP), eye]
 
 
+## In the game the frog stands beside his stall and a stage has been put up before it. Here he is behind the counter, with
+## nothing between him and us.
+func _ready_stall() -> void:
+	var s := _stall()
+	for v in _folk():
+		var n := v["node"] as Node3D
+		if v.has("stall") and n.global_position.distance_to(s[0]) < 4.0:
+			_moved[n] = n.transform
+			n.global_position = s[0] + s[1] * 0.75 + Vector3.UP * 0.25
+	for mi: MeshInstance3D in film.host.find_children("*", "MeshInstance3D", true, false):
+		var box := mi.global_transform * mi.get_aabb()
+		if box.size.y < 0.8 and box.size.x > 2.5 and box.size.x < 4.0 and box.get_center().distance_to(s[0]) < 2.5:
+			var stage := mi.get_parent() as Node3D
+			_moved[stage] = stage.transform
+			stage.visible = false
+
+
 func _set_dash_stall() -> void:
 	_pip(&"cheeky")["mixes"] = true   # the frog stays: he is the one who mustn't notice
 
@@ -549,10 +677,11 @@ func _set_dash_stall() -> void:
 func _do_dash_stall(t: float) -> void:
 	var s := _stall()
 	_look(s[3] + Vector3.UP * 1.3 + s[1] * (0.4 + 0.08 * t), s[0] + Vector3.UP * 1.45, 46.0)
-	var k := smoothstep(0.3 * BEAT, 6.0 * BEAT, t)   # tiptoe, tiptoe, behind his back, with a stop to see if he's noticed
-	k += 0.08 * sin(k * TAU)
-	var at := s[0] + s[1] * 1.35 + s[2] * lerpf(-2.6, 2.6, k)
-	_act(_d[0], at + Vector3.UP * 0.32, _yaw_to(Vector3.ZERO, s[2]), &"pip_creep", {}, t, 1.3)
+	var b := t / BEAT   # tiptoe, tiptoe, behind his back, a stop to see if he's noticed, and on out of the picture
+	var stopped := b > 3.3 and b < 4.3
+	var gone := minf(b, 3.3) + maxf(b - 4.3, 0.0)
+	var at := s[0] + s[1] * 1.35 + s[2] * (-2.8 + 1.18 * gone)
+	_act(_d[0], at + Vector3.UP * 0.32, _yaw_to(Vector3.ZERO, s[2]), &"pip_idle" if stopped else &"pip_creep", {}, t, 1.3)
 
 
 func _set_dash_crate() -> void:
@@ -604,7 +733,7 @@ func _do_dash_tree(t: float) -> void:
 	var b := t / BEAT - (0.3 if left else 2.2)
 	var out := smoothstep(0.0, 0.25, b) * (1.0 - smoothstep(1.1, 1.35, b))
 	var s := -1.0 if left else 1.0
-	_act(_d[0], trunk + across * s * lerpf(1.2, 2.4, out), _yaw_to(way, Vector3.ZERO), &"pip_idle", {}, t)
+	_act(_d[0], trunk + across * (lerpf(-1.2, -2.4, out) if left else lerpf(2.6, 4.1, out)) + Vector3.UP * (0.0 if left else 1.2), _yaw_to(way, Vector3.ZERO), &"pip_idle", {}, t)
 	(_d[0]["pip"] as Node3D).rotate(way, s * 0.35 * out)
 
 
@@ -721,14 +850,16 @@ func _do_boom_stall(t: float) -> void:
 
 
 func _roof_pops(beats: Array) -> void:
-	var eye := Vector2(9.0, 8.0)
+	var eye := Vector2(ROOFS_EYE.x, ROOFS_EYE.z)
 	var n := 0
-	for house: Vector2 in [HOUSE_A, HOUSE_B]:
-		for i in 4:
-			var side := Vector2(house.y - eye.y, eye.x - house.x).normalized() * (float(i) - 1.5) * 1.7
+	for h: Array in [[HOUSE_C, 1], [HOUSE_B, 3], [HOUSE_A, 4]]:
+		var house: Vector2 = h[0]
+		var among := _tall(house, 8.0)
+		for i: int in h[1]:
+			var side := Vector2(house.y - eye.y, eye.x - house.x).normalized() * (float(i) - (int(h[1]) - 1) * 0.5) * 1.7
 			var p := house + side
 			var toward := (eye - p).normalized()
-			_pop(beats[n], Vector3(p.x, _roof(p) + 0.1, p.y), Vector3.DOWN * 1.5, atan2(toward.x, toward.y), [&"happy", &"cheeky"][i % 2],
+			_pop(beats[n], Vector3(p.x, _roof(p, among) + 0.1, p.y), Vector3.DOWN * 1.5, atan2(toward.x, toward.y), [&"happy", &"cheeky"][i % 2],
 					[{&"star": 0.8}, {&"hero": 1.0}, {&"reach_up": 1.0}, {&"shrug": 1.0}][(i + n) % 4], 1.35)
 			n += 1
 
@@ -738,7 +869,7 @@ func _set_boom_roofs() -> void:
 
 
 func _do_boom_roofs(t: float) -> void:
-	_look(Vector3(9.0, 2.2 + 0.35 * t, 8.0), Vector3(19.4, 7.4, 21.5), 38.0)
+	_look(ROOFS_EYE + Vector3.UP * 0.35 * t, Vector3(19.4, 6.3, 19.8), 43.0)
 	_shake(t, 0.08)
 
 
@@ -996,7 +1127,11 @@ func _do_night_leap(t: float) -> void:
 	for i in 3:
 		var from := (0.6 + 2.0 * i) * BEAT
 		_leap(_d[i], a, b, from, from + 2.0 * BEAT, 2.1, 1.0 + i % 2, t)
-		(_d[i]["pip"] as Node3D).visible = t > from - 0.4 * BEAT and t < from + 2.5 * BEAT
+		if t > from + 2.0 * BEAT:   # off the chimney and away
+			_leap(_d[i], b, _beyond(a, b), from + 2.0 * BEAT, from + 3.8 * BEAT, 1.6, 1.0, t)
+		if t < from:   # up out of it first
+			(_d[i]["pip"] as Node3D).position.y -= 1.4 * (1.0 - smoothstep(from - 0.5 * BEAT, from, t))
+		(_d[i]["pip"] as Node3D).visible = t > from - 0.5 * BEAT and t < from + 3.8 * BEAT
 
 
 ## Statues: every beat he's nearer, and he hasn't moved.
@@ -1019,7 +1154,7 @@ func _do_night_shadow(t: float) -> void:
 func _set_night_corner() -> void:
 	for i in 5:
 		_pip([&"cheeky", &"happy", &"surprised", &"happy", &"cheeky"][i])
-	_spot = _at(-5.3, 62.2)
+	_spot = _at(-6.25, 63.65)
 
 
 func _do_night_corner(t: float) -> void:
@@ -1058,6 +1193,8 @@ func _set_night_statue() -> void:
 	for mi: MeshInstance3D in (d["pip"] as Node3D).find_children("*", "MeshInstance3D", true, false):
 		for i in mi.get_surface_override_material_count():
 			var mat := mi.get_surface_override_material(i) as ShaderMaterial
+			if mat == null:
+				continue
 			mat.set_shader_parameter("tex_sat", 0.0)
 			mat.set_shader_parameter("base_colour", (mat.get_shader_parameter("base_colour") if mat.get_shader_parameter("base_colour") != null
 					else Color.WHITE) * Color(0.72, 0.95, 0.85))
@@ -1109,7 +1246,8 @@ func _do_night_dash3(t: float) -> void:
 	for i in 3:
 		var w := 1.0 if i % 2 == 0 else -1.0
 		var off: Vector3 = s[1] * [-1.9, 1.4, -2.3][i]
-		_dash(_d[i], s[0] + off - s[2] * 4.4 * w + Vector3.UP * (0.3 if i == 1 else 0.0), s[0] + off + s[2] * 4.4 * w + Vector3.UP * (0.3 if i == 1 else 0.0),
+		var wide := 6.4 if i == 1 else 4.4   # out of the picture at both ends
+		_dash(_d[i], s[0] + off - s[2] * wide * w + Vector3.UP * (0.3 if i == 1 else 0.0), s[0] + off + s[2] * wide * w + Vector3.UP * (0.3 if i == 1 else 0.0),
 				i * BEAT, (i + 1.4) * BEAT, t)
 
 
@@ -1124,7 +1262,7 @@ func _do_night_dash4(t: float) -> void:
 		var w := 1.0 if i % 2 == 0 else -1.0
 		var z := 63.5 - 1.6 * i
 		if i % 3 == 1:
-			_cartwheel(_d[i], _at(-6.0 * w, z), _at(6.0 * w, z), i * 0.45 * BEAT, (i * 0.45 + 1.9) * BEAT, 3.0, t)
+			_cartwheel(_d[i], _at(-9.0 * w, z), _at(9.0 * w, z), (i * 0.45 - 0.475) * BEAT, (i * 0.45 + 2.375) * BEAT, 4.5, t)
 		else:
 			_dash(_d[i], _at(-6.0 * w, z), _at(6.0 * w, z), i * 0.45 * BEAT, (i * 0.45 + 1.6) * BEAT, t)
 
@@ -1163,7 +1301,7 @@ func _set_night_eyes() -> void:
 		for mi: MeshInstance3D in (d["pip"] as Node3D).find_children("*", "MeshInstance3D", true, false):
 			for s in mi.get_surface_override_material_count():
 				var mat := mi.get_surface_override_material(s) as ShaderMaterial
-				if mat.get_shader_parameter("flat_tone") != true:
+				if mat != null and mat.get_shader_parameter("flat_tone") != true:
 					mat.set_shader_parameter("tex_bright", 0.0)
 					mat.next_pass = null
 
