@@ -1491,6 +1491,14 @@ shot king_statue 4.6 10 9 5 up=0.9 fov=46 &
 Pip [surprised]: That was QUICK!
 Nanny Thrupp: We've had the fruit ready for years. We only wanted somewhere to throw it.
 end
+if tale_moth_hill
+shot -8,-7 4 48 -7 0 up=2.0 fov=38
+shot -8,-7 4 48 -7 7 up=2.0 fov=32 &
+(There's a hill behind the rooftops. There always has been.)
+(It breathes out.)
+Firefly: ...Did that hill just...
+Nanny Thrupp: Shh. It's had a long night.
+end
 shot nanny_thrupp 3.4 12 5 0 up=1.2 fov=44
 Nanny Thrupp: That's how it goes, then. I'll tell it your way from tonight.
 Firefly: Lovely. Nobody's ever sleeping again. Come on, Pip, there's a postwoman somewhere with our letter.
