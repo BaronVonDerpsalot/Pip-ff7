@@ -22,6 +22,7 @@ const QUEUE_MAX := 5            ## villagers in one line (the one being served c
 const QUEUE_GAP := 0.95         ## metres between people in a line
 const QUEUE_PATIENCE := 45.0    ## seconds in a line before giving up (not counting the turn at the front)
 const GY_STEP := 0.05           ## metres a villager moves before the ground under them is looked up again
+const BLOCK_CELL := 4.0         ## metres: the side of a square of ground that keeps its own short list of blockers
 const WADDLE_PER_M := 11.0      ## radians of the rocking step per metre, for bodies without a walk clip
 const FAR_R := 20.0             ## beyond this from both Pip and the camera a villager is stepped every third tick
 ## Spot names that are worked out when the step starts (a fresh free point each day), so no spots table is needed.
@@ -54,6 +55,7 @@ var _circles := PackedFloat32Array()   # fixed round blockers: x, z, r squared
 var things: Array[Dictionary] = []       ## blockers near Pip that a villager could find something to do at (NpcJobs.AT)
 var left_out: Array[Node3D] = []         ## crates carried over and put down, oldest first
 var _boxes: Array = []                  # fixed boxes: x, z, half width, half depth, yaw, reach squared
+var _cells := {}                        # Vector2i -> [circles, boxes] that reach into that cell, filled when first asked
 var _acc := 0.0
 var _clock := 0.0
 var _queues: Dictionary = {}       # "square|stall" -> {"keeper", "front", "dir", "line": Array of states, first is being served}
@@ -469,13 +471,15 @@ func free_at(p: Vector2) -> bool:
 		_ground_cache[key] = g
 	if not g:
 		return false
-	var cc := _circles
+	var at := Vector2i(floori(p.x / BLOCK_CELL), floori(p.y / BLOCK_CELL))
+	var cell: Array = _cells[at] if _cells.has(at) else _cell(at)
+	var cc: PackedFloat32Array = cell[0]
 	for i in range(0, cc.size(), 3):
 		var dx := p.x - cc[i]
 		var dy := p.y - cc[i + 1]
 		if dx * dx + dy * dy < cc[i + 2]:
 			return false
-	for bx: Array in _boxes:
+	for bx: Array in cell[1]:
 		var dx2: float = p.x - bx[0]
 		var dy2: float = p.y - bx[1]
 		if dx2 * dx2 + dy2 * dy2 > bx[5]:
@@ -484,6 +488,31 @@ func free_at(p: Vector2) -> bool:
 		if absf(local.x) < bx[2] and absf(local.y) < bx[3]:
 			return false
 	return true
+
+
+## The blockers that could touch anywhere in one cell: a walker asks about the few near it, not every prop in the town.
+func _cell(at: Vector2i) -> Array:
+	var x := (at.x + 0.5) * BLOCK_CELL
+	var y := (at.y + 0.5) * BLOCK_CELL
+	var half := BLOCK_CELL * 0.7072   # centre to corner
+	var cc := PackedFloat32Array()
+	var bb: Array = []
+	for i in range(0, _circles.size(), 3):
+		var reach := sqrt(_circles[i + 2]) + half
+		var dx := x - _circles[i]
+		var dy := y - _circles[i + 1]
+		if dx * dx + dy * dy < reach * reach:
+			cc.append(_circles[i])
+			cc.append(_circles[i + 1])
+			cc.append(_circles[i + 2])
+	for bx: Array in _boxes:
+		var reach2: float = sqrt(bx[5]) + half
+		var dx2: float = x - bx[0]
+		var dy2: float = y - bx[1]
+		if dx2 * dx2 + dy2 * dy2 <= reach2 * reach2:
+			bb.append(bx)
+	_cells[at] = [cc, bb]
+	return _cells[at]
 
 
 ## The fixed blockers (buildings, props) in a flat form, refreshed with every bind; walkers are ignored, so only these count.
@@ -509,6 +538,7 @@ func _refresh_blockers() -> void:
 			bb.append([c.x, c.y, hx, hz, deg_to_rad(float(b["yaw"])), (hx + hz) * (hx + hz)])
 	_circles = cc
 	_boxes = bb
+	_cells.clear()
 	things = odd
 	for i in range(left_out.size() - 1, -1, -1):
 		var gone := not is_instance_valid(left_out[i])
