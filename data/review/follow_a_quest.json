@@ -16,10 +16,7 @@
 			"firefly_joined": true,
 			"treaty_asked": true
 		},
-		"at": [
-			0,
-			-215
-		],
+		"at": [0.9, -214.6],
 		"quest": "lost_tadpoles"
 	}
 }

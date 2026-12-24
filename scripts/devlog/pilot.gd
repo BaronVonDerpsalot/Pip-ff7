@@ -1,16 +1,19 @@
 extends Node3D
 ## The very end (THE-263): Pip in his biplane, who turns to the player, says "See you soon, sky pilot." and winks.
-## A stand-in: the plane, the goggles, the scarf and the jacket are boxes and balls. Today's Pip, nothing new on his rig.
+## The plane is Meshy's (tools/devlog_credits/split_prop.py cuts its propeller off). The goggles, the scarf and the jacket
+## are still boxes and balls: stand-ins. Today's Pip, nothing new on his rig.
 
 const Maker := preload("maker.gd")
+const BIPLANE := preload("res://assets/new_models/biplane.glb")
+const SIZE := 5.0
+const SEAT := Vector3(-0.4, -0.3, 0.0)
 const LEATHER := Color(0.45, 0.26, 0.15)
-const PAINT := Color(0.8, 0.16, 0.18)
 const CREAM := Color(0.98, 0.93, 0.8)
 
 var camera := Camera3D.new()
 var pip: Node3D
 var _plane := Node3D.new()
-var _prop := Node3D.new()
+var _prop: Node3D
 var _seat := Node3D.new()
 var _scarf: Array[Node3D] = []
 var _clouds: Array[Node3D] = []
@@ -21,23 +24,12 @@ var _shut := {}
 
 func setup(dressed_pip: Node3D) -> void:
 	add_child(_plane)
-	_add(_plane, _capsule(0.42, 3.6), PAINT, Vector3(-0.3, 0.0, 0.0), Vector3(0, 0, PI / 2))
-	for y: float in [-0.32, 1.25]:
-		_add(_plane, _box(Vector3(0.75, 0.07, 5.2)), CREAM if y > 0 else PAINT, Vector3(0.85, y, 0.0))
-	for z: float in [-2.1, -0.75, 2.3]:  # the near inner pair is left off, so nothing crosses his face
-		for x: float in [0.6, 1.1]:
-			_add(_plane, _capsule(0.025, 1.6), LEATHER, Vector3(x, 0.47, z))
-	_add(_plane, _box(Vector3(0.5, 0.06, 1.7)), PAINT, Vector3(-1.9, 0.12, 0.0))
-	_add(_plane, _box(Vector3(0.5, 0.75, 0.06)), CREAM, Vector3(-1.95, 0.45, 0.0))
-	_add(_plane, _ball(0.16), CREAM, Vector3(1.55, 0.0, 0.0))
-	_prop.position = Vector3(1.62, 0.0, 0.0)
-	_plane.add_child(_prop)
-	_add(_prop, _box(Vector3(0.04, 1.7, 0.13)), LEATHER, Vector3.ZERO)
-	for z: float in [-0.5, 0.5]:
-		var wheel := _add(_plane, _ball(0.2), Color(0.16, 0.14, 0.2), Vector3(0.7, -0.85, z))
-		wheel.scale.z = 0.4
-		_add(_plane, _capsule(0.03, 0.55), LEATHER, Vector3(0.7, -0.6, z * 0.9))
-	_seat.position = Vector3(-0.85, -0.08, 0.0)
+	var model: Node3D = BIPLANE.instantiate()
+	model.scale = Vector3.ONE * SIZE
+	model.rotation.y = PI  # it was made facing -x
+	_plane.add_child(model)
+	_prop = model.find_child("prop", true, false)
+	_seat.position = SEAT
 	_plane.add_child(_seat)
 	pip = dressed_pip
 	pip.position = Vector3.ZERO
@@ -45,12 +37,12 @@ func setup(dressed_pip: Node3D) -> void:
 	_seat.rotation.y = PI / 2
 	# The jacket, its fleece, the goggles and the scarf.
 	var coat := _add(_seat, _ball(0.36), LEATHER, Vector3(0.0, 0.42, 0.0))
-	coat.scale = Vector3(1.0, 0.85, 0.95)
+	coat.scale = Vector3(0.82, 0.85, 0.82)
 	_add(_seat, _torus(0.2, 0.33), CREAM, Vector3(0.0, 0.66, 0.0))
 	for x: float in [-0.13, 0.13]:
 		_add(_seat, _torus(0.075, 0.115), Color(0.75, 0.55, 0.25), Vector3(x, 1.2, 0.2), Vector3(1.15, 0.0, 0.0))
 	for i in 7:
-		_scarf.append(_add(_plane, _box(Vector3(0.2, 0.13, 0.05)), CREAM, Vector3(-1.2 - i * 0.17, 0.6, 0.0)))
+		_scarf.append(_add(_plane, _box(Vector3(0.2, 0.13, 0.05)), CREAM, SEAT + Vector3(-0.35 - i * 0.17, 0.68, 0.0)))
 	for i in 12:
 		var cloud := Node3D.new()
 		for j in 5:
@@ -60,8 +52,8 @@ func setup(dressed_pip: Node3D) -> void:
 		add_child(cloud)
 		_clouds.append(cloud)
 	add_child(camera)
-	camera.position = Vector3(0.75, 1.5, 4.9)
-	camera.look_at(global_position + Vector3(-0.25, 0.62, 0.0))
+	camera.position = Vector3(-1.3, 1.45, 4.9)
+	camera.look_at(global_position + Vector3(-0.1, 0.62, 0.0))
 	camera.fov = 38.0
 	_skeleton = pip.find_child("Skeleton3D", true, false)
 	_find_lids(pip.find_child("AnimationPlayer", true, false))
@@ -90,7 +82,7 @@ func fly(k: float, beats: float, delta: float) -> void:
 	_plane.rotation = Vector3(0.05 * sin(k * 0.3), 0.0, 0.05 + 0.03 * sin(k * 0.37))
 	_prop.rotation.x += delta * 31.0
 	for i in _scarf.size():
-		_scarf[i].position.y = 0.62 + 0.05 * i * sin(k * 2.4 - i * 0.8)
+		_scarf[i].position.y = SEAT.y + 0.7 + 0.05 * i * sin(k * 2.4 - i * 0.8)
 	for c in _clouds:
 		c.position.x -= delta * 2.6
 		if c.position.x < -16.0:
@@ -103,7 +95,7 @@ func fly(k: float, beats: float, delta: float) -> void:
 		var shut := wink * 1.12 if bone.ends_with(".L") else 0.0
 		_skeleton.set_bone_pose_rotation(_skeleton.find_bone(bone), (_open[bone] as Quaternion).slerpni(_shut[bone], shut))
 	camera.fov = lerpf(40.0, 27.0, smoothstep(0.0, beats * 0.6, k))
-	camera.look_at(global_position + Vector3(lerpf(-0.2, -0.75, turn), lerpf(0.5, 0.88, turn), 0.0))
+	camera.look_at(global_position + Vector3(lerpf(-0.1, -0.5, turn), lerpf(0.5, 0.88, turn), 0.0))
 
 
 func _add(to: Node3D, mesh: Mesh, colour: Color, at: Vector3, turned := Vector3.ZERO) -> MeshInstance3D:
@@ -127,13 +119,6 @@ func _ball(r: float) -> SphereMesh:
 	s.radius = r
 	s.height = r * 2.0
 	return s
-
-
-func _capsule(r: float, h: float) -> CapsuleMesh:
-	var c := CapsuleMesh.new()
-	c.radius = r
-	c.height = h
-	return c
 
 
 func _torus(inner: float, outer: float) -> TorusMesh:
