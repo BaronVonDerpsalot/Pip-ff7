@@ -1908,6 +1908,7 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 		var landmark_set := false
 		var pin_set := false
 		var skip_slot := false   # a wide pinned house takes the next slot too
+		var rooms_at := _door_footprints(sq, c)
 		for i in n:
 			var a := TAU * i / n + rng.randf_range(-0.04, 0.04)
 			var blocked := false
@@ -1924,6 +1925,8 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 			var p := c + Vector2(cos(a), sin(a)) * ring_r
 			if _inside_other(p, id, 4.0):
 				continue
+			if rooms_at.any(func(f: Vector3) -> bool: return p.distance_to(Vector2(f.x, f.y)) < f.z + 3.4):
+				continue   # a themed building behind a door stands there
 			if ring == "trees" or (ring == "mixed" and i % 2 == 1):
 				var tree_p := c + Vector2(cos(a), sin(a)) * (r + rng.randf_range(2.5, 5.0))
 				var kind_i := rng.randi() % 3
@@ -2768,15 +2771,19 @@ func marker_ring(colour: Color, wide: float, pos: Vector3) -> MeshInstance3D:
 ## Walk up and press talk to go in (see _cut_interior).
 func _door(text: String, pos: Vector3, interior: String, yaw := 0.0) -> void:
 	_marker(text, pos, "door", interior)
+	var built := DoorBuildings.of(text)
+	if not built.is_empty():
+		_chunk_marker_list.back()["leaf"] = _door_building(built, pos, yaw)
 	var glow := _mat(0, Color("8f78b8"), Color.WHITE, 1.0, 0.3)   # quiet, so the gold quest marks stand out (THE-236)
 	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
-	for sx in [-0.9, 0.9]:
+	for sx in ([-0.9, 0.9] if built.is_empty() else []):
 		var post := _box(Vector3(0.22, 2.5, 0.22), glow, pos + rot * Vector3(sx, 0, 0), yaw, null, false)
 		post.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var lintel := _box(Vector3(2.2, 0.24, 0.26), glow, pos + Vector3(0, 2.4, 0), yaw, null, false)
-	lintel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var pane := _box(Vector3(1.58, 2.4, 0.06), _mat(0, Color("2a1d44"), Color("e3c9ff"), 1.0, 0.5), pos + Vector3(0, 0.05, 0), yaw, null, false)
-	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if built.is_empty():
+		var lintel := _box(Vector3(2.2, 0.24, 0.26), glow, pos + Vector3(0, 2.4, 0), yaw, null, false)
+		lintel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var pane := _box(Vector3(1.58, 2.4, 0.06), _mat(0, Color("2a1d44"), Color("e3c9ff"), 1.0, 0.5), pos + Vector3(0, 0.05, 0), yaw, null, false)
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var beam := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = 0.18
@@ -2798,6 +2805,55 @@ func _door(text: String, pos: Vector3, interior: String, yaw := 0.0) -> void:
 	beam.visibility_range_end = 45.0
 	add_child(beam)
 	_dressing_count += 5
+
+
+## Where the themed door buildings of a square stand: (x, z, half their width).
+func _door_footprints(sq: Dictionary, c: Vector2) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for it: Dictionary in sq.get("place", []):
+		if it.get("t") != "door" or not RoomHost.opens(String(it["text"])):
+			continue
+		var b := DoorBuildings.of(String(it["text"]))
+		if b.is_empty():
+			continue
+		var wide := float(b["wide"])
+		var m := DoorBuildings.middle(b, c + _v2(it["at"]), float(it.get("yaw", 0.0)), wide)
+		out.append(Vector3(m.x, m.y, wide / 2.0))
+	return out
+
+
+## The building behind a door, with a violet door on a hinge in its doorway. Returns the hinge, which _cut_interior swings.
+func _door_building(b: Dictionary, at: Vector3, yaw: float) -> Node3D:
+	var wide := float(b["wide"])
+	var path := DoorBuildings.path(b)
+	var size := _aabb((load(path) as PackedScene).instantiate() as Node3D, Transform3D.IDENTITY).size
+	var sc := wide / maxf(size.x, size.z)
+	var mid := DoorBuildings.middle(b, Vector2(at.x, at.z), yaw, sc)
+	var ground := _ground_under(mid, yaw, wide)
+	var lift := clampf(ground.y - DUG_IN, 0.0, LIFT_MAX)
+	_piece(path, Vector3(mid.x, lift, mid.y), yaw, wide, 0.0, _look["house_tint"], 0.04)
+	_footing(mid, yaw, Vector2(size.x, size.z) * sc * 0.9, lift, ground.x)
+	var deep := float(b["z"]) * sc
+	_blockers.append({"c": mid, "hx": size.x * sc * 0.45, "hz": deep + 0.1, "yaw": yaw, "house": wide, "face": yaw, "lift": lift, "model": path})
+	var door := Node3D.new()
+	door.position = Vector3(mid.x, lift, mid.y)
+	door.rotation_degrees.y = yaw
+	add_child(door)
+	var w := float(b["w"]) * sc
+	var h := float(b["h"]) * sc
+	var x := float(b["x"]) * sc
+	# the dark inside, seen once the door is open (Meshy leaves a doorway open right through)
+	var solid: bool = b.get("solid", false)
+	_box(Vector3(w * 1.1, h, 0.06 if solid else 0.1), _mat(0, Color("1c1430")), Vector3(x, 0, deep + 0.02 if solid else deep - 0.45), 0.0, door, false)
+	var hinge := Node3D.new()
+	hinge.position = Vector3(x - w / 2.0, 0, deep + 0.14 if solid else deep - 0.1)
+	door.add_child(hinge)
+	_box(Vector3(w, h, 0.1), _mat(0, Color("7d5fb0")), Vector3(w / 2.0, 0.02, 0), 0.0, hinge, true)
+	var pane := _box(Vector3(w * 0.45, h * 0.24, 0.04), _mat(0, Color("2a1d44"), Color("e3c9ff"), 1.0, 0.8), Vector3(w / 2.0, h * 0.62, 0.06), 0.0, hinge, true)
+	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_box(Vector3(0.14, 0.14, 0.12), _mat(0, Color("e8b64a")), Vector3(w * 0.84, h * 0.42, 0.09), 0.0, hinge, false)
+	_dressing_count += 4
+	return hinge
 
 
 ## A minigame host (THE-192): a creature on a small orange ring with a big bobbing note over it that shows from
@@ -5137,6 +5193,11 @@ var barks_heard := 0
 ## he comes out.
 func _cut_interior(m: Dictionary) -> void:
 	_int_busy = true
+	var leaf := m.get("leaf") as Node3D
+	if leaf != null:
+		var swing := create_tween()
+		swing.tween_property(leaf, "rotation:y", DoorBuildings.OPEN, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		await swing.finished
 	var tw := create_tween()
 	tw.tween_property(_int_fade, "color:a", 1.0, 0.28)
 	await tw.finished
@@ -5153,6 +5214,8 @@ func _cut_interior(m: Dictionary) -> void:
 	var tw2 := create_tween()
 	tw2.tween_property(_int_fade, "color:a", 0.0, 0.28)
 	await tw2.finished
+	if is_instance_valid(leaf):
+		create_tween().tween_property(leaf, "rotation:y", 0.0, 0.35)
 	_int_busy = false
 
 
