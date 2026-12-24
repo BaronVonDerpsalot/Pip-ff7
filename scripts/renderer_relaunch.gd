@@ -9,9 +9,9 @@ class_name RendererRelaunch
 ## Web and phone builds can only run Compatibility, so there the scene just opens where it is, in that renderer.
 ## If a PC can't start Forward+, Godot falls back to Compatibility by itself, and the scene still opens.
 ##
-## On Windows, Forward+ talks to the card through Direct3D 12. Intel's built-in graphics lose the picture there while the
-## title loads (Intel UHD 630, 24 Dec 2026), so they start again on Vulkan, which works. Any other card that loses the
-## picture is put on Vulkan too, and on Compatibility if Vulkan loses it as well.
+## On Windows, Forward+ talks to the card through Vulkan, or through Direct3D 12 (tools/play/). Vulkan
+## was clearly faster on the user's NVIDIA card (24 Dec 2026), and Intel's built-in graphics lose the picture on
+## Direct3D 12 while the title loads. A card that loses the picture on one is put on the other, then on Compatibility.
 
 const CHOICE_PATH := "user://renderer.cfg"
 const NO_CHOICE_ARG := "--keep-renderer"   # this start was already a restart (or a probe): don't restart again
@@ -77,14 +77,17 @@ static func _kept(key: String, otherwise: Variant) -> Variant:
 	return cfg.get_value("graphics", key, otherwise) if cfg.load(CHOICE_PATH) == OK else otherwise
 
 
-## Should a game that came up on this driver and card start again on Vulkan?
-static func wants_vulkan(driver: String, card: String, lost_before: bool) -> bool:
-	return driver == "d3d12" and (card.to_lower().contains("intel") or lost_before)
+## The driver to draw with on this card: "vulkan" or "d3d12", or "" when both have lost the picture (then Compatibility).
+static func driver_for(card: String, lost: Array) -> String:
+	for driver: String in ["vulkan", "d3d12"]:
+		if not lost.has(driver) and not (driver == "d3d12" and card.to_lower().contains("intel")):
+			return driver
+	return ""
 
 
 ## At the game's start: if this machine is on simple graphics but the game came up in Forward+, start again in
-## Compatibility; if its card can't be trusted with Direct3D 12, start again on Vulkan. True when it is restarting. The
-## extra argument makes sure it can only happen once.
+## Compatibility; if it came up on the wrong driver, start again on the right one. True when it is restarting. The extra
+## argument makes sure it can only happen once.
 static func apply_choice(tree: SceneTree) -> bool:
 	if DisplayServer.get_name() == "headless" or OS.has_feature("web") or OS.has_feature("mobile"):
 		return false
@@ -95,20 +98,26 @@ static func apply_choice(tree: SceneTree) -> bool:
 	if simple_chosen() and not restarted:
 		_restart(tree, ["--rendering-method", "gl_compatibility"])
 		return true
-	if OS.has_feature("editor") or not players_run():
-		return false
 	var driver := RenderingServer.get_current_rendering_driver_name()
-	if not restarted and wants_vulkan(driver, RenderingServer.get_video_adapter_name(), bool(_kept("vulkan", false))):
-		_restart(tree, ["--rendering-driver", "vulkan"])
+	if not players_run() or not driver in ["vulkan", "d3d12"] or not OS.has_feature("windows"):
+		return false
+	var card := RenderingServer.get_video_adapter_name()
+	var lost: Array = _kept("lost", [])
+	var right := driver_for(card, lost)
+	# On Direct3D 12 with nothing against it: Vulkan couldn't start here, or Direct3D 12 was asked for. Stay on it.
+	var stay := driver == "d3d12" and driver_for(card, lost + ["vulkan"]) == "d3d12"
+	if not restarted and right != "" and right != driver and not stay:
+		_restart(tree, ["--rendering-driver", right])
 		return true
-	if driver == "d3d12":
-		var check := Timer.new()
-		check.wait_time = CARD_CHECK_SECONDS
-		check.autostart = true
-		check.process_mode = Node.PROCESS_MODE_ALWAYS
-		check.timeout.connect(_ask_card)
-		tree.root.add_child.call_deferred(check)
-	OS.add_logger(LostCard.new(driver))
+	if OS.has_feature("editor"):
+		return false
+	var check := Timer.new()
+	check.wait_time = CARD_CHECK_SECONDS
+	check.autostart = true
+	check.process_mode = Node.PROCESS_MODE_ALWAYS
+	check.timeout.connect(_ask_card)
+	tree.root.add_child.call_deferred(check)
+	OS.add_logger(LostCard.new(driver, card, lost))
 	return false
 
 
@@ -143,12 +152,14 @@ static func _ask_card() -> void:
 ## drawn after that, so it remembers a safer way and starts the game again with it. Called from any thread.
 class LostCard extends Logger:
 	const SIGNS: Array[String] = ["0x887a0005", "0x887a0006", "0x887a0007", "VK_ERROR_DEVICE_LOST"]
-	var _driver: String
+	var _next: String   # the driver to go to, "" for Compatibility
+	var _lost: Array
 	var _lock := Mutex.new()
 	var _heard := false
 
-	func _init(driver: String) -> void:
-		_driver = driver
+	func _init(driver: String, card: String, lost: Array) -> void:
+		_lost = lost + [driver]
+		_next = RendererRelaunch.driver_for(card, _lost)
 
 	func _log_message(message: String, _error: bool) -> void:
 		_listen(message)
@@ -166,15 +177,16 @@ class LostCard extends Logger:
 		_lock.unlock()
 		if not first:
 			return
-		var to_vulkan := _driver == "d3d12"
-		RendererRelaunch._keep("vulkan" if to_vulkan else "simple", true)   # at once: the game may crash before the next line
-		RendererRelaunch._start_again.call_deferred(to_vulkan)
+		RendererRelaunch._keep("lost", _lost)   # at once: the game may crash before the next line
+		if _next == "":
+			RendererRelaunch._keep("simple", true)
+		RendererRelaunch._start_again.call_deferred(_next)
 
 
 ## A game whose card is gone can't close cleanly, so the new one is started first and this one is stopped.
-static func _start_again(to_vulkan: bool) -> void:
-	var engine_args: Array[String] = ["--rendering-driver", "vulkan"]
-	if not to_vulkan:
+static func _start_again(driver: String) -> void:
+	var engine_args: Array[String] = ["--rendering-driver", driver]
+	if driver == "":
 		engine_args = ["--rendering-method", "gl_compatibility"]
 	if OS.create_process(OS.get_executable_path(), _restart_args(engine_args)) > 0:
 		OS.kill(OS.get_process_id())

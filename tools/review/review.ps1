@@ -1,6 +1,8 @@
 # "Review" for Pip FF7: gets the latest main, then opens the game, where V / R3 is the review list.
 # Never discards or overwrites local work: if it can't update cleanly it says why and opens what is there.
 # Recipe: docs/recipes/review-list.md. Keep this file ASCII-only for Windows PowerShell 5.1.
+# -Driver vulkan or d3d12 opens it on that graphics driver (tools/play/play.bat); without it, on the game's own choice.
+param([ValidateSet('', 'vulkan', 'd3d12')][string]$Driver = '')
 $ErrorActionPreference = 'Continue'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $root
@@ -70,7 +72,10 @@ if ($LASTEXITCODE -ne 0) { Warn "The import reported a problem; see $log" }
 
 $game = $console -replace '_console\.exe$', '.exe'
 if (-not (Test-Path $game)) { $game = $console }
-Start-Process -FilePath $game -ArgumentList '--path', "`"$root`""
+$gameArgs = @('--path', "`"$root`"")
+if ($Driver) { $gameArgs += '--rendering-driver', $Driver }
+Start-Process -FilePath $game -ArgumentList $gameArgs
 Write-Host ''
+if ($Driver) { Write-Host ('Graphics: ' + @{ vulkan = 'Vulkan'; d3d12 = 'Direct3D 12' }[$Driver]) -ForegroundColor Green }
 Write-Host 'Game opening. Press V (or click the right stick) for the review list.' -ForegroundColor Green
 if ($script:problem) { Read-Host 'Read the yellow lines above, then press Enter to close' } else { Start-Sleep -Seconds 4 }

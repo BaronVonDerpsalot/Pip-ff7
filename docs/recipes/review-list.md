@@ -1,7 +1,7 @@
 # Recipe: the in-game review list
 
 Anything the user has to see or hear to judge goes on a list inside the game: **V** on the keyboard, or **R3** (click
-the right stick) on the pad. Picking a row jumps to the place with the story set up and says what to look for;
+the right stick) on the pad, after **L3 + R3** (both sticks) has unlocked the debug things for that run. Picking a row jumps to the place with the story set up and says what to look for;
 V / R3 again takes the verdict (good, needs work and why, skip). Code: `scripts/review/review_list.gd`. Not in
 Christine's copy.
 

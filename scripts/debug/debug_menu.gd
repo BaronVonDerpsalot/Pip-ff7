@@ -4,7 +4,7 @@ extends CanvasLayer
 ## story chapters, minigames and fights), Here (teleport, Pip and camera), Look (light, sky and fog; picture and frame
 ## rate; characters) and Other (sound, saves, testing tools, and the old painted game and experiments). The game is
 ## 3D-first, so everything that only works on the painted screens sits under that last page. Opened with F1 on any
-## scene, Select (View) on the pad, or Options' "Debug" row.
+## scene, or L3 + R3 on the pad, which also brings out Select (View) and Options' "Debug" row (`unlocked`).
 ##
 ## It's a translucent sidebar on the right and doesn't pause the game, so what it changes shows at once; Pip
 ## stands still while it's in. F1 on the keyboard or R3 (press the right stick) on the pad slides it out of the
@@ -18,6 +18,10 @@ extends CanvasLayer
 ## by name, so the menu still loads without it.
 
 signal closed
+
+## The pad's debug things (Options > Debug, View, R3 and the review list, "Skip (debug)") stay hidden until both
+## sticks are clicked together (L3 + R3), and hide again on the next one. Per run, never saved.
+static var unlocked := false
 
 const ACTION := &"debug_menu"
 ## The debug menu (F1, Options > Debug), the look trials' keys and the weather panel stay in release builds until
@@ -100,6 +104,29 @@ static func enabled() -> bool:
 	if OS.has_feature(Release.GIFT) or OS.get_cmdline_user_args().has("--as-gift"):  # a probe playing as Christine does
 		return false
 	return KEEP_IN_RELEASE or OS.is_debug_build() or OS.has_feature("dev")
+
+
+## Whether the debug things show: on at all (enabled) and unlocked with L3 + R3.
+static func shown() -> bool:
+	return enabled() and unlocked
+
+
+## L3 + R3: shows the debug things and opens this menu, or hides them all again.
+static func toggle_unlocked(tree: SceneTree) -> void:
+	if not enabled():
+		return
+	unlocked = not unlocked
+	if unlocked:
+		if PauseMenu.is_open:
+			PauseMenu.close()
+		if not OptionsMenu.is_open():
+			open(tree)
+		return
+	if is_instance_valid(_open):
+		_open.close()
+	var review := ReviewList.current()
+	if review != null and review.page != ReviewList.Page.CLOSED:
+		review._close()
 
 
 ## Adds F1 as the debug menu's key (kept out of project.godot, like the look trials' keys).
