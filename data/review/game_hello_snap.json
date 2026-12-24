@@ -3,12 +3,13 @@
 	"title": "Minigame: Hello snap, now in the village",
 	"look": [
 		"Talk to the hedgehog at the bottom of Stair Alley, play a go, and hear what it says after.",
-		"Pip says the words and you answer only a whole, proper hello. Is it funny enough?"
+		"Pip says the words and you answer only a whole, proper hello. Is it funny enough?",
+		"Your own words play now. Listen for clipped ends, and whether your voice gives a near miss away too early."
 	],
 	"pr": 670,
 	"card": "",
 	"added": "2026-12-24",
-	"rev": 3,
+	"rev": 4,
 	"order": 20,
 	"jump": {
 		"chapter": "wk_tutorial",

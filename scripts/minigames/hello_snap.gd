@@ -252,6 +252,11 @@ func _deal() -> void:
 			await _wait(letter_time * quick)
 		if turn != _turn:
 			return
+	# A recorded word can outlast its letters: he isn't done until he's said it.
+	if clip and _voice.playing:
+		await _wait(maxf(0.0, clip.get_length() - _voice.get_playback_position()))
+		if turn != _turn:
+			return
 	_state = "open" if _real else "showing"
 	await _wait(answer_time * quick if _real else rest_time * quick)
 	if turn != _turn:

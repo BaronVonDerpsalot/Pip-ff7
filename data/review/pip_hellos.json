@@ -4,7 +4,7 @@
 	"look": [
 		"Stand by anyone and press Talk. Keep at it with one who ignores you: Pip gets cheekier, then loud.",
 		"Do the jump, the ignoring and the falling over make you laugh? Too often, or not often enough?",
-		"The voices are robot stand-ins until you record yours, so judge the timing and not the sound."
+		"That's your voice now. Are the three levels clearly different, and is anything clipped at the end or too quiet?"
 	],
 	"pr": 485,
 	"card": "THE-251",
@@ -20,5 +20,6 @@
 			0,
 			6
 		]
-	}
+	},
+	"rev": 2
 }

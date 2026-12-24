@@ -1,7 +1,7 @@
 class_name PipVoice
 extends RefCounted
 ## Pip's own voice: his hellos, in three levels of cheek (THE-251). Each level plays one of its takes at random, never the
-## same one twice running. The takes in assets/audio/pip/ are robot stand-ins until the user has recorded his. To swap them,
+## same one twice running. The takes in assets/audio/pip/ are the user's own (tools/voice/studio/use_takes.py). To try others privately,
 ## drop hello_l1_1.wav, hello_l1_2.wav ... (the voice studio's line ids, so hello_l2_*, hello_l3_* and hello_hi_* too)
 ## into local_music/sfx/, which is private and wins over them, or replace the files here. Recipe: docs/recipes/hello.md.
 
