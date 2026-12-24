@@ -230,7 +230,7 @@
 				"crowd_h1_light_watchers"
 			]
 		},
-		"Organ Courtyard:c1": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": 30, "at": [4.0, -3.0], "story": "bunting_1"}]},
+		"Organ Courtyard:c1": {"place": [{"t": "piece", "path": "props/yarn_ball.glb", "h": 0.55, "yaw": 70, "at": [-4.0, 3.0], "story": "yarn_1"}, {"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": 30, "at": [4.0, -3.0], "story": "bunting_1"}]},
 		"Bandstand Green:e1": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": -25, "at": [-3.5, 3.0], "story": "bunting_4"}]},
 		"Committee Hall:d3": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 2.6, "yaw": 10, "at": [-2.2, 2.3], "story": "bunting_5"}]},
 		"Steam Baths:e1": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": 40, "at": [-3.0, -3.0], "story": "bunting_6"}, {"t": "creature", "path": "donkey/donkey_live.glb", "at": [3.0, 3.0], "yaw": -135, "h": 1.4, "block": 0.6, "story": "barnaby_soak"}]},
@@ -314,12 +314,12 @@
 			]
 		},
 		"Organ Courtyard:b3": {
-			"place": [
+			"place": [{"t": "piece", "path": "props/yarn_ball.glb", "h": 0.55, "yaw": 140, "at": [-4.0, 1.0], "story": "yarn_2"}, 
 				{"t": "creature", "path": "squirrel/squirrel_live.glb", "skin": "squirrel/skins/pellicott.png", "at": [0.45, 4.6], "yaw": 185, "h": 1.05, "block": 0.5, "story": "pellicott_pond"}
 			]
 		},
 		"Organ Courtyard:a2": {
-			"place": [{"t": "marker", "kind": "sign", "text": "Festival arrow", "sign": "festival", "at": [3.6, 2.0], "yaw": 0, "story": "sign_festival"}],
+			"place": [{"t": "piece", "path": "props/yarn_ball.glb", "h": 0.55, "yaw": 210, "at": [-3.6, -2.0], "story": "yarn_3"}, {"t": "marker", "kind": "sign", "text": "Festival arrow", "sign": "festival", "at": [3.6, 2.0], "yaw": 0, "story": "sign_festival"}],
 			"crowd": [
 				"bark_gate_greeter",
 				"bark_net_toad",

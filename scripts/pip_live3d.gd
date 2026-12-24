@@ -121,6 +121,7 @@ func _ready() -> void:
 		_anim.get_animation(clip).loop_mode = Animation.LOOP_NONE if clip == FART_CLIP else Animation.LOOP_LINEAR
 	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_dress(_model)
+	PipHat.dress(_model, 0.65)
 	var skeletons := _model.find_children("*", "Skeleton3D", true, false)
 	if not skeletons.is_empty():
 		_rest_pose = PipRestPose.new()

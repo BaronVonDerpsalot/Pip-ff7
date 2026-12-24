@@ -11,6 +11,10 @@
 			"stone": ["treaty_stone"],
 			"tell": ["bramwell_nutley"]
 		},
+		"hat_yarn": {
+			"find": ["item:yarn_1", "item:yarn_2", "item:yarn_3"],
+			"return": ["tamsin_plume"]
+		},
 		"lost_tadpoles": {
 			"find": ["hunt:tadpole_1", "hunt:tadpole_2", "hunt:tadpole_3"],
 			"return": ["her_moistness_bulratha"]

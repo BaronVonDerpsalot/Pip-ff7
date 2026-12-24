@@ -452,6 +452,30 @@ home: her_moistness_bulratha
 sets: tadpole_3_found
 on_set: tadpole_3_found | count:tadpoles_found
 
+== npc yarn_1
+square: Organ Courtyard
+name: Blue yarn
+talk: wk_yarn_1 res://lines/wickwater.txt
+here: !flag:yarn_1_found
+sets: yarn_1_found
+on_set: yarn_1_found | count:yarn_found
+
+== npc yarn_2
+square: Organ Courtyard
+name: Blue yarn
+talk: wk_yarn_2 res://lines/wickwater.txt
+here: !flag:yarn_2_found
+sets: yarn_2_found
+on_set: yarn_2_found | count:yarn_found
+
+== npc yarn_3
+square: Organ Courtyard
+name: Blue yarn
+talk: wk_yarn_3 res://lines/wickwater.txt
+here: !flag:yarn_3_found
+sets: yarn_3_found
+on_set: yarn_3_found | count:yarn_found
+
 == npc bunting_1
 square: Organ Courtyard, Pipe Hill
 name: Bunting
@@ -549,9 +573,13 @@ sets: wendle_met
 == npc tamsin_plume
 square: Organ Courtyard
 name: Tamsin Plume
+case: flag:hat_given | wk_tamsin_hat_after res://lines/wickwater.txt
+case: flag:yarn_asked + flag:yarn_found:3 | wk_tamsin_hat_reward res://lines/wickwater.txt | hat_given
+case: flag:yarn_asked | wk_tamsin_hat_waiting res://lines/wickwater.txt
+case: flag:tamsin_met | wk_tamsin_hat_ask res://lines/wickwater.txt | yarn_asked
 talk: wk_tamsin_hello res://lines/wickwater.txt
-again: wk_tamsin_again res://lines/wickwater.txt
-sets: tamsin_met
+sets: yarn_asked
+on_set: hat_given | item:funky_hat
 
 == npc hobb_sedgeley
 square: Reed Row, Reed Row Crossing

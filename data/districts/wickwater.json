@@ -1845,6 +1845,17 @@
 					"yaw": 39.58
 				},
 				{
+					"t": "piece",
+					"path": "props/yarn_ball.glb",
+					"h": 0.55,
+					"yaw": 330.0,
+					"at": [
+						0.07,
+						4.12
+					],
+					"story": "yarn_3"
+				},
+				{
 					"t": "marker",
 					"kind": "sign",
 					"text": "Festival arrow",
@@ -2139,6 +2150,17 @@
 					"yaw": 241.56
 				},
 				{
+					"t": "piece",
+					"path": "props/yarn_ball.glb",
+					"h": 0.55,
+					"yaw": -5.0,
+					"at": [
+						2.7,
+						-3.11
+					],
+					"story": "yarn_2"
+				},
+				{
 					"t": "creature",
 					"path": "squirrel/squirrel_live.glb",
 					"skin": "squirrel/skins/pellicott.png",
@@ -2336,6 +2358,17 @@
 						11.06
 					],
 					"yaw": 38.5
+				},
+				{
+					"t": "piece",
+					"path": "props/yarn_ball.glb",
+					"h": 0.55,
+					"yaw": 105.0,
+					"at": [
+						-1.56,
+						4.75
+					],
+					"story": "yarn_1"
 				},
 				{
 					"t": "piece",

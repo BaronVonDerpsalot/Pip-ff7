@@ -1,0 +1,23 @@
+{
+	"no": 196,
+	"title": "Tamsin's yarn and the funky hat",
+	"look": [
+		"Talk to Tamsin, find her three balls of yarn and take them back.",
+		"Judge the hat from all sides, then take it off and on again from Items."
+	],
+	"pr": null,
+	"added": "2026-12-24",
+	"order": -201,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"quest": "hat_yarn",
+		"at": [
+			0,
+			199
+		]
+	}
+}
