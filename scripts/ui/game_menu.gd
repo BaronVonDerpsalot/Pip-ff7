@@ -131,7 +131,7 @@ func _players_run() -> bool:
 
 ## The window is being closed (the cross, Alt+F4): autosaves Pip where he stands, so quitting loses nothing. In the
 ## middle of a talk, a screen change or something against the clock the last autosave stands, as it does wherever
-## there is nowhere to save (a minigame, the title, a room). Returns whether it saved.
+## there is nowhere to save (a minigame, the title). Returns whether it saved.
 func save_for_quit() -> bool:
 	var scene := get_tree().current_scene
 	if scene == null or not SaveGame.autosave_enabled or ScreenChanger.busy or DialogueBox.is_open(get_tree()):
@@ -187,6 +187,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		GameSettings.ensure()  # makes the options action; Continue can land in the 3D world with no painted screen first
 		# a painted screen's Pip opens Options on Esc and View; the 3D scenes have no such handler, so they open this
 		var asked := event.is_action_pressed("menu") or (_in_3d() and event.is_action_pressed(GameSettings.OPTIONS_ACTION))
+		var room := _room()
+		if room != null and room.captive and event.is_action_pressed("cancel"):
+			asked = false   # on the decks or in the bath, Esc is his way out
 		if asked and can_open():
 			get_viewport().set_input_as_handled()
 			open()
@@ -244,7 +247,10 @@ func _take() -> void:
 			elif to == Page.GLOSSARY:
 				_open_glossary()
 			elif to == Page.CAMERA:
-				_open_camera()
+				if _room() == null:
+					_open_camera()
+				else:
+					_refused("Not in here. It's rude.")
 			elif to == Page.ALBUM:
 				_open_album()
 			elif to == Page.MAP:
@@ -350,7 +356,7 @@ func _build_party() -> void:
 	column.add_theme_constant_override("separation", 2 if long else 6)
 	for i in names.size():
 		var to := _page_of(i)
-		var ok := (to != Page.SAVE or savable) and (to != Page.MAP or _map_hud() != null)
+		var ok := (to != Page.SAVE or savable) and (to != Page.MAP or _map_hud() != null) and (to != Page.CAMERA or _room() == null)
 		var l := UIStyle.label(names[i], 38 if long else 46, "text" if ok else "dim")
 		l.custom_minimum_size.x = 200
 		_indent(column, l)
@@ -585,8 +591,11 @@ func _use_fart() -> void:
 	var pip: Node = get_tree().current_scene.get("pip") if _on_a_screen() and not _in_3d() else null
 	close()
 	Inventory.spend_wind_on(FartMoves.Level.TOOT)
+	var room := _room()
 	if pip != null and pip.has_method("fart"):
 		pip.call_deferred("fart")
+	elif room != null:
+		room.press_fart.call_deferred()
 	elif _in_3d() and get_tree().current_scene.has_method("let_fart"):
 		get_tree().current_scene.call_deferred("let_fart")
 
@@ -635,6 +644,8 @@ func _open_map() -> void:
 
 
 func _map_hud() -> WorldMapHud:
+	if _room() != null:
+		return null   # it belongs to the town, which is off
 	return get_tree().get_first_node_in_group(WorldMapHud.GROUP) as WorldMapHud
 
 
@@ -820,6 +831,12 @@ func _on_a_screen() -> bool:
 func _in_3d() -> bool:
 	var scene := get_tree().current_scene
 	return scene != null and not scene is Screen and scene.has_method("save_spot")
+
+
+## The walk-in room Pip is in (RoomHost), or null.
+func _room() -> Room3D:
+	var scene := get_tree().current_scene
+	return scene.call("room_in") as Room3D if scene != null and scene.has_method("room_in") else null
 
 
 func _near_save_point() -> bool:

@@ -206,7 +206,7 @@ func _farted() -> void:
 		return
 	_owl.play_clip("shrug")
 	await wait(0.4)
-	_minute("minutes_fart", {"n": str(int(GameState.get_flag(PlayStats.FARTS, 0)) + 1)})
+	_minute("minutes_fart", {"n": str(PlayStats.count(PlayStats.FARTS))})
 
 
 # --- The owl, the chair and the motion ---
