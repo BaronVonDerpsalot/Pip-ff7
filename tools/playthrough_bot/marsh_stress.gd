@@ -300,6 +300,12 @@ func _case_minigames() -> void:
 		var was := screen.pip.position
 		var host_at := (hosts[0] as Node2D).position
 		await _press("talk")
+		for k in 60:   # the host has something to say first, then it opens
+			await _wait(0.4)
+			if _scene() != null and _scene().scene_file_path != here:
+				break
+			if DialogueBox.is_open(get_tree()):
+				await _press("talk")
 		await _wait(3.0)
 		var game := _scene().scene_file_path
 		_check(game != here, "minigames: Talk opens it (%s; Pip at %s, host at %s)" % [game.get_file(), was, host_at])
@@ -310,6 +316,9 @@ func _case_minigames() -> void:
 			continue
 		_check((_scene() as Screen).pip.position.distance_to(was) < 5.0, "minigames: back where he stood")
 		_check(not OptionsMenu.is_open() and not get_tree().paused, "minigames: the button that left it opened nothing")
+		OS.delay_msec(700)   # by the real clock again
+		await _wait(1.0)
+		await _click_through(2.0)   # and something to say about how it went
 		await _free("minigames " + String(MARSH[i][0]))
 		var on := "res://scenes/prologue_overworld.tscn" if i == 3 else S % MARSH[i + 1][0]
 		await _walk_screen(on)
