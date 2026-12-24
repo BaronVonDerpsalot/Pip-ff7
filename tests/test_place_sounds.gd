@@ -50,6 +50,18 @@ func test_every_wickwater_name_is_a_square() -> void:
 			check(called in names, "%s is a square in Wickwater" % called)
 
 
+func test_the_bluebells_sound_only_while_the_light_is_there() -> void:
+	GameState.reset()
+	check(not PlaceSounds.light_in_the_bluebells(), "nothing before the light has settled")
+	GameState.set_flag("bluebell_wisp_3_found")
+	check(PlaceSounds.light_in_the_bluebells(), "heard once it has")
+	GameState.set_flag("bluebell_woman_seen")
+	check(not PlaceSounds.light_in_the_bluebells(), "and gone when she is")
+	GameState.reset()
+	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/districts/wickwater.json"))
+	check((layout["squares"] as Array).any(func(sq: Dictionary) -> bool: return sq["name"] == PlaceSounds.GLADE), "the glade is a square in Wickwater")
+
+
 func test_every_ground_has_footsteps() -> void:
 	for ground: String in PipSounds.GROUNDS:
 		var got := PipSounds._load_steps(PipSounds.GROUNDS[ground]["kinds"])
