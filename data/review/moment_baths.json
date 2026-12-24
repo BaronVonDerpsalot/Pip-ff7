@@ -16,9 +16,6 @@
 			"firefly_joined": true,
 			"cutscene:reed_row_foot": true
 		},
-		"at": [
-			-4,
-			374
-		]
+		"at": [-4, 372]
 	}
 }
