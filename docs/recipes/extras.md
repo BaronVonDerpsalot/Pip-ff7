@@ -13,6 +13,9 @@ loose files beside the .exe (`scripts/private_film.gd`).
    both into `builds/windows-gift/` and `builds/windows/`.
 3. Give her the whole `windows-gift` folder, not just the .exe.
 
+`private/bluebell_figure.glb` works the same way: if it is there, the build copies it and it stands in the bluebells in place of
+the game's own figure (`scripts/bluebell_glade.gd`). Without it, or in the web build, the game's own is used.
+
 Run from the project, the game reads them straight from `private/` (the film only as `.ogv`).
 
 - In her copy the title has no Extras row until the ending has been watched (`PrivateFilm.extras_open`, a file in `user://`,
