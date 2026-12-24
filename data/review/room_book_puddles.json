@@ -1,0 +1,33 @@
+{
+	"no": 193,
+	"title": "A book to read: the theory of puddles",
+	"look": [
+		"Go in, and read the soggy notebook on the stand by the barrel.",
+		"Is it funny, and does it go on too long?"
+	],
+	"pr": 0,
+	"card": "THE-26",
+	"added": "2026-12-24",
+	"order": 24,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-24.4,
+			416.6
+		],
+		"see": [
+			{
+				"at": [
+					-25.12,
+					419.54
+				],
+				"say": "Go in by the violet door.",
+				"near": 3
+			}
+		]
+	}
+}
