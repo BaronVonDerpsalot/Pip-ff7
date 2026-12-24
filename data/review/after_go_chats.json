@@ -1,12 +1,12 @@
 {
-	"no": 171,
+	"no": 173,
 	"title": "Hosts talk to Pip after every go at their game",
 	"look": [
 		"Play the mushroom snake, crash early, then leave: the snail should have something to say about it.",
 		"Go back and do better, or just walk out. The words should change with how it went. The first win still pays pebbles.",
 		"Every host in Wickwater does this. All the lines are drafts: which ones aren't funny?"
 	],
-	"pr": 0,
+	"pr": 629,
 	"card": "THE-322",
 	"added": "2026-12-24",
 	"order": 15,
