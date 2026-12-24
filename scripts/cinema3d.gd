@@ -1520,7 +1520,8 @@ func _festoon() -> void:
 
 ## piano set <x,z> [turn=degrees] [murk]: a piano on the ground there, everyone gone to bed and the music off; with `murk`, nobody
 ## goes to bed and it is the murk he plays against. `turn` is where it is watched from, 0 the south. Then, in order: piano look (is anyone
-## up?), piano sit, piano play (the song: the player's part), piano wave, piano down (off the stool), piano gone. NightPiano.
+## up?), piano sit, piano play (the song: with `murk`, the player's part), piano gaze (straight at us), piano wave, piano down (off the
+## stool), piano gone. NightPiano.
 func _piano_step(args: PackedStringArray, opt: Dictionary) -> void:
 	if args.is_empty():
 		return
@@ -1547,6 +1548,8 @@ func _piano_step(args: PackedStringArray, opt: Dictionary) -> void:
 			await night.sit()
 		"play":
 			await night.play()
+		"gaze":
+			await night.gaze()
 		"wave":
 			await night.wave()
 		"down":

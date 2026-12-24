@@ -1,13 +1,13 @@
 class_name NightPiano
 extends RhythmStage3D
-## Pip's night piano (THE-287): after the finale, with everyone in bed, he finds a piano on the Green, makes sure nobody is
-## looking, and plays. Notes come out of the strings to a row of arrows and buttons at the foot of the picture; what the
-## player catches is the tune. Nobody can fail it: a missed note thins the tune for a moment, and someone who only wants to
-## watch may. The scene itself is `== night_piano` in lines/cutscenes.txt, whose `piano ...` steps (Cinema3D) call the
-## functions here in turn.
-## It is also how the murk is beaten (`== murk_push`): set down with `foe`, the murk stands over him while he plays, each note
-## caught pushes it back and each one missed lets it creep in. If it is still standing when the song should end, the song goes
-## on until it isn't: that can take longer, but it can't be lost. How-to and what the music may be: docs/recipes/night-piano.md.
+## Pip's piano (THE-287), in two scenes of lines/cutscenes.txt, whose `piano ...` steps (Cinema3D) call the functions here in turn.
+## `== night_piano`: after the finale, with everyone in bed, he finds a piano on the Green, makes sure nobody is looking, and
+## plays the whole song, beautifully. There is nothing to press: it is a performance, filmed in SHOTS that cut on the beat, with
+## a small Skip in the bottom corner.
+## `== murk_push`: set down with `foe`, it is a game, and how the murk is beaten. Notes come out of the strings to their places
+## at the foot of the picture. The murk stands over him while he plays, each note caught pushes it back and each one missed lets it
+## creep in. If it is still standing when the song should end, the song goes on until it isn't: that can take longer, but it
+## can't be lost. How-to and what the music may be: docs/recipes/night-piano.md.
 ## Controls: move_* for the arrows, piano_* (pad X A Y B, keys J K I L) for the buttons.
 
 ## The song: the first of these that is on this machine. The first is private (docs/recipes/music.md).
@@ -58,12 +58,31 @@ const FIGHT_VIEWS: Array[Array] = [
 	[Vector3(0.5, 2.2, 6.0), Vector3(-0.2, 1.6, 0.0), 54.0]]
 ## Metres round the piano with nobody up.
 const ASLEEP := 70.0
-## The camera's drift through the song: each is a place to be, a point to look at and how wide.
-const VIEWS: Array[Array] = [
-	[Vector3(0.2, 1.4, 3.7), Vector3(-0.3, 0.5, 0.0), 38.0], [Vector3(0.6, 1.35, 3.6), Vector3(-0.35, 0.5, 0.0), 38.0],
-	[Vector3(1.5, 1.3, 3.3), Vector3(-0.35, 0.52, 0.0), 38.0], [Vector3(0.5, 0.75, 5.2), Vector3(-0.2, 1.0, 0.0), 42.0],
-	[Vector3(-1.9, 1.9, 2.5), Vector3(-0.35, 0.5, 0.0), 40.0], [Vector3(0.4, 2.3, 3.8), Vector3(-0.3, 0.42, 0.0), 38.0]]
-const VIEW_SECONDS := 17.0
+## The performance, shot by shot: where the camera goes from and to, what it looks at from and to, how wide (one or two numbers), and
+## its share of the song. He sits at x -0.7 facing +x, his head 1.05 up, his hands at x -0.47; the lid opens this way (+z). A cut
+## falls on the beat nearest its share. A short song takes fewer of them, spread through the list, always with the first and last.
+## `eyes` and `head`: his eyes shut (1) or open (0), and his head down (degrees), when the picture is about his face.
+const SHOTS: Array[Dictionary] = [
+	{"id": "settle", "at": [Vector3(0.9, 1.15, 3.1), Vector3(0.5, 1.1, 2.7)], "on": [Vector3(-0.2, 0.75, 0.0), Vector3(-0.35, 0.8, -0.1)], "fov": [38.0, 36.0], "share": 1.2},
+	{"id": "shoulder", "at": [Vector3(-1.25, 1.95, -1.1), Vector3(-1.1, 1.8, -1.2)], "on": [Vector3(-0.3, 0.68, -0.2)], "fov": [40.0]},
+	{"id": "hands", "at": [Vector3(-0.55, 1.0, 0.8), Vector3(-0.3, 0.92, 0.7)], "on": [Vector3(-0.5, 0.62, -0.1), Vector3(-0.45, 0.62, -0.25)], "fov": [34.0]},
+	{"id": "profile", "at": [Vector3(-0.6, 0.9, 2.6), Vector3(-0.3, 0.95, 2.6)], "on": [Vector3(-0.55, 0.95, -0.2)], "fov": [30.0]},
+	{"id": "green", "at": [Vector3(4.6, 1.0, 6.5), Vector3(5.2, 1.7, 8.0)], "on": [Vector3(-1.0, 1.3, -1.0)], "fov": [36.0], "share": 1.1},
+	{"id": "candle", "at": [Vector3(0.0, 1.0, -2.2), Vector3(-0.25, 1.05, -2.0)], "on": [Vector3(-0.55, 0.92, -0.2)], "fov": [38.0]},
+	{"id": "feet", "at": [Vector3(-1.5, 0.25, 1.3), Vector3(-1.7, 0.35, 1.9)], "on": [Vector3(-0.65, 0.42, -0.2), Vector3(-0.6, 0.95, -0.2)], "fov": [42.0]},
+	{"id": "strings", "at": [Vector3(1.3, 2.3, 1.2), Vector3(0.5, 1.5, 0.9)], "on": [Vector3(0.0, 0.75, -0.2), Vector3(-0.5, 0.85, -0.2)], "fov": [40.0]},
+	{"id": "round", "at": [Vector3(-2.2, 1.3, -1.8), Vector3(-2.6, 1.2, 1.2)], "on": [Vector3(-0.4, 0.85, -0.2)], "fov": [38.0], "share": 1.2},
+	{"id": "eyes", "at": [Vector3(-0.1, 1.1, 1.1), Vector3(-0.2, 1.1, 0.95)], "on": [Vector3(-0.68, 1.03, -0.19)], "fov": [30.0], "eyes": 1.0, "head": 6.0},
+	{"id": "far", "at": [Vector3(-7.0, 2.2, -3.0), Vector3(-5.0, 1.8, -2.2)], "on": [Vector3(-0.3, 0.8, -0.2)], "fov": [30.0]},
+	{"id": "above", "at": [Vector3(-0.3, 4.2, 0.1), Vector3(-0.3, 3.2, 0.1)], "on": [Vector3(-0.3, 0.0, -0.2)], "fov": [40.0]},
+	{"id": "moon", "at": [Vector3(-0.45, 0.35, 2.4), Vector3(-0.55, 0.35, 2.1)], "on": [Vector3(-1.0, 1.15, -0.15)], "fov": [44.0], "eyes": 0.0, "head": -10.0},
+	{"id": "face", "at": [Vector3(0.35, 1.3, 1.5), Vector3(0.2, 1.22, 1.35)], "on": [Vector3(-0.65, 1.0, -0.2)], "fov": [30.0], "eyes": 0.0},
+	{"id": "low_hand", "at": [Vector3(-0.75, 1.0, -1.0), Vector3(-0.6, 0.95, -0.95)], "on": [Vector3(-0.45, 0.62, -0.2)], "fov": [36.0]},
+	{"id": "sky", "at": [Vector3(0.6, 0.9, 3.0), Vector3(1.2, 3.6, 6.5)], "on": [Vector3(-0.4, 0.9, -0.2), Vector3(-1.2, 2.4, -6.0)], "fov": [40.0, 46.0], "share": 1.5},
+	{"id": "last", "at": [Vector3(0.35, 1.1, 2.9), Vector3(0.0, 1.0, 2.75)], "on": [Vector3(-0.5, 0.85, -0.1)], "fov": [36.0], "share": 1.1},
+]
+## About how long a shot lasts.
+const SHOT_SECONDS := 11.0
 const MOTES := 90
 const GLOW := preload("res://scripts/kit_glow.gdshader")
 
@@ -109,6 +128,13 @@ var _errs: Array[float] = []    # how late the last presses were
 var _lean := 0.0
 var _on_beat := 0.0             # 1 on each beat of the song, falling
 var _beat_at := 0
+var _shots: Array[Dictionary] = []   # the ones this song has room for
+var _cuts := PackedFloat32Array()    # when each begins
+var _shot := 0
+var _spark := 0.0               # seconds until a note may leave the strings again
+var _skipped := false
+var _waving: Tween
+var _skip_button: Button
 
 
 # --- Bringing it and taking it away -------------------------------------------------------------------------
@@ -269,6 +295,9 @@ func _put_on() -> void:
 	_notes.clear()
 	_next_strike = 0
 	_beat_at = 0
+	if foe == null:
+		_plan_shots()
+		return
 	_add_notes(0.0)
 	_per_note = 1.0 / maxf(_notes.size() * ENOUGH, 1.0)
 
@@ -276,7 +305,7 @@ func _put_on() -> void:
 ## The chart's notes from `from` up to the end.
 func _add_notes(from: float) -> void:
 	for n in chart.notes:
-		if n.t >= from and n.t < _end - (0.0 if foe != null else 0.3):
+		if n.t >= from and n.t < _end:
 			_notes.append({"t": n.t, "lane": n.lane, "hard": n.hard, "state": "", "gone": 0.0})
 
 
@@ -331,6 +360,11 @@ func _accompany(strike: Dictionary, now: float) -> void:
 	var along := clampf(log(maxf(strike.high, 40.0) / 65.0) / log(2.0) / 5.0, 0.03, 0.97)
 	var right: bool = strike.part > 0 if _streams.size() > 1 else along > 0.5
 	var hand := _hands[1 if right else 0]
+	if foe == null:   # every key he plays goes down, and the clear ones leave the strings as a spark
+		piano.strike(along)
+		if right and strike.hard > 0.5 and _spark <= 0.0:
+			_spark = 0.8
+			_let_go(COLOURS[clampi(int(along * 8.0), 0, 7)], strike.hard > 0.85)
 	if now < float(hand.free) or right and _thin > 0.0:
 		return
 	hand.free = now + 0.13
@@ -479,9 +513,34 @@ func _finish() -> void:
 	song_done.emit()
 
 
-## Debug: straight to the end of the song.
+## Straight to the end of the song: Skip in the performance, and the debug button in the game.
 func _skip() -> void:
+	_skipped = true
 	_finish()
+
+
+## The performance has a small one of its own.
+func _add_skip_button() -> void:
+	if foe != null:
+		super()
+
+
+## Skip, small, in the black bar at the bottom right: the button to press, and it can be clicked.
+func _offer_skip() -> void:
+	var hint := ButtonHints.new()
+	hint.show_hints([[ButtonHints.BACK, "Skip"]])
+	hint.scale = Vector2.ONE * 0.62
+	_skip_button = Button.new()
+	_skip_button.flat = true
+	_skip_button.focus_mode = Control.FOCUS_NONE
+	_skip_button.size = Vector2(130, 44)
+	_skip_button.position = SIZE - Vector2(170, 66)
+	_skip_button.modulate.a = 0.0
+	_skip_button.pressed.connect(_skip)
+	_skip_button.add_child(hint)
+	hint.position = Vector2(4, 6)
+	_hud_layer.add_child(_skip_button)
+	_skip_button.create_tween().tween_property(_skip_button, "modulate:a", 0.6, 1.5)
 
 
 ## Back from the pause menu, notes already on the row don't count.
@@ -530,7 +589,7 @@ func sit() -> void:
 	await tw.finished
 
 
-## The song, from the first note to the last. The game is this.
+## The song, from the first note to the last: the performance, or against the murk the game.
 func play() -> void:
 	_put_on()
 	_state = "playing"
@@ -538,11 +597,16 @@ func play() -> void:
 	_lean = 0.0
 	if foe != null:
 		_tell(["Press each one as it lands in its place.", "Every note you catch pushes the murk back."], 7.0)
-	_row_to = 1.0
+		_row_to = 1.0
+	else:
+		_offer_skip()
 	_view_t = 0.0
 	_view_from = _camera_now()
 	clock.start()
 	await song_done
+	if _skip_button != null:
+		_skip_button.queue_free()
+		_skip_button = null
 	if _now() < chart.seconds - 1.0:
 		var fade := create_tween()
 		fade.tween_property(clock.player, "volume_db", -60.0, 2.2 if foe != null else 1.0)
@@ -560,12 +624,19 @@ func play() -> void:
 	await tw.finished
 
 
-## Very calmly, he looks straight at whoever is watching, and gives them a small wave.
-func wave() -> void:
+## Very calmly, he looks straight at whoever is watching.
+func gaze() -> void:
 	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_property(body, "gaze", 1.0, 1.5)
 	tw.parallel().tween_property(self, "pip_yaw", deg_to_rad(FACING - 66.0), 1.5)
 	tw.tween_interval(1.1)   # he has known all along
+	await tw.finished
+
+
+## And gives them a small wave. He says hi over it, so whatever comes next waits for his arm to be down (`down`).
+func wave() -> void:
+	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_waving = tw
 	tw.tween_property(body, "smile", 1.0, 0.7)
 	tw.parallel().tween_property(body, "wave", 1.0, 0.8)
 	for k in 3:
@@ -582,6 +653,8 @@ func wave() -> void:
 
 ## Down off the stool, and he is his own again.
 func down() -> void:
+	if _waving != null and _waving.is_running():
+		await _waving.finished
 	var from := pip_at
 	pip_yaw = deg_to_rad(-20.0)
 	var tw := create_tween()
@@ -627,11 +700,15 @@ func _step(delta: float) -> void:
 	_on_beat = maxf(0.0, _on_beat - delta * 3.2)
 	_telling = maxf(0.0, _telling - delta)
 	_thin = maxf(0.0, _thin - delta)
+	_spark = maxf(0.0, _spark - delta)
+	if foe == null and _state == "playing":   # the night comes to listen, and lets go again at the very end
+		var through := clampf(now / maxf(_end, 1.0), 0.0, 1.0)
+		_warm_to = lerpf(0.12, 1.0, smoothstep(0.0, 0.7, through)) - 0.45 * smoothstep(0.92, 1.0, through)
 	_row_shown = move_toward(_row_shown, _row_to, delta / 1.2)
 	for i in 8:
 		_flash[i] = maxf(0.0, _flash[i] - delta * 3.0)
 	_warm = lerpf(_warm, _warm_to if _state == "playing" else maxf(_warm_to, 0.12), minf(1.0, delta * 0.5))
-	_light.light_energy = (0.55 + 1.5 * _warm) * (1.0 + 0.05 * sin(_clock * 11.0) + 0.04 * sin(_clock * 17.3))
+	_light.light_energy = (0.55 + (1.5 if foe != null else 0.7) * _warm) * (1.0 + 0.05 * sin(_clock * 11.0) + 0.04 * sin(_clock * 17.3))
 	_fill.light_energy = 0.55 + 0.45 * body.gaze
 	if _pip_face != null:
 		_pip_face.wander = body.gaze < 0.1   # when he looks at us, he looks at us
@@ -673,11 +750,13 @@ func _step_body(delta: float, now: float) -> void:
 				if n.state == "" and int(n.lane) / 4 == i:
 					_hands[i].to = _hand_x((n.lane + 0.5) / 8.0, i == 1)
 					break
+		var film: Dictionary = _shots[_shot] if foe == null and not _shots.is_empty() else {}
 		body.head_turn = lerpf(body.head_turn, -16.0 - 8.0 * sin(now * 0.37), minf(1.0, delta * 1.5))   # a little our way
 		body.sway = lerpf(body.sway, 4.5 * sin(now * 0.85) + 14.0 * (_hands[0].x + _hands[1].x), minf(1.0, delta * 3.0))
 		body.lean = lerpf(body.lean, 7.0 + 3.0 * sin(now * 0.43) + 3.0 * _warm, minf(1.0, delta * 2.0))
-		body.head_down = lerpf(body.head_down, 11.0 + 7.0 * sin(now * 0.31), minf(1.0, delta * 2.0))
-		body.eyes_shut = move_toward(body.eyes_shut, 1.0 if sin(now * 0.31 + 0.9) > 0.55 and now > 12.0 else 0.0, delta * 2.5)
+		body.head_down = lerpf(body.head_down, float(film.get("head", 11.0)) + 7.0 * sin(now * 0.31), minf(1.0, delta * 2.0))
+		var shut := 1.0 if sin(now * 0.31 + 0.9) > 0.55 and now > 12.0 else 0.0
+		body.eyes_shut = move_toward(body.eyes_shut, float(film.get("eyes", shut)), delta * 2.5)
 		body.swing = lerpf(body.swing, sin(now * 1.7) * 0.7, minf(1.0, delta * 3.0))
 	else:
 		body.sway = lerpf(body.sway, 0.0, minf(1.0, delta * 1.5))
@@ -705,24 +784,83 @@ func _camera_now() -> Array:
 	return [to_local(cam.global_position), to_local(focus), cam.fov]
 
 
-## From view to view without ever quite stopping.
 func _drift() -> void:
-	var views := VIEWS if foe == null else FIGHT_VIEWS
-	var each := VIEW_SECONDS if foe == null else FIGHT_SECONDS
-	var leg := _view_t / (each if only_seconds <= 0.0 else maxf(only_seconds / views.size(), 3.0))   # a film sees them all
-	var i := int(leg)
-	var k := smoothstep(0.0, 1.0, leg - i)
-	var from: Array = _view_from if i == 0 else views[i % views.size()]
-	var to: Array = views[(i + 1) % views.size()]
-	if i == 0:   # the first is quicker, so the row is over open ground when the first note comes
-		to = views[1]
-		k = smoothstep(0.0, 1.0, leg * 2.6) * 0.75 + 0.25 * leg
+	if foe == null:
+		_film()
+	else:
+		_circle()
+
+
+## The shots this song has room for, and when each begins. A probe or a film of a few seconds shows them all.
+func _plan_shots() -> void:
+	var room := SHOTS.size() if only_seconds > 0.0 else clampi(roundi(_end / SHOT_SECONDS), 4, SHOTS.size())
+	_shots.clear()
+	_cuts.clear()
+	_shot = 0
+	var whole := 0.0
+	for i in room:
+		_shots.append(SHOTS[roundi(i * (SHOTS.size() - 1.0) / (room - 1.0))])
+		whole += _shots[i].get("share", 1.0)
+	var at := 0.0
+	for shot in _shots:
+		_cuts.append(at if at == 0.0 or _end / room < 4.0 else _beat_near(at))
+		at += float(shot.get("share", 1.0)) / whole * _end
+
+
+func _beat_near(at: float) -> float:
+	var best := at
+	var off := 1.0
+	for b in chart.beats:
+		if absf(b - at) < off:
+			off = absf(b - at)
+			best = b
+	return best
+
+
+## The performance: each shot is one slow move, and the next is a cut. The first grows out of wherever the scene left the camera,
+## and the last comes to rest with the song and stays there. Skipped, it goes straight to that rest.
+func _film() -> void:
+	var over := _state != "playing"
+	var now := _now() if not over else _end
+	if over:
+		_shot = _shots.size() - 1
+	while _shot + 1 < _shots.size() and now >= _cuts[_shot + 1]:
+		_shot += 1
+	var till := _cuts[_shot + 1] if _shot + 1 < _shots.size() else _end
+	var k := clampf((now - _cuts[_shot]) / maxf(till - _cuts[_shot], 0.1), 0.0, 1.0)
+	if _shot == _shots.size() - 1:
+		k = 1.0 - (1.0 - k) * (1.0 - k)
+	var shot := _shots[_shot]
+	var at: Vector3 = (shot.at[0] as Vector3).lerp(shot.at[-1], k)
+	var on: Vector3 = (shot.on[0] as Vector3).lerp(shot.on[-1], k)
+	var wide := lerpf(shot.fov[0], shot.fov[-1], k)
+	if _shot == 0 and not over:
+		var out := smoothstep(0.0, 1.0, _view_t / minf(6.0, maxf(till, 0.5)))
+		at = (_view_from[0] as Vector3).lerp(at, out)
+		on = (_view_from[1] as Vector3).lerp(on, out)
+		wide = lerpf(_view_from[2], wide, out)
+	_look_from(at, on, wide)
+
+
+func _look_from(at: Vector3, on: Vector3, wide: float) -> void:
 	var cam: Camera3D = world.get("_cam")
-	var focus := to_global((from[1] as Vector3).lerp(to[1], k))
-	cam.global_position = to_global((from[0] as Vector3).lerp(to[0], k))
-	cam.fov = lerpf(from[2], to[2], k)
+	var focus := to_global(on)
+	cam.global_position = to_global(at)
+	cam.fov = wide
 	cam.look_at(focus, Vector3.UP)
 	world.set("_cam_focus", focus)
+
+
+## Against the murk: from view to view without ever quite stopping.
+func _circle() -> void:
+	var leg := _view_t / (FIGHT_SECONDS if only_seconds <= 0.0 else maxf(only_seconds / FIGHT_VIEWS.size(), 3.0))   # a film sees them all
+	var i := int(leg)
+	var k := smoothstep(0.0, 1.0, leg - i)
+	var from: Array = _view_from if i == 0 else FIGHT_VIEWS[i % FIGHT_VIEWS.size()]
+	var to: Array = FIGHT_VIEWS[(i + 1) % FIGHT_VIEWS.size()]
+	if i == 0:   # the first is quicker, so the row is over open ground when the first note comes
+		k = smoothstep(0.0, 1.0, leg * 2.6) * 0.75 + 0.25 * leg
+	_look_from((from[0] as Vector3).lerp(to[0], k), (from[1] as Vector3).lerp(to[1], k), lerpf(from[2], to[2], k))
 
 
 # --- Fireflies, stars and a moon ----------------------------------------------------------------------------
@@ -816,10 +954,15 @@ func _sky_light(soft: Texture2D) -> StandardMaterial3D:
 
 # --- Input ----------------------------------------------------------------------------------------------------
 
-## All of it here, before the world or the menus see it: B is a note tonight, not a way out.
+## All of it here, before the world or the menus see it: against the murk B is a note, not a way out.
 func _input(event: InputEvent) -> void:
 	super(event)
 	if _state != "playing" or event.is_echo():
+		return
+	if foe == null:
+		if event.is_action_pressed("cancel"):
+			get_viewport().set_input_as_handled()
+			_skip()
 		return
 	if event is InputEventJoypadMotion:
 		_push_stick(event)

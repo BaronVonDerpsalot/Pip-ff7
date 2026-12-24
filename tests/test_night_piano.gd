@@ -1,6 +1,7 @@
 extends SmokeTest
-## The piano on the Green at night: the chart is the same every time and written for both hands, the arrows and the
-## buttons both catch notes, nobody can fail, and Pip is handed back as he was.
+## Pip's piano. On the Green at night it is a performance: nothing to press, every shot gets its turn, Skip goes to the end, and Pip is
+## handed back as he was. Against the murk it is a game: the chart is the same every time and written for both hands, the arrows
+## and the buttons both catch notes, and nobody can fail.
 
 const STEP := 1.0 / 30.0
 
@@ -109,7 +110,7 @@ func test_chart() -> void:
 
 
 func test_arrows_and_buttons_catch() -> void:
-	await _open(40.0)
+	await _open_on_murk(40.0)
 	var hands := {}
 	await _run(func(now: float) -> void:
 		for n: Dictionary in _night._notes:
@@ -140,13 +141,14 @@ func test_notes_are_on_the_beat() -> void:
 
 ## A player whose sound is late gets used to: presses all late by the same amount end up dead on.
 func test_a_late_screen_is_allowed_for() -> void:
-	await _open(40.0)
+	await _open_on_murk(40.0)
 	await _run(func(now: float) -> void:
 		for n: Dictionary in _night._notes:
 			if n.state == "" and now - n.t >= 0.09 and now - n.t < 0.09 + STEP:
 				_night._press_lane(n.lane))
 	check(_night._lean > 0.05, "presses always 0.1 s late aren't allowed for (%.3f)" % _night._lean)
-	check(_night._notes[-1].get("dead_on", false), "the last of them still isn't dead on")
+	var caught := _night._notes.filter(func(n: Dictionary) -> bool: return n.state == "hit")   # it ends early, once the murk is beaten
+	check(caught[-1].get("dead_on", false), "the last of them still isn't dead on")
 	await _close()
 
 
@@ -189,14 +191,47 @@ func test_the_murk_is_beaten() -> void:
 
 
 func test_nobody_fails() -> void:
-	await _open(30.0)
-	_world.asleep.visible = true
-	_night._send_to_bed()
-	check(not _world.asleep.visible, "somebody is still up")
+	await _open_on_murk(30.0)
 	await _run()
 	check(int(_night._counts["miss"]) > 5, "a song nobody plays has no misses")
 	await _close()
 	check(not is_instance_valid(_night), "the piano is still there")
+
+
+## The night's song: the whole of it by itself, every shot in turn and nothing on the picture but Skip.
+func test_the_performance() -> void:
+	await _open(0.0)
+	_world.asleep.visible = true
+	_night._send_to_bed()
+	check(not _world.asleep.visible, "somebody is still up")
+	var seen := {}
+	var last := [0.0]
+	var struck := [0]
+	await _run(func(now: float) -> void:
+		seen[_night._shot] = true
+		last[0] = now
+		struck[0] = maxi(struck[0], _night._next_strike)
+		if now > 10.0 and now < 10.0 + STEP:
+			for action: StringName in [&"move_left", &"piano_x", &"talk"]:
+				_press(action))
+	check(last[0] > _night.chart.seconds - 1.0, "it stopped after %.0f s" % last[0])
+	check(struck[0] > 40, "he hardly played (%d notes)" % struck[0])
+	check(_night._shots.size() >= 7 and seen.size() == _night._shots.size(), "%d of its %d shots were seen" % [seen.size(), _night._shots.size()])
+	check(_night._notes.is_empty() and _night._row_shown == 0.0 and _night._counts["miss"] == 0, "there is still a game on it")
+	for i in _night._cuts.size() - 1:
+		check(_night._cuts[i + 1] - _night._cuts[i] > 4.0, "a shot of %.1f s" % (_night._cuts[i + 1] - _night._cuts[i]))
+	await _close()
+
+
+func test_the_performance_can_be_skipped() -> void:
+	await _open(0.0)
+	await _run(func(now: float) -> void:
+		if now > 5.0:
+			_press(&"cancel"))
+	check(_night._skipped and _night._now() < 6.0, "Cancel didn't end it (%.0f s)" % _night._now())
+	_night._process(STEP)
+	check(_night._shot == _night._shots.size() - 1, "the camera isn't on the last shot")
+	await _close()
 
 
 func test_pip_and_the_village_come_back() -> void:
