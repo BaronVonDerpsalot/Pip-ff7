@@ -1,0 +1,34 @@
+{
+	"no": 182,
+	"title": "The pause menu and saving, inside the rooms",
+	"look": [
+		"Go into the sweet shop and open the pause menu. It used to do nothing indoors.",
+		"Save in there, then load it: Pip should be on the doorstep.",
+		"Any door you can't reach, or a bin that talks instead of the door?"
+	],
+	"pr": 0,
+	"card": "THE-313",
+	"added": "2026-12-24",
+	"order": 6,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-14.6,
+			11.2
+		],
+		"see": [
+			{
+				"at": [
+					-17.0,
+					13.0
+				],
+				"say": "Go in by the violet door.",
+				"near": 3
+			}
+		]
+	}
+}

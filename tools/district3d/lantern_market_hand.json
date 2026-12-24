@@ -43,7 +43,7 @@
 				{"t": "bin", "at": [10.8, -10.4], "yaw": 46},
 				{"t": "door", "text": "Lantern Workshop door", "at": [-3, -12], "interior": "m1_toad_interior_day_01", "yaw": 0},
 				{"t": "door", "text": "Fortune teller's nook, the moth", "at": [6, -11], "interior": "h1_hut_interior_night_01", "yaw": 0},
-				{"t": "marker", "kind": "sign", "text": "Notice board (sign)", "at": [-9, 9], "story": "festival_programme"}
+				{"t": "marker", "kind": "sign", "text": "Notice board (sign)", "sign": "programme", "at": [-9, 9], "story": "festival_programme"}
 			]},
 		{"id": "C", "name": "Dumpling Quarter", "c": [-76, 14], "r": 18, "kind": "plaza", "lamp_gap": 0.22, "paving": 0.5, "stalls": 4, "stall_inset": 5, "strollers": 8,
 			"crowd": ["bark_washing_frog", "crowd_h1_froglets", "bark_boat_frog", "crowd_h1_market_hagglers"],
@@ -62,7 +62,7 @@
 				{"t": "door", "text": "Drowned cellar door", "at": [-11, 7], "interior": "h2_drowned_interior_day_01", "yaw": 40},
 				{"t": "marker", "kind": "quest", "text": "Mistle's lamp post", "at": [-6, 9]},
 				{"t": "creature", "path": "mistle/mistle_live.glb", "at": [-6, 7.6], "yaw": 180, "h": 0.7, "block": 0.4, "story": "mistle"},
-				{"t": "marker", "kind": "sign", "text": "Painted doorpost", "at": [7.5, -6.5], "story": "doorpost_two"},
+				{"t": "marker", "kind": "sign", "text": "Painted doorpost", "sign": "doorpost", "at": [5.4, -7.4], "story": "doorpost_two"},
 				{"t": "piece", "path": "props/hand_cart.glb", "at": [4, 6], "yaw": 30, "w": 2.0, "hull": 0.03}
 			]},
 		{"id": "D", "name": "Awning Maze", "c": [-50, -72], "r": 20, "kind": "plaza", "lamp_gap": 0.22, "paving": 0.5, "stalls": 6, "stall_inset": 5, "strollers": 7,
@@ -86,7 +86,7 @@
 				{"t": "bin", "at": [-4.9, 11.0], "yaw": -156},
 				{"t": "bin", "at": [-12.0, 0.0], "yaw": -90},
 				{"t": "bin", "at": [4.9, -11.0], "yaw": 24},
-				{"t": "marker", "kind": "sign", "text": "Stair Alley: the climb to the Committee Hall", "at": [0, -6]}
+				{"t": "marker", "kind": "sign", "text": "Stair Alley: the climb to the Committee Hall", "sign": "hall", "at": [0, -6]}
 			]}
 	],
 	"streets": [
