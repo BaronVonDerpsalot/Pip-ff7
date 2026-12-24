@@ -34,6 +34,7 @@ func _ready() -> void:
 		steam = TownSteam.attach(self)
 		wildlife = SmallWildlife.in_wickwater(self)
 		NightLook.attach(self)
+		TaleSky.attach(self)
 		lanterns = LakeLanterns.attach(self)
 		rope = RopeWalk.attach(self)
 		VillageWater.attach(self)
