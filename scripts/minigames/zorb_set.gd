@@ -1,7 +1,9 @@
 class_name ZorbSet
 extends RefCounted
 ## Builds the zorbing hill from ZorbCourse: the mown run, its streams, hay bales, sheep, bumper mushrooms, beans,
-## flags, trees and the two arches. Plain meshes and vertex colours, so it needs no art of its own.
+## flags, trees and the two arches. The ground is plain meshes and vertex colours; the things on it are the Meshy
+## models of NewModels' "zorb_*", each with its plain shape to fall back on when switched off in the debug menu.
+## What the ball bumps into is ZorbCourse's numbers either way.
 
 const GRASS_A := Color(0.50, 0.72, 0.28)
 const GRASS_B := Color(0.58, 0.79, 0.33)
@@ -9,6 +11,10 @@ const EDGE := Color(0.95, 0.93, 0.80)
 const SIDE := Color(0.42, 0.63, 0.30)
 const DEEP := Color(0.30, 0.49, 0.29)
 const SQUARE := 4.0
+## Turns that bring a model round to where its plain shape faced (degrees).
+const YAW := {"zorb_bean": 90.0}
+
+static var _looks := {}   # id -> [mesh, material, the mesh's own box]
 
 
 ## A valley's worth of haze: the country fades into the sky, instead of stopping at a line.
@@ -30,10 +36,18 @@ static func build(parent: Node3D) -> Array[Node3D]:
 	_bales(parent)
 	_flags(parent)
 	_trees(parent)
-	for p: Array in ZorbCourse.SHEEP:
-		_sheep(parent, ZorbCourse.world(p[0], p[1], ZorbCourse.ground(p[0])))
+	for i in ZorbCourse.SHEEP.size():
+		var p: Array = ZorbCourse.SHEEP[i]
+		var at := ZorbCourse.world(p[0], p[1], ZorbCourse.ground(p[0]))
+		var sheep := model(parent, "zorb_sheep" if i % 2 == 0 else "zorb_sheep_loaf", at, {"tall": 1.75})
+		if sheep == null:
+			_sheep(parent, at)
+		else:
+			sheep.rotation.y = (fmod(at.z, 3.0) - 1.5) * 0.5
 	for p: Array in ZorbCourse.MUSHROOMS:
-		_mushroom(parent, ZorbCourse.world(p[0], p[1], ZorbCourse.ground(p[0])))
+		var at := ZorbCourse.world(p[0], p[1], ZorbCourse.ground(p[0]))
+		if model(parent, "zorb_mushroom", at, {"wide": 2.4}) == null:
+			_mushroom(parent, at)
 	var start := Node3D.new()
 	start.name = "Start"  # put away for the title card, which it would crown
 	parent.add_child(start)
@@ -51,10 +65,66 @@ static func build(parent: Node3D) -> Array[Node3D]:
 	mat.emission_enabled = true
 	mat.emission = Color(0.55, 0.4, 0.05)
 	for b in ZorbCourse.beans():
-		var bean := mesh_node(parent, mesh, mat, ZorbCourse.world(b.x, b.y, ZorbCourse.ground(b.x) + 1.0))
+		var at := ZorbCourse.world(b.x, b.y, ZorbCourse.ground(b.x) + 1.0)
+		var bean := model(parent, "zorb_bean", at, {"tall": 0.9}, true)
+		if bean == null:
+			bean = mesh_node(parent, mesh, mat, at)
+		else:   # a touch of its own light, so they read from far up the hill
+			var own := (bean.get_child(0) as MeshInstance3D).material_override as StandardMaterial3D
+			own.emission_enabled = true
+			own.emission = Color(0.3, 0.22, 0.02)
 		bean.rotation.z = 0.5
 		beans.append(bean)
 	return beans
+
+
+## A model from NewModels, `size` metres ("tall", or "wide" across the longer side), its foot on `at` (its middle with
+## `centred`). Null when it is switched off, and the plain shape is drawn instead.
+static func model(parent: Node3D, id: String, at: Vector3, size: Dictionary, centred := false) -> Node3D:
+	var look := _look(id)
+	if look.is_empty():
+		return null
+	var box: AABB = look[2]
+	var turn := Basis(Vector3.UP, deg_to_rad(float(YAW.get(id, 0.0))))
+	var turned := Transform3D(turn) * box
+	var k: float = size["tall"] / turned.size.y if size.has("tall") else size["wide"] / maxf(turned.size.x, turned.size.z)
+	var holder := Node3D.new()
+	holder.position = at
+	parent.add_child(holder)
+	var foot := turned.get_center()
+	if not centred:
+		foot.y = turned.position.y
+	var mi := MeshInstance3D.new()
+	mi.mesh = look[0]
+	mi.material_override = look[1]
+	mi.transform = Transform3D(turn.scaled(Vector3.ONE * k), -foot * k)
+	holder.add_child(mi)
+	return holder
+
+
+## The mesh and a flat, matt copy of its painting, shared by every one of a kind.
+static func _look(id: String) -> Array:
+	var file := NewModels.path(id)
+	if file == "":
+		return []
+	if not _looks.has(id):
+		var scene := (load(file) as PackedScene).instantiate()
+		var mi := scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var mat := material(Color.WHITE)
+		mat.albedo_texture = (mi.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture
+		var from := mi.transform
+		var up := mi.get_parent()
+		while up != scene and up is Node3D:
+			from = (up as Node3D).transform * from
+			up = up.get_parent()
+		var mesh: Mesh = mi.mesh
+		if not from.is_equal_approx(Transform3D.IDENTITY):
+			var st := SurfaceTool.new()
+			st.append_from(mi.mesh, 0, from)
+			mesh = st.commit()
+		_looks[id] = [mesh, mat, mesh.get_aabb()]
+		scene.free()
+	return _looks[id]
 
 
 static func material(colour: Color) -> StandardMaterial3D:
@@ -187,8 +257,9 @@ static func _bales(parent: Node3D) -> void:
 		var s := maxf(float(r[0]), 1.0)
 		while s <= minf(float(r[1]), ZorbCourse.END - 2.0):
 			for side: float in [-1.0, 1.0]:
-				var bale := mesh_node(parent, mesh, mat, ZorbCourse.world(s, side * (ZorbCourse.half_width(s) + 0.45), ZorbCourse.ground(s) + 0.5))
-				bale.rotation.x = PI * 0.5
+				var u := side * (ZorbCourse.half_width(s) + 0.45)
+				if model(parent, "zorb_bale", ZorbCourse.world(s, u, ZorbCourse.ground(s) - 0.05), {"wide": 1.35}) == null:
+					mesh_node(parent, mesh, mat, ZorbCourse.world(s, u, ZorbCourse.ground(s) + 0.5)).rotation.x = PI * 0.5
 			s += 1.9
 
 
@@ -205,9 +276,14 @@ static func _flags(parent: Node3D) -> void:
 		if not ZorbCourse.railed(s) and not ZorbCourse.in_gap(s):
 			for side: float in [-1.0, 1.0]:
 				var at := ZorbCourse.world(s, side * (ZorbCourse.half_width(s) + 0.2), ZorbCourse.ground(s))
-				mesh_node(parent, pole, wood, at + Vector3(0, 0.65, 0))
-				var flag := mesh_node(parent, cloth, red, at + Vector3(0.3, 1.05, 0))
-				flag.rotation.z = -PI * 0.5
+				var pennant := model(parent, "zorb_flag", at, {"tall": 1.7})
+				if pennant == null:
+					mesh_node(parent, pole, wood, at + Vector3(0, 0.65, 0))
+					var flag := mesh_node(parent, cloth, red, at + Vector3(0.3, 1.05, 0))
+					flag.rotation.z = -PI * 0.5
+				else:   # its pole, not its middle, on the spot
+					var inner := pennant.get_child(0) as MeshInstance3D
+					inner.position.x += (inner.transform.basis * inner.mesh.get_aabb().size).x * 0.4
 		s += 9.0
 
 
@@ -233,8 +309,13 @@ static func _trees(parent: Node3D) -> void:
 		var drop := out if out < 9.0 else 9.0 + (out - 9.0) * 7.0 / (90.0 - w - 9.0)
 		var at := ZorbCourse.world(s, side * (w + out), ZorbCourse.base_height(s) - drop)
 		var k := rng.randf_range(0.6, 1.35)
-		mesh_node(parent, trunk, bark, at + Vector3(0, 0.8 * k, 0), Vector3.ONE * k)
-		mesh_node(parent, crown, leaves[i % 3], at + Vector3(0, 2.8 * k, 0), Vector3.ONE * k)
+		var tree := model(parent, "zorb_tree_tall" if i % 3 == 2 else "zorb_tree", at - Vector3(0, 0.2, 0),
+				{"tall": (5.8 if i % 3 == 2 else 5.0) * k})
+		if tree == null:
+			mesh_node(parent, trunk, bark, at + Vector3(0, 0.8 * k, 0), Vector3.ONE * k)
+			mesh_node(parent, crown, leaves[i % 3], at + Vector3(0, 2.8 * k, 0), Vector3.ONE * k)
+		else:
+			tree.rotation.y = fmod(float(i) * 2.4, 0.9) - 0.45   # mostly face on, as they were painted
 
 
 static func _sheep(parent: Node3D, at: Vector3) -> void:
@@ -284,6 +365,22 @@ static func _mushroom(parent: Node3D, at: Vector3) -> void:
 static func _arch(parent: Node3D, s: float, text: String, colour: Color) -> void:
 	var w := ZorbCourse.half_width(s) + 1.0
 	var at := ZorbCourse.world(s, 0.0, ZorbCourse.ground(s))
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = 200
+	label.pixel_size = 0.006
+	label.outline_size = 40
+	var look := _look("zorb_arch")
+	if not look.is_empty():
+		var box: AABB = look[2]
+		var k := Vector3((w * 2.0 + 2.0) / box.size.x, 9.0 / box.size.y, 9.0 / box.size.y)
+		var mi := mesh_node(parent, look[0], look[1], at, k)
+		mi.position -= Vector3(box.get_center().x, box.position.y, box.get_center().z) * k
+		label.modulate = colour.darkened(0.15)
+		label.outline_modulate = Color.WHITE
+		label.position = at + Vector3(0, 9.0 * 0.7, box.size.z * k.z * 0.5 + 0.1)
+		parent.add_child(label)
+		return
 	var post := BoxMesh.new()
 	post.size = Vector3(0.5, 6.0, 0.5)
 	var bar := BoxMesh.new()
@@ -292,10 +389,5 @@ static func _arch(parent: Node3D, s: float, text: String, colour: Color) -> void
 	for x: float in [-w, w]:
 		mesh_node(parent, post, mat, at + Vector3(x, 3.0, 0))
 	mesh_node(parent, bar, mat, at + Vector3(0, 6.2, 0))
-	var label := Label3D.new()
-	label.text = text
-	label.font_size = 200
-	label.pixel_size = 0.006
-	label.outline_size = 40
 	label.position = at + Vector3(0, 6.2, 0.2)
 	parent.add_child(label)

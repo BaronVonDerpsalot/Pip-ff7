@@ -47,7 +47,16 @@ Meshy charges by the model, so lay many pieces out as one, retexture that once, 
    warm wood, red and cream cloth, no photo grain, no shine".
 3. `python3 tools/rooms/furniture_tray.py split textured.glb tray.json assets/rooms/<name>.glb`.
 
+## Modelled props (2026-12-24)
+The bigger things are Meshy models in `assets/rooms/`, loaded with `model()` or `KitForms.model`. To add one:
+`text_to_3d_preview` (`meshy-t2.5`, 3000 to 10000 faces), `text_to_3d_refine` with `meshy-7` (15 credits together),
+then `python3 -I tools/normalise_prop.py in.glb assets/rooms <name> 1.0 1024`, which leaves its longest side 1 m.
+
 ## Gotchas
+- 2026-12-24: the ink line on a smooth model can poke through as black splotches. Pass `KitForms.model` a thinner line
+  (0.006 on the boiler).
+- 2026-12-24: the sweet shop and Counting House probes are timed, and can fail when several rooms run at once. Run a
+  failure again on its own before believing it.
 - 2026-12-24: the user liked the toys and couldn't tell what the newt, the squirrel or the goat wanted. Jokes that lean on something not yet
   said ("every peg wants filling", a squirrel with no nines) read as nonsense: say the trouble plainly first, then be funny about it.
 - 2026-12-23: `KitForms.baked(root)` frees `root` itself. Freeing it again crashes Godot outright, with no script error.

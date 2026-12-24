@@ -11,7 +11,10 @@ const CARDS := 3
 const FIRST_VERSE := 45.0     # seconds he will play for time before he does one of his own
 const STALLS := 2             # things he always says first, however quick it is
 const DRY := 12.0             # seconds he'll wait mid-rap for the next line
-const HURRY := 0.05           # the band gets this much quicker each verse
+const LEAD := 1.5             # beats of warning before he comes in
+const WAH := preload("res://assets/music/rap/rap_word.ogg")   # a G
+## The tune his syllables are played to, a bar to a row and a note to a beat, in semitones from C. It rhymes when he does.
+const TUNE: Array[Array] = [[7, 3, 7, 12], [7, 3, 5, 0], [8, 12, 8, 3], [7, 5, 2, -1]]
 
 signal _woke(what: StringName, text: String)
 
@@ -31,7 +34,11 @@ var _choice := 0
 var _picks: Array[String] = []
 var _hearing := false
 var _rapping := false
-var _beat := 0.0
+var _line_at := 0.0           # the beat of the song the line on the screen starts on
+var _bar := 0                 # which line of its verse it is
+var _take := -1               # the music waiting to come in, at beat _take_at
+var _take_at := 0.0
+var _wah: AudioStreamPlayer
 var _lines: Array[String] = []
 var _written := false
 var _broke := false
@@ -46,6 +53,11 @@ func _ready() -> void:
 	add_child(ears)
 	ears.told.connect(_on_told)
 	add_child(_babble)
+	_wah = AudioStreamPlayer.new()
+	_wah.stream = WAH
+	_wah.bus = GameSettings.bus("Voice")
+	_wah.max_polyphony = 2
+	add_child(_wah)
 	_make_mic()
 	var skeleton := _tent.pip.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	_outfit = ZorbOutfit.build(skeleton)
@@ -78,6 +90,7 @@ func _make_screen() -> void:
 	_show = RapWords.new()
 	layer.add_child(_show)
 	_show.landed.connect(_on_landed)
+	_show.ticked.connect(_on_ticked)
 	_big = _label(layer, 66, 0.675)
 	_small = _label(layer, 40, 0.83)
 	_ring = Control.new()
@@ -178,7 +191,7 @@ func stop() -> void:
 	_clear()
 	_babble.stop()
 	_dress(false)
-	_tent.pace(1.0)
+	_tent.verse(-1)
 	_tent.captive = false
 	_tent.shot = {}
 	_tent.put(MIC + Vector3(0, 0, 0.5), 0.0)
@@ -338,14 +351,14 @@ func _perform(given: Array[String], go: int) -> void:
 		_lines = RapBook.rap(his)
 		_written = true
 	_clear()
-	_tent.band([true, true, true, false])
 	await _rap(go)
 	if go != _go:
 		return
-	_tent.pace(1.0)
 	_show.blank()
 	await _tent._drop()
-	await _tent.wait(1.2)
+	await _tent.wait(2.4)
+	if go == _go:
+		_tent.verse(-1)
 
 
 ## He plays for time until there is a verse to be getting on with. False if he was walked away from.
@@ -370,59 +383,91 @@ func _stall(go: int) -> bool:
 	return false
 
 
-## One line to a bar, on the band's beat.
+## One line to a bar, on the band's beat. Every four the band moves on to a quicker take.
 func _rap(go: int) -> void:
 	_rapping = true
-	_beat = fposmod(_tent._beat(), RapWords.BEATS) - RapWords.BEATS   # comes in at the top of the next bar
+	var next := (floorf((_tent.song() + LEAD) / RapWords.BEATS) + 1.0) * RapWords.BEATS   # the beat the next line starts on
 	_tent.hint("{cancel}: put it down")
 	var n := 0
+	var tier := -1
 	while go == _go:
 		if n >= _lines.size():
-			if _written:
-				break
-			await _next_line(n, go)
-			if go != _go or (_written and n >= _lines.size()):
-				break
+			if not _written:
+				await _next_line(n, go)
+				if go != _go:
+					break
+				if n >= _lines.size() and not _written:   # the internet went
+					_lines.append_array(RapBook.lines("lost"))
+					_written = true
 			if n >= _lines.size():
-				_lines.append_array(RapBook.lines("lost"))   # the internet went
-				_written = true
-		if n % RapBook.VERSE == 0:
-			_tent.pace(1.0 + HURRY * n / RapBook.VERSE)
+				break
 		var line := _lines[n]
-		n += 1
-		while go == _go and _beat < 0.0:
-			await get_tree().process_frame
-			if not is_inside_tree():
-				return  # the scene was left meanwhile
-		if go != _go:
+		var early := RapWords.times(line.split(" ", false))[0]
+		while next + early < _tent.song():   # he was kept waiting, and comes in on a bar as if he had meant the gap
+			next += RapWords.BEATS
+		if n % RapBook.VERSE == 0:
+			tier = maxi(tier, _tier(n / RapBook.VERSE))
+			_take = tier
+			_take_at = next
+		if not await _until(next + early, go):
 			break
+		_line_at = next
+		_bar = n % RapBook.VERSE
 		_show.start(line)
-		_babble.say("Pip", line)
-		PipFace.say_aloud(60.0 / _tent.BPM * 3.4, &"happy")
-		while go == _go and _beat < RapWords.BEATS:
-			await get_tree().process_frame
-			if not is_inside_tree():
-				return  # the scene was left meanwhile
-		_beat -= RapWords.BEATS
+		PipFace.say_aloud(60.0 / _tent.tempo() * 3.4, &"happy")
+		n += 1
+		next += RapWords.BEATS
+	if go == _go:
+		await _until(next, go)
 	_rapping = false
+	_take = -1
 
 
-## Holds the bar open until there is another line, or there isn't going to be one.
+## Which of the band's takes goes under a verse. The last verse gets the quickest, however many there turn out to be.
+func _tier(verse: int) -> int:
+	var top: int = _tent.SPEEDS.size() - 1
+	if not _written:
+		return mini(verse, top - 1)
+	var last := ceili(_lines.size() / float(RapBook.VERSE)) - 1
+	return top if verse >= last else roundi(verse * top / float(last))
+
+
+## Waits for a beat of the song. False if he was walked away from.
+func _until(beat: float, go: int) -> bool:
+	while go == _go and _tent.song() < beat:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return false  # the scene was left meanwhile
+	return go == _go
+
+
+## Waits until there is another line, or there isn't going to be one. The band goes round.
 func _next_line(n: int, go: int) -> void:
 	var from := _tent.clock
 	while go == _go and _lines.size() <= n and not _written and not _broke and _tent.clock - from < DRY:
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return  # the scene was left meanwhile
-	while _beat > 0.0:   # it comes in on a bar, as if he had meant the gap
-		_beat -= RapWords.BEATS
 
 
 func _process(delta: float) -> void:
 	_ring.queue_redraw()
-	if _rapping:
-		_beat += delta * _tent.BPM / 60.0 * _tent._player.pitch_scale
-		_show.follow(_beat, delta)
+	if not _rapping:
+		return
+	var now: float = _tent.song()
+	if _take >= 0 and now >= _take_at:
+		_tent.band([true, _take >= 3, true, _take >= 6])
+		_tent.verse(_take, _take_at)
+		_take = -1
+	_show.follow(now - _line_at, delta, _tent._late * _tent.tempo() / 60.0)
+
+
+## Each syllable is a note on a muted trumpet, louder on the beat.
+func _on_ticked(beat: float, strong: bool) -> void:
+	var note: int = TUNE[_bar][clampi(floori(beat + 0.01), 0, 3)]
+	_wah.pitch_scale = pow(2.0, (note - 7 + _tent.UP[maxi(_tent._verse, 0)]) / 12.0)
+	_wah.volume_db = -3.0 if strong else -11.0
+	_wah.play()
 
 
 func _on_landed(_word: String) -> void:

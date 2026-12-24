@@ -48,6 +48,7 @@ func _furnish() -> void:
 	model("res://assets/rooms/table_round.glb", 0.62, Vector3(-2.7, 0, 0.7), 20.0)
 	model("res://assets/new_models/ice_cream_cone.glb", 0.75, Vector3(-2.7, 0.62, 0.7), 0.0, false)
 	furniture("pottedPlant", Vector3(3.3, 0, 1.3))
+	model("res://assets/rooms/gumball.glb", 1.35, Vector3(3.15, 0, -0.5), -30.0)
 	hide_lost(Vector3(-2.7, 0, 0.75), 15.0, 1.15)
 	picture("h1_market_day_01", -1, -0.6, 2.1, 1.2)
 	picture("h1_festival_dusk_01", 1, 0.0, 2.1, 1.2)

@@ -287,17 +287,30 @@ static func _spot_of_game(game: String) -> Vector2:
 ## A spot written by hand may be inside a stall: step to the nearest open ground.
 func _onto_open_ground(p: Vector2) -> void:
 	var scene := get_tree().current_scene
-	if scene == null or not scene.has_method("_free") or bool(scene.call("_free", p)):
+	if scene == null or not scene.has_method("_free") or not (scene.get("_pip") is Node3D):
 		return
 	var pip := scene.get("_pip") as Node3D
-	if pip == null:
-		return
-	for ring in range(1, 12):
-		for k in 12:
-			var q := p + Vector2.from_angle(TAU * k / 12.0) * ring * 1.5
+	var put := p
+	# The town is still being built round him as it opens, so a house may go up on the spot after he is stood there: look
+	# again for a few seconds, for as long as he hasn't walked off.
+	for i in 16:
+		if Vector2(pip.position.x, pip.position.z).distance_to(put) > 0.6:
+			return
+		if not bool(scene.call("_free", put)):
+			put = _nearest_free(scene, p)
+			pip.position = Vector3(put.x, pip.position.y, put.y)
+		await scene.get_tree().create_timer(0.3).timeout
+		if not is_instance_valid(scene) or not is_instance_valid(pip):
+			return
+
+
+static func _nearest_free(scene: Node, p: Vector2) -> Vector2:
+	for ring in range(1, 16):
+		for k in 16:
+			var q := p + Vector2.from_angle(TAU * k / 16.0) * ring
 			if bool(scene.call("_free", q)):
-				pip.position = Vector3(q.x, pip.position.y, q.y)
-				return
+				return q
+	return p
 
 
 ## Puts the real run aside and sends every save to the sandbox.

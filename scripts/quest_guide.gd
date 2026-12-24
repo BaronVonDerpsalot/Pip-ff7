@@ -158,6 +158,8 @@ func refresh(markers: Array[Dictionary], top: float) -> PackedVector2Array:
 			goal = m.duplicate()
 			goal["d"] = d
 		var reach := RANGE_MAIN if m["quest"] == quest else RANGE_SIDE
+		if m["quest"] == QuestNudge.SIGHT:
+			reach = INF   # the review list's own: the next thing to look at may be across town
 		if d > reach:
 			continue
 		if m.has("hunt"):
