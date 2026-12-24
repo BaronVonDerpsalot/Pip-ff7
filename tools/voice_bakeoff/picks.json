@@ -1,0 +1,228 @@
+{
+ "voices": {
+  "firefly": {
+   "accent": "French",
+   "words": "Now then. Sit down, all of you, and I will tell you how it happened. He ate it! The whole thing! And then, bless him, he said sorry to the plate."
+  },
+  "mistle": {
+   "accent": "Italian",
+   "words": "Oh! Oh no. Oh, it is happening again! Everybody is looking at me. It's fine! It is perfectly, perfectly fine!"
+  },
+  "fennick": {
+   "accent": "Austrian German",
+   "words": "Forty years I have stood upon this little box! Forty! And in all that time, trombone, you have been right once. By accident."
+  },
+  "bulratha": {
+   "accent": "Russian",
+   "words": "You may approach. No. Closer. No. That is too close. Who has moved my chair? Ah. It was the little one. Then the chair is better there."
+  },
+  "toad": {
+   "accent": "Polish",
+   "words": "No. No to that, and no to whatever you say next. They have got a trumpet down there. A trumpet! I had a nap planned."
+  },
+  "well": {
+   "accent": "Spanish",
+   "words": "Oh. A coin. How lovely. Another coin. What am I going to spend it on? I am a hole! Nobody ever drops a letter."
+  },
+  "teeterlow": {
+   "accent": "Swedish",
+   "words": "I looked up, once. There was a branch. And above it, another branch! It just kept going! I had to have a little sit down."
+  },
+  "general": {
+   "accent": "Romanian",
+   "words": "Stand still. You ran. Nobody runs. I counted you. Every one of you. Back to the line!"
+  }
+ },
+ "picks": [
+  {
+   "id": "g01",
+   "character": "firefly",
+   "title": "Finding Pip in the marsh",
+   "mood": "dry, delighted",
+   "pick": "drama3",
+   "take": "drama3acc/g01-1",
+   "text": "You're very easy to follow. There are little wet footprints all the way here. Some of them go round in circles.",
+   "prompt": "[wry and amused] You're very easy to follow. [with delight rising] There are little wet footprints all the way here. [dropping to deadpan] Some of them go round in circles."
+  },
+  {
+   "id": "g02",
+   "character": "firefly",
+   "title": "One flicker left",
+   "mood": "sad, quiet",
+   "pick": "drama3",
+   "take": "drama3acc/g02-1",
+   "text": "It was a long way, and I'd used most of it on you. I've got one flicker left. Two, if I don't talk.",
+   "prompt": "[very quiet, exhausted, hiding it] It was a long way, and I'd used most of it on you. [barely above a whisper] I've got one flicker left. [with a tiny tired smile] Two, if I don't talk."
+  },
+  {
+   "id": "g03",
+   "character": "mistle",
+   "title": "I go like that",
+   "mood": "panic, comic",
+   "pick": "voxcpm2",
+   "take": "voxcpm2/g03-0",
+   "text": "Sorry. That keeps happening. Some of the visitors coming in for the festival have eyes like his had. Swirly. When one of them walks past, I go like that!",
+   "prompt": "Sorry. That keeps happening. Some of the visitors coming in for the festival have eyes like his had. Swirly. When one of them walks past, I go like that!"
+  },
+  {
+   "id": "g04",
+   "character": "fennick",
+   "title": "The unplayed symphony",
+   "mood": "grand, tragic",
+   "pick": "drama3",
+   "take": "drama3acc/g04-1",
+   "text": "Nobody has. Eleven hours, on the Third Unspooling of King Mothrag. The night the moth flew and every light it passed went out. You can hear the lights going out in the cellos.",
+   "prompt": "[tragic and magnificent] Nobody has. [swelling with pride] Eleven hours, on the Third Unspooling of King Mothrag. [with hushed awe] The night the moth flew and every light it passed went out. [shuddering] You can hear the lights going out in the cellos."
+  },
+  {
+   "id": "g05",
+   "character": "fennick",
+   "title": "Hour two",
+   "mood": "overcome, near tears",
+   "pick": "drama3",
+   "take": "drama3/g05-1",
+   "text": "Hour two. We reached hour two! It lasted four bars, and I shall never be happy again.",
+   "prompt": "[whispering in disbelief] Hour two. [overwhelmed, voice cracking] We reached hour two! [beautifully miserable] It lasted four bars, and I shall never be happy again."
+  },
+  {
+   "id": "g06",
+   "character": "bulratha",
+   "title": "A constitutional crisis",
+   "mood": "outraged, then soft",
+   "pick": "drama3int4",
+   "take": "drama3int4/g06-1",
+   "text": "They are not lost. They are missing, which is a constitutional crisis! They went off to hide before the festival, and nobody has told them it's over.",
+   "prompt": "[imperious, outraged] They are not lost. They are missing, which is a constitutional crisis! [melting, a worried mother] They went off to hide before the festival, and nobody has told them it's over."
+  },
+  {
+   "id": "g07",
+   "character": "toad",
+   "title": "No.",
+   "mood": "grumpy",
+   "pick": "dramabox",
+   "take": "dramabox/g07-1",
+   "text": "I'm saying it early to save time. The noise from that festival goes on all day. No.",
+   "prompt": "A very deep, gravelly, grumpy old Polish farmer speaks English with a strong Polish accent, in a clean studio recording, acting for the stage. He speaks, smug and sour, \"I'm saying it early to save time.\" He speaks, with mounting outrage, \"The noise from that festival goes on all day.\" He speaks, flat and final, a door slamming, \"No.\""
+  },
+  {
+   "id": "g08",
+   "character": "well",
+   "title": "The golden spoon",
+   "mood": "wounded, theatrical",
+   "pick": "drama3",
+   "take": "drama3acc/g08-0",
+   "text": "Thirty years I've been asking that. Everybody's is the golden one. I've only got the one golden one.",
+   "prompt": "[bitter and theatrical] Thirty years I've been asking that. [mocking, sing-song] Everybody's is the golden one. [wounded, sulking] I've only got the one golden one."
+  },
+  {
+   "id": "g09",
+   "character": "teeterlow",
+   "title": "The Nutkeep Tree",
+   "mood": "dread, comic",
+   "pick": "dramabox",
+   "take": "dramabox/g09-0",
+   "text": "Some of it's in the reeds. Some of it's on a roof. One bit is up the Nutkeep Tree, and I am not, under any circumstances, going up the Nutkeep Tree!",
+   "prompt": "A anxious, quavering, apologetic elderly Swedish man speaks English with a strong Swedish accent, in a clean studio recording, acting for the stage. He speaks, miserable, \"Some of it's in the reeds.\" He speaks, worse, \"Some of it's on a roof.\" He speaks, with mounting terror, voice cracking, \"One bit is up the Nutkeep Tree, and I am not, under any circumstances, going up the Nutkeep Tree!\""
+  },
+  {
+   "id": "g10",
+   "character": "general",
+   "title": "The order",
+   "mood": "menace",
+   "pick": "dramabox",
+   "take": "dramabox/g10-0",
+   "text": "And the little one. Bring. Him. Back.",
+   "prompt": "A monstrously deep, slow, merciless Romanian warlord speaks English with a strong Romanian accent, in a clean studio recording, acting for the stage. He speaks, slow and monstrous, \"And the little one.\" He speaks, colder, each word a hammer, \"Bring. Him. Back.\""
+  },
+  {
+   "id": "g11",
+   "character": "bulratha",
+   "title": "Default delivery (no special direction)",
+   "mood": "default, a touch dramatic",
+   "pick": "voxcpm2",
+   "take": "voxcpm2/g11-0",
+   "text": "Louder means closer. Quieter means you've gone the wrong way, or one of them has stopped humming, and we shan't think about that.",
+   "prompt": "Louder means closer. Quieter means you've gone the wrong way, or one of them has stopped humming, and we shan't think about that."
+  },
+  {
+   "id": "g12",
+   "character": "firefly",
+   "title": "Default delivery (no special direction)",
+   "mood": "default, a touch dramatic",
+   "pick": "drama3",
+   "take": "drama3acc/g12-0",
+   "text": "It's black as a boot under there. There's only one of me, and a lot of road. The lamps follow the music. When the village keeps time, they'll come on.",
+   "prompt": "[clear and a touch dramatic] It's black as a boot under there. There's only one of me, and a lot of road. The lamps follow the music. When the village keeps time, they'll come on."
+  },
+  {
+   "id": "s01",
+   "character": "firefly",
+   "title": "Quiet grief",
+   "mood": "sad, quiet",
+   "pick": "drama3int4",
+   "take": "drama3int4/s01-1",
+   "text": "I kept his cup on the shelf. I don't know why. He isn't coming back for it. It's just... it's where it goes.",
+   "prompt": "[very soft, holding back tears] I kept his cup on the shelf. [voice breaking, barely there] I don't know why. He isn't coming back for it. [almost silent] It's just... it's where it goes."
+  },
+  {
+   "id": "s02",
+   "character": "bulratha",
+   "title": "Rage, cold to volcanic",
+   "mood": "fury",
+   "pick": "dramabox",
+   "take": "dramabox/s02-0",
+   "text": "You gave my children to him. You stood there, and you held the door! Get out! Get out of my house!",
+   "prompt": "A deep, haughty old Russian grand duchess speaks English with a strong Russian accent, in a clean studio recording, acting for the stage. She speaks, icy, dangerously quiet, \"You gave my children to him.\" She speaks, shaking with fury, louder, \"You stood there, and you held the door!\" She speaks, screaming with rage, \"Get out! Get out of my house!\""
+  },
+  {
+   "id": "s03",
+   "character": "well",
+   "title": "Helpless laughter",
+   "mood": "giggling, wheezing",
+   "pick": "drama3int4",
+   "take": "drama3int4/s03-1",
+   "text": "He fell in! He fell in, and he said, is this the queue? Oh. Oh, I can't breathe. I haven't even got lungs!",
+   "prompt": "[already giggling] He fell in! [laughing helplessly, gasping for air] He fell in, and he said, is this the queue? [wheezing, wiping his eyes] Oh. Oh, I can't breathe. I haven't even got lungs!"
+  },
+  {
+   "id": "s04",
+   "character": "mistle",
+   "title": "Whispered terror",
+   "mood": "terrified, hiding",
+   "pick": null,
+   "take": null,
+   "text": "Don't move. It's right behind the door. It knows my name. It keeps saying my name. Oh no. It's stopped.",
+   "prompt": "Don't move. It's right behind the door. It knows my name. It keeps saying my name. Oh no. It's stopped."
+  },
+  {
+   "id": "s05",
+   "character": "teeterlow",
+   "title": "Sobbing with joy",
+   "mood": "weeping, happy",
+   "pick": "drama3int4",
+   "take": "drama3int4/s05-0",
+   "text": "You came back. I stood here every single day, and you came back! Look at me. Oh, look at the state of me.",
+   "prompt": "[sobbing with happiness] You came back. [weeping, overjoyed] I stood here every single day, and you came back! [laughing through tears] Look at me. Oh, look at the state of me."
+  },
+  {
+   "id": "s06",
+   "character": "fennick",
+   "title": "Four moods in ten seconds",
+   "mood": "whiplash",
+   "pick": "drama3int4",
+   "take": "drama3int4/s06-1",
+   "text": "My dear friend, how wonderful to see you. You sold my violin? That was my father's. Well! Do sit down. There's cake.",
+   "prompt": "[charming, honeyed] My dear friend, how wonderful to see you. [suddenly furious] You sold my violin? [heartbroken] That was my father's. [brightly, horribly polite] Well! Do sit down. There's cake."
+  },
+  {
+   "id": "s07",
+   "character": "toad",
+   "title": "Tender, against his will",
+   "mood": "gruff, gentle, quiet",
+   "pick": "voxcpm2",
+   "take": "voxcpm2/s07-1",
+   "text": "I'm not good at this. You were very small, and it was raining, so I stood over you. That's all. Don't make a thing of it.",
+   "prompt": "I'm not good at this. You were very small, and it was raining, so I stood over you. That's all. Don't make a thing of it."
+  }
+ ]
+}
