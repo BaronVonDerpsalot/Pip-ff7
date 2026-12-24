@@ -9,12 +9,21 @@ Pip alone on the Bandstand Green after the finale: he looks round, sits at a pia
 ## The music
 - It plays the first of these it finds (`NightPiano.SONGS`): Pip's key track on a piano (`local_music/choir/piano_low.ogg`, `piano_mid.ogg`, `piano_high.ogg`), the frog choir's stems of it (`low`, `mid`, `high`: a pluck and a bell, not a piano), then the Brahms lullaby from the repo. The first two are private (`music.md`, "Pip's tune as three parts"), live in the Drive folder "Pip music" / `choir`, and are packed into Windows builds with the rest of `local_music/choir/`.
 - The piano files come from `python tools/music/piano_stems_from_midi.py mystery-of-love_B_balanced_extended.mid local_music/choir` (the MIDI is in Drive, "Pip music" / `midi`).
-- There's no chart to write. `SongChart` listens to the files while the scene fades in, and puts notes on the strongest strikes. The same song always gets the same notes. The arrows come first (9% of the song), then the buttons (to 18%), then both, with pairs from half way.
-- Too many or too few notes: `gap` in `_load_song` (seconds between notes). Notes on wavering held sounds: `FLOOR` and `SUDDEN` in `song_chart.gd`.
+- That script also retimes the MIDI: a note within 34 ms of the tune's own pulse (0.1385 s a tick, 108 beats a minute for this track) is moved on to it, and the beats are struck a little harder. No note is dropped.
+- There's no chart to write. `SongChart` listens to the files while the scene fades in, finds the beat and follows it to the end, and asks for notes on the beats: every other beat at first, each one from 12% of the song, and from a third in the stronger notes half way between two. The same song always gets the same notes. The arrows come first (9% of the song), then the buttons (to 18%), then both, with pairs from half way.
+- Too many or too few notes: `EVERY_BEAT`, `BETWEEN` and `stands_out` in `song_chart.gd`. Easy mode has fewer beats and nothing between. A song with no beat to be found gets its strongest strikes instead (`_write`).
+- To see a chart: `scratch/night_piano/chart.gd`.
 
 ## The rules of the game
 - The buttons are X A Y B on a pad and J K I L on the keyboard, left to right. B is a note here, not a way out. The actions `piano_*` are made at run time.
+- Presses that all land early or all late are the screen's or speakers' delay: the judging moves to them, up to 90 ms (`_learn`).
 - Nobody can fail and no score is shown. A missed note thins the tune; after six in a row it comes back whole, for anyone who would rather listen.
+
+## Against the murk
+The same game is how the murk is beaten, in `== murk_push` (`piano set <x,z> turn=<degrees> murk`; `foe` in the code). About 66 seconds of the song. Each note caught flies into the murk and pushes it back, each one missed lets it creep in, and eight in a row is a great push. Beaten, it ends on the next beat. Still standing when the song should end, the song goes on for up to 40 seconds with each note worth more, and then it goes down anyway: it can take longer but can't be lost.
+- How much has to be caught: `ENOUGH` (the share of the notes) and `GIVES_BACK` (what a miss undoes). Where the murk stands: `MURK_STRONG` and `MURK_BEATEN`.
+- He sits in the gap in the crowd with his back to the murk, and is filmed from over the pond, so the murk stands over him.
+- To look at it: `--cutscene=murk_push --chapter=wk_murk --square=OC.c --light=murk --at=0,200 --wake=organ_1,organ_2,organ_3 --flags=lm_welcomed,firefly_joined,murk_arrived,cutscene:murk_arrives,cutscene:general_glimpse`, with the rest as below.
 
 ## Looking at it
 ```
@@ -31,3 +40,5 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_comp
 - 2026-12-22: checked against the key track's MIDI: 309 notes in 206 s, and nearly all within about 10 ms of a real one.
 - 2026-12-23: a square lifts everything built into it onto the ground, so a piece that already set its own height ends up twice as high
   (the bluebell glade hung 1.5 m up). Give it `set_meta("noshift", true)`, as `_glade` in `district_3d.gd` does.
+- 2026-12-24: "presses land off the beat" was not lag. The notes sat within 10 ms of a real strike, but the loudest strikes were chosen and in
+  picked guitar half of those fall between the beats. Check a chart against the beat, not only against the sound.

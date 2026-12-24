@@ -34,6 +34,11 @@ func _ready() -> void:
 		add_child(_room)
 		await _pass(1.2)
 		await _shot(id + "_1")
+		if _room.arrival != "":
+			await _talk_through()
+			await _pass(0.4)
+			check(not _room.busy and GameState.get_flag("room_met_" + _room.arrival) == true, id + ": somebody says what this place is")
+			await _shot(id + "_1b")
 		check(_room.is_free(Vector2(_room.pip.position.x, _room.pip.position.z)), id + ": Pip starts in the open")
 		for s in _room.spots:
 			check(_reaches(s), "%s: he can walk to '%s'" % [id, s["words"] if s["words"] is String else s["words"].call()])
@@ -229,18 +234,19 @@ func _rap() -> void:
 	check(rap._rapping, "he starts rapping")
 	var seen: Array[String] = []
 	var bars := 0
-	while rap._rapping and Time.get_ticks_msec() - from < 200000:
+	while rap._rapping and Time.get_ticks_msec() - from < 300000:
 		var line := " ".join(rap._show._line)
 		if line != "" and (seen.is_empty() or seen[-1] != line):
 			seen.append(line)
-			print("    ", line)
+			print("    %3d bpm  %s" % [_room.tempo(), line])
 			bars += 1
-			if bars in [1, 13]:   # one of hers, on the screen
+			if bars in [5, 37]:   # one of hers, on the screen
 				while rap._rapping and (rap._show._at < 0 or not RapWords.hers(rap._show._line[rap._show._at])):
 					await get_tree().process_frame
-				await _shot("rap_%d" % (3 if bars == 1 else 4))
+				await _shot("rap_%d" % (3 if bars == 5 else 4))
 		await _pass(0.1)
-	check(seen.size() == 16, "sixteen lines (%d)" % seen.size())
+	check(listening or seen.size() == RapBook.LONG, "the whole rap (%d lines)" % seen.size())
+	check(_room.tempo() == _room.SPEEDS[-1], "the band ends flat out")
 	var farts := _room.farts
 	await _pass(3.0)
 	check(_room.farts > farts, "it ends with a fart")
@@ -321,6 +327,13 @@ func _minutes_room() -> void:
 func _counting_house() -> void:
 	_use("sit down and be quiet")
 	await _talk_through()
+	await _pass(3.0)
+	check(_room._state == 4 and _room._wind < 0.6, "the first one waits for him")
+	await _shot("counting_house_1c")
+	_room._press(&"talk")
+	await _pass(0.9)
+	await _talk_through()
+	check(_room._state == 1, "then she starts to count")
 	await _pass(2.0)
 	await _shot("counting_house_2")
 	_room._wind = 1.0

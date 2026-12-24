@@ -2,8 +2,8 @@
 	"no": 54,
 	"title": "Pip goes zorbing",
 	"look": [
-		"Talk to the badger on Pipe Hill and roll. The hill has haze now, a line across the top shows how far you've got, and the bar says what Space does.",
-		"Is it fun: the weight, the steering, how easily you go off? The last bend before the line is kinder than it was.",
+		"Talk to the badger on Pipe Hill and roll. The hill has real sheep, mushrooms, hay, trees, pennants, beans and arches now: judge the look.",
+		"Is it fun: the weight, the steering, how easily you go off? A line across the top shows how far you've got.",
 		"Try tipping the cartridge. Blow and double tap, put it down while it blinks, solid green sets level; tipping it must not move Pip on the hill afterwards."
 	],
 	"card": "THE-288",
@@ -16,6 +16,6 @@
 		},
 		"game": "zorbing"
 	},
-	"rev": 2,
+	"rev": 3,
 	"pr": 601
 }

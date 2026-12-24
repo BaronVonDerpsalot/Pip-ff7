@@ -3,7 +3,10 @@ extends RefCounted
 ## Pip's ready-written raps and what he says round them (lines/raps.txt), for when none can be written live.
 
 const FILE := "res://lines/raps.txt"
-const VERSE := 4
+const VERSE := 4          # lines to a verse of the music
+const EACH := 8           # lines he has on each of his words
+const LONG := 40          # lines in the whole thing
+const NOT_WORDS: Array[String] = ["rap_", "end_", "open_", "hook", "lost"]
 
 static var _parts := {}
 
@@ -28,7 +31,7 @@ static func words() -> Array[String]:
 	lines("")
 	var out: Array[String] = []
 	for part: String in _parts:
-		if not (part.begins_with("rap_") or part.begins_with("end_") or part == "lost"):
+		if not NOT_WORDS.any(func(start: String) -> bool: return part.begins_with(start)):
 			out.append(part)
 	return out
 
@@ -58,11 +61,14 @@ static func instead(given: Array[String]) -> Array[String]:
 	return out
 
 
-## The whole rap, a line to a line, from words he has verses for.
+## The whole rap from words he has verses for: an opening, the three with the hook between them, an ending.
 static func rap(three: Array[String]) -> Array[String]:
 	var out: Array[String] = []
-	for word in three:
-		out.append_array(lines(word))
+	out.append_array(lines(["open_1", "open_2"].pick_random()))
+	for i in three.size():
+		out.append_array(lines(three[i]))
+		if i < three.size() - 1:
+			out.append_array(lines("hook"))
 	for line in lines(["end_1", "end_2"].pick_random()):
 		out.append(line.format({"a": three[0].to_upper(), "b": three[1].to_upper(), "c": three[2].to_upper()}))
 	return out

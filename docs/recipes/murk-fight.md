@@ -14,9 +14,15 @@ Pip runs between them, farting to keep their energy up. While enough are awake t
   `murk_push` trigger does the rest. Finished verses are kept in the flag `murk_verses` (it survives a save).
 - Too many asleep is a **surge**: the murk takes back this verse, Firefly's flash gives everyone some energy, and it carries on.
   Nothing restarts. After two surges, or 110 s on one verse, easy mode and "Skip this bit" are offered.
+- Winning it only sets up the finale: the last blow is Pip's piano (`night-piano.md`, "Against the murk").
 - The tune's stems and the edge of the murk follow how many are awake, so `murk_arrives` has no `track` step.
 - While it is on: strollers are sent off, the minimap hides, the camera draws back until the whole ring is in view, Pip
   runs (his own run or walk comes back after), and a fart makes nobody sick. An npc entry marked `juggled` belongs to the fight, one marked `fled` is out of the way: other scripts skip both.
+
+## Why Firefly eats it
+Murk is wind gone bad. Firefly lives on Pip's wind, so she can eat it, but only if it holds still, and it only holds still for a
+beat. It is said three times, a little more each time: `general_glimpse` (she ate a bit), `murk_arrives` (it has to hold still) and
+`murk_push` (somebody has to stamp). The beat is the toad's NO, set up in `reed_row_foot`. Change one, change them all.
 
 ## Tuning
 Change `LASTS` (seconds from full to asleep) and `EVERY` (seconds between blobs), one number per verse. Then run the bots:

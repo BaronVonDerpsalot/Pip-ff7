@@ -96,6 +96,36 @@ Pip: Good.
 
 # --- Places -----------------------------------------------------------------------------------------------------------
 
+== at_storeroom
+at: Market Square
+when: !flag:room_store_met
+Firefly: That door says "LOST PROPERTY". And underneath, "LOST".
+Pip: The property?
+Firefly: It just says "lost". There's a newt in there going round in circles.
+Pip: I'm brilliant at finding!
+
+== at_lantern_workshop
+at: Lantern Row
+when: !flag:room_met_lantern_hello
+Pip: Who makes all the lanterns?
+Firefly: There's a goat, behind the violet door. I'm told they've got none left.
+Pip: Where did they go?
+Firefly: It's a goat, Pip.
+
+== at_counting_house
+at: Hall Square
+when: !flag:room_met_count_hello
+Firefly: Somebody behind that violet door is counting every pebble in the village.
+Pip: I could HELP!
+Firefly: Quietly, Pip.
+
+== at_tent
+at: Bandstand
+when: !flag:room_met_tent_hello
+Pip: Where does the band go for a rest?
+Firefly: The tent. But if the music stops, the lamps go out. So somebody has to be playing.
+Pip: I'M somebody!
+
 == at_market
 at: Market Square
 Pip: Everything smells of dumplings!

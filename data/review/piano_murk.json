@@ -1,0 +1,31 @@
+{
+	"no": 174,
+	"title": "Pip's piano beats the murk",
+	"look": [
+		"The finale plays from the start. After the toad's stamping Pip sits at a piano by the pond. Play the notes as they land.",
+		"Each one you catch should push the murk back. Does it feel like you beat it?",
+		"Do the presses land on the beat? Is a minute the right length?"
+	],
+	"pr": 634,
+	"card": "THE-287",
+	"added": "2026-12-24",
+	"order": 52,
+	"jump": {
+		"chapter": "wk_murk",
+		"quest": "murk_push",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"cutscene:general_glimpse": true,
+			"cutscene:murk_arrives": true,
+			"murk_arrived": true
+		},
+		"checks": [
+			"wake_all:Organ"
+		],
+		"at": [
+			0,
+			200
+		]
+	}
+}

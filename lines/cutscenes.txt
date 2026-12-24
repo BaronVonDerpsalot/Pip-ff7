@@ -64,7 +64,7 @@
 #   rest on 0.9 / rest off   Pip shuts his eyes and keeps a leaf in the air (he never sleeps), or opens them; 0 seconds under a fade
 #   item pressed_bluebell    put a thing in Pip's bundle, unless he has one already
 #   room on toad / room off  an indoor set, its middle at 0,2600 (toad, chamber, baths: MomentSet, THE-211); do it under a fade.
-#                            room cushion <id>, room papers, room steam 0.2 4, room wake, room splash; place Pip 0,2602 brings him in
+#                            room mist 0.5 2, room papers, room steam 0.2 4, room wake, room splash; place Pip 0,2602 brings him in
 #   bend <Pip|id> <bone> <x,y,z> [s]   turn one bone and hold it: x tips forward, y round, z to the side (0,0,0 lets go)
 #   tap <id> <bone> <x,y,z|off>        that bone lifts and comes down on every beat; lean <id> -14 3   the whole body tips back
 #   hold ice_cream_tub / hold off      Pip carries a creature prop in front of him; move Pip <point> <s>   he walks there in time
@@ -405,7 +405,11 @@ aside 3
 face Pip Pip+-0.42,-0.9
 shot Pip 4.4 205 5 0 up=0.8 fov=42
 Pip [surprised]: Where does all the purple go, when it comes out of them?
-Firefly [worried]: ...Down. It always goes down.
+Firefly [worried]: Down. It always goes down. ...I did eat a bit.
+Pip [surprised]: You ATE it?
+Firefly: It's only wind, Pip. I live on yours. This is the same stuff, gone bad.
+Pip: What does it taste of?
+Firefly [worried]: The Mouldworks.
 fade out 1.2
 lair on
 cast general general_dark 0,2600 25 h=2.7 act=idle_2
@@ -513,7 +517,9 @@ shot organ_1 4.6 10 4 6 up=1.1 fov=36 &
 wait 1
 Firefly [worried]: Pip. It's here. The swirl-eyed ones are standing by the Organ's pond, and the music's slipping through their fingers.
 shot Pip 4.6 215 5 0 up=0.95 fov=42
-Pip: Keep the music going! Keep everyone playing!
+Pip: Can't you eat it? You ate the last bit!
+Firefly [worried]: That was a mouthful, and it was holding still. Murk only holds still for music. Everybody playing, all in time.
+Pip: Then we'll keep everyone playing!
 Firefly: Then wake them. All of them, and keep them awake. It'll knock them flat as fast as you get them up, so keep moving.
 flag murk_arrived
 quest murk_push
@@ -522,9 +528,10 @@ bars off 0.8 &
 camera follow 1.4
 
 == murk_push
-# The finale (chapter wk_murk): every swirl-eyed villager by the Organ is awake, and the toad's turn comes. He stamps the beat he
-# has always hated, the village comes in on it, and Firefly drinks the murk. Sets wickwater_done, which ends the chapter and
-# opens the road to Tidesend.
+# The finale (chapter wk_murk): every swirl-eyed villager by the Organ is awake, and the toad's turn comes. The rule it all hangs on,
+# said in general_glimpse and murk_arrives and again here: murk is wind gone bad, Firefly lives on wind, and she can only eat it if it
+# holds still, which it only does for a beat. The toad's NO is that beat (reed_row_foot): he stamps, the village comes in on it, the
+# murk sticks and she eats it. Sets wickwater_done, which ends the chapter and opens the road to Tidesend.
 box bottom
 bars on 0.7 &
 murk 0.95 14 5 &
@@ -538,15 +545,25 @@ wait 2
 shake 10
 (The music wobbles. Murk is pooling round the pond, and the Organ shifts in its sleep, turning over towards the village.)
 shot Pip 4.8 170 5 0 up=1.0 fov=42
-Firefly [worried]: Pip. It's not enough. They're awake, but nobody's keeping the beat.
-Pip [worried]: Then... somebody has to stamp it.
+Firefly [worried]: They're all awake, Pip, but it won't hold still. There's no beat. I can't eat it while it's thrashing about.
+Pip [surprised]: You're going to eat ALL of it?
+Firefly: It's only wind, gone bad. I've had yours every day since the marsh. But somebody has to stamp.
 music murk 1
 shot toad_stomper 7 200 3 0 up=0.9 fov=38
 shot toad_stomper 4 195 2 5 up=0.8 fov=38 &
 wait 1.2
-(Everyone looks at the toad. The toad looks at the murk. The murk has got mud on his feet.)
-(The toad has said no to every festival there has ever been.)
-Toad: Fine. Yes. This once. Don't tell anyone.
+(Nobody wants to go first. The murk creeps in over the toad's feet.)
+(The toad looks down at it.)
+Toad: No.
+stomp toad_stomper 1 push=5
+shot toad_stomper 8 216 10 0 up=1.2 fov=50
+Firefly [surprised]: It jumped! It jumped BACK! Do that again!
+Toad: No.
+stomp toad_stomper 1 push=5
+Pip [happy]: He's doing it! Keep saying no! Say it LOUDER!
+shot toad_stomper 3.4 200 2 0 up=0.95 fov=38
+Toad: This once. And don't tell anyone.
+Toad: No! No! No! NO!
 stomp toad_stomper 2 push=3
 music string 1
 shot toad_stomper 5.5 216 7 0 up=1.0 fov=44
@@ -558,6 +575,7 @@ shot 4,192 30 160 20 0 up=1.5 fov=46
 stomp toad_stomper 4 push=5
 music band 1
 murk 0.75 20 5 &
+(Everybody round the pond joins in. NO! NO! NO! It's the crossest dance there has ever been, and it's perfectly in time.)
 shot 3.6,180.1 4.6 334 14 0 up=0.7 fov=50
 shot 3.6,180.1 3.8 352 12 3 up=0.7 fov=50 &
 beat 4
@@ -567,8 +585,27 @@ beat 4
 shot 4,192 30 160 20 0 up=1.5 fov=46
 shot 4,190 52 100 40 9 up=1 fov=48 &
 stomp toad_stomper 8 push=6
+# Pip's piano against the murk: the player's part. How it plays: docs/recipes/night-piano.md, "Against the murk".
+shot Pip 4.8 170 5 0 up=1.0 fov=42
+(It's holding still. Nearly. But nobody can stamp for ever, and the big feet are getting tired. By the pond stands the band's piano, with nobody at it.)
+Pip: I know a song!
+Firefly: That'll do it! Right on the beat, Pip, every note. Push it back till it stops!
+piano set -8.6,194.2 turn=116 murk
+place Pip -8.4,194.9 200
+shot -8.4,194.2 6.6 100 9 0 up=1.5 fov=50
+shot -8.4,194.2 5.4 118 7 3 up=1.4 fov=50 &
+piano sit
+piano play
+(It has stopped. It is standing quite still, with its mouth open.)
+piano down
+piano gone
+place Pip 6.5,200 160
+music band 1
+stomp toad_stomper 24 push=1 &
+shot Pip 4.4 172 5 0 up=1.0 fov=42
+Pip [happy]: It's stopped! It's holding still! Firefly, it's DINNER!
 shot firefly 4 200 -3 0 up=0.4 fov=42
-Firefly [happy]: That's it. That's the beat. Hold it there. I'm going to have to eat this.
+Firefly [worried]: All right. Deep breath. ...Don't watch.
 move firefly 0,188 2.2 9 &
 glow firefly 0.8 2 3 &
 wait 0.7
@@ -615,8 +652,8 @@ crowd 16 6.5,200 350 2.3 5.5 arc=170
 dance on
 glow firefly 0.4 0.1 1.7
 shot Pip 4.8 170 5 0 up=1.0 fov=42
-Firefly: ...That was awful. Thank you.
-Pip [happy]: Hoiiiiiii! We did it!
+Firefly [worried]: ...That was awful. Pip, quick. I need one of yours, to take the taste away.
+Pip [happy]: Hoiiiiiii! We DID it! Coming up!
 fart
 fireworks 4 6,214 up=14 spread=12 &
 wait 1.5
@@ -1089,46 +1126,62 @@ camera follow 1.2
 # (`moment: yes` on the trigger). They play in rooms of their own, far outside the village: `room on`, MomentSet.
 
 == reed_row_foot
-# Reed Row, the night of the festival: the toad has nailed his shutters up against the music, and one of his feet has gone over to
-# the other side. Pip never sees this. It's why the yes in murk_push isn't out of nowhere.
+# Reed Row, the night of the festival: the toad stamps on his floor to make the music stop, and his stamp is the best drumming in
+# the village. The murk is creeping in at his shutters, and it jumps back each time his foot lands. Pip never sees this. It sets
+# up murk_push: his NO is the beat, and murk can't stand it. (Rewritten 24 Dec: the user found the tapping foot unclear.)
 box bottom
 bars on 0.5 &
 fade out 0.7
 room on toad
-cast toad frog:toad_grump 0.5,2600.0 0 h=1.55 act=sit y=0.0
+cast toad frog:toad_grump -0.1,2600.75 0 h=1.35 act=idle_2
 music string 0
 shot -1.3,2597.8 2.5 14 2 0 up=1.6 fov=42
-shot -1.3,2597.8 2.0 6 2 7 up=1.6 fov=42 &
+shot -1.3,2597.8 2.0 6 2 6 up=1.6 fov=42 &
 fade in 0.9
-(Reed Row. Somebody has nailed their shutters up, against the music. The music has come in round the edges.)
-shot toad 4.8 24 9 0 up=1.0 fov=44
-shot toad 3.6 14 6 8 up=1.0 fov=42 &
-wait 0.6
+(Meanwhile, in Reed Row. The toad who won't has nailed his shutters up, to keep the music out.)
+shot toad 4.4 22 7 0 up=1.0 fov=44
+(It has come in round the edges.)
 Toad: No.
-(Nobody had asked him anything.)
-tap toad RightFoot -32,0,0
-shot toad+-0.2,0.35 2.0 40 12 0 up=0.25 fov=38
-shot toad+-0.2,0.35 1.6 32 10 6 up=0.2 fov=38 &
-beat 5
-(That is his foot.)
-shot toad 2.5 8 2 0 up=1.25 fov=38
-bend toad Head 26,0,0 0.9
-wait 0.9
-Toad: ...No.
-(It doesn't stop. He looks at it the way you'd look at your own dog, sitting with another family.)
-shot toad 4.0 330 10 0 up=0.7 fov=44
-bend toad LeftArm -50,0,20 0.4 &
-room cushion toad
-bend toad LeftArm 0,0,0 0.6 &
-bend toad Head 0,0,0 0.8 &
-beat 2
-Toad: There.
-shot toad+-0.2,0.35 1.9 36 12 0 up=0.25 fov=38
-beat 5
-(The cushion is in time.)
-shot toad 3.0 6 4 0 up=1.05 fov=40
-Toad: That's the cushion.
+music chimes 1
 beat 3
+Toad: I said NO. No music. I will STAMP.
+room mist 0.55 3 &
+shot toad 4.8 -14 9 0 up=0.95 fov=46
+stomp toad 1
+Toad: No!
+stomp toad 1
+Toad: No!
+stomp toad 1
+Toad: And NO!
+music band 1
+shot -1.3,2597.8 2.4 4 2 0 up=1.6 fov=42
+beat 2
+Fennick: (outside) Stop! Everybody stop! Who IS that? On the big drum?
+Fennick: (outside) They're in TIME! Nobody's ever been in TIME! Don't stop, whoever you are!
+shot toad 2.5 8 2 0 up=1.25 fov=38
+beat 1
+bend toad Head 28,0,0 0.8
+(The toad looks at his foot.)
+wait 0.5
+bend toad Head 0,0,0 0.5
+Toad: ...I'm COMPLAINING.
+# the mist: what his stamp is really good for
+shot -0.7,2600.2 4.6 18 14 0 up=0.35 fov=44
+room mist 1 2.6
+(Something else has come in round the edges. It's purple, and it's making for his feet.)
+Toad: And YOU can get out as well. NO!
+room mist 0.45 0.5 &
+stomp toad 1
+room mist 0.1 0.5 &
+stomp toad 1
+room mist 0 0.6 &
+stomp toad 1
+(It goes back out a good deal faster than it came in.)
+shot toad 3.0 6 4 0 up=1.05 fov=40
+Fennick: (outside) Same time tomorrow?
+Toad: NO!
+stomp toad 1
+(In time.)
 fade out 0.8
 room off
 bars off 0

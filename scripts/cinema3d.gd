@@ -204,7 +204,7 @@ func run(verb: String, args: PackedStringArray) -> void:
 		"fireworks":
 			await _fireworks(plain, opt)
 		"piano":
-			await _piano_step(plain)
+			await _piano_step(plain, opt)
 		"dream":
 			_dream_step(plain)
 		"rest":
@@ -590,6 +590,9 @@ func _to_beat(n: float) -> void:
 
 func _step_beat(delta: float) -> void:
 	beat += delta * BPM / 60.0
+	var song := night.song_beat() if night != null else -1.0
+	if song >= 0.0:   # they dance to Pip's piano while he plays
+		beat += wrapf(song - beat, -0.5, 0.5) * minf(1.0, delta * 6.0)
 	KitBand.beat = beat
 	var m := get_tree().root.get_node_or_null("Music") as Music
 	if free_beat or m == null or m.track == null or m.track_path != TRACK:
@@ -1513,9 +1516,10 @@ func _festoon() -> void:
 
 # --- Pip's piano ------------------------------------------------------------------------------------------------
 
-## piano set <x,z>: a piano on the ground there, everyone gone to bed and the music off. Then, in order: piano look (is anyone
+## piano set <x,z> [turn=degrees] [murk]: a piano on the ground there, everyone gone to bed and the music off; with `murk`, nobody
+## goes to bed and it is the murk he plays against. `turn` is where it is watched from, 0 the south. Then, in order: piano look (is anyone
 ## up?), piano sit, piano play (the song: the player's part), piano wave, piano down (off the stool), piano gone. NightPiano.
-func _piano_step(args: PackedStringArray) -> void:
+func _piano_step(args: PackedStringArray, opt: Dictionary) -> void:
 	if args.is_empty():
 		return
 	if args[0] == "set":
@@ -1525,7 +1529,10 @@ func _piano_step(args: PackedStringArray) -> void:
 		_end_night()
 		_take_music(INF)
 		Music.ensure(self).silence(2.0)
-		night = NightPiano.bring(host, at, _song_seconds())
+		var against := args.has("murk")
+		if against:
+			_ensure_murk()
+		night = NightPiano.bring(host, at, _song_seconds(), float(opt.get("turn", "0")), murk if against else null)
 		night.autopilot = night.only_seconds > 0.0
 		return
 	if night == null:
@@ -1649,7 +1656,7 @@ func _end_lair() -> void:
 
 ## room on <toad | chamber | baths>: an indoor set far outside the village with its middle at 0,2600 (MomentSet). Do it under a fade,
 ## before anyone in it is cast; `place Pip 0,2602` brings him in too. Other `room` steps are the set's own (MomentSet.effect):
-## room cushion <cast id>, room papers, room steam <0..1> <secs>, room wake, room splash. room off: Pip is back where he stood.
+## room mist <0..1> [secs] (how far the murk has crept in at the toad's), room papers, room steam <0..1> <secs>, room wake, room splash. room off: Pip is back where he stood.
 func _room_step(args: PackedStringArray) -> void:
 	if args.is_empty() or args[0] == "off":
 		_end_room()

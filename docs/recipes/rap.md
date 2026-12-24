@@ -15,6 +15,17 @@ time on the beat, in his zorbing jacket and shades, and finishes with a fart.
 **It never needs any of it.** No cartridge, or two misses: three cards to pick from, on a pad or keyboard. No internet or key: he
 does one of his own, and claims to have misheard a word he has no verse for. Internet lost half way: he says so and farts.
 
+## How it keeps time
+- **The shape:** forty lines, about a minute and a half: an opening, a word (eight lines), a hook, a word, the hook, a word, an ending.
+- **The beat falls where the `*` is.** Every line has four, in front of the words the beats land on, the last being the rhyme. The words
+  between are spread by syllable, and what comes before the first `*` is a run-up into the bar, two syllables at most (`rap_words.gd`).
+  A line without four marks still plays, spread evenly. `only=rap` checks every ready-written line.
+- **The music:** `tools/music/rap_beat.py` makes it. Ten takes of four bars, 84 to 162 beats a minute, each busier and higher than the
+  last; the last verse always gets the quickest. They are separate takes rather than one sped up. The decks have a slow version in
+  four parts. Its speeds are repeated at the top of `backstage_tent.gd`: change both.
+- **The clock is the music:** `song()` in `backstage_tent.gd` reads the player's position, so a slow frame can't pull the words off it.
+- Pip has no voice in the game, so each syllable is a "wah" on a muted trumpet, in tune, louder on the beat.
+
 ## Put it on a laptop
 1. **The board:** new firmware (`cartridge.md`), then remove "Pip Cartridge" in Windows and pair it again, or Windows goes on
    believing what the old one had.
