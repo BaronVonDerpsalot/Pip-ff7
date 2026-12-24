@@ -8,7 +8,7 @@
 			"quest_stalls": {"0": "Ice cream counter"},
 			"story_stalls": {"0": "market_stallholders", "1": "carver_seller", "3": "pot_seller", "5": "berry_seller", "7": "cloth_seller"},
 			"covers": ["c", "b1", "b2"],
-			"place": [
+			"place": [{"t": "marker", "kind": "sign", "text": "Prices board", "sign": "prices", "at": [12.2, -7.4], "yaw": 10, "story": "sign_prices"}, 
 				{"t": "stall", "kind": 4, "at": [15.0, -9.2], "story": "rope_seller"},
 				{"t": "piece", "path": "res://assets/new_models/soapbox.glb", "at": [9.5, -13.0], "yaw": -20, "h": 0.55},
 				{"t": "kit", "creature": "nanny_thrupp", "h": 0.95, "y": 0.52, "at": [9.5, -13.0], "yaw": -20, "block": 0.8, "action": "idle", "story": "nanny_thrupp"},

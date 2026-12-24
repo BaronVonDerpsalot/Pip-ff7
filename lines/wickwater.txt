@@ -1096,3 +1096,57 @@ Gideon: I counted forty-one once. I've been checking ever since.
 
 == wk_gideon_again
 Gideon: Forty steps again today. That's a relief.
+
+# --- Signs about the village ---------------------------------------------------------------------------------------
+
+== wk_sign_unread
+# Any of the signs below, before Firefly joins.
+(There is writing on it. Pip looks at it for a long time, in case it goes in.)
+Pip [worried]: ...It hasn't gone in.
+
+== wk_sign_prices
+# Story Room: signs-examine: the rope stall. Firefly reads it aloud.
+Firefly: "Prices: ask." And underneath: "Then ask again. It might be a different day."
+Pip [surprised]: What if it's the same day?
+Firefly: Then it's the same price, Pip. Probably.
+
+== wk_sign_barrow
+# Story Room: signs-examine: the wonky barrow. Firefly reads it aloud.
+Firefly: "Barrow race. Runner-up." And then: "again". Five times.
+Pip [happy]: Second SIX times! Nobody's got more seconds than that!
+
+== wk_sign_tree
+# Story Room: signs-examine: the big tree. Firefly reads it aloud.
+Firefly: "The Big Tree. Ground floor: nobody. First floor: everybody. Upstairs: ask. Top: don't."
+Pip [surprised]: What's at the top?
+Firefly: Don't.
+
+== wk_sign_ring
+# Story Room: signs-examine: the ring toss. Firefly reads it aloud.
+Firefly: "Ring the reed. Three goes." And smaller: "No hovering. This means fairies."
+Pip [surprised]: You're hovering!
+Firefly: I'm not a fairy. I'm allowed.
+
+== wk_sign_skins
+# Story Room: signs-examine: the drying frames. Firefly reads it aloud.
+Firefly: "Drum skins. Drying. Do not practise on them."
+Pip [worried]: ...I only did one.
+Firefly: I heard.
+
+== wk_sign_rope
+# Story Room: signs-examine: the rope barrier. Firefly reads it aloud.
+Firefly: "Please do not cross the rope. Please do not touch the rope. Please do not look at the rope in a way that suggests crossing it."
+(Pip looks at the sky, very hard.)
+Pip [worried]: Is this better?
+Firefly: Much.
+
+== wk_sign_festival
+# Story Room: signs-examine: the arrow sign. Firefly reads it aloud.
+Firefly: "Festival this way." And in chalk, underneath: "Quietly."
+Pip [happy]: (whispering) THIS WAY!
+
+== wk_sign_bulbs
+# Story Room: signs-examine: the crates. Firefly reads it aloud.
+Firefly: "Lily bulbs. This way up." One arrow points up, one points sideways, and one just says "ask".
+Pip [happy]: (to the crate) Which way up are you?
+(The crate doesn't know either.)

@@ -1,0 +1,27 @@
+{
+	"no": 191,
+	"title": "Eight signs about the village",
+	"look": [
+		"Follow the marks round the village and read each sign, then press Talk: Firefly reads it out.",
+		"Which ones are funny, and are any in a silly place? They're the ones from the Story Room."
+	],
+	"pr": 0,
+	"card": "",
+	"added": "2026-12-24",
+	"order": 21,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"flags": {"lm_welcomed": true, "firefly_joined": true},
+		"at": [12, -4],
+		"see": [
+			{"at": "sign_prices", "say": "Read the rope stall's prices.", "h": 1.8, "near": 4},
+			{"at": "sign_barrow", "say": "Read the barrow shed's board.", "h": 2.2, "near": 4},
+			{"at": "sign_ring", "say": "Read the ring toss sign.", "h": 2.2, "near": 4},
+			{"at": "sign_skins", "say": "Read the tag by the drum skins.", "h": 1.8, "near": 4},
+			{"at": "sign_bulbs", "say": "Read the crate at the Corner Store.", "h": 1.4, "near": 4},
+			{"at": "sign_festival", "say": "Read the arrow on the Approach Boardwalk.", "h": 2.4, "near": 4},
+			{"at": "sign_rope", "say": "Read the notice at the Treaty Stone.", "h": 1.5, "near": 4},
+			{"at": "sign_tree", "say": "Read the plaque by the big tree.", "h": 2.2, "near": 4}
+		]
+	}
+}
