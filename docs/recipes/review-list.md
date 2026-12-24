@@ -23,6 +23,7 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
 ```json
 {
 	"no": 171,
+	"who": "me",
 	"title": "Stone skimming and lake sounds",
 	"look": ["Talk to the donkey on the jetty and throw a few stones.", "Listen for the lapping and the splash."],
 	"pr": 402, "card": "THE-232", "added": "2026-12-22", "order": 80,
@@ -32,6 +33,10 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
 
 - `no`: the number shown beside the title, which the user reads out on a call. One more than the highest in
   `data/review/`; never changed or reused (`only=review` fails on a missing or doubled one).
+- `who`: who has to judge it; the list shows a group at a time, `order` within it, and left / right jumps groups.
+  `me` needs the user (funny, sounds or feels right, taste, their PC, pad or cartridge); `benefit` Claude can check
+  much of it but the user's call adds something; `probably` Claude could likely pass it from probes and screenshots;
+  `claude` is plain does-it-work that a probe settles.
 - `look`: one to three short lines, in plain words, saying what to do and what to judge.
 - `jump`: `scene` (default Wickwater 3D), `at` [x, z] in that scene (a spot inside a stall is nudged clear), or `game`
   (a minigame id from `data/minigames/spots.json`), or `entry` (a painted screen's entry point). `chapter` opens
