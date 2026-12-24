@@ -1,5 +1,6 @@
 {
 	"no": 61,
+	"who": "me",
 	"title": "Visual sweep: the camera near walls",
 	"look": [
 		"Stand with your back against this shop, then walk round it. The camera should come in close and swing clear, never show the inside of a wall.",

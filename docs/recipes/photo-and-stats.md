@@ -1,7 +1,7 @@
 # Photo mode, Pip's album and the stats page (THE-270)
 
-In the pause menu: **Camera**, **Album**, **Stats**. Left out of the Christmas builds unless `release.json` has
-`"christmas": {"extras": true, ...}` (`Release.extras()`).
+In the pause menu: **Camera**, **Album**, **Stats**. In the Christmas builds too since 24 Dec
+(`release.json`, `"christmas": {"extras": true, ...}`, read by `Release.extras()`).
 
 | What | Where |
 |---|---|

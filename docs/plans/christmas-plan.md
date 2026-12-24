@@ -13,16 +13,15 @@ The run from the evening of 21 Dec to 25 Dec 2026. Order, threads and stop point
 4. Every press feels good: walking, talking, farting, menus, minigames.
 
 ## Landing: Thursday 24 Dec, every account
-How all three accounts get their last work into Christine's copy. The live queue and who is merging are on THE-170, not here. Times are UK time and a working default: the user can move them, and a new time goes on THE-170.
+How all three accounts get their last work into Christine's copy. The live queue and who is merging are on THE-170, not here. There are no clock times (DECISIONS, 2026-12-24): the cut comes when the user says so.
 
 | When | What |
 |---|---|
-| Now | **No new work.** Finish what is started. Each account comments on THE-170: every unmerged piece (branch or PR, what it is, its class from the list below, ready when), or "nothing left" |
-| Until 17:30 | Merge in the order below, one at a time |
-| 17:30 | **Last merge.** Anything not in by then waits for an update once she has the gift |
-| 17:30 to 18:00 | Nobody merges anything, docs included, so GitHub's Tests and Builds can finish on one commit (each takes about 15 minutes, and every new merge cancels the run before it) |
-| 18:00 | Both green: m35, and only m35, cuts the `christmas` branch, on the user's word |
-| After | Main is open again, but nothing on it reaches the gift. Only fixes for things that spoil the gift go to `christmas`, through m35 |
+| Now | **Finish what is started**; start only what the user asks for. Each account comments on THE-170: every unmerged piece (branch or PR, what it is, its class from the list below, how far it is), or "nothing left" |
+| When a piece is ready | Merge it in the order below, one at a time. A piece that isn't ready doesn't hold up one that is |
+| The user says "cut" | Nobody merges anything until GitHub's Tests and Builds have both finished on main's last commit (about 15 minutes each; every new merge cancels the run before it) |
+| Both green | m35, and only m35, cuts the `christmas` branch |
+| After the cut | Main is open again, but nothing on it reaches the gift. Only fixes for things that spoil the gift go to `christmas`, through m35 |
 
 **The order.** What an update can't fix later goes first; what can arrive later goes last.
 1. **Main green.** If Tests or Builds is red on main, that is fixed before anything else merges.
@@ -30,13 +29,13 @@ How all three accounts get their last work into Christine's copy. The live queue
 3. **Fixes** to anything that stops, sticks or crashes, and anything that changes saves.
 4. **Shared scripts** other work sits on: dialogue, menus, `district_3d.gd`, `story3d.gd`, minigames.
 5. **Words, sounds, pictures, models.**
-6. **Tools and docs** the game doesn't load: any time before 17:30, they hold nobody up.
+6. **Tools and docs** the game doesn't load: any time before the user says "cut", they hold nobody up.
 
 **Merging, one at a time.**
 - Comment `Merging #<PR> (<account>)` on THE-170, unless someone else's is still open. Then merge `origin/main` into the branch, import, probe what changed, squash-merge, and edit the comment to `Merged #<PR>`. A `Merging` older than 30 minutes has lapsed.
 - After merging main in, check `data/review/` for two items with the same number: git joins them without a conflict.
 - Leave THE-170 and THE-171 out of PR titles and bodies: Linear closes a card when a PR naming it merges.
-- Didn't make it: push the branch, open a draft PR that says why, and put it on THE-170 as "after Christmas". Don't squeeze it in at 17:29.
+- Didn't make it: push the branch, open a draft PR that says why, and put it on THE-170 as "after Christmas".
 
 **The gift, once the branch is cut** (steps in THE-170's checklist and THE-300's handoff):
 1. Build on the user's PC from `christmas` with `tools/build/build.bat`. Only that PC has the private music and film.
