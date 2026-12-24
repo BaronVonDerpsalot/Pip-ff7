@@ -45,6 +45,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | flash, pair or tune the cartridge board | `cartridge.md` |
 | make new 3D models, put them in the town, or add shared animations | `new-models.md` |
 | use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |
+| change, add or record a character's spoken lines, or reword a line that has a recording | `spoken-voices.md` |
 | compare voice models or make spoken lines on RunPod | `../../tools/voice_bakeoff/README.md` |
 | build a screen, wire it in, change the flow | `screens-flow.md`, `screens-bulk-wiring.md` |
 | change the renderer, the default look, or a full-screen shader | `renderer.md` |

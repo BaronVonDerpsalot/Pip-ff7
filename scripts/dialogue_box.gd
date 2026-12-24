@@ -148,6 +148,8 @@ static func load_conversation(id: String, path := LINES_FILE, name_buttons := tr
 				out.append(who)
 			else:
 				out.append({"speaker": "", "text": line, "choices": []})
+	for l in out:
+		l["as_written"] = l["text"]  # what a recorded line is filed under (Spoken)
 	if score >= 0:
 		for l in out:
 			l["text"] = ScoreWords.fill(l["text"], score)
@@ -376,13 +378,13 @@ func _show() -> void:
 	_choice_labels.clear()
 	_hand.visible = false
 	_more.visible = false
-	if Babble.has_voice(line.speaker):
-		_babble.say(line.speaker, line.text, line.get("mood", ""))
-	else:
-		_babble.stop()
+	var words: String = line.get("as_written", line.text)
+	_babble.say(line.speaker, words, line.get("mood", ""))
 	if line.speaker == "":
 		LineSounds.play(self, line.text)
 	_talk_left = maxf(TALK_LEAST, line.text.length() * TALK_A_LETTER)
+	if Spoken.clip(line.speaker, words) != null:
+		_talk_left = Spoken.seconds(line.speaker, words)
 	var speed := GameSettings.chars_per_second()
 	var heard: int = maxi(line.text.findn("peach"), 0)
 	PeachRetort.hear(self, line.speaker, line.text, 0.35 + (heard / speed if speed > 0.0 else 0.4))

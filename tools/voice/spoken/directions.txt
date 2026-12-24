@@ -1,0 +1,1357 @@
+# How each line is played: clip key|direction at the start|N direction before sentence N.
+# The words are there to find your place; the clip key is what counts.
+50a54139c41d|calling out, frantic, voice leaping|3 begging  # Mistle: Hello? Is somebody there? Oh, PLEASE be somebody.
+5dc62fe8b229|flustered, grand introduction|3 plunging into sorrow|4 desperate  # Mistle: I'm Mistle. That's my friend, on the log. My oldes
+e7a7374dfe85|proud, sparkling|3 wistful  # Mistle: We play every night, him and me. He keeps the beat
+942694b9c262|dramatic, a ghost story|2 appalled|3 heartbroken  # Mistle: Then last night something came over the water and 
+5365f810379b|bracing for it  # Mistle: And every time he's late, I...
+e543c0f9ed64|mortified squeak  # Mistle: ...do that.
+726ba4c04073|counting them off, more and more desperate|4 pleading|5 bright, bargaining  # Mistle: I've tried shouting. I've tried crying. I tried a 
+5527e5cbf4c9|overjoyed, clutching at him  # Mistle: Oh, anything! Please!
+d70da01ef182|hypnotised, slow, hollow  # Frog: Ba. Dum. Ba. ...Dum.
+d87e7cee97db|hypnotised, slow, hollow  # Frog: Ba. ...Dum.
+aa2603c57b51|frantic, polite, hands flapping  # Mistle: Whatever the one thing is, please do the one thing
+a306f0d267a5|spluttering awake, outraged  # Frog: Hrrk! WHO has been boiling CABBAGES near my LOG?
+61fa3ad2410b|baffled|2 indignant  # Frog: Swirly? I was only keeping the beat. How long was 
+79f749ebac32|exasperated, fond  # Mistle: All night.
+ccd500a6f4b5|vain, hopeful  # Frog: ...Was I any good?
+1592b4dd1436|instantly, brutally honest  # Mistle: No.
+8fd294de082e|dignified and grumpy|2 weary|3 suddenly remembering  # Frog: Then I want a word with whoever did that. After a 
+bca2b05376f7|ecstatic, shrieking with joy|3 delighted, laughing  # Mistle: Oh! I'm ON! I'm on, and I'm STAYING on! And he's G
+9ecd8032307a|sincere, choked up  # Mistle: Thank you, Pip. For my friend.
+115797606fe2|gushing, thrilled|2 insisting|4 painting a glorious picture  # Mistle: Are you going to the festival? You must! It's at W
+8005347c38fd|proud|2 stern, sudden  # Mistle: Say Mistle sent you. And wipe your feet!
+6af144d9c9a2|disgusted, haughty  # Frog: I'm still upwind of you. I'd like to keep it that 
+313703e1d0be|resigned, haughty|2 waving him away  # Frog: It is now. Go on. Wickwater's that way. Follow the
+1a328f8aff87|enormous relief, played as dry scolding  # Firefly: THERE you are.
+cb763b9baf58|wry, amused|2 rising delight|3 dropping to deadpan  # Firefly: You're very easy to follow. There are little wet f
+5b914889b40c|quick, reassuring|2 proud|3 tender  # Firefly: They're all right. They're mending things. They se
+f79ebd3f1371|warm|2 firm, surprising him  # Firefly: I know. I'm not here to fetch you.
+e1c85afbc153|playfully offended  # Firefly: You don't believe me.
+0f43cd71898f|touched, hiding it|2 brisk|3 grand announcement  # Firefly: That's more than I thought I'd get. Budge up. I'm 
+04cb504f9e3e|quiet, tired, hiding it with a joke|2 honest|3 wry, perking up  # Firefly: It was a long way, and I'd used most of it on you.
+2c2fded79094|quiet, frightened, trying not to show it  # Firefly: I don't know. It's never gone before.
+1aa58f251ca4|suddenly alert|2 suspicious  # Firefly: Pip? What was that?
+78c6c5e27d21|puzzled, cut off  # Firefly: Why, what's behi...
+fd3632b2ed04|shrieking with disgust|3 gagging  # Firefly: PIP! That's DISGUSTING! It's in my MOUTH! I can TA
+ab4d49cea5af|astonished, slow  # Firefly: ...Oh.
+e7dfb46593b9|refusing to believe it|3 appalled  # Firefly: No. No, no. It can't be THAT.
+d91952e2bd06|deadly serious  # Firefly: We are never telling anybody.
+e8e38282445c|noble|2 martyred  # Firefly: ...and I light the way. And I breathe through my n
+bbd94f2c17e1|astonished|2 deeply moved  # Firefly: You SAVED it? You?
+7356af177657|overwhelmed, fond|2 stern|3 wry, gleeful dread  # Firefly: ...You daft peach. You eat it. I think we both kno
+c6b1675105b0|proud, dreamy  # Mistle: Mine's MUSIC.
+7dbcff24727a|dry, sulking  # Firefly: ...Lucky you.
+6b4f445f25c9|teasing|2 casual|3 imitating him, dramatic|4 mysterious  # Firefly: You were mumbling, you know. Back in the Hollow, w
+8915b196d900|savouring it|3 pouncing  # Firefly: Eleven times. So. Who's her?
+4382240e6b5c|frank, tender underneath  # Firefly: That's not much to walk across the world for.
+f04fcb873719|giving in, fond|2 stout-hearted  # Firefly: ...All right, then. Further on it is.
+8cf2d6519a95|bellowing across a street  # Squirrel: OI! YOU! Small! Peachy! STOP RIGHT THERE!
+ca8aae736962|screaming at full volume  # Firefly: SQUIRRELS! RUN!
+5e18dd68481d|yelling, exasperated, running  # Firefly: You don't stop and ASK! You just RUN!
+7644cdebe4e1|grim, conspiratorial  # Firefly: That's how they get you.
+6661fe349326|practical|2 wise  # Firefly: She said she'd find you at Wickwater. If it's real
+0bbe75fe22f7|caught out  # Firefly: ...No.
+78ee0702b281|evasive, very dignified  # Firefly: Somebody shouted.
+3a9643244e1b|dry triumph|2 weary|3 withering  # Firefly: It's also the only way on. I checked all the other
+c2cff09160ab|deeply amused  # Firefly: I know. I saw you at the top.
+d52874a4bc7c|decisive|2 thrilled, pretending not to be  # Firefly: Then we ask everybody. Lanterns first.
+07414e26d2a6|quiet, kind  # Firefly: Everybody's gone to bed, Pip. We'll go in when it'
+cfd06db4a4d5|quiet, seeing through him|2 gentle|3 tenderly humouring him  # Firefly: ...tired. No. Of course you're not.
+218034d47e7a|hypnotised, hollow, low|3 insisting, hollow  # Mole: Wrong. It's wrong. It goes like this.
+13e5f862d7e0|hypnotised, low, threatening  # Mole: Nobody past. Not till it's fixed.
+36f1ba72f912|hypnotised, hollow, low|3 insisting, hollow  # Mole: Wrong. Wrong. It goes like this.
+61b10bfe62c3|hypnotised, hollow, low|2 troubled  # Mole: The tune. It's wrong. It goes like this.
+67b324e83cd4|hypnotised, irritated, hollow  # Mole: Not like that. Wrong. Wrong.
+debdafda797d|hypnotised, low, threatening  # Mole: Nobody past.
+03c6d2cf6131|spluttering awake|2 dazed|3 outraged|4 the smell reaching him, horrified  # Mole: Hrrk. What. Who's boiling cabbages in my— oh.
+dc731ce60cee|appalled|2 almost admiring  # Mole: Oh, that's dreadful. That's genuinely dreadful.
+76b27cb47c34|suspicious|2 baffled|3 alarmed  # Mole: ...The tapping's stopped. Why was I tapping? How l
+855be629acc5|gruff, embarrassed|3 with great dignity  # Mole: Never mind. Go on, get past. I'm going to stand so
+3db0c88c0fce|deeply unimpressed  # Mole: I'm still upwind of you. I'd like to keep it that 
+ff0919f1c4bb|innocent, lying badly|3 pleased with himself  # Mole: Old Mole? Never heard of him. Sounds like a sensib
+47dccef34424|gruff but fond|2 dark warning  # Mole: Mind how you go, {peach}. And mind the wind.
+2dec19d89a36|delighted|2 grave warning  # Mole: Oh! A visitor. Mind the soft bits, they're softer 
+744e749c0d3e|important, leading an expedition  # Mole: Follow me. The path's firmer this way.
+af8dc5310eed|suspicious, sniffing  # Mole: ...Was that you?
+4ae2e0283f28|bellowing with excitement|3 astonished|4 in disbelief  # Stallholder: Oi! You! Is that a TUB? Is that a whole tub?
+9c24b3b07127|tragic|2 greedy, beckoning  # Stallholder: Nobody's had ice cream since the Mouldworks blew. 
+f1a6e718a1fe|scandalised, strangled hiss  # Steward: (whispering) WHO was THAT?
+6bec59fc9a6c|with enormous strained dignity|3 barely contained fury  # Steward: (whispering) I'm a goose. This is as quiet as I GO
+739f1c93e0df|hushed awe  # Firefly: (whispering) What is it?
+127f0a30f163|awed, like a museum guide on the edge of a breakdown  # Steward: (whispering) That's the Bog Organ. It plays in its
+6ffde7f77e18|doom-laden|3 despairing  # Steward: (whispering) Then it stops. And they all go out. E
+59e55f3ff1c3|laying down the law, strained|3 ticking off, rising panic  # Steward: (whispering) So nobody goes past the rope. Round t
+e3f94622a0c4|exquisitely serious  # Steward: (whispering) Walk as if you're carrying soup.
+e3f16ac21aa9|quietly bursting with excitement  # Firefly: You can open them.
+e2db057cffed|breathless, triumphant|2 gasping for air  # Squirrel: Letter! For a... peach... on legs! Sign... for it.
+7b7d401fb6c1|breathless, scandalised|4 fussy  # Squirrel: No. Not here. Nobody signs... in a bog. It'll get 
+7ad0b623fa4b|breathless, vowing revenge|3 proud, gasping  # Squirrel: Wickwater. I'll find you... at Wickwater. I always
+63ea81dcb4c0|grand, to a full house|3 less sure  # Fennick: Ladies. Gentlemen. Frogs. Squirrels.
+d3718f2757dd|appalled aside  # Fennick: Whatever the gentleman on the end is.
+b7d31a0cd044|commanding|2 swelling with hope|3 a dramatic pause, thrilled  # Fennick: From the top. And for the first time in history...
+637bf2f60638|hushed wonder|2 amazed|3 near tears  # Firefly: Pip. Look. They're all in step.
+4122f91cccc8|stunned, overwhelmed|2 proud|3 quietly terrified  # Fennick: That is the overture. We have never got this far. 
+531fd9040bb9|timid, hopeful|3 shyly delighted  # Teeterlow: Is it nice? It sounds nice. I'm enjoying the light
+111335711165|firm, prim  # Teeterlow: I don't look up. It's a policy.
+e6aa80637219|quiet wonder  # Teeterlow: ...Oh.
+0fcd2f938f5f|tiny, faint with awe  # Teeterlow: It's quite high up, isn't it.
+413af7379e15|frightened, urgent|3 shuddering  # Mistle: That's them. That's the swirly ones. I can feel ev
+f97528892a7e|dread, quiet|2 grim  # Firefly: ...Down. It always goes down.
+b12038077ed8|slow, monstrous command  # The general: Show. Me.
+b964c2a397dc|cold recognition  # The general: Him.
+a42fd6d49c1c|slow, monstrous command  # The general: Put out. The lamps.
+9f1813261bb3|slow, monstrous command  # The general: Stop. The music.
+0267fda22bb5|cold contempt|2 slow, monstrous command  # The general: The ones he woke. Put them back.
+2c6f54ff9cc9|quiet, terrible|2 slow, crushing, each word a hammer  # The general: And the little one. Bring. Him. Back.
+78a1e6b28b5a|urgent, commanding|2 fierce  # Firefly: To the Organ, Pip. Quick as you can.
+ca59d0cb09f2|grave, full of dread|2 dramatic warning|3 horrified, building  # Firefly: Pip. It's here. The swirl-eyed ones are standing b
+f5ea83a76ce8|fierce, rallying|2 commanding|3 racing, urgent  # Firefly: Then wake them. All of them, and keep them awake. 
+bcd5bf8e6f9d|strained, desperate|2 urgent|3 fighting panic  # Firefly: Pip. It's not enough. They're awake, but nobody's 
+3c787afb91f5|furious at being nice|3 grudging|4 growling threat  # Toad: Fine. Yes. This once. Don't tell anyone.
+701e54c11e81|fierce hope|2 triumphant|3 straining|4 horrified resolve  # Firefly: That's it. That's the beat. Hold it there. I'm goi
+6bbb66ce2c93|bracing herself|2 daring him|3 fierce, fond  # Firefly: ...In. Go on. You know this one.
+bfd9346c5b92|gagging|2 heartfelt  # Firefly: ...That was awful. Thank you.
+3b6d65879f86|bossy, fond  # Firefly: Bed, Pip.
+439ccea456ec|quiet, curious  # Firefly: What's she like?
+abbb9f9c3083|quiet, fond, teasing  # Firefly: You said that last time.
+0d1300847b2b|hushed, thrilled  # Firefly: Listen.
+a2f5c9978228|quiet wonder  # Firefly: That's a lot of lights, Pip.
+3a06a7065ced|sober|2 warm, stout-hearted  # Firefly: That's not the end of it. But it's a good way down
+f046f928b1e1|trembling with hope|2 instant panic  # Teeterlow: Is it up? Don't tell me how high.
+15f595091999|dry, crushing  # Firefly: It's mud, Pip.
+4108097002ff|suddenly concerned, amazed  # Firefly: ...Are you crying?
+8bb1fbedb38d|arch, amused, deeply scandalised  # Otter: Are you playing, or are you proposing?
+da8875ba347e|flat, immovable  # Toad: No.
+834eee150c97|wavering, less sure  # Toad: ...No.
+0c6a0e1dbc2e|grudging, satisfied  # Toad: There.
+d880b43b65b6|solemn revelation  # Toad: That's the cushion.
+2415f5f03567|booming, banging a gavel|3 grand proclamation  # Nutley: Order. ORDER. Motion four hundred and twelve. That
+9663b0a2c604|hushed with ceremony|2 swelling, tender  # Nutley: ...be, officially, One Of The Village. All those i
+1c67e4f9ae1a|gentle aside  # Nutley: Not you, peach. Them.
+efac0636c27f|crisp, businesslike|3 as if it physically hurts|4 snapping  # Pellicott: There's a small charge for belonging. One pebble. 
+b5b725ea816a|stunned  # Twitch: That's... all of us.
+1e9e6c83b645|astonished|2 more astonished|3 on the edge of tears  # Nutley: All of us? At once? About the same THING?
+57fc7f525c34|marvelling|2 quietly moved  # Twitch: There's a word for it. I've never had to write it 
+a6113b8daaca|struggling with the word|3 suspicious, back to business  # Pellicott: Una... Unani... How many N's is it? They're not ch
+b220f39237e8|very carefully counting|3 crisp, moved, hiding it  # Twitch: ...Four paws. Out of three. Minuted.
+ada1fbfe2a48|triumphant, booming with joy|2 welling up  # Nutley: CARRIED! Welcome home, peach!
+a71cf49c514e|tender, proud  # Firefly: You've got a village, Pip.
+6cffd3856608|wry, puncturing the moment  # Firefly: We're leaving it in about ten minutes.
+8ca8a548da6e|uneasy|2 chilled, angry  # Firefly: They're not having a bath, Pip. They've been put a
+ae76824d82d3|dazed, waking up  # Visitor: ...Is it Tuesday?
+03babaa7f9df|indignant|2 deeply impressed  # Visitor: Who folded my towel? That's beautifully done.
+8846829df2e5|scandalised, amused  # Firefly: That one's splashing with somebody else's towel.
+ab2eafa8681d|proud|2 rueful laugh  # Firefly: I counted them on the way over. Then a frog waved 
+a7fabea6d07e|guiding, grand|2 sharp hiss  # Firefly: Up the road, past the enormous sleeping thing. Qui
+04b728f736fc|teasing|2 conspiratorial|3 mock prim  # Firefly: And you've got a faster setting, you know. Press {
+c518b72dd6f4|overjoyed, shrieking|3 stern|5 reciting, racing  # Mistle: Pip! You came! Wipe your feet. Three times. Once f
+6eb86659e021|scandalised|2 to the heavens, despairing  # Mistle: There's no mat. Why is there never a mat?
+44b112aacf46|bravely accepting|2 sincere  # Mistle: ...That will have to do. Thank you.
+c0ad963a0328|hopeful, wavering|3 confident|4 ominous  # Mistle: It is. Mostly. When the beat's right, I'm right. W
+4b8254633391|mortified|2 flustered|3 racing, alarmed|4 horrified|5 flapping  # Mistle: Sorry. That keeps happening. Some of the visitors 
+97525e320c8f|shrill, denying it|2 deadly serious  # Mistle: I'm not raising an alarm. I'm just noticing. Very 
+08bf15c26890|warm warning  # Firefly: Gently, Pip.
+80762e58dcb8|confiding, dreading the answer|2 despairing  # Mistle: Is it the smell? It's the smell, isn't it.
+9ff573bfef4d|conspiratorial, theatrical|2 stern  # Mistle: The festival's down past the market, round the pon
+43fdae8155b7|urgent|2 sharp|3 strained, tactful  # Mistle: And if you see me flickering, there's a swirly one
+4af6c482e44a|gossiping|2 scandalised|3 brisk|4 washing her hands of it  # Mistle: There's a beetle on the market's west side who's s
+22f5aec96dad|rising panic|3 distraught|4 flickering, jerky  # Mistle: Pip. It's happening. I'm doing the thing again. On
+24a603d54b1e|horrified|2 hushed horror|3 racing, building to terror  # Mistle: The visitors. Their eyes. They're all over the mar
+22b44d2742f1|alarmed|2 urgent  # Mistle: And there's a drummer on the Bandstand with the sa
+d5f37def3a66|instructing, brave|2 delicate, embarrassed  # Mistle: Look for the mist. Stand near, and let one off. I 
+48e259a61bc3|anxious|2 shuddering|3 jerky|6 stern|7 blunt command  # Mistle: Still some swirly ones about. I can feel it in my 
+02158d8dc3a1|gossiping, worried|3 indignant  # Mistle: And nobody's splashing at the Steam Baths. I went 
+79b8fb9841c7|ecstatic|4 laughing with delight  # Mistle: Steady! Look at it! Steady as a lamp! They all wok
+3c0ffa611b34|joy draining away|2 dread rising  # Mistle: But there are more coming. I can feel them over th
+0b4e67158396|dread|3 rising panic  # Mistle: The wall. Something's coming over the wall. Do you
+ef1cacd39475|jubilant|3 triumphant|5 absurdly proud  # Mistle: Feel that? No? That's what I mean! Nothing's comin
+ea4f711c24ee|proud|2 confessing|3 rueful, laughing at herself  # Mistle: My glow hasn't slipped once. I keep checking. I th
+38524a39462d|bossy, loving  # Mistle: Wipe your feet on the way out. Three times. Then c
+6b7267d4dbae|startled awake|3 mortified|5 weary horror  # Visitor: Oh! Oh dear. Was that me? Did I walk into the danc
+f2d0f9f30cc5|bewildered, apologetic|2 trailing off, lost|3 deeply ashamed  # Visitor: I came for the lights and the ice cream. I seem to
+be14abb7cb31|clearing the throat, pompous|3 embarrassed|5 scandalised  # Visitor: Ahem. Hrm. I was dancing, wasn't I. Not very well.
+ec861a4329c9|gracious|2 connoisseur, considering  # Visitor: Thank you. Whatever you did, it smelled of cabbage
+0a2dd1faad89|dreamy, mysterious|4 waking up, disappointed  # Visitor: I had the strangest dream. A lot of drums. Then a 
+972467a6c786|sadly  # Visitor: ...Not a dream, then. Pity.
+f2324ce6d5fd|icy  # Visitor: We are not together.
+26632a908220|icier still  # Visitor: We came on the same boat.
+5d0bcd3ca9c0|amazed, looking down at own feet|2 admiring|3 wistful  # Visitor: Are those mine? They're very good. I've never been
+5ed83cc6bd85|scandalised, posh  # Visitor: Darling, was that you?
+f7dcf2950f76|deeply offended|2 pointing the finger  # Visitor: It was not. It was the small one with the ears.
+65444ce48207|panicking, important  # Visitor: What time is it? We had a table booked.
+2ae8630aa893|kindly|2 breaking bad news gently  # Firefly: It's the festival. You're only a little late.
+0e23b6a7a5ec|vast relief  # Visitor: Oh, good. We thought we'd missed the pudding.
+3a44c885956f|haunted|3 mystery building  # Visitor: Who was humming? Somebody was humming. All the way
+ccf459615b98|bleak|2 existential horror|3 tragic  # Visitor: I was in a queue. There was nothing at the front o
+cbf1e3b10a3e|groggy|2 horror dawning|3 frantic  # Drummer: ...Oh. Oh no. Did the beat go off? It's been in my
+4d932994558c|pulling himself together|4 with wounded dignity  # Drummer: Right. Skin's on. Sticks are here. Tell Fennick I'
+f7128090f925|excessively careful, relieved  # Visitor: Hello. I'm awake. I'm told it was you. Thank you. 
+ae7198e66819|shouting, thrilled, to a crowd  # Visitor: That's the one! That's the one with the smell! Tha
+663ebbfe244a|panicked, insisting|3 begging  # Villager: I'm awake! Entirely! Please go and do whatever sto
+424b629820e9|jubilant|3 outraged, listing his sufferings  # Villager: It's gone! All of it! I came for one quiet evening
+52367fca0b31|content, expansive|2 impressed|3 delicate  # Villager: I'm going to stay a while. The Organ snores in tun
+c14b2fb4cb56|sour, folding his arms|3 ominous  # Toad: I'm not here for you. I'm here for the noise. I'll
+1d6c64f9b110|threatening|2 growling|3 weary, inevitable  # Toad: Don't tell anyone I did that. I mean it. I'll say 
+ae3c8c1d3ad9|conspiratorial, businesslike|2 scornful|3 silky  # Pellicott: These pots go past the Organ, tonight, when there'
+d58506be5759|snapping|2 deadly serious  # Pellicott: Then you're hired. Don't wake the Organ.
+22f83eab5590|issuing battle orders|3 sharp|5 grand|6 as if it hurts to say  # Pellicott: See the steward at the gap in the rope. Along the 
+8d6914e0a902|suspicious|2 grudging|3 battle orders|5 ominous|6 dread  # Pellicott: Still got the pots? Good. Down to the pond, throug
+3762d4314985|brisk|3 marvelling|5 overcome, near tears  # Pellicott: I took the road. It's longer, but nobody on it is 
+d99b683279fe|sternly generous|3 sharp warning  # Pellicott: One scoop, counted, as promised. And a few pebbles
+70c4947825a5|snapping  # Pellicott: I'll deny it.
+ab85fc5608eb|urgent, furtive|3 anxious, tender to the pots  # Pellicott: (whispering) Over here. By me. Put them down as if
+2288c3a379c3|proud|2 prouder|3 amazed confession  # Pellicott: The pots arrived. The Organ didn't wake. Do you kn
+23c60f088d53|important, mysterious|2 military|3 grandly ominous  # Marshal: Entries open when the festival's nearly here. I'll
+1c918dac4eb0|huge ringmaster announcement|2 painting the route with relish  # Marshal: The Festival Barrow Race! Out to the first bend, r
+b85792203b1d|officious, rapid|2 legal disclaimer, clipped  # Marshal: Entrants bring their own barrow and their own sens
+52971b460f6c|commanding|2 thrilling to the danger|3 hushed, fearful  # Marshal: You do now. You're against Twitch, Spawnbury and t
+f54a813c65a9|barking orders|4 immensely proud  # Marshal: Follow the gold arrows. Home in a hundred and fort
+f45bb7b9769d|sudden passion|3 grim|4 mournful  # Marshal: And RUN, small round person. That's {run_toggle}. 
+75273b8d0b3d|bellowing at full tilt|3 roaring  # Marshal: The whistle's gone, small round person! Out to the
+3a9f533c5f30|roaring with excitement|2 brief regret|3 rallying|4 legal disclaimer, clipped  # Marshal: Home, and inside the time! Not first. But the stop
+443db2405b87|bestowing an honour  # Marshal: Forty pebbles, and the applause of a goose.
+5213082837b8|hysterical with joy|4 legal disclaimer, clipped  # Marshal: First! FIRST! Small round person, by a whisker! Th
+515fd632967e|bestowing an honour|2 swelling with pride|3 honest aside  # Marshal: Forty pebbles, and the applause of a goose. Standi
+2453912ad6c6|solemn|2 choked up, military|3 tender  # Marshal: And this. It's my own sash, from my own first. It 
+3cb0d15d36c4|grand|2 darkly|3 scandalised  # Marshal: You're in the book, small round person. The badger
+0b3af1c01fa2|tempting|4 urgent|5 roaring  # Marshal: Home first and there's a sash in it. No more pebbl
+8ead410ca7b7|roaring|2 regret|3 proud|4 warm, hearty  # Marshal: Home! Not first. The sash stays on the goose. Come
+b7823c8655c5|hysterical with joy|3 legal disclaimer, clipped, delighted  # Marshal: First! FIRST! The Committee accepts no responsibil
+0bac60dfc429|solemn|2 choked up, military|3 tender  # Marshal: Here. It's my own sash, from my own first. It has 
+6e0f85306e01|bellowing|2 apologetic for the stopwatch|3 hearty  # Marshal: Time! The stopwatch is quite firm about it. Come b
+2506fed60a1a|proud|2 correcting himself|3 noble|4 wistful, confessing  # Marshal: The record stands. I mean, you hold it. It suits y
+dbbf40b445d5|town crier, grand|3 officious|4 dry relish  # Firefly: "The Marsh Festival. Official Programme. Approved 
+9974cb793c4a|dry as dust  # Firefly: Somebody who came to the vote and didn't vote.
+a64569bbb52e|town crier, pompous|2 sly, a sulky scribbler|3 slamming a third voice  # Firefly: "Opening Address by the Chair, celebrating the ann
+8b6df63eebfe|town crier, thrilling|2 officious disclaimer  # Firefly: "The Barrow Race. Entrants bring their own barrow 
+184fcec8aadd|town crier, magical|2 strict|3 kindly, pointed  # Firefly: "The Lamplighters' Procession. Lamplighters will g
+1d764d964867|town crier, grand|2 sulky scribbler|3 bitterly dry  # Firefly: "The Overture, by the band, led by Fennick Glissad
+bc6567a06e6d|polite|2 firmer|3 desperate|4 scholarly scribbler|5 snapping  # Firefly: "Please do not wake the Organ. Please do not wake 
+3f69c80683cf|appetising|2 town crier, ominous disclaimer  # Firefly: "Refreshments: berries, reed tea, and anything tha
+bf5d4c68a225|solemn, ancient law  # Firefly: "Two. No traveller from the dry shall be refused a
+cdd77339aa1c|quiet, moved|2 quiet, thoughtful  # Firefly: Somebody did. It's the rest of them nobody remembe
+25486f910545|reading in a strangled hush  # Firefly: "SHHH. Organ sleeping."
+f1997dfe3562|peering|2 pompous|3 peering closer|4 weary clerk  # Firefly: Smaller: "By order of the Festival Committee." Sma
+1267822cc967|relishing it|2 prim and clipped|4 savouring the initials  # Firefly: And in a third hand, very neat: "I abstained. Minu
+0b643b3f2cb0|strained, ushering|2 hissing|3 hissing louder  # Steward: (whispering) Move ALONG. Quietly. QUIETLY.
+4f4156f4b683|accusing|3 cracking under the pressure  # Steward: (whispering) You were about to. I can tell. I'm AL
+903d00ecd0b1|haunted pride|2 enormous strain  # Steward: (whispering) Nine years I've done this. I haven't 
+108880f23f22|bleak confession|2 blissful, unhinged  # Steward: (whispering) I go to a field. On my day off.
+8cabd282b1bb|alarm rising|3 snapping|5 utter panic  # Steward: (whispering) Are those POTS? Are they Pellicott's?
+91a9c85dee86|desperate|3 pitying|4 tragic  # Steward: (whispering) Go to the frog. By the gap. The frog 
+54e32a24ae2a|astonished  # Steward: (whispering) You went past it with a whole crate, 
+7facfbaa580e|sheepish|2 insisting  # Steward: (whispering) I had my eyes shut. But I didn't HEAR
+b8546a9af605|far too casual|3 lying terribly  # Steward: (whispering) This is the gap. There's nothing goin
+915e0267d985|weary, giving in|3 anguished  # Steward: (whispering) ...Pots, at night. Pellicott's. And I
+e2239348439a|dread|2 steeling himself|4 solemn  # Steward: (whispering) Is that the pots? All right. All righ
+a368afd6d176|hushed drama, like a spy|3 dire warning|4 very precise  # Steward: (whispering) It sleeps to a tune. Step when the tu
+ce631cde1ef0|doom-laden|2 brave farewell  # Steward: (whispering) Then we'll all find our own way home 
+073e9a4ca8fa|exhausted|3 begging  # Steward: (whispering) I've put the rope back. I've tied it 
+357fce98adfb|gasping with relief|2 snapping  # Firefly: (whispering) We're past. Don't cheer.
+34b6403e9d09|guiding, hushed|2 strict  # Firefly: (whispering) The Shallows are that way, down past 
+d286fa29caa2|horrified|2 grim relish|3 final  # Steward: (whispering) Not round here, not with pots. This p
+ab1f550794dd|resigned, brave  # Steward: (whispering) Come on. I'll show you the gap.
+e5ff1f93f61b|on the podium, listening|2 pained|4 disgusted  # Fennick: And... no. No. Stop. We haven't started, and alrea
+25cf50325130|grand|2 scornful|3 lofty aside  # Fennick: I am the bandleader. They are the band. It's an im
+776b410c0805|announcing himself to the world|2 utterly certain  # Fennick: Fennick Glissade. You'll have heard of my symphony
+9fa38d03b4f1|crushed|2 magnificent, swelling|3 hushed awe|4 shuddering with beauty  # Fennick: Nobody has. Eleven hours, on the Third Unspooling 
+dfdd5761c311|bitter|2 despair  # Fennick: We've never got past the overture. Tonight we can'
+1585f6bcfc30|tragic list, building|4 disgusted|5 withering  # Fennick: The pipes need a reed. The fiddle needs a string. 
+429c40dd6b78|icy disbelief  # Fennick: Did you.
+804cc6cf315d|thunderstruck|2 voice trembling  # Fennick: ...That's mine. That's the overture.
+bb1168ef70e6|visionary, building|3 hardly daring to say it  # Fennick: A reed, a string, a skin. Then the overture. Then,
+7437e3187f98|imperious|4 immensely smug  # Fennick: Not now. I'm composing. In my head. It's coming al
+ae7b5260d675|weary sarcasm|2 disgusted|3 slow, as to an idiot  # Fennick: Still missing something? Of course we are. A reed,
+6ae0f82aa6a6|grand|2 darkly|3 urgent|4 grief-stricken  # Fennick: The reed will be down by the lake. There's a donke
+bfb29519001e|startled|2 enraptured|3 peering, appalled  # Fennick: Oh. Oh my. Is that a reed with a stem on it?
+35af77e94931|ecstatic|3 crashing down|4 withering|5 generous, it costs him  # Fennick: Listen to that! In time at last! Nearly. The drumm
+0355c469dff1|trembling with destiny|3 suspicious  # Fennick: For the first time in history, we might reach hour
+939b936f4133|instantly crushing|2 gracious  # Fennick: You will not. But thank you.
+6e4e07bc36d7|offhand|2 disgusted|4 pointed  # Fennick: There's a run-through on the green, if you've a mo
+ad7d525bfa73|triumphant, each word a chord|2 grand|3 expansive  # Fennick: In time, in tune, in tails. The overture awaits. I
+1da448c28c2e|pained|2 hand to his brow|3 disgusted  # Fennick: They're running through it on the green, if you've
+a0a0ade4cb59|dry, awkward  # Firefly: It says "property of the second drummer", Pip.
+6923aa2a8e47|zookeeper, stern  # Firefly: "BAND. Please do not feed."
+c13b5f78cfb5|gossiping|2 long-suffering  # Firefly: Underneath, newer: "Or ask for anything loud."
+b1ccf0da371d|rehearsing, booming, a great orator  # Nutley: ...and so, on this, the anniversary of the Treaty 
+6f84b574d007|startled|2 gracious|4 flustered|5 embarrassed  # Nutley: Ah. An audience. Sit. No, stand. The committee has
+520995b1440c|proud|3 confessing  # Nutley: The Chair's Opening Address. Forty minutes. Thirty
+b18bd1261e47|thundering|2 grandly satisfied  # Nutley: The marsh won. I say so as Chair, and therefore of
+533b3d4fb7fe|wounded, confiding|2 disgusted|3 more disgusted  # Nutley: The trouble is, peach, my colleagues hold other vi
+dcb40e2d73e1|crushing|2 bitter  # Nutley: Both are wrong. Both have a vote.
+0ab1f5bc9c73|dramatic|2 tragic  # Nutley: There was a banner that settled it. It blew off ov
+e4ee6aaf1b43|scheming, stately|2 sly  # Nutley: What I need is a majority. But I'll take a fact, i
+9d4fa6c44b29|commanding|3 commanding|4 nervous aside  # Nutley: Ask the Treasurer. She's in the Festival Kitchen, 
+7eb56e68d6fd|hushed reverence|2 bitter  # Nutley: Then read the Treaty Stone, in the Treaty Garden. 
+5a0573128837|desperate for good news|4 tempted, scolding himself  # Nutley: Well? A majority? A fact? Either will do. Both wou
+154df69af92b|slow, patient|3 with awe  # Nutley: The Treasurer, in the Festival Kitchen. The Secret
+09562b3377ca|shrieking, covering his ears|2 firm  # Nutley: Don't tell me. Not yet. Ask the other two first.
+9001d79b66a0|gleeful, vindictive|2 tragic  # Nutley: When I'm right, I want them standing there being w
+24481327b985|trembling with hope|2 daring to hope  # Nutley: And? The marsh?
+6db6e8178bea|deflating, lost  # Nutley: ...Wiped first.
+11b583a7706e|crisp triumph  # Twitch: Draw. Minuted.
+c59373855f11|spluttering|3 insisting|4 anguished  # Nutley: It's not a draw, Secretary. It says wiped FIRST. T
+87ecf6e1b58b|rallying, booming  # Nutley: The marsh wiped first. I'll say so as Chair, and t
+83d63708f4ca|icily dry|2 weary  # Twitch: I'll minute that as "disputed". Again.
+d402ca6d84cb|bitter joy|3 collapsing  # Nutley: Wonderful. One more claim. Thirty-nine minutes of 
+01d02608f8ad|inspiration striking|3 grand oration  # Nutley: ...Yes. Opening Address, revised. "Friends. Feet. 
+f16d5fbe2b2f|rattling it off  # Twitch: Carried. One for, one against, two abstentions. Mi
+bf57ce06fb49|grand proclamation|2 sheepish|3 deflating|4 desolate  # Nutley: Peach, the committee thanks you. The committee can
+daee0ff9acb5|booming|2 grand oration  # Nutley: Opening Address, draft fourteen. "Friends. Feet."
+95b52a5cb0ae|pleased|2 bleak  # Nutley: It's a strong start. I've nowhere to go from there
+bd51eb43929b|reading aloud, disapproving|3 pained|4 snapping shut  # Twitch: "Pip, of no fixed address. Arrived. Said hello at 
+c9b68e3b9ab8|martyred|4 withering  # Twitch: I write everything down. Somebody has to remember 
+5994d8bdb50c|proud|2 confidential, precise  # Twitch: The minutes are the only dry thing in the village.
+564aa710d659|firm, absolute  # Twitch: It was a draw.
+8e983757aa23|reciting, worn thin|2 bitter  # Twitch: Nobody lost, nobody won, everybody went home and a
+ac7c76bfcbb3|scornful|2 more scornful|3 passionate, breaking out  # Twitch: The Chair says the marsh. The Treasurer says the d
+b43db995f8ff|simmering|2 proud|3 betrayed, quiet  # Twitch: I've said draw at every meeting for nine years. It
+c0a27157ad0e|modest|2 kind  # Firefly: ...Not everything. But I'll try the minutes.
+05852f282490|stunned, quiet, moved  # Twitch: ...Nobody has ever said that to me before.
+135480e9fb17|recovering, crisp  # Twitch: Minuted.
+66fc683e8562|vindicated|3 cautious|4 exasperated, precise  # Twitch: A draw. Minuted. In pencil, in case. The Stone say
+94fa14b0a7f7|counting rapidly|2 suspicious|4 sharp|5 knowing  # Pellicott: Forty pots. Forty-one, if that one's a pot. Is it 
+ed9fa9d3ca3a|philosophical, bitter|2 outraged  # Pellicott: Everybody wants paying. The ones who say they don'
+40effbb2a1c7|conspiratorial|2 dark|3 outraged  # Pellicott: These pots go across the courtyard tonight. Past H
+6fb21d0faf0f|brisk dismissal|2 sharp  # Pellicott: Come back when you've thought of a price. Lower th
+0a0ede54eb46|crushing certainty|2 smug  # Pellicott: The dry lands. Obviously.
+c2ae48760df2|triumphant, opening a ledger|3 savouring it  # Pellicott: Look at the accounts. Before the treaty, the marsh
+047063c2756b|grand maxim|3 ringing triumph|2 dismissive  # Pellicott: Whoever spends less, wins. That isn't opinion. Tha
+9447e1c157bc|scornful|2 deliciously dry  # Pellicott: The Chair says a lot of things. I invoice for abou
+1f7179fa0a2e|excited|2 snapping|3 pained  # Pellicott: Write that down. No, don't. Paper costs.
+262af29feaf7|triumphant|2 generous|3 sly  # Pellicott: The dry lands won. I'll show you the ledger. There
+cdc87655a38a|quick|2 pouncing|3 brisk  # Pellicott: And if the Stone says whoever wiped first, the dry
+0f569c871ce2|solemn, ancient history  # Firefly: "Here was agreed the Treaty of Wetfoot, ending the
+f76addf8a017|legal, grand|2 delighted, absurdly polite  # Firefly: "One clause, agreed by all: please wipe your feet.
+de05b51536c9|peering|2 outrageous twist  # Firefly: Lower down: "Won by whoever wiped first."
+baaaaf55d080|dry|2 detective, fascinated|3 delighted despair  # Firefly: It doesn't say. At the bottom there's a footprint,
+4a92316e6e5c|dry, fond correction  # Firefly: That's a claim, Pip. It isn't an answer.
+43c753d35a1d|startled squeal|3 apologising|4 prim, firm  # Teeterlow: Oh! Hello. Sorry. I don't look up. It's a policy.
+13081e190438|as if stabbed  # Teeterlow: Please don't say bunting.
+0f908013c065|confessing a crime|3 building woe  # Teeterlow: It was my bunting. All of it. The wind took it ove
+892237e3a21c|miserable|2 worse|3 mounting terror, voice cracking  # Teeterlow: Some of it's in the reeds. Some of it's on a roof.
+cea32dc402d4|despairing  # Teeterlow: That's what makes it worse.
+af4eac432263|shyly proud|3 savouring|4 relishing|5 still shocked|6 quietly expert  # Teeterlow: I collect things that fall out of trees, you know.
+d918e70ba75b|quiet, wistful  # Teeterlow: Never once looked to see where they came from.
+804660ebb79f|startled squeal|3 apologising|4 prim, firm|5 anxious|8 delicately heartbroken  # Teeterlow: Oh! Hello. Sorry. I don't look up. It's a policy. 
+8ca987ef657a|mournful|2 guilty  # Teeterlow: There should have been bunting. The wind took mine
+af56487494f3|slowly realising|3 dreamy bliss  # Teeterlow: The next one. Yes. I'd have a whole year not to lo
+bf1e3d273095|polite dread|2 airy|4 absurdly cheerful  # Teeterlow: Any bunting? No hurry now. The next festival's a w
+54e35f7867b4|polite, trembling|2 rising panic|3 begging  # Teeterlow: If you see bunting, I'd be ever so grateful. If yo
+32c2c12c17c1|strained|3 bravely cheerful  # Teeterlow: Not yet, I think. I'm still looking at the ground.
+9490f6b0db21|hopeful|2 crushed|3 frantic|5 doom  # Teeterlow: Any bunting? No. Don't tell me where it is, just t
+86bbb7614c16|horrified gossip|2 insisting|3 shuddering|4 haunted  # Teeterlow: If you go by Pipe Hill, there's a badger putting p
+06926f8cea50|astonished joy|3 moved, eyes shut  # Teeterlow: All of it. Even the bit up the tree. I can't look 
+4ee1869d3448|heartfelt|2 ceremonious  # Teeterlow: Thank you. Here's something from my fallen-from-tr
+c5213746dd79|baffled|2 suspicious|3 superstitious dread  # Teeterlow: Third spoon I've had off that tree. I think it's t
+adb402f74d52|proud|2 firm|3 wistful|4 gracious|5 very firm  # Teeterlow: The bunting's up. I haven't looked at it. I'm told
+9c8c4314ce69|heroic|2 embarrassed  # Firefly: Let me. But I'll need feeding.
+1ea38b9ec63f|gagging, dignified|2 suffering|3 strict  # Firefly: ...Thank you. That was awful. Hold still.
+c46d46634e00|imperious, summoning|3 demanding|5 proud|6 grand proclamation  # Bulratha: You. Small person. Have you seen three tadpoles? A
+1f83699c2bfd|outraged|2 thundering|3 icy precision  # Bulratha: They are not lost. They are missing, which is a co
+ec082ddd4647|magnificent|2 conceding|3 fiercely protective  # Bulratha: Three heirs. Heirs to absolutely nothing, I grant 
+db3431c6e350|exasperated|2 commanding  # Bulratha: They went off to hide this morning, and the festiv
+cc0535aab71d|sudden command|2 melting, motherly|3 royal decree  # Bulratha: And listen. The little dears hum, so if the hummin
+266991cb5363|outraged|2 thundering|3 melting, a worried mother  # Bulratha: They are not lost. They are missing, which is a co
+4ba44adfd541|mournful catalogue|2 appalled pride  # Bulratha: They have missed the band, the lamps and their own
+af9d4e0c78b4|commanding|2 melting, motherly|3 royal decree  # Bulratha: Try behind the hedges, and in among the trees. The
+9d4db257a4b5|imperious|2 magnificently strained  # Bulratha: Not now, small person. I am composing myself, and 
+e57883ebb0fa|brisk|2 darkening|3 voice wobbling  # Bulratha: Louder means closer. Quieter means you've gone the
+73dd827e9afd|outraged|2 brisk|3 darkening  # Bulratha: Still not three? Louder means closer. Quieter mean
+f901bd80c0c3|overcome with joy|2 inspecting, proud  # Bulratha: Oh, my darlings. You've found all three, and not o
+d975f1c3610f|grand ceremony|2 brisk|3 sharp  # Bulratha: You're made Honorary Frog. It's only a title. Don'
+3ddcddae691b|bestowing treasure|2 stern|3 lofty|4 appalled|5 decreeing  # Bulratha: A badge, and fifty pebbles from the royal nothing.
+ad5a35daf1ce|haughty|2 scandalised|3 mounting outrage  # Bulratha: And do keep the humming down as you go. The toad n
+6e86834700ef|weary, proud|2 grand|3 looking him up and down  # Bulratha: The heirs are in the bath, plotting. You are Honor
+a5280b526725|lofty|2 dry|3 devastating  # Bulratha: And if you are at a loose end, the choir at the cr
+db7109927cca|humming, then caught|2 startled|4 enormously proud  # Tadpole: Hmmm-hm-hmmm. Oh. You found me. I was hiding extre
+db7a9927eba0|nervous|2 scheming  # Tadpole: Is she cross? ...You go first. I'll bounce along b
+2790f02fc6eb|humming, smug|2 insisting|3 absolute conviction  # Tadpole: Hmmm. You can't see me. I'm a hedge.
+030bb50f38f1|proud|3 excited  # Tadpole: Thank you. I've been practising. Are we going home
+865222130adb|humming, unsure|2 puzzled|3 forlorn  # Tadpole: Hm-hmmm. Is it still hide and seek? Nobody came.
+c7e90d246258|slowly realising, triumphant|2 gleeful|3 bossy  # Tadpole: I WON. Wait until I tell Mum. Go on, then. I'm rig
+b2e6ef1d1bf6|smug, sour|2 mounting outrage|3 like a door slamming  # Toad: I'm saying it early to save time. The noise from t
+bf5915d27a64|flat|2 disgusted|3 sweeping, final  # Toad: No. And no to singing. And no to all of it.
+c2fd2ba8acbf|breaking the news|2 dry  # Firefly: He isn't hypnotised. He's just a neighbour.
+6f193f29aa15|flat, savouring it  # Toad: Still no.
+c36e9a1f6cc7|sweetly sarcastic|2 cheerful cruelty  # Toad: Ask me again tomorrow. It'll be no then as well, b
+0257c4bbc140|yelling at full speed  # Squirrel: Post! Can't stop! Up's quicker!
+30e89da66cb3|panting, offended|2 correcting him|4 accusing  # Squirrel: Not chased. Pursued. Politely. Then you ran.
+82fa337c8352|gasping, exasperated|2 racing off|3 yelling  # Squirrel: Peach, I've a satchel, six lands and a bad hip. Ca
+14933bae61d0|savagely dry  # Firefly: Now she runs. Funny, that.
+23b0b7b63129|yelling, delighted|3 ridiculous  # Squirrel: Might be! Might be a peach! Might be a plum!
+ef2740b6bc2b|gasping between words, running  # Squirrel: Catch me... by the reeds... the washing... I alway
+2264c75e1ddd|patient, amused  # Firefly: She's a post-runner. She wants it delivered.
+ba23d3a8e963|broken, panting|2 disbelieving|4 brisk again|6 choked up  # Squirrel: Caught. Properly. Nobody ever properly... Sign her
+2b90bc884484|bossy|2 stopped short, moved  # Firefly: Give it here. ...It's from Owl.
+148960103c06|reading, warm and motherly|2 proud|3 bossy|4 stern|5 tender, voice catching|6 tender  # Firefly: "Little one. Someone said you'd got out, and I sai
+bc50a89f7f8c|obviously lying, sniffing  # Firefly: ...It's the damp.
+0bc08b3bc698|clearing her throat|2 suspenseful  # Firefly: There's a bit more. On the back.
+f4c177d5b09e|reading, brisk|2 ominous, building  # Firefly: "P.S. The post-runners say every stream in your ma
+27b3fb836d41|reading, foreboding|2 darker|3 grave, loving warning  # Firefly: "They say something has settled there. The smoke g
+cd8ddee5e779|quiet, uneasy  # Firefly: Something's settled there, Pip.
+3443f36f7ffd|brisk|2 ominous|4 grave|5 spooky|6 indignant  # Squirrel: Down's the far road, out past Reed Row. No lamps, 
+a5719b0908c3|confidential|2 gossiping with relish|3 delighted|4 grand|5 scandalous secret  # Squirrel: Start with the loud ones. There's a frog shouting 
+f52ebbe18e19|flustered, moved|4 heartfelt|5 recovering, brisk  # Squirrel: Well. I'm... I'll be... Right. Whenever the marsh 
+93d2fbcc6d86|boastful|2 wry|3 curious, suddenly careful  # Squirrel: I've seen everybody. Mostly from behind. Warm how?
+0ec3338d6e73|quiet, sincere  # Squirrel: ...No. I'd have remembered that.
+dbe1f33e0955|scandalised|2 fond, shooing  # Squirrel: Pellicott's charging me for the sitting. Go on.
+b80a19bd20d5|brisk|3 heroic  # Squirrel: Letter's yours. Satchel's mine. If it's urgent, te
+d4f134d0b275|suspicious, examining him|3 triumphant deduction  # Stallholder: Here. You're peach. And you've got legs.
+06db57b4b618|dramatic reveal|3 scandalised gossip  # Stallholder: Then you're who that squirrel's after. The post-ru
+54497672f85b|worn out, noble|2 sporting  # Firefly: She did all that chasing. I think it's our turn.
+68645f4e65cb|teasing|2 wry, superior  # Firefly: And if you forget what we're doing, press {what_no
+d14f206c7d55|changing the subject grandly|2 regal, splendid nonsense  # Bulratha: Now. Festivals. I have a dress for tonight, and it
+b4ad8ae81f14|outraged|2 commanding|3 doom-laden, building  # Bulratha: There's no music. Go and see Fennick, at the Bands
+b2c766a12bf5|as if announcing a death|2 withering  # Bulratha: And there's no dinner, because Pellicott's pots ar
+8d6ae9658a93|taking it for granted|2 decreeing|3 dismissing  # Bulratha: Naturally you will. You're a frog now. Run along.
+0112365a93c3|anxious, helpful|3 puzzled, delicate  # Teeterlow: It's only the band now, and the pots. Fennick's at
+513a01bbd31c|knowing|2 quick|3 faint with horror  # Teeterlow: The road lamps go by the music, you see. I'm told.
+958a222f1571|helpful|2 hushed|3 dread  # Teeterlow: And Treasurer Pellicott's in the Festival Kitchen,
+6d3e44723ed4|grand|3 passionate logic, thundering  # Fennick: That leaves Pellicott's pots. She's at the Festiva
+dc642e6a95b6|pained  # Fennick: You said that quite loudly.
+b78506f4090c|building, triumphant|4 awed|5 stopping dead  # Fennick: So. The band's in tune. The pots are where they sh
+e38404c7a9d1|horror dawning  # Fennick: Oh no. There's nothing left to wait for.
+69c3637b4b10|roaring to the wings|2 frantic|3 sharp  # Fennick: It's festival. Places, everybody! You, small one, 
+4589bfa5ba77|crisp, satisfied|2 withering|3 brisk  # Pellicott: That's my list done, bar one. Fennick still hasn't
+369455cd4bcb|gruffly kind|2 brisk|3 as if it hurts  # Pellicott: Have a sleep first. The pots are out, so there's a
+94476649c0bd|satisfied|2 amazed  # Pellicott: And that's the last thing on my list. The band's i
+108a6fbd7904|gruffly kind|3 as if it hurts|4 bossy  # Pellicott: Have a sleep first. The pots are out, so there's a
+733247684f29|solemn|2 crisp, absurdly restrained  # Pellicott: It's festival. I've budgeted for one cheer.
+2d2153a3199d|ecstatic|2 crashing down|3 thrilled|4 shuddering  # Fennick: Halfway! The lamps went halfway down that road, in
+90a902544811|generous, then savage|3 dark suspicion  # Fennick: Your clapping was magnificent, and at no point on 
+1fd881638829|commanding|2 mysterious|4 heroic  # Fennick: Go and see Mistle, in the Dumpling Quarter. When t
+4df5eb124ea4|frightened, urgent|2 terror building|4 dread  # Mistle: It's the wall by the Organ's courtyard. If the Org
+ed2365f67b3a|firm, suddenly brave|3 pushing him on  # Mistle: No. You woke everybody else, and that was right. N
+bf940ddb1e32|small, ashamed  # Mistle: I'd come with you, but I'd only flicker.
+fe716a0faf04|marvelling|2 thrilled discovery  # Firefly: The village is keeping time, Pip. And the road lam
+8e8119b3cb9d|eager|2 pointing the way|3 darkening  # Firefly: Let's go and see. Out past Reed Row. That's the wa
+53fdd902f5da|practical|2 grimly comic  # Firefly: Tidesend first. After that it's downhill.
+4e055b90317c|proud, exhausted|2 ominous  # Firefly: I got most of the murk, Pip. One bit went over the
+8af9e7869b38|wry  # Firefly: The toad said this once.
+23b1e3551243|casual|2 significant|3 deliciously dry  # Firefly: The committee's meeting at the Hall, if you want t
+e153c85fdc99|spooky, storytelling|2 comically small|3 grave|4 prophetic, hopeful  # Firefly: It's black as a boot under there. There's only one
+681b1c24651f|stunned|2 overcome, voice cracking with joy|3 beautifully miserable  # Fennick: Hour two. We reached hour two. It lasted four bars
+34cad50e6bd3|grave|2 disgusted|3 noble, gruff  # Fennick: I'm told you're going down to the Lowmere. Dreadfu
+457ea1e12093|moved|2 recovering his disdain  # Fennick: The band would come. I would come to disapprove.
+9db6ec12d242|stunned|2 overcome|3 reverent|4 trembling with beauty  # Fennick: Hour two. We reached hour two. It opened on your p
+8340bb954db5|radiant|2 beautifully miserable  # Fennick: Then the band came in. It lasted four bars, and I 
+0d22a527000f|holding up a hand|2 breathless anticipation|4 daring to hope  # Fennick: And... no. Don't tell me. Tap it.
+d13386e83561|thunderstruck, reverent|2 choked|3 commanding, moved  # Fennick: ...Hour two, bar one. Thank you. Put it on the sta
+61dc909ce2fd|thunderstruck|2 bitter|3 rueful  # Fennick: ...Hour two, bar one. We played it without. I knew
+e5a303f51ad7|choked|2 commanding|3 weary, secretly thrilled  # Fennick: Thank you. Put it on the stand. We shall have to g
+0cf5665c86de|proud|2 disgusted|3 grand  # Fennick: Bar one of hour two is perfect. It's the only bar 
+dcd9d14a0c2e|proud, tragic|2 yearning  # Fennick: Eleven hours, I have written about him. Nobody has
+9475e3d8152d|long, stunned stare  # Fennick: ...It is a frog.
+58d8ec6d7588|slowly, royally|2 bitter glance at his band  # Fennick: He may stay for hour two. He is the only one here 
+9c251ba25818|overwhelmed, looking from one to the other|2 dismay|3 heroic, terrified  # Fennick: The first note, and the King it's about. There's n
+35ea783d6b27|solemn, awed|2 unnerved  # Fennick: The pot gives us the note, and His Majesty watches
+fa7117f1342c|noble, a promise  # Fennick: If you hear of anybody going down to the Lowmere, 
+94d08b7408d2|unnerved, awed|2 noble, a promise  # Fennick: His Majesty has not blinked once. If you hear of a
+dbcd15c3e461|reading, polite, then appalled  # Firefly: "PLEASE DO NOT BITE THE DEER."
+a11ef193c78a|baffled, amused  # Firefly: There aren't any deer here, Pip.
+b7bdf98720e9|fussing|2 wounded  # Dorrit: Mind the pipes. I polish them every morning, and t
+06edb2000f6b|hissing|3 with immense pride  # Dorrit: ...Quieter. They're sleeping. Everyone in this cou
+69052a0d2933|proud|2 smug|3 hushed shame  # Dorrit: Seven hundred and four pipes. I've counted twice. 
+1abd33362888|sharp, secretive  # Wendle: Shh. I'm fishing.
+feabeeb1875e|wise, mysterious|3 absurd expertise  # Wendle: Don't need one. I'm only listening. The fish here 
+0dc7a38d8e3d|solemnly  # Wendle: Mostly "shh".
+292ff70fd89f|hushed excitement|2 tender|3 noble|4 bitter  # Wendle: One nibbled. Politely. I let it go. It was the rig
+3e2fa7700e74|kindly, commanding|2 fierce|3 mysterious  # Tamsin: Sit down, dear, the bench is free. The scarf is no
+033985aa33a0|cheerful|2 proud|3 prophetic  # Tamsin: I don't know yet. It's a very long scarf. Somebody
+ed11789809b8|chanting|2 confiding|3 sharp, protective  # Tamsin: Purl, purl, purl. It's the same stitch as last tim
+0428393abee2|grand, like a poem  # Hobb: Reeds. Cut at dawn, bundled by noon, argued over b
+f3cee1785e27|exasperated|2 marvelling at their cheek|3 bitter  # Hobb: The reeds. They want to be cut at a different dawn
+754eb69c74e5|counting his enemies|2 wounded|3 bleak  # Hobb: Fourteen bundles and not one of them will lie flat
+a7f16e0f295b|panicking|2 changing his mind|4 calm|5 proud, hissing  # Pim: Oh! Don't step there. Or there. Or... actually tha
+f14e00be7fcb|conspiratorial|3 proud|4 a little lonely  # Pim: Here. By the reeds. I've been here since breakfast
+a7a3916c5cee|crestfallen, impressed  # Pim: ...Well. That's the first time anyone's been so qu
+539bb0804225|hissing|2 generous|3 kindly  # Pim: Shh, I'm hiding again. You can stand next to me. T
+51c5e5dc7def|hushed, mystified  # Firefly: That isn't one of mine.
+dba3a2c5f9b0|dry, a little jealous  # Firefly: I'd have said it louder.
+dcb9bc96607c|quiet, kind, awed  # Firefly: Pip. Be quiet for a bit.
+55a4ad6d72cf|quiet, full of wonder  # Firefly: So that's her.
+4fe6ce731f79|ceremonious|3 luxurious|4 proud  # Fenwick: Towel? They're warm. They're always warm. I keep t
+55714dd2c067|stern|2 relenting, solemn|3 tender|4 sorrowful  # Fenwick: No. But you may hold the towel. Gently. It's had a
+3fe6143e4959|laying down the law|3 mysterious|4 with total faith  # Fenwick: One towel per soak. That's the rule. Nobody knows 
+3dcd1159d0a1|blissful, groaning|3 blissful  # Barnaby: Mmmm. Don't talk. I'm at the good part.
+94aca6931089|dreamy, profound|3 utterly content  # Barnaby: The part where nothing's happening. It goes on for
+91ec85e32667|blissful|2 dismissing|3 firm  # Barnaby: Still at the good part. Come back in an hour. Brin
+f8b2817618d0|hissing, nervous|4 proud|5 anguished|6 worn out  # Tuppence: Shh. Sorry. I'm the triangle. I come in at bar for
+cce41210b7c1|scornful|2 relenting|3 strict  # Tuppence: That's seven more than I need. Go on, then. Quietl
+155f29d93654|trembling with excitement|2 bursting  # Tuppence: Bar four. I'm so excited I might ping.
+f117bba73f69|proud|2 grand understatement  # Ottoline: Picnic. I started it yesterday.
+05260a7c86b2|heroic|2 sharp warning  # Ottoline: I've reached the crust. Don't rush the crust.
+e7b24bdcd889|solemn|2 unhurried|3 pointed  # Ottoline: Cucumber. I'll be at this a while. The bank is ver
+7b7c83c51379|warning, silky|2 busy|3 matter-of-fact  # Vesper: Careful, dear. I'm trimming the wicks. Upside down
+6de626b7c7a1|proud|2 rueful  # Vesper: That's because I'm very good at it. You only notic
+ab50344668b3|incantation|2 stern|3 fearful respect  # Vesper: One wick for dusk, one for midnight, one for the l
+6e11bce2a6f8|grim|3 paranoid  # Gideon: Forty steps up. Forty down. I count them every day
+eec7cda7cd83|dark|2 pointing it out|3 hushed suspicion  # Gideon: These can. It's the bottom one. It's got ideas.
+a359cfeaa5e4|satisfied, wary|2 suspicious|3 grave|4 ominous  # Gideon: Forty again. The bottom one behaved today. I'm not
+c682f87456e3|suddenly suspicious|2 fussy  # Stallholder: Hang on. Let's count it first. Just so we know.
+b8013d71ad5a|counting, awed|2 casual, not fooling anyone|4 hoarding  # Stallholder: Forty-two. We'll keep count of it. Just for a whil
+e046413e8430|parting with it in pain|2 grim|3 sharp  # Stallholder: One. Which makes it forty-one. Don't let it near t
+57b350091953|possessive|2 obsessive|3 snapping  # Stallholder: Forty-one scoops. I counted twice. Don't touch it.
+935bcb2d3c7c|flustered, brisk  # Stallholder: Hm. Count again, then.
+ffa9ac01e247|booming welcome|3 grand|4 proud  # Seller: Hello! You're new. Welcome to the Lantern Market. 
+e73f244fcc00|storytelling|2 relishing the word sour|3 baffled pride  # Seller: A little fruit that grows in the bog. A ripe one i
+75019c7788da|confiding|2 tragic|3 rising panic  # Seller: Here's my trouble. I've tasted so many that my ton
+414af32f2ee3|inspiration|2 cunning plan|3 triumphant  # Seller: You can! Eat one for me, and I'll watch your face.
+b95707a3ffa5|delighted|2 strict|3 hearty  # Seller: Lovely. But the berry goes in first. Come and talk
+b3fa9a3f56f5|booming|2 thrilled|3 hearty|4 proud  # Seller: Hello! You're the one with the smell! Welcome to m
+eac7338394e0|confiding|2 tragic|3 despair  # Seller: Here's my trouble. I tasted so many for the festiv
+fe0814d61c81|inspiration|2 cunning plan|3 triumphant|4 hearty  # Seller: You can! Eat one for me, and I'll watch your face.
+91a79666e24e|shouting|2 inspecting, fascinated  # Seller: Hold it there! What's that face saying?
+0dcbbe3d3e1f|roaring with joy|4 grateful|3 businesslike  # Seller: That's ripe! That's as ripe as they come. Now I ca
+4e1cd8c10782|generous|2 furtive  # Seller: Have one to keep. Don't say I gave it to you, or t
+0c7ee1fe8984|horrified politeness|2 very firm  # Firefly: ...Thank you, Pip. No.
+618f4299e7d5|delighted|2 proud|3 honest disappointment  # Seller: They're selling beautifully, thanks to your face. 
+f53bc99396aa|silky, expansive|2 selling hard|4 sudden chill  # Seller: Welcome, welcome! I sell cloth. Flags for the fest
+0f38f9c6b9f5|solemn history|2 grave|3 scandal  # Seller: Lots of people here belong to the Church of the Da
+439905254593|grim|2 tragic  # Seller: That was years ago. The two halves still don't sit
+acd81ce56329|bitter laugh|3 lowering his voice|4 furtive|5 pleading  # Seller: Over one towel. So I don't sell them. But I'd like
+1027d3f724b4|tender|2 pitying|3 heartbroken  # Seller: She's a tiny fairy, and she stands by the lamp pos
+891f91993a19|furtive|2 stern|3 sterner  # Seller: Take her this, so she can dry them, then come back
+446266353e6c|quick, guilty  # Seller: A towel that's lying about it.
+36e2b5d1a784|furtive instructions|2 tender|3 urgent  # Seller: Mistle's by the lamp post in the Dumpling Quarter.
+b3ead2d2f9d4|over-rehearsed, stiff  # Seller: And if anyone asks what you're carrying, it's a fl
+9af4bcf98ef5|scandalised, hushed  # Mistle: Is that... is that a towel?
+915b0f04b5e5|gasping|2 overjoyed|3 overwhelmed, near tears  # Mistle: Oh. Oh! They've never been... Pip, they're DRY.
+6ec6a86c0180|deflating|2 comic despair|3 blissful|4 sincere|5 furtive  # Mistle: ...Oh no. Now it's wet, and so am I. But it was a 
+44aaf5970383|desperate to know  # Seller: Well? Did it work? Did her wings dry?
+3e682db293db|moved|2 quietly proud  # Seller: One whole breath. That's one more than she's ever 
+dd9cdcaad9b9|generous|2 selling|3 proud|4 stiff, furtive  # Seller: Here, fifteen pebbles for your trouble. I take peb
+8936ba4d74bc|warm|2 selling|3 dry disdain  # Seller: Back again? I've one sash left over. It was made f
+6eb882af86de|crushing|2 frank|3 tempting  # Seller: No. You'd have to go round twice. Twenty pebbles, 
+b2d2dcc9c492|firm|2 pitying|3 disgusted  # Seller: The sash is twenty pebbles, and you haven't got tw
+36c18c4f3e82|counting, pleased|3 brisk|4 appalled|5 recovering|7 winding|9 satisfied  # Seller: Twenty. A pleasure. Lift your arms. Those ARE your
+d6b4c735a45c|deeply impressed, amused  # Firefly: It says "MARSHAL (RESERVE)".
+1f9edfb84b89|harassed, proud|2 thriving|3 sharp  # Seller: The committee ordered flags in every colour, and t
+4b71753af241|awestruck|2 proud|3 moved  # Mistle: A whole breath, Pip. I counted. I'd never had one 
+7273616ef474|brisk, hiding tears|2 stern|4 denying it|5 sobbing slightly  # Mistle: The festival's down past the market, round the pon
+a6d6ec6691cd|hawking his wares, grand|2 stern  # Seller: Carved frogs! Every one a minor royal, so mind how
+1e72473d2210|boastful|2 sudden frustration|3 mysterious  # Seller: Anything with a face. Not King Mothrag, though. He
+579c986859fd|puzzled, objecting  # Seller: That's not what he LOOKS like. That's what he DOES
+f99ddbd3c25c|rolling up his sleeves|2 heroic doubt  # Seller: Hold still, then. I'll try.
+433de9cec098|solemn unveiling|2 anxious|3 flatly honest  # Seller: King Mothrag. I've done my best. It's a frog.
+c92f8279a3f1|dumbstruck  # Seller: You've seen one?
+671c15d4c584|weary, astonished|2 confessing|3 baffled triumph  # Seller: Three more people have asked me for a Mothrag sinc
+e287e39849cf|hawking in a hissing shout|2 proud  # Seller: Quiet pots! Fired soft, so they don't clang. On pu
+14ba82e3de8b|grave|2 chilling|3 tiny|4 fearful  # Seller: Every pot I make, I tap it once. If it rings, I sm
+427477766b5c|too quick|2 sudden panic  # Seller: Nearly all. Don't look under the table.
+623a79779719|caught, dismayed  # Seller: ...You looked.
+74d06ab40cd2|resigned, dramatic  # Seller: Tap it.
+dcedd684b80a|confessing|2 anguished|3 noble  # Seller: I've never been able to smash that one. I've tried
+836a50208d3f|quick alarm|2 inspired  # Seller: Not here. Try the Bandstand. Fennick's the only on
+1b7305afb021|too quick|2 caught, dismayed  # Seller: Don't look under the table. ...You looked.
+dab5aa784ed3|anxious|2 urgent|3 precise|4 dread  # Seller: Still got it? Take it to Fennick, at the Bandstand
+1fb03700fa80|barely daring to ask  # Seller: Did it find a home?
+e987d7563df2|quiet, proud, aching  # Seller: ...I knew that one would be loud. I just didn't wa
+23aff73ae15e|quiet wonder|3 reverent  # Seller: I heard it. All the way over here. One clear note.
+88126d04f789|marvelling|2 deeply moved  # Seller: Everybody turned their heads. And nobody looked aw
+71709a26a244|flat sales patter|3 baffled  # Seller: Lid's extra. Everyone wants a lid since the tubs. 
+c98d5b4c4b61|hawking at full volume|2 proud|4 brutally honest  # Seller: Reed rope! Best in the marsh. Never dries. Never s
+a1363030058f|important|3 grand|4 exasperated  # Seller: Measuring, today. Everyone wants the causeway meas
+7efa649339b6|practical|2 beckoning  # Seller: So I'm measuring to the steps instead, and they'll
+486f8f82da20|pointing it out|3 commanding|4 proud  # Seller: See that street, and the big steps at the top? The
+06412c087d3a|strict, building|2 alarmed|3 grim experience  # Seller: Don't stop, or it sags. Don't run, or it jumps rig
+11687a9dafeb|proud|2 less proud  # Seller: It never DRIES. It's also never been washed.
+5a177badcb2a|brisk instructions|2 strict  # Seller: Take this end up the street, to the stake with the
+95362187804b|worried|2 fond  # Seller: If it gets away from you, run after it. It's only 
+f54d295b478a|triumphant|2 announcing a great discovery  # Seller: Got you! Forty-one Pips. The steps are forty-one P
+129f19ff26d1|admitting it|2 rueful|3 furtive  # Seller: It's a very small causeway, in the end. Everyone's
+071096642da9|obvious|2 defensive  # Seller: It's you. I had to measure in something.
+5b278dfe6b42|ceremonious|2 grand|3 moved  # Seller: There. One Pip. If anybody ever asks how long some
+b0f56fc93c2d|boastful|2 deadpan, sizing him up  # Seller: The market's going over to Pips. The cloth stall w
+b504722823fa|frantic|2 frantic|3 terrified  # Seller: Not now. I'm tying things down. I'm tying everythi
+d7c80a7adba7|pouncing, wild|2 flattering|3 grand invitation  # Seller: You there! You've got the face of somebody who tri
+90ec56e41f80|building suspense|2 explosive reveal  # Seller: I call it... the fruit stack!
+563af5c648c0|quivering with anticipation  # Seller: Well?
+88e23a69a60d|scribbling, thrilled|3 obsessive  # Seller: Colder. Good. I'm writing this down.
+385690a40507|interpreting, weary  # Firefly: He means thank you.
+93d127846322|reading it back, savouring each word|2 thrilled|3 generous|4 forlorn  # Seller: "Not... so... rubbish." This is very useful. Here,
+41ac453d057e|scheming|2 outraged|3 wounded  # Seller: I've put one in the pond to make it colder. A duck
+af634f944db5|languid|2 ominous  # Donkey: Mind the third plank. It bites.
+50505ea6abf8|grand|2 profound|3 passionate  # Donkey: The lake. It's flat. That's a rare thing in a lake
+f4782addc245|instructive|3 relishing  # Donkey: Here's how. Two presses. The first is how hard you
+a06e2a85601c|coaching, intense|2 excited|3 disappointed  # Donkey: Hard as you can, and nice and flat. Stop it in the
+1d6a03dbb55f|worldly wise|2 tragic  # Donkey: Everybody likes plop. Nobody gets remembered for i
+09189f022fb4|heavy with glory|2 legendary|3 proud|4 challenging  # Donkey: Seven. I did seven hops, once. Nobody's done eight
+13e7068c2a87|lazy, pleased|2 coaching  # Donkey: Back for another go? Throw it hard, and stop it in
+5309a5b3263e|stunned  # Donkey: That was more than seven.
+b5e750c5fc09|quiet, wistful|2 wistful|3 savouring the word  # Donkey: Nineteen years I've had seven. I used to say it to
+89a060d965a7|brave|2 discovering he means it|3 brightening|4 generous|6 noble  # Donkey: No, no. It's a weight off. Now I've got something 
+ae6423250f5d|commanding, hissing  # Market badger: Don't breathe.
+661e223ee8a7|releasing it|2 generous|3 disapproving  # Market badger: Right. Breathe. You're here for the derptris, I su
+b689925f5c75|disgusted|2 scandalised|3 haunted|4 fair-minded  # Market badger: New-fangled thing. The tadpoles have gone crazy fo
+c69bdeb7b161|explaining, against her will|2 relishing it  # Market badger: Mushrooms drop, you turn them, you slot them in. F
+348d11cc15fa|knowing|2 practical|3 dark  # Market badger: Got an awkward one? Keep it to one side for later.
+6bd0b55a1fdd|crafty|2 weary|3 crushing  # Market badger: And when one touches down you've a moment to shove
+d76cece3a17f|grim|2 tragic  # Market badger: Then we don't talk about it, and I move to another
+6239022b5f22|weary|2 ominous|3 passing the blame  # Market badger: Back for more derptris. It starts like this. Ask t
+0ab70de6d88f|stunned|3 moved  # Market badger: You've done it. It's tidy. I've never seen it tidy
+8367560e0972|grave|2 dreading it|3 worried|4 brisk, anxious  # Market badger: I saw. I'll have to tell the tadpoles it's got an 
+5af0ba27d840|tragic announcement  # Frog: It's gone out.
+8e9e7c1a50bb|tragic|2 outraged  # Frog: The boiler. It's gone out and it's taken the feeli
+65c6f427383c|petty, aggrieved  # Frog: ...We've paid for the hour.
+a2612ac18b38|solemn diagnosis  # Frog: Gas.
+c859b5186012|deeply suspicious  # Frog: Was that you or the boiler?
+c8fc61301ee5|thrilled, alarmed  # Frog: It's rumbling! Is it meant to rumble?
+e47d4dd48661|ecstatic  # Frog: It's WARM!
+98544a886aab|ecstatic, giggling  # Frog: It's got BUBBLES!
+96ae8884ac64|awed  # Frog: What do we call you?
+8478feb7737e|slow, dreadful realisation  # Frog: Some of these bubbles are yours, aren't they.
+e974e5577325|wary, haughty  # Frog: What sort of music?
+fa548b6a5f1c|astonished  # Frog: Who's that in the jacket?
+9bd6afc83b4d|incredulous  # Frog: You're a rapper?
+a418bb14794b|suspicious  # Frog: Have you written it already?
+afeff625b4c9|hushed, reverent, name-dropping  # Frog: He's renowned, you know.
+5529988cebd1|mystical, booming|2 thrilling prophecy  # Moth: Come in, come in. I have been expecting you.
+85ddc2bb8049|dropping the act|2 pleased with herself  # Moth: No. But it's a good opener.
+f9e3e703f61f|mystical|2 straining to see  # Moth: Look into the ball. I see... I see...
+f6121243fb68|mystical|2 smug|3 surprised at herself  # Moth: Back again. I knew you would be. That one I really
+aeb2a50ab8e0|hushing the room|2 mystical  # Moth: Hush now. The ball is warming up.
+bb8251577291|mystical, building|2 pained  # Moth: The ball counted. The ball would like a window ope
+4301bc6faa39|mystical|2 disappointed  # Moth: The ball knows. It's mostly peel.
+2e8a1a82055e|suddenly gentle  # Moth: They remember it, you know.
+e287e9424148|quoting, dubious  # Moth: The ball says "nearly on purpose".
+ad85b633d5a7|flat, motherly  # Moth: It's round your mouth.
+3f36503fb8f9|pitying, kind  # Moth: It's a beach, love.
+515be9607199|building|2 letdown  # Moth: ...Nothing. You haven't done anything yet.
+ca3d81fc49fb|exasperated|2 professional despair  # Moth: Go and get in some trouble and come back. I can't 
+a622958d9a65|mystical, then gentle|2 warm  # Moth: More of the same. But with somebody you like next 
+854a78c4f88b|sincere|2 brisk  # Moth: That's the good sort of fortune. Mind the step.
+487721147ef2|gentle prophecy|2 tender  # Moth: You'll be fed, and you'll be fetched home. That's 
+9c0e2a6fac3d|mystical|2 hopelessly distracted  # Moth: That's all I'm allowed to... sorry. Lamp.
+f3caa6a34208|snapping back|3 brisk  # Moth: Where was I? Yes. Lovely fortune. Off you go.
+e8a7619c195f|dreamy|2 wistful  # Moth: Once. It was just a lamp.
+d654def4605b|passionate sigh  # Moth: Best day of my life.
+4db8f3422f92|slow, contented  # Hedgehog: Afternoon. One cone, is it?
+805a73835fbb|patient  # Hedgehog: How many would you like?
+bf97b423033b|very precise enquiry  # Hedgehog: Before it fell over, or before they did?
+d800608deb63|patient, kindly  # Hedgehog: That's the counter, that is.
+9f588a0c8136|proud understatement  # Hedgehog: I had to stand up MORE.
+572ba789b871|bored, officious|2 weary recital  # Newt: Lost Property. If you've lost it, describe it. If 
+84f5b094b3db|dry triumph|2 crushing  # Newt: Then you've lost something else. Your good name.
+77739ff9175c|solemn|2 mysterious  # Newt: Every peg wants filling. There's one thing gone as
+a34fe2ed823f|indifferent|2 ominous|3 bored  # Newt: That heap's the unlabelled. Nobody knows what's at
+36eec6502c82|reading out, bored|2 dry tragedy  # Newt: One slipper, left. Owner has been hopping since au
+d36ba6000c0d|officious|2 stern  # Newt: Five pebbles, finder's fee. Don't spend it on slip
+b0994e7a62f8|reading out|2 with great respect  # Newt: Rubber duck. Answers to "Commander".
+26d8ee0fe948|dry, unmoved  # Newt: It never has, no.
+7d49590abaf5|revelation  # Newt: Ah. That explains the band.
+e7e2f3d22b3c|bleak  # Newt: No. Nothing explains the band.
+4ef2fd0f0afa|weary|2 disbelieving  # Newt: These are the moth's. She came in to report them m
+b1aa14ac9d9b|dry  # Newt: I'll have them sent round.
+86d6893b6ba2|reading out, unsettled|2 delicate  # Newt: Teeth, one set. We had a gentleman in about these.
+18c2c927329a|quiet horror  # Newt: We've no idea.
+fbc27ddf6945|brisk|3 dry scandal  # Newt: Still a slipper out. Left foot. Somebody took it o
+ac5e919d4f86|brisk|2 dramatic  # Newt: Still short a duck. Last seen at bath time, in the
+aca175de17b6|brisk|2 knowing|3 ominous  # Newt: There's a drumstick missing backstage at the Bands
+aadfa2df83bf|dry|2 withering|3 deliciously dry  # Newt: The fortune teller's lost her glasses. She says th
+e76815a8511f|disturbed|3 brisk|4 grave advice  # Newt: Teeth. A whole set. Try the sweet shop. If you hea
+c00608704fe5|stunned|2 overcome  # Newt: That's every peg. That's never been every peg.
+43dc8dd5d609|hushed|2 mysterious|3 dread  # Newt: There's only the last box now. It was here when I 
+2dac6d55b3b2|conceding, dry  # Newt: ...So it does.
+d54746d2b3a5|proud|2 lost|3 anguished  # Newt: All present and correct. I've nothing to do. It's 
+307e7a4eaa53|begging, dignified  # Newt: Go and lose something, would you?
+cfbe793a4ac3|mild, ancient, waking  # Frog: Oh. Is it my turn?
+d3faa288fb45|mild, polite  # Frog: What day is it?
+4e61c814ba0e|cheerful  # Frog: Not long, then.
+6d7fb84004ec|deeply respectful  # Newt: What did you lose, sir?
+029007a47a8c|quiet, tragic dignity  # Frog: My place in the queue.
+dccf0dededbc|dry, decided  # Newt: He starts Monday.
+1d19ab1e8924|modest pride  # Frog: I've a lot of experience with boxes.
+e7eaf7694360|puzzled|2 reading out|3 grudging  # Newt: And this was in with him. Fifty pebbles, "for whoe
+c06a8783e4ff|disbelieving|2 exasperated  # Newt: You can't be pleased with that. There's twigs outs
+b93163b4013d|weary  # Newt: It's a wig.
+b3cc37055ea8|reading out|2 baffled, unmoved  # Newt: Handed in on the fourth. Gentleman said he'd finis
+9bd11404eb9f|grim  # Newt: That's been under there two winters.
+12f2ee51353d|defensive  # Newt: You didn't ask anything.
+0444eeabd934|sudden, possessive  # Newt: That's mine, that is.
+17ee99ec9840|as if it were obvious  # Newt: That's where I keep it.
+be9580d7cd06|outmanoeuvred, dignified  # Newt: ...That is how it works, yes.
+9e3991565388|weary|2 patient  # Newt: Other way round. That's the bit you hold.
+3b77b6ca2e37|sudden alarm  # Newt: What are you going to do with it?
+a0b53cdfd07f|grave|2 romantic tragedy  # Newt: It's a necklace. A lady wept over that necklace.
+96d7eb0a79bd|flat  # Newt: No, she'd just sat on it.
+d68dbcac9078|sharp  # Newt: Don't encourage it.
+916db5d9005f|patient  # Newt: That's not lost. That's what it all came in on.
+5a6043b2ce68|curious, professional  # Newt: Let me see that.
+b5abbb2f8d72|slow horror  # Newt: That's the FLOOR.
+a7b1af2aa05c|marvelling|2 nostalgic  # Newt: I'd wondered where that had got to. We walked roun
+fb44854e4e2c|tender, wistful  # Newt: It's a lovely floor.
+8b2f420a419b|thunderstruck|2 astonished  # Moth: Wait. You're PINK.
+4f3cc5bb385e|mortified|2 recovering|3 dry  # Moth: I've been telling the coat stand's fortune. Never 
+77a30579c365|yelling, running  # Firefly: Hold on!
+1929797804c5|yelling politely, panting  # Firefly: Excuse me! POST!
+c9a85f59a46c|bellowing  # Firefly: He's right behind you!
+c1ce9a74892c|yelling, desperate  # Firefly: We'd like to SIGN for it!
+babe874fca32|yelling, exasperated  # Firefly: You're holding it! It's in your HAND!
+064e650f285d|yelling, a proud boast  # Firefly: He can do this all day!
+5d96307163eb|screaming  # Firefly: Just throw it! Throw the letter!
+6d015482321b|yelling, wickedly amused  # Firefly: He says this is fast!
+f2f86b572ba3|dry, amused  # Firefly: Yes.
+d420f0252682|daring him, gleeful  # Firefly: Ask one. Go on. Ask any of them.
+b4f687dd82c0|marvelling, dry  # Firefly: And that one's gone straight back to choosing an o
+9dba131df106|crying with laughter  # Firefly: You went the other way from everybody.
+96e6931fa06b|mock serious  # Firefly: How long do you think they practise?
+392db807ea5c|theatrical horror  # Firefly: Oh no. They've got you too.
+a69c6af03ac0|patient, certain  # Firefly: It's a statue. It's only got one way round.
+d679fc40e111|suspicious  # Firefly: When?
+49241ace824e|alarmed  # Firefly: Who's gone?
+24ae6568d63b|patient|2 exasperated|3 less certain  # Firefly: Pip. You can't lose a statue. They're the one thin
+5072579dec9e|awed|2 accusing  # Firefly: Pip. That was you.
+492af40506ec|stern, trying not to laugh  # Firefly: Stay away from bakeries.
+6d5f1de37f2d|impressed, a little frightened  # Firefly: They could see that from the PRISON.
+5c646dbb5e71|breaking it gently  # Firefly: That's the dumplings.
+3329fb860f32|dry, inspecting him  # Firefly: You're wearing most of an ice cream already.
+e105e441f73e|hushed|2 hissing  # Firefly: (whispering) It was. Walk softer.
+401d7224438d|hissing|2 each word furious  # Firefly: Pip. We have only just got away with that.
+f9725c005bf8|careful, scientific|2 very firm  # Firefly: It's the part of it that's nearest to us. Let's no
+8dfb25b8da4e|proud|2 grand introductions  # Firefly: Lamplighters. Cousins of mine, on the glowing side
+65f95c5cbfea|dry  # Firefly: One. They're very proud of it.
+6d83082119b0|weary, lost, pretending otherwise  # Firefly: That's a different awning.
+f559b9a92b46|philosophical, amused  # Firefly: Somebody who wanted to be higher up, and wasn't in
+225219ac8ce1|snapping  # Firefly: Don't point.
+63457a7bc984|breezy prophecy  # Firefly: He'll say no.
+a6e2dc9b358e|worldly  # Firefly: They do that.
+99dd23dac80c|warning him  # Firefly: It's eleven hours long, Pip.
+c7e28b342b84|suspicious  # Firefly: Playing what?
+6066d836cc19|deeply suspicious  # Firefly: What does a DJ do?
+f98d24488eff|reverent|2 wry  # Firefly: It's three hundred years old. It's earned one.
+f42e8a62200c|bright|2 grim experience  # Firefly: Ask a squirrel. Then cancel your afternoon.
+0a002cad3e56|noble  # Firefly: That they've stopped arguing.
+6f01bcb16f17|weary comedy  # Firefly: That's the bit they're arguing about.
+b45a9a23c3eb|threatening him with it  # Firefly: You'd be clean, Pip.
+cc5254e6f267|considering, solemn  # Firefly: A smaller dumpling, I think.
+d2eaffcbae85|quick, soothing|2 gentle|3 quiet, reassuring herself  # Firefly: It's only steam. It's nice steam. It doesn't make 
+a8a022d540a5|marvelling|2 proud  # Firefly: They leave it like that all day. I asked.
+d42563f24910|gently  # Firefly: Yes. I think that's the idea.
+02c2a542193d|dry, practical  # Firefly: So the wet can get out.
+05cf0f4d43de|snapping, urgent  # Firefly: (whispering) Don't look at the pond.
+196f8c751539|confessing|2 delighted  # Firefly: Nothing. They're only for the noise.
+803a4a01c909|scandalised patience  # Firefly: It's for listening, Pip.
+0bd8acc21408|reverent  # Firefly: This is the first lantern they ever lit here.
+7488283aefdf|uneasy|2 comic discomfort  # Firefly: No. I'm trying not to feel judged.
+bf2715a6008f|generous, amazed by it  # Firefly: You can have any of them.
+4b2ef4e3b962|very polite|2 aristocratic  # Firefly: It's a very good leaf. I believe it's been in the 
+033679518a94|solemn, explaining the obvious  # Firefly: It's a shop ON a corner.
+8197dc4f0f5b|moved, marvelling  # Firefly: Somebody built this so that nobody'd have to get w
+fbe098b9d7de|cheerful|2 thrilled  # Firefly: Nothing at all. It's just for going fast.
+33088b74151a|wicked  # Firefly: To see who's paying attention.
+02c57a3de6e3|thrilled gossip  # Firefly: He's got a mole who can't stop dancing.
+059d2e950784|mock epic  # Firefly: Then you'd better go and settle it.
+82ff5f5346a6|grand  # Firefly: You get to say you won.
+b00386c2efa3|philosophical|2 sly  # Firefly: You get another go. That's the clever part.
+db8e8a56f480|amazed|2 scandalised delight  # Firefly: The sun does it. For nothing.
+9bef96acd9f3|wistful  # Firefly: He's got a whole lake to put it in.
+07efda7faed2|teacherly|2 poetic  # Firefly: That's a jetty. It's a path that changed its mind.
+6b8c7b3a6560|weary scholar  # Firefly: It's when lots of people decide something slowly.
+a335fd589037|dry|2 pointed  # Firefly: You worked in a factory, Pip. You tell me.
+5dec6da4b774|generous|2 deeply impressed  # Firefly: Everybody. Nobody even counts the plates.
+f77d8ae94911|mysterious  # Firefly: Other places.
+fe92287bcc44|flat, sudden comedy  # Firefly: Their turn.
+6d3f07699962|quiet, dark  # Firefly: Wardens had one of these.
+e1e62a10356e|patient, marvelling  # Firefly: They take what they'd like, and give something bac
+76c5da26f820|steady, loyal  # Firefly: Then you're you, and we keep walking.
+6ea8f8042a91|dry, savage  # Firefly: I can see where you trod in something.
+4b09ab941dc2|dignified, embarrassed|2 haughty  # Firefly: ...Thank you. I was peckish.
+1f9af84cba5e|vehement lie  # Firefly: Never.
+1faa99b042e4|wine expert|2 considering|3 savouring  # Firefly: Warm. A little cabbage. Long finish.
+6cd282da1dd7|long-suffering  # Firefly: You could warn me.
+73873181c258|conspiratorial|2 bitterly amused  # Firefly: Don't tell the wardens. They'd have made you carry
+60938a24efd9|teacherly|2 delighted  # Firefly: It's called a fountain. It isn't for anything.
+2bfa9d5f57d2|bursting|2 fervent  # Firefly: I know. I'd like to shake somebody's hand.
+dcf36ecb5d6a|gentle|2 marvelling  # Firefly: That's an ox. They pull things because they like t
+69a0c144302a|worldly, dismissive  # Firefly: It's a goat thing.
+79eb8009025e|instantly certain  # Firefly: For being cross further away.
+70b4c3a60000|patient, amused  # Firefly: They don't all know each other, Pip.
+557850f56c8e|quiet, thoughtful|3 amazed  # Firefly: This one's had it overhead all day long. And look.
+937f628f8102|dry  # Firefly: If so, the news is still on its way.
+6ec6421635c0|gossiping|2 deeply impressed  # Firefly: They polish themselves, I believe. Professionally.
+8cca3b8ea0c4|envious  # Firefly: And this one's having a soak.
+684fbdd890cd|intrigued  # Firefly: And what was it like?
+35ff0e7709d7|philosophical  # Firefly: Or a tadpole's a frog that's hardly started.
+40b5c7814f3e|dry  # Firefly: Halfway through a sentence, usually.
+36771ac089b8|sympathetic, amused  # Firefly: They've put something down and can't think where.
+04427b8a088d|hissing|2 respectful  # Firefly: He knows. Give him room.
+d5e098b8b053|mystified, solemn  # Firefly: He's got two. He's saving one.
+b60cb171785f|dread, comic  # Firefly: (whispering) I think we're standing in it.
+86401ca83bdb|storytelling|2 awed  # Firefly: Rain, Owl says. A bit at a time.
+d6e0dd1232bf|marvelling  # Firefly: Nobody even had a bucket.
+6f55b6c815c5|deadpan  # Firefly: More side.
+d9afeedc52b7|amused|2 poetic  # Firefly: That's you. Water does that when it's in a good mo
+97899da60b62|teasing, wise  # Firefly: You're little from down there as well.
+917dd6d1d590|quiet, honest|2 steady  # Firefly: No. But I know which way it is.
+763276509f81|warm, sure  # Firefly: Behind us, and all right.
+fdc4ea1becfa|marvelling|2 astonished  # Firefly: It did it by itself. From a nut.
+79edf6e86eab|teacherly|2 grand, swaggering  # Firefly: An arch. It's for feeling important on the way thr
+5d72e4739fe8|mock grand  # Firefly: "This way."
+b8ab99c510b2|solemn, wry  # Firefly: Its end of the bargain.
+7fc462c74bd7|expert sniff  # Firefly: Apples, by the smell of it.
+a148625bdd7c|tempting him|2 warm surprise  # Firefly: You could. And nobody's asked you to.
+3a0ae5129714|generous|2 kind  # Firefly: Anybody. You sit on it when you're tired.
+65da8af554d0|blissful|2 marvelling  # Firefly: Nothing, Pip. That's what's so good about it.
+08291feee8c6|fond laugh  # Firefly: Snail would never get up off that.
+26c671680db5|baffled  # Firefly: I think some of it's hats.
+226de887d31a|playing the posh customer  # Firefly: What's your best dish?
+c8343243a0f9|quiet, touched  # Firefly: You used to swap me the lump.
+7266284c89bc|quiet, sincere  # Firefly: I liked that you asked.
+2a0e5319dda2|begging, doomed  # Firefly: Please don't.
+9127287a9bf2|threatening  # Firefly: You left it there, I hope.
+0eb6e43ac50c|puzzled  # Firefly: The lamps?
+601a8754fb40|quiet, kind|2 marvelling  # Firefly: They're not rationed, Pip. Nobody is, here.
+3d921ae3f6e2|a touch envious  # Firefly: It's a good deal bigger than me.
+760a129a8525|patient|2 profound  # Firefly: It's a rock. It stays.
+eb8eadb47589|warm, laughing  # Firefly: He'd be so proud of you.
+431654273d0e|storytelling|2 marvelling  # Firefly: Leaves. They fall off, and it grows new ones.
+64e610d54285|jealous  # Firefly: Owl says it sleeps through the whole thing.
+27838f6a905f|quiet, hopeful|2 pleased  # Firefly: It's mostly mended. It hums in the wind now.
+d552de0eb36a|warm, delighted  # Firefly: That's a bush. It's as tall as it wants to be.
+f77906984357|encouraging, wicked  # Firefly: You're meant to be able to.
+f6ebf9fcbc3d|worldly  # Firefly: Leaning on, mostly.
+d99360bd1ef1|ominous  # Firefly: For when the water comes up.
+25f62383c99d|teacherly|2 charmed  # Firefly: It's cloth. It keeps the rain off the shopping.
+351f0221c41b|puzzled|2 marvelling  # Firefly: Nobody. I think they just wake.
+4b6a47cd80d6|amused, disbelieving  # Firefly: Some of them have eggs instead.
+1e6028d9d46d|grand reveal  # Firefly: Windows.
+511e3853c69b|quiet, moved  # Firefly: I think somebody thought of it, Pip.
+036dad994633|quiet, thoughtful|2 honest  # Firefly: I noticed that too. I've been noticing it all day.
+86b32c3086ee|teacherly|2 astonished  # Firefly: It's called grass. It does it on its own.
+25720ad80013|urging him on|2 quiet, honest  # Firefly: You can. I keep waiting for somebody to shout.
+8e2de751da87|puzzled|2 quiet wonder  # Firefly: I don't think it's anything. I think that's just a
+ee0d648a60ad|quiet, dark  # Firefly: They really shouldn't.
+f386618b69c5|quiet, unsure  # Firefly: Nothing, I think.
+25efd7535307|quiet, marvelling|2 proud  # Firefly: We are. I checked.
+90dad389a80a|suspicious  # Firefly: You've stopped.
+0e5d2448590f|playing along, grave  # Firefly: At what?
+c30845b1e411|baffled  # Firefly: What going round?
+e88b6ad6c176|disbelieving delight  # Firefly: It's there every day, apparently.
+c22539b773a1|breaking it gently  # Firefly: That's your shadow.
+f735e6bc87b3|kind  # Firefly: Just to come along.
+e994b5c9aebe|quoting, grand  # Firefly: Owl said steam with nowhere to be.
+447ba70086fc|nervous, pretending otherwise  # Firefly: I think it's supposed to do that.
+1abafabfe800|quiet, brave  # Firefly: Let's just watch it, and see.
+c4b3254258c1|explaining, not quite sure|2 reassuring  # Firefly: It goes off by itself. It comes back in the mornin
+945a225fad54|dry, hopeful  # Firefly: It's done it every time so far.
+ec3cb3967948|quiet, awed  # Firefly: So did I.
+a40bae344a9e|quiet, kind  # Firefly: It's got more room to be friendly in.
+7c126fb44afb|gruff impression, fond  # Firefly: He'd say "don't help me", and get to the corner.
+3a9e9263f10b|dry comedy  # Firefly: Which day's?
+69c0268a0b96|mock stern  # Firefly: And how many have you had today?
+08515a488a8d|practical|2 patient  # Firefly: Feathers do. It takes a while.
+3241d10b3e25|quiet, thrilled|2 marvelling  # Firefly: A real one. With an end on it.
+5853d7efa26f|curious  # Firefly: What are you counting?
+3aee109bdac0|quiet, warm  # Firefly: It does. Even from here.
+be60d2f2d5da|dreading the answer  # Firefly: Does it have an ending?
+bdeb0a048c47|dreamy  # Firefly: She said there was a sea as well.
+00f0ef1d479e|fond, laughing  # Firefly: He's never once been thanked for sitting down befo
+d6642e84d955|counting them off|3 passionate approval  # Firefly: Same pipes. Same vats. Much better idea.
+84cafef136c5|inspired|2 fond  # Firefly: Frost. He'll want to do it properly.
+c29575c156e2|proud, epic  # Firefly: Badger held that whole gate up by its chain.
+6149858569bc|quiet|2 quietly heartbroken  # Firefly: He hadn't. I've asked him.
+9e850add2217|calculating|2 fond laugh  # Firefly: Four thousand and one things, I should think. Slow
+5d8dc99157be|happy, imagining it  # Firefly: Flat out in the grass, I should think, looking up.
+5ddc3143983c|quiet, warm|2 reassuring  # Firefly: Same one as us. It goes all the way over.
+7d9601647a81|savagely fond  # Firefly: Goat'll be flat.
+863a4af69b32|dreamy, awed  # Firefly: The one with a town that was lit up all night.
+ca1e72d8c6aa|quiet, bursting|2 confessing  # Firefly: I know. I've been trying to be normal about it.
+9847fdbd8b53|curious, warm  # Firefly: What would you send?
+4bf6352f7044|gruff impression|2 quiet, fond  # Firefly: He'd say it was all right. Then he'd go and look a
+68e08ab9ed12|laughing  # Firefly: He'd be worn out here. Everybody's watching.
+0c998735059f|dry, fond  # Firefly: He'll say it's the weather.
+8b2c5aa8de47|bursting  # Firefly: Then he'll be thrilled.
+24c0b4c2e5d7|quiet, haunted|2 quiet  # Firefly: Four clangs. So do I.
+a191d4e7f10a|quiet, blissful|2 honest  # Firefly: It's lovely. I don't trust it yet.
+c9b5348734c8|quiet, making light of it  # Firefly: It was a slow day.
+1a83c88a9855|quiet, bleakly funny  # Firefly: They were all quite slow.
+ff977d2d4c6c|quiet, honest  # Firefly: Only when I think about it.
+88c0379ae45e|quiet, steady|3 warm relief  # Firefly: I look at you. No chain on. Then it's fine.
+c9ebc58a3600|quiet, proud  # Firefly: You did.
+9630645a7166|reading, solemn  # Firefly: "Eat the lollies slowly."
+9ebb0b2f73e4|reading, quiet, moved  # Firefly: "Hoping for something good is braver than putting 
+a712fc8431fc|wicked glee  # Firefly: The wardens never did get it back.
+64506452ad61|blissful, laughing  # Firefly: Having a nice long one, now.
+2bc79c9d5a5a|proud, ringing|2 fierce  # Firefly: All of them. With the lights on.
+a056c83b2a37|dry, fond  # Firefly: Snail will be sitting on it.
+c540702d61e6|quiet, kind lie  # Firefly: Yes. Let's say that.
+1a878d5645ec|quoting, quiet, tender  # Firefly: "And hum. We do."
+6a08d483a30c|fond certainty|2 laughing  # Firefly: I should think Snail's just looked up. Give him a 
+f86f944c2ce1|patient, amused  # Firefly: I think she means once.
+54908c66d994|knowing  # Firefly: Somewhere you'd been told not to go.
+628fa9408723|marvelling|2 scandalised  # Firefly: They hum when they're hiding. Owl would despair.
+7c7ed42d39de|laughing|2 weary  # Firefly: She did. I can hear these from here.
+7aae39de1478|warm, proud  # Firefly: We did.
+36ed48e21bbe|festive, grand  # Firefly: So the air knows there's a party.
+91a25869a87c|radiant|2 savagely dry  # Firefly: Yes. I can tell by the fingerprints.
+fa36fbef390e|teasing, warm  # Firefly: Your face stops doing that.
+6bad493a5b5a|proud of him|2 generous, straining  # Firefly: You did. I've heard it since. It's very nearly mus
+859bb5fd7c20|diplomatic  # Firefly: I'd tell him that quite gently.
+7fb92b22c2e0|horrified|2 mock mourning  # Firefly: I've swallowed a gnat. I think I knew his family.
+4fd87c89a1f7|sly, profound  # Firefly: Somebody went first.
+dde412d53db6|astonished, dry|2 deadpan  # Firefly: No. He just went back in and had his tea.
+d45b7148a378|quick, changing the subject  # Firefly: Would you like an ice cream?
+3e5148aec79b|admiring  # Firefly: I like how sure of things she is.
+b6a86fb0193e|warm, wry  # Firefly: You're sure of different ones.
+d67a9cffc6fc|quiet, hushed|2 certain  # Firefly: No. I saw it too.
+1493ab55e3b8|quiet, serious  # Firefly: Then you know what they need.
+1d91d6506709|patient, delicate  # Firefly: The other thing, Pip.
+e8b46e720dde|grand wisdom  # Firefly: A shroom can't abide a bad smell. Owl's said it fo
+5ce6d958e35e|proud, absurdly sincere  # Firefly: You're the best one we've got.
+2691b54a3c1c|excited|2 fond warning  # Firefly: Save it up. She likes the long version.
+3d3d67fd9c0a|quiet, revealing it|2 tender  # Firefly: Owl did. That's why she only ever hummed it.
+17ae68f6bbbc|proud|2 warm  # Firefly: Good news travels. Especially if you hum it.
+2f5a979c0f34|quiet, fiercely proud  # Firefly: I'll tell him you were small, and did it anyway.
+38b438136a92|dramatic, laying out a quest  # Firefly: Two streets, two people in trouble. You choose.
+1538c84c3b35|solemn philosophy|2 absurdly grave  # Firefly: It's a lot of responsibility, nothing. Somebody ha
+78294e615937|dry  # Firefly: That's what you told it to do.
+0dbaea038dc6|snapping|2 weary prophecy  # Firefly: Don't conduct. You'll walk into a hedge.
+0ebc75a6b01b|epic narrator, laughing  # Firefly: You're a small person being followed home by royal
+8d663d3c86a1|crushing  # Firefly: Honorary.
+c5d79b76a3b8|merciless  # Firefly: You said the word "ribbit".
+3f723862d8d2|wild|2 baffled, dizzy  # Firefly: Everywhere. And then I'd be somewhere else.
+dec091f9f93a|correcting|2 giving up|3 triumphant|4 rallying  # Firefly: It isn't... Yes. One bunt. Five to go.
+364c18376116|admiring, laughing  # Firefly: You look like a very small shop opening.
+c7c5c52e92dc|imagining chaos|4 delighted  # Firefly: Everything. Roofs. The road. The top of Mr Teeterl
+c82d04de6f74|anticlimax  # Firefly: Mostly acorns.
+28082b05b483|warm|2 laughing  # Firefly: Mr Teeterlow will be thrilled. He'll tell the floo
+4d7ba00552b9|mystified|2 thrilled suspicion  # Firefly: Somebody up that tree is missing a spoon, Pip. Or 
+47e915775d8e|scolding, amused  # Firefly: Pip, your bag is mostly spoons.
+5c826b5e8d68|sceptical  # Firefly: Has that ever happened?
+87fdcd48fd45|sensible  # Firefly: And somebody to hold them.
+c7084ab5e197|begging  # Firefly: Please don't blow that.
+4887c221c782|alarmed  # Firefly: If what's in there?
+56d3b3ed1f06|showbiz gossip|2 proud aunt  # Firefly: It's gone into show business. We're all very pleas
+db6d14b5b126|awkward  # Firefly: The second drummer's.
+04839a354d41|patient, pained  # Firefly: It's his drum's, Pip.
+914f54f4df3e|stern, amused  # Firefly: Try not to sit on the woodwind.
+234004bea340|gently correcting  # Firefly: He said interval.
+602d27fa2e47|giving up  # Firefly: ...Soup.
+e81e1e7484e3|appalled, impressed  # Firefly: You said it to the whole valley.
+f9496227829c|ominous  # Firefly: That's what's bothering me.
+0457580ce80d|wicked  # Firefly: (whispering) Practice.
+859ed75f80be|dying to know  # Firefly: (whispering) How was it?
+fde1baa46a95|practical, brisk  # Firefly: Let's get you paid first.
+be074dd0662b|marvelling  # Firefly: From her, that's a speech.
+47c264d5fbc6|commanding, amused  # Firefly: Breathe.
+f06c01b1e7fc|wise, fond  # Firefly: Somebody was always going to.
+65a5e39d39ce|sly  # Firefly: I noticed you didn't mention it.
+5948750ce38d|proud|2 delighted accountant  # Firefly: Everybody's awake, and you're empty. That's what I
+52f10cfc8927|wise, dry  # Firefly: That's usually how you can tell it was a draw.
+a21ed9ae9140|intrigued  # Firefly: What do you do on it?
+6e1124467ea8|coaching|2 alarmed  # Firefly: Swallow. No, the other way.
+4dd75794f79a|exasperated  # Firefly: You've told four people.
+e2d26256b864|tender, amused  # Firefly: I've never seen anybody so frightened of being com
+cbf96fbcbb7c|slow, absurd menace  # Firefly: A goose with a clock.
+6cc29c7c9d9f|worldly  # Firefly: Most towns have them.
+1d1944455198|interested  # Firefly: What do you want it to say?
+8a5a13c9feab|warm approval  # Firefly: That's a good start.
+402c550386b1|confident  # Firefly: Everybody comes this way.
+cdde86a705bf|proud  # Firefly: Owl did.
+dc11aeeaadc8|vague  # Firefly: More than one.
+7ad685344154|rapidly backing down  # Firefly: ...Then not very many more.
+48c9c062972d|artistic, mysterious  # Firefly: The bit before the music.
+80b9762433de|hushed tragedy  # Firefly: Nobody here has ever found out.
+710962359138|thoughtful, marvelling  # Firefly: I don't think it works like that here.
+f06d85c09041|counting them off|3 deadpan  # Firefly: You're new. And peach. And dripping.
+ea1ceceeb1ca|laughing at him  # Firefly: You've been waving since the gate.
+4172d2b811f0|scheming  # Firefly: What have you got?
+68d2266bc626|decisive, grand  # Firefly: Then that's settled.
+96e37e95e1b5|rebellious joy|3 marvelling|2 proud  # Firefly: No. I asked. Everybody gets some.
+fc8ef089c6f1|delighted, tender  # Firefly: Pip, there isn't a back.
+8bbf23475581|breezy|2 ominous  # Firefly: Drop it here, and it's a pot. Drop it by the Organ
+1b885097db7f|dry  # Firefly: That's you.
+07d9ff72d239|warm, wise  # Firefly: That's what makes it a festival.
+9412cea9afd6|quiet, overcome|2 playful  # Firefly: It's all these lights. I'm trying to keep up.
+ed5589499d87|warm, generous  # Firefly: Then look at it twice. Once for you, and once for 
+669b5c2a0dbe|uneasy|2 proud, wicked  # Firefly: They're listening to something else. You're good a
+312d374d59fa|quiet, fierce|2 modest|3 defiant  # Firefly: Stay by me. I'm not much of a fire, but I'm on.
+b95c2294432f|grim  # Firefly: I know.
+58ffcd62eb79|quiet|2 quietly fierce  # Firefly: No. We don't.
+d08c6f656d37|fierce, instant  # Firefly: Stand in front of you.
+6d566088312a|quiet, honest  # Firefly: No.
+e71b5157107a|quiet, awed|2 overwhelmed  # Firefly: I see them. That's a lot of cousins.
+4cdd57d8bb64|laughing  # Firefly: Owl will put a dragon in it.
+a204dd3e69bb|quiet, sure  # Firefly: It'll be here.
+0e347f4c6648|squinting, doubtful  # Firefly: In the clouds?
+aeb11259a3f7|philosophical, dry  # Firefly: Does anybody?
+4f09ddfad97f|loyal, teasing  # Firefly: I'll stay with Pip.
+9e172693bbb3|sudden alarm  # Firefly: Who have you operated on?
+4c345434c257|sharp critic  # Firefly: You've gone flat.
+2eed0f828107|disgusted  # Firefly: I've seen what's in your hair.
+0a647013eae5|gossiping  # Firefly: Don't tell the marsh.
+3e2d43b4a3ca|savagely dry  # Firefly: The way you're pointing.
+0768c61325fc|prim, haughty  # Firefly: Only when it's impolite not to.
+bad622842f7a|slow, dreadful suspicion  # Firefly: Was that you?
+2cb887a3cef6|deadpan accusation  # Firefly: Pip.
+49ccbc7a4abd|strict  # Firefly: Very little, and never off the floor.
+2305d2abf87e|grand, a family feud  # Firefly: Distant ones. They don't write.
+131b06c628ba|dry, brave  # Firefly: I glow in the dark, Pip. Everybody can see where I
+1ee1a2706886|quiet, vast wonder  # Firefly: That it doesn't stop.
+563b3688f27f|worldly  # Firefly: That's wind. It does that to everyone.
+f697e998a435|weary count, amused  # Firefly: That's forty-one things you've picked up and shown
+fcc6f069fcc3|fond|2 deadpan  # Firefly: The first one. It was a spoon.
+3dffec6b88a7|astonished|2 prim  # Firefly: Not one. I've started making some up, to be polite
+1d389b04e32b|patient, laughing  # Firefly: People live here, Pip.
+0fee53e429e0|dubious gossip  # Firefly: Owl says water falls out of the sky sometimes.
+656f0f016cf5|appalled  # Firefly: She says they put up with it.
+b28ae15715d4|proud, exhausted|2 marvelling  # Firefly: Further than the whole factory, end to end. A hund
+57c271476510|sly secret  # Firefly: I ask people, and then I say it calmly.
+22e96ff292b3|brushing it aside, sulky|2 demanding  # The well: Never mind hello. Have you seen a snail?
+d02c96c52ed8|bitter quotation  # The well: "Same day", he told me.
+dfed0362fc00|crushing, ancient  # The well: Before you were born.
+aff073404f41|sulky fury|2 aggrieved|3 magnificent self-pity  # The well: You tell him I was IN. I'm always in. I'm a WELL.
+6345895e5fe5|defensive  # Express Snail: I knocked.
+3836e9daa06e|defensive, stressing each verb  # Express Snail: I knocked, I waited, and I put it through the lett
+0d59e7f11fe7|triumphant logic  # Express Snail: It's ALL letterbox.
+deaa260ba61e|incredulous  # The well: What letterbox?
+4ef36fe0f8db|suspicious, distracted  # The well: ...Hang on.
+5f835c9e1a88|dumbstruck  # The well: It's a bucket.
+4456d7417d4a|overwhelmed, near tears  # The well: It's just what I wanted.
+b28419afaa15|suspicious  # Express Snail: Is that with you?
+5de6353ec198|hopeful  # Goslings: Mum?
+4b9bf32a2954|appalled|2 wounded professional pride  # Express Snail: I'm not your mum. I'm a professional.
+0bd06ee9b799|overjoyed, certain  # Goslings: Mum!
+8c24c2174c59|wavering, secretly touched  # Express Snail: ...Does it say that to everyone?
+65c4f15acd8c|officious, softening|2 ominous  # Express Snail: There's a form for passengers. It's a long form.
+df694e793c4b|defensive  # Alderman Stoop: (without moving his mouth) That could be anyone.
+fa57633dfba9|ancient dignity|2 indignant  # Alderman Stoop: (without moving his mouth) Forty-one years on a pl
+49c989297961|proud  # Alderman Stoop: (without moving his mouth) She's a bench.
+83816d28e503|delighted|2 smug  # Alderman Stoop: (without moving his mouth) Every time. Best view i
+766d6521b252|sly|2 roaring with laughter  # Alderman Stoop: (without moving his mouth) Well, who's going to te
+e4c346e79226|furtive, luxurious|3 confiding  # Goose: Little place I know. Very private. You go in throu
+3e2656a24dea|blank  # Goose: Who's Dustin?
+c2c7a3feac80|horror dawning, still gracious  # Goose: Oh. I thought the towels were a nice touch.
+442fa038fdc4|bellowing importantly, very slowly  # Express Snail: Coming through! Mind your backs! Urgent delivery!
+c9dc69497cd3|sharp, secretive  # Express Snail: Confidential.
+288e21c54b75|heroic urgency|2 yelling  # Express Snail: It's same-day. Can't stop!
+63c8543a9097|accusing|2 paranoid  # Express Snail: You again! Are you following me?
+eca3827c3204|immensely pleased  # Express Snail: Then I'm making good time.
+9db2bd327346|insulted|2 bureaucratic outrage  # Express Snail: Carry me? And what would I put on the form?
+3c2a95411699|barking orders  # Express Snail: Don't slow me down! Walk and talk!
+6727eea55e32|admitting it|2 uneasy  # Express Snail: It was heavier when I set off. It's been dripping.
+5ba9d39e9a2a|puzzled|2 proud of his thinking  # Express Snail: It says "keep cold" on the bottom. I've been keepi
+1d6aef2e2e7c|jealous gossip|2 scornful|3 grim prophecy  # Express Snail: There's a post-runner on the Green does this on LE
+b40a211bbc22|gruff, casual|2 a little embarrassed  # Express Snail: Here. Can you read?
+69280f2873a1|excusing himself|2 casual  # Express Snail: Only I've had my eyes on the road. What's it say o
+5709e1e89769|instant, flat  # Express Snail: Never heard of him.
+2d6a11c1c1e2|cynical  # Express Snail: They all say that.
+eb42ba6e50cb|police officer, commanding  # Express Snail: Step away from the parcel.
+a3ff64932fc6|reading carefully, solemn|2 unanswerable logic|3 dramatic promise  # Express Snail: "Pip, the far road, Wickwater." If you're him, you
+379b1dc4549a|clipped|2 important  # Express Snail: Can't chat. On the clock.
+51af7db6c452|lofty rebuke  # Express Snail: If you've time to stand about, you've time to get 
+4523a71d1e9f|dark rivalry  # Express Snail: See that leaf? It was in front of me this morning.
+08764af0ff31|bitter accusation  # Express Snail: It's cheating.
+c5023b6c3859|heroically unimpressed  # Express Snail: Bit of weather.
+f223d54dab2b|noble|2 rousing, magnificent  # Express Snail: I've got a house on my back and a parcel on my hou
+9007adff2919|enormous triumphant announcement  # Express Snail: PARCEL FOR PIP!
+9b97c71db213|breathless pride  # Express Snail: I ran.
+d05bfad69454|proud|2 magnificent lie  # Express Snail: First thing. I came straight here.
+af05b891a48a|awkward  # Express Snail: You'll want a straw.
+7cc579fe5952|suddenly formal, desperate for approval  # Express Snail: How was your delivery today?
+70ba1007d5ac|stunned  # Express Snail: Five.
+2a7d756918b3|choked up  # Express Snail: I'll have that framed.
+08ed834eedfa|brisk, hiding emotion|2 weary hero  # Express Snail: Right. Long way home. I'd better get a move on.
+071de7f3ef66|deeply insulted  # Express Snail: LATE?
+6abb773c9b69|howling with injustice  # Express Snail: I was overtaken by a LEAF for you!
+d5af38bb97c6|dignified, wounded  # Express Snail: Thank you.
+1ee8ef995afe|clipped|2 contented  # Express Snail: Can't chat. I'm on my way home.
+cee7a9ec4076|slow, alarmed  # Alderman Stoop: ...Which side?
+e0c360bb2324|thunderstruck|2 overwhelmed  # Alderman Stoop: Forty-one years. FORTY-ONE YEARS, and not one of t
+cb31f1ee30ec|grand reveal|2 envious|3 bitter  # Alderman Stoop: I'm the statue of him. He was no bother. He sat do
+f395d39fbb8e|quietly moved  # Alderman Stoop: Do you know, nobody has ever asked me that.
+d732c843af10|heartfelt relief  # Alderman Stoop: Yes.
+113704cd6db2|gruff, fond|2 generous  # Alderman Stoop: You're a good lad. Here.
+00bab919c246|solemn, delighted  # Alderman Stoop: Well, so am I.
+582d42578303|amused, daring him|2 mocking a gossip  # Alderman Stoop: Go on, then. "The statue had a sandwich."
+c36dd2bdeb3b|certain, chuckling|2 generous  # Alderman Stoop: They will. Half?
+139b5f78a43f|furtive  # Alderman Stoop: (without moving his mouth) Is anyone looking?
+43aa827bf582|blissful|2 groaning with relief  # Alderman Stoop: (without moving his mouth) Lovely. I'll have five 
+7d0a4c3c5a33|dread  # Alderman Stoop: (without moving his mouth) There's a pigeon on me,
+ebe015b0f9ef|proud introduction  # Alderman Stoop: (without moving his mouth) That's Maureen.
+43e450b260c0|casual, cheerful  # Alderman Stoop: (without moving his mouth) I pop over and see the 
+89fc613d1a5f|worldly|2 confiding suspicion  # Alderman Stoop: (without moving his mouth) He doesn't say much. I 
+4b64a9cc82b9|booming echo, reluctant  # The well: Hello!
+71e4e7860b39|booming echo, bored  # The well: Echo!
+f50badda0fb0|dropping the act, interested  # The well: ...What flavour?
+45d573dfe9f9|grudging  # The well: Vanilla's all right.
+23e73cee462b|flat  # The well: I'm on my break.
+f8b20e3d21c2|flat, sulky  # The well: Still on my break.
+359ea37d4267|exasperated  # The well: Try one of the others.
+52ef9f3c8567|weary, secretly pleased  # The well: Oh, it's you.
+606a29cd390d|exasperated|2 pedantic  # The well: There's only the one well. There's just a lot of h
+a9796fa4fc7c|martyred|3 withering  # The well: All of it. All day. Mostly it's "hello".
+069da41a22d1|confidential, fond  # The well: One lad comes up at night and tells me about his k
+aa04af3d6a85|bored ceremony|2 bored|3 grand riddle, by rote  # The well: Right. Somebody's dropped a spoon down here. Is yo
+c2f9a6d45d94|instant, withering  # The well: No it isn't.
+032bbcee87af|bitter, theatrical|2 mocking|3 wounded  # The well: Thirty years I've been asking that. Everybody's is
+8036c532dce9|grudging|2 embarrassed|3 severe  # The well: Have that. It's got a bit of a bite out of it. Tha
+c3bca7597d63|mock admiration|2 sly|3 slamming shut  # The well: Ooh, clever. Not greedy, just a bit greedy. No.
+b419bb6097c3|stunned  # The well: Say that again.
+ab25b801eafc|overwhelmed|2 voice cracking  # The well: Thirty years. THIRTY YEARS I've been doing this.
+a565daf90a2d|moved, gruff|2 near tears  # The well: Go on. Before I get upset.
+238ff200f66b|quiet, honest  # The well: It would have.
+e3e22831d7d0|booming echo, warming up  # The well: HELLO!
+cee2e2b005b4|booming echo, enjoying it  # The well: ECHO!
+b3cf276f8605|roaring with sudden joy  # The well: I LIKE ICE CREAM!
+dee016040940|astonished|2 delighted confession  # The well: That IS good. I can see why you all do it.
+f9e31fbc9865|deadpan, obvious lie  # The well: He's not in.
+335d2e2750a4|magnificent booming echo|4 smug|5 haughty  # The well: Hello! Echo! Hello! You see? I can do it properly.
+749a50855813|chatty, warm  # The well: Knees is much better, thanks for asking.
+69b9e8a50062|hopeful  # Goslings: Mum.
+227b8f20a361|overjoyed, certain  # Goslings: MUM!
+2a61314d2892|brisk, polite  # Goose: Have you seen five eggs?
+b3976fed68f4|mildly surprised|2 delighted for herself  # Goose: Oh, they've hatched. And they think you're their m
+d3a9f6a13120|disbelieving  # Goose: Did they listen?
+96f9753359e4|dry, worldly  # Goose: Then you've got the hang of it.
+13b0e4614b39|breezy excuse|2 dreamy|3 ecstatic|4 bliss, laughing  # Goose: I only popped out. I've had a bath. A WHOLE bath. 
+5b2ef5aa0295|generous|2 sudden alarm|3 begging  # Goose: Take your time. No, really. Take your time.
+3f2c8efb8680|dismayed|2 pleading  # Goose: Back already? The water's still warm.
+913d71d5251f|counting, crisp  # Goose: Four.
+fa3093d4aeae|suspicious  # Goose: There were five.
+26c03eccbe03|quiet, kind, letting it go  # Goose: ...Do you know, I never could count.
+9b0f83adeaba|warm, giving in  # Goose: Five.
+b5d70f6c6179|motherly  # Goose: How's Five?
+5d4f20878172|proud correction  # Goose: That's Five.
+120b9adcd8f6|fondly dreading the answer  # Goose: Does he still do the thing?
+06612a69f1b4|wistful|2 affectionate|3 very firm  # Goose: Ah. I do miss it. From here.
+f0ababf9fa2c|muffled, dignified, affronted  # Voice from the bin: Occupied.
+f0722ae05405|weary|2 accusing  # Voice from the bin: I moved. Somebody kept looking in.
+05f60913a6fc|suspicious  # Voice from the bin: Who is it?
+e383cc0d8421|obviously lying  # Voice from the bin: Nobody's in.
+864a933fd474|caught out, lofty  # Voice from the bin: The bin.
+20b74622becf|confiding|2 dramatic|3 outraged|4 heartbroken list  # Voice from the bin: Since you're here. I've been burgled. Every house 
+c33bb87e0edd|suspicious, slow  # Voice from the bin: You've not seen anyone about with a boot, a spoon 
+0e8494287c8f|cosy scolding|2 hospitable  # Voice from the bin: You're late. Kettle's on.
+3617407a4dd5|offended|2 grand introduction  # Voice from the bin: It's a bin, not a cave. Dustin.
+5aa59ed49d3e|quiet, solemn  # Dustin: Yes.
+6461b8cde33f|gentle, knowing  # Dustin: I know. And the spoon.
+c3ef45f0649d|generous|2 disdainful|3 admiring|4 deeply moved  # Dustin: Keep them. Most people open up, pull a face and go
+2f3bd642c809|quiet, wounded  # Dustin: My own brother never got his whole arm in.
+8cf2c67b0f4d|suddenly houseproud  # Dustin: And wipe your feet next time.
+632273644967|fussing|2 bursting with pride  # Dustin: Don't just stand there, you're letting the smell o
+baaa95715694|proud|2 gracious host  # Dustin: Two. One's for guests.
+69c53babcb5f|pitying their loss  # Dustin: Most people stop at the top.
+f5115350ea0e|instant alarm  # Dustin: What bath?
+2502517037a6|quietly disturbed  # Dustin: ...I'll have to look into that.
+1afdb5e9f509|hollering cheerfully  # Dustin: Down in a minute!
+9d75e2ed9f9d|warm|2 anxious for approval  # Dustin: There you are. What do you think?
+2a250ef2db2b|quiet, enormous generosity  # Dustin: It's yours.
+ec7214bcb840|admiring|2 tender  # Dustin: You've been through every one in town. I thought, 
+ac3047b201f8|estate agent, proud|3 shy, kind  # Dustin: It's got a cushion. South facing. I've put your bo
+bd7806d15a57|a wise master|2 grave|4 solemn  # Dustin: Now. Somebody'll come along and look in. Somebody 
+5c5e34f786cf|warm, contented  # Dustin: Night, neighbour.
+7991b8b77590|yelping, mortified  # Voice outside: ...Sorry!
+a673bf3b9011|greedy, conversational  # Voice outside: Is there anything good in this one, d'you think?
+71ca2cc728a9|bellowing, outraged neighbour  # Dustin: Some of us have work in the morning!
+825037ff3fee|dreamy|2 thrilled, vague  # Toad: Oh. Oh! Are you the one I'm meant to remember?
+95d49640f3f1|strained concentration|2 grand effort  # Toad: Hold still. I'm committing you to memory.
+3f72b8d1d1e5|triumphant|2 honest|3 generous  # Toad: ...Got you. Mostly. I'll remember you right about 
+c2b4a0f7aaea|delighted|2 honest  # Toad: You again! Or someone very like you.
+93f12bab464a|confident|2 mystical hunch  # Toad: I'll remember this bit too. I've got a good feelin
+4902db0c27af|triumphant|2 honest  # Toad: Remembered. Probably.
+ac5eefce1f62|wheedling, posh|2 noble cause  # Frog: Spare any change, small one? It's for the choir.
+9e65cf8d2773|with deep reverence  # Frog: Coffee. It keeps us awake.
+4c0cce0553e6|patient, circular|2 total conviction  # Frog: For the singing. We sing to pay for the coffee.
+942eab9ae2f8|triumphant logic  # Frog: And who'd pay for the coffee?
+446014c9258b|alarmed interest  # Frog: Does it keep people up?
+50e5937b579e|decisive|2 crafty|4 relishing it|5 commercial  # Frog: Then you're hired. When one of us droops, let them
+6d818c2b17bf|exhausted, wired|2 absurdly proud|4 relishing it  # Frog: Still on shift. We've nearly saved up for half a c
+d07bb062723f|greedy delight|3 admitting it  # Frog: Listen to that hat. That's money, that is. That's 
+f7dab5b65518|triumphant|2 rueful|3 generous|6 stern  # Frog: It's enough for a cup. We'll have to put the coffe
+9b8f3f111777|harassed|2 describing suspects|3 pained  # Frog: You haven't seen a band, have you? Four of them. L
+90a524cab3e0|defending them|2 bleak  # Frog: They're professionals. Somebody said "take five", 
+73f05d16041b|tragic|2 scandalised  # Frog: Hours. In the middle of the chorus.
+7fc7a8490f1b|dry|2 dryer  # Frog: I'd heard. The wind got here before you did.
+f24c2f0b9f06|rallying|2 stern  # Frog: Run round and blast them before they nod off. And 
+fc54cea1c4ef|dry|2 brisk  # Frog: So's the music. Off you go.
+d1a1a5692e91|despair|2 outraged|3 rallying  # Frog: They've gone again. One of them did it standing up
+f740be405dc9|disgusted|2 building catastrophe  # Frog: Rehearsal's off. They've got no reed, no string, a
+ca918ea818b5|loyal lie|2 proud|3 grand|4 dry  # Frog: Resting. They're very good at the rests. If you wa
+6bd9dc62b5c0|astonished|4 nostalgic horror  # Frog: Awake. All four. At the same time. I've not seen t
+0c73ff2eb10d|amazed|2 uneasy|3 hushed|5 grand  # Frog: They did. One of them's asked what happens next. N
+d2bf0f6bcf3f|imperious|3 thrilled suspicion  # Frog: You there. That noise, just now. Was that you?
+1a69932ce3d0|gracious|2 solemn praise  # Frog: Don't be sorry. It was in tune.
+66f50f677c81|passionate|2 desperate yearning  # Frog: Four frogs, four notes, every night since I was sp
+b8e2733ed0c1|artistic, grand|3 delicate  # Frog: We croak a tune. You turn round and give it us bac
+77647ca2d4c5|welcoming a great artist|3 moved|4 choosing to believe it  # Frog: Ah, the wind section. We croak it, you give it bac
+f3e389635381|awed|3 incredulous  # Frog: Eight notes. In order. From THAT.
+6e790a46b96e|misty-eyed|2 proud|3 weary arithmetic|4 generous  # Frog: I'm going to tell my grandchildren about this. I'v
+c90b591a71d0|very slow, straining  # Snail: Don't...
+c45145924d70|very slow, straining  # Snail: ...eat the...
+f18154fd1c79|very slow, too late, crushed  # Snail: ...mushroom.
+4b2c630d3b20|slow, mysterious|2 haunted  # Snail: You'll see ice creams. They aren't really there.
+c8901daa807c|slow warning|2 stern|3 grim memory  # Snail: Every one you eat makes you longer. So watch where
+1b5f51c834fc|bitter  # Snail: We don't speak.
+b53a16fc63fb|slow, amazed  # Snail: You came... back.
+8df91aceda0e|slow, deadpan|3 mysterious|5 dramatic reveal  # Snail: I know. You went past... twice. Somebody dropped t
+a9dd1f215706|proud|2 embarrassed  # Beetle: I've got wings, you know. Never used them.
+eba31cc63dd4|hushed envy|2 filled with loathing and awe  # Beetle: Have you seen who's up there? Herons.
+4f25b4612f9b|thunderstruck  # Beetle: You left the ground.
+505e6e7ad82d|visionary|2 admitting it|3 proud  # Beetle: I run a club for things that shouldn't be able to 
+503484421d6f|grand challenge|2 coaching|3 prim  # Beetle: Get over the marsh and you're in. Little ones, nic
+f899f52c946e|thrilled|2 grand|3 admitting it|4 eager  # Beetle: You made the newsletter. Front page. There's only 
+ab9dabeb08ae|howling with triumph|4 ceremonious  # Beetle: Over the marsh! Right over it! With no wings! You'
+e68ba7862593|proud|2 generous|3 brave  # Beetle: A newsletter. And fifteen pebbles, which is all th
+6b70bb0d07ae|awed|2 thrilled by democracy  # Beetle: There's two of us now. We can have a vote.
+0f50d12e5bd1|proud showman|2 lying|3 defensive  # Beetle: I've built a running course. It's very safe. I had
+05f0b1d3ff4a|breezy|2 less breezy  # Beetle: Nothing yet. They're still in the second pit.
+e5dc828965fc|cheerful|2 quoting, uneasy  # Beetle: They sent up a note. It said "deeper than it looks
+596f556fad1b|coaching|2 thrilling|3 apologetic  # Beetle: Run, jump, pick up the coins. If something walks a
+afe298fe4882|grand  # Beetle: A flag.
+5b9eca2c1a15|marvelling  # Beetle: Do you know, nobody's ever got close enough to ask
+3aaf3103fbb6|cheerful|2 trying to sound pleased|3 rousing|4 house-proud  # Beetle: The inspector's sent up another note. They've star
+e0899a2de3f9|overwhelmed with joy|2 burning curiosity  # Beetle: You got to the flag! What's it for?
+25f45ada858d|awed|2 moved|3 decisive|5 delighted|6 proud  # Beetle: Flap. All these years. I'll put it on the sign. Fi
+ef2a8c233dfd|outraged, wounded  # Badger: Somebody's scratched my rock.
+69fc3cfef8ea|deeply suspicious  # Badger: Did you.
+14a47c34916b|obsessive, explaining|2 strict|5 tormented|6 anguished  # Badger: It wants nine snails in it. Never two in the same 
+449642de441b|plaintive  # Badger: I only wanted somewhere to sit.
+fc0e7fde30a2|bitterly poetic  # Badger: It's a way of having a lovely sit down and being f
+9ed4bfa6e941|obsessed|3 haunted|4 chanting the rules  # Badger: It's still scratched. I checked. I checked quite a
+d03bbf237b1c|stunned  # Badger: You've filled it all in.
+8f3bcfffab81|relief|2 emptier|3 trying to enjoy it  # Badger: So it's finished. It's just a rock again. I can si
+439e679db7ab|cracking instantly|2 begging|3 generous|4 pained  # Badger: No, I miss it. Scratch me another one. Here's fift
+0dcec8ca81e4|weary, sour|2 bitter  # Toad: It's about the mole. It's always about the mole.
+40d1d5c34af9|grim|2 ominous|3 resentful  # Toad: He's been dancing since breakfast. Eyes like whirl
+2f8bbc02e33e|disgusted|2 ominous  # Toad: He's perfect. That's what's the matter with him.
+a283e8f470c5|scheming|2 generous|3 yearning|4 curt  # Toad: Out-dance him and the crowd's yours. You can take 
+eaefde8280cc|flat|2 grudging|3 quick, alarmed  # Toad: No. The mole's still at it, if you want something 
+99ba752b56e1|surprised|2 sour|3 bleak amusement  # Toad: He's sat down. First time since breakfast. He's as
+1f2c756d2dbb|smug|2 almost tender  # Toad: I said "no". He seemed to find it a comfort.
+6c478acc1df0|curt|2 snapping|3 flustered|4 final  # Toad: Fifteen pebbles. That's not a thank you. It's so y
+41a4deb021ae|flat|2 grudging|3 weary|4 darkly amused  # Toad: No. But the mole's asking. He's wide awake and he 
+c1504042f447|hushed, dramatic|2 guiding|3 hissing  # Firefly: The Organ's asleep. We're going round it. Quietly.
+93cc81bd1f2b|scandalised, interested  # Firefly: A whole what?
+54bcff0672ad|coaching, like a spy|2 dramatic  # Firefly: One step each time a footprint reaches the ring. W
+89d997e88ded|brave|2 instantly practical  # Firefly: Then we run. I've already picked a direction.
+05dbd218a7d4|weary, hushed|2 coaching|3 suspicious|4 strict  # Firefly: It's dropped off again. Step on the ring, statue o
+f47cb29dbc4e|hushed, visionary  # Badger: See that hill?
+7da5b4858a98|hushed, more visionary  # Badger: See that ball?
+afadcb3de2eb|bursting with pride  # Badger: Well, that's the whole idea, really.
+33a0449337a6|matter-of-fact|2 confessing|3 haunted|4 brightly  # Badger: A sheep. By accident. It was never the same again.
+331e8bd9de40|rallying|2 brisk|3 cheerful|4 building doom  # Badger: In you get. Lean to steer. Lean back if you regret
+3d37a840939e|completely stumped|2 worried  # Badger: ...Nobody's ever asked. I'll have to look it up.
+94c0de3805a9|proud|2 dark|3 brisk  # Badger: I've wiped the ball down. Don't ask what off. Lean
+01eee7a8cbba|overjoyed|2 amazed|3 honest  # Badger: You're down! You're the right way up! Mostly!
+94967f244eb0|fond memory|2 generous|4 uneasy  # Badger: That's what the sheep said. Fifteen pebbles. They 
+638965a0207b|proud|2 solemn|3 grand revelation  # Badger: I looked it up, by the way. My name. It's Keith.
+51dee059ec30|quiet, dizzy  # Firefly: That's a long way down, Pip.
+a484bf15486f|quiet, careful|2 a touch suspicious  # Firefly: You were mumbling again. With your eyes shut.
+3ecc908c046b|fascinated|2 delighted for her|3 dry tragedy  # Newt: A comma. Oh, she'll be pleased. She's been on the 
+655e432fd38d|brisk|2 fond|3 advising|4 knowing, dry  # Newt: There's a comma gone missing. Small, curly. Try th
+8cce89887022|narrating grandly, as if writing it down  # Owl: The Pip approached the desk. The Pip opened its mo
+71e717018f37|narrating, imitating him, disapproving  # Owl: "What are you doing", it said.
+122281fef771|lofty, tremendous importance|2 dark warning  # Owl: I am writing down what everybody does. Somebody ha
+019583291960|imperious|2 dry  # Owl: All of it. Do carry on.
+0031e5f25389|overcome with passion|2 more passion|3 besotted  # Owl: My comma. My COMMA. Oh, look at it, sitting there,
+f5fc72aa3736|tender, wise  # Owl: It lets you breathe, dear.
+cc157b7be858|desperate, bottled up  # Owl: I haven't, since March.
+cf1dea183373|counting solemnly  # Owl: That was one.
+b55b5afd7dbb|impressed, dry  # Owl: Best chair we've had.
+4bd7eaa3f3cf|ceremonious, thundering  # Owl: There is a motion before the meeting.
+28a4c5c75fee|reading grandly  # Owl: "That the Pip is, on the whole, a good thing."
+cfa61b809c2f|grand invitation, expectant  # Owl: All those in favour, make yourselves heard in the 
+d8e0c2aab179|delicate, diplomatic  # Owl: Well, dear, going by the minutes...
+3ccbf1e1ac35|ceremonious, thundering|2 secretly thrilled  # Owl: There is a motion. "That there be biscuits."
+ca1715dd3851|grand invitation, expectant  # Owl: All those in favour, in the usual way.
+d8f8974b3cae|ceremonious|2 desperate longing  # Owl: There is a motion. "That this meeting should end."
+c0015448b78e|triumphant, banging a gavel|2 legal, clipped  # Owl: Carried. One for, none against, and the chair abst
+c968f880984c|warm|2 tender|3 grand certainty  # Owl: So that's official. You're a good thing. It's in t
+33df5fab099f|reading grandly, savouring it  # Owl: "The Pip is, on the whole, a good thing."
+381811ad624d|triumphant|2 rapturous  # Owl: Carried. There will be biscuits.
+c03ee73f16c6|strict, regretful  # Owl: That would be a separate motion.
+3414ba5dd52c|triumphant|2 glorious relief  # Owl: Carried. This meeting should end.
+a346575a57ca|bleak|2 despairing  # Owl: It SHOULD. Nobody's moved that it does.
+5015f5f51cd3|puzzled|2 dry|3 scrupulous  # Newt: One nine. Could be a six. I'll put "nine (or six)"
+34984fee4e74|speculating|2 dry  # Newt: Somebody counting, I'd think. You'd notice about o
+4d1e86e5a210|brisk|2 grave|3 hushed|4 dry relish  # Newt: There's a number gone. Nine, brass. The Counting H
+497919fbdbef|hissing|2 counting obsessively, coughing on the number  # Squirrel: Sh. Seven thousand, cough hundred and eighty.
+43e47dafc1b2|airy, not fooling anyone|2 dignified  # Squirrel: I've mislaid a number. I go round it.
+684092cfd999|proud|2 stern warning  # Squirrel: Every pebble in Wickwater, and I'm TWENTY from the
+0ca0cc8181b9|savouring every number|2 blissful|3 in ecstasy  # Squirrel: Seven thousand, NINE hundred and eighty. Oh, that'
+bbd9dda3f8fe|sharp|2 anguished  # Squirrel: Don't. Don't do that to me.
+462c365193a4|hushed command|2 trembling with tension  # Squirrel: Not a sound, now. Twenty pebbles.
+ffa7202c18e7|taut, on the edge  # Squirrel: Seven thousand, nine hundred and eighty.
+ecbbe6365875|outraged, icy  # Squirrel: Was that you?
+8054e77b2de4|martyred|2 withering  # Squirrel: I'll be starting again from the eighty, then. Tell
+9e1ae89cc563|sour, generous  # Squirrel: I think we ALL had beans, by the end of that.
+7e6ea5bf321f|screaming with triumph  # Squirrel: EIGHT THOUSAND!
+fec2b6bfe798|ecstatic|2 overwhelmed|3 sobbing with joy  # Squirrel: Eight thousand exactly! Eleven years! And they're 
+fca6fcc93c64|suspicious  # Squirrel: Let go of what?
+3463245429e1|quiet, suddenly lost  # Squirrel: ...One.
+281cb4ee288b|quick, scandalised|2 brisk|3 grudging  # Squirrel: You will not. Go on. Take the ones that are stuck 
+5cb7ad6c590d|counting obsessively|2 snapping  # Squirrel: Four hundred and six. Don't you sit down.
+ebd4d8c9bde2|accusing, bitter  # Squirrel: You were only SITTING, last time.
+e8c6b5b3ff79|reading out, bored|2 suspicious  # Newt: One shadow, small. Whose is it?
+8636e2581201|careful|2 dry  # Newt: I'll hang it out of the light. It'd only go off.
+464d3eb3e8b9|brisk|2 tender|3 marvelling|4 ominous  # Newt: There's a shadow missing. Little one. The owner di
+2a5b576026ba|snapping|2 startled|3 flat, embarrassed  # Goat: Shut the door, you'll let the dark out. Oh. No, th
+65f64afe49dd|defensive, tragic  # Goat: It was full of lanterns yesterday.
+7ce6888932d0|guilty, blunt  # Goat: Breakfast.
+18d1e70e9f77|gruff|2 generous|3 heroic, lying  # Goat: There's paper on the bench. Make one, if you like.
+96c271e83b5f|pained, polite  # Goat: You could just not breathe in.
+7ae42519d65f|proud|2 tormented  # Goat: Twelve. All night I look at them.
+c26159d1d770|gruff|2 already making excuses  # Goat: The paper's still there if you want to make anothe
+f4f0f8dcfcfb|counting, tempted|2 confessing, ashamed  # Goat: That's four. Four's usually when I get peckish.
+efce8d3bdb85|dark, hungry  # Goat: I'm thinking about the string.
+766d0666c2be|suspicious, disgusted  # Goat: That's not one of my colours.
+2cc661c206ac|solemn vow  # Goat: I won't be eating THAT one.
+6b3082014491|stunned  # Goat: ...Twelve.
+08e48fe32fc0|proud, moved|2 choked with wonder  # Goat: I've been making lanterns for thirty years, and I'
+316ceccf0278|flat, practical  # Goat: It wants dusting.
+feacab52deb7|guilty, dignified  # Goat: I had to make room.
+4a77af73feac|defensive|2 brazen  # Goat: I did. I moved it along.
+65521c37d01d|reading out|2 brisk  # Newt: One doorknob. That's off Room 4, at the Steam Bath
+ba410db6d8cc|quiet, dreadful realisation  # Newt: ...I'll send the spare up now.
+72b6d296e83f|brisk|2 far too casual|3 lying to himself  # Newt: A doorknob, off the Guest Corridor at the Steam Ba
+8e7011c1fed3|suspiciously smooth  # Frog: Yes?
+62db5146633f|haughty, lying|2 curt dismissal  # Frog: It's a room for one, and there's one of me. Good n
+0ba23e7bc776|yelling, panicked, lying  # Frog: Room for one!
+91ea5c0ecd6f|yelling, confused  # Frog: Where?
+ad69b7f7d4f4|exploding with indignation|2 insisting|3 furious  # Frog: One! There is one frog! We paid for one frog!
+53cc35d2c31d|desperate, dignified invention  # Frog: We're one very long frog.
+ffc2218d3bf8|in four hurried voices, one after another  # Frog: Good night. Good night. Good night. Good night.
+ad8980ad8337|mild, delighted  # Ox: Ah. Is it Tuesday?
+23a450aa66c5|fond, philosophical|2 proud memory  # Ox: I got IN. I remember being very pleased about it.
+2aa00f113e6e|resigned, cheerful  # Ox: It'd take a strong wind, now.
+2c8468ab24a5|cheerful|2 connoisseur  # Ox: Still here. I've been admiring the frame.
+ccf0bc74ada2|modest  # Ox: Only when I'm knocked on.
+0946060e5a8d|blissful surprise  # Ox: OOH.
+6a25d5ab7601|overjoyed|2 astonished|3 wonder-struck, booming  # Ox: I can turn ROUND. There's a WINDOW. There's been a
+68eea0c0faa7|generous|2 grateful|3 shy, hopeful  # Ox: There's fifteen pebbles been down behind me since 
+9a19fb172ff4|booming welcome|2 sudden panic|3 rueful  # Ox: Come in, come in! No, don't. You'd have to go out 
+f87a26240560|affronted  # Goose: Occupied.
+e53c447dcadf|affronted, sing-song  # Goose: STILL occupied.
+af6129de505a|arch, cutting|2 worldly  # Goose: And you were in the corridor. We've all got a past
+8ef008c42c8f|bright, far too casual  # Goose: How are YOU?
+32b3311f6088|grandly triumphant  # Goose: I've taken the corridor.
+32c431e4eaef|slow, hopeful  # Snail: Hello? Is that the door?
+0060052ef327|slow, lonely  # Snail: Could you be the door?
+1d0e025f3cd0|slow, patient|2 slower  # Snail: Take your time. I do.
+468c865f6a0a|slow delight|2 slow, precise|3 slow instructions  # Snail: Lovely. It wants a screw. Take it to the newt in t
+50133091e37b|slow astonishment|2 slow rapture  # Snail: Oh! It opens!
+ae0203c5514c|slow, tragic  # Snail: I only came to read the meter.
+4f4c931c9e0b|slow, dry|2 slow gratitude|3 slow, bleak  # Snail: It says nine. Here, that's for the knob. I've had 
+c8aba223b547|strained politeness  # Hedgehog: Shut the door, please.
+1e20e0bd0d91|clenched, warning  # Hedgehog: The DOOR.
+6fbd2298e615|exploding with rage|2 anguished|3 howling  # Hedgehog: It's a DARKROOM! I'm developing photographs! You k
+96f5c4bdf952|low, trembling fury|2 accusing  # Hedgehog: ...You. Knocking.
+1d54c3f0a41d|collapsing in despair  # Hedgehog: Oh, leave it open, they're all ruined now.
+be8bc25d987d|reading out, melancholy, then admiring  # Hedgehog: That one's of your ear.
+44b941048879|reading out|2 hopeful  # Newt: One marble. That's a start.
+034e50cf9889|kindly|2 quietly proud  # Newt: He's lost all of them. This is the first one back.
+407e24c4d913|brisk|2 guiding|3 dry  # Newt: One marble. It'll be in that boat on the rock, dow
+08597a1c5356|mumbling, dreaming, heroic  # Otter: ...hard to port...
+43735a1f9ef6|mumbling, dreaming  # Otter: ...whichever's nearer...
+950ce211277a|grand seafaring tale, very small journey  # Otter: Out to the end of the rope, and back.
+9055551ad7c8|contented  # Otter: Then out again. It's a good life.
+0b37820f54e5|waking, astonished  # Otter: Is that the sea?
+80f7203c1f73|stunned, slow|2 laughing at himself  # Otter: Eight years I've been waiting for the tide. It nev
+bf7ec37d8afa|squinting  # Otter: What's the sign say, there?
+3eb7074b8dfc|chuckling|2 worldly|3 hearty, generous  # Otter: That's good advice, that. Never take it. Here, tha
+eecd0435d2c5|blissful|2 awed|3 contented  # Otter: Feel that? That's nothing under us. Lovely.
+72bbe1539976|fond|2 winking  # Otter: She's on a rope. I'm lazy, I'm not daft.

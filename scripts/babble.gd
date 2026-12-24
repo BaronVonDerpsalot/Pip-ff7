@@ -17,6 +17,7 @@ static var _banks: Dictionary = {}  # "mole/grumpy" -> {"stream": AudioStream, "
 var _players: Array[AudioStreamPlayer] = []  # two, so each run fades out under the start of the next
 var _tweens: Array[Tween] = [null, null]
 var _next := 0
+var _line: AudioStreamPlayer  # a recorded line
 var _run := 0  # bumped on every say/stop, so an older line's timers give up
 
 const FADE_IN := 0.03
@@ -39,10 +40,16 @@ static func voice_of(speaker: String) -> String:
 	return str(_aliases.get(key, key))
 
 
-## Speaks `text` as babble. mood "" uses the character's default mood; a mood with no bank falls back to it.
+## Speaks `text`: the recorded line if there is one (Spoken), else as babble. mood "" uses the character's default mood; a mood with no bank falls back to it.
 ## Words in {braces} play unmangled if the character's "keep" bank has them (recorded with tools/voice/recorder.html).
 func say(speaker: String, text: String, mood := "") -> void:
 	stop()
+	var line := Spoken.clip(speaker, text)
+	if line != null:
+		_line.stream = line
+		_line.volume_db = 0.0
+		_line.play()
+		return
 	var character := voice_of(speaker)
 	var preset := _preset(character)
 	if preset.is_empty():
@@ -107,6 +114,8 @@ func stop() -> void:
 	_run += 1
 	for i in _players.size():
 		_fade(i, 0.0, 0.04, true)
+	if _line != null:
+		_line.stop()
 
 
 func _ready() -> void:
@@ -115,6 +124,9 @@ func _ready() -> void:
 		p.bus = GameSettings.bus("Voice")
 		add_child(p)
 		_players.append(p)
+	_line = AudioStreamPlayer.new()
+	_line.bus = GameSettings.bus("Voice")
+	add_child(_line)
 
 
 ## Plays stream from `from` to `to` (seconds) on the next free player with soft edges. Returns its length.
