@@ -55,7 +55,7 @@ Firefly: I don't like that he's still smiling.
 # --- Where everybody went, by the way out to the festival ---
 
 == reel_asleep
-(A cotton reel as tall as a house has rolled up against the wall. Nobody saw it come. It has small doors in it, and they're all shut.)
+(A cotton reel as tall as a house has rolled into the square. Nobody saw it come. It has small doors in it, and they're all shut.)
 (There's a loose end, with a label on. The label says "PULL WHEN READY".)
 Pip [surprised]: ...Hoi?
 (He gives it a very small tug.)
