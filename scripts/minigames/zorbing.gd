@@ -306,7 +306,7 @@ func _process(delta: float) -> void:
 	_follow(1.0 - exp(-delta * 7.0))
 	_show_hud()
 	for i in _beans.size():
-		_beans[i].rotation.y = _t * 2.5 + i
+		_beans[i].rotation.y = sin(_t * 2.5 + i) * 0.8  # rocks, so the painted face stays to the fore
 	if host is MinigameArena:
 		(host as MinigameArena).camera.rotate_object_local(Vector3.FORWARD, _lean * 0.07)
 	_rumble_player.volume_db = linear_to_db(clampf(vs / 22.0, 0.0, 1.0) * 0.5 + 0.001) if grounded and state != "title" else -60.0

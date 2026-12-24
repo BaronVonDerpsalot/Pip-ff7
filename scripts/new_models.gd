@@ -34,6 +34,10 @@ const ALL := {
 	"ice_cream_cone": "Ice cream cone", "sundae": "Sundae", "sym_mushroom": "Sudoku: mushroom", "sym_frog": "Sudoku: frog",
 	"sym_firefly": "Sudoku: firefly", "sym_pompom": "Sudoku: pom-pom", "sym_lily": "Sudoku: lily pad",
 	"sym_cattail": "Sudoku: cattail", "sym_acorn": "Sudoku: acorn", "sym_snail": "Sudoku: snail",
+	# the zorbing hill (THE-288)
+	"zorb_sheep": "Zorbing: sheep", "zorb_sheep_loaf": "Zorbing: sitting sheep", "zorb_mushroom": "Zorbing: mushroom",
+	"zorb_bale": "Zorbing: hay bales", "zorb_tree": "Zorbing: round tree", "zorb_tree_tall": "Zorbing: autumn tree",
+	"zorb_flag": "Zorbing: pennants", "zorb_bean": "Zorbing: beans", "zorb_arch": "Zorbing: start and finish",
 }
 
 ## The new villagers: id -> who they talk like (StreetTalk's folk) and how tall they stand, in metres.
