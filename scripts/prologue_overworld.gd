@@ -60,16 +60,18 @@ const WATER_Y := -0.32
 const GATE_REACH := 3.4
 
 ## The camera in the talks here, one row for each line, in the form `_film_talk` takes. In the valley: up the valley to the
-## gap, his face, Firefly, the lanterns through a long lens, and the walk's own camera.
+## gap, his face, Firefly, his face, the two of them, the lanterns through a long lens, and the walk's own camera.
 const FOV := 46.0
 const TWO := [Vector3(0.9, 1.7, -3.7), Vector3(-0.45, 1.35, 0.1), Vector3(-0.05, 0.0, 0.04), 180.0]
 const VALLEY_LOOKS := [
 	[Vector3(-1.2, 2.4, 6.8), Vector3(0.6, 0.6, -14.0), Vector3(0.05, 0.12, -0.12), 180.0],
 	[Vector3(0.9, 1.0, -2.9), Vector3(0.0, 1.1, 0.0), Vector3(-0.06, 0.0, 0.05), 180.0],
 	[Vector3(-0.2, 2.0, -2.2), Vector3(-0.85, 1.6, 0.4), Vector3(0.03, 0.0, 0.03), 180.0],
+	[Vector3(-1.3, 0.9, -3.2), Vector3(-0.1, 1.3, 0.0), Vector3(0.05, 0.0, 0.03), 195.0],
+	TWO,
 	[Vector3(0.0, 5.0, -4.0), Vector3(2.0, 13.0, -60.0), Vector3(0.0, 0.05, -0.5), 180.0, 26.0],
 	[Vector3(0.0, 3.3, 8.6), Vector3(0.0, 1.2, -9.0), Vector3(0.0, 0.0, 0.2), 180.0]]
-const VALLEY_HOPS: Array[int] = [1, 3]
+const VALLEY_HOPS: Array[int] = [1, 5]
 ## And at the gate: the way in with the two of them before it, his face twice (the second time asleep), and both.
 const NIGHT_LOOKS := [
 	[Vector3(1.6, 1.5, 5.2), Vector3(-0.3, 2.3, -4.0), Vector3(-0.05, 0.04, -0.08), 180.0],

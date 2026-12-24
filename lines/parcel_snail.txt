@@ -65,7 +65,7 @@ Express Snail: I ran.
 (Pip signs for it. He draws himself. It's a good likeness, for a circle.)
 (There's a letter, and something that used to be in a cone.)
 Firefly [happy]: "Welcome to Wickwater! Enjoy your first day!"
-Firefly [neutral]: "Two small things. When the Organ hums, don't listen. And if any grey sludge comes over the wall..."
+Firefly [neutral]: "Two small things. When the Organ hums, don't listen. And if you see any murk..."
 Firefly [worried]: "...go home AT ONCE."
 (Firefly reads it again, in case it gets any earlier.)
 Pip [worried]: When did they send this?
