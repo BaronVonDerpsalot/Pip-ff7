@@ -96,6 +96,8 @@ var _pool_odd := ""
 var _pool_left := 0.0
 var _pool_changes := 0
 var _pool_fade := 5.0
+## The pool is a playlist (play_list): its tracks in order, each once through, with no rest between.
+var _in_order := false
 ## A pool is between two tracks. The place's own sounds come up a little (PlaceSounds).
 var resting := false
 var _hush_to := 0.0
@@ -171,6 +173,7 @@ func play_pool(paths: Array, odd := "", fade := 5.0) -> void:
 			here.append(path)
 	if here.is_empty():
 		return
+	_in_order = false
 	_pool = here
 	_pool_odd = odd if FileAccess.file_exists(odd) else ""
 	_pool_fade = fade
@@ -181,6 +184,32 @@ func play_pool(paths: Array, odd := "", fade := 5.0) -> void:
 			_pool_left = _turn_length(fade)
 		return
 	_pool_play(_pool.pick_random(), fade)
+
+
+## Plays `paths` in the order given, each once through, the next crossfading in over the end of the last, and
+## round again. If one of them is already playing it carries on from there. Tracks not on this machine are left
+## out; false when none of them is here.
+func play_list(paths: Array, fade := 3.0) -> bool:
+	var here: Array[String] = []
+	for path: String in paths:
+		if FileAccess.file_exists(path):
+			here.append(path)
+	if here.is_empty():
+		return false
+	_pool = here
+	_pool_odd = ""
+	_pool_fade = fade
+	_in_order = true
+	if resting or track_path not in here:
+		_play(here[0], fade)
+	return true
+
+
+## Moves a playlist on once its track is within the fade of its end. A list of one just loops.
+func _step_list() -> void:
+	if _requested != null or _pool.size() < 2 or music_time() < track.loop_seconds() - _pool_fade:
+		return
+	_play(_pool[(_pool.find(track_path) + 1) % _pool.size()], _pool_fade)
 
 
 ## Fades the track that has had its turn right out and leaves the pool quiet for a while.
@@ -423,7 +452,9 @@ func mood_level(t: float) -> float:
 func _process(delta: float) -> void:
 	if track == null or _player == null:
 		return
-	if not _pool.is_empty():
+	if _in_order and not _pool.is_empty():
+		_step_list()
+	elif not _pool.is_empty():
 		_pool_left -= delta
 		if _pool_left <= 0.0:
 			if resting:

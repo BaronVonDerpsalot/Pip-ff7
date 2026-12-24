@@ -1,5 +1,5 @@
 {
-	"_note": "Which track each screen plays. `tracks` maps a track id to its track.json. `pools` are lists of track ids played in turn, so no place loops one (recipes/music.md, 'District music'); a pool id works anywhere a track id does. `screens` maps a scene's file name (no folder, no .tscn) to an id, `screen_prefixes` the start of one; \"none\" fades the music out, and a screen with no entry, or whose track isn't on this machine, leaves the music as it is. The district tracks are private recordings in the git-ignored local_music/. In 3D Wickwater every district plays `district_pool`, and `districts` gives each its odd track out, by district name (scripts/district_music.gd). The 3D marsh, the end card and the credits play `marsh`, `exit` and `credits`. The old painted mole screen is left out on purpose: MoleMusic steers Olympus there.",
+	"_note": "Which track each screen plays. `tracks` maps a track id to its track.json. `pools` are lists of track ids played in turn, so no place loops one (recipes/music.md, 'District music'); a pool id works anywhere a track id does. A `playlists` entry with a pool's id is played in order and repeated instead, when its tracks are on this machine (the Prologue's marsh). `screens` maps a scene's file name (no folder, no .tscn) to an id, `screen_prefixes` the start of one; \"none\" fades the music out, and a screen with no entry, or whose track isn't on this machine, leaves the music as it is. The district tracks are private recordings in the git-ignored local_music/. In 3D Wickwater every district plays `district_pool`, and `districts` gives each its odd track out, by district name (scripts/district_music.gd). The 3D marsh, the end card and the credits play `marsh`, `exit` and `credits`. The old painted mole screen is left out on purpose: MoleMusic steers Olympus there.",
 	"fade_seconds": 8.0,
 	"tracks": {
 		"olympus": "res://assets/music/olympus/track.json",
@@ -17,7 +17,8 @@
 		"festival": "res://local_music/tracks/festival/track.json",
 		"murk": "res://local_music/tracks/murk/track.json",
 		"race": "res://local_music/tracks/race/track.json",
-		"marsh_own": "res://local_music/tracks/marsh/track.json"
+		"marsh_own": "res://local_music/tracks/marsh/track.json",
+		"sky": "res://local_music/tracks/sky/track.json"
 	},
 	"pools": {
 		"wickwater": [
@@ -26,11 +27,17 @@
 			"autumn"
 		],
 		"marsh": [
-			"marsh_own",
 			"olympus",
 			"lotis"
 		]
 	},
+	"playlists": {
+		"marsh": [
+			"marsh_own",
+			"sky"
+		]
+	},
+	"list_fade_seconds": 3.0,
 	"district_pool": "wickwater",
 	"districts": {
 		"Organ Courtyard": "",
