@@ -44,8 +44,8 @@ Song and film live in `Pip FF7/private/`, frames beside it, outside the repo.
 
 ## Gotchas
 - **The ffmpeg on the PC's path can't make the film** (2026-12-23): no x264, and its `.ogv` won't play. The one inside Replay can
-  do both (2026-12-24; `AppData/Local/Programs/Replay/resources/bin/ffmpeg.exe`): set `FFMPEG` to it for `cut.py` and ask for the
-  `.mp4` and `.ogv` together. `build.bat` uses the one on the path, so keep `christine.ogv` newer than `christine.mp4`, or it converts again.
+  do both (2026-12-24; `AppData/Local/Programs/Replay/resources/bin/ffmpeg.exe`): set `FFMPEG` to it for `cut.py`. Cut the
+  `.mp4` and the `.ogv` in two runs: both in one ran out of memory at 3:02, and the files still said 3:41. Count the frames. `build.bat` uses the one on the path, so keep `christine.ogv` newer than `christine.mp4`, or it converts again.
 - **`every=` sticks** (2026-12-23): the server remembers it from the last ask, so a "full" run after a quick look came out one
   frame in twelve. Say `every=1`.
 - **Two Godots at once, no more** (2026-12-23): a third ran the machine out of memory, or fell back to OpenGL and hung.
