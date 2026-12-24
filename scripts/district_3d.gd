@@ -4602,7 +4602,7 @@ func _update_spots() -> void:
 	for sp: Dictionary in _active_spots:
 		if is_instance_valid(sp["label"]):
 			if (sp["spot"] as Dictionary).has("when") and place_game == null and cam_scene.is_empty():
-				(sp["label"] as Label3D).visible = MinigameSpots.is_open(sp["spot"])
+				(sp["label"] as Label3D).visible = MinigameSpots.is_open(sp["spot"]) and not (_story != null and _story.cinema.on)   # not across a film
 				(sp["ring"] as MeshInstance3D).visible = (sp["label"] as Label3D).visible
 			(sp["label"] as Label3D).position.y = float(sp["base_y"]) + sin(t * 2.4 + sp["pos"].x) * 0.12
 			(sp["ring"] as MeshInstance3D).scale = Vector3.ONE * (1.0 + 0.06 * sin(t * 3.0))

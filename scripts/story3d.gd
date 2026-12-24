@@ -848,7 +848,13 @@ func _camera_follow(secs: float) -> void:
 	var yaw: float = _host.get("_cam_yaw")
 	var pitch: float = _host.get("_cam_pitch_eff")
 	var focus := pip.position + Vector3(0, 1.0, 0)
-	await _glide(focus, focus + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * float(_host.get("_cam_dist")), secs)
+	var unit := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
+	# the follow camera lets go first (a scene may already have handed back with `camera follow`), or the two fight over it,
+	# and the glide ends where that camera will stand: pulled in if there is a wall behind him
+	_host.set("_cam_follow", false)
+	var dist: float = _host.call("_camera_reach", focus, unit, float(_host.get("_cam_dist")))
+	await _glide(focus, focus + unit * dist, secs)
+	_host.set("_cam_dist", dist)
 	_host.set("_cam_follow", true)
 
 
