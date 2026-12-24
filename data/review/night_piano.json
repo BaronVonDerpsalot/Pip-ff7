@@ -3,9 +3,10 @@
 	"who": "me",
 	"title": "The piano that night",
 	"look": [
-		"After the finale it goes dark and starts by itself. Pip finds a piano on the Bandstand Green, sits down and plays the whole song. There is nothing to press.",
-		"Do the camera angles and the cuts suit the music? Is any shot one too many?",
-		"At the end he looks straight at you, waves and says hi. The small Skip at the bottom right (Esc or B) goes straight there."
+		"After the finale it goes dark and starts by itself. Pip sits down at a piano on the Bandstand Green and plays the whole new song, five minutes, with nothing to press. It needs night_love.ogg in local_music/choir, or the old, shorter one plays.",
+		"A red curtain opens on the moon, and later the piano leaves the ground. Do the cuts land on the music, and does the loudest part, up over the cloud, feel like the top of it?",
+		"Does it run smoothly on the PC with all the lanterns out (about three and a half minutes in)?",
+		"A leaf lands on his head, he looks at you, waves and says hi. The small Skip at the bottom right (Esc or B) goes straight there, even from the sky."
 	],
 	"pr": 678,
 	"card": "THE-287",
@@ -23,5 +24,5 @@
 			-10
 		]
 	},
-	"rev": 4
+	"rev": 5
 }

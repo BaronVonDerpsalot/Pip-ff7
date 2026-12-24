@@ -123,6 +123,7 @@ uniform int point_count = 0;
 uniform vec4 point_pos[8];
 uniform vec4 point_col[8];
 uniform float point_soft = 0.18;
+uniform float point_share = 1.0;   // how much of them this part takes: less on dark eyes, which they turn grey
 uniform float ambient_mix = 0.0;
 uniform float grade_sat = 1.0;
 uniform float grade_lift = 0.0;
@@ -332,7 +333,7 @@ void fragment() {
 			add += point_col[i].rgb * fall * fall * face;
 		}
 		// half his own colour, half a pale grey, so a blue light still reads blue on his warm fur
-		col += mix(albedo_in, vec3(0.62), 0.5) * add;
+		col += mix(albedo_in, vec3(0.62), 0.5) * add * point_share;
 	}
 	if (grade_sat != 1.0 || grade_lift != 0.0) {
 		col = mix(vec3(luma(col)), col, grade_sat) + grade_lift;
