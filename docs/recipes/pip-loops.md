@@ -17,7 +17,10 @@ how he moves or what a mood looks like, change numbers, not Blender.
   to a Pip with a `PipRestPose` and a `PipFace`, and set `on`. `PipLive3D` does it for `Rest.SLEEP` (fights, and the painted
   marsh and its 3D copy); `TitleWorld` for the title.
 - `scripts/pip_rester.gd` (`PipRester`): left alone he sits (8 s), lies back (16 s) and rests his eyes (22 s). For a Pip in a 3D
-  scene of his own: the marsh arrival and the walk to Wickwater (`PrologueOverworld`). The town's Pip doesn't have it.
+  scene of his own: the marsh arrival and the walk to Wickwater (`PrologueOverworld`). The town's Pip has it
+  too (`District3D._rest_tick`), after `patience` 5 s more, and the camera comes in to half its distance while he lies there.
+- On a stool: `Room3D.perch(<height of its top>)` after `put`, and `stand()` to get down (`PipRestPose.perch`, `seat`, `swing`).
+  Put him about 12 cm forward of the stool's middle, so his legs hang over the edge.
 - A 3D cutscene shuts his eyes with `rest on` and opens them with `rest off` (`Cinema3D`). Standing, his chin comes up to blow.
   In words: he rests his eyes, he never sleeps, nods off, dreams or wakes. Others may say he slept; he'd deny it.
 
