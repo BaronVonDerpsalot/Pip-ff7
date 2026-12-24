@@ -175,6 +175,7 @@ func _ready() -> void:
 	if backdrop:
 		return
 	PlaceSounds.in_prologue(self, SmallWildlife.in_valley(self))
+	MarshSteps.give(self, self, func() -> Vector3: return _pip.global_position)
 	_intro_beat.call_deferred()
 	if back.is_empty():
 		_autosave_arrival.call_deferred()

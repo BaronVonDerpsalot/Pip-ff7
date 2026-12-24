@@ -118,6 +118,7 @@ func _ready() -> void:
 	_place_bin()
 	PlaceSounds.in_prologue(self, SmallWildlife.in_marsh(self))
 	_grass = GrassStir.in_marsh(self)
+	MarshSteps.give(self, land, func() -> Vector3: return _stand_in(screen.pip).global_position)
 	_settle.call_deferred()
 
 
