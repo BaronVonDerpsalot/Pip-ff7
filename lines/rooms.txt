@@ -1,24 +1,24 @@
 # The rooms you can walk into (scripts/rooms/, docs/recipes/rooms.md). Same format as slice.txt.
 # {n} and the like are filled in by the room.
 
-# --- The Visitor's Room: Purl and Toaf ---
+# --- The Visitor's Room ---
 
-== cats_in
-(The bed is taken. There is a gap in the middle. It is exactly one Pip wide.)
-Pip [happy]: Budge up.
-(Nobody budges up. It turns out nobody needs to.)
+== visitor_in
+(The bed is enormous. You could lose a Pip in it.)
+Pip [happy]: I'll have this side. And that side.
+(The rain comes down on the roof, and stays on the roof.)
 
-== cats_rested
-(One purrs in as the other purrs out.)
+== visitor_rested
+(It rains. Nobody needs anything.)
 Pip: I'm not asleep. I'm just resting my eyes.
 (The rain gets on with it.)
 
-== cats_book
+== visitor_book
 (The visitors' book. The last page is nearly full.)
-("Lovely stay. Could not use the bed. Did not mind.")
-("Asked reception to move the cats. Reception laughed.")
-("Purl is the small white one. Toaf is the rest of the bed.")
-(And at the bottom, two muddy paw prints, one of them quite large.)
+("Lovely stay. Slept on the left. Will try the right next year.")
+("Complained about the rain. Reception agreed with me. It is still raining.")
+("Lost one slipper. Kept the other, out of loyalty.")
+(And at the bottom, in very small writing: "The rain was the best bit.")
 
 # --- The Boiler Room ---
 
@@ -208,7 +208,7 @@ Pip: I'll look after it. ...Unless there's somebody whose job that is.
 (There is. The newt at LOST PROPERTY, the Storeroom in the Market Square, has lost ten things and is beside himself.)
 
 == lost_slipper
-(One slipper. Left foot. Still warm, but that was the cats.)
+(One slipper. Left foot. Still warm, which nobody can explain.)
 
 == lost_duck
 (A rubber duck. It has the look of a duck that has seen the pipes.)
@@ -263,7 +263,7 @@ Pip: What did he say?
 Newt: We've no idea.
 
 == store_hint_slipper
-Newt: There's a slipper still out. I took it to the Visitor's Room, at the Steam Baths. I only sat on the bed for a minute, and then there were cats.
+Newt: There's a slipper still out. I took it to the Visitor's Room, at the Steam Baths. I only sat on the bed for a minute, and then it was Thursday.
 
 == store_hint_duck
 Newt: I'm still short a duck. I was in the Boiler Room, at the baths, getting warm. Try behind the barrel.

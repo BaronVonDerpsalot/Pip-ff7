@@ -442,17 +442,6 @@ source: lines/goslings.txt
 Five eggs hatched, and the first thing they saw was Pip. He has told them that he isn't a mum. They have not listened.
 more: flag:goslings:2 | Four went home to their real one, looking back the whole way. The last sat down on Pip's foot. Their mother found that she never could count. He's called Five.
 
-== cats
-name: Purl and Toaf
-shelf: people
-group: Odd corners
-who: Two cats, and the bed
-picture: purl_and_toaf
-when: flag:room_cats_met
-source: purl, toaf, lines/rooms.txt
-They're in the Visitor's Room at the steam baths, asleep. Purl is the small white one. Toaf is the rest of the bed.
-Guests who ask for the cats to be moved are laughed at by reception. There's a gap in the middle, exactly one Pip wide.
-
 == moth
 name: The fortune teller
 shelf: people

@@ -45,7 +45,7 @@ var spots: Array[Dictionary] = []
 var blockers: Array[Dictionary] = []
 ## Somebody is talking or a scene is running: he can't walk, fart or press anything.
 var busy := false
-## The room has his controls (the decks, the scoops, lying between the cats): he stands where he's put.
+## The room has his controls (the decks, the scoops, lying on the bed): he stands where he's put.
 var captive := false
 var clock := 0.0
 ## What is said the first time he comes in, before he can wander off (a conversation in LINES): who lives here, what they want and

@@ -153,25 +153,22 @@ func _use(words: String) -> void:
 	check(false, "there is '%s'" % words)
 
 
-func _cat_room() -> void:
-	_use("squeeze in between them")
+func _visitors_room() -> void:
+	_use("lie down and listen to the rain")
 	await _pass(1.0)
 	await _talk_through()
-	_room._press(&"move_left")
-	await _pass(0.6)
-	_room._press(&"move_right")
 	await _pass(1.4)
-	await _shot("cat_room_2")
+	await _shot("visitors_room_2")
 	_room._press(&"talk")
 	await _pass(5.0)
-	await _shot("cat_room_3")
+	await _shot("visitors_room_3")
 	await _pass(5.0)
 	await _talk_through()
-	check(GameState.get_flag("room_cats_rested") == true, "both purring while he rests his eyes is seen")
+	check(GameState.get_flag("room_visitor_rested") == true, "he says he's only resting his eyes")
 	_room._press(&"cancel")
 	check(not _room.captive, "he can get up again")
 	await _pass(1.0)
-	await _shot("cat_room_4")
+	await _shot("visitors_room_4")
 
 
 func _boiler_room() -> void:
