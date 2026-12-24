@@ -1788,12 +1788,12 @@ func _people_probe() -> void:
 	_check(QuestLog.is_done("lost_tadpoles") and int(GameState.get_flag("tadpoles_found", 0)) == 3, "tadpoles: the quest and the count survive save and load")
 	_check(GameState.item_count("honorary_frog_badge") == 1, "tadpoles: the badge survives save and load")
 	_check(Story3D.pick_talk(_story.npc_def("her_moistness_bulratha"))[0].begins_with("wk_bulratha_after"), "tadpoles: after loading, Bulratha has her after line")
-	# 3b2. the light in the bluebells (THE-245): one light flies ahead, spot to spot, to a glade; the woman scene always gives the pressed bluebell
+	# 3b2. the light in the bluebells (THE-245): one light flies ahead, spot to spot, to a glade; the woman scene gives the pressed bluebell, and then she is gone
 	GameState.reset()
 	QuestLog.refresh(true)
 	StorySpine.jump("wk_tutorial")
 	Inventory.ensure_started()
-	var blue_steps := ["bluebell_woman", "bluebell_wisp_1", "bluebell_wisp_2", "bluebell_wisp_3", "bluebell_woman", "bluebell_woman"]
+	var blue_steps := ["bluebell_wisp_1", "bluebell_wisp_2", "bluebell_wisp_3", "bluebell_woman"]
 	for i in blue_steps.size():
 		var blue_id: String = blue_steps[i]
 		if blue_id.begins_with("bluebell_wisp"):
@@ -1806,11 +1806,12 @@ func _people_probe() -> void:
 		_check(await _talk_through(blue_id), "bluebells: step %d, %s" % [i, blue_id])
 		if blue_id in ["bluebell_wisp_1", "bluebell_wisp_2"]:
 			await _chase(blue_id, blue_steps[i + 1])
-		if i == 0:
-			# the glade is open to walk into, and the woman scene played at once: the keepsake is already safe
-			_check(GameState.item_count("pressed_bluebell") == 1, "bluebells: the woman scene gives the pressed bluebell even before the lights")
 	_check(QuestLog.is_done("bluebells"), "bluebells: every step done, the quest is done")
-	_check(GameState.item_count("pressed_bluebell") == 1, "bluebells: the pressed bluebell arrived exactly once (talking again gave no second)")
+	_check(GameState.item_count("pressed_bluebell") == 1, "bluebells: the pressed bluebell arrived exactly once")
+	await get_tree().create_timer(4.0).timeout
+	_check(_story_npc_near() != "bluebell_woman", "bluebells: once they have spoken there is nobody left to talk to")
+	var glades := get_tree().get_nodes_in_group(&"bluebell_glades")
+	_check(not glades.is_empty() and glades.all(func(g: Node) -> bool: return float(g.get("shown")) == 0.0), "bluebells: and she has faded from the glade")
 	var blue_saved := GameState.to_dict()
 	GameState.reset()
 	QuestLog.refresh(true)

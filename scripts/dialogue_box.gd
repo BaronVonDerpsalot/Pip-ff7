@@ -383,6 +383,9 @@ func _show() -> void:
 	if line.speaker == "":
 		LineSounds.play(self, line.text)
 	_talk_left = maxf(TALK_LEAST, line.text.length() * TALK_A_LETTER)
+	var speed := GameSettings.chars_per_second()
+	var heard: int = maxi(line.text.findn("peach"), 0)
+	PeachRetort.hear(self, line.speaker, line.text, 0.35 + (heard / speed if speed > 0.0 else 0.4))
 	on_show = {"speaker": line.speaker, "expression": line.get("expression", ""), "talking": true, "box": get_instance_id()}
 	line_shown.emit(_at)
 	if not _revealing():

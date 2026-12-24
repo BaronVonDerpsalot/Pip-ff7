@@ -24,6 +24,9 @@ const LOOPED := ["walk", "idle", "idle_2", "chat", "talk", "sleep", "dance_arms"
 		"scheme", "lurch", "sneak", "alert", "charge", "run", "prowl", "guard", "block"]
 ## Loops bought as a walk across the floor: whatever plays them does the moving, so the clip keeps its hips over one spot.
 const WALKS := ["carry", "carry_buckets", "lurch", "sneak", "charge", "run", "prowl"]
+## The bones `retarget` points the way the source's point, and those that start from their own rest whatever is above them.
+const SWUNG := ["Arm", "ForeArm", "UpLeg", "Leg"]
+const UNSWUNG := ["Shoulder", "Foot", "ToeBase", "UpLeg", "Arm"]
 ## A dance ends where it likes; its last moments (seconds) are eased back to its first pose so it goes round.
 const SEAM := 0.35
 ## Pip's height in world units; every creature's height is given in Pips.
@@ -519,8 +522,10 @@ static func _open_clips(path: String, first: bool) -> Array:
 ## Retargets a clip from one rig to another with the same bone names but different proportions and rest pose
 ## (the foreman's T-pose onto an A-posed account-1 creature, say). Each bone keeps the source's turn away from a
 ## shared reference pose: the source rest with each limb swung to point where the target's limb points at rest,
-## so an A-posed target isn't pushed 45 degrees further down. Rotation tracks on every bone; position only on
-## the root, scaled by hip height; scale tracks dropped (the builds own scale).
+## so an A-posed target isn't pushed 45 degrees further down. Only the limbs are swung: a spine, head or foot keeps
+## the target's own rest and is turned from there, or a hunched squirrel is bent straight and her body torn.
+## Rotation tracks on every bone; position only on the root, scaled and raised by how far the legs reach once they
+## stand as the source's do; scale tracks dropped (the builds own scale).
 static func retarget(src: Animation, src_skel: Skeleton3D, dst_skel: Skeleton3D, dst_path: String) -> Animation:
 	var ws := _frame(src_skel)
 	var wt := _frame(dst_skel)
@@ -535,11 +540,11 @@ static func retarget(src: Animation, src_skel: Skeleton3D, dst_skel: Skeleton3D,
 			continue
 		var r := Quaternion.IDENTITY
 		var parent := dst_skel.get_bone_parent(i)
-		if parent >= 0 and swing.has(parent):
+		if parent >= 0 and swing.has(parent) and not UNSWUNG.has(name.trim_prefix("Left").trim_prefix("Right")):
 			r = swing[parent]
 		var dc := _only_child(dst_skel, i)
 		var sc := src_skel.find_bone(dst_skel.get_bone_name(dc)) if dc >= 0 else -1
-		if dc >= 0 and sc >= 0 and parent >= 0:
+		if dc >= 0 and sc >= 0 and SWUNG.has(name.trim_prefix("Left").trim_prefix("Right")):
 			var dd: Vector3 = wt * (dst_skel.get_bone_global_rest(dc).origin - dst_skel.get_bone_global_rest(i).origin)
 			var sd: Vector3 = ws * (src_skel.get_bone_global_rest(sc).origin - src_skel.get_bone_global_rest(j).origin)
 			if dd.length() > 0.0001 and sd.length() > 0.0001:
@@ -547,6 +552,10 @@ static func retarget(src: Animation, src_skel: Skeleton3D, dst_skel: Skeleton3D,
 		swing[i] = r
 		tg[i] = wt * dst_skel.get_bone_global_rest(i).basis.get_rotation_quaternion()
 		sg[i] = r * ws * src_skel.get_bone_global_rest(j).basis.get_rotation_quaternion()
+
+	var src_leg := _leg_reach(src_skel, ws, src_skel, ws)
+	var dst_leg := _leg_reach(dst_skel, wt, src_skel, ws)
+	var lift := wt.inverse() * Vector3(0, dst_leg - _leg_reach(dst_skel, wt, dst_skel, wt), 0)
 
 	var out := Animation.new()
 	out.length = src.length
@@ -571,17 +580,38 @@ static func retarget(src: Animation, src_skel: Skeleton3D, dst_skel: Skeleton3D,
 		elif type == Animation.TYPE_POSITION_3D and parent < 0:
 			var s_rest := src_skel.get_bone_rest(j).origin
 			var t_rest := dst_skel.get_bone_rest(i).origin
-			var ratio := t_rest.length() / maxf(s_rest.length(), 0.0001)
+			var ratio := dst_leg / src_leg if src_leg > 0.0001 and dst_leg > 0.0 else t_rest.length() / maxf(s_rest.length(), 0.0001)
 			# Source offsets in the source frame, turned into the target's frame.
 			var turn := wt.inverse() * ws
 			nt = out.add_track(Animation.TYPE_POSITION_3D)
 			for k in src.track_get_key_count(t):
 				var p: Vector3 = src.track_get_key_value(t, k)
-				out.position_track_insert_key(nt, src.track_get_key_time(t, k), t_rest + turn * ((p - s_rest) * ratio))
+				out.position_track_insert_key(nt, src.track_get_key_time(t, k), t_rest + lift + turn * ((p - s_rest) * ratio))
 		if nt >= 0:
 			out.track_set_path(nt, NodePath(dst_path + ":" + bone))
 			out.track_set_interpolation_type(nt, src.track_get_interpolation_type(t))
 	return out
+
+
+## How far below the hips the ankles are (the mean of the two), with `skel`'s own bones pointing the way `like`'s do at rest.
+static func _leg_reach(skel: Skeleton3D, turn: Quaternion, like: Skeleton3D, like_turn: Quaternion) -> float:
+	var down := 0.0
+	for side: String in ["Left", "Right"]:
+		var chain: Array[String] = [side + "UpLeg", side + "Leg", side + "Foot"]
+		var at := skel.find_bone(chain[0])
+		if at < 0:
+			return 0.0
+		down -= (turn * (skel.get_bone_global_rest(at).origin - skel.get_bone_global_rest(skel.get_bone_parent(at)).origin)).y
+		for i in 2:
+			var a := skel.find_bone(chain[i])
+			var b := skel.find_bone(chain[i + 1])
+			var la := like.find_bone(chain[i])
+			var lb := like.find_bone(chain[i + 1])
+			if a < 0 or b < 0 or la < 0 or lb < 0:
+				return 0.0
+			var long := skel.get_bone_global_rest(a).origin.distance_to(skel.get_bone_global_rest(b).origin)
+			down -= (like_turn * (like.get_bone_global_rest(lb).origin - like.get_bone_global_rest(la).origin)).normalized().y * long
+	return down / 2.0
 
 
 ## A skeleton's rotation relative to the scene it was loaded in (Meshy armatures differ: some carry a turn).

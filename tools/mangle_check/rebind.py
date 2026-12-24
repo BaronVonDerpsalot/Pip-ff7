@@ -1,0 +1,115 @@
+"""Repairs how a Meshy character's skin is tied to its bones. Meshy's rigger knows people, so it ties a tail to a leg or an arm,
+wings to arms and a round belly to the thighs, and they are torn or swung about as soon as the character moves.
+python3 tools/mangle_check/rebind.py squirrel mistle   (writes assets/creatures/<who>/<who>_live.glb; run it on the file as Meshy
+made it, `git show <commit>:<path>`, never twice). What each one needs is in FIX, found from map.py's picture."""
+import os, sys
+import numpy as np
+from scipy.sparse import coo_matrix, diags
+from scipy.sparse.csgraph import dijkstra
+from scipy.spatial import cKDTree
+from glb import Glb
+
+ROOT = os.path.join(os.path.dirname(__file__), '../../assets/creatures')
+SMOOTH = 6      # rounds of evening out weights between neighbours
+
+# Each `part` is (what is surely it, what surely isn't, the bone it goes on); the skin between is shared out by distance along the
+# surface. x is the character's left, y up, z forward, all in the model's own units. `belly`: thighs let go of whatever is above them.
+FIX = {
+    'squirrel': {'parts': [(lambda x, y, z: z < -0.15, lambda x, y, z: z > 0.08, 'Hips')], 'mirror': -0.0525, 'belly': True},
+    'mistle': {'parts': [(lambda x, y, z: (z < -0.035) & (y < 0.7) & (abs(x) > 0.17), lambda x, y, z: z > -0.005, 'Spine01')]},
+    'lodgemoor': {'parts': [(lambda x, y, z: z < -0.2, lambda x, y, z: z > -0.02, 'Hips')], 'belly': True},
+    'otter': {'parts': [(lambda x, y, z: z < -0.1, lambda x, y, z: z > 0.12, 'Hips')], 'belly': True},
+    'squirrel_lady': {'parts': [(lambda x, y, z: y > 0.68, lambda x, y, z: (y < 0.56) | (z < -0.05), 'Head')], 'belly': True},
+    'beetle': {'parts': [(lambda x, y, z: z < -0.05, lambda x, y, z: z > 0.09, 'Spine02')], 'belly': True},
+    'owl': {'parts': [(lambda x, y, z: (z < -0.12) & (y < 0.2), lambda x, y, z: z > -0.02, 'Hips')], 'belly': True},
+    'bat': {'parts': [(lambda x, y, z: (abs(x) > 0.16) & (y < 0.52) & (y > 0.15), lambda x, y, z: (y > 0.6) | (abs(x) < 0.09) | (y < 0.12), 'Spine01')], 'belly': True},
+    'old_mole': {'belly': True}, 'hedgehog': {'belly': True}, 'mushroom_king': {'belly': True}, 'frog': {'belly': True},
+}
+
+
+def rebind(g, fix):
+    d = g.dense()
+    x, y, z = g.pos.T.astype(float)
+    spot = g.weld()
+    n = spot.max() + 1
+    t = spot[g.tri]
+    e = np.unique(np.sort(np.r_[t[:, :2], t[:, 1:], t[:, ::2]], 1), axis=0)
+    e = e[e[:, 0] != e[:, 1]]
+    at = np.zeros((n, 3))
+    at[spot] = g.pos
+    long = np.linalg.norm(at[e[:, 0]] - at[e[:, 1]], axis=1) + 1e-9
+    near = coo_matrix((np.r_[long, long], (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n, n)).tocsr()
+    one = np.zeros((n, d.shape[1]))
+    one[spot] = d
+    bone = g.names.index
+    moved = np.zeros(n, bool)
+    for yes, no, to in fix.get('parts', []):
+        a, b = np.zeros(n, bool), np.zeros(n, bool)
+        a[spot[yes(x, y, z)]] = True
+        b[spot[no(x, y, z)]] = True
+        da = dijkstra(near, indices=np.flatnonzero(a), min_only=True)
+        db = dijkstra(near, indices=np.flatnonzero(b & ~a), min_only=True)
+        moved |= da < db
+        one[da < db] = np.eye(len(g.names))[bone(to)]
+    if 'mirror' in fix:
+        mirror(g, one, at, moved, fix['mirror'])
+    if fix.get('belly'):
+        for side in ['Left', 'Right']:
+            top = np.linalg.inv(g.ibm[bone(side + 'UpLeg')].reshape(4, 4).T.astype(float))[1, 3]
+            keep = 1 - np.clip((at[:, 1] - top + 0.03) / 0.1, 0, 1)
+            for b in ['UpLeg', 'Leg', 'Foot', 'ToeBase']:
+                gone = one[:, bone(side + b)] * (1 - keep)
+                one[:, bone(side + b)] -= gone
+                one[:, bone('Hips')] += gone
+    w = near.copy()
+    w.data = 1.0 / (w.data + 0.004)   # a far neighbour counts for less, and two spots a hair apart don't count double
+    w = diags(1 / np.maximum(np.asarray(w.sum(1)).ravel(), 1e-9)) @ w
+    for _ in range(SMOOTH):
+        one = 0.5 * one + 0.5 * (w @ one)
+    g.set_dense(one[spot])
+
+
+def mirror(g, one, at, moved, middle):
+    """The left side is tied as the right side is, and the left hand's joint goes where the right hand's is."""
+    bone = g.names.index
+    flip = [bone(n.replace('Left', '#').replace('Right', 'Left').replace('#', 'Right')) for n in g.names]
+    right = np.flatnonzero(~moved & (at[:, 0] <= middle))
+    left = np.flatnonzero(~moved & (at[:, 0] > middle))
+    over = at[left] * [-1, 1, 1] + [2 * middle, 0, 0]
+    _, k = cKDTree(at[right]).query(over)
+    one[left] = one[right[k]][:, flip]
+    # The joints: the right arm's, reflected.
+    s = np.diag([-1.0, 1, 1, 1])
+    across = np.eye(4)
+    across[0, 3] = 2 * middle
+    world = {n: np.linalg.inv(g.ibm[i].reshape(4, 4).T.astype(float)) for i, n in enumerate(g.names)}
+    above = 'LeftArm'
+    for n in ['LeftForeArm', 'LeftHand']:
+        new = across @ s @ world[n.replace('Left', 'Right')] @ s
+        if n == 'LeftForeArm':
+            new[:3, 3] = world[n][:3, 3]
+        world[n] = new
+        g.ibm[bone(n)] = np.linalg.inv(new).T.reshape(16)
+        local = np.linalg.inv(world[above]) @ new
+        size = np.linalg.norm(local[:3, :3], axis=0)
+        node = next(i for i, m in enumerate(g.j['nodes']) if m.get('name') == n)
+        g.j['nodes'][node].update(translation=local[:3, 3].tolist(), rotation=quaternion(local[:3, :3] / size), scale=size.tolist())
+        for c in g.j['animations'][0]['channels']:
+            if c['target'] == {'node': node, 'path': 'translation'}:
+                g.view(g.j['animations'][0]['samplers'][c['sampler']]['output'])[:] = local[:3, 3]
+        above = n
+
+
+def quaternion(m):
+    k = np.array([[m[0, 0] - m[1, 1] - m[2, 2], 0, 0, 0], [m[0, 1] + m[1, 0], m[1, 1] - m[0, 0] - m[2, 2], 0, 0],
+                  [m[0, 2] + m[2, 0], m[1, 2] + m[2, 1], m[2, 2] - m[0, 0] - m[1, 1], 0],
+                  [m[2, 1] - m[1, 2], m[0, 2] - m[2, 0], m[1, 0] - m[0, 1], m[0, 0] + m[1, 1] + m[2, 2]]])
+    return np.linalg.eigh(k, 'L')[1][:, -1].tolist()
+
+
+if __name__ == '__main__':
+    for who in sys.argv[1:]:
+        g = Glb('%s/%s/%s_live.glb' % (ROOT, who, who))
+        rebind(g, FIX[who])
+        g.save()
+        print('rebound', who)

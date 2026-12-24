@@ -5104,7 +5104,10 @@ func _update_barks() -> void:
 		return
 	_bark3d.global_position = (best["pos"] as Vector3) + Vector3(0, 1.95, 0)
 	var denial := ClockStrikes.denial(best)
-	_bark3d.text = denial if denial != "" else _talk.line_for(best, bark_id if _barks.has(bark_id) else String(best["bark"]))
+	var said: String = denial if denial != "" else _talk.line_for(best, bark_id if _barks.has(bark_id) else String(best["bark"]))
+	if not _bark3d.visible or _bark3d.text != said:
+		PeachRetort.hear(self, "somebody", said, 0.9)   # heard once, as it comes up
+	_bark3d.text = said
 	_bark3d.visible = true
 
 
