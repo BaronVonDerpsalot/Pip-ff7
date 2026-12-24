@@ -17,7 +17,7 @@ const PROMPT_SECONDS := 16.0
 const ROWS_SHOWN := 10
 ## Who has to judge an item, its "who", in list order. One without it counts as "benefit".
 const GROUPS: Array[String] = ["me", "benefit", "probably", "claude"]
-const GROUP_NAMES := {"me": "Needs you, 100%", "benefit": "Would benefit from you",
+const GROUP_NAMES := {"first": "Your first hour, in play order", "me": "Needs you, 100%", "benefit": "Would benefit from you",
 		"probably": "Claude can probably do alone", "claude": "Claude can 100% do alone"}
 const REASONS: Array[String] = ["Looks wrong", "Sounds wrong", "Feels wrong", "It's broken", "Just needs work"]
 const WORDS := {"good": "Good", "work": "Needs work", "skip": "Skipped"}
@@ -133,7 +133,13 @@ static func who_of(it: Dictionary) -> String:
 	return who if who in GROUPS else "benefit"
 
 
-## What still wants a verdict: the unseen first, a group at a time, then the skipped.
+## The list's heading for an unseen item: "first" (it has a "first", its place in the opening hour) or who judges it.
+static func group_of(it: Dictionary) -> String:
+	return "first" if it.has("first") else who_of(it)
+
+
+## What still wants a verdict: the unseen first (the opening hour in play order, then a group at a time), then the
+## skipped.
 static func pending() -> Array[Dictionary]:
 	var all := results()
 	var fresh: Array[Dictionary] = []
@@ -144,9 +150,10 @@ static func pending() -> Array[Dictionary]:
 				fresh.append(it)
 			"skip":
 				skipped.append(it)
-	var out: Array[Dictionary] = []
+	var out: Array[Dictionary] = fresh.filter(func(it: Dictionary) -> bool: return group_of(it) == "first")
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["first"]) < int(b["first"]))
 	for who in GROUPS:
-		out.append_array(fresh.filter(func(it: Dictionary) -> bool: return who_of(it) == who))
+		out.append_array(fresh.filter(func(it: Dictionary) -> bool: return group_of(it) == who))
 	return out + skipped
 
 
@@ -388,10 +395,10 @@ func _open(which: Page) -> void:
 			var all := results()
 			var counts := {}
 			for it in waiting:
-				var head := "Skipped" if verdict_of(it, all) == "skip" else who_of(it)
+				var head := "Skipped" if verdict_of(it, all) == "skip" else group_of(it)
 				counts[head] = int(counts.get(head, 0)) + 1
 			for it in waiting:
-				var head := "Skipped" if verdict_of(it, all) == "skip" else who_of(it)
+				var head := "Skipped" if verdict_of(it, all) == "skip" else group_of(it)
 				var mark := "  (skipped)" if verdict_of(it, all) == "skip" else ""
 				_rows.append({"text": named(it) + mark, "note": "\n".join(PackedStringArray(it.get("look", []))),
 						"do": jump.bind(it), "head": "%s (%d)" % [GROUP_NAMES.get(head, head), counts[head]]})

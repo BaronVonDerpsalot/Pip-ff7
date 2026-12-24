@@ -37,6 +37,8 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
   `me` needs the user (funny, sounds or feels right, taste, their PC, pad or cartridge); `benefit` Claude can check
   much of it but the user's call adds something; `probably` Claude could likely pass it from probes and screenshots;
   `claude` is plain does-it-work that a probe settles.
+- `first` (optional): the item is met in the first 45 to 60 minutes of play; the number is its place in play order
+  (tens, so others fit between). Those head the list, whatever their `who`.
 - `look`: one to three short lines, in plain words, saying what to do and what to judge.
 - `jump`: `scene` (default Wickwater 3D), `at` [x, z] in that scene (a spot inside a stall is nudged clear), or `game`
   (a minigame id from `data/minigames/spots.json`), or `entry` (a painted screen's entry point). `chapter` opens
