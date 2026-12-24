@@ -85,3 +85,19 @@ func test_pebbles_buy_a_sash() -> void:
 	Story3D.apply_on_set(def, "sash_bought")
 	check(GameState.pebbles == 1 and GameState.item_count("marshals_sash") == 1, "the sash cost the wrong amount, or never came")
 	check(String(Story3D.pick_talk(def)[0]).begins_with("lm_cloth_again"), "he sells it twice")
+
+
+## Nutley can send Pip to her at any time, so her answer has to come before anything she says about the pots.
+func test_pellicott_answers_the_treaty_after_the_pots() -> void:
+	GameState.reset()
+	var def := {}
+	for block: Dictionary in Story3D.read_blocks():
+		if block["id"] == "hazel_pellicott":
+			def = block
+	for flag: String in ["tiptoe_given", "tiptoe_paid"]:
+		GameState.set_flag(flag)
+		GameState.flags.erase("treaty_pellicott")
+		GameState.set_flag("treaty_asked")
+		check(Story3D.pick_talk(def)[1] == "treaty_pellicott", "she won't say who won once %s" % flag)
+		GameState.set_flag("treaty_pellicott")
+		check(String(Story3D.pick_talk(def)[0]).begins_with("wk_pellicott_tiptoe"), "her pots talk is gone once %s" % flag)
