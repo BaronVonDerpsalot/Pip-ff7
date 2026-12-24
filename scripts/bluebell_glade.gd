@@ -143,6 +143,8 @@ static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector
 
 ## Where the modelled figure's face is, as shares of her box.
 const FACE := Vector3(0.52, 0.85, 0.58)
+## The same for the figure kept with the private files (PrivateFilm.figure), when it is there.
+const OWN_FACE := Vector3(0.42, 0.785, 0.39)
 
 ## Somebody sitting with her legs folded under a wide skirt, hands in her lap, long hair down her back. Facing +Z.
 func _build_woman() -> void:
@@ -164,7 +166,11 @@ func _build_woman() -> void:
 	_glows()
 	var file := NewModels.path("woman")
 	if file != "":
-		_stand_model(file)
+		var own := PrivateFilm.figure()
+		if own != null:
+			_stand_model(own, OWN_FACE)
+		else:
+			_stand_model((load(file) as PackedScene).instantiate() as Node3D, FACE)
 		return
 	var dress := _light_mat(Color(0.93, 0.90, 1.0))
 	var skin := _light_mat(Color(1.0, 0.86, 0.74))
@@ -188,15 +194,14 @@ func _build_woman() -> void:
 
 
 ## The modelled figure (NewModels) in the same light, 1.1 tall like the one made of shapes, sitting on the bank.
-func _stand_model(file: String) -> void:
-	var body := (load(file) as PackedScene).instantiate() as Node3D
+func _stand_model(body: Node3D, face: Vector3) -> void:
 	_figure.add_child(body)
 	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		var box := mesh.get_aabb()
 		var mat := _light_mat(Color.WHITE)
 		mat.set_shader_parameter("painted", true)
 		mat.set_shader_parameter("paint", (mesh.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture)
-		mat.set_shader_parameter("face", box.position + box.size * FACE)
+		mat.set_shader_parameter("face", box.position + box.size * face)
 		mat.set_shader_parameter("face_size", box.size.y * 0.11)
 		mesh.material_override = mat
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

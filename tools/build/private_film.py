@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Puts the private film and QR code beside the Windows builds, converting the film if need be. docs/recipes/extras.md.
+"""Puts the private film, QR code and bluebell figure beside the Windows builds, converting the film if need be. docs/recipes/extras.md.
 
     python3 tools/build/private_film.py          (the build scripts run this)
 
 Looks for christine.ogv / .mp4 / .mov / .mkv / .webm in ../private/ (next to the repo, outside git). Anything but .ogv
 is converted with ffmpeg, because Godot only plays Ogg Theora. The newest of them wins. christine_qr.png, the QR code,
-is copied as it is. Nothing here is fatal: with no film or code, the build goes on without it.
+and bluebell_figure.glb are
+copied as they are. Nothing here is fatal: with any of them missing, the build goes on without it.
 """
 import pathlib
 import shutil
@@ -53,3 +54,5 @@ if (PRIVATE / "christine_qr.png").is_file():
     beside_the_builds(PRIVATE / "christine_qr.png")
 else:
     print(f"no QR code: put christine_qr.png in {PRIVATE} and build again")
+if (PRIVATE / "bluebell_figure.glb").is_file():
+    beside_the_builds(PRIVATE / "bluebell_figure.glb")

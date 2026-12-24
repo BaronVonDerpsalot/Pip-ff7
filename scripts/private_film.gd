@@ -7,6 +7,8 @@ extends RefCounted
 const FILE := "christine.ogv"
 ## The QR code Pip holds up to the screen: private in the same way, and in the same place.
 const CODE := "christine_qr.png"
+## A model that takes the place of the figure in the bluebells: private in the same way, and in the same place.
+const FIGURE := "bluebell_figure.glb"
 
 ## Tests look here instead, when it isn't "".
 static var folder := ""
@@ -29,6 +31,18 @@ static func code() -> ImageTexture:
 		return null
 	var image := Image.load_from_file(at)
 	return null if image == null or image.is_empty() else ImageTexture.create_from_image(image)
+
+
+## The private figure, or null when there is none or it won't load (the game's own stands there then).
+static func figure() -> Node3D:
+	var at := _find(FIGURE)
+	if at == "":
+		return null
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_file(at, state) != OK:
+		return null
+	return doc.generate_scene(state) as Node3D
 
 
 static func _find(file: String) -> String:
