@@ -418,6 +418,8 @@ func _pose() -> void:
 func _shared_clip(which: String) -> String:
 	if _skeleton == null:
 		return ""
+	if _anim.has_animation(which):
+		return which   # its own, for a body the kit's clips don't fit (the heron's `walk`)
 	var key := creature if model_override == null else model_override.resource_path
 	var clip := shared_clip_for(key, which, _anim, _skeleton)
 	if clip == null:
@@ -450,8 +452,65 @@ static func shared_clip_for(key: String, which: String, anim: AnimationPlayer, s
 		_stay_put(clip)
 	if which.begins_with("dance"):
 		_close_loop(clip)
+	if which.begins_with("dance") or which in STANDING:
+		_feet_down(clip, skel)
 	_clip_cache[id] = clip
 	return clip
+
+
+## Clips done standing on both feet, near enough: `_feet_down` can trust the lower foot to be on the floor.
+const STANDING: Array[String] = ["idle", "idle_2", "chat", "talk", "talk_big", "talk_hip", "argue", "shrug", "scratch", "look_about", "headache"]
+
+
+## Raises or lowers a whole clip until the lower foot is, in the middle of its moments, as high as it is at rest. Fitted by the
+## length of the legs alone, some soles went 4 to 12 cm into the floor.
+static func _feet_down(clip: Animation, skel: Skeleton3D) -> void:
+	var root := -1
+	for t in clip.get_track_count():
+		if clip.track_get_type(t) == Animation.TYPE_POSITION_3D:
+			root = t
+	var up := _frame(skel).inverse() * Vector3.UP
+	var feet: Array[Array] = []   # [bone, a point on its sole in the bone's own space, that point at rest]
+	for side: String in ["Left", "Right"]:
+		var ankle := skel.find_bone(side + "Foot")
+		var toe := skel.find_bone(side + "ToeBase")
+		if ankle < 0 or toe < 0:
+			continue
+		var at_ankle := skel.get_bone_global_rest(ankle)
+		var at_toe := skel.get_bone_global_rest(toe)
+		var along := at_toe.origin - at_ankle.origin
+		var heel := at_ankle.origin + up * along.dot(up)
+		var tip := at_toe.origin + (along - up * along.dot(up))   # a frog's toes go on as far again past the last bone
+		feet.append([ankle, at_ankle.affine_inverse() * heel, heel])
+		feet.append([toe, at_toe.affine_inverse() * tip, tip])
+	if root < 0 or feet.is_empty():
+		return
+	var turns := {}
+	for t in clip.get_track_count():
+		if clip.track_get_type(t) == Animation.TYPE_ROTATION_3D:
+			turns[skel.find_bone(clip.track_get_path(t).get_concatenated_subnames())] = t
+	var gaps: Array[float] = []
+	const MOMENTS := 15
+	for m in MOMENTS:
+		var time := clip.length * m / MOMENTS
+		var gap := INF
+		for foot in feet:
+			var at: Vector3 = foot[1]
+			var bone: int = foot[0]
+			while bone >= 0:   # up the chain by hand: the skeleton itself is busy being somebody
+				var rest := skel.get_bone_rest(bone)
+				var from := rest.origin
+				if skel.get_bone_parent(bone) < 0:
+					from = clip.position_track_interpolate(root, time)
+				var q := clip.rotation_track_interpolate(turns[bone], time) if turns.has(bone) else rest.basis.get_rotation_quaternion()
+				at = from + q * (rest.basis.get_scale() * at)
+				bone = skel.get_bone_parent(bone)
+			gap = minf(gap, (at - (foot[2] as Vector3)).dot(up))
+		gaps.append(gap)
+	gaps.sort()
+	var by := up * -gaps[MOMENTS / 2]
+	for k in clip.track_get_key_count(root):
+		clip.track_set_key_value(root, k, clip.track_get_key_value(root, k) + by)
 
 
 ## Takes out how far a clip travels from its first key to its last, a little with each key.

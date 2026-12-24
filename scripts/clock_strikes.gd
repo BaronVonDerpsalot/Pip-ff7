@@ -281,7 +281,7 @@ func _dance(beat: float) -> void:
 			body.rotation.z = 0.16 * sin(beat * PI)
 	_tower.transform = _tower_was * Transform3D(Basis(Vector3.BACK, 0.035 * sin(beat * PI)).scaled(Vector3(1.0, 0.97 + 0.05 * bounce, 1.0)), Vector3.ZERO)
 	if not _host._pip_moving and _host._fart_t <= 0.0:   # nobody told Pip he couldn't
-		pip.position.y = _host._ground_y(pip.position.x, pip.position.z) + 0.2 * bounce
+		PipLoops.dance(_host._pip_anim, beat, BPM)
 		pip.rotation.y = lerp_angle(pip.rotation.y, (_front if beat > TURN_ROUND + 3 else _front + PI) + 0.35 * sin(beat * PI), 0.2)
 		for s in SPINS:   # late on the turn, and the other way
 			if beat >= s + 1.5 and beat < s + 5.5:
@@ -336,6 +336,7 @@ func _finish() -> void:
 	state = "held"
 	_t = 0.0
 	_tower.transform = _tower_was
+	PipLoops.stop_dance(_host._pip_anim)
 	for d in dancers:
 		if not is_instance_valid(d["body"]):
 			continue
@@ -357,6 +358,7 @@ func _settle(d: Dictionary) -> void:
 ## Everybody back to what they were doing, as if nothing had happened. `whole`: it got to the end.
 func _over(whole: bool) -> void:
 	state = "idle"
+	PipLoops.stop_dance(_host._pip_anim)
 	_tune.stop()
 	_light(false)
 	if _filming:

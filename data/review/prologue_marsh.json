@@ -2,12 +2,9 @@
 	"no": 51,
 	"title": "Prologue: the marsh story, after your third notes",
 	"look": [
-		"First puddle: do the footprints lie in the mud now, with the water seeping in? Is the Monarch's Wallow sign sharp?",
-		"The pool: Mistle now flies, with buzzing wings and a light that keeps failing. Troublesome enough?",
-		"Cure the frog with a fart: Firefly should fly in and introduce herself straight away. Is her flying smooth?",
-		"The squirrel: does the envelope pop out of her bag properly?"
+		"Get to the pool where Mistle hovers. Her wings now stand out behind her back in a V and no longer wrap round to her front. Sharp enough?"
 	],
-	"pr": 493,
+	"pr": 680,
 	"card": "THE-279",
 	"added": "2026-12-22",
 	"order": -198,
@@ -17,5 +14,5 @@
 			"prologue": true
 		}
 	},
-	"rev": 3
+	"rev": 4
 }

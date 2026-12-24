@@ -356,7 +356,8 @@ func _give_wings(stand: Node3D) -> Array[ShaderMaterial]:
 	return [] as Array[ShaderMaterial]
 
 
-const MISTLE_WINGS := {"root": Vector3(0.03, 0.76, -0.06), "lift": 0.85, "sweep": 0.42, "rate": 10.0}
+## `back` is what the user asked for (24 Dec): out behind her in a V, not lying in the plane of her back and wrapping round to the front.
+const MISTLE_WINGS := {"root": Vector3(0.12, 0.76, -0.06), "lift": 0.95, "sweep": 0.42, "rate": 10.0, "back": 0.7, "fore_sweep": 0.2, "bind": "Spine"}
 
 
 ## The white, veined parts behind her. Her skin is as pale but pinker, and in front.

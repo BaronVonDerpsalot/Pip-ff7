@@ -2,11 +2,11 @@
 	"no": 81,
 	"title": "A face for everyone who talks",
 	"look": [
-		"Walk up to the ice cream stall for the first time: you see Pip, then the seller at his counter.",
-		"At the Organ, Pip shouts hello and you see him do it. The steward who tells him off is a goose.",
-		"Talk to anybody: 26 villagers and visitors who only had a letter in the talk box now have a picture."
+		"Walk into the market with the tub. The ice cream seller now stands beside his stall, in the open. Can you see all of him, in the scene and afterwards?",
+		"The other red and green stalls have their keepers at the corner too."
 	],
-	"pr": 569,
+	"pr": 680,
+	"rev": 2,
 	"card": "THE-242",
 	"added": "2026-12-23",
 	"order": -193,

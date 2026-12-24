@@ -894,6 +894,10 @@ func _blob(pos: Vector3, radius: float) -> MeshInstance3D:
 	return mi
 
 
+## How deep a villager's soles go into the floor in their own walk, as a share of their height.
+const SOLE := 0.015
+
+
 ## A rigged creature standing at pos, fitted to a height, facing yaw degrees, idling on a clip.
 func _creature(path: String, pos: Vector3, yaw: float, height: float, skin: Texture2D = null, tint := Color.WHITE, line := 0.02, hue := 0.0) -> Node3D:
 	var body := (load(path) as PackedScene).instantiate() as Node3D
@@ -919,6 +923,9 @@ func _creature(path: String, pos: Vector3, yaw: float, height: float, skin: Text
 			anim.seek(_rng.randf() * anim.current_animation_length, true)
 			anim.speed_scale = _rng.randf_range(0.8, 1.1)
 	body.set_meta("tall", height)
+	if pos.y < 0.1:
+		body.position.y += height * SOLE
+		body.set_meta("on_ground", true)   # feet on the floor, not up on a step: the 3D districts lift them onto the paving (stand_y)
 	body.set_meta("blob", _blob(pos, height * 0.55))  # routines (npc_routines.gd) move the shadow blob with the body
 	return body
 

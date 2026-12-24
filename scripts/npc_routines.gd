@@ -5,7 +5,7 @@ extends RefCounted
 ## each routine to a villager the district built (npc dicts with "node", "blk", "sq", "slot"), then moves only the ones
 ## near Pip. Far villagers stand still, so the cost stays a few microseconds a frame.
 ##
-## The host (scripts/district_3d.gd) owns `_active_npcs`, `_active_blockers`, `_walkable_ground()` and `_ground_y()`.
+## The host (scripts/district_3d.gd) owns `_active_npcs`, `_active_blockers`, `_walkable_ground()` and `stand_y()`.
 
 const FILE := "res://lines/routines.txt"
 const ACTIVE_R := 34.0          ## metres from Pip inside which routines run
@@ -311,7 +311,7 @@ func _make_state(def: Dictionary, n: Dictionary) -> void:
 		return
 	var pos3: Vector3 = n["pos"]
 	var s := {"def": def, "n": n, "node": node, "pos": Vector2(pos3.x, pos3.z), "step": 0, "phase": "start", "t": 0.0,
-			"goal": Vector2.INF, "speed": WALK, "side": 1.0, "best": INF, "prog": 0.0, "dy": node.position.y - pos3.y,
+			"goal": Vector2.INF, "speed": WALK, "side": 1.0, "best": INF, "prog": 0.0, "dy": node.position.y - float(host.call("stand_y", pos3.x, pos3.z)),
 			"scale": node.scale, "blob": (node.get_meta("blob") if node.has_meta("blob") else null), "blk": n.get("blk", {}), "anim": _anim(node),
 			"story": String(n.get("story", "")) != "", "origin": Vector2(pos3.x, pos3.z), "home": Vector2.INF,
 			"pace": 0.85 + 0.3 * float(absi(String(n.get("sq", "")).hash() + int(n.get("slot", 0)) * 7919) % 100) / 100.0, "stall_pick": -1, "repicks": 0,
@@ -1116,7 +1116,7 @@ func _apply(s: Dictionary) -> void:
 	# they've gone GY_STEP from where they asked. _bind forgets it twice a second, in case the land was built since.
 	if not s.has("gy_at") or pos.distance_squared_to(s["gy_at"]) > GY_STEP * GY_STEP:
 		s["gy_at"] = pos
-		s["gy"] = host.call("_ground_y", pos.x, pos.y)
+		s["gy"] = host.call("stand_y", pos.x, pos.y)
 	var gy: float = s["gy"]
 	var node: Node3D = s["node"]
 	var hop := 0.0
@@ -1129,7 +1129,7 @@ func _apply(s: Dictionary) -> void:
 	node.position = Vector3(pos.x, gy + s["dy"] + hop + up, pos.y)
 	var blob: Node3D = s["blob"]
 	if blob != null and is_instance_valid(blob):
-		blob.position = Vector3(pos.x, gy + 0.12, pos.y)
+		blob.position = Vector3(pos.x, gy + 0.04, pos.y)
 	if not s["inside"] and not (s["blk"] as Dictionary).is_empty():
 		s["blk"]["c"] = pos
 	s["n"]["pos"] = Vector3(pos.x, gy, pos.y)

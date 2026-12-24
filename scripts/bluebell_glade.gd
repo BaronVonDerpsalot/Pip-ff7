@@ -6,8 +6,12 @@ extends Node3D
 
 const WOMAN := "bluebell_woman"
 const PLANTS := 1100
+const NOSE := 1.5        ## how much taller than the plant is drawn they grow: up to about Pip's nose (the user, 24 Dec)
 const MOUND := 0.34      ## metres: the bank she sits on
-const FIRST := 0.3       ## how much of her shows once the light has settled
+const FIRST := 0.3       ## how much of her shows once Pip is right beside her
+const FAINT := 0.025     ## and from anywhere further off: a thickening of the light, if you know where to look
+const NEAR := 3.0        ## metres from the middle where all of FIRST shows (he can't get nearer than 2.8)
+const FAR := 5.0         ## and where only FAINT does
 
 var radius := 7.2
 ## The ring round it. The ones between the camera and Pip duck out of the way.
@@ -57,7 +61,7 @@ func _plant(seed_: int) -> void:
 		var z := sin(a) * d
 		var tall := rng.randf_range(0.85, 1.35) * lerpf(1.0, 0.7, smoothstep(radius * 0.7, radius, d)) * lerpf(0.65, 1.0, smoothstep(1.3, 3.4, d))
 		var y := float(_host.call("_ground_y", position.x + x, position.z + z)) - position.y
-		many.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * tall), Vector3(x, y, z)))
+		many.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(tall * 1.2, tall * NOSE, tall * 1.2)), Vector3(x, y, z)))
 		many.set_instance_color(i, Color.WHITE)
 		many.set_instance_custom_data(i, Color(rng.randf(), 0, 0, 0))
 	var field := MultiMeshInstance3D.new()
@@ -347,8 +351,17 @@ func _wanted(story: Story3D) -> float:
 		return 0.0   # once they have spoken she goes, and the bluebells are only bluebells (the user, 24 Dec)
 	var hud := _host.get("_map_hud") as WorldMapHud
 	if GameState.get_flag("bluebell_wisp_3_found") and (hud == null or hud.turns.on_the_way(WOMAN) == Vector2.INF):
-		return FIRST
+		return _from_here()
 	return 0.0
+
+
+## Hardly anything of her until Pip is very close (the user, 24 Dec): he finds her by walking into the light, not by spotting her.
+func _from_here() -> float:
+	var pip := _host.get("_pip") as Node3D
+	if pip == null:
+		return FAINT
+	var off := Vector2(pip.global_position.x - global_position.x, pip.global_position.z - global_position.z).length()
+	return lerpf(FIRST, FAINT, smoothstep(NEAR, FAR, off))
 
 
 func _show(k: float) -> void:

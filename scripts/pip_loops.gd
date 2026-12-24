@@ -87,6 +87,28 @@ static func pace(clip: String, speed: float) -> float:
 	return beat(clip) * clampf(sqrt(speed / natural), PACE.x, PACE.y)
 
 
+## His dance: DANCE_BEATS beats of the music, a half second to a beat as it is made. Four steps side to side with his arms going
+## over, two beats of twisting, and a jump right round to land with his arms up.
+const DANCE := &"pip_dance"
+const DANCE_BEATS := 8
+const DANCE_SAMPLES := 80
+
+
+## Dances in time: joins in where the music is, and plays at its pace. Call it as often as you like. `stop_dance` puts him back to standing.
+static func dance(anim: AnimationPlayer, beat: float, bpm: float) -> void:
+	if anim == null or not anim.has_animation(DANCE) or (anim.current_animation == DANCE and anim.is_playing()):
+		return
+	anim.play(DANCE, 0.3)
+	anim.speed_scale = bpm / 120.0
+	anim.seek(fposmod(beat, DANCE_BEATS) * 0.5)
+
+
+static func stop_dance(anim: AnimationPlayer) -> void:
+	if anim != null and anim.current_animation == DANCE:
+		anim.play(&"pip_idle", 0.35)
+		anim.speed_scale = 1.0
+
+
 ## Each lid bone's rotation with his eyes shut: the blink the .glb's idle was keyed with, which the loop here leaves out.
 static func lids() -> Dictionary:
 	if _lids.is_empty():
@@ -127,6 +149,7 @@ static func _make() -> AnimationLibrary:
 	lib.add_animation(&"pip_fart", from.get_animation(&"pip_fart"))
 	for clip: String in GAITS:
 		lib.add_animation(clip, _bake(sk, stand, root, LENGTH, SAMPLES, _step_pose.bind(GAITS[clip], clip == "pip_creep")))
+	lib.add_animation(DANCE, _bake(sk, stand, root, DANCE_BEATS * 0.5, DANCE_SAMPLES, _dance_pose))
 	lib.add_animation(&"pip_idle", _bake(sk, stand, root, IDLE_LENGTH, IDLE_SAMPLES, _idle_pose))
 	model.free()
 	return lib
@@ -194,6 +217,75 @@ static func _idle_pose(sk: Skeleton3D, u: float) -> void:
 		turn(sk, "upper_arm" + String(side[0]), Vector3.BACK, float(side[1]) * (-5.0 + 3.0 * late))
 		turn(sk, "forearm" + String(side[0]), Vector3.RIGHT, -9.0 - 2.0 * late)
 		turn(sk, "ear_1" + String(side[0]), Vector3.BACK, float(side[1]) * (-1.0 + 2.0 * late))
+
+
+## One moment of his dance, `u` through its DANCE_BEATS beats. A beat is where he is lowest: he drops onto it.
+static func _dance_pose(sk: Skeleton3D, u: float) -> void:
+	const LEGS := 1.3
+	var t := u * DANCE_BEATS
+	var beat := int(t)
+	var into := t - beat                                       # 0 on the beat, 1 on the next
+	var stood := {}
+	for side: String in [".L", ".R"]:
+		stood[side] = _at(sk, sk.find_bone("foot" + side)).origin
+		_swell(sk, "thigh" + side, Vector3(1.0, LEGS, 1.0))
+		_swell(sk, "shin" + side, Vector3(1.0, LEGS, 1.0))
+	# how much of each part is on just now; each runs into the next, and the last into the first
+	var twist := smoothstep(3.7, 4.2, t) * (1.0 - smoothstep(5.6, 6.0, t))
+	var leap := smoothstep(5.6, 6.0, t) * (1.0 - smoothstep(7.5, 8.0, t))
+	var steps := 1.0 - twist - leap
+
+	var up := sin(into * PI)                                   # 0 on the beat, 1 between
+	var sway := cos(t * PI) * (1.0 - 0.35 * pow(absf(sin(t * PI)), 3.0))   # 1 over his left foot, -1 over his right
+	var turning := sin(t * TAU)                                # the twist goes both ways in a beat
+	var air := sin(clampf(t - 6.0, 0.0, 1.0) * PI)             # off the floor, beat 6 to 7
+	var crouch := maxf(sin(clampf((t - 5.5) / 0.6, 0.0, 1.0) * PI), sin(clampf((t - 6.9) / 0.6, 0.0, 1.0) * PI))
+	var spin := 360.0 * smoothstep(5.95, 7.0, t)
+	var tada := smoothstep(6.7, 7.1, t) * (1.0 - smoothstep(7.5, 8.0, t))
+
+	var hips := sk.find_bone("hips")
+	var at := sk.get_bone_pose_position(hips)
+	at.x += 0.26 * sway * steps
+	at.y += 0.12 - 0.12 * (1.0 - up) * (1.0 - leap) - 0.24 * crouch * leap + 0.85 * air
+	sk.set_bone_pose_position(hips, at)
+	turn(sk, "hips", Vector3.BACK, -7.0 * sway * steps)
+	turn(sk, "hips", Vector3.UP, 12.0 * sway * steps + 26.0 * turning * twist)
+
+	for side: Array in [[".L", 1.0], [".R", -1.0]]:
+		var s: String = side[0]
+		var way: float = side[1]
+		var rest: Vector3 = stood[s]
+		# the foot he isn't on comes off the floor and taps in beside the other
+		var free := clampf(-way * sway, 0.0, 1.0)
+		var ankle := Vector3(rest.x * 1.55, rest.y + (LEGS - 1.0) * 0.2 - SOLE, 0.0)
+		ankle.x -= way * 0.3 * free * steps
+		ankle.y += (0.20 * free * up + 0.85 * air * leap) * (steps + leap) + 0.10 * air
+		ankle.z += rest.z + 0.16 * free * steps + way * 0.20 * turning * twist
+		ankle.y += 0.05 * absf(turning) * twist
+		var tip := deg_to_rad(26.0 * free * steps + 16.0 * twist + 38.0 * air)
+		ankle.y += 0.31 * sin(tip) + SOLE * cos(tip)               # up on his toes, not through the floor
+		_plant(sk, s, ankle, tip, 10.0 + 18.0 * way * turning * twist)
+
+		# arms: up and over from side to side; then elbows out against the twist; then flung high as he lands
+		var high := 118.0 + 26.0 * way * sway + 10.0 * up
+		var lift := high * steps + 62.0 * twist + (150.0 * tada + 48.0 * (1.0 - tada)) * leap
+		turn(sk, "upper_arm" + s, Vector3.BACK, way * (lift - 14.0))
+		turn(sk, "upper_arm" + s, Vector3.RIGHT, -14.0 * steps + 34.0 * way * turning * twist)
+		turn(sk, "forearm" + s, Vector3.BACK, way * (26.0 * up * steps + 12.0 * tada))
+		turn(sk, "forearm" + s, Vector3.RIGHT, -70.0 * twist)
+		var flap := cos((t - 0.16) * TAU)
+		turn(sk, "ear_1" + s, Vector3.BACK, way * (16.0 * flap + 26.0 * air) - 10.0 * sway * steps)
+		turn(sk, "ear_2" + s, Vector3.BACK, way * (13.0 * cos((t - 0.26) * TAU) + 20.0 * air))
+
+	turn(sk, "spine", Vector3.BACK, 11.0 * sway * steps)       # his body answers his hips
+	turn(sk, "chest", Vector3.UP, -10.0 * sway * steps - 44.0 * turning * twist)
+	turn(sk, "chest", Vector3.RIGHT, 5.0 * (1.0 - up) - 9.0 * tada)
+	turn(sk, "head", Vector3.BACK, -9.0 * sway * steps)
+	turn(sk, "head", Vector3.UP, 16.0 * turning * twist)
+	turn(sk, "head", Vector3.RIGHT, 6.0 * (1.0 - up) - 8.0 * tada)
+	var give := 0.05 * (up - 0.5) * (1.0 - leap) + 0.07 * air - 0.07 * crouch * leap
+	_swell(sk, "spine", Vector3(1.0 - give * 0.6, 1.0 + give, 1.0 - give * 0.6))
+	turn(sk, "hips", Vector3.UP, spin)                         # last, so his feet go round with him
 
 
 ## One moment of a step, `u` through the loop.
@@ -278,6 +370,11 @@ static func _leg(sk: Skeleton3D, side: String, u: float, g: Dictionary, stood: V
 	var turned := Vector2(pivot.x * cos(a) + pivot.y * sin(a), -pivot.x * sin(a) + pivot.y * cos(a))
 	var ankle := Vector3(stood.x * float(g["apart"]), stood.y + (float(g["legs"]) - 1.0) * 0.2 - SOLE + up - turned.y, z + pivot.x - turned.x)
 
+	_plant(sk, side, ankle, a, 7.0)
+
+
+## Bends a leg to put its ankle at `ankle`, the foot tipped `a` radians (toes down) and turned out `out` degrees.
+static func _plant(sk: Skeleton3D, side: String, ankle: Vector3, a: float, out: float) -> void:
 	var thigh := sk.find_bone("thigh" + side)
 	var shin := sk.find_bone("shin" + side)
 	var foot := sk.find_bone("foot" + side)
@@ -299,7 +396,7 @@ static func _leg(sk: Skeleton3D, side: String, u: float, g: Dictionary, stood: V
 		_swing(sk, shin, end - knee, hip + to - knee)
 		aim += (ankle - _at(sk, foot).origin) * 0.8
 	var parent := _at(sk, sk.get_bone_parent(foot)).basis.get_rotation_quaternion()
-	var toes_out := Quaternion(Vector3.UP, deg_to_rad(7.0 if side == ".L" else -7.0))
+	var toes_out := Quaternion(Vector3.UP, deg_to_rad(out if side == ".L" else -out))
 	sk.set_bone_pose_rotation(foot, parent.inverse() * toes_out * Quaternion(Vector3.RIGHT, a) * flat)
 
 
