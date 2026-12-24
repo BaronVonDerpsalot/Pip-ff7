@@ -345,9 +345,10 @@ square: Committee Hall, Festival Kitchen
 name: Treasurer Pellicott
 away: flag:organ_sneaked + flag:tiptoe_night + !flag:tiptoe_morning
 scene: wk_pellicott_tiptoe | ask_pellicott
+# The Treaty question first: below the pots it could never be asked once he had them, and Nutley's quest stuck.
+case: flag:treaty_asked + !flag:treaty_pellicott | wk_pellicott_treaty res://lines/wickwater.txt | treaty_pellicott
 case: flag:tiptoe_paid | wk_pellicott_tiptoe_after res://lines/wickwater.txt
 case: flag:tiptoe_given | wk_pellicott_tiptoe_waiting res://lines/wickwater.txt
-case: flag:treaty_asked + !flag:treaty_pellicott | wk_pellicott_treaty res://lines/wickwater.txt | treaty_pellicott
 case: ch:wk_festival_prep + !flag:tiptoe_given | wk_pellicott_tiptoe res://lines/wickwater.txt | tiptoe_given
 case: flag:treaty_pellicott | wk_pellicott_after res://lines/wickwater.txt
 talk: wk_pellicott_hello res://lines/wickwater.txt
