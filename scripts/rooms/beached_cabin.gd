@@ -105,7 +105,7 @@ func _chair_and_otter() -> void:
 			KitForms.ball(holder, 0.07, KitForms.paint(Color("3a3444"), 0.01), Vector3(sx * 0.38, 0.06, sz * 0.36))
 	_otter = creature("otter", "", 1.0, Vector3.ZERO, 0.0, "sit_doze")
 	_otter.reparent(holder)
-	_otter.position = Vector3(0, 0.12, 0.1)
+	_otter.position = Vector3(0, 0.55, 0.15)   # on the seat, not in it
 	_chair = _slides(holder, -0.9, -0.75, 0.22, 0.55)
 	_chair["spot"] = {"at": Vector3.ZERO, "r": 1.1, "words": _otter_words, "call": _ask}
 	spots.append(_chair["spot"])

@@ -3,7 +3,7 @@
 	"format": 1,
 	"minigames": {
 		"frog_duet": {"own_music": true,"scene": "res://scenes/minigames/frog_duet.tscn", "title": "Frog duet", "done": "frog_duet_done", "dimension": "3d", "script": "res://scripts/minigames/frog_duet.gd"},
-		"mushroom_snake": {"scene": "res://scenes/minigames/mushroom_snake.tscn", "title": "Mushroom snake", "done": "mushroom_snake_done", "dimension": "3d"},
+		"mushroom_snake": {"own_music": true, "scene": "res://scenes/minigames/mushroom_snake.tscn", "title": "Mushroom snake", "done": "mushroom_snake_done", "dimension": "3d"},
 		"pip_platformer": {"scene": "res://scenes/minigames/pip_platformer.tscn", "title": "Pip's platformer", "done": "pip_platformer_done", "dimension": "3d"},
 		"band_awake": {"own_music": true,"scene": "res://scenes/minigames/band_awake.tscn", "title": "Keep the band awake", "done": "band_awake_done", "dimension": "3d", "script": "res://scripts/minigames/band_awake.gd"},
 		"tune_choir": {"own_music": true,"scene": "res://scenes/minigames/tune_choir.tscn", "title": "The frog choir", "done": "tune_choir_done", "dimension": "3d", "script": "res://scripts/minigames/tune_choir.gd"},

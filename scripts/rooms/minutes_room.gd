@@ -50,6 +50,8 @@ func _furnish() -> void:
 	_paper = words_on("", Vector3(PAPER.x - PAPER_SIZE.x / 2.0 + 0.2, PAPER.y + 0.66, z + 0.1), 0.0036)
 	_paper.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_paper.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_paper.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_paper.width = (PAPER_SIZE.x - 0.4) / _paper.pixel_size
 	_owl_desk()
 	furniture("bookcaseClosed", Vector3(3.55, 0, -1.2), -90.0)
 	furniture("bookcaseClosed", Vector3(3.55, 0, 0.2), -90.0)
@@ -126,12 +128,28 @@ func _type(delta: float) -> void:
 	if _typing == "":
 		return
 	_typed += delta * LETTERS_A_SECOND
-	var up := _written.slice(maxi(_written.size() - LINES_UP + 1, 0))
-	up.append(_typing.left(int(_typed)))
-	_paper.text = "\n".join(up)
+	_paper.text = "\n".join(_fitting(_typing.left(int(_typed))))
 	if _typed >= _typing.length() + 12:   # a breath after each
 		_written.append(_typing)
 		_typing = ""
+
+
+## The newest minutes that fit on the paper, the one being written last: a long one takes two rows or more.
+func _fitting(last: String) -> Array[String]:
+	var up: Array[String] = [last]
+	var rows := _rows(_typing)   # the whole of it, so nothing jumps as it is written
+	for i in range(_written.size() - 1, -1, -1):
+		rows += _rows(_written[i])
+		if rows > LINES_UP:
+			break
+		up.push_front(_written[i])
+	return up
+
+
+func _rows(words: String) -> int:
+	var one := _paper.font.get_height(_paper.font_size)
+	var all := _paper.font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, _paper.width, _paper.font_size)
+	return maxi(1, roundi(all.y / one))
 
 
 func _step(delta: float) -> void:
