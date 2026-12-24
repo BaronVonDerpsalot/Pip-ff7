@@ -51,8 +51,14 @@ func test_every_item_says_who_judges_it() -> void:
 	for it in ReviewList.items():
 		check(it.get("who", "") in ReviewList.GROUPS, "%s: \"who\" is not one of %s" % [it["id"], ReviewList.GROUPS])
 	var last := 0
+	var order: Array[String] = ["first"]
+	order.append_array(ReviewList.GROUPS)
+	var place := 0
 	for it in ReviewList.pending():
-		var at := ReviewList.GROUPS.find(ReviewList.who_of(it))
+		var at := order.find(ReviewList.group_of(it))
+		if it.has("first"):
+			check(int(it["first"]) >= place, "%s: the opening hour isn't in play order" % it["id"])
+			place = int(it["first"])
 		check(at >= last, "%s: the list isn't a group at a time" % it["id"])
 		last = at
 
