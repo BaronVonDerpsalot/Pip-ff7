@@ -16,6 +16,8 @@ const SONGS: Array[Array] = [
 	["res://local_music/choir/low.ogg", "res://local_music/choir/mid.ogg", "res://local_music/choir/high.ogg"],
 	["res://assets/music/nursery/brahms_lullaby.ogg"],
 ]
+## The night's own song, all five minutes of it: private as well. When it is there the performance is the film cut to it (NightFilm).
+const NIGHT_SONG := "res://local_music/choir/night_love.ogg"
 ## The buttons in lane order (left, bottom, top, right on a pad), under the right hand on J K I L. Made at run time, as PipMoves' are.
 const BUTTONS: Array[Array] = [[&"piano_x", JOY_BUTTON_X, KEY_J], [&"piano_a", JOY_BUTTON_A, KEY_K], [&"piano_y", JOY_BUTTON_Y, KEY_I],
 	[&"piano_b", JOY_BUTTON_B, KEY_L]]
@@ -111,12 +113,14 @@ var _warm := 0.0                # 0..1: how much the night has woken to it
 var _warm_to := 0.12
 var _hands: Array[Dictionary] = [{"x": 0.2, "to": 0.2, "dip": 0.0, "free": 0.0}, {"x": -0.2, "to": -0.2, "dip": 0.0, "free": 0.0}]
 var _hidden: Array[Node3D] = []
+var _abed: Array[Node3D] = []   ## everybody there is, also those indoors already
 var _light: OmniLight3D
 var _fill: OmniLight3D
 var _motes: MultiMesh
 var _seeds: Array[Vector4] = []
 var _view_t := -1.0
 var _view_from := []
+var _ground_at := 0.0           # the Green's height, which the film goes up from
 var _was_running := false
 var _per_note := 0.01           # how much of the murk a caught note is worth
 var _encore := false
@@ -129,6 +133,9 @@ var _beat_at := 0
 var _shots: Array[Dictionary] = []   # the ones this song has room for
 var _cuts := PackedFloat32Array()    # when each begins
 var _shot := 0
+var _film_song := false              # it is the song the film is cut to
+var film: NightFilm
+var _own_sky: Array[Node3D] = []    # its stars, halo and moon, which the film has better ones of
 var _spark := 0.0               # seconds until a note may leave the strings again
 var _skipped := false
 var _waving: Tween
@@ -168,7 +175,7 @@ static func ensure_actions() -> void:
 
 
 func ground_y(x: float, z: float) -> float:
-	return world.call("stage_ground", x, z) if world != null else 0.0
+	return (world.call("stage_ground", x, z) if world != null else 0.0) + (film.aloft if film != null else 0.0)
 
 
 func drives_pip() -> bool:
@@ -223,6 +230,9 @@ func _exit_tree() -> void:
 
 ## Everything back as it was, for the scene's end.
 func gone() -> void:
+	if film != null:
+		film.queue_free()
+		film = null
 	exit()
 	_pip_here = false
 	if _pip_face != null:
@@ -234,6 +244,7 @@ func gone() -> void:
 		if is_instance_valid(n):
 			n.visible = true
 	_hidden.clear()
+	_abed.clear()
 	queue_free()
 
 
@@ -242,21 +253,35 @@ func gone() -> void:
 func _send_to_bed() -> void:
 	if world == null or _state == "playing" or not is_inside_tree():
 		return
+	hide_everyone()
+	get_tree().create_timer(1.5).timeout.connect(_send_to_bed)
+
+
+func hide_everyone() -> void:
 	var up: Array[Node3D] = world.call("stage_bodies", global_position, ASLEEP)
 	var firefly := world.get_node_or_null(^"FireflyCompanion") as Node3D
 	if firefly != null:
 		up.append(firefly)
-	for n in up:
-		if n.visible:
+	_abed = up
+	_keep_abed()
+
+
+## Their day goes on regardless (NpcRoutines), so somebody comes out of a door every so often: back in with them.
+func _keep_abed() -> void:
+	for n in _abed:
+		if is_instance_valid(n) and n.visible:
 			n.visible = false
-			_hidden.append(n)
-	get_tree().create_timer(1.5).timeout.connect(_send_to_bed)
+			if not _hidden.has(n):
+				_hidden.append(n)
 
 
 # --- The song -------------------------------------------------------------------------------------------------
 
 func _load_song() -> void:
-	for song: Array in SONGS:
+	var songs := SONGS.duplicate()
+	if foe == null and not NightFilm.never:
+		songs.push_front([NIGHT_SONG])
+	for song: Array in songs:
 		_streams.clear()
 		for path: String in song:
 			var part := recorded(path)
@@ -264,6 +289,7 @@ func _load_song() -> void:
 				part.loop = false
 				_streams.append(part)
 		if _streams.size() == song.size():
+			_film_song = song[0] == NIGHT_SONG
 			break
 	var gap := 1.6 if MinigameAssist.easy() else 1.0
 	var span := FIGHT if foe != null else 0.0
@@ -295,6 +321,8 @@ func _put_on() -> void:
 	_beat_at = 0
 	if foe == null:
 		_plan_shots()
+		if _film_song or NightFilm.always:
+			film = NightFilm.make(self)
 		return
 	_add_notes(0.0)
 	_per_note = 1.0 / maxf(_notes.size() * ENOUGH, 1.0)
@@ -360,7 +388,9 @@ func _accompany(strike: Dictionary, now: float) -> void:
 	var hand := _hands[1 if right else 0]
 	if foe == null:   # every key he plays goes down, and the clear ones leave the strings as a spark
 		piano.strike(along)
-		if right and strike.hard > 0.5 and _spark <= 0.0:
+		if film != null:
+			film.note(along, strike.hard)
+		if film == null and right and strike.hard > 0.5 and _spark <= 0.0:
 			_spark = 0.8
 			_let_go(COLOURS[clampi(int(along * 8.0), 0, 7)], strike.hard > 0.85)
 	if now < float(hand.free) or right and _thin > 0.0:
@@ -600,7 +630,10 @@ func play() -> void:
 		_offer_skip()
 	_view_t = 0.0
 	_view_from = _camera_now()
+	_ground_at = global_position.y
 	clock.start()
+	if film != null and NightFilm.stills_wanted():
+		await film.stills()
 	await song_done
 	if _skip_button != null:
 		_skip_button.queue_free()
@@ -713,6 +746,7 @@ func _step(delta: float) -> void:
 		if not _pip_face.wander:
 			_pip_face.gaze = Vector2.ZERO
 	piano.flame.scale.y = 2.1 + 0.25 * sin(_clock * 13.0)
+	_keep_abed()
 	_thin_tune(delta)
 	_step_body(delta, now)
 	_step_motes()
@@ -748,13 +782,15 @@ func _step_body(delta: float, now: float) -> void:
 				if n.state == "" and int(n.lane) / 4 == i:
 					_hands[i].to = _hand_x((n.lane + 0.5) / 8.0, i == 1)
 					break
-		var film: Dictionary = _shots[_shot] if foe == null and not _shots.is_empty() else {}
-		body.head_turn = lerpf(body.head_turn, -16.0 - 8.0 * sin(now * 0.37), minf(1.0, delta * 1.5))   # a little our way
+		var shot: Dictionary = film.pose() if film != null else (_shots[_shot] if foe == null and not _shots.is_empty() else {})
+		body.head_turn = lerpf(body.head_turn, float(shot.get("turn", -16.0)) - 8.0 * sin(now * 0.37), minf(1.0, delta * 1.5))   # a little our way
+		if film != null:
+			body.smile = lerpf(body.smile, float(shot.get("smile", 0.25)), minf(1.0, delta * 2.0))
 		body.sway = lerpf(body.sway, 4.5 * sin(now * 0.85) + 14.0 * (_hands[0].x + _hands[1].x), minf(1.0, delta * 3.0))
 		body.lean = lerpf(body.lean, 7.0 + 3.0 * sin(now * 0.43) + 3.0 * _warm, minf(1.0, delta * 2.0))
-		body.head_down = lerpf(body.head_down, float(film.get("head", 11.0)) + 7.0 * sin(now * 0.31), minf(1.0, delta * 2.0))
+		body.head_down = lerpf(body.head_down, float(shot.get("head", 11.0)) + 7.0 * sin(now * 0.31), minf(1.0, delta * 2.0))
 		var shut := 1.0 if sin(now * 0.31 + 0.9) > 0.55 and now > 12.0 else 0.0
-		body.eyes_shut = move_toward(body.eyes_shut, float(film.get("eyes", shut)), delta * 2.5)
+		body.eyes_shut = move_toward(body.eyes_shut, float(shot.get("eyes", shut)), delta * 2.5)
 		body.swing = lerpf(body.swing, sin(now * 1.7) * 0.7, minf(1.0, delta * 3.0))
 	else:
 		body.sway = lerpf(body.sway, 0.0, minf(1.0, delta * 1.5))
@@ -783,7 +819,9 @@ func _camera_now() -> Array:
 
 
 func _drift() -> void:
-	if foe == null:
+	if film != null:
+		_roll()
+	elif foe == null:
 		_film()
 	else:
 		_circle()
@@ -815,6 +853,22 @@ func _beat_near(at: float) -> float:
 	return best
 
 
+## The night's film: it is told the time in the song, and says where the camera is. A film of a few seconds runs all of it, fast.
+func _roll() -> void:
+	var over := _state != "playing"
+	var whole := NightFilm.BARS * NightFilm.BAR
+	var now := whole + _view_t if over else (_now() * whole / _end if only_seconds > 0.0 else _now())
+	film.show_at(maxf(now, 0.0), 0.0 if over else _on_beat)
+	global_position.y = _ground_at + film.aloft
+	var see := film.camera()
+	if film.shot == 0:
+		var out := smoothstep(0.0, 1.0, _view_t / 7.0)
+		for i in 3:
+			see[i] = lerp(_view_from[i], see[i], out)
+	_look_from(see[0], see[1], see[2], see[3])
+	film.follow(world.get("_cam"))
+
+
 ## The performance: each shot is one slow move, and the next is a cut. The first grows out of wherever the scene left the camera,
 ## and the last comes to rest with the song and stays there. Skipped, it goes straight to that rest.
 func _film() -> void:
@@ -840,12 +894,12 @@ func _film() -> void:
 	_look_from(at, on, wide)
 
 
-func _look_from(at: Vector3, on: Vector3, wide: float) -> void:
+func _look_from(at: Vector3, on: Vector3, wide: float, up := Vector3.UP) -> void:
 	var cam: Camera3D = world.get("_cam")
 	var focus := to_global(on)
 	cam.global_position = to_global(at)
 	cam.fov = wide
-	cam.look_at(focus, Vector3.UP)
+	cam.look_at(focus, up)
 	world.set("_cam_focus", focus)
 
 
@@ -927,17 +981,18 @@ func _build_sky() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.custom_aabb = AABB(Vector3.ONE * -250.0, Vector3.ONE * 500.0)
 	add_child(mi)
+	_own_sky.append(mi)
 	var toward := Vector3(-0.42, 0.36, -1.0).normalized() * 230.0
 	var halo := QuadMesh.new()
 	halo.size = Vector2.ONE * 95.0
 	var halo_mat := _sky_light(soft)
 	halo_mat.albedo_color = Color(0.16, 0.2, 0.36)
 	halo_mat.vertex_color_use_as_albedo = false
-	_part(self, halo, toward * 1.01, halo_mat)
+	_own_sky.append(_part(self, halo, toward * 1.01, halo_mat))
 	var moon := SphereMesh.new()
 	moon.radius = 9.0
 	moon.height = 18.0
-	_part(self, moon, toward, _glow(Color("fff6dc")))
+	_own_sky.append(_part(self, moon, toward, _glow(Color("fff6dc"))))
 
 
 func _sky_light(soft: Texture2D) -> StandardMaterial3D:

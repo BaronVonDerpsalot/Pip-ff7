@@ -7,7 +7,17 @@ The game with notes to catch is only in `murk_push` ("Against the murk", below).
 - **The scene** is `== night_piano` in `lines/cutscenes.txt`: its shots, its two lines and its timing are all there. The `piano` step does the rest: `piano set <x,z>`, then `look`, `sit`, `play`, `gaze`, `wave`, `down`, `gone`, in that order. `wave &` runs on under his line, and `down` waits for his arm.
 - **The code** is in `scripts/night/`: `night_piano.gd` (the performance, the game and Pip's acting), `song_chart.gd` (the notes), `pip_pianist.gd` (his pose, laid over the idle loop; no clip and no change to his rig), `grand_piano.gd` (the piano, built from simple shapes).
 
-## The performance
+## The film (the night's own song)
+When `local_music/choir/night_love.ogg` is there (5:19 of "Mystery of Love", private, made for this), the performance is a film cut to it: `NightFilm`, `scripts/night/night_film.gd`. Without it the shorter performance below plays, as before.
+- **What happens:** a velvet curtain opens on the moon (bars 4 to 12), the notes wind up out of the strings (24), the piano leaves the ground on its own piece of the Green (40), up through lanterns (44), across the moon (57), through the cloud (61), sails on it (72), and at the loudest part has fireworks and rings of lanterns (87 to 96). Then nothing: the stars draw a leaf (97 to 103). He comes down (107), lands (116), and the lights go out one by one. A leaf comes down on his head.
+- **It is told the time and shows what belongs there.** The song is exactly 100 beats a minute, so everything is written in bars of 2.4 s. `SHOTS` is the camera, `TRACKS` every number that changes (how high, how many lanterns, how much wind), `COLOURS` the sky, the cloud and the light. To move a moment, change its bar.
+- **Space:** everything is in the piano's own space, and the whole of `NightPiano` goes up (`aloft`). Pip is put on the ground by `ground_y`, which adds it. The lanterns, blossom and notes are placed by their shaders (`film_*.gdshader`), so they cost no script time.
+- **The moon is hung for each shot** (`moon`: degrees right of and above the middle of the picture, and its size). It isn't in one place, and nobody has ever minded that in a film.
+- **Light:** it tints the village's own ambient and sun, and gives them back in `_exit_tree`. Pip isn't lit by lights but by what is in `FairyLights.lamp_lights`, so its two lamps are put in there, brighter than white.
+- **To look at it:** the command in "Looking at it" with `--film-at=5,46,93 --film-to=/tmp/s` in place of `--song` saves a picture at each of those bars, and closes. `--film-at=all` takes two of every shot. `--song=40` runs the whole film in 40 seconds.
+- **The song file** is on the user's PC and in the project files (`night-piano/choir/`), never in the repo. It has to be in `local_music/choir/` before a gift build is made: an update can't bring it.
+
+## The performance without it
 - **The shots** are `SHOTS` in `night_piano.gd`: each is one slow move (where from and to, looking at what, how wide), and the next is a cut on the nearest beat. The first grows out of wherever the scene left the camera; the last comes to rest with the song. About 11 seconds each (`SHOT_SECONDS`), so the private track gets all 17 and the lullaby 8, spread through the list. `share` makes one longer, `eyes` and `head` pose his face for it.
 - **Skip** is small, in the bottom black bar: Cancel, or a click. It goes straight to the last shot, and he still says hi.
 - Every strike in the song presses its key, and the clear ones leave the strings as a spark. The fireflies gather as it goes on.
@@ -41,6 +51,9 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_comp
 `--song=<seconds>` is how much of the song to play, by itself; a film goes round all the camera shots in that time. Add `cutscene:festival_lights,cutscene:general_glimpse,cutscene:dream_of_her` to the flags, or those play too. Probes play 6 seconds. Tests: `-- only=night_piano`.
 
 ## Gotchas
+- 2026-12-24: his shut-eye pose leaves a slit of white from close by. `eyes_shut` 1.2 closes it (the turn goes a little past the blink's).
+- 2026-12-24: the top of his head is 0.66 m over his head bone when he stands 1.03 m tall, so anything put on his head goes higher than it looks.
+- 2026-12-24: in a cloud still of the real village, set the flag `cutscene:night_piano` if you start the scene by hand, or its trigger starts it a second time on top.
 - 2026-12-22: the lid of a grand opens to the player's right, so film from there (`FACING` 94). From the tail end the lid and the case hide Pip and his hands.
 - 2026-12-22: sitting lifts his shoulders by 0.85 of his model's units. Give arm targets for the pose he is in, or a wave ends up as a fist under his chin.
 - 2026-12-22: his arms are short (1.03 to the wrist). A hand beside his cheek needs x of about 1.2, just past the side of his head.

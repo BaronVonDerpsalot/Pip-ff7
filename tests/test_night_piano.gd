@@ -48,6 +48,7 @@ class HandClock extends BeatClock:
 
 
 func _open(seconds: float) -> void:
+	NightFilm.never = not NightFilm.always   # the private song may be on this machine
 	_world = FakeDistrict.new()
 	add_child(_world)
 	_night = NightPiano.bring(_world, Vector3.ZERO, seconds)
@@ -61,6 +62,7 @@ func _open(seconds: float) -> void:
 
 
 func _close() -> void:
+	NightFilm.never = false
 	_night.gone()
 	await frames(2)
 	_world.queue_free()
@@ -250,3 +252,46 @@ func test_pip_and_the_village_come_back() -> void:
 			"Pip still sits as if at a piano")
 	_world.queue_free()
 	await frames(2)
+## The night's film (NightFilm): every shot gets its turn, the piano goes up over the cloud and comes back down to where it stood, and what it
+## did to the village's light and sky is put back.
+func test_the_film_goes_up_and_comes_home() -> void:
+	NightFilm.always = true
+	await _open(40.0)
+	var seen := {}
+	var high := [0.0]
+	await _run(func(_now: float) -> void:
+		if _night.film != null:
+			seen[_night.film.shot] = true
+			high[0] = maxf(high[0], _night.global_position.y))
+	check(seen.size() == NightFilm.SHOTS.size(), "only %d of %d shots were on" % [seen.size(), NightFilm.SHOTS.size()])
+	check(high[0] > NightFilm.CLOUD, "the piano never got over the cloud (%.1f m)" % high[0])
+	_night._process(STEP)
+	check(absf(_night.global_position.y) < 0.001, "it didn't come home (%.2f m up)" % _night.global_position.y)
+	check(_night.film.shot == NightFilm.SHOTS.size() - 1, "it doesn't rest on its last shot")
+	NightFilm.always = false
+	await _close()
+
+
+## Skip, with him right up in the sky: he is on the Green at once.
+func test_skip_in_the_sky_lands_him() -> void:
+	NightFilm.always = true
+	await _open(40.0)
+	await _run(func(now: float) -> void:
+		if now > 25.0:
+			check(_night.film.aloft > 50.0, "he isn't up there to be skipped")
+			_night._skip())
+	_night._process(STEP)
+	check(absf(_night.global_position.y) < 0.001, "he was left %.1f m up" % _night.global_position.y)
+	NightFilm.always = false
+	await _close()
+
+
+## The film's tables run forwards, and every shot is there to be cut to.
+func test_the_film_is_in_order() -> void:
+	for i in range(1, NightFilm.SHOTS.size()):
+		check(NightFilm.SHOTS[i].bar > NightFilm.SHOTS[i - 1].bar, "%s is out of order" % NightFilm.SHOTS[i].id)
+	for track: String in NightFilm.TRACKS:
+		var keys: Array = NightFilm.TRACKS[track]
+		for i in range(1, keys.size()):
+			check(keys[i][0] > keys[i - 1][0], "%s goes back at bar %.1f" % [track, keys[i][0]])
+	check(NightFilm.at_bar("aloft", NightFilm.BARS) == 0.0 and NightFilm.SHOTS[-1].bar < NightFilm.BARS, "it doesn't end on the ground")
