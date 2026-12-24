@@ -585,8 +585,22 @@ beat 4
 shot 4,192 30 160 20 0 up=1.5 fov=46
 shot 4,190 52 100 40 9 up=1 fov=48 &
 stomp toad_stomper 8 push=6
-# THE PIANO GOES HERE (N1: it plays the murk to a standstill, and hands over with it small, about 0.4, and still)
+# Pip's piano against the murk: the player's part. How it plays: docs/recipes/night-piano.md, "Against the murk".
+shot Pip 4.8 170 5 0 up=1.0 fov=42
+(It's holding still. Nearly. But nobody can stamp for ever, and the big feet are getting tired. By the pond stands the band's piano, with nobody at it.)
+Pip: I know a song!
+Firefly: That'll do it! Right on the beat, Pip, every note. Push it back till it stops!
+piano set -8.6,194.2 turn=116 murk
+place Pip -8.4,194.9 200
+shot -8.4,194.2 6.6 100 9 0 up=1.5 fov=50
+shot -8.4,194.2 5.4 118 7 3 up=1.4 fov=50 &
+piano sit
+piano play
+(It has stopped. It is standing quite still, with its mouth open.)
+piano down
+piano gone
 place Pip 6.5,200 160
+music band 1
 stomp toad_stomper 24 push=1 &
 shot Pip 4.4 172 5 0 up=1.0 fov=42
 Pip [happy]: It's stopped! It's holding still! Firefly, it's DINNER!

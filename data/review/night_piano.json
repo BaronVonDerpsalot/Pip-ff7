@@ -3,11 +3,10 @@
 	"title": "The piano that night",
 	"look": [
 		"After the finale it goes dark and starts by itself. Pip finds a piano on the Bandstand Green, sits down and plays.",
-		"Play along with the arrows and the four buttons (J K I L on the keyboard, X A Y B on a pad). Nobody can fail.",
-		"When the song ends he looks at you, waves, and goes on his way. Does the wave feel right? Do the notes sit on the music?",
-		"The piano is a new carved wooden grand, with the keys still going down as he plays. Better than the plain one?"
+		"Play along with the arrows and the four buttons (J K I L on the keyboard, X A Y B on a pad). Every note is on the beat now, and the row pulses with it. Do your presses land right?",
+		"He plays it against the murk earlier now. Is the whole song again still welcome here, or should this be shorter?"
 	],
-	"pr": 538,
+	"pr": 634,
 	"card": "THE-287",
 	"added": "2026-12-22",
 	"order": -181,
@@ -23,5 +22,5 @@
 			-10
 		]
 	},
-	"rev": 2
+	"rev": 3
 }

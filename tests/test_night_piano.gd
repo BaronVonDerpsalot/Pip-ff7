@@ -123,6 +123,68 @@ func test_arrows_and_buttons_catch() -> void:
 	await _close()
 
 
+## Every note is on the beat or half way between two, and is heard where it is asked for.
+func test_notes_are_on_the_beat() -> void:
+	var parts: Array[AudioStream] = [load(NightPiano.SONGS[-1][0])]
+	var chart := SongChart.listen(parts, 1.0)
+	check(chart.beats.size() > 80, "only %d beats found" % chart.beats.size())
+	var gap := (chart.beats[-1] - chart.beats[0]) / (chart.beats.size() - 1)
+	check(absf(gap - 60.0 / 76.0) < 0.01, "the lullaby is at 76 a minute, not %.1f" % (60.0 / gap))
+	for n in chart.notes:
+		var off := 9.0
+		for i in chart.beats.size() - 1:
+			off = minf(off, minf(absf(n.t - chart.beats[i]), absf(n.t - (chart.beats[i] + chart.beats[i + 1]) * 0.5)))
+		check(off < 0.035, "a note at %.2f is %d ms off the beat" % [n.t, roundi(off * 1000.0)])
+		check(chart.strikes.any(func(s: Dictionary) -> bool: return absf(s.t - n.t) < 0.035), "nothing is heard at %.2f" % n.t)
+
+
+## A player whose sound is late gets used to: presses all late by the same amount end up dead on.
+func test_a_late_screen_is_allowed_for() -> void:
+	await _open(40.0)
+	await _run(func(now: float) -> void:
+		for n: Dictionary in _night._notes:
+			if n.state == "" and now - n.t >= 0.09 and now - n.t < 0.09 + STEP:
+				_night._press_lane(n.lane))
+	check(_night._lean > 0.05, "presses always 0.1 s late aren't allowed for (%.3f)" % _night._lean)
+	check(_night._notes[-1].get("dead_on", false), "the last of them still isn't dead on")
+	await _close()
+
+
+func _open_on_murk(seconds := 0.0) -> MurkWall:
+	_world = FakeDistrict.new()
+	add_child(_world)
+	var murk := MurkWall.new()
+	_world.add_child(murk)
+	_night = NightPiano.bring(_world, Vector3(-8, 0, 4), seconds, 116.0, murk)
+	_night.set_process(false)
+	(_night.clock as BeatClock).stop()
+	var hand := HandClock.new()
+	_night.add_child(hand)
+	hand.set_process(false)
+	_night.clock = hand
+	await frames(2)
+	return murk
+
+
+## Played well the murk goes down before the song is up; not played at all, it creeps in, the song goes on, and it still ends.
+func test_the_murk_is_beaten() -> void:
+	var murk := await _open_on_murk()
+	check(_world.asleep.visible, "the village went to bed with the murk there")
+	_night.autopilot = true
+	await _run()
+	var well := _night._now()
+	check(_night.foe_left <= 0.0 and well < NightPiano.FIGHT, "played perfectly it took %.0f s" % well)
+	await frames(2)
+	await _close()
+	murk = await _open_on_murk()
+	var worst := [100.0]
+	await _run(func(_now: float) -> void: worst[0] = minf(worst[0], murk.lip))
+	check(worst[0] < 14.0, "the murk never came near (%.1f m)" % worst[0])
+	check(_night._now() > NightPiano.FIGHT, "the song didn't go on")
+	check(_night.foe_left <= 0.0, "it was still standing at the end")
+	await _close()
+
+
 func test_nobody_fails() -> void:
 	await _open(30.0)
 	_world.asleep.visible = true

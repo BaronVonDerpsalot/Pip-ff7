@@ -6,9 +6,9 @@ func test_every_word_has_a_verse_with_it_in() -> void:
 	check(RapBook.words().size() >= 9, "too few words to pick three goes of three cards")
 	for word in RapBook.words():
 		var verse := RapBook.lines(word)
-		check(verse.size() == RapBook.VERSE, "%s has %d lines" % [word, verse.size()])
+		check(verse.size() == RapBook.EACH, "%s has %d lines" % [word, verse.size()])
 		check(" ".join(verse).contains(word.to_upper()), "%s isn't in its own verse in capitals" % word)
-	for part in ["lost", "end_1", "end_2"]:
+	for part in ["lost", "end_1", "end_2", "open_1", "open_2", "hook"]:
 		check(RapBook.lines(part).size() == RapBook.VERSE, "%s isn't four lines" % part)
 	for part in ["rap_ask", "rap_got", "rap_missed", "rap_misheard", "rap_stall"]:
 		check(not RapBook.lines(part).is_empty(), "%s isn't written" % part)
@@ -22,7 +22,7 @@ func test_he_makes_do_with_words_he_knows() -> void:
 		check(three[1] == "spoon", "he misheard one he knew: %s" % three[1])
 		check(three[0] != three[1] and three[1] != three[2] and three[0] != three[2], "the same word twice: %s" % [three])
 		var rap := RapBook.rap(three)
-		check(rap.size() == 16 and not " ".join(rap).contains("{"), "the rap isn't sixteen whole lines")
+		check(rap.size() == RapBook.LONG and not " ".join(rap).contains("{"), "the rap isn't forty whole lines")
 
 
 func test_the_rhyme_lands_on_the_beat() -> void:
@@ -32,6 +32,34 @@ func test_the_rhyme_lands_on_the_beat() -> void:
 		check(t.size() == 1 or is_equal_approx(t[-1], RapWords.RHYME), "'%s' ends off the beat" % line)
 		for i in range(1, t.size()):
 			check(t[i] > t[i - 1], "two words at once in '%s'" % line)
+
+
+func test_every_line_has_its_four_beats() -> void:
+	var parts := RapBook.words()
+	parts.append_array(["lost", "end_1", "end_2", "open_1", "open_2", "hook"])
+	for part in parts:
+		for line in RapBook.lines(part):
+			var words := line.split(" ", false)
+			var on := Array(words).filter(func(w: String) -> bool: return w.contains("*"))
+			check(on.size() == 4 and words[-1].contains("*"), "not four beats ending on the rhyme: %s" % line)
+			var t := RapWords.times(words)
+			var beat := 0.0
+			for i in words.size():
+				check(i == 0 or t[i] > t[i - 1], "two words at once: %s" % line)
+				if words[i].contains("*"):
+					check(is_equal_approx(t[i], beat), "'%s' is off the beat in: %s" % [words[i], line])
+					beat += 1.0
+			check(t[0] > -1.0, "it starts before the line in front has ended: %s" % line)
+			var before := 0
+			for tick in RapWords.ticks(words, t):
+				before += 1 if tick.x < -0.01 else 0
+			check(before <= 2, "more than two syllables of run-up: %s" % line)
+
+
+func test_syllables() -> void:
+	var want := {"ice": 1, "puddle": 2, "TUESDAY,": 2, "everyone's": 3, "asked": 1, "wanted": 2, "something.": 2, "the": 1, "I": 1, "opposite.\"": 3}
+	for word: String in want:
+		check(RapWords.syllables(word) == want[word], "%s has %d" % [word, RapWords.syllables(word)])
 
 
 func test_only_her_words_are_big() -> void:

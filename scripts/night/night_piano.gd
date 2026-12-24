@@ -4,7 +4,10 @@ extends RhythmStage3D
 ## looking, and plays. Notes come out of the strings to a row of arrows and buttons at the foot of the picture; what the
 ## player catches is the tune. Nobody can fail it: a missed note thins the tune for a moment, and someone who only wants to
 ## watch may. The scene itself is `== night_piano` in lines/cutscenes.txt, whose `piano ...` steps (Cinema3D) call the
-## functions here in turn. How-to and what the music may be: docs/recipes/night-piano.md.
+## functions here in turn.
+## It is also how the murk is beaten (`== murk_push`): set down with `foe`, the murk stands over him while he plays, each note
+## caught pushes it back and each one missed lets it creep in. If it is still standing when the song should end, the song goes
+## on until it isn't: that can take longer, but it can't be lost. How-to and what the music may be: docs/recipes/night-piano.md.
 ## Controls: move_* for the arrows, piano_* (pad X A Y B, keys J K I L) for the buttons.
 
 ## The song: the first of these that is on this machine. The first is private (docs/recipes/music.md).
@@ -31,6 +34,24 @@ const LISTENING := 6
 const FACING := 94.0
 const PIANO_AT := Vector3(-0.5, 0, -0.2)
 const STAND_AT := Vector3(-0.98, 0, 0.06)
+## His song against the murk: about how many seconds of it, and how much longer it may go on if the murk is still up.
+const FIGHT := 66.0
+const ENCORE := 40.0
+## The share of the notes that beats it in time, and what a miss gives back, in notes.
+const ENOUGH := 0.85
+const GIVES_BACK := 0.35
+## Where the murk stands at its strongest and once it is beaten: how high, and how many metres off its front is.
+const MURK_STRONG := Vector2(0.98, 13.0)
+const MURK_BEATEN := Vector2(0.42, 23.0)
+## Notes caught running for a great push.
+const RUN := 8
+## Presses that all land early or all late are the screen or the speakers, not the player: up to this much is allowed for.
+const LEAN := 0.09
+const FIGHT_SECONDS := 9.0
+const FIGHT_VIEWS: Array[Array] = [
+	[Vector3(0.7, 1.3, 5.0), Vector3(-0.2, 1.5, 0.0), 52.0], [Vector3(0.2, 1.1, 4.6), Vector3(-0.2, 1.45, 0.0), 52.0],
+	[Vector3(1.9, 1.0, 4.2), Vector3(-0.3, 1.5, 0.0), 54.0], [Vector3(-1.8, 1.6, 4.4), Vector3(-0.3, 1.35, 0.0), 52.0],
+	[Vector3(0.5, 2.2, 6.0), Vector3(-0.2, 1.6, 0.0), 54.0]]
 ## Metres round the piano with nobody up.
 const ASLEEP := 70.0
 ## The camera's drift through the song: each is a place to be, a point to look at and how wide.
@@ -50,6 +71,9 @@ var world: Node3D
 var piano: GrandPiano
 var body: PipPianist
 var chart: SongChart
+## The murk, when it is what he is playing against.
+var foe: MurkWall
+var foe_left := 1.0             # 1 all of it, 0 beaten
 
 var _listener := -1             # the thread working out the chart
 var _streams: Array[AudioStream] = []
@@ -73,19 +97,30 @@ var _seeds: Array[Vector4] = []
 var _view_t := -1.0
 var _view_from := []
 var _was_running := false
+var _per_note := 0.01           # how much of the murk a caught note is worth
+var _encore := false
+var _told: Array[String] = []
+var _telling := 0.0
+var _errs: Array[float] = []    # how late the last presses were
+var _lean := 0.0
+var _on_beat := 0.0             # 1 on each beat of the song, falling
+var _beat_at := 0
 
 
 # --- Bringing it and taking it away -------------------------------------------------------------------------
 
-## Stands the piano on the ground of `district` at `at`, and sends everyone to bed.
-static func bring(district: Node3D, at: Vector3, seconds := 0.0) -> NightPiano:
+## Stands the piano on the ground of `district` at `at`, and sends everyone to bed, unless it is to be played against `murk`.
+## `turn` (degrees) is which way it is watched from: 0 from the south.
+static func bring(district: Node3D, at: Vector3, seconds := 0.0, turn := 0.0, murk: MurkWall = null) -> NightPiano:
 	var night := NightPiano.new()
 	night.name = "NightPiano"
 	night.world = district
 	night.only_seconds = seconds
 	night.place_pip = district.call("pip_node")
 	district.add_child(night)
+	night.foe = murk
 	night.global_position = at
+	night.global_rotation.y = deg_to_rad(turn)
 	night.enter(night, night.global_transform)
 	return night
 
@@ -146,8 +181,9 @@ func _build() -> void:
 	body.shut_lids = PipLoops.lids()
 	skeleton.add_child(body)
 	_build_motes()
-	_build_sky()
-	_send_to_bed()
+	if foe == null:
+		_build_sky()
+		_send_to_bed()
 	_load_song()
 
 
@@ -202,7 +238,8 @@ func _load_song() -> void:
 		if _streams.size() == song.size():
 			break
 	var gap := 1.6 if MinigameAssist.easy() else 1.0
-	_listener = WorkerThreadPool.add_task(func() -> void: chart = SongChart.listen(_streams, gap))
+	var span := FIGHT if foe != null else 0.0
+	_listener = WorkerThreadPool.add_task(func() -> void: chart = SongChart.listen(_streams, gap, span))
 
 
 func _put_on() -> void:
@@ -216,12 +253,27 @@ func _put_on() -> void:
 	clock.use_track(_together, 60.0, 0.0)
 	clock.loop_beats = 0.0
 	clock.lead_in = 1.6
-	_end = chart.seconds if only_seconds <= 0.0 else minf(only_seconds, chart.seconds)
+	_end = chart.seconds
+	if foe != null:
+		_end = minf(FIGHT, chart.seconds)
+		for b in chart.beats:   # it stops on a beat
+			if b >= FIGHT:
+				_end = minf(b + 0.05, chart.seconds)
+				break
+	if only_seconds > 0.0:
+		_end = minf(only_seconds, _end)
 	_notes.clear()
-	for n in chart.notes:
-		if n.t < _end - 0.3:
-			_notes.append({"t": n.t, "lane": n.lane, "hard": n.hard, "state": "", "gone": 0.0})
 	_next_strike = 0
+	_beat_at = 0
+	_add_notes(0.0)
+	_per_note = 1.0 / maxf(_notes.size() * ENOUGH, 1.0)
+
+
+## The chart's notes from `from` up to the end.
+func _add_notes(from: float) -> void:
+	for n in chart.notes:
+		if n.t >= from and n.t < _end - (0.0 if foe != null else 0.3):
+			_notes.append({"t": n.t, "lane": n.lane, "hard": n.hard, "state": "", "gone": 0.0})
 
 
 ## Seconds into the song.
@@ -229,10 +281,21 @@ func _now() -> float:
 	return clock.time_now()
 
 
+## How many beats of the song have gone by, for whoever dances to it; -1 when it isn't playing or keeps no beat.
+func song_beat() -> float:
+	if _state != "playing" or chart == null or _beat_at < 1 or _beat_at >= chart.beats.size():
+		return -1.0
+	var a := chart.beats[_beat_at - 1]
+	return _beat_at - 1 + clampf((_now() - a) / maxf(chart.beats[_beat_at] - a, 0.01), 0.0, 1.0)
+
+
 func _play_song(now: float) -> void:
 	while _next_strike < chart.strikes.size() and chart.strikes[_next_strike].t <= now:
 		_accompany(chart.strikes[_next_strike], now)
 		_next_strike += 1
+	while _beat_at < chart.beats.size() and chart.beats[_beat_at] <= now:
+		_beat_at += 1
+		_on_beat = 1.0
 	for n in _notes:
 		if n.t > now + LEAD:
 			break
@@ -241,14 +304,17 @@ func _play_song(now: float) -> void:
 			continue
 		if autopilot and now >= n.t:
 			_catch(n, true)
-		elif now > n.t + _near():
+		elif now - _lean > n.t + _near():
 			n.state = "miss"
+			_creep()
 			_missed += 1
 			_counts["miss"] += 1
 			combo = 0
 			_warm_to = maxf(_warm_to - 0.02, 0.1)
 			_thin = 0.0 if _missed >= LISTENING else 0.5
-	if now >= _end:
+	if foe != null and not _encore and foe_left > 0.0 and now >= _end - LEAD and only_seconds <= 0.0 and not chart.notes.is_empty():
+		_play_on()
+	if now >= _end or foe != null and foe_left <= 0.0 and _on_beat >= 1.0:   # beaten: it ends on the next beat
 		_finish()
 
 
@@ -277,7 +343,7 @@ func _press_lane(lane: int) -> void:
 	if _state != "playing":
 		return
 	_flash[lane] = maxf(_flash[lane], 0.55)
-	var now := _now()
+	var now := _now() - _lean
 	var best := {}
 	for n in _notes:
 		if n.t > now + _near():
@@ -286,6 +352,19 @@ func _press_lane(lane: int) -> void:
 			best = n
 	if not best.is_empty():
 		_catch(best, absf(best.t - now) <= DEAD_ON * BeatClock.window_scale())
+		_learn(now + _lean - best.t)
+
+
+## Moves the beat to where this player's presses fall, when a dozen of them agree. Only the judging moves, not the picture.
+func _learn(late: float) -> void:
+	_errs.append(late)
+	if _errs.size() > 12:
+		_errs.pop_front()
+	if _errs.size() < 6:
+		return
+	var ranked := _errs.duplicate()
+	ranked.sort()
+	_lean = move_toward(_lean, clampf(ranked[ranked.size() / 2], -LEAN, LEAN), 0.012)
 
 
 func _catch(n: Dictionary, dead_on: bool) -> void:
@@ -303,6 +382,67 @@ func _catch(n: Dictionary, dead_on: bool) -> void:
 	_hands[1 if right else 0].to = _hand_x(along, right)
 	_let_go(COLOURS[n.lane], dead_on)
 	Feel.rumble(&"tick")
+	if foe != null:
+		_strike_murk(n.lane, dead_on)
+
+
+# --- Against the murk -----------------------------------------------------------------------------------------
+
+## A caught note flies off the strings into the murk and knocks a piece out of it.
+func _strike_murk(lane: int, dead_on: bool) -> void:
+	foe_left = maxf(0.0, foe_left - _per_note * (1.12 if dead_on else 1.0) * (1.6 if _encore else 1.0))
+	var great := combo > 0 and combo % RUN == 0
+	foe.jolt(maxf(foe.shove, 3.2 if great else 0.9))
+	var from := to_local(piano.heart())
+	var side := lerpf(-5.0, 5.0, lane / 7.0)
+	var far := maxf(foe.lip - Vector2(global_position.x - foe.global_position.x, global_position.z - foe.global_position.z).length(), 2.0)
+	var to := Vector3(side, 1.6 + 0.35 * (lane % 4), -far - 0.6)
+	var ball := SphereMesh.new()
+	ball.radius = 0.16 if great else 0.09
+	ball.height = ball.radius * 2.0
+	ball.radial_segments = 12
+	ball.rings = 6
+	var bolt := _part(self, ball, from, _glow(COLOURS[lane].lightened(0.35)))
+	var tw := bolt.create_tween()
+	tw.tween_method(func(k: float) -> void: bolt.position = from.lerp(to, k) + Vector3(0, 1.1 * sin(k * PI), 0), 0.0, 1.0, 0.34)
+	tw.tween_callback(func() -> void:
+		_burst(to, COLOURS[lane], 26 if great else 9, 5.0 if great else 2.6, 0.09)
+		bolt.queue_free())
+	if great:
+		_shockwave(PIANO_AT + Vector3(0, 0.08, 0), COLOURS[lane], 7.0, 0.6)
+		_popup_flat("%d in a row!" % combo, Vector2(960, 640), GOLD, 1.1)
+		Feel.rumble(&"hit", 0.7)
+
+
+## Words under the murk's bar for a while.
+func _tell(lines: Array[String], secs: float) -> void:
+	_told = lines
+	_telling = secs
+
+
+func _creep() -> void:
+	if foe != null and not _encore:
+		foe_left = minf(1.0, foe_left + _per_note * GIVES_BACK)
+
+
+## The song should be over and the murk is still standing: on with it, and now each note counts for more.
+func _play_on() -> void:
+	_encore = true
+	var from := _end
+	_end = minf(_end + ENCORE, chart.seconds)
+	_add_notes(from)
+	_tell(["It's nearly gone. Keep playing!"], 3.5)
+
+
+func _step_foe(delta: float) -> void:
+	if foe == null or _state != "playing":
+		return
+	if foe._tw != null:
+		foe._tw.kill()
+		foe._tw = null
+	var k := minf(1.0, delta * 1.6)
+	foe.rise = lerpf(foe.rise, lerpf(MURK_BEATEN.x, MURK_STRONG.x, foe_left), k)
+	foe.lip = lerpf(foe.lip, lerpf(MURK_BEATEN.y, MURK_STRONG.y, foe_left), k)
 
 
 ## A caught note leaves the strings as a spark that drifts up into the dark.
@@ -325,6 +465,13 @@ func _finish() -> void:
 		return
 	_state = "quiet"
 	_row_to = 0.0
+	if foe != null:   # beaten: one last great push, and it stays where it is put
+		foe_left = 0.0
+		foe.go(MURK_BEATEN.x, MURK_BEATEN.y, 1.1)
+		foe.jolt(6.0)
+		_warm_to = 1.0
+		_shockwave(PIANO_AT + Vector3(0, 0.08, 0), GOLD, 14.0, 1.1)
+		Feel.rumble(&"heavy")
 	song_done.emit()
 
 
@@ -383,14 +530,18 @@ func sit() -> void:
 func play() -> void:
 	_put_on()
 	_state = "playing"
+	_errs.clear()
+	_lean = 0.0
+	if foe != null:
+		_tell(["Press each one as it lands in its place.", "Every note you catch pushes the murk back."], 7.0)
 	_row_to = 1.0
 	_view_t = 0.0
 	_view_from = _camera_now()
 	clock.start()
 	await song_done
-	if only_seconds > 0.0:
+	if _now() < chart.seconds - 1.0:
 		var fade := create_tween()
-		fade.tween_property(clock.player, "volume_db", -60.0, 1.0)
+		fade.tween_property(clock.player, "volume_db", -60.0, 2.2 if foe != null else 1.0)
 		await fade.finished
 	clock.stop()
 	# The last note hangs. His hands stay where they are, then go to his lap.
@@ -463,9 +614,14 @@ func _pip_run_off() -> void:
 # --- Every frame ----------------------------------------------------------------------------------------------
 
 func _step(delta: float) -> void:
+	if body == null:
+		return
 	var now := _now() if _state == "playing" else 0.0
 	if _state == "playing":
 		_play_song(now)
+	_step_foe(delta)
+	_on_beat = maxf(0.0, _on_beat - delta * 3.2)
+	_telling = maxf(0.0, _telling - delta)
 	_thin = maxf(0.0, _thin - delta)
 	_row_shown = move_toward(_row_shown, _row_to, delta / 1.2)
 	for i in 8:
@@ -547,13 +703,15 @@ func _camera_now() -> Array:
 
 ## From view to view without ever quite stopping.
 func _drift() -> void:
-	var leg := _view_t / (VIEW_SECONDS if only_seconds <= 0.0 else maxf(only_seconds / VIEWS.size(), 3.0))   # a film sees them all
+	var views := VIEWS if foe == null else FIGHT_VIEWS
+	var each := VIEW_SECONDS if foe == null else FIGHT_SECONDS
+	var leg := _view_t / (each if only_seconds <= 0.0 else maxf(only_seconds / views.size(), 3.0))   # a film sees them all
 	var i := int(leg)
 	var k := smoothstep(0.0, 1.0, leg - i)
-	var from: Array = _view_from if i == 0 else VIEWS[i % VIEWS.size()]
-	var to: Array = VIEWS[(i + 1) % VIEWS.size()]
+	var from: Array = _view_from if i == 0 else views[i % views.size()]
+	var to: Array = views[(i + 1) % views.size()]
 	if i == 0:   # the first is quicker, so the row is over open ground when the first note comes
-		to = VIEWS[1]
+		to = views[1]
 		k = smoothstep(0.0, 1.0, leg * 2.6) * 0.75 + 0.25 * leg
 	var cam: Camera3D = world.get("_cam")
 	var focus := to_global((from[1] as Vector3).lerp(to[1], k))
@@ -695,9 +853,18 @@ func _draw_hud() -> void:
 		var f: float = _flash[lane]
 		var at := Vector2(LANE_X[lane], ROW_Y)
 		var tint := COLOURS[lane].lerp(Color.WHITE, 0.5 * f)
+		if _on_beat > 0.0:   # the row breathes with the song, so the beat can be seen as well as heard
+			_hud.draw_arc(at, 50.0 + 6.0 * _on_beat, 0, TAU, 40, Color(COLOURS[lane], 0.3 * _on_beat * shown), 2.5, true)
 		if f > 0.0:
 			_hud.draw_circle(at, 50.0 + 18.0 * f, Color(COLOURS[lane], 0.3 * f * shown))
 		_draw_mark(lane, at, 40.0 + 5.0 * f, Color(tint, (0.5 + 0.5 * f) * shown), false)
+	if foe != null:
+		var bar := Rect2(660, 96, 600, 20)
+		_hud.draw_rect(bar.grow(4.0), Color(INK, shown))
+		_hud.draw_rect(Rect2(bar.position, Vector2(bar.size.x * foe_left, bar.size.y)), Color(Color("9fbf4a").lerp(Color("d6f06a"), clampf(foe.shove / 3.0, 0.0, 1.0)), shown))
+		_draw_words("The murk", Vector2(960, 80), 34, Color(Color("e4efc0"), shown))
+		for i in _told.size():
+			_draw_words(_told[i], Vector2(960, 190 + 52 * i), 42, Color(Color.WHITE, minf(_telling, 1.0) * shown))
 	var from := on_screen(to_local(piano.heart()))
 	from = Vector2(clampf(from.x, 660.0, 1260.0), clampf(from.y, 220.0, 620.0))
 	for i in range(_notes.size() - 1, -1, -1):
