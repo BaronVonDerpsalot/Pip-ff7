@@ -980,3 +980,52 @@ name: Gideon Tread
 talk: wk_gideon_hello res://lines/wickwater.txt
 again: wk_gideon_again res://lines/wickwater.txt
 sets: gideon_met
+
+# Signs about the village (scripts/village_sign.gd)
+== npc sign_prices
+square: Market Square
+name: Prices board (read)
+case: flag:firefly_joined | wk_sign_prices res://lines/wickwater.txt
+talk: wk_sign_unread res://lines/wickwater.txt
+
+== npc sign_barrow
+square: Bandstand Green, Barrow Shed
+name: Barrow race board (read)
+case: flag:firefly_joined | wk_sign_barrow res://lines/wickwater.txt
+talk: wk_sign_unread res://lines/wickwater.txt
+
+== npc sign_tree
+square: Committee Hall, Nutkeep Tree
+name: Big tree plaque (read)
+case: flag:firefly_joined | wk_sign_tree res://lines/wickwater.txt
+talk: wk_sign_unread res://lines/wickwater.txt
+
+== npc sign_ring
+square: Bandstand Green, Ring Toss Stall
+name: Ring toss sign (read)
+case: flag:firefly_joined | wk_sign_ring res://lines/wickwater.txt
+talk: wk_sign_unread res://lines/wickwater.txt
+
+== npc sign_skins
+square: Bandstand Green, Drying Frames
+name: Drum skin tag (read)
+case: flag:firefly_joined | wk_sign_skins res://lines/wickwater.txt
+talk: wk_sign_unread res://lines/wickwater.txt
+
+== npc sign_rope
+square: Committee Hall, Treaty Stone
+name: Notice on the rope (read)
+case: flag:firefly_joined | wk_sign_rope res://lines/wickwater.txt
+talk: wk_sign_unread res://lines/wickwater.txt
+
+== npc sign_festival
+square: Organ Courtyard, Approach Boardwalk
+name: Festival arrow (read)
+case: flag:firefly_joined | wk_sign_festival res://lines/wickwater.txt
+talk: wk_sign_unread res://lines/wickwater.txt
+
+== npc sign_bulbs
+square: Reed Row, Corner Store
+name: Crate of bulbs (read)
+case: flag:firefly_joined | wk_sign_bulbs res://lines/wickwater.txt
+talk: wk_sign_unread res://lines/wickwater.txt

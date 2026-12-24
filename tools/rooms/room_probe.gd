@@ -175,6 +175,7 @@ func _cat_room() -> void:
 
 
 func _boiler_room() -> void:
+	await _read_book("boiler_room", "read the soggy notebook")
 	_room.put(Vector3(2.2, 0, 0.0), PI)
 	for i in 3:
 		_room.let_fart()
@@ -296,6 +297,7 @@ func _store_room() -> void:
 
 
 func _minutes_room() -> void:
+	await _read_book("minutes_room", "read the very fat book")
 	await _pass(1.5)
 	_room.let_fart()
 	await _pass(1.6)
@@ -526,3 +528,15 @@ func _beached_cabin() -> void:
 	await _pass(3.0)
 	check(_room._afloat and GameState.get_flag("room_cabin_afloat") == true and not _room.busy, "and she floats")
 	await _shot("beached_cabin_6")
+
+
+## Reads the book in the room (Room3D.book), with a picture of it.
+func _read_book(id: String, prompt: String) -> void:
+	var s: Dictionary = _room.spots.filter(func(x: Dictionary) -> bool: return x["words"] is String and x["words"] == prompt)[0]
+	_room.put(s["at"], PI)
+	await _pass(0.5)
+	s["call"].call()
+	await _pass(0.6)
+	await _shot(id + "_book")
+	await _talk_through()
+	check(not _room.busy, id + ": the book lets go of him")

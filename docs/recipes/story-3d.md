@@ -15,7 +15,8 @@ How a conversation, a cutscene and a quest step play in the 3D Lantern Market di
 
 ## People and things to read in the whole of Wickwater (THE-165)
 - Any placement in a hand file (`tools/district3d/*_hand.json`) can carry `"story": "<npc id>"`: a creature becomes a
-  person to talk to, a `marker` becomes a sign to read. `"story_shapes": {"0": "<id>"}` in a scene's `extra` makes one of
+  person to talk to, a `marker` becomes a sign to read. With `"sign": "<name>"` it gets a board with
+  its words on (one builder each in `scripts/village_sign.gd`; `scratch/village_signs/look.tscn` takes their pictures). `"story_shapes": {"0": "<id>"}` in a scene's `extra` makes one of
   the board's shapes readable (the Treaty Stone). Pip talks from the side facing the square's centre; big shapes count
   from their edge. A person or sign beats a door when both are in range.
 - An npc block may hold `case:` lines, `<checks joined with +> | <conversation> [file] | <flag it sets>`, tried in order
@@ -32,7 +33,7 @@ How a conversation, a cutscene and a quest step play in the 3D Lantern Market di
 - `cam_scene` on the district moves the camera in for a quiet talk (`BluebellGlade._frame`). Set it back to `{}` afterwards.
 
 ## Adding a cutscene
-1. Add `== name` to `lines/cutscenes.txt`. In 3D these steps play: `camera <npc id | x,z> [s]`, `camera follow [s]`, `walk Pip <npc id | x,z>`, `face Pip <npc id | x,z>`, spoken lines, `say <conversation> [file]`, `box top|bottom`, `wait`, `fade out|in`, `flag <id>`, `quest <id>`. `zoom` is skipped, so one cutscene can serve a painted screen and a 3D square. Planned shots, the band, crowds and the murk: `cinematics-3d.md`. Positions are metres, `x,z` (x east, z south).
+1. Add `== name` to `lines/cutscenes.txt`. In 3D these steps play: `camera <npc id | x,z> [s]`, `camera follow [s]`, `walk Pip <npc id | x,z>`, `face Pip <npc id | x,z>`, spoken lines, `say <conversation> [file]`, `box top|bottom`, `wait`, `fade out|in` (with `wash` or `swirl` on the end, a watercolour or murk transition; pictures: `scratch/transitions/look.tscn`), `flag <id>`, `quest <id>`. `zoom` is skipped, so one cutscene can serve a painted screen and a 3D square. Planned shots, the band, crowds and the murk: `cinematics-3d.md`. Positions are metres, `x,z` (x east, z south).
 2. In `lines/story_3d.txt` add `== trigger <id>` with `at: x,z`, `radius`, `cutscene` and, if it needs an NPC in the square, `needs: <npc id>`. It plays once per save (`cutscene:<name>` flag).
 3. `tests/test_cutscenes.gd` reads every cutscene in the file and checks the `say` lines exist.
 

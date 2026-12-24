@@ -98,7 +98,8 @@ A quest given by somebody at a stall needs no new creature: the stalls already h
    `res://scenes/wickwater_3d.tscn:<id>` and an area name; `wake_all:<area>` and `woken:<id>` are the quest checks.
 3. **The fart**: `fart` (pad X, key Q) calls `let_fart()` in `scripts/district_3d.gd`: the `pip_fart` clip, a green puff, and
    every swirl-eyed villager within `FART_RANGE` (5 m) wakes (`Story3D.wake`: npc flag `woken`, swirls off, their `wake:`
-   line). A cutscene's `fart` step does the same. Probe: `--story`, section 3f (wakes only in range, tracker counts).
+   line). A cutscene's `fart` step does the same. Held, the button gives a bigger one (`scripts/fart/town_fart.gd`, 2026-12-24): a Blast or a Mega, reaching 1.5 and 2.2 times
+   as far, with the marsh's timings. Anything that polls `farts_let` can read `fart_size`. Probe: `tools/town_fart_probe`. Probe: `--story`, section 3f (wakes only in range, tracker counts).
 
 **Groups that wake together** (2026-12-22): add `"party": [{"creature", "skin", "at": [x, z] from the leader}]` to the placement: one story id,
 one fart, all awake (`scripts/visitor_groups.gd`: hides them until `here:` passes, sways them, purple mist, blown off on waking). `"joins": true`

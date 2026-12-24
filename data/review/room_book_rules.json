@@ -1,0 +1,33 @@
+{
+	"no": 194,
+	"title": "A book to read: the rules of the garden show",
+	"look": [
+		"Go in, and read the very fat book on the stand by the shelves.",
+		"Is it funny, and does it go on too long? The owl gets the last word."
+	],
+	"pr": 671,
+	"card": "THE-26",
+	"added": "2026-12-24",
+	"order": 25,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			46.39,
+			-263.53
+		],
+		"see": [
+			{
+				"at": [
+					49.33,
+					-264.12
+				],
+				"say": "Go in by the violet door.",
+				"near": 3
+			}
+		]
+	}
+}

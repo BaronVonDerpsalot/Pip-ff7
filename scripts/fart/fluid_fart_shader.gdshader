@@ -4,8 +4,10 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 uniform sampler2D dye : filter_linear, repeat_disable;
 uniform vec2 texel;
 uniform float fade = 1.0;
+uniform float big = 1.0;   // beside the everyday fart
 
 void vertex() {
+	VERTEX *= big;   // facing the camera drops the node's own scale
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 }
 

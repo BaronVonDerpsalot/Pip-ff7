@@ -842,3 +842,24 @@ Otter: That's good advice, that. Never take it. Here, that's your wages, bosun.
 Otter: Feel that? That's nothing under us. Lovely.
 Pip: Won't you float away?
 Otter: She's on a rope. I'm lazy, I'm not daft.
+
+# --- Books to read (Story Room: lore-books, cut to what makes sense by itself) ---
+
+== book_puddles
+(A notebook, very soggy. NOTES TOWARD A THEORY OF PUDDLES. "Private. If found, please return to the puddle you found it in.")
+("Day one. A puddle is a small lake that has not yet made up its mind.")
+("Day four. They say every puddle here is descended from one that a king once stood in. I have measured several. None of them seem royal. One seemed a bit smug.")
+("Day nine. The doctor says damp is good for you in moderation. I asked how much is moderation. He said 'less than that', and pointed at me.")
+("Day twelve. I have been standing in this puddle since day ten. I feel I am close to something.")
+("Day thirteen. It was a cold.")
+Pip [happy]: They needed a BIGGER PUDDLE!
+
+== book_garden_rules
+(A very fat book. THE RULES OF THE GARDEN SHOW, all thousand pages. It has been left open at page 410.)
+("Rule 410: a marrow shall be judged on size, shape, colour, and dignity.")
+("Rule 411: no entrant shall eat their own entry before judging, or anyone else's entry at any time.")
+("Rule 412: any item found in the show grounds shall be confiscated by the Judge.")
+("Rule 413: any item confiscated under Rule 412 shall be returned to its finder by the Judge, with a look.")
+("Rule 414: otters may not enter. Anyone who asks why is suspected of being an otter.")
+Pip: Why?
+Owl: Noted.

@@ -68,6 +68,7 @@ func _furnish() -> void:
 	lamp(Vector3(1.4, 2.6, 0.2), Color(1.0, 0.86, 0.66), 1.5, 5.5)
 	spots.append({"at": DESK + Vector3(0.35, 0, 1.25), "r": 1.0, "words": _owl_words, "call": _at_owl})
 	spots.append({"at": Vector3(1.3, 0, -0.6), "r": 0.7, "words": "address the chair", "call": _to_the_chair})
+	book(Vector3(2.5, 0, -0.75), -22.0, "read the very fat book", "book_garden_rules")
 	_minute("minutes_enter")
 
 

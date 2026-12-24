@@ -21,7 +21,8 @@
 #   fart                   Pip farts
 #   fart player hint 12    wait for the player to (the line `hint` is the prompt); after 12 s he does it by himself
 #   wait 0.5               wait
-#   fade out 1 / fade in 1 to black and back
+#   fade out 1 / fade in 1 to black and back. 3D only, for the odd big moment: `fade out 2 wash` (blue watercolour soaks in),
+#                          `fade out 2 swirl` (it twists and drowns in murk); a plain `fade in` lifts either
 #   flag lm_welcomed       set a story flag (GameState)
 #   quest ice_cream_rain   start a quest (QuestLog.start)
 #   prop tub 955,735 0.4   stand a prop there (Cutscene.PROPS: tub, footprint, letter), 0.4 Pip heights tall; `prop tub gone` takes it away
@@ -413,7 +414,7 @@ Pip [surprised]: You ATE it?
 Firefly: It's only wind, Pip. I live on yours. This is the same stuff, gone bad.
 Pip: What does it taste of?
 Firefly [worried]: The Mouldworks.
-fade out 1.2
+fade out 1.6 swirl
 lair on
 cast general general_dark 0,2600 25 h=2.7 act=idle_2
 cast shroom_1 shroom_warlord -3.6,2594.6 12 h=2.1 act=idle
@@ -726,7 +727,7 @@ Pip [neutral]: I don't sleep. I'm only resting my...
 rest on 0.9
 wait 1.1
 (...eyes. Standing up. Again. He's got the leaf going and everything.)
-fade out 2.4
+fade out 2.4 wash
 rest off 0
 light night
 place Pip 330.5,-16.2 92
@@ -734,7 +735,7 @@ ready
 dream 334.72,-16.36
 shot 333,-16.3 11 318 22 0 up=0.5 fov=42
 wait 1
-fade in 3
+fade in 3 wash
 shot 333,-16.3 7.6 334 19 26 up=0.35 fov=40 &
 wait 2
 (Blue. Blue nearly up to his ears.)
@@ -756,7 +757,7 @@ shot 333.6,-16.3 6.2 336 15 0 up=0.5 fov=40
 shot 333.6,-16.3 5.4 340 14 9 up=0.5 fov=40 &
 A voice: Keep going, then. I'll leave a light on.
 wait 1.2
-fade out 2.6
+fade out 2.6 wash
 dream off
 light bluehour
 place Pip 256.6,17 10
@@ -764,7 +765,7 @@ rest on 0
 ready
 shot Pip 4.6 20 8 0 up=0.9 fov=40
 wait 0.6
-fade in 2
+fade in 2 wash
 Firefly [neutral]: You were mumbling again. With your eyes shut.
 rest off 0.25
 Pip [surprised]: RESTING them. And she was THERE, Firefly!

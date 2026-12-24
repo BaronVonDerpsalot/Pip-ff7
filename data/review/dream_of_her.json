@@ -2,7 +2,7 @@
 	"no": 43,
 	"title": "Pip dreams of the woman, straight after the piano",
 	"look": [
-		"It starts by itself: Pip nods off and dreams of her in the bluebells. Nobody can miss it now.",
+		"It starts by itself: Pip nods off and dreams of her in the bluebells. The way into the dream and out of it is now blue watercolour soaking in, where it was a black fade.",
 		"Are the words right, and is her voice loud enough? They're a first draft.",
 		"Carry on down the far road, or finish the game: Pip should know who left the lights on."
 	],
@@ -10,6 +10,7 @@
 	"card": "THE-245",
 	"added": "2026-12-23",
 	"order": -180,
+	"rev": 2,
 	"jump": {
 		"chapter": "wk_night",
 		"flags": {

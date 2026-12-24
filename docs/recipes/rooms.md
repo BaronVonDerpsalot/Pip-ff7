@@ -30,7 +30,7 @@ A new room adds its entry and shape there, calls `hide_lost(at)` in `_furnish`, 
 2. **The door.** A `"t": "door"` in the layout (`scene-builder-3d.md`); its `text` goes in `RoomHost.ROOMS` with the script.
 3. **The script** extends `Room3D`. Set `size`, `ambient` and `ambient_strength` in `_init`; in `_furnish` call `shell(wall, wood,
    planks)`, then `furniture(piece, at, yaw)`, `model(path, tall, at)`, `creature(...)`, `window`, `picture`, `round_rug`, `lamp`. One lamp
-   with a shadow, one or two without. Things to do go in `spots`.
+   with a shadow, one or two without. Things to do go in `spots`. A book to read is one line: `book(at, yaw, prompt, conversation)`.
 4. **A toy** sets `captive` and gets its presses in `_press`; `hint` says which buttons do what, `shot` moves the camera in. Give
    the controls back with `captive = false`, `shot = {}` and `put(...)` somewhere he can stand; after lying or sitting, `stand()`.
    Set `arrival` (a conversation) and `arrival_shot` in `_init`: it plays once, as he comes in. It says who lives here, what has gone

@@ -365,3 +365,33 @@ Badger: The sheep's seen it. She's gone back up the hill. She wants her record b
 
 == mg_zorb_left
 Badger: Changed your mind? Fair enough. It's a big hill, and it's a small ball, and nobody's checked either.
+
+# --- Hello snap (the hedgehog at the bottom of Stair Alley). Hellos answered, of six ---
+
+== mg_snap_low
+Hedgehog: {Score:hello}. And no lollies.
+Pip [happy]: They were LOVELY lollies!
+Hedgehog: I keep going early. It's the "Hel". It gets my hopes up.
+
+== mg_snap_low_2
+Hedgehog: I think I'm getting worse. By the end I'd have said hello to a jelly.
+Pip [happy]: Jellies LOVE that!
+Hedgehog: Do they? You see, now I'll never stop.
+
+== mg_snap_close
+Hedgehog: {Score:hello}! I nearly had it!
+Pip: You had it, and then you had it too soon!
+Hedgehog: That's what my mother says about me being born. Once more?
+
+== mg_snap_won
+Hedgehog: Six again! I shan't know what to do with myself.
+Pip [happy]: Wave!
+Hedgehog: At who? ...Oh. Hello!
+
+== mg_snap_great
+Hedgehog: All six, and I've still got all three lollies.
+Pip [worried]: ...All three?
+Hedgehog: Go on, then. Have one for being so confusing.
+
+== mg_snap_left
+Hedgehog: Was that a goodbye? I haven't started on those yet.
