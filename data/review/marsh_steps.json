@@ -1,0 +1,19 @@
+{
+	"no": 192,
+	"title": "Footprints and splashes in the marsh",
+	"look": [
+		"Walk and run up the marsh path: his feet leave prints that fade after a while.",
+		"Then walk along the very edge of the water for the rings and splashes. Too much, too little, or right?"
+	],
+	"pr": 669,
+	"card": "THE-40",
+	"added": "2026-12-24",
+	"order": 22,
+	"jump": {
+		"scene": "res://scenes/screens/m1_arrival_morning_01.tscn",
+		"marsh_3d": true,
+		"flags": {
+			"prologue": true
+		}
+	}
+}
