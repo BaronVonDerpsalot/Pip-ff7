@@ -9,6 +9,14 @@ furniture, Pip, camera, prompts), and one script a room beside them. Words: `lin
 
 The room has its own world in a SubViewport and the town is switched off meanwhile, so a room costs what the room costs.
 
+## The building outside a door (2026-12-24)
+Each door has its own themed building (`scripts/door_buildings.gd`, `assets/houses/doors/`), with a violet door on a hinge
+that swings open as Pip goes in. A door with no entry keeps the plain violet frame, and the ring of houses skips a slot
+where a building stands. To add one: a flat concept on white with an open, leafless doorway, Meshy `meshy-t2.5` + `meshy-n1`
+(15 credits), `tools/the177/shrink_glb.py in out 1024 85`, then read the doorway off `scratch/doors/front.gd` (a gridded front
+view) into the table. Set `solid` when the model's doorway is boarded or painted over. Look at it with
+`res://scratch/doors/look.tscn -- --only=<door>` (about 80 s in the cloud with `--rendering-method gl_compatibility`).
+
 ## Lost things: something to find in every room (THE-313)
 Each room hides one lost thing, and the Storeroom at Market Square (Lost Property) has a peg for each. The newt hints at where an
 empty peg's thing is, pays five pebbles for each, and with every peg full the last box opens. The list is `THINGS` in
