@@ -13,6 +13,7 @@ too. These questions aren't on that list, and none of them settles one that is.
 | Was the King good or bad? | `tale_king_hero`: he sang the moth to sleep | `tale_king_villain`: it was his spoon, on purpose | The empty plinth in the market gets a proud statue, or a toppled one covered in fruit |
 | Where did everyone go? | `tale_folk_asleep`: asleep in the Spool | `tale_folk_us`: they're Wickwater | `spool_reel` or `spool_home`, by the bandstand |
 | Where's the moth now? | `tale_moth_due`: asleep, a fourth night due | `tale_moth_hill`: it was sorry, and it's that hill | After dark, something enormous crosses the stars; or the hill north-west of the market has a face, and breathes |
+| What's Tidesend like? Firefly asks, in `road_lights` | `tale_tidesend_town`: a proper town by the sea | `tale_tidesend_crab`: on a giant crab's back, never where you left it | It shows at the end of the far road, and in the ending |
 
 `tale_told` is set at the end whether the story was watched or skipped. **A skipped story leaves the answers unset**, so
 every line that uses one needs a plain version for when neither flag is there. Nanny offers the story again, and a new
@@ -22,7 +23,7 @@ answer replaces the old one. The glossary's "The night the lights went out" keep
 - The story: `mothrag_tale` in `lines/cutscenes.txt`. The talks round it: `lines/nanny_thrupp.txt`.
 - The toy theatre inside Pip's head: `scripts/tale_set.gd` (`room on tale`). The King is always a frog with wings: nobody ever
   saw him, so it's Pip's guess, and it matches the carver's.
-- The hill, and what crosses the stars: `scripts/tale_sky.gd`. A scene can ask for the crossing with `sky moth`.
+- The hill, what crosses the stars, and Tidesend far off: `scripts/tale_sky.gd`. A scene can ask for the crossing with `sky moth`.
 - What stands in the village: `scripts/tale_marks.gd`, placed as `{"t": "tale", "what": …}` in the square's hand file.
 
 ## Add a question

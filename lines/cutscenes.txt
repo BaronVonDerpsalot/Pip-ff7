@@ -810,6 +810,27 @@ Pip [happy]: Hoiiiii. I can see the end of it.
 shot 322,381 34 209 13 0 up=4 fov=50
 shot 340,415 72 209 21 7 up=4 fov=52 &
 Firefly: That's not the end of it. But it's a good way down.
+shot Pip 3.2 24 6 0 up=0.95 fov=46
+Firefly: There's a town first. Tidesend. It's by the sea, and that's all anybody ever says about it.
+Pip [surprised]: What's it LIKE?
+Firefly: I've never been. What do YOU think it's like?
+> It's a proper town! With a pier, and boats, and chips! -> tale_tidesend_town
+> It's on the back of a giant CRAB. It's never where you left it! -> tale_tidesend_crab
+if tale_tidesend_town
+shot 392,518 135 207 4 0 up=15 fov=26
+shot 392,518 135 207 4 9 up=15 fov=17 &
+(A long way off, past the last of the lamps, there are lights beside the water.)
+Pip [happy]: I can see the PIER!
+Firefly: ...So can I.
+end
+if tale_tidesend_crab
+shot 392,518 135 207 4 0 up=15 fov=26
+shot 392,518 135 207 4 9 up=15 fov=17 &
+(A long way off, past the last of the lamps, there are lights beside the water.)
+(They stand up, and move along a bit.)
+Firefly: ...No.
+Pip [happy]: It's WAVING!
+end
 behind 205
 bars off 0.8 &
 camera follow 1.8

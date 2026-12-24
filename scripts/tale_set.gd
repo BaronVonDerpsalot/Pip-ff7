@@ -196,7 +196,8 @@ func _curtain() -> void:
 
 
 ## A soft warm light: a glow on a card that faces the camera. They are put out one at a time.
-func _light_at(at: Vector3, big: float, colour: Color) -> void:
+## One light with a soft edge, `big` metres across, that always faces the camera.
+static func glow(big: float, colour: Color) -> MeshInstance3D:
 	if _dot == null:
 		var g := Gradient.new()
 		g.set_color(0, Color(0.9, 0.9, 0.9))   # added to the picture, so black is nothing
@@ -220,8 +221,13 @@ func _light_at(at: Vector3, big: float, colour: Color) -> void:
 	var node := MeshInstance3D.new()
 	node.mesh = card
 	node.material_override = mat
-	node.position = at
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+
+func _light_at(at: Vector3, big: float, colour: Color) -> void:
+	var node := glow(big, colour)
+	node.position = at
 	add_child(node)
 	_lights.append({"node": node, "at": at, "colour": colour, "out": false})
 

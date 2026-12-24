@@ -1,0 +1,24 @@
+{
+	"no": 188,
+	"title": "Tidesend, the way you imagine it",
+	"look": [
+		"Walk down the far road as its lamps catch, and tell Firefly what you think Tidesend is like.",
+		"Look at the lights far off by the water. Are they funny, and can you tell what they are?"
+	],
+	"pr": 662,
+	"card": "THE-274",
+	"added": "2026-12-24",
+	"order": 3,
+	"jump": {
+		"chapter": "wk_road",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"wickwater_done": true
+		},
+		"at": [
+			301,
+			340
+		]
+	}
+}
