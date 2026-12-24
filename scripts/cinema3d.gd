@@ -1668,7 +1668,7 @@ func _room_step(args: PackedStringArray) -> void:
 		var pip: Node3D = host.get("_pip")
 		_room_was = {"at": pip.position, "yaw": pip.rotation.y, "frozen": host.get("stream_frozen")}
 		host.set("stream_frozen", true)   # or the village packs itself away while he is out
-		room = MomentSet.new()
+		room = TaleSet.new() if args[1] == "tale" else MomentSet.new()
 		room.kind = args[1]
 		host.add_child(room)
 		room.setup(host.get("_cam"), host.get("_sun"), float(host.call("_ground_y", MomentSet.AT.x, MomentSet.AT.y)))

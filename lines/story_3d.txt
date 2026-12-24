@@ -14,6 +14,7 @@
 #                    (who needs Pip next: the giver says it, not Firefly), any number, first match wins
 #   scene: <conversation> | <cutscene>   that talk plays as a directed scene from lines/cutscenes.txt, the first time only: for a
 #                    named character handing Pip a real quest, not for errands or chatter (docs/recipes/cinematics-3d.md)
+#   replay: <conversation> | <cutscene>   choosing that conversation in their talk plays the cutscene again, any number of times
 #   on_set: <flag> | <effect> | <effect>   the first time that flag is set by a talk: count:<counter> adds 1 to an int flag,
 #                    item:<id>[:n] gives an item, take:<id>[:n] takes one back, pebbles:<n> gives pebbles, -<n> spends them (the pickup and reward mechanic, quests.md)
 #   here: <check> [+ <check>]   only there while these pass; away: the other way round, gone while they pass (npc_turns.gd)
@@ -66,10 +67,51 @@ on_set: sash_bought | pebbles:-20 | item:marshals_sash
 == npc carver_seller
 square: Lantern Market, Market Square (stall 1)
 name: Carver
+case: flag:tale_king_hero + !flag:mothrag_carved | lm_carver_mothrag_told res://lines/lantern_market.txt | mothrag_carved
+case: flag:tale_king_villain + !flag:mothrag_carved | lm_carver_mothrag_told res://lines/lantern_market.txt | mothrag_carved
 talk: lm_carver_mothrag res://lines/lantern_market.txt
 again: lm_carver_again res://lines/lantern_market.txt
 sets: mothrag_carved
 on_set: mothrag_carved | item:mothrag_carving
+
+# King Mothrag, as the player tells it (docs/recipes/her-canon.md). Her first talk is the story. `replay` tells it again.
+== npc nanny_thrupp
+square: Lantern Market, Market Square
+name: Nanny Thrupp
+scene: nanny_hello | mothrag_tale
+replay: nanny_from_the_top | mothrag_tale
+case: flag:wickwater_done + flag:tale_told | nanny_after res://lines/nanny_thrupp.txt
+case: flag:tale_moth_due | nanny_again res://lines/nanny_thrupp.txt
+case: flag:tale_moth_hill | nanny_again res://lines/nanny_thrupp.txt
+case: flag:tale_told | nanny_unfinished res://lines/nanny_thrupp.txt
+talk: nanny_hello res://lines/nanny_thrupp.txt
+
+== npc king_statue
+square: Lantern Market, Market Square
+name: Plinth (read)
+case: flag:tale_king_hero | plinth_hero res://lines/nanny_thrupp.txt
+case: flag:tale_king_villain | plinth_villain res://lines/nanny_thrupp.txt
+talk: plinth_empty res://lines/nanny_thrupp.txt
+
+== npc spool_reel
+square: Bandstand Green
+name: Giant cotton reel (look)
+here: flag:tale_folk_asleep
+talk: reel_asleep res://lines/nanny_thrupp.txt
+
+== npc spool_home
+square: Bandstand Green
+name: House on a reel (look)
+here: flag:tale_folk_us
+talk: reel_us res://lines/nanny_thrupp.txt
+
+== trigger mothrag_tale
+at: 9.5,-13
+radius: 7
+cutscene: mothrag_tale
+when: flag:linked:wk_arrive
+needs: nanny_thrupp
+moment: yes
 
 # The pot that rings (THE-223): his hello any time, and the ask once the festival is being got ready, when Fennick can be asked.
 # Straight after the hello if that is when Pip first comes by. Fennick takes it (his pot cases), then back here; and once more
