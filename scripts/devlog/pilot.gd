@@ -38,9 +38,10 @@ func setup(dressed_pip: Node3D) -> void:
 	# The jacket, its fleece, the goggles and the scarf.
 	var coat := _add(_seat, _ball(0.36), LEATHER, Vector3(0.0, 0.42, 0.0))
 	coat.scale = Vector3(0.82, 0.85, 0.82)
-	_add(_seat, _torus(0.2, 0.33), CREAM, Vector3(0.0, 0.66, 0.0))
+	var collar := _add(_seat, _torus(0.2, 0.33), CREAM, Vector3(0.0, 0.66, 0.0))
+	var goggles: Array[Node3D] = []
 	for x: float in [-0.13, 0.13]:
-		_add(_seat, _torus(0.075, 0.115), Color(0.75, 0.55, 0.25), Vector3(x, 1.2, 0.2), Vector3(1.15, 0.0, 0.0))
+		goggles.append(_add(_seat, _torus(0.075, 0.115), Color(0.75, 0.55, 0.25), Vector3(x, 1.2, 0.2), Vector3(1.15, 0.0, 0.0)))
 	for i in 7:
 		_scarf.append(_add(_plane, _box(Vector3(0.2, 0.13, 0.05)), CREAM, SEAT + Vector3(-0.35 - i * 0.17, 0.68, 0.0)))
 	for i in 12:
@@ -57,6 +58,14 @@ func setup(dressed_pip: Node3D) -> void:
 	camera.fov = 38.0
 	_skeleton = pip.find_child("Skeleton3D", true, false)
 	_find_lids(pip.find_child("AnimationPlayer", true, false))
+	# What he wears goes where he goes: the goggles with his head, the rest with his body.
+	var head := BoneAttachment3D.new()
+	_skeleton.add_child(head)
+	head.bone_name = "head"
+	for g in goggles:
+		g.reparent(head)
+	coat.reparent(pip)
+	collar.reparent(pip)
 
 
 ## Shut lids, borrowed from the blink in his idle loop: where each lid strays furthest from where it starts.
