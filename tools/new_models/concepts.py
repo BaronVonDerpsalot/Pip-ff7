@@ -46,6 +46,8 @@ GRIM_IDS = {
     "minion_mouldling": "a small squat furry mould creature, covered in shaggy grey-green mould fur, a tiny red mushroom growing on top of its head, wide mouth, angry little orange eyes, stubby arms and legs",
 }
 PROP_IDS = {
+    # the dev log's ending (THE-263): the sky pilot's plane
+    "biplane": "a small chunky toy-like 1940s biplane, vermilion-red fuselage with cream wings, two stacked straight wings joined by dark timber struts, one big empty open cockpit with a leather rim, a wooden two-blade propeller on a rounded nose, two fat black wheels, a small tail fin, no pilot, seen from the side and slightly above",
     # foes for the platformer and the battles
     "foe_burr": "a grumpy round chestnut burr creature covered in thick blunt purple-brown spikes, two angry yellow eyes, two stubby little feet",
     "foe_puff": "a fat round spore puffball mushroom creature, pale lilac with darker spots, sleepy cross eyes, puffed cheeks, two tiny feet, a small frilly cap",

@@ -27,7 +27,7 @@ stats are still in `tools/devlog_credits/`. The Christmas ending is a different 
   before the credits. **The maker**: `maker.gd`; a real model keeps `swing`, `hit`, `lose_head` and `damage`.
 
 ## Known gaps
-- `art`: the maker, the computer with cables for hair, the room, the plane, the jacket, scarf and goggles are boxes and balls. Pip's
+- `art`: the maker, the computer with cables for hair, the room, the jacket, scarf and goggles are boxes and balls. Pip's
   dropkick is his idle pose thrown sideways, and his wink is the blink from his idle on one eye. Four-legged villagers glide.
 - `art`: hats sit at a guessed height, so they float or sink on some villagers.
 - `feel`: hits, cameras and caption lengths need the user's eye. It was judged from the cloud, never on the PC.
