@@ -178,9 +178,12 @@ func test_the_murk_is_beaten() -> void:
 	await _close()
 	murk = await _open_on_murk()
 	var worst := [100.0]
-	await _run(func(_now: float) -> void: worst[0] = minf(worst[0], murk.lip))
+	var last := [0.0]   # a song played right to its end stops its clock at once, so the time is read on the way
+	await _run(func(now: float) -> void:
+		worst[0] = minf(worst[0], murk.lip)
+		last[0] = now)
 	check(worst[0] < 14.0, "the murk never came near (%.1f m)" % worst[0])
-	check(_night._now() > NightPiano.FIGHT, "the song didn't go on")
+	check(last[0] > NightPiano.FIGHT, "the song didn't go on (%.0f s)" % last[0])
 	check(_night.foe_left <= 0.0, "it was still standing at the end")
 	await _close()
 
