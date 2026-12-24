@@ -17,10 +17,11 @@ Nothing here holds the tune: every part is worked out from the MIDI, bar by bar.
 Everything but the drum is long and bowed, blown or sung, on the beat and joined up: no plucking, nothing between the beats. The user
 turned down the first go, a General MIDI band with chords off the beat, as "super cheesy" and "quite reggae", for "a super powerful,
 beautiful, meaningful track", and asked for the drums to be a "strong beat keeper, but not much more".
-The piano is the Salamander Grand Piano V3 by Alexander Holm (CC BY 3.0). The strings, flute, horns and drum are the VSCO 2 Community
+The piano is the Salamander Grand Piano V3 by Alexander Holm (CC BY 3.0). The strings, woodwind, horns, bells and drum are the VSCO 2 Community
 Edition by Versilian Studios, and the crowd was recorded by Shane Vincent (both CC0).
 """
 import argparse, glob, json, os, re, subprocess
+from concurrent.futures import ThreadPoolExecutor
 import mido
 import numpy as np
 import scipy.signal as sig
@@ -44,8 +45,12 @@ PLAN = {
     "organ": {0: 0, 80: .5, 84: .7, 88: 1, 96: 0, 108: .9, 116: .45, 120: .8, 124: 0},
 }
 # How loud each part is beside the piano, in dB, where it sits (-1 left, 1 right), and how much of the hall is on it.
-MIX = {"bass": (-6.0, 0.15, .25), "cello": (-4.0, 0.2, .4), "drum": (-5.0, 0.0, .3), "viola": (-8.0, -0.15, .45), "flute": (-12.0, -0.25, .5),
-       "choir": (-5.5, 0.0, .5), "organ": (-7.5, 0.1, .5)}
+MIX = {"bass": (-7.0, 0.15, .2), "cello": (-6.0, 0.2, .24), "drum": (-6.0, 0.0, .25), "viola": (-11.0, -0.15, .24), "flute": (-5.5, -0.25, .28),
+       "choir": (-6.5, 0.0, .3), "organ": (-8.5, 0.1, .3)}
+# The crowd, beside the violins and bells it is with: behind them, never in front.
+CROWD = .22
+# The piano is the star ("everything supports the piano, never overshadows it"): the whole band together is kept this many dB under it.
+UNDER = 2.5
 
 
 def level(part, bar):
@@ -237,7 +242,7 @@ def arrange(notes, bars):
     def hold(part, instrument, voice, s, p, share=1.0):
         key = (part, instrument, voice)
         last = held.get(key)
-        if last is not None and last[3] == p and abs(last[2] - s) < 0.01 and s - last[1] < 2.5 * BAR and level(part, int(s / BAR + .01)) == level(part, int(last[1] / BAR + .01)):
+        if last is not None and last[3] == p and abs(last[2] - s) < 0.01 and s - last[1] < .9 * BAR and level(part, int(s / BAR + .01)) == level(part, int(last[1] / BAR + .01)):
             last[2] = s + BAR / 2
         else:
             held[key] = [instrument, s, s + BAR / 2, p, share]
@@ -262,7 +267,7 @@ def arrange(notes, bars):
         crowd = "mmm" if bar < 48 or bar in range(64, 72) or bar in range(96, 108) or bar >= 124 else ("ahh" if bar in range(56, 64) or bar in range(88, 96) or bar in range(108, 124) else "uh")
         for i, pc in enumerate([root, tones[1 % len(tones)]]):   # the crowd: the root, and the note over it that is nearest
             sung[i] = fold(near(pc, 53), 48, 59)
-            hold("choir", crowd, i, t, sung[i], [1.0, .7][i])
+            hold("choir", crowd, i, t, sung[i], CROWD * [1.0, .7][i])
         hold("organ", "horns", 0, t, fold(near(root, 48), 43, 54), .9)
         hold("organ", "horns", 1, t, fold(near(tones[1 % len(tones)], 55), 50, 61), .7)
         hold("organ", "trombones", 0, t, fold(near(tones[-1], 55), 48, 59), .6)
@@ -276,7 +281,14 @@ def arrange(notes, bars):
         bar = int(s / BAR + 0.01)
         if bar >= 24:
             parts["cello"].append(["celli", s, e, fold(p, 52, 69), 1.0])
-        parts["flute"].append(["flute", s, e, fold(p, 72, 90), 1.0])
+        # the woodwind sing it low, an oboe over a flute, with a bassoon under them on the first beat and the third
+        parts["flute"].append(["oboe", s, e, fold(p, 62, 76), .8])
+        parts["flute"].append(["flute", s, e, fold(p, 60, 71), 1.0])
+        if s / BAR * 2 % 1 < .05:
+            root, kept = harmony[min(int(s / BAR * 2 + .01), len(harmony) - 1)]
+            parts["flute"].append(["bassoon", s, s + BAR / 2, fold(near(root, 48), 41, 52), .7])
+        if bar >= 48:
+            parts["choir"].append(["bells", s, s + 3, fold(p, 79, 96), .9])
         if bar >= 48:
             parts["choir"].append(["violins", s, e, fold(p, 67, 84), .9])
     return parts
@@ -289,8 +301,12 @@ class Players:
              "horns": ("brass/package/VSCO-2-CE/Brass/F Horn/sus/MOHorn_sus_%s_v2_1.wav", "v2", "v3"),
              "trombones": ("brass/package/VSCO-2-CE/Brass/Tenor Trombone/sus/tenortbn_sus_%s_v2_1.wav", "v2", "v2"),
              "tubas": ("brass/package/VSCO-2-CE/Brass/Tuba/sus/Tuba3_sus_%s_v2_rr1_Mid.wav", "v2", "v2"),
-             "basses": ("tiny/package/samples/basses/%s.mp3", "", ""), "flute": ("tiny/package/samples/flute/%s.mp3", "", "")}
-    ATTACK = {"celli": .10, "violins": .10, "basses": .08, "flute": .05, "horns": .06, "trombones": .06, "tubas": .06}
+             "basses": ("tiny/package/samples/basses/%s.mp3", "", ""), "flute": ("tiny/package/samples/flute/%s.mp3", "", ""),
+             "oboe": ("tiny/package/samples/oboe/%s.mp3", "", ""), "bassoon": ("tiny/package/samples/bassoon/%s.mp3", "", ""),
+             "bells": ("tiny/package/samples/glockenspiel/%s.mp3", "", "")}
+    ATTACK = {"celli": .10, "violins": .10, "basses": .08, "flute": .05, "horns": .06, "trombones": .06, "tubas": .06,
+              "oboe": .05, "bassoon": .05, "bells": 0.0}
+    BLOWN = ("flute", "oboe", "bassoon")
 
     def __init__(self, folder):
         self.folder, self.notes, self.cache = folder, {}, {}
@@ -341,9 +357,9 @@ class Players:
             wave = wave[max(0, int(np.argmax(top > top.max() * 0.04)) - 40):]
             at = np.arange(0, len(wave) - 1, 2 ** ((pitch - root) / 12) * rate / RATE)
             wave = np.stack([np.interp(at, np.arange(len(wave)), wave[:, c]) for c in range(2)], 1).astype("float32")
-            if len(wave) < 5 * RATE:
+            if len(wave) < 5 * RATE and instrument != "bells":
                 wave = self.longer(wave, int(1.0 * RATE), int(min(2.6, len(wave) / RATE - .3) * RATE))
-        body = wave[int(.6 * RATE):int(2.2 * RATE)]
+        body = wave[:int(.4 * RATE)] if instrument == "bells" else wave[int(.6 * RATE):int(2.2 * RATE)]
         self.cache[key] = wave / max(np.sqrt((body ** 2).mean()), 1e-6) * 0.1
         return self.cache[key]
 
@@ -380,12 +396,15 @@ class Players:
             else:
                 early = self.ATTACK.get(instrument, .12)
                 until = min(e, next((b for b in sorted(PLAN[part]) if b > bar and PLAN[part][b] == 0), 999) * BAR)
-                long = int((until - s + early + .45) * RATE)
+                if instrument in self.BLOWN:
+                    until = min(until, s + 1.0)   # a breath, not a drone
+                # one note is gone as the next begins: the user heard them overlap when they rang on
+                long = int((until - s + early + .04) * RATE)
                 hard = np.clip((k - .35) / .65, 0, 1)
                 soft, loud = self.wave(instrument, p, False)[:long], self.wave(instrument, p, True)[:long]
                 m = min(len(soft), len(loud))
                 wave = (soft[:m] * np.sqrt(1 - hard) + loud[:m] * np.sqrt(hard)) * share
-                up, down = int((.35 if instrument in ("uh", "ahh", "mmm") else .07) * RATE), min(int(.5 * RATE), m // 2)
+                up, down = int((.35 if instrument in ("uh", "ahh", "mmm") else .07) * RATE), min(int((.6 if instrument == "bells" else .32) * RATE), m // 2)
                 wave[:up] *= np.sin(np.linspace(0, np.pi / 2, up, dtype="float32"))[:, None]
                 wave[-down:] *= np.cos(np.linspace(0, np.pi / 2, down, dtype="float32"))[:, None]
                 at = max(0, int((s - early + rng.normal(0, .006)) * RATE))
@@ -438,6 +457,16 @@ def with_piano(piano):
     return (10 ** (np.interp(np.arange(len(piano)), np.arange(n) * hop, db) / 20)).astype("float32")[:, None]
 
 
+def under_piano(piano, band):
+    """The gain, moment by moment, that keeps the band under the piano, however many of them are playing."""
+    from scipy.ndimage import uniform_filter1d
+    hop = RATE // 10
+    n = len(piano) // hop
+    loud = [np.sqrt(uniform_filter1d((w[:n * hop] ** 2).reshape(n, -1).mean(1), 24) + 1e-12) for w in (piano, band)]
+    gain = np.minimum(1.0, loud[0] * 10 ** (-UNDER / 20) / loud[1])
+    return np.interp(np.arange(len(piano)), np.arange(n) * hop + hop / 2, uniform_filter1d(gain, 10)).astype("float32")[:, None]
+
+
 def write(path, wave, quality="6"):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-", "-c:a", "libvorbis", "-q:a", quality, path],
                    input=wave.astype("<f4").tobytes(), check=True)
@@ -488,14 +517,21 @@ def band(notes, played, piano, samples, seconds, bars, out):
              "under": hall(piano.play([n for n in played if not n[5]], seconds), 0.16)}
     base = loudness(stems["tune"] + stems["under"])
     follow_piano = with_piano(stems["tune"] + stems["under"])
-    players = Players(samples)
-    for name, part in arrange(notes, bars).items():
-        wave = players.play(name, part, seconds)
+    def one(item):
+        name, part = item
         db, side, wet = MIX[name]
+        wave = Players(samples).play(name, part, seconds)
         wave *= 10 ** ((base + db - loudness(wave)) / 20)
         wave *= follow_piano
         wave *= np.array([min(1, 1 - side), min(1, 1 + side)], "float32")
-        stems[name] = hall(wave, wet, 2.8)
+        return name, hall(wave, wet, 2.0)
+
+    with ThreadPoolExecutor(4) as at_once:
+        stems.update(at_once.map(one, arrange(notes, bars).items()))
+    piano_alone = stems["tune"] + stems["under"]
+    held = under_piano(piano_alone, sum(w for k, w in stems.items() if k not in ("tune", "under")))
+    for k in PLAN:
+        stems[k] = stems[k] * held
     whole = sum(stems.values())
     even = hold_down(whole)
     whole *= even

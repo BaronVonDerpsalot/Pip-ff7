@@ -4,10 +4,10 @@ extends Room3D
 
 const TABLE := Vector3(0, 0, -1.25)
 const TOLD := "room_moth_told"
+const BODY := "res://assets/rooms/moth.glb"   # Meshy, 2026-12-24
+const TALL := 1.85
 
 var _moth: Node3D
-var _wings: Array[Node3D] = []
-var _feelers: Array[Node3D] = []
 var _ball: MeshInstance3D
 var _ball_light: OmniLight3D
 var _mist: Array[MeshInstance3D] = []
@@ -70,47 +70,14 @@ func _make_ball() -> void:
 func _make_moth() -> void:
 	_moth = Node3D.new()
 	add_child(_moth)
-	var fluff := KitForms.paint(Color("e9d7bd"), INK_LINE)
-	var ruff := KitForms.paint(Color("efdcc0"), INK_LINE)
-	var dark := KitForms.paint(Color("2a1a26"), 0.0)
-	for i in 4:   # a plump striped body
-		KitForms.ball(_moth, 0.34 - i * 0.045, fluff if i % 2 == 0 else KitForms.paint(Color("b98d6c"), INK_LINE), Vector3(0, -0.05 - i * 0.2, -0.03 * i), Vector3(1, 0.72, 0.95))
-	for i in 9:   # the ruff
-		var a := TAU * i / 9.0
-		KitForms.ball(_moth, 0.15, ruff, Vector3(sin(a) * 0.26, 0.2, cos(a) * 0.22))
-	KitForms.ball(_moth, 0.3, fluff, Vector3(0, 0.46, 0.04), Vector3(1.08, 0.92, 0.95))
-	for sx: float in [-1.0, 1.0]:
-		KitForms.ball(_moth, 0.115, dark, Vector3(sx * 0.135, 0.5, 0.26), Vector3(1, 1.15, 0.6))
-		KitForms.ball(_moth, 0.035, KitForms.paint(Color.WHITE, 0.0, 0.6), Vector3(sx * 0.135 + 0.04, 0.56, 0.335))
-		KitForms.ball(_moth, 0.05, KitForms.paint(Color("f0a0a0"), 0.0), Vector3(sx * 0.24, 0.4, 0.23), Vector3(1, 0.6, 0.4))
-		var feeler := Node3D.new()
-		feeler.position = Vector3(sx * 0.12, 0.7, 0.1)
-		feeler.rotation.z = -sx * 0.5
-		_moth.add_child(feeler)
-		KitForms.tube(feeler, 0.018, 0.012, 0.45, dark, Vector3.ZERO, Vector3.ZERO, 6)
-		for k in 6:   # feathery, as a moth's are
-			for side: float in [-1.0, 1.0]:
-				KitForms.tube(feeler, 0.012, 0.004, 0.17 - k * 0.018, KitForms.paint(Color("b98d6c"), 0.0), Vector3(0, 0.1 + k * 0.06, 0), Vector3(0, 0, -side * 1.0), 5)
-		_feelers.append(feeler)
-		var wing := Node3D.new()
-		wing.position = Vector3(sx * 0.16, 0.12, -0.16)
-		_moth.add_child(wing)
-		var upper := KitForms.paint(Color("cfa878"), INK_LINE)
-		var lower := KitForms.paint(Color("a87a5a"), INK_LINE)
-		KitForms.ball(wing, 0.5, upper, Vector3(sx * 0.52, 0.24, 0), Vector3(1.12, 0.78, 0.07)).rotation.z = sx * 0.45
-		KitForms.ball(wing, 0.36, lower, Vector3(sx * 0.4, -0.3, -0.03), Vector3(1.0, 0.9, 0.08)).rotation.z = -sx * 0.4
-		KitForms.ball(wing, 0.17, KitForms.paint(Color("5b3a63"), 0.0), Vector3(sx * 0.64, 0.3, 0.035), Vector3(1, 1, 0.12))
-		KitForms.ball(wing, 0.085, KitForms.paint(Color("ffd36a"), 0.0, 0.5), Vector3(sx * 0.64, 0.3, 0.055), Vector3(1, 1, 0.12))
-		KitForms.ball(wing, 0.09, KitForms.paint(Color("5b3a63"), 0.0), Vector3(sx * 0.44, -0.32, 0.03), Vector3(1, 1, 0.12))
-		_wings.append(wing)
+	var body := KitForms.model(BODY, TALL, INK_LINE)
+	body.position.y = -0.8   # she hovers round her middle
+	_moth.add_child(body)
 	if LostThings.home("glasses"):   # the newt has given them back to her
 		var specs := LostThings.make("glasses")
 		specs.position = Vector3(0, 0.38, 0.37)
 		specs.scale = Vector3(1.12, 1.12, 0.6)
 		_moth.add_child(specs)
-	# a headscarf with a coin on it, because she's a professional
-	KitForms.ball(_moth, 0.305, KitForms.paint(Color("c9434a"), INK_LINE), Vector3(0, 0.56, -0.01), Vector3(1.06, 0.7, 0.96))
-	KitForms.ball(_moth, 0.05, KitForms.paint(Color("ffd36a"), 0.01, 0.4), Vector3(0, 0.66, 0.24), Vector3(1, 1, 0.4))
 
 
 ## What she can truthfully say, the most telling first: [conversation, how many].
@@ -168,11 +135,7 @@ func _step(delta: float) -> void:
 	var to := pip.position + Vector3(0, 0.8, 0) - _moth.position
 	_moth.rotation.y = lerp_angle(_moth.rotation.y, clampf(atan2(to.x, to.z), -0.7, 0.7) if _lost < 0.3 else 0.9, minf(1.0, delta * 4.0))
 	_moth.rotation.z = sin(clock * 1.1) * 0.05
-	var flap := sin(clock * (9.0 + 10.0 * _lost)) * 0.5 + 0.12
-	_wings[0].rotation.y = flap
-	_wings[1].rotation.y = -flap
-	for i in 2:
-		_feelers[i].rotation.x = sin(clock * 3.1 + i) * 0.12
+	_moth.scale.x = 1.0 + sin(clock * (9.0 + 10.0 * _lost)) * 0.025   # a flutter
 	var glow := 0.5 + _seeing * 0.7
 	_ball_light.light_energy = lerpf(_ball_light.light_energy, 0.25 + 0.35 * _seeing + 0.1 * sin(clock * 3.0), minf(1.0, delta * 3.0))
 	for i in _mist.size():
