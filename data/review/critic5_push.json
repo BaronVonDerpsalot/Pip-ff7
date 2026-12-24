@@ -2,7 +2,7 @@
 	"no": 79,
 	"title": "The village joins the toad",
 	"look": [
-		"Win the murk fight, then watch: people come out all round the pond and dance on the toad's stamp, and gather round Pip at the end.",
+		"The fight is already won here: watch the push. People come out round the pond, dance on the toad's stamp, then you play.",
 		"After the piano that night, when Pip rests his eyes: his face is in the picture now, and the last shot is hers. Is it too much?"
 	],
 	"pr": 565,
@@ -14,11 +14,17 @@
 		"flags": {
 			"lm_welcomed": true,
 			"firefly_joined": true,
-			"murk_arrived": true
+			"murk_arrived": true,
+			"cutscene:murk_arrives": true,
+			"cutscene:general_glimpse": true
 		},
+		"checks": [
+			"wake_all:Organ"
+		],
 		"at": [
 			0,
-			205
+			200
 		]
-	}
+	},
+	"rev": 2
 }

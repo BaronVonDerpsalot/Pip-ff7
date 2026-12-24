@@ -15,7 +15,7 @@ Pip alone on the Bandstand Green after the finale: he looks round, sits at a pia
 - To see a chart: `scratch/night_piano/chart.gd`.
 
 ## The rules of the game
-- The buttons are X A Y B on a pad and J K I L on the keyboard, left to right. B is a note here, not a way out. The actions `piano_*` are made at run time.
+- The row is laid out as a pad: the arrows in a cross on the left, the buttons in a diamond on the right (X top, Y left, A right, B bottom, the letters on the user's pad; J K I L on the keyboard). The right-hand button is a note here, not a way out. The actions `piano_*` are made at run time.
 - Presses that all land early or all late are the screen's or speakers' delay: the judging moves to them, up to 90 ms (`_learn`).
 - Nobody can fail and no score is shown. A missed note thins the tune; after six in a row it comes back whole, for anyone who would rather listen.
 

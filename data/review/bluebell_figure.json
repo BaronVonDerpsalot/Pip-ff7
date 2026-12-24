@@ -3,7 +3,8 @@
 	"title": "Bluebells: the new figure",
 	"look": [
 		"Walk up to her. Are the hat, clothes and bag right, and does the light over her face sit well?",
-		"She only shows if the figure's file is with the private files; otherwise it's the old one."
+		"She only shows if the figure's file is with the private files; otherwise it's the old one.",
+		"Her voice: the dead air at each end of the phrases is cut. Does it come straight in now?"
 	],
 	"pr": 645,
 	"card": "THE-245",
@@ -11,7 +12,17 @@
 	"order": -195,
 	"jump": {
 		"chapter": "wk_tutorial",
-		"flags": {"lm_welcomed": true, "firefly_joined": true, "bluebell_wisp_1_found": true, "bluebell_wisp_2_found": true, "bluebell_wisp_3_found": true},
-		"at": [325.7, -16.4]
-	}
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"bluebell_wisp_1_found": true,
+			"bluebell_wisp_2_found": true,
+			"bluebell_wisp_3_found": true
+		},
+		"at": [
+			325.7,
+			-16.4
+		]
+	},
+	"rev": 2
 }

@@ -1,0 +1,29 @@
+{
+	"no": 197,
+	"title": "Answers need a second press",
+	"look": [
+		"Talk to Secretary Twitch and hurry through the lines. No answer should be picked by accident.",
+		"One press marks an answer, a second takes it. Is that right, or too fussy?"
+	],
+	"pr": 0,
+	"card": "THE-242",
+	"added": "2026-12-24",
+	"order": -196,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			37.5,
+			-251
+		],
+		"see": [
+			{
+				"at": "ondine_twitch",
+				"say": "Talk to Secretary Twitch."
+			}
+		]
+	}
+}

@@ -3,8 +3,9 @@ extends CanvasLayer
 ## The full map over the game (THE-233, rustic since LPR-20): the whole region on torn paper nailed to a plank board, with the districts found so far named, and a
 ## signpost arm for each and a page beside it for the one picked (what it is, where its gates lead, what quests point there). Opens like the quest
 ## log: `WorldMapPanel.open(tree, data, pip_pos, pip_dir)`. Pauses the game while it's open. Up and down pick a district,
-## left and right zoom between the whole region and that district, talk, cancel or O close it, Start goes on to
-## the pause menu.
+## left and right (LB / RB, the mouse wheel) step the zoom from the whole region into that district and on to street
+## level, the right stick or a mouse drag looks about once zoomed, talk, cancel or O close it, Start goes on to the pause
+## menu.
 
 signal closed
 
@@ -14,6 +15,9 @@ const CARD := Vector2(1800, 960)
 const MAP_SIZE := Vector2(1110, 850)
 const SIDE := 540.0
 const ARM := Vector2(500, 47)
+## How many times closer than the district's fit each zoom step is. Step 0 is the whole region.
+const ZOOMS: Array[float] = [0.0, 1.0, 1.9, 3.4]
+const PAN_SPEED := 700.0   # pixels a second on the right stick
 
 var data: WorldMapData
 var view: WorldMapView
@@ -21,7 +25,8 @@ var _pip := Vector2.ZERO
 var _dir := Vector2(0, 1)
 var _trail := PackedVector2Array()   # the way to the quest to do now (QuestGuide)
 var _sel := 0
-var _zoomed := false
+var _zoom := 0
+var _pan := Vector2.ZERO   # metres off the zoomed view's usual middle
 var _lakes: Array = []
 var _arms: Array[Control] = []
 var _detail: RichTextLabel
@@ -108,7 +113,7 @@ func _ready() -> void:
 	_detail.add_theme_font_size_override("normal_font_size", 25)
 	_detail.add_theme_color_override("default_color", Rustic.INK)
 	page.add_child(_detail)
-	var hint := _words("Up / down: district  ·  Left / right: zoom\nBack: close  ·  Start: menu", 22, Rustic.CREAM)
+	var hint := _words("Up / down: district  ·  Left / right: zoom\nRight stick: look about  ·  Back: close  ·  Start: menu", 19, Rustic.CREAM)
 	hint.add_theme_color_override("font_outline_color", Rustic.INK)
 	hint.add_theme_constant_override("outline_size", 6)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -168,12 +173,7 @@ func _refresh() -> void:
 	var short := String(d2["short"])
 	var seen2 := data.is_seen(short)
 	view.highlight = short
-	var rect := Rect2(Vector2.ZERO, Vector2.ZERO)
-	if _zoomed and seen2:
-		rect = (d2["rect"] as Rect2).grow(18.0)
-		view.fit(rect, 1.05)
-	else:
-		view.fit(data.bounds)
+	_frame()
 	var text := ""
 	if seen2:
 		text += "[color=#33200f]%s[/color]\n" % String(d2["blurb"])
@@ -204,8 +204,40 @@ func _refresh() -> void:
 	view.queue_redraw()
 
 
+## Puts the map's view where the zoom and the pan say. Past the district's fit it closes in on Pip if he is in it.
+func _frame() -> void:
+	var d: Dictionary = data.districts[_sel]
+	var short := String(d["short"])
+	var known := data.is_seen(short)
+	if _zoom == 0:
+		_pan = Vector2.ZERO
+		view.fit(data.bounds)
+	else:
+		var rect := (d["rect"] as Rect2).grow(18.0) if known else data.bounds
+		view.fit(rect, 1.05)
+		view.px_per_m *= ZOOMS[_zoom]
+		if (_zoom > 1 or not known) and (data.district_at(_pip) == short or not known):
+			view.centre = _pip
+		_pan = (view.centre + _pan).clamp(data.bounds.position, data.bounds.end) - view.centre
+		view.centre += _pan
+	view.queue_redraw()
+
+
+func _zoom_by(step: int) -> void:
+	var to := clampi(_zoom + step, 0, ZOOMS.size() - 1)
+	if to != _zoom:
+		_zoom = to
+		_frame()
+
+
 ## A page too long for its paper rolls up by itself once there has been time to read the top, and then starts again.
 func _process(delta: float) -> void:
+	if _zoom > 0:
+		for pad in Input.get_connected_joypads():
+			var stick := Vector2(Input.get_joy_axis(pad, JOY_AXIS_RIGHT_X), Input.get_joy_axis(pad, JOY_AXIS_RIGHT_Y))
+			if stick.length() > 0.25:
+				_pan += stick * PAN_SPEED * delta / view.px_per_m
+				_frame()
 	var over := _detail.get_content_height() - _detail.size.y
 	if over <= 0.0:
 		return
@@ -217,18 +249,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _ready_for_input:
 		return
 	var handled := true
-	if event.is_action_pressed("move_up", true):
+	var button := event as InputEventMouseButton
+	var pad := event as InputEventJoypadButton
+	var drag := event as InputEventMouseMotion
+	if button != null and button.pressed and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_zoom_by(1 if button.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+	elif pad != null and pad.pressed and pad.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+		_zoom_by(1 if pad.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1)
+	elif drag != null and drag.button_mask & MOUSE_BUTTON_MASK_LEFT and _zoom > 0:
+		_pan -= drag.relative / view.px_per_m
+		_frame()
+	elif event.is_action_pressed("move_up", true):
 		_sel = wrapi(_sel - 1, 0, data.districts.size())
+		_pan = Vector2.ZERO
 		_refresh()
 	elif event.is_action_pressed("move_down", true):
 		_sel = wrapi(_sel + 1, 0, data.districts.size())
+		_pan = Vector2.ZERO
 		_refresh()
 	elif event.is_action_pressed("move_left", true):
-		_zoomed = false
-		_refresh()
+		_zoom_by(-1)
 	elif event.is_action_pressed("move_right", true):
-		_zoomed = true
-		_refresh()
+		_zoom_by(1)
 	elif not event.is_echo() and event is InputEventJoypadButton and event.is_action_pressed("menu"):
 		close()
 		PauseMenu.open()  # Start opened the map; Start again goes on to the pause menu (items, save, options)

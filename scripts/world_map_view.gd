@@ -285,7 +285,7 @@ func _draw_land() -> void:
 func _draw_ink(on: CanvasItem, spare: float) -> void:
 	var font := get_theme_default_font()
 	_draw_country(on, spare)
-	var road_w := clampf(10.0 * px_per_m * 0.7, 3.0, 16.0)
+	var road_w := clampf(10.0 * px_per_m * 0.7, 3.0, 40.0 if full else 16.0)
 	# Roads, then squares: the unseen ones first, as faint ink.
 	for pass_seen in [false, true]:
 		for ink in [true, false]:   # every outline first, so the pieces of a winding road join up without lines across it
