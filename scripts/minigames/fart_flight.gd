@@ -497,7 +497,7 @@ func _refresh() -> void:
 	_card.visible = _state in ["ready", "won", "down"]
 	var again := "\n\n%s: %%s" % _flap_names()
 	if MinigameLink.active():
-		again += "     %s: leave" % ("B" if _pad else "Esc")
+		again += "     %s: leave" % (GameSettings.pad_button_name(JOY_BUTTON_B) if _pad else "Esc")
 	match _state:
 		"ready":
 			_big.text = "Fart to fly!"

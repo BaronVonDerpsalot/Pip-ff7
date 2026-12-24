@@ -15,7 +15,7 @@ const OTHER := "other"
 ## The camera: the pad's right stick, or dragging with the mouse.
 const LOOK := "look"
 const KEYS := {PICK: "Enter", BACK: "Esc", EXTRA: "Y", OTHER: "Shift", LOOK: "Drag mouse"}
-const PADS := {PICK: "A", BACK: "B", EXTRA: "Y", OTHER: "X"}
+const PADS := {PICK: JOY_BUTTON_A, BACK: JOY_BUTTON_B, EXTRA: JOY_BUTTON_Y, OTHER: JOY_BUTTON_X}
 ## The round buttons and their colours, by the letter on them; every other button is drawn as a key.
 const FACES := {"A": Color(0.36, 0.78, 0.36), "B": Color(0.9, 0.32, 0.28), "X": Color(0.25, 0.5, 0.92), "Y": Color(0.93, 0.7, 0.16)}
 const FONT_SIZE := 34
@@ -26,6 +26,7 @@ static var _known := false
 
 var _hints: Array = []
 var _shown_pad := false
+var _shown_nintendo := false
 
 
 ## One button or key.
@@ -38,7 +39,9 @@ class Cap extends Control:
 	func _init(hint: String, as_pad: bool, named := "") -> void:
 		what = hint
 		pad = as_pad
-		word = named if named != "" else String((PADS if pad else KEYS).get(what, ""))
+		word = named
+		if word == "":
+			word = GameSettings.pad_button_name(PADS[what]) if pad and PADS.has(what) else String(KEYS.get(what, "") if not pad else "")
 		var wide := 50.0
 		if word != "" and not _round():
 			wide = maxf(wide, UIStyle.menu_font().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 30.0)
@@ -138,19 +141,20 @@ func at_foot(right := 1850.0) -> void:
 
 
 func show_hints(hints: Array) -> void:
-	if hints == _hints and _shown_pad == using_pad():
+	if hints == _hints and _shown_pad == using_pad() and _shown_nintendo == GameSettings.nintendo_letters():
 		return
 	_hints = hints
 	_build()
 
 
 func _process(_delta: float) -> void:
-	if _shown_pad != using_pad():
+	if _shown_pad != using_pad() or _shown_nintendo != GameSettings.nintendo_letters():
 		_build()
 
 
 func _build() -> void:
 	_shown_pad = using_pad()
+	_shown_nintendo = GameSettings.nintendo_letters()
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()

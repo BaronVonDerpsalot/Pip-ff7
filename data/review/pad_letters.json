@@ -1,0 +1,23 @@
+{
+	"no": 200,
+	"title": "Pad button letters",
+	"look": [
+		"Options > Controls > Pad buttons. Try Auto, Xbox and Nintendo / SNES.",
+		"On your 8BitDo, do the letters in the prompts match the buttons that work?"
+	],
+	"pr": 0,
+	"card": "THE-242",
+	"added": "2026-12-24",
+	"order": -197,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			3,
+			9
+		]
+	}
+}

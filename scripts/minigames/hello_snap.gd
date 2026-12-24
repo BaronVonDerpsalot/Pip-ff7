@@ -408,7 +408,7 @@ func _say(message: String) -> void:
 func _refresh() -> void:
 	var names := GameSettings.binding_name(&"talk", _pad).split(" / ")
 	var talk: String = "Space" if names.has("Space") else names[0]
-	var leave := "     %s: leave" % ("B" if _pad else "Esc") if MinigameLink.active() else ""
+	var leave := "     %s: leave" % (GameSettings.pad_button_name(JOY_BUTTON_B) if _pad else "Esc") if MinigameLink.active() else ""
 	_count.text = "" if _state == "idle" else "Hellos %d of %d\nLollies %d" % [_score, WIN, _lollies]
 	match _state:
 		"idle":

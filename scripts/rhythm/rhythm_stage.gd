@@ -132,7 +132,7 @@ func draw_hud(title: String, hint: String) -> void:
 	text_at(title, Vector2(960, 50), 40, Color(1, 1, 1, 0.9))
 	if show_score:
 		text_at("Score %d    Combo %d" % [score, combo], Vector2(960, 100), 32, Color(1, 0.95, 0.8))
-	text_at(hint + "    Esc / B: back", Vector2(960, 1050), 26, Color(1, 1, 1, 0.7), 6)
+	text_at(hint + "    Esc / %s: back" % GameSettings.pad_button_name(JOY_BUTTON_B), Vector2(960, 1050), 26, Color(1, 1, 1, 0.7), 6)
 
 
 ## A rounded arrow pointing `dir` ("left", "right", "up", "down"), for lanes and prompts.
