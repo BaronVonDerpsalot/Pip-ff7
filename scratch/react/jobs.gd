@@ -83,7 +83,7 @@ func _go() -> void:
 			await _secs(0.25 if job == "haul" else 0.2 if job == "mend" else 0.8)
 			var yaw := (s["node"] as Node3D).rotation.y
 			var at := Vector2(s["node"].position.x, s["node"].position.z)
-			_see(at, yaw + (2.4 if job == "mend" else 0.9 if job != "count" else 2.2), 4.2, 1.7)
+			_see(at, yaw + (-1.5 if job in ["mend", "count"] else 0.9), 2.6 if job in ["mend", "count"] else 4.2, 1.5)
 			await _snap("%s%d_%d" % [job, i, k])
 			if k == 3 and job == "haul":
 				while s.has("job") and s["job"]["stage"] == "do": await get_tree().process_frame

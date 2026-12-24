@@ -36,7 +36,7 @@ Most villagers now wait in a line at a stall or shop, stand in a small knot, or 
 - Tools are plain shapes moved in code, placed by the body's own shoulder height and arm length, and the hands follow (`scripts/npc_pose.gd`, over `KitHoldArms`), so one movement fits a mouse and a frog. Geese have no arms and never work.
 - Whoever is served at a stall walks off with what it sells (`BOUGHT`) until their next line or front door.
 - Somebody reacting to Pip or dancing for the clock puts the tool down beside them and picks it up after; somebody on a bench gets up. On a bench `pos` stays on the open ground in front and only the body moves over (`s["seat"]`), or the probe would call it standing in a prop.
-- `scratch/react/jobs.tscn` photographs each job close to (`--only=fish,bench`), `scratch/react/jobs_check.tscn` checks a hello interrupts them. Market Square has no bush, bench, fence or pond, so the first puts some there.
+- `scratch/react/jobs.tscn` photographs each job close to (`--only=fish,bench`), `scratch/react/jobs_check.tscn` checks a hello interrupts them. `scratch/react/mend_all.tscn` has one of each body mend the same fence and measures the mallet against their head and the post: where they stand depends on arm length, so check a new body there. Market Square has no bush, bench, fence or pond, so the first puts some there.
 
 ## What people say at stalls (THE-250)
 - `== stall <kind>` in `lines/routines.txt`, with lines `way:` (walking up), `wait:` (in the line), `buy:` (being served) and `got:` (leaving). The kinds are the stalls' own (`berries`, `carver`, `cloth`, `pots`, `rope`), plus `any`, which everyone can also draw from and shops use.
