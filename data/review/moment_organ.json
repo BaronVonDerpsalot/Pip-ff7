@@ -1,9 +1,10 @@
 {
 	"no": 13,
-	"title": "Organ Courtyard's moment: the first breath",
+	"title": "Finale: the toad's NO, Firefly's dinner, and the first breath",
 	"look": [
 		"Walk south to the pond. The fight is already won, so the push starts at once.",
-		"It's after the murk goes: every lantern out, then one breath. Is the quiet long enough, and does the chord sound like the Organ?"
+		"Is it clear now why Firefly eats the murk, and why somebody has to stamp first?",
+		"Then every lantern goes out, then one breath. Is the quiet long enough?"
 	],
 	"pr": 609,
 	"card": "THE-211",
@@ -25,5 +26,6 @@
 		"checks": [
 			"wake_all:Organ"
 		]
-	}
+	},
+	"rev": 2
 }

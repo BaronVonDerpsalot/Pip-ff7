@@ -2,8 +2,8 @@
 	"no": 22,
 	"title": "The Lantern Workshop: light the room up",
 	"look": [
-		"Make a few lanterns at the bench: left and right for colour, up and down for shape. Try farting instead of lighting.",
-		"Is it nice to look at once a few are up, and does the goat make you smile?",
+		"The goat tells you what's happened as soon as you go in. Is it clear what to do, how and why?",
+		"Make a few lanterns at the bench. Try farting instead of lighting.",
 		"Twelve is the lot. Go on, make a thirteenth."
 	],
 	"pr": 614,
@@ -30,5 +30,6 @@
 				"near": 3
 			}
 		]
-	}
+	},
+	"rev": 2
 }

@@ -2,8 +2,9 @@
 	"no": 21,
 	"title": "The Counting House: hold it in",
 	"look": [
-		"Sit on the stool and clench with Talk until the count reaches 8,000.",
-		"Is it too easy or too hard, and do you see that clenching too soon squeaks?"
+		"The squirrel explains as you go in. Then sit on the stool: the first one waits for you, so you can learn to hold it in.",
+		"Are the rules clear now, with the bar in colours and the pebbles going off the slate?",
+		"Is it too easy or too hard?"
 	],
 	"pr": 614,
 	"card": "THE-313",
@@ -29,5 +30,6 @@
 				"near": 3
 			}
 		]
-	}
+	},
+	"rev": 2
 }

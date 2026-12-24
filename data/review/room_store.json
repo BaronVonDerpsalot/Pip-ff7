@@ -2,9 +2,9 @@
 	"no": 14,
 	"title": "The Storeroom: Lost Property",
 	"look": [
-		"Rummage in the heap until you reach the bottom. Is the digging funny ten times over?",
-		"Talk to the newt: each of the other rooms hides one lost thing for a peg on the board.",
-		"The jump gives you all but the slipper, which is by the bed in the Visitor's Room."
+		"The newt now tells you what's wrong as soon as you go in. Do you know who he is, what he's lost and what he wants from you?",
+		"Talk to him again: he remembers where he left each thing. The quest log keeps count.",
+		"Hand in what you have. The jump gives you all but the slipper, which is by the bed in the Visitor's Room."
 	],
 	"pr": 602,
 	"card": "THE-313",
@@ -34,5 +34,6 @@
 				"near": 3
 			}
 		]
-	}
+	},
+	"rev": 2
 }
