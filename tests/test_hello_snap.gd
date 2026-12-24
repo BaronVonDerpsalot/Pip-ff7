@@ -1,7 +1,7 @@
 extends SmokeTest
 ## Hello snap: answering hellos wins, answering too soon or a near miss costs a lolly, missing one gets the bellow.
 
-const SCENE := "res://scenes/snap/hello_snap.tscn"
+const SCENE := "res://scenes/minigames/hello_snap.tscn"
 
 var _game: Node
 

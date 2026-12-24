@@ -23,6 +23,7 @@ const EASY := {
 	"res://scripts/minigames/stone_skimming_3d.gd": {"power_speed": 0.6, "angle_speed": 0.6},
 	"res://scripts/rhythm/mushroom_stack.gd": {"fall_time": 1.6, "lock_delay": 1.6},
 	"res://scripts/minigames/zorbing.gd": {"drag": 1.5, "bend_pull": 0.65},
+	"res://scripts/minigames/hello_snap.gd": {"answer_time": 1.6},
 }
 ## The node meta holding a game's own numbers, so easy mode can be turned off again.
 const OWN := &"assist_own"

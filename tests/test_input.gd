@@ -53,7 +53,7 @@ func test_pad_b_leaves_a_minigame() -> void:
 	for tap: bool in [true, false]:
 		var left := [false]
 		MinigameLink.start_here(get_tree(), "hello_snap", func() -> void: left[0] = true)
-		var game := (load("res://scenes/snap/hello_snap.tscn") as PackedScene).instantiate()
+		var game := (load("res://scenes/minigames/hello_snap.tscn") as PackedScene).instantiate()
 		add_child(game)
 		await frames(3)
 		if not tap:

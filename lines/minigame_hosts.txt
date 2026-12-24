@@ -230,3 +230,22 @@ Badger: You're down! You're the right way up! Mostly!
 Pip [happy]: AGAIN! Everything's still going round!
 Badger: That's what the sheep said. Fifteen pebbles. They were in the ball. I don't think they're the sheep's.
 Badger: I looked it up, by the way. My name. It's Keith.
+
+# --- Hello snap (the hedgehog at the bottom of Stair Alley) ---
+
+== mg_snap_hello
+Hedgehog: Was that a hello?
+Pip [surprised]: I haven't said anything yet!
+Hedgehog: Oh, good. I never can tell. Yesterday a frog said "Helmet!" and I waved for ten minutes.
+Pip [happy]: You need to PRACTISE! I've got loads of words!
+Hedgehog: Would you? You say them, and I'll say hello back. But only to a proper hello. I have to wait right to the end.
+Hedgehog: I've brought three lollies. Every time I get it wrong, you have one.
+Pip [happy]: I hope you're TERRIBLE!
+
+== mg_snap_again
+Hedgehog: More practice? I've got three fresh lollies. You say the words, and I'll wait right to the end.
+
+== mg_snap_won
+Hedgehog: Six! Six people said hello to me!
+Pip [happy]: They were all me!
+Hedgehog: It still counts. Here, fifteen pebbles. And a frog's just gone past and said "Helmet!", and I only nodded.

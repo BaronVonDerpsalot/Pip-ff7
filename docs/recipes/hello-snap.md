@@ -1,12 +1,11 @@
 # Recipe: Hello snap
 
 A tricking game of snap (the user's idea): Pip turns words over, and only a whole, proper hello may be answered.
-Scene `scenes/snap/hello_snap.tscn`, script `scripts/minigames/hello_snap.gd`. Open it and run it (F6).
+Scene `scenes/minigames/hello_snap.tscn`, script `scripts/minigames/hello_snap.gd`. Open it and run it (F6).
 
-**Not in the game yet, on purpose** (the user has not asked for it in the Christmas build): no spot in the world and
-no menu entry. It sits outside `scenes/minigames/` because `tests/test_minigame_spots.gd` requires a spot for every
-scene there. To put it in the world, move the scene there and add it to `data/minigames/spots.json`
-(`minigame-spots.md`).
+**In the village since 2026-12-24** (the user: "Hit'em all, please!"): a hedgehog at the bottom of Stair Alley can never tell
+when it's being said hello to, so Pip says the words and the player answers for the hedgehog (`stairs_snap` in
+`data/minigames/spots.json`). Its words are `mg_snap_...` in `lines/minigame_hosts.txt` and `lines/minigame_after.txt`.
 
 ## Words and voice
 - `HELLOS`, `NEARLY` and `CRUEL` at the top of the script are the whole deck.
