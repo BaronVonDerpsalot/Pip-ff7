@@ -938,6 +938,7 @@ func _move(delta: float, input: Dictionary) -> void:
 		grounded = false
 		_rig.scale = Vector3(0.75, 1.3, 1.0)
 		_play("jump")
+		PipVoice.now(self, ["move_jump"], 0.6, 0.8, -6.0)
 		_kick_up(pos, DUST, 6, 2.0)
 	elif input["fart_pressed"]:
 		var jumped := false
@@ -970,6 +971,7 @@ func _move(delta: float, input: Dictionary) -> void:
 		if not _was_grounded and fall_speed < -9.0:
 			_rig.scale = Vector3(1.25, 0.78, 1.0)
 			_play("land")
+			PipVoice.now(self, ["move_land"], 0.6, 2.0, -5.0)
 			_kick_up(pos, DUST, 12, 3.2)
 
 
@@ -1218,6 +1220,7 @@ func _die(why: String) -> void:
 	state = State.DEAD
 	_state_time = 0.0
 	_play("fall")
+	PipVoice.now(self, ["move_fall"])
 	Feel.rumble(&"hit")
 	_refresh_card()
 

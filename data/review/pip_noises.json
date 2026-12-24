@@ -1,0 +1,23 @@
+{
+ "no": 201,
+ "who": "me",
+ "title": "Pip's own noises",
+ "look": [
+  "Say hello to someone new, stop for half a minute, run a long way and stop, splash into water, fart. Then lose and win a minigame. Listen for your own voice.",
+  "Anything cut short, too loud, or happening too often?"
+ ],
+ "added": "2026-12-24",
+ "order": -198,
+ "jump": {
+  "chapter": "wk_arrive",
+  "flags": {
+   "lm_welcomed": true,
+   "firefly_joined": true
+  },
+  "at": [
+   0,
+   6
+  ]
+ },
+ "pr": 686
+}
