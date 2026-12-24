@@ -53,8 +53,7 @@ var missing: Array[String] = []
 static func begin(host: Node3D, fresh: bool) -> FirstSight:
 	var first: bool = fresh and ScreenChanger.busy and ScreenChanger.last_from == FROM and ScreenChanger.last_to == host.scene_file_path \
 			and not GameState.get_flag(FLAG) and not GameState.get_flag("lm_welcomed")
-	var args := OS.get_cmdline_user_args()
-	if not first and not (args.is_empty() or args.has("--bot")):
+	if not first and not RendererRelaunch.players_run():
 		return null
 	var fs := FirstSight.new()
 	fs.name = "FirstSight"
