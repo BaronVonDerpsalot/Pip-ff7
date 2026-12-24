@@ -90,7 +90,7 @@ func _run() -> void:
 	if mode != null:
 		await _camera_stays_out_of_things(mode, scene)
 		await _poses(mode)
-		await mode.call("take")
+		await _two_quick_photos(mode)
 		await _wait(8)
 		await _shot("4-caption")
 		var album: Node = load("res://scripts/photo/album_panel.gd").call("open", self)
@@ -108,6 +108,19 @@ func _run() -> void:
 	_check(not paused and current_scene.get_viewport().get_camera_3d() != null, "the game carries on with its own camera")
 	await _shot("6-after")
 	quit()
+
+
+## A photo straight after another used to have the first one's white flash in it.
+func _two_quick_photos(mode: Object) -> void:
+	var light: Array[float] = []
+	Engine.time_scale = 0.02   # drawing is slow here: hold the flash back so that it is still on
+	for i in 2:
+		var photo: Dictionary = await mode.call("take")
+		var image := Image.load_from_file(String(photo["file"]))
+		image.resize(1, 1, Image.INTERPOLATE_LANCZOS)
+		light.append(image.get_pixel(0, 0).get_luminance())
+	Engine.time_scale = 1.0
+	_check(absf(light[0] - light[1]) < 0.05, "the flash isn't in the next photo (%.2f, %.2f)" % [light[0], light[1]])
 
 
 ## Drives both cameras hard at the ground and the houses (LPR-37: it fell through the floor).

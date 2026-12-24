@@ -20,11 +20,17 @@ func _process_modification() -> void:
 		_reach(skel, "Right", right_target.global_position, -1.0)
 
 
+## What this rig calls an arm's three bones, from the shoulder out (`prefix` is Left or Right).
+func _bones(prefix: String) -> PackedStringArray:
+	return [prefix + "Arm", prefix + "ForeArm", prefix + "Hand"]
+
+
 ## Two bones, `side` 1 for the left (+x in the skeleton's frame) and -1 for the right.
 func _reach(skel: Skeleton3D, prefix: String, world_target: Vector3, side: float) -> void:
-	var arm := skel.find_bone(prefix + "Arm")
-	var fore := skel.find_bone(prefix + "ForeArm")
-	var hand := skel.find_bone(prefix + "Hand")
+	var names := _bones(prefix)
+	var arm := skel.find_bone(names[0])
+	var fore := skel.find_bone(names[1])
+	var hand := skel.find_bone(names[2])
 	if arm < 0 or fore < 0 or hand < 0:
 		return
 	var to_local := skel.global_transform.affine_inverse()

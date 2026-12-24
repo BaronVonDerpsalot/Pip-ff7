@@ -367,8 +367,7 @@ func against_the_clock() -> bool:
 ## A run with flags is a probe or a screenshot run: it must not write over the player's autosave. The playthrough bot
 ## (tools/playthrough_bot) keeps its own save folder.
 func _may_autosave() -> bool:
-	var args := OS.get_cmdline_user_args()
-	return args.is_empty() or args.has("--bot")
+	return RendererRelaunch.players_run()
 
 
 ## Back from a minigame (subclasses that test the round trip override this).

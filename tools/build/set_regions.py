@@ -89,7 +89,7 @@ def interiors():
     """The rooms the 3D districts' doors open onto: paintings named by `interior` in data/districts/."""
     ids = set()
     for path in (ROOT / "data/districts").glob("*.json"):
-        ids |= set(re.findall(r'"interior": "([a-z0-9_]+)"', path.read_text()))
+        ids |= set(re.findall(r'"interior": "([a-z0-9_]+)"', path.read_text(encoding="utf-8")))
     return [f"{i}/{i}_bg.jpg" for i in sorted(ids)]
 
 
@@ -126,12 +126,12 @@ def christmas_filter(regions):
 
 
 def main():
-    release = json.loads((ROOT / "release.json").read_text())
+    release = json.loads((ROOT / "release.json").read_text(encoding="utf-8"))
     web = region_filter(release["regions"]) + ["local_music/*"]  # private sounds never go on the web
     christmas = christmas_filter(release["christmas"]["regions"])
     path = ROOT / "export_presets.cfg"
     out = []
-    for block in re.split(r"(?=^\[preset\.\d+\]$)", path.read_text(), flags=re.M):
+    for block in re.split(r"(?=^\[preset\.\d+\]$)", path.read_text(encoding="utf-8"), flags=re.M):
         if "exclude_filter=" in block:
             parts = christmas if re.search(r'^custom_features=".*\bchristmas\b', block, re.M) else web
             if re.search(r'^custom_features=".*\bgift\b', block, re.M):
@@ -140,7 +140,7 @@ def main():
             print(f'{re.search(r"^name=(.*)$", block, re.M).group(1)}: {len(parts)} exclude entries')
         out.append(block)
     if "--check" not in sys.argv:
-        path.write_text("".join(out))
+        path.write_text("".join(out), encoding="utf-8")
 
 
 main()

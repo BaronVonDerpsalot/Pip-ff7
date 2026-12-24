@@ -32,6 +32,7 @@ echo. & echo === The private film ===
 python tools\build\private_film.py
 echo. & echo === Is every file in it? ===
 python tools\build\check_build.py "..\builds\windows\Pip FF7.exe" --list || goto failed
+python tools\build\check_build.py "..\builds\windows-gift\Pip FF7.exe" --list || goto failed
 
 echo. & echo === Zipping ===
 powershell -NoProfile -Command "Compress-Archive -Path '..\builds\web\site\*' -DestinationPath '..\builds\web\pip-ff7-web.zip' -Force" || goto failed

@@ -79,3 +79,23 @@ func test_in_and_out_again() -> void:
 	check(town.process_mode != Node.PROCESS_MODE_DISABLED and hud.visible and not get_viewport().disable_3d, "the town doesn't come back")
 	town.queue_free()
 	await frames(2)
+
+
+## A press just after he lands counts at once, and must not use up the press for the landing after it.
+func test_a_late_press_on_the_bed_leaves_the_next_one() -> void:
+	var room := (load("res://scripts/rooms/visitors_room.gd") as GDScript).new() as Room3D
+	add_child(room)
+	room.set_process(false)
+	room.set_physics_process(false)
+	room.clock = 10.0
+	room.call("_start_bouncing")
+	room.set("_landed", 9.95)
+	room.call("_ask")
+	check(room.get("_power") == 1, "a press just after he lands doesn't count")
+	room.clock = 10.9
+	room.call("_ask")
+	room.clock = 11.0
+	room.call("_land")
+	check(room.get("_power") == 2, "the late press ate the next one (power %d)" % room.get("_power"))
+	room.queue_free()
+	await frames(2)
