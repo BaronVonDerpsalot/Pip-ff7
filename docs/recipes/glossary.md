@@ -2,7 +2,7 @@
 
 Pause menu, **Glossary** (THE-324): who Pip has met, the factions, the world, and an Extras shelf of lore the game never tells.
 Entries open as Christine meets people and hears things; up to three "???" a shelf stand for what is left. The Extras shelf waits for
-the title's Extras (in her copy, the end of the game) and opens from there too, as "Lore nobody told Pip".
+the end of the game in her copy and opens from there too, as "Lore nobody told Pip".
 
 **All the words are in one file, `lines/glossary.txt`.** Its top lists every field. Adding or changing an entry needs no code.
 

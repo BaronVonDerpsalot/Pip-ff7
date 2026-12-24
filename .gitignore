@@ -20,6 +20,7 @@ christine.mov
 christine.mkv
 christine.webm
 christine_qr.*
+christmas_present.*
 
 # Stamped into each gift build (tools/build/update.py, docs/recipes/updates.md).
 update_base.json

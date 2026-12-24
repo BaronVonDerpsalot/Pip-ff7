@@ -235,18 +235,24 @@ func test_menu_pages_and_photo_mode() -> void:
 	await frames(2)
 
 
-## In her copy Extras (with the film in it) waits for the ending, and a new game doesn't take it away again.
-func test_extras_wait_for_the_ending_in_her_copy() -> void:
+## In her copy the film waits for the ending, and a new game doesn't take it away again. The present, the dev log and
+## the code are there from the start.
+func test_the_film_waits_for_the_ending_in_her_copy() -> void:
 	var file := PrivateFilm.seen_file
 	PrivateFilm.seen_file = "user://test_ending_seen"
 	PrivateFilm.hers = true
-	check(not PrivateFilm.extras_open(), "Extras gives the film away before the ending")
+	check(not PrivateFilm.ending_watched(), "Extras gives the film away before the ending")
+	var early := (load("res://scenes/extras.tscn") as PackedScene).instantiate() as ExtrasMenu
+	get_tree().root.add_child(early)
+	check(ExtrasMenu.DEV_LOG in early.choices and not ExtrasMenu.FILM in early.choices and not ExtrasMenu.LORE in early.choices,
+			"before the ending Extras should hold the dev log, and neither the film nor the lore")
+	early.queue_free()
 	PrivateFilm.ending_seen()
 	GameState.reset()
-	check(PrivateFilm.extras_open(), "Extras is still shut after the ending")
+	check(PrivateFilm.ending_watched(), "the film is still shut after the ending")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PrivateFilm.seen_file))
 	PrivateFilm.hers = false
-	check(PrivateFilm.extras_open(), "a test build hides Extras")
+	check(PrivateFilm.ending_watched(), "a test build hides the film")
 	PrivateFilm.hers = null
 	PrivateFilm.seen_file = file
 
@@ -257,7 +263,7 @@ func test_pip_shows_the_code_and_the_film() -> void:
 	var was := PrivateFilm.folder
 	PrivateFilm.folder = "/nowhere"
 	PrivateFilm.hers = false
-	for block in ["film_start", "any_film_paused", "film_over", "film_missing", "code_start", "any_code_wait"]:
+	for block in ["film_start", "any_film_paused", "film_over", "present_over", "film_missing", "code_start", "any_code_wait"]:
 		check(not DialogueBox.load_conversation(block, PipPresents.LINES).is_empty(), "nothing to say for %s" % block)
 	var menu := (load("res://scenes/extras.tscn") as PackedScene).instantiate() as ExtrasMenu
 	get_tree().root.add_child(menu)

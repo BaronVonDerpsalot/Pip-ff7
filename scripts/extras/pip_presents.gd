@@ -20,6 +20,7 @@ const LINE_EVERY := 8.0
 var part: StringName = &""
 
 var _is_film := true
+var _is_present := false     # the video present: a film with its own file and its own last words
 var _picture: TextureRect
 var _place: PipShowPlace
 var _over: Control           # the film, the words and the buttons, over the marsh's tilt-shift blur
@@ -41,6 +42,12 @@ var _nth := {}
 
 static func film() -> PipPresents:
 	return PipPresents.new()
+
+
+static func present() -> PipPresents:
+	var show_ := PipPresents.new()
+	show_._is_present = true
+	return show_
 
 
 static func code() -> PipPresents:
@@ -122,7 +129,7 @@ func _open_the_show() -> void:
 
 
 func _load_film() -> bool:
-	var file := PrivateFilm.path()
+	var file := PrivateFilm.present_path() if _is_present else PrivateFilm.path()
 	if file == "":
 		return false
 	var stream := VideoStreamTheora.new()
@@ -202,7 +209,7 @@ func _film_over() -> void:
 	_hint([[ButtonHints.PICK, "Watch it again"], [ButtonHints.BACK, "Back"]])
 	if not await _wait(1.0, false):
 		return
-	for line in DialogueBox.load_conversation("film_over", LINES):
+	for line in DialogueBox.load_conversation("present_over" if _is_present else "film_over", LINES):
 		_say(line)
 		if not await _wait(4.5, false):
 			return
@@ -237,7 +244,7 @@ func _nothing_on_it() -> void:
 	_hint([[ButtonHints.BACK, "Back"]])
 	_say(_line(&"film_missing"))
 	var note := UIStyle.menu_font_on(Label.new())
-	note.text = "The film goes beside the game, as %s" % PrivateFilm.FILE
+	note.text = "The film goes beside the game, as %s" % (PrivateFilm.PRESENT if _is_present else PrivateFilm.FILE)
 	note.add_theme_font_size_override("font_size", 32)
 	note.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.07, 0.9))
 	note.add_theme_constant_override("outline_size", 10)

@@ -18,6 +18,12 @@ Pip [surprised]: That was ME! I was on the bedsheet AND out here!
 Firefly: I have seen spots before. Never this many.
 Pip [happy]: Again? We could do again.
 
+# The same, after the video present.
+== present_over
+Pip [surprised]: I looked and looked. I wasn't in it once.
+Firefly: He dressed very smartly, whoever he was.
+Pip [happy]: Merry Christmas! Again? We could do again.
+
 # No film beside the game yet (a test build).
 == film_missing
 Pip [happy]: There's nothing on it yet. I've watched it twice.

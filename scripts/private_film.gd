@@ -5,6 +5,8 @@ extends RefCounted
 ## the repo. The web build has none. How-to: docs/recipes/extras.md.
 
 const FILE := "christine.ogv"
+## The video Christmas present: private in the same way, and in the same place.
+const PRESENT := "christmas_present.ogv"
 ## The QR code Pip holds up to the screen: private in the same way, and in the same place.
 const CODE := "christine_qr.png"
 ## A model that takes the place of the figure in the bluebells: private in the same way, and in the same place.
@@ -22,6 +24,11 @@ static var seen_file := "user://ending_seen"
 ## Where the film is, or "" when there is none.
 static func path() -> String:
 	return _find(FILE)
+
+
+## Where the video present is, or "" when there is none.
+static func present_path() -> String:
+	return _find(PRESENT)
 
 
 ## The QR code's picture, or null when there is none.
@@ -62,14 +69,19 @@ static func offered() -> bool:
 	return path() != "" or not _hers()
 
 
+## The same for the video present.
+static func present_offered() -> bool:
+	return present_path() != "" or not _hers()
+
+
 ## The same for the QR code.
 static func code_offered() -> bool:
 	return _find(CODE) != "" or not _hers()
 
 
-## Whether the title shows Extras yet. In her copy it waits for the ending: the film is Pip's present there, and a menu
-## row must not give it away on the first evening. A test build always has it.
-static func extras_open() -> bool:
+## Whether the film and the glossary's untold shelf are open. In her copy they wait for the ending: the film is Pip's
+## present there, and must not be given away on the first evening. The rest of Extras is there from the start.
+static func ending_watched() -> bool:
 	return not _hers() or FileAccess.file_exists(seen_file)
 
 

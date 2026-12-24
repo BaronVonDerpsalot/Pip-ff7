@@ -60,7 +60,7 @@ static func parse(text: String) -> Array[Dictionary]:
 static func shelves() -> Array[String]:
 	var out: Array[String] = []
 	for shelf: String in SHELVES:
-		if shelf != EXTRAS or PrivateFilm.extras_open():
+		if shelf != EXTRAS or PrivateFilm.ending_watched():
 			out.append(shelf)
 	return out
 

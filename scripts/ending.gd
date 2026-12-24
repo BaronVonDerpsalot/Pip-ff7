@@ -252,7 +252,7 @@ func _dedication() -> void:
 	if not is_inside_tree():
 		return
 	_start(&"leaving")
-	PrivateFilm.ending_seen()  # Extras is on the title from now on
+	PrivateFilm.ending_seen()  # the film is in Extras from now on
 	_fade(_hint, 0.0, 0.3)
 	_fart_wait = 0.0
 	_let_one_off()
