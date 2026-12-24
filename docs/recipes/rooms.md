@@ -88,3 +88,5 @@ then `python3 -I tools/normalise_prop.py in.glb assets/rooms <name> 1.0 1024`, w
   way and it freezes.
 - 2026-12-23: a rubbish bin beside a door used to take the press. The nearer of the two has it now (`_story_npc_near`).
 - 2026-12-23: in a scratch script, `Input.action_press` straight after a timer is missed: wait for `process_frame` first.
+- 2026-12-24: a game of timing can't be probed at the cloud's few frames a second. Stop the room (`set_process(false)`) and step its
+  own function at 1/60 by hand, as the bouncy bed's probe does. Take the pictures of it moving with the room running.

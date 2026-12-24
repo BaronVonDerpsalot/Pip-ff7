@@ -154,7 +154,7 @@ func _use(words: String) -> void:
 
 
 func _visitors_room() -> void:
-	_use("lie down and listen to the rain")
+	_use("climb on the bed")
 	await _pass(1.0)
 	await _talk_through()
 	await _pass(1.4)
@@ -165,6 +165,49 @@ func _visitors_room() -> void:
 	await _pass(5.0)
 	await _talk_through()
 	check(GameState.get_flag("room_visitor_rested") == true, "he says he's only resting his eyes")
+	# the bouncing is stepped by hand at 60 a second, so the timing is the same on a slow machine
+	_room.set_process(false)
+	_room._press(&"move_up")
+	_room._place_camera(1.0)
+	var best := 0
+	var top := 0.0
+	var shown := false
+	for i in 1500:
+		if _room._bonks > 0:
+			break
+		_room.clock += 1.0 / 60.0
+		_room._bounce(1.0 / 60.0)
+		best = maxi(best, _room._power)
+		top = maxf(top, _room.pip.position.y)
+		if _room._rise < 0.0 and _room._asked < 0.0 and _room.pip.position.y - 0.52 < -_room._rise * 0.12:
+			_room._press(&"talk")   # just before he lands, as somebody good at it would
+		if _room._power == 4 and not shown and absf(_room._rise) < 0.8:
+			shown = true
+			await _shot("visitors_room_5")
+	check(best >= 4 and _room._bonks == 1, "well-timed bounces reach the beam (%d good ones, %.2f m up)" % [best, top])
+	await _shot("visitors_room_6")
+	for i in 120:
+		if _room._bouncing:
+			_room.clock += 1.0 / 60.0
+			_room._bounce(1.0 / 60.0)
+	_room.set_process(true)
+	await _pass(0.5)
+	await _talk_through()
+	check(GameState.get_flag("room_visitor_bonked") == true and not _room._bouncing, "he has something to say about the beam")
+	_room.set_process(false)
+	_room._press(&"move_up")
+	var mashed := 0
+	for i in 600:   # hammering the button isn't timing
+		_room.clock += 1.0 / 60.0
+		_room._bounce(1.0 / 60.0)
+		_room._press(&"talk")
+		mashed = maxi(mashed, _room._power)
+	check(mashed <= 1 and _room._bonks == 1, "hammering the button gets him nowhere (%d)" % mashed)
+	_room._press(&"fart")
+	check(_room._rise >= 2.6, "a fart in the air lifts him")
+	_room.set_process(true)
+	_room._press(&"cancel")
+	check(not _room._bouncing and _room.captive, "he can lie back down")
 	_room._press(&"cancel")
 	check(not _room.captive, "he can get up again")
 	await _pass(1.0)
