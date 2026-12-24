@@ -982,6 +982,40 @@ Tamsin: Sit down, dear, the bench is free. The scarf is not. It's for somebody.
 Pip [happy]: Who?
 Tamsin: I don't know yet. It's a very long scarf. Somebody will turn up with a very long neck.
 Pip [happy]: I'll look out for a neck!
+Tamsin: Your head, though. Your head has been bothering me all week. It's so bare.
+Tamsin: I'd knit it something, only three balls of my best blue have rolled off. One is careless. Three is a walk-out.
+Pip [happy]: I'll find them!
+
+== wk_tamsin_hat_ask
+Tamsin: Your head, though. Your head has been bothering me all week. It's so bare.
+Tamsin: I'd knit it something, only three balls of my best blue have rolled off. One is careless. Three is a walk-out.
+Pip [happy]: I'll find them!
+
+== wk_tamsin_hat_waiting
+Tamsin: Three balls of blue, dear. They haven't gone far. They haven't got legs. I checked.
+
+== wk_tamsin_hat_reward
+Tamsin: All three, and only slightly trodden on. Sit still.
+(A great deal of knitting happens, very fast.)
+Tamsin: There. It's a hat. It got a bit carried away at the top.
+Pip [happy]: It's so much hat!
+Tamsin: I had so much yarn.
+(Pip got Tamsin's hat. It comes off and goes back on from Items in the menu.)
+
+== wk_tamsin_hat_after
+Tamsin: Suits you. You can be seen coming from three streets off, which is the whole point of a hat.
+
+== wk_yarn_1
+(A ball of blue yarn, sitting very still in the hope of being taken for a small round bird.)
+Pip [happy]: One!
+
+== wk_yarn_2
+(A ball of blue yarn. It has made friends with a leaf and doesn't want to talk about it.)
+Pip: Two. You can bring the leaf.
+
+== wk_yarn_3
+(The last ball of blue yarn, trailing quite a lot of itself behind it.)
+Pip [happy]: Three! All of you, home.
 
 == wk_tamsin_again
 Tamsin: The scarf's longer than the bench now. I still don't know who it's for.

@@ -89,6 +89,10 @@ static func use_item(id: String, who := "pip") -> String:
 	if not GameState.has_item(id):
 		return ""
 	match String(item(id, "use", "")):
+		"hat":
+			var off: bool = not GameState.get_flag(PipHat.OFF_FLAG, false)
+			GameState.set_flag(PipHat.OFF_FLAG, off)
+			return "Hat off." if off else "Hat on."
 		"wind":
 			var s := stats(who)
 			var top := int(member(who, "wind_max", 0))

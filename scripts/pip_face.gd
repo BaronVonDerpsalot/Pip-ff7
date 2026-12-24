@@ -87,6 +87,7 @@ static func wake(model: Node3D) -> PipFace:
 	if anim == null or skeletons.is_empty():
 		return null
 	PipLoops.learn(anim)
+	PipHat.dress(model)
 	var face := PipFace.new()
 	face._anim = anim
 	face._pose = PipTalkPose.new()

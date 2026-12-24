@@ -119,6 +119,16 @@ step stone | flag:treaty_seen | Have Firefly read the Treaty Stone in the Treaty
 step tell | flag:treaty_told | Tell Chairsquirrel Nutley what the stone says.
 done: The Stone says whoever wiped first, and nobody can say who that was, so the squirrels carry on arguing. Pip is on the committee.
 
+== hat_yarn
+title: A great deal of yarn
+from: tamsin_plume
+area: Organ Courtyard
+starts: flag:yarn_asked
+about: Tamsin Plume thinks Pip's head looks bare. She would knit it something, only three balls of her best blue have rolled off.
+step find | flag:yarn_found:3 | Find the three balls of blue yarn round the Organ Courtyard.
+step return | flag:hat_given | Take the yarn back to Tamsin.
+done: Pip has a hat. It can be seen from three streets off.
+
 == lost_tadpoles
 title: Bulratha's lost tadpoles
 kind: main
