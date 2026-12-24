@@ -831,6 +831,8 @@ func stills() -> void:
 		while hand.at < b * BAR:
 			hand.at = minf(hand.at + 0.1, b * BAR)
 			await get_tree().process_frame
+			if not is_inside_tree():
+				return
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("%s/%06.2f_%s.jpg" % [_flag("--film-to="), b, SHOTS[shot].id], 0.9)
 	get_tree().quit()
