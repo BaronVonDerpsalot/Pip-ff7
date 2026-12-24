@@ -16,7 +16,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BASE = ["tools/*", "docs/*", "tests/*", "scratch/*", "private/*", "*christine.ogv", "*christine_qr.*", "assets/screens/market_test/*", "scenes/creature_lineup.tscn",
+BASE = ["tools/*", "docs/*", "tests/*", "scratch/*", "private/*", "*christine.ogv", "*christine_qr.*", "*christmas_present.*", "assets/screens/market_test/*", "scenes/creature_lineup.tscn",
         "scenes/market_crowd_test.tscn", "scripts/creature_lineup.gd", "scripts/market_crowd_test.gd",
         "scenes/screens/index.tscn"]
 REGION_PREFIXES = {

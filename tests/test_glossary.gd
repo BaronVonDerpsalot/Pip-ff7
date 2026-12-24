@@ -60,7 +60,7 @@ func test_met_people_open() -> void:
 
 func test_extras_wait() -> void:
 	PrivateFilm.hers = true
-	check((Glossary.EXTRAS in Glossary.shelves()) == PrivateFilm.extras_open(), "the extras shelf doesn't go with the title's Extras")
+	check((Glossary.EXTRAS in Glossary.shelves()) == PrivateFilm.ending_watched(), "the extras shelf doesn't wait for the ending")
 	PrivateFilm.hers = false
 	check(Glossary.EXTRAS in Glossary.shelves(), "the extras shelf is shut in our own copy")
 

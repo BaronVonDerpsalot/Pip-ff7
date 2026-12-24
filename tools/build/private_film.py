@@ -3,7 +3,7 @@
 
     python3 tools/build/private_film.py          (the build scripts run this)
 
-Looks for christine.ogv / .mp4 / .mov / .mkv / .webm in ../private/ (next to the repo, outside git). Anything but .ogv
+Looks for christine and christmas_present (.ogv / .mp4 / .mov / .mkv / .webm) in ../private/ (next to the repo, outside git). Anything but .ogv
 is converted with ffmpeg, because Godot only plays Ogg Theora. The newest of them wins. christine_qr.png, the QR code,
 and bluebell_figure.glb are
 copied as they are. Nothing here is fatal: with any of them missing, the build goes on without it.
@@ -25,11 +25,11 @@ def beside_the_builds(file):
             print(f"{file.name} copied to {BUILDS / name}")
 
 
-def film():
-    found = [p for p in PRIVATE.glob("*") if p.stem.lower() == "christine" and p.suffix.lower() in KINDS]
-    ready = PRIVATE / "christine.ogv"
+def film(name, what):
+    found = [p for p in PRIVATE.glob("*") if p.stem.lower() == name and p.suffix.lower() in KINDS]
+    ready = PRIVATE / f"{name}.ogv"
     if not found:
-        print(f"no private film: put christine.mp4 in {PRIVATE} and build again")
+        print(f"no {what}: put {name}.mp4 in {PRIVATE} and build again")
         return
     source = max(found, key=lambda p: p.stat().st_mtime)
     if source != ready:
@@ -49,7 +49,8 @@ def film():
     beside_the_builds(ready)
 
 
-film()
+film("christine", "private film")
+film("christmas_present", "video present")
 if (PRIVATE / "christine_qr.png").is_file():
     beside_the_builds(PRIVATE / "christine_qr.png")
 else:

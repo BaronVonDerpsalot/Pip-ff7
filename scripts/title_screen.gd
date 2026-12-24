@@ -62,8 +62,6 @@ func _ready() -> void:
 		_choices.assign(["Continue", "Load", "New game", "Options", "Extras"])
 	else:
 		_choices.assign(["Start", "Options", "Extras"])
-	if not PrivateFilm.extras_open():
-		_choices.erase("Extras")
 	if GameSettings.has_window():
 		_choices.append("Quit")
 	_build_logo()

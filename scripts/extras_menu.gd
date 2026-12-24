@@ -1,6 +1,6 @@
 class_name ExtrasMenu
 extends Control
-## The title's Extras: the headbutting dev log, the glossary's untold shelf, the private film and the QR code (PrivateFilm). Up and down pick, `talk` takes,
+## The title's Extras: the video present, the headbutting dev log, the glossary's untold shelf, the private film and the QR code (PrivateFilm). Up and down pick, `talk` takes,
 ## Esc or B goes back. Pip shows the film and the code himself (PipPresents).
 
 const VIEW := Vector2(1920, 1080)
@@ -8,6 +8,7 @@ const ROW := 90.0
 const DEV_LOG := "The headbutting dev log"
 const LORE := "Lore nobody told Pip"
 const FILM := "A film for Christine"
+const PRESENT := "A video Christmas present"
 const CODE := "Pip's funny square"
 const BACK := "Back"
 
@@ -36,8 +37,9 @@ func _ready() -> void:
 	_page.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_page)
 
-	choices.assign([DEV_LOG, LORE] + ([FILM] if PrivateFilm.offered() else []) \
-			+ ([CODE] if PrivateFilm.code_offered() else []) + [BACK])
+	var open := PrivateFilm.ending_watched()
+	choices.assign(([PRESENT] if PrivateFilm.present_offered() else []) + [DEV_LOG] + ([LORE] if open else []) \
+			+ ([FILM] if open and PrivateFilm.offered() else []) + ([CODE] if PrivateFilm.code_offered() else []) + [BACK])
 	_label("Extras", 120, 170.0, _page)
 	for i in choices.size():
 		var item := _label(choices[i], 54, 450.0 + i * ROW, _page)
@@ -97,6 +99,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_tree().change_scene_to_file(dev_log_scene)
 			LORE:
 				_open_lore()
+			PRESENT:
+				play_present()
 			FILM:
 				play_film()
 			CODE:
@@ -123,6 +127,10 @@ func show_code() -> void:
 
 func play_film() -> void:
 	_present(PipPresents.film())
+
+
+func play_present() -> void:
+	_present(PipPresents.present())
 
 
 func _present(what: PipPresents) -> void:

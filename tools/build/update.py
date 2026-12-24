@@ -121,7 +121,7 @@ def patch(godot, allow_music, play, runner):
         out.unlink()
         sys.exit(f"STOPPED: the patch would put {len(music)} local_music files on a public page ({music[0]} ...). "
                  "Check their licence, then run again with --allow-music.")
-    if any("christine." in f or "christine_qr" in f or f.startswith("private/") for f in files):
+    if any("christine." in f or "christine_qr" in f or "christmas_present" in f or f.startswith("private/") for f in files):
         out.unlink()
         sys.exit("STOPPED: the patch holds the private film or QR code. It must never be published: move it out of the project.")
     for f in files:
