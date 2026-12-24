@@ -52,8 +52,8 @@ static func _load() -> void:
 			_data = for_christmas(_data)
 
 
-## Whether this build has the extras (photo mode, Pip's album, the stats page). The Christmas builds have them
-## while release.json's `christmas` block says `"extras": true` (DECISIONS, 2026-12-24).
+## Whether this build has the extras (photo mode, Pip's album, the stats page). The Christmas builds leave them
+## out unless release.json's `christmas` block says `"extras": true`.
 static func extras() -> bool:
 	if not OS.has_feature(CHRISTMAS):
 		return true
