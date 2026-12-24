@@ -12,6 +12,38 @@ The run from the evening of 21 Dec to 25 Dec 2026. Order, threads and stop point
 3. The world feels alive between them: light, movement, sound, villagers with something to say.
 4. Every press feels good: walking, talking, farting, menus, minigames.
 
+## Landing: Thursday 24 Dec, every account
+How all three accounts get their last work into Christine's copy. The live queue and who is merging are on THE-170, not here. Times are UK time and a working default: the user can move them, and a new time goes on THE-170.
+
+| When | What |
+|---|---|
+| Now | **No new work.** Finish what is started. Each account comments on THE-170: every unmerged piece (branch or PR, what it is, its class from the list below, ready when), or "nothing left" |
+| Until 17:30 | Merge in the order below, one at a time |
+| 17:30 | **Last merge.** Anything not in by then waits for an update once she has the gift |
+| 17:30 to 18:00 | Nobody merges anything, docs included, so GitHub's Tests and Builds can finish on one commit (each takes about 15 minutes, and every new merge cancels the run before it) |
+| 18:00 | Both green: m35, and only m35, cuts the `christmas` branch, on the user's word |
+| After | Main is open again, but nothing on it reaches the gift. Only fixes for things that spoil the gift go to `christmas`, through m35 |
+
+**The order.** What an update can't fix later goes first; what can arrive later goes last.
+1. **Main green.** If Tests or Builds is red on main, that is fixed before anything else merges.
+2. **What an update can never change:** project settings, input keys, the autoloads (`updater.gd`, `screen_changer.gd`, `weather.gd`, `ui/game_menu.gd`) (`recipes/updates.md`).
+3. **Fixes** to anything that stops, sticks or crashes, and anything that changes saves.
+4. **Shared scripts** other work sits on: dialogue, menus, `district_3d.gd`, `story3d.gd`, minigames.
+5. **Words, sounds, pictures, models.**
+6. **Tools and docs** the game doesn't load: any time before 17:30, they hold nobody up.
+
+**Merging, one at a time.**
+- Comment `Merging #<PR> (<account>)` on THE-170, unless someone else's is still open. Then merge `origin/main` into the branch, import, probe what changed, squash-merge, and edit the comment to `Merged #<PR>`. A `Merging` older than 30 minutes has lapsed.
+- After merging main in, check `data/review/` for two items with the same number: git joins them without a conflict.
+- Leave THE-170 and THE-171 out of PR titles and bodies: Linear closes a card when a PR naming it merges.
+- Didn't make it: push the branch, open a draft PR that says why, and put it on THE-170 as "after Christmas". Don't squeeze it in at 17:29.
+
+**The gift, once the branch is cut** (steps in THE-170's checklist and THE-300's handoff):
+1. Build on the user's PC from `christmas` with `tools/build/build.bat`. Only that PC has the private music and film.
+2. The whole `builds/windows-gift/` folder goes to her, with `christine.ogv` and the other private files beside the .exe.
+3. The user does the ten-minute test on her laptop, then clears the saves.
+4. `python tools/build/update.py given` for that exact copy, and keep `builds/gift-base/`. Without it she can never get an update.
+
 ## Where the game stands (checked on main, 21 Dec)
 - Wickwater's six districts are joined and walkable, and its main quests run from arrival to the murk push. The story probe passes in full (554 checks) and all six story chapters are in order. PR 380 (merged) adds the letter and the reasons that link the quests.
 - **The Windows build has no villagers in it.** Both export presets leave out `assets/creatures/*`, a rule from when no screen used them. In the exported game 27 creature and prop files are missing, among them Mistle, Fennick, Firefly, the frogs and the sleeping Organ, and one story run logs 6,400 script errors. The story probe still says PASS there, so nothing has flagged it.
@@ -62,8 +94,8 @@ Run three or four at once. As a wave 1 thread finishes, its slot goes to 6, then
 ## Day by day
 - **Mon 21, night:** wave 1 and the fakeout and prologue polish run.
 - **Tue 22:** first play session, in thread 1's Windows build: the Prologue (THE-162), then as far into Wickwater as is fun, noting anything that feels flat as well as anything broken. Threads 6 to 9 start as slots open.
-- **Wed 23:** full play from title to end card (THE-168). By the evening, new polish stops, and thread 1 cuts a `christmas` branch. From then on only fixes go into it.
-- **Thu 24:** fixes in the morning, nothing new after noon. Then the final build is played on Christine's machine (THE-170).
+- **Wed 23:** full play from title to end card (THE-168). The cut moved to Thursday evening (DECISIONS, 2026-12-23).
+- **Thu 24:** see "Landing" above. Then the final build is played on Christine's machine (THE-170).
 - **Fri 25:** the user's yes, and she gets it (THE-171).
 
 ## Hopping accounts
