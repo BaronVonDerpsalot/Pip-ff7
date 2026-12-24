@@ -14,7 +14,11 @@ const SANDBOX := "user://review/saves/"
 const TITLE_SCENE := "res://scenes/title_screen.tscn"
 const WORLD := "res://scenes/wickwater_3d.tscn"
 const PROMPT_SECONDS := 16.0
-const ROWS_SHOWN := 11
+const ROWS_SHOWN := 10
+## Who has to judge an item, its "who", in list order. One without it counts as "benefit".
+const GROUPS: Array[String] = ["me", "benefit", "probably", "claude"]
+const GROUP_NAMES := {"me": "Needs you, 100%", "benefit": "Would benefit from you",
+		"probably": "Claude can probably do alone", "claude": "Claude can 100% do alone"}
 const REASONS: Array[String] = ["Looks wrong", "Sounds wrong", "Feels wrong", "It's broken", "Just needs work"]
 const WORDS := {"good": "Good", "work": "Needs work", "skip": "Skipped"}
 
@@ -124,7 +128,12 @@ static func verdict_of(it: Dictionary, all: Dictionary) -> String:
 	return String(r.get("verdict", "")) if int(r.get("rev", 1)) == int(it.get("rev", 1)) else ""
 
 
-## What still wants a verdict: the unseen first, then the skipped.
+static func who_of(it: Dictionary) -> String:
+	var who := String(it.get("who", ""))
+	return who if who in GROUPS else "benefit"
+
+
+## What still wants a verdict: the unseen first, a group at a time, then the skipped.
 static func pending() -> Array[Dictionary]:
 	var all := results()
 	var fresh: Array[Dictionary] = []
@@ -135,7 +144,10 @@ static func pending() -> Array[Dictionary]:
 				fresh.append(it)
 			"skip":
 				skipped.append(it)
-	return fresh + skipped
+	var out: Array[Dictionary] = []
+	for who in GROUPS:
+		out.append_array(fresh.filter(func(it: Dictionary) -> bool: return who_of(it) == who))
+	return out + skipped
 
 
 static func record(it: Dictionary, verdict: String, reason := "", note := "", shot: Image = null, scene := "", spot := "") -> void:
@@ -374,10 +386,15 @@ func _open(which: Page) -> void:
 			var waiting := pending()
 			title = "To review: %d" % waiting.size() if not waiting.is_empty() else "Nothing left to review"
 			var all := results()
+			var counts := {}
 			for it in waiting:
+				var head := "Skipped" if verdict_of(it, all) == "skip" else who_of(it)
+				counts[head] = int(counts.get(head, 0)) + 1
+			for it in waiting:
+				var head := "Skipped" if verdict_of(it, all) == "skip" else who_of(it)
 				var mark := "  (skipped)" if verdict_of(it, all) == "skip" else ""
 				_rows.append({"text": named(it) + mark, "note": "\n".join(PackedStringArray(it.get("look", []))),
-						"do": jump.bind(it)})
+						"do": jump.bind(it), "head": "%s (%d)" % [GROUP_NAMES.get(head, head), counts[head]]})
 			if not _kept.is_empty():
 				_rows.append({"text": "Finish reviewing", "note": "Back to where you were. Your save hasn't been touched.", "do": finish})
 			_rows.append({"text": "Close", "note": "", "do": _close})
@@ -413,14 +430,20 @@ func _draw(title: String) -> void:
 		_edit.grab_focus()
 		return
 	var first := clampi(_sel - ROWS_SHOWN + 1, 0, maxi(0, _rows.size() - ROWS_SHOWN))
+	var head := ""
 	for i in range(first, mini(first + ROWS_SHOWN, _rows.size())):
+		var its := String(_rows[i].get("head", ""))
+		if its != head and its != "":
+			_list.add_child(_text(its, 30, Color(0.55, 0.85, 0.65)))
+		head = its
 		_list.add_child(_text(("►  " if i == _sel else "     ") + String(_rows[i]["text"]), 40,
 				Color(1.0, 0.87, 0.45) if i == _sel else Color.WHITE))
 	var note := String(_rows[_sel]["note"]) if _sel < _rows.size() else ""
 	if note != "":
 		_list.add_child(HSeparator.new())
 		_list.add_child(_text(note, 32, Color(0.82, 0.9, 1.0)))
-	_list.add_child(_text("Talk / Enter / A picks.   Esc / B closes.", 24, Color(0.65, 0.7, 0.8)))
+	var jumps := "Left / right jumps a group.   " if page == Page.LIST else ""
+	_list.add_child(_text("Talk / Enter / A picks.   " + jumps + "Esc / B closes.", 24, Color(0.65, 0.7, 0.8)))
 
 
 func _close() -> void:
@@ -568,10 +591,27 @@ func _process(delta: float) -> void:
 		_badge.visible = n > 0
 
 
+## The first row of the next group (step 1) or of this or the last one (step -1), round and round.
+func _group_row(step: int) -> int:
+	var starts: Array[int] = []
+	for i in _rows.size():
+		if i == 0 or _rows[i].get("head", "") != _rows[i - 1].get("head", ""):
+			starts.append(i)
+	var on := starts.filter(func(i: int) -> bool: return i > _sel if step > 0 else i < _sel)
+	if on.is_empty():
+		return starts[0] if step > 0 else starts[-1]
+	return on[0] if step > 0 else on[-1]
+
+
 func _on_moved(dir: Vector2i, _repeated: bool) -> void:
-	if page == Page.CLOSED or page == Page.NOTE or dir.y == 0 or _rows.is_empty():
+	if page == Page.CLOSED or page == Page.NOTE or _rows.is_empty():
 		return
-	_sel = wrapi(_sel + dir.y, 0, _rows.size())
+	if dir.y != 0:
+		_sel = wrapi(_sel + dir.y, 0, _rows.size())
+	elif page == Page.LIST:
+		_sel = _group_row(dir.x)
+	else:
+		return
 	MenuSound.play(MenuSound.Kind.MOVE)
 	var title := (_list.get_child(0) as Label).text
 	_draw(title)

@@ -1,5 +1,6 @@
 {
 	"no": 198,
+	"who": "benefit",
 	"title": "Zooming the big map",
 	"look": [
 		"Open the map. Left and right (or LB and RB, or the wheel) zoom in three steps.",
