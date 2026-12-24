@@ -102,7 +102,7 @@ def main():
     shots = table()
     preset = sys.argv[5] if len(sys.argv) > 5 else "medium"
     fade = ["-map", "0:v", "-map", "1:a", "-t", str(END), "-af", f"afade=t=out:st={END - FADE_OUT}:d={FADE_OUT}", "-pix_fmt", "yuv420p"]
-    kinds = {".mp4": ["-c:v", "libx264", "-crf", "18", "-preset", preset, "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart"],
+    kinds = {".mp4": ["-c:v", "libx264", "-threads", "4", "-crf", "18", "-preset", preset, "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart"],
              ".ogv": ["-c:v", "libtheora", "-q:v", "9", "-g", "48", "-c:a", "libvorbis", "-q:a", "7", "-ar", "48000", "-ac", "2"]}
     outs = [a for o in out.split(",") for a in [*fade, *kinds[pathlib.Path(o).suffix], o]]
     pipe = subprocess.Popen(
