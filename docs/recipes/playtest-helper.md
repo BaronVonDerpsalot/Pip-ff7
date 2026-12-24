@@ -2,7 +2,7 @@
 
 An on-screen readout for play sessions, so the user plays on the TV with no alt-tabbing and talks to chat as
 they go. Code: `scripts/debug/playtest_helper.gd` (`PlaytestHelper`). Notes: `lines/playtest_notes.cfg`.
-Off by default; Debug menu (F1 or R3) > **Playtest helper**.
+Off by default; Debug menu (F1, or L3 + R3 on the pad) > **Playtest helper**.
 
 - **Readout** (top left): screen name and scene path, Pip's spot, where he came from and the last exit taken
   (`ScreenChanger.last_from/last_to/last_entry`), story flags, active quests, villagers woken, FPS, git branch and

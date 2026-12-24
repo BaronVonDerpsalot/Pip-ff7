@@ -1,7 +1,7 @@
 class_name ReviewList
 extends CanvasLayer
 ## The in-game review list: what is waiting for the user's eye or ear, one press from the place to judge it.
-## V, or R3 (click the right stick), opens the list; picking a row jumps there with the story set up and says what
+## V, or R3 (click the right stick, once L3 + R3 has unlocked the debug things), opens the list; picking a row jumps there with the story set up and says what
 ## to look for; V / R3 again takes the verdict (good, needs work, skip) with a screenshot. Items are one file each
 ## in data/review/, so every job adds its own. Verdicts go to `review-results/` in the Pip FF7 folder, beside the
 ## repo. Jumping runs on a scratch game: the real run is put back afterwards and the real save slots are never
@@ -591,7 +591,7 @@ func _process(delta: float) -> void:
 	if _strip.visible:
 		_strip.text = "Reviewing: %s.   V / R3 to judge it" % named(item)
 	var was := _badge.visible
-	_badge.visible = on_title and page == Page.CLOSED and item.is_empty()
+	_badge.visible = on_title and page == Page.CLOSED and item.is_empty() and DebugMenu.unlocked
 	if _badge.visible and not was:
 		var n := pending().size()
 		_badge.text = "V / R3: %d thing%s to review" % [n, "" if n == 1 else "s"]
@@ -627,7 +627,8 @@ func _on_moved(dir: Vector2i, _repeated: bool) -> void:
 func _input(event: InputEvent) -> void:
 	var pad := event as InputEventJoypadButton
 	var asked := (event.is_action_pressed(ACTION) and not event.is_echo()) \
-			or (pad != null and pad.pressed and pad.button_index == PAD_BUTTON and not DebugMenu.is_open())
+			or (pad != null and pad.pressed and pad.button_index == PAD_BUTTON \
+			and DebugMenu.unlocked and not DebugMenu.is_open())
 	if asked and page != Page.NOTE:
 		get_viewport().set_input_as_handled()
 		_toggle()

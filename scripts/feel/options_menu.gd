@@ -250,9 +250,9 @@ func _main_rows() -> Array[Dictionary]:
 				went_elsewhere = true
 				close()
 				tree.change_scene_to_file("res://scenes/credits.tscn")})
-	if DebugMenu.enabled():
+	if DebugMenu.shown():
 		rows.append({"name": "Debug", "kind": "button",
-				"hint": "Places, look, weather, Pip, battle, music, saves, FPS (also F1, or Select on the pad).",
+				"hint": "Places, look, weather, Pip, battle, music, saves, FPS (also F1, or Select on the pad). L3 + R3 hides it again.",
 				"press": func() -> void:
 					went_elsewhere = true
 					close()
