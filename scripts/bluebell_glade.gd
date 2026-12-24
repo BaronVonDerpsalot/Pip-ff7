@@ -8,7 +8,6 @@ const WOMAN := "bluebell_woman"
 const PLANTS := 1100
 const MOUND := 0.34      ## metres: the bank she sits on
 const FIRST := 0.3       ## how much of her shows once the light has settled
-const AFTER := 0.8       ## and on every visit after they have spoken
 
 var radius := 7.2
 ## The ring round it. The ones between the camera and Pip duck out of the way.
@@ -337,11 +336,10 @@ func _part_trees(pip: Node3D, delta: float) -> void:
 func _wanted(story: Story3D) -> float:
 	if dreamt:
 		return maxf(story.shows, FIRST)
-	var seen := AFTER if GameState.get_flag("bluebell_woman_seen") else FIRST
 	if story.talking_to == WOMAN:
-		return maxf(story.shows, seen)
-	if seen == AFTER:
-		return AFTER
+		return maxf(story.shows, FIRST)
+	if GameState.get_flag("bluebell_woman_seen"):
+		return 0.0   # once they have spoken she goes, and the bluebells are only bluebells (the user, 24 Dec)
 	var hud := _host.get("_map_hud") as WorldMapHud
 	if GameState.get_flag("bluebell_wisp_3_found") and (hud == null or hud.turns.on_the_way(WOMAN) == Vector2.INF):
 		return FIRST
