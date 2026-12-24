@@ -60,6 +60,7 @@ var _caption: Label
 var _caption_name: Label
 var _hint: Label
 var _black: ColorRect
+var _words: Control         # everything there is to read, over the sets' tilt-shift blur; the roll stays under it and sharpens as it rises
 var _pressed := false
 var _time := 0.0
 var _fart_wait := 0.0
@@ -127,7 +128,7 @@ func _evening() -> void:
 		l.position = Vector2(260, 770)
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l.modulate.a = 0.0
-		add_child(l)
+		_words.add_child(l)
 		_fade(l, 1.0, 1.0)
 		await _wait(line_seconds + (4.0 if i == story.size() - 1 else 0.0), true)
 		if not is_inside_tree():
@@ -168,7 +169,7 @@ func _set_off() -> void:
 		l.size = Vector2(1640, 0)
 		l.position = Vector2(140, 70.0 if i == 0 else 940.0 + (i - 1) * 60.0)
 		l.modulate.a = 0.0
-		add_child(l)
+		_words.add_child(l)
 		labels.append(l)
 		_fade(l, 1.0, 2.0 if i == 0 else 1.2)
 		await _wait(4.0 if i == 0 else 6.5, true)
@@ -236,7 +237,7 @@ func _dedication() -> void:
 	words.size = Vector2(VIEW.x, 200)
 	words.position = Vector2(0, 90)
 	words.modulate.a = 0.0
-	add_child(words)
+	_words.add_child(words)
 	_fade(words, 1.0, 3.5)
 	await _wait(4.1, false)
 	if not is_inside_tree():
@@ -288,7 +289,7 @@ func _give_the_reel() -> void:
 	var tin := ReelTin.new()
 	tin.position = Vector2(VIEW.x * 0.5 + 330.0, 640.0)
 	tin.modulate.a = 0.0
-	add_child(tin)
+	_words.add_child(tin)
 	_fade(tin, 1.0, 0.6)
 	for line in said:
 		_say(line)
@@ -303,7 +304,7 @@ func _hold_up_the_code() -> void:
 	var card := CodeCard.new()
 	card.position = Vector2((VIEW.x - card.size.x) * 0.5, 270.0)
 	card.modulate.a = 0.0
-	add_child(card)
+	_words.add_child(card)
 	_fade(card, 1.0, 0.6)
 	var said := DialogueBox.load_conversation("code", LINES)
 	if not said.is_empty():
@@ -551,6 +552,15 @@ func _build() -> void:
 	_shade.modulate.a = 0.0
 	add_child(_shade)
 
+	var over := CanvasLayer.new()   # the sets bring a tilt-shift blur (TiltShift3D) that softens whatever is drawn under it
+	over.layer = TiltShift3D.LAYER + 1
+	add_child(over)
+	_words = Control.new()
+	_words.theme = theme   # a theme doesn't reach through a CanvasLayer
+	_words.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	over.add_child(_words)
+
 	_roll = VBoxContainer.new()
 	_roll.add_theme_constant_override("separation", 10)
 	_roll.position = Vector2(905, VIEW.y)
@@ -559,21 +569,21 @@ func _build() -> void:
 	add_child(_roll)
 	_album = Control.new()
 	_album.size = VIEW
-	add_child(_album)
+	_words.add_child(_album)
 
 	_caption_name = _label("", 38, GOLD)
 	_caption_name.position = Vector2(0, 896)
 	_caption_name.size = Vector2(VIEW.x, 50)
-	add_child(_caption_name)
+	_words.add_child(_caption_name)
 	_caption = _label("", 54, CREAM)
 	_caption.position = Vector2(0, 940)
 	_caption.size = Vector2(VIEW.x, 80)
-	add_child(_caption)
+	_words.add_child(_caption)
 	_hint = _label("", 34, CREAM)
 	_hint.position = Vector2(0, VIEW.y - 78)
 	_hint.size = Vector2(VIEW.x, 50)
 	_hint.modulate.a = 0.0
-	add_child(_hint)
+	_words.add_child(_hint)
 
 	_black = ColorRect.new()
 	_black.color = Color.BLACK
@@ -588,7 +598,7 @@ func _build() -> void:
 	_fart_player.stream = PipSounds.fart_stream()
 	_fart_player.volume_db = -8.0
 	add_child(_fart_player)
-	for c in get_children():
+	for c in get_children() + _words.get_children():
 		if c is Control:
 			(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 

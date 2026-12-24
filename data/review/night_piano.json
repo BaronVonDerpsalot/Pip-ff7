@@ -2,9 +2,9 @@
 	"no": 120,
 	"title": "The piano that night",
 	"look": [
-		"After the finale it goes dark and starts by itself. Pip finds a piano on the Bandstand Green, sits down and plays.",
-		"Play along with the arrows and the four buttons (J K I L on the keyboard, X A Y B on a pad). Every note is on the beat now, and the row pulses with it. Do your presses land right?",
-		"He plays it against the murk earlier now. Is the whole song again still welcome here, or should this be shorter?"
+		"After the finale it goes dark and starts by itself. Pip finds a piano on the Bandstand Green, sits down and plays the whole song. There is nothing to press.",
+		"Do the camera angles and the cuts suit the music? Is any shot one too many?",
+		"At the end he looks straight at you, waves and says hi. The small Skip at the bottom right (Esc or B) goes straight there."
 	],
 	"pr": 634,
 	"card": "THE-287",
@@ -22,5 +22,5 @@
 			-10
 		]
 	},
-	"rev": 3
+	"rev": 4
 }

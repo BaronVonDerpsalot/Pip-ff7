@@ -74,7 +74,7 @@
 #   room on tale             the inside of Pip's head (TaleSet, whose top lists what it does)
 #   sound tick|chord|thump|chime72 [db]   a made-up sound; breathe hold / breathe out   the Organ stops, and starts again
 #   face crowd <point> 0.4   the whole crowd turns
-#   piano set <point> / look / sit / play / wave / down / gone   Pip's night piano; `play` is the player's part (night-piano.md)
+#   piano set <point> / look / sit / play / gaze / wave / down / gone   Pip's piano; with `murk`, `play` is the player's part (night-piano.md)
 #   In a 3D square (Story3D) only camera, walk Pip, face Pip, say, box, wait, fade, flag, quest, fart, light, wake and
 #   spoken lines play beside those; positions there are metres "x,z" or a story npc's id.
 #
@@ -670,7 +670,7 @@ camera follow 1.8
 
 == night_piano
 # That night (chapter wk_night, THE-287): everyone has gone to bed. There is a piano on the Green. Pip looks round, sits down and
-# plays, and the player plays with him. When the song is over he looks straight at whoever is watching, waves, and goes on his way.
+# plays the whole song, with nothing to press but a small Skip. Then he looks straight at whoever is watching, says hi, and goes on his way.
 box bottom
 wait 0.6
 fade out 2.4
@@ -698,7 +698,9 @@ piano sit
 piano play
 shot 265.25,-2.7 3.0 -2 6 5 up=0.78 fov=36 &
 wait 1.6
-piano wave
+piano gaze
+piano wave &
+Pip [happy]: Hi.
 piano down
 shot 261.2,0 9.5 56 9 0 up=0.9 fov=46
 shot 260.2,0.8 9.5 58 7 7 up=1.5 fov=46 &
