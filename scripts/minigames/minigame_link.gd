@@ -55,11 +55,14 @@ static func start_game(tree: SceneTree, game_id: String, back_to: String, positi
 	_return = {"screen": back_to, "position": position, "heading": heading}
 	_went = {"game": game_id, "how": "left", "score": 0}
 	_hush(game)
+	var again: bool = GameState.get_flag("played_" + game_id) == true
 	GameState.set_flag("played_" + game_id)
 	var link := MinigameLink.new()
 	link._game_id = game_id
 	_current = link
 	tree.root.add_child(link)
+	if again:
+		PipVoice.now(link, ["game_again"], 0.7)
 	await ScreenChanger.go(scene, &"")
 
 
@@ -92,7 +95,13 @@ static func active() -> bool:
 ## A game says how a go went (one of HOW) as its win or lose card comes up. The best go of the visit is the one its host
 ## talks about; between two alike, the later. `score` is what {score} in the host's words stands for.
 static func went(how: String, score := 0) -> void:
-	if _current == null or HOW.find(how) < HOW.find(_went.get("how", "left")):
+	if _current == null:
+		return
+	if how == "great" or how == "won":
+		PipVoice.now(_current, ["react_yay", "react_yes", "feel_laugh"])
+	elif how != "left":
+		PipVoice.now(_current, ["game_miss", "react_no", "react_oh"], 0.8, 4.0)
+	if HOW.find(how) < HOW.find(_went.get("how", "left")):
 		return
 	_went = {"game": _current._game_id, "how": how, "score": score}
 

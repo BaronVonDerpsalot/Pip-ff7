@@ -1,7 +1,8 @@
 extends SmokeTest
 ## Pip's piano. On the Green at night it is a performance: nothing to press, every shot gets its turn, Skip goes to the end, and Pip is
 ## handed back as he was. Against the murk it is a game: the chart is the same every time and written for both hands, the arrows
-## and the buttons both catch notes, and nobody can fail.
+## and the buttons both catch notes, and nobody can fail. With its music there, the band gets together round him (MurkBand): the real song
+## is private, so here it is a made-up one.
 
 const STEP := 1.0 / 30.0
 
@@ -82,7 +83,7 @@ func _run(each := Callable()) -> void:
 	_night.play()
 	var hand := _night.clock as HandClock
 	var n := 0
-	while _night._state == "playing" and n < 4000:
+	while _night._state == "playing" and n < 12000:
 		hand.at += STEP
 		if each.is_valid():
 			each.call(_night._now())
@@ -154,7 +155,9 @@ func test_a_late_screen_is_allowed_for() -> void:
 	await _close()
 
 
-func _open_on_murk(seconds := 0.0) -> MurkWall:
+## Without `song` it is the short fight, whatever music is on this machine.
+func _open_on_murk(seconds := 0.0, song := {"off": true}) -> MurkWall:
+	MurkBand.rehearsal = song
 	_world = FakeDistrict.new()
 	add_child(_world)
 	var murk := MurkWall.new()
@@ -167,6 +170,7 @@ func _open_on_murk(seconds := 0.0) -> MurkWall:
 	hand.set_process(false)
 	_night.clock = hand
 	await frames(2)
+	MurkBand.rehearsal = {}
 	return murk
 
 
@@ -252,6 +256,8 @@ func test_pip_and_the_village_come_back() -> void:
 			"Pip still sits as if at a piano")
 	_world.queue_free()
 	await frames(2)
+
+
 ## The night's film (NightFilm): every shot gets its turn, the piano goes up over the cloud and comes back down to where it stood, and what it
 ## did to the village's light and sky is put back.
 func test_the_film_goes_up_and_comes_home() -> void:
@@ -295,3 +301,73 @@ func test_the_film_is_in_order() -> void:
 		for i in range(1, keys.size()):
 			check(keys[i][0] > keys[i - 1][0], "%s goes back at bar %.1f" % [track, keys[i][0]])
 	check(NightFilm.at_bar("aloft", NightFilm.BARS) == 0.0 and NightFilm.SHOTS[-1].bar < NightFilm.BARS, "it doesn't end on the ground")
+
+
+# --- The band -------------------------------------------------------------------------------------------------
+
+## As long as the real one, with a note every other beat, everyone playing from the start and nothing to hear.
+func _made_up_song() -> Dictionary:
+	var song := {"seconds": 322.0, "strikes": [], "notes": [], "plays": {}}
+	for p in MurkBand.PLAYERS:
+		song.plays[p.part] = [[0, 1.0]]
+	for i in 260:
+		song.notes.append({"t": 3.6 + i * 1.2, "lane": (i * 3) % 8})
+		song.strikes.append([3.6 + i * 1.2, 60 + i % 12, 0.6, 0])
+	return song
+
+
+## Played well, everyone turns up on their own bar, and the murk goes down with the song's last chorus.
+func test_the_band_gets_together() -> void:
+	await _open_on_murk(0.0, _made_up_song())
+	var band := _night.band
+	check(band != null, "no band")
+	_night.autopilot = true
+	var last := [0.0]
+	await _run(func(now: float) -> void: last[0] = now)
+	for i in MurkBand.PLAYERS.size():
+		check(band._in[i] == float(MurkBand.PLAYERS[i].bar), "%s came in on bar %.0f, not %d" % [MurkBand.PLAYERS[i].name, band._in[i], MurkBand.PLAYERS[i].bar])
+	check(_night._counts["miss"] == 0 and band.tight > 0.95, "played perfectly, they still aren't together (%.2f)" % band.tight)
+	check(last[0] > MurkBand.LAST * MurkBand.BAR, "it stopped after %.0f s" % last[0])
+	check(_night.foe_left <= 0.0, "the murk is still up")
+	await _close()
+
+
+## Not played at all, they still all turn up, only later, and it still ends with the murk beaten.
+func test_nobody_loses_the_band() -> void:
+	await _open_on_murk(0.0, _made_up_song())
+	var band := _night.band
+	var loosest := [1.0]
+	await _run(func(_now: float) -> void: loosest[0] = minf(loosest[0], band.tight))
+	for i in MurkBand.PLAYERS.size():
+		var p := MurkBand.PLAYERS[i]
+		check(band._landed[i] and band._in[i] > p.bar and band._in[i] <= p.bar + MurkBand.PATIENCE, "%s came in on bar %.0f" % [p.name, band._in[i]])
+	check(loosest[0] < 0.1, "nobody noticed the misses (%.2f)" % loosest[0])
+	check(_night.foe_left <= 0.0, "it was still standing at the end")
+	await _close()
+
+
+## One miss is felt at once: they come apart, the murk leans in, and its place shakes. The next note caught mends it.
+func test_a_miss_is_felt() -> void:
+	await _open_on_murk(0.0, _made_up_song())
+	var band := _night.band
+	band.caught(2, true)
+	var before := band.tight
+	band.missed(2)
+	check(band.tight < before and band.sag == 1.0 and band.hurt(2) == 1.0, "nothing happened")
+	check(_night.foe.shove < 0.0, "the murk didn't move")
+	band.caught(2, true)
+	check(band.sag < 0.5 and band.hurt(2) == 0.0, "the next note didn't mend it")
+	await _close()
+
+
+## On easy, any arrow will do for an arrow and any button for a button. Otherwise it has to be the right one.
+func test_easy_takes_any_of_the_same_hand() -> void:
+	await _open_on_murk(0.0, _made_up_song())
+	GameSettings.ensure()
+	var was := GameSettings.easy_minigames
+	GameSettings.easy_minigames = false
+	check(_night._answers(1, 1) and not _night._answers(1, 2), "any arrow will do without easy")
+	GameSettings.easy_minigames = true
+	check(_night._answers(1, 2) and _night._answers(4, 7) and not _night._answers(1, 5), "easy doesn't take the same hand")
+	GameSettings.easy_minigames = was
+	await _close()

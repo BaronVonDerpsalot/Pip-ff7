@@ -1,7 +1,7 @@
 # The piano that night
 
 Pip alone on the Bandstand Green after the finale: he looks round, sits at a piano and plays the whole song, very well, with nothing for the player to do but watch (DECISIONS, 2026-12-24). Then he looks at the camera, waves, says hi, and goes on (THE-287).
-The game with notes to catch is only in `murk_push` ("Against the murk", below).
+The game with notes to catch is only in `murk_push` ("The band" and "Against the murk", below).
 
 - **Where it is in the story:** chapter `wk_night` in `lines/story.txt`, between `wk_murk` and `wk_road`. Trigger `night_piano` (`lines/story_3d.txt`) covers the whole village, so it starts by itself once the push is over. It sets `night_piano_done` and leaves Pip on the Green, still at night. `dream_of_her` follows at once (THE-245): he rests his eyes (he never sleeps), meets the woman in her bluebells (the `dream` step in `cinema3d.gd`) and opens them in `bluehour` light. That sets `dream_seen`, which ends the chapter.
 - **The scene** is `== night_piano` in `lines/cutscenes.txt`: its shots, its two lines and its timing are all there. The `piano` step does the rest: `piano set <x,z>`, then `look`, `sit`, `play`, `gaze`, `wave`, `down`, `gone`, in that order. `wave &` runs on under his line, and `down` waits for his arm.
@@ -36,8 +36,17 @@ When `local_music/choir/night_love.ogg` is there (5:19 of "Mystery of Love", pri
 - Presses that all land early or all late are the screen's or speakers' delay: the judging moves to them, up to 90 ms (`_learn`).
 - Nobody can fail and no score is shown. A missed note thins the tune; after six in a row it comes back whole, for anyone who would rather listen.
 
+## The band
+With its music on the machine, `murk_push` is the long version: the whole song, 5:19 (`scripts/night/murk_band.gd`, DECISIONS 2026-12-24). Pip starts alone and the notes the player lands pull in a frog on bass, the heron on cello, a badger with one drum, a goat on viola, a mouse on a pipe, everyone else singing, and the sleeping Organ. Without the files it is the short fight in "Against the murk", so a build without `local_music/` still works.
+- **Very easy, and it can't be lost.** 55% of the notes since the last arrival (`ENOUGH`) brings the next one in on their bar; with none at all they come 4 bars late (`PATIENCE`). A press may be 0.24 s out. On easy, any arrow will do for an arrow and any button for a button.
+- **A miss is felt at once and gone in half a second:** the tune drops out, the band is muffled, a wrong key sounds, everyone trips, the note's place shakes red, the rope of names at the top goes slack and the murk leans in. The next note caught mends it.
+- **The shape,** in bars of 2.4 s: arrivals at 8, 16, 24, 32, 40, 48 and 80; one button on the beat from 72; the peak at 88; the murk puts the lights out at 96; everyone back for the last chorus at 108; the murk goes at 124 and he finishes alone. `TIDE` is the murk's strength, `BLAZE` the light, `VIEWS` the camera and `SAYINGS` the words, each by the bar.
+- **The music** is `python tools/music/band_from_midi.py` (its header has the recordings to fetch). Who plays when is `PLAN`, how loud is `MIX`. It is all recordings of real players and a real crowd, long and joined up, with a drum that only keeps the beat. The first go, General MIDI with chords off the beat, was turned down ("super cheesy", "quite reggae").
+- **Private files,** in `local_music/choir/`: `band_tune`, `band_under`, `band_bass`, `band_cello`, `band_drum`, `band_viola`, `band_flute`, `band_choir`, `band_organ` and `band_plonks` (all `.ogg`), and `band_song.json`. `night_love.ogg` from the same script is the whole song on the piano alone.
+- **To look at it:** the command in "Against the murk" with `--song=<seconds>`, and `--song-from=<seconds>`, `--song-speed=<times>` and `--song-fumble=<n>` (misses the note on every nth beat). Tests use a made-up song (`MurkBand.rehearsal`).
+
 ## Against the murk
-The game is how the murk is beaten, in `== murk_push` (`piano set <x,z> turn=<degrees> murk`; `foe` in the code). About 66 seconds of the song. Each note caught flies into the murk and pushes it back, each one missed lets it creep in, and eight in a row is a great push. Beaten, it ends on the next beat. Still standing when the song should end, the song goes on for up to 40 seconds with each note worth more, and then it goes down anyway: it can take longer but can't be lost.
+The game on the piano alone. It is how the murk is beaten, in `== murk_push` (`piano set <x,z> turn=<degrees> murk`; `foe` in the code). About 66 seconds of the song. Each note caught flies into the murk and pushes it back, each one missed lets it creep in, and eight in a row is a great push. Beaten, it ends on the next beat. Still standing when the song should end, the song goes on for up to 40 seconds with each note worth more, and then it goes down anyway: it can take longer but can't be lost.
 - How much has to be caught: `ENOUGH` (the share of the notes) and `GIVES_BACK` (what a miss undoes). Where the murk stands: `MURK_STRONG` and `MURK_BEATEN`.
 - He sits in the gap in the crowd with his back to the murk, and is filmed from over the pond, so the murk stands over him.
 - To look at it: `--cutscene=murk_push --chapter=wk_murk --square=OC.c --light=murk --at=0,200 --wake=organ_1,organ_2,organ_3 --flags=lm_welcomed,firefly_joined,murk_arrived,cutscene:murk_arrives,cutscene:general_glimpse`, with the rest as below.
@@ -67,3 +76,6 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_comp
   picked guitar half of those fall between the beats. Check a chart against the beat, not only against the sound.
 - 2026-12-24: from the piano's tail the music stand and the lid's prop hide his face, and closer than about 1 m the camera is inside his
   head. The moon stands north-north-west (-0.42, 0.36, -1): to have it beside him, film from the south and look a little left of him.
+- 2026-12-24: fireworks and sky lanterns aimed at the houses are out of a low camera's picture. For a stage filmed from close by, 11 m behind it
+  and 9 m up is where they show.
+- 2026-12-24: the heron has no arm bones, so the kit's clips break on it. It uses the action `own`, and its cello's bow moves by itself.

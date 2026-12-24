@@ -3996,7 +3996,9 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 		_pip.rotation.y = lerp_angle(_pip.rotation.y, face, minf(1.0, delta * 12.0))
 	var gy := stand_y(_pip.position.x, _pip.position.z)
 	_pip.position.y = lerpf(_pip.position.y, gy, minf(1.0, delta * 14.0))
-	pip_sounds.walk_tick(_pip_anim, moving, _ground_kind())
+	var ground := _ground_kind()
+	pip_sounds.walk_tick(_pip_anim, moving, ground)
+	_voice_tick(delta, moving, ground)
 	carry_tick(delta, moving, _run, bumped)
 	_offer_assist()
 	race_tick(delta, Vector2(_pip.position.x, _pip.position.z))
@@ -4430,6 +4432,39 @@ func _creep_day(delta: float) -> void:
 	_put_light(_light_values("day"))
 
 
+## What he has to say for himself after one (only now and then: the fart is the main event).
+func _host_fart_noise(size: float) -> void:
+	await get_tree().create_timer(0.7).timeout
+	PipVoice.now(self, ["fart_proud"] if size > 1.0 else ["fart_relief", "fart_proud"], 0.4, 10.0)
+
+
+var _ran := 0.0        # seconds of running since he last stood still
+var _idle_for := 0.0      # seconds since he last moved
+var _was_ground := ""
+
+
+## His noises on foot: a splash into water, puffing after a long run, and something to himself when left standing.
+func _voice_tick(delta: float, moving: bool, ground: String) -> void:
+	if _story.busy:
+		_ran = 0.0
+		_idle_for = 0.0
+		return
+	if moving and ground == "water" and _was_ground != "water":
+		PipVoice.now(self, ["move_splash"], 0.8, 20.0)
+	_was_ground = ground if moving else _was_ground
+	if moving:
+		_idle_for = 0.0
+		_ran = _ran + delta if _run else 0.0
+		return
+	if _ran > 8.0:
+		PipVoice.now(self, ["move_pant"], 1.0, 30.0, -6.0)
+	_ran = 0.0
+	_idle_for += delta
+	if _idle_for > 30.0:
+		_idle_for = 0.0
+		PipVoice.now(self, ["feel_hum", "feel_sigh"], 0.8, 60.0, -6.0)
+
+
 ## Pip lets one off (the `fart` action, or a cutscene's `fart` step): the clip plays, a green puff rolls out behind him,
 ## and any swirl-eyed villager within FART_RANGE wakes (Story3D.wake). Hypnotised villagers are the ones whose placement
 ## carries "swirl": true. Returns when he is free again. THE-203.
@@ -4451,6 +4486,7 @@ func let_fart(size := 1.0) -> void:
 		return
 	_fart_puff(size)
 	pip_sounds.fart(size)
+	_host_fart_noise(size)
 	Feel.rumble(&"fart", minf(0.55 * size, 1.0))
 	var pp := Vector2(_pip.position.x, _pip.position.z)
 	var woken: Array[String] = []
