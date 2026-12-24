@@ -249,3 +249,39 @@ func test_extras_wait_for_the_ending_in_her_copy() -> void:
 	check(PrivateFilm.extras_open(), "a test build hides Extras")
 	PrivateFilm.hers = null
 	PrivateFilm.seen_file = file
+
+
+## Pip holds up the code and puts the film on from the menu, with neither file there (a test build), and Back leaves the
+## menu as it was: usable, and with no blur left over it.
+func test_pip_shows_the_code_and_the_film() -> void:
+	var was := PrivateFilm.folder
+	PrivateFilm.folder = "/nowhere"
+	PrivateFilm.hers = false
+	for block in ["film_start", "any_film_paused", "film_over", "film_missing", "code_start", "any_code_wait"]:
+		check(not DialogueBox.load_conversation(block, PipPresents.LINES).is_empty(), "nothing to say for %s" % block)
+	var menu := (load("res://scenes/extras.tscn") as PackedScene).instantiate() as ExtrasMenu
+	get_tree().root.add_child(menu)
+	await frames(2)
+	for want: StringName in [&"holding", &"missing"]:
+		if want == &"holding":
+			menu.show_code()
+		else:
+			menu.play_film()
+		var show_ := menu._screen
+		check(menu.is_showing_film() and not menu._page.visible, "the menu is still there behind Pip")
+		var since := Time.get_ticks_msec()
+		while show_.part != want and Time.get_ticks_msec() - since < 20000:
+			if show_.part == &"opening":
+				show_.press()   # hurry him up
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+		check(show_.part == want, "Pip never got to %s (he is at %s)" % [want, show_.part])
+		show_.close()
+		await frames(3)
+		check(not menu.is_showing_film() and menu._page.visible and not is_instance_valid(show_), "Back didn't bring the menu back")
+		check(get_tree().get_nodes_in_group(TiltShift3D.GROUP).is_empty(), "the marsh's blur is still over the menu")
+	menu.queue_free()
+	PrivateFilm.folder = was
+	PrivateFilm.hers = null
+	await frames(2)

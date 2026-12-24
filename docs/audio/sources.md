@@ -19,6 +19,7 @@ from each sound's high-quality MP3 preview, saved as `<id>.mp3`. A copy of those
 | `places/leaves.ogg` | [865353](https://freesound.org/s/865353/) Wind in Tree Leaves | Valerie-Vivegnis |
 | `places/kitchen.ogg` | [456382](https://freesound.org/s/456382/) Boiling Pot of Water | monsterthing |
 | `places/night_crickets.ogg` | [440574](https://freesound.org/s/440574/) crickets | ES335-001 |
+| `places/projector.ogg` | none: made from noise and tones for the bedsheet picture show (THE-263) | us |
 | `places/bird_1.ogg` | [332851](https://freesound.org/s/332851/) Chaffinch Male Bird Song | Travesia_Sonora |
 | `places/bird_2.ogg`, `bird_4.ogg` | [725332](https://freesound.org/s/725332/) Blackbird song, solo | Sacha.Julien |
 | `places/bird_3.ogg` | [404663](https://freesound.org/s/404663/) House sparrow | straget |
