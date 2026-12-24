@@ -11,7 +11,7 @@
 	"card": "THE-242",
 	"added": "2026-12-22",
 	"rev": 3,
-	"order": 44,
+	"order": -194,
 	"jump": {
 		"chapter": "wk_arrive",
 		"quest": "owls_letter",

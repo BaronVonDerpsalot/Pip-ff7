@@ -10,7 +10,7 @@
 	"pr": 479,
 	"card": "THE-279",
 	"added": "2026-12-22",
-	"order": 21,
+	"order": -197,
 	"jump": {
 		"scene": "res://scenes/screens/m1_arrival_morning_01.tscn",
 		"marsh_3d": true,

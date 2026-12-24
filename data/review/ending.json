@@ -11,7 +11,7 @@
 	"card": "THE-254",
 	"added": "2026-12-22",
 	"rev": 3,
-	"order": 300,
+	"order": -179,
 	"jump": {
 		"scene": "res://scenes/ending.tscn",
 		"flags": {}

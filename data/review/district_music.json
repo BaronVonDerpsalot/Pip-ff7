@@ -8,7 +8,7 @@
 	"pr": 410,
 	"card": "THE-286",
 	"added": "2026-12-22",
-	"order": 60,
+	"order": -94,
 	"jump": {
 		"see": [
 			{"at": "OC.c", "say": "Walk to the Organ Courtyard and listen for the change.", "near": 14},
