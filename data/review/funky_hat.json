@@ -5,7 +5,7 @@
 		"Talk to Tamsin, find her three balls of yarn and take them back.",
 		"Judge the hat from all sides, then take it off and on again from Items."
 	],
-	"pr": null,
+	"pr": 675,
 	"added": "2026-12-24",
 	"order": -201,
 	"jump": {
