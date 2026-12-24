@@ -70,39 +70,10 @@ func _heap_words() -> String:
 
 
 func _make_heap() -> void:
-	var bits_ := Node3D.new()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	var cloth := ["b5504a", "e8c99a", "6d8f8a", "d9a23c", "7a5a86", "5f7f4f", "c98a6a", "4f6f96"]
-	KitForms.ball(bits_, 1.2, KitForms.paint(Color("8a6d58"), INK_LINE), Vector3(0, 0.15, 0), Vector3(1.05, 0.95, 0.85))
-	for i in 95:
-		var up := pow(rng.randf(), 0.8)
-		var a := rng.randf() * TAU
-		var out := sqrt(1.0 - up * up * 0.92) * HEAP_WIDE * rng.randf_range(0.82, 1.0)
-		var at := Vector3(sin(a) * out, up * 1.25, cos(a) * out * 0.8)
-		var paint := KitForms.paint(Color(cloth[i % cloth.size()]), 0.014)
-		var turn := Vector3(rng.randf_range(-0.7, 0.7), rng.randf() * TAU, rng.randf_range(-0.7, 0.7))
-		match i % 6:
-			0:   # a book
-				var mesh := BoxMesh.new()
-				mesh.size = Vector3(0.34, 0.09, 0.26)
-				KitForms.add(bits_, mesh, paint, at, turn)
-			1:   # a folded blanket
-				KitForms.ball(bits_, 0.3, paint, at, Vector3(1.2, 0.4, 0.9)).rotation = turn
-			2:   # a pot
-				KitForms.tube(bits_, 0.12, 0.17, 0.22, paint, at, turn)
-			3:   # a ball of wool
-				KitForms.ball(bits_, 0.16, paint, at)
-			4:   # a hoop
-				KitForms.ring(bits_, 0.13, 0.19, paint, at, turn)
-			5:   # an umbrella, shut
-				KitForms.tube(bits_, 0.07, 0.015, 0.75, paint, at, turn, 8)
 	_heap = Node3D.new()
 	_heap.position = HEAP
 	add_child(_heap)
-	var one := MeshInstance3D.new()
-	one.mesh = KitForms.baked(bits_)
-	_heap.add_child(one)
+	_heap.add_child(KitForms.model("res://assets/rooms/lost_heap.glb", 1.4, INK_LINE))
 	_heap.scale = Vector3.ONE * _heap_size()
 	blockers.append({"c": Vector2(HEAP.x, HEAP.z), "r": 1.15})
 	if rummaged() >= FINDS.size():

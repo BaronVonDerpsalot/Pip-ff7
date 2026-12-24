@@ -30,6 +30,7 @@ func _furnish() -> void:
 	window(1.75, 1.95, 1.7, 1.3, rain, wood)
 	furniture("bedDouble", BED)
 	furniture("sideTable", Vector3(-2.75, 0, -2.6))
+	model("res://assets/rooms/guest_book.glb", 1.05, Vector3(-2.75, 0, -2.0), 15.0)
 	furniture("lampRoundTable", Vector3(-2.75, 0.87, -2.6), 0.0, 1.0, false)
 	furniture("lampRoundFloor", Vector3(3.45, 0, -2.4))
 	furniture("loungeChair", Vector3(2.5, 0, -1.7), -28.0, 1.05)

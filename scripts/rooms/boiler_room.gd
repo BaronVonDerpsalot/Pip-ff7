@@ -55,36 +55,20 @@ func _build_boiler() -> void:
 	_boiler = Node3D.new()
 	_boiler.position = BOILER
 	add_child(_boiler)
-	var fixed := Node3D.new()
-	KitForms.tube(fixed, 1.05, 1.0, 0.35, iron, Vector3.ZERO, Vector3.ZERO, 24)
-	KitForms.tube(fixed, 0.92, 0.92, 1.55, copper, Vector3(0, 0.35, 0), Vector3.ZERO, 28)
-	KitForms.ball(fixed, 0.92, copper, Vector3(0, 1.9, 0), Vector3(1, 0.55, 1))
-	for y: float in [0.45, 1.15, 1.85]:
-		KitForms.ring(fixed, 0.88, 0.99, dark, Vector3(0, y, 0))
-	for i in 14:   # rivets
-		var a := TAU * i / 14.0
-		KitForms.ball(fixed, 0.035, brass, Vector3(sin(a) * 0.95, 1.72, cos(a) * 0.95))
-	KitForms.tube(fixed, 0.2, 0.2, 1.3, iron, Vector3(0, 2.3, 0))
-	KitForms.ring(fixed, 0.18, 0.27, brass, Vector3(0, 2.45, 0))
-	# the firebox, open at the front
-	box(Vector3(0.86, 0.74, 0.2), iron, Vector3(0, 0.34, 0.86), 0.0, fixed)
-	box(Vector3(0.62, 0.5, 0.06), KitForms.paint(Color("150d0c"), 0.0), Vector3(0, 0.46, 0.95), 0.0, fixed)
-	var door := box(Vector3(0.08, 0.6, 0.62), iron, Vector3(0.5, 0.42, 1.24), 16.0, fixed)
-	door.name = "Door"
-	# the gauge
-	KitForms.tube(fixed, 0.27, 0.27, 0.1, brass, Vector3(0, 1.5, 0.9), Vector3(PI / 2.0, 0, 0), 24)
-	KitForms.tube(fixed, 0.21, 0.21, 0.03, KitForms.paint(Color("fbf3dc"), 0.0), Vector3(0, 1.5, 1.0), Vector3(PI / 2.0, 0, 0), 24)
-	var whole := MeshInstance3D.new()
-	whole.mesh = KitForms.baked(fixed)
-	_boiler.add_child(whole)
+	var body := KitForms.model("res://assets/rooms/boiler.glb", 2.5, 0.006)
+	_boiler.add_child(body)
+	# the gauge sits in the round window on its front
+	KitForms.tube(_boiler, 0.21, 0.21, 0.03, KitForms.paint(Color("fbf3dc"), 0.0), Vector3(0, 0.95, 1.06), Vector3(PI / 2.0, 0, 0), 24)
+	# something dark behind the firebox hole for the flames to show against
+	box(Vector3(0.6, 0.55, 0.05), KitForms.paint(Color("150d0c"), 0.0), Vector3(0, 0.0, 0.7), 0.0, _boiler)
 	_needle = Node3D.new()
-	_needle.position = Vector3(0, 1.5, 1.05)
+	_needle.position = Vector3(0, 0.95, 1.1)
 	_boiler.add_child(_needle)
 	box(Vector3(0.035, 0.17, 0.02), KitForms.paint(Color("c4342b"), 0.0), Vector3.ZERO, 0.0, _needle)
 	_needle.rotation.z = 2.0
 	for i in 3:
 		var flame := KitForms.tube(_boiler, 0.13, 0.0, 0.42, KitForms.paint(Color("ffb03a") if i != 1 else Color("ff7a2c"), 0.0, 1.6),
-				Vector3((i - 1) * 0.17, 0.5, 0.99), Vector3.ZERO, 9)
+				Vector3((i - 1) * 0.11, 0.04, 0.92), Vector3.ZERO, 9)
 		flame.scale = Vector3.ZERO
 		_fire.append(flame)
 	blockers.append({"c": Vector2(BOILER.x, BOILER.z), "r": 1.0})

@@ -49,6 +49,7 @@ func _furnish() -> void:
 		lamp(Vector3(x, 2.1, z + 0.9), Color(1.0, 0.76, 0.48), 1.5, 4.2, x == 0.0)
 	furniture("pottedPlant", Vector3(-5.0, 0, 1.5))
 	furniture("pottedPlant", Vector3(5.0, 0, 1.5))
+	model("res://assets/rooms/luggage_trolley.glb", 1.3, Vector3(-4.9, 0, 0.2), 70.0)
 	hide_lost(Vector3(4.5, 0, 1.55), 20.0, 0.85)
 	_make_little()
 

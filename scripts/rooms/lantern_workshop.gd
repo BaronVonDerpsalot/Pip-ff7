@@ -46,6 +46,7 @@ func _furnish() -> void:
 	furniture("bookcaseOpen", Vector3(-3.75, 0, -1.2), 90.0)
 	model("res://assets/new_models/crate.glb", 0.7, Vector3(3.55, 0, -2.3), 12.0)
 	model("res://assets/new_models/crate.glb", 0.5, Vector3(3.6, 0, -1.45), -20.0)
+	model("res://assets/rooms/eaten_lantern.glb", 0.5, Vector3(-1.55, 0, -0.2), 35.0, false)   # one she started on
 	round_rug(Vector3(0, 0, 1.0), 1.15, [Color("6a4a6e"), Color("e0a85a"), Color("4f5f86")])
 	_goat = creature("goat", "", 1.2, Vector3(-2.15, 0, -1.35), 28.0, "idle_2")
 	blockers.append({"c": Vector2(-2.15, -1.35), "r": 0.35})

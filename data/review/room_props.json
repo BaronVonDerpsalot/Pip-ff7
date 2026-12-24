@@ -1,0 +1,23 @@
+{
+	"no": 176,
+	"title": "Real props in the walk-in rooms",
+	"look": [
+		"New models: the boiler, the lost heap, the ship's wheel and otter's chair, and a few extras (clock, abacus, trolley, gumballs, guest book, a bitten lantern).",
+		"Walk into a few rooms. Does anything look out of place or too big?"
+	],
+	"pr": 642,
+	"card": "THE-304",
+	"added": "2026-12-24",
+	"order": 6,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [14.8, 12.9],
+		"see": [
+			{"at": [17, 15], "say": "Start at Lost Property, the violet door.", "near": 3}
+		]
+	}
+}
