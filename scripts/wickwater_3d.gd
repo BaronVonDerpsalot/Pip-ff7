@@ -1700,6 +1700,10 @@ func _people_probe() -> void:
 			continue  # the quests below talk to these, in order
 		if id.begins_with("visitor_") or id == "second_drummer":
 			continue  # not there until they arrive: section 3f talks to them
+		var told := String(block.get("here", "")).trim_prefix("flag:") if id.begins_with("spool_") else ""
+		if told != "":   # what an answer to Nanny Thrupp's story leaves there: give the answer, talk to it, take it back
+			GameState.set_flag(told)
+			await get_tree().create_timer(0.6).timeout   # TaleMarks and NpcTurns look a few times a second
 		var ok: bool = await _reach_alone(id, where[id])
 		_check(ok, "%s is built in %s" % [id, where[id]])
 		if not ok:
@@ -1710,6 +1714,10 @@ func _people_probe() -> void:
 		var heard := int(GameState.get_npc_flag(id, "talked", 0))
 		_check(await _talk_through(id), "%s: Talk opens a conversation and it ends" % id)
 		_check(int(GameState.get_npc_flag(id, "talked", 0)) == heard + 1, "%s: npc flag talked counted" % id)
+		if told != "":
+			GameState.set_flag(told, false)
+			await get_tree().create_timer(0.6).timeout
+			_check(_story_npc_near() != id, "%s: gone again without the answer" % id)
 	# 2. the quest, in the order a player might stumble through it: the stone before the others
 	_check(not QuestLog.is_active("treaty"), "treaty: not started before talking to the Chair")
 	# Pip can't read (THE-215): before Firefly joins the Stone is only looked at, and it doesn't count as read
