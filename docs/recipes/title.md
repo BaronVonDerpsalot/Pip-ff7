@@ -35,3 +35,5 @@ Saved over 15 minutes ago: asleep. Sooner: he sits up, and nods off after 25 sec
   leaving the scene, or the next one is black.
 - 2026-12-23: the toon materials take their light from `light_dir`, not from the sun, so Pip was in shade from most sides
   until the title set it over the viewer's shoulder.
+- 2026-12-24: the town takes seconds to build, so the title shows the newest save's 320x180 picture, blurred, until the
+  live place is ready. Music is the game's own pools (`screen_music.json`), not a tune of the title's own (the user).
