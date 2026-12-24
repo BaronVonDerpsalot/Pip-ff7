@@ -1,0 +1,437 @@
+{
+"kind": "phrases",
+"units": [
+{
+"s": 0.0,
+"e": 0.587,
+"text": "",
+"question": false
+},
+{
+"s": 0.887,
+"e": 1.5373,
+"text": "",
+"question": false
+},
+{
+"s": 1.8373,
+"e": 2.8592,
+"text": "",
+"question": false
+},
+{
+"s": 3.1592,
+"e": 4.2743,
+"text": "",
+"question": true
+},
+{
+"s": 4.5743,
+"e": 6.7139,
+"text": "",
+"question": false
+},
+{
+"s": 7.0139,
+"e": 9.2509,
+"text": "",
+"question": false
+},
+{
+"s": 9.5509,
+"e": 12.5576,
+"text": "",
+"question": false
+},
+{
+"s": 12.8576,
+"e": 13.3096,
+"text": "",
+"question": true
+},
+{
+"s": 13.6096,
+"e": 14.6506,
+"text": "",
+"question": false
+},
+{
+"s": 14.9506,
+"e": 16.1446,
+"text": "",
+"question": false
+},
+{
+"s": 16.4446,
+"e": 17.9976,
+"text": "",
+"question": false
+},
+{
+"s": 18.2976,
+"e": 20.0674,
+"text": "",
+"question": true
+},
+{
+"s": 20.3674,
+"e": 23.5784,
+"text": "",
+"question": false
+},
+{
+"s": 23.8784,
+"e": 24.3616,
+"text": "",
+"question": false
+},
+{
+"s": 24.6616,
+"e": 25.2236,
+"text": "",
+"question": false
+},
+{
+"s": 25.5236,
+"e": 26.578,
+"text": "",
+"question": true
+},
+{
+"s": 26.878,
+"e": 28.2046,
+"text": "",
+"question": false
+},
+{
+"s": 28.5046,
+"e": 30.9168,
+"text": "",
+"question": false
+},
+{
+"s": 31.2168,
+"e": 33.5217,
+"text": "",
+"question": false
+},
+{
+"s": 33.8217,
+"e": 36.7206,
+"text": "",
+"question": true
+},
+{
+"s": 37.0206,
+"e": 37.761,
+"text": "",
+"question": false
+},
+{
+"s": 38.061,
+"e": 39.0098,
+"text": "",
+"question": false
+},
+{
+"s": 39.3098,
+"e": 40.3864,
+"text": "",
+"question": false
+},
+{
+"s": 40.6864,
+"e": 42.0911,
+"text": "",
+"question": true
+},
+{
+"s": 42.3911,
+"e": 44.445,
+"text": "",
+"question": false
+},
+{
+"s": 44.745,
+"e": 48.1267,
+"text": "",
+"question": false
+},
+{
+"s": 48.4267,
+"e": 48.9199,
+"text": "",
+"question": false
+},
+{
+"s": 49.2199,
+"e": 49.5919,
+"text": "",
+"question": true
+},
+{
+"s": 49.8919,
+"e": 51.227,
+"text": "",
+"question": false
+},
+{
+"s": 51.527,
+"e": 53.2094,
+"text": "",
+"question": false
+},
+{
+"s": 53.5094,
+"e": 55.6634,
+"text": "",
+"question": false
+},
+{
+"s": 55.9634,
+"e": 58.171,
+"text": "",
+"question": true
+},
+{
+"s": 58.471,
+"e": 58.848,
+"text": "",
+"question": false
+},
+{
+"s": 59.148,
+"e": 60.039,
+"text": "",
+"question": false
+},
+{
+"s": 60.339,
+"e": 61.3353,
+"text": "",
+"question": false
+},
+{
+"s": 61.6353,
+"e": 62.8185,
+"text": "",
+"question": true
+},
+{
+"s": 63.1185,
+"e": 64.9438,
+"text": "",
+"question": false
+},
+{
+"s": 65.2438,
+"e": 67.7043,
+"text": "",
+"question": false
+},
+{
+"s": 68.0043,
+"e": 71.118,
+"text": "",
+"question": false
+},
+{
+"s": 71.418,
+"e": 71.965,
+"text": "",
+"question": true
+},
+{
+"s": 72.265,
+"e": 73.2557,
+"text": "",
+"question": false
+},
+{
+"s": 73.5557,
+"e": 74.8503,
+"text": "",
+"question": false
+},
+{
+"s": 75.1503,
+"e": 76.529,
+"text": "",
+"question": false
+},
+{
+"s": 76.829,
+"e": 78.7664,
+"text": "",
+"question": true
+},
+{
+"s": 79.0664,
+"e": 82.0143,
+"text": "",
+"question": false
+},
+{
+"s": 82.3143,
+"e": 82.5263,
+"text": "",
+"question": false
+},
+{
+"s": 82.8263,
+"e": 83.6584,
+"text": "",
+"question": false
+},
+{
+"s": 83.9584,
+"e": 84.6839,
+"text": "",
+"question": true
+},
+{
+"s": 84.9839,
+"e": 86.6108,
+"text": "",
+"question": false
+},
+{
+"s": 86.9108,
+"e": 89.1095,
+"text": "",
+"question": false
+},
+{
+"s": 89.4095,
+"e": 92.5173,
+"text": "",
+"question": false
+},
+{
+"s": 92.8173,
+"e": 95.6174,
+"text": "",
+"question": true
+},
+{
+"s": 95.9174,
+"e": 96.6298,
+"text": "",
+"question": false
+},
+{
+"s": 96.9297,
+"e": 97.7061,
+"text": "",
+"question": false
+},
+{
+"s": 98.0061,
+"e": 99.2955,
+"text": "",
+"question": false
+},
+{
+"s": 99.5955,
+"e": 100.9884,
+"text": "",
+"question": true
+},
+{
+"s": 101.2884,
+"e": 103.9441,
+"text": "",
+"question": false
+},
+{
+"s": 104.2441,
+"e": 107.2335,
+"text": "",
+"question": false
+},
+{
+"s": 107.5335,
+"e": 108.0555,
+"text": "",
+"question": false
+},
+{
+"s": 108.3555,
+"e": 108.9836,
+"text": "",
+"question": true
+},
+{
+"s": 109.2836,
+"e": 110.7947,
+"text": "",
+"question": false
+},
+{
+"s": 111.0947,
+"e": 112.6476,
+"text": "",
+"question": false
+},
+{
+"s": 112.9476,
+"e": 114.8868,
+"text": "",
+"question": false
+},
+{
+"s": 115.1868,
+"e": 117.6398,
+"text": "",
+"question": true
+},
+{
+"s": 117.9398,
+"e": 118.4427,
+"text": "",
+"question": false
+},
+{
+"s": 118.7427,
+"e": 119.2047,
+"text": "",
+"question": false
+},
+{
+"s": 119.5047,
+"e": 120.4869,
+"text": "",
+"question": false
+},
+{
+"s": 120.7869,
+"e": 122.3197,
+"text": "",
+"question": true
+},
+{
+"s": 122.6197,
+"e": 124.778,
+"text": "",
+"question": false
+},
+{
+"s": 125.078,
+"e": 127.2761,
+"text": "",
+"question": false
+},
+{
+"s": 127.5761,
+"e": 130.37,
+"text": "",
+"question": false
+},
+{
+"s": 130.67,
+"e": 131.0969,
+"text": "",
+"question": true
+}
+]
+}

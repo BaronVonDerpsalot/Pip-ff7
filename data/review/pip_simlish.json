@@ -1,0 +1,14 @@
+{
+	"no": 203,
+	"who": "me",
+	"title": "Pip talks Simlish",
+	"look": [
+		"Talk to anyone and listen when it's Pip's turn: it's your own takes, shuffled into gibberish.",
+		"Does he sound like one person chatting? Too high, too loud, too jumpy?"
+	],
+	"pr": 705,
+	"card": "",
+	"added": "2026-12-24",
+	"order": 5,
+	"jump": {"chapter": "wk_tutorial", "flags": {"lm_welcomed": true, "firefly_joined": true}, "at": [6, 6]}
+}

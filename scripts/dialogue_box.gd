@@ -202,6 +202,11 @@ static func parse_choice(line: String) -> Dictionary:
 	return {"text": body.left(arrow).strip_edges(), "goto": body.substr(arrow + 2).strip_edges(), "canon": canon}
 
 
+## Stops the babble of the line on show, for a line said some other way (a real take of Pip's).
+func hush() -> void:
+	_babble.stop()
+
+
 func _ready() -> void:
 	layer = 50
 	add_to_group(&"dialogue_box")
