@@ -1,0 +1,27 @@
+{
+	"no": 171,
+	"title": "Characters stay in one piece",
+	"look": [
+		"Talk to Nutley and watch him to the end. His arms, chest and tail should stay whole.",
+		"Look at the squirrels, frogs, otters and Mistle's wings as people talk, walk and dance.",
+		"Say who still looks wrong, and what they were doing."
+	],
+	"pr": 0,
+	"card": "THE-169",
+	"added": "2026-12-24",
+	"order": 2,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"quest": [
+			"treaty"
+		],
+		"at": [
+			34.3,
+			-257.5
+		]
+	}
+}
