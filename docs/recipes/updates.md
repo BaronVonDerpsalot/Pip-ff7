@@ -70,3 +70,5 @@ Closing the game early on is not a failure and gives the try back; a crash or a 
 - **A release build writes its log only when it closes** (2026-12-23): a killed one leaves an empty file. Close it with
   `--quit-after`, or read the state it keeps on disk.
 - **Wine 9 won't start in a cloud container** (2026-12-23, "free(): invalid pointer"): use a `windows-latest` job instead.
+- **`test_updater.py` wants the PC to itself** (2026-12-24): with another game running, "closed early" failed, because 60 frames took over the
+  6 seconds a trial lasts and the update was rightly kept. Alone, all ten pass on the user's PC.

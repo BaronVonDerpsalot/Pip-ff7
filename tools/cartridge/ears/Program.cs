@@ -16,6 +16,7 @@ string beside = AppContext.BaseDirectory;
 var words = new Lazy<Words>(() => new Words(Arg("--model") ?? Path.Combine(beside, "words.bin")));
 string brief = File.ReadAllText(Arg("--brief") ?? Path.Combine(beside, "rap_brief.txt"));
 string? key = Rap.Key(Arg("--key") ?? Path.Combine(beside, "claude_key.txt"));
+bool practice = string.Equals(key, Practice.Key, StringComparison.OrdinalIgnoreCase);
 
 if (Arg("--say") is { } folder)  // by hand: what does it hear in these recordings?
 {
@@ -151,7 +152,13 @@ async Task WriteRap(string[] given)
     try
     {
         if (key == null) throw new Exception("there is no key file");
-        await Rap.Write(key, brief, given, text => Tell(new { say = "line", text }));
+        Action<string> pass = text => Tell(new { say = "line", text });
+        if (practice)
+        {
+            Log("practice key: writing the rap here, not asking Claude");
+            await Practice.Write(given, pass);
+        }
+        else await Rap.Write(key, brief, given, pass);
         Tell(new { say = "done" });
     }
     catch (Exception e)

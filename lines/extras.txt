@@ -1,0 +1,36 @@
+# What Pip says when he shows things off from Extras (scripts/extras/pip_presents.gd, docs/recipes/extras.md). First-draft
+# wording. In the `any_` blocks he says one line at a time, in order, and goes round again.
+
+# The film: while he gets the bedsheet going. One line, on show for about three seconds.
+== film_start
+Pip [happy]: Sit down, sit down! Firefly's being the bulb!
+
+# While it's paused. One line each time.
+== any_film_paused
+Pip: Are you getting a snack? Get two.
+Pip [cheeky]: I'll keep your place. I'm good at sitting.
+Pip: It's stopped. Did I stop it? I didn't touch it.
+Firefly: Take your time. I'm only on fire.
+
+# When it's over, until she goes back or watches it again.
+== film_over
+Pip [surprised]: That was ME! I was on the bedsheet AND out here!
+Firefly: I have seen spots before. Never this many.
+Pip [happy]: Again? We could do again.
+
+# No film beside the game yet (a test build).
+== film_missing
+Pip [happy]: There's nothing on it yet. I've watched it twice.
+
+# The QR code: as he puts the card down.
+== code_start
+Pip [happy]: There! Point your little glass rectangle at it.
+
+# While he goes on holding it.
+== any_code_wait
+Pip: I can't see it from back here. Is it a good one?
+Firefly: He's holding it the right way up. I checked. Twice.
+Pip [cheeky]: I had a sniff of it. It smells of square.
+Pip: Take your time. My arms have only gone a bit funny.
+Firefly: It's a door, Pip. Don't try to go through it. Again.
+Pip [worried]: It's quite heavy, for a square.

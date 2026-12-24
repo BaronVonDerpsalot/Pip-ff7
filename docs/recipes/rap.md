@@ -36,6 +36,8 @@ does one of his own, and claims to have misheard a word he has no verse for. Int
 3. **The key:** `claude_key.txt`, holding only the key, beside the game's .exe (or in `../private/`). Never in the repo, a build or a
    chat. Use a key of its own with prepaid credit, a low limit and no automatic top-up: anybody with the folder can read it.
    Without the file everything else still works.
+   **No key yet:** put the single word `pretend` in that file. The whole path runs (cartridge, words, waiting, her words
+   in the rap) with a stand-in rap whose first line says it is a practice. Swap the word for the real key later.
 
 ## Worth knowing
 - Model `claude-opus-5-6`, low effort, streamed. He starts as soon as the first verse is there. The model needs an account that allows

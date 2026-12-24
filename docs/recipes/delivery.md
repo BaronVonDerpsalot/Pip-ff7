@@ -71,3 +71,10 @@ Each build also stamps the gift copy and keeps it in `../builds/gift-base/`, so 
 - **A creature a script names must be in the build** (2026-12-22): the murk fight used `murk_blob`, which `DROP_CREATURES` in `tools/build/set_regions.py` left out, so the blobs were missing from the exported game only. The file check now follows `creature = "..."` in scripts too. A run that "stopped with code -6" or "-11" after `Pages in use exist at exit` crashed in Godot's own shutdown with no graphics, not in the game; the check lets only that through. It follows the `cast` lines in `lines/cutscenes.txt` too, since the general (`general_dark`) was missing from his own scene (2026-12-23, THE-295).
 - **"Stopped with code -11" beside FAIL lines isn't a second bug** (2026-12-23): the check looks for `PROBE RESULT PASS`, so a run with one failed check reads as a crash, because the no-graphics renderer often crashes while closing. Read the FAIL lines first.
 - **A painting hung in a room must be in `KEEP_ART`** (2026-12-23, THE-307): `picture("<screen>")` in `scripts/rooms/` builds its path from the name, so four walls in the sweet shop and the cat's room were bare in the package only. The build check now follows them.
+- **A built game holds only the imported sound, not the `.ogg`** (2026-12-24): `FileAccess.file_exists("res://...ogg")` is false in it, so the private
+  one-off sounds were silent in the packaged game only. Ask `ResourceLoader.exists` first, then the raw file.
+- **Simple graphics restarts the game with an argument** (2026-12-24): a check that takes any argument for a probe turned autosave and saving on
+  closing off for that player. Ask `RendererRelaunch.players_run()`.
+- **Python on Windows reads files as cp1252** (2026-12-24): `build.bat` stopped at the file check on the user's PC over one byte. Name
+  `encoding="utf-8"` in every tool that reads the repo.
+- **Try a build without touching the real saves** (2026-12-24): start it with `APPDATA` set to an empty folder, and it keeps its own `user://` there.

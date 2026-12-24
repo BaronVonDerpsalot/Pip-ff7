@@ -14,7 +14,9 @@ static var _players := {}
 static func stream(name_: String) -> AudioStreamOggVorbis:
 	if not _streams.has(name_):
 		var path := DIR + name_ + ".ogg"
-		if FileAccess.file_exists(path):
+		if ResourceLoader.exists(path):   # first: a built game holds only the imported sound, not the .ogg itself
+			_streams[name_] = load(path)
+		elif FileAccess.file_exists(path):
 			_streams[name_] = AudioStreamOggVorbis.load_from_file(path)
 		else:
 			_streams[name_] = load(OWN + name_ + ".ogg") if ResourceLoader.exists(OWN + name_ + ".ogg") else null

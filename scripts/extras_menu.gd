@@ -1,7 +1,7 @@
 class_name ExtrasMenu
 extends Control
 ## The title's Extras: the headbutting dev log, the glossary's untold shelf, the private film and the QR code (PrivateFilm). Up and down pick, `talk` takes,
-## Esc or B goes back. While the film plays, `talk` pauses it and Esc or B stops it.
+## Esc or B goes back. Pip shows the film and the code himself (PipPresents).
 
 const VIEW := Vector2(1920, 1080)
 const ROW := 90.0
@@ -22,8 +22,7 @@ var _items: Array[Label] = []
 var _nav := MenuNav.new()
 var _hints := ButtonHints.new()
 var _page := Control.new()
-var _screen: Control
-var _video: VideoStreamPlayer
+var _screen: PipPresents
 
 
 func _ready() -> void:
@@ -84,13 +83,6 @@ func _on_moved(dir: Vector2i, repeated: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _screen != null:
-		if MenuNav.is_back(event):
-			get_viewport().set_input_as_handled()
-			close_film()
-		elif MenuNav.is_pick(event):
-			get_viewport().set_input_as_handled()
-			if _video != null:
-				_video.paused = not _video.paused
 		return
 	if _nav.feed(event):
 		get_viewport().set_input_as_handled()
@@ -124,65 +116,27 @@ func _open_lore() -> void:
 	_nav.rest()
 
 
-## The QR code on black, for a phone to read.
+## Pip holds up the QR code, or puts the film on (PipPresents), over the menu until she comes back.
 func show_code() -> void:
-	_cover()
-	var card := CodeCard.new()
-	card.position = (VIEW - card.size) * 0.5
-	_screen.add_child(card)
-	_hints.show_hints([[ButtonHints.BACK, "Back"]])
-	_hints.visible = true
+	_present(PipPresents.code())
 
 
-## A black sheet over the menu, with the hints away.
-func _cover() -> void:
+func play_film() -> void:
+	_present(PipPresents.film())
+
+
+func _present(what: PipPresents) -> void:
 	_nav.rest()
 	_page.visible = false
-	_screen = ColorRect.new()
-	(_screen as ColorRect).color = Color.BLACK
-	_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(_screen)
-	move_child(_hints, -1)
 	_hints.visible = false
+	_screen = what
+	what.closed.connect(_put_away)
+	add_child(what)
 
 
-## The film over everything, at its own shape; a blank card when there is no file yet.
-func play_film() -> void:
-	_cover()
-	var file := PrivateFilm.path()
-	if file == "":
-		_label("The reel is blank so far.", 64, 430.0, _screen)
-		_label("The film goes beside the game, as %s" % PrivateFilm.FILE, 36, 560.0, _screen)
-		_hints.show_hints([[ButtonHints.BACK, "Back"]])
-		_hints.visible = true
-		return
-	var stream := VideoStreamTheora.new()
-	stream.file = file
-	var frame := AspectRatioContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_screen.add_child(frame)
-	_video = VideoStreamPlayer.new()
-	_video.expand = true
-	_video.stream = stream
-	frame.add_child(_video)
-	_video.finished.connect(close_film)
-	_video.play()
-	var shape := _video.get_video_texture().get_size() if _video.get_video_texture() != null else Vector2.ZERO
-	if shape.x > 0.0 and shape.y > 0.0:
-		frame.ratio = shape.x / shape.y
-	else:
-		frame.ratio = 16.0 / 9.0
-
-
-## Puts away the film or the code.
-func close_film() -> void:
-	if _screen == null:
-		return
-	_video = null
-	_screen.queue_free()
+func _put_away() -> void:
 	_screen = null
 	_page.visible = true
-	_hints.show_hints([[ButtonHints.PICK, "Choose"], [ButtonHints.BACK, "Back"]])
 	_hints.visible = true
 	_nav.rest()
 

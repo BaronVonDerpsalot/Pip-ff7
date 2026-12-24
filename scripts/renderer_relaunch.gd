@@ -35,6 +35,12 @@ static func open_in_forward_plus(tree: SceneTree, scene_path: String) -> void:
 	tree.quit()
 
 
+## Somebody is playing (or the playthrough bot is): not a probe or a screenshot run, which are started with arguments of
+## their own. The restart into simple graphics adds one too, and that is still somebody playing.
+static func players_run(args := OS.get_cmdline_user_args()) -> bool:
+	return args.has("--bot") or Array(args).all(func(a: String) -> bool: return a == NO_CHOICE_ARG)
+
+
 ## The scene a relaunch asked for, or "" on a normal start.
 static func pending_scene() -> String:
 	for arg in OS.get_cmdline_user_args():

@@ -54,7 +54,7 @@ RUNS = [
 ]
 # Every minigame the world leads to.
 RUNS += [(pathlib.Path(s).stem.replace("_", " "), s, [], 120, None) for s in sorted(set(re.findall(
-    r'"scene": "(res://[^"]+)"', (ROOT / "data/minigames/spots.json").read_text())))]
+    r'"scene": "(res://[^"]+)"', (ROOT / "data/minigames/spots.json").read_text(encoding="utf-8"))))]
 IDLE_FRAMES = 900
 RUNNER = os.path.expanduser("~/.local/share/godot/export_templates/4.7.2.stable/linux_release.x86_64")
 WINDOWS = os.name == "nt"
@@ -108,7 +108,7 @@ def shipped(paths):
 def file_check(have):
     classes, problems, seen = {}, [], set()
     for p in ROOT.glob("scripts/**/*.gd"):
-        m = re.search(r"^class_name (\w+)", p.read_text(), re.M)
+        m = re.search(r"^class_name (\w+)", p.read_text(encoding="utf-8"), re.M)
         if m:
             classes[m.group(1)] = p.relative_to(ROOT).as_posix()
     # The first scenes are in release.json; a folder's worth of data (districts, story) is named by the scripts.
@@ -126,7 +126,7 @@ def file_check(have):
         # The debug tools are off in the gift and hide what isn't there.
         if path.startswith("scripts/debug/") or pathlib.Path(path).suffix not in TEXT | {".godot"}:
             continue
-        text = (ROOT / path).read_text()
+        text = (ROOT / path).read_text(encoding="utf-8")
         if path.endswith(".gd"):
             text = re.sub(r"(?m)^\s*#.*$", "", text)
             todo += [(classes[w], path) for w in set(re.findall(r"\b[A-Z]\w+\b", text)) if w in classes]
@@ -139,13 +139,13 @@ def file_check(have):
             todo += [(f"assets/creatures/{c}/{c}_live.glb", path) for c in re.findall(r'\bcreature"?\s*:?=?\s*"(\w+)"', text)]
     # The platformer's backdrops name their houses by folder and file, without the path.
     backdrop = "scripts/minigames/platformer_backdrop.gd"
-    for line in re.findall(r'"houses": (\[.*\])', (ROOT / backdrop).read_text()):
+    for line in re.findall(r'"houses": (\[.*\])', (ROOT / backdrop).read_text(encoding="utf-8")):
         for house in re.findall(r'"(\w+/\w+)"', line):
             if f"assets/houses/{house}.glb" not in have:
                 problems.append(f"assets/houses/{house}.glb (named by {backdrop})")
     n = 0
     for src in list((ROOT / "data/districts").glob("*.json")) + [ROOT / "data/minigames/spots.json"]:
-        text = src.read_text()
+        text = src.read_text(encoding="utf-8")
         for key, shape in (("creature", "assets/creatures/{0}/{0}_live.glb"), ("prop", "assets/creatures/props/{0}.glb"),
                            ("interior", "assets/screens/{0}/{0}_bg.jpg")):
             for name in sorted(set(re.findall(rf'"{key}": "(\w+)"', text))):
