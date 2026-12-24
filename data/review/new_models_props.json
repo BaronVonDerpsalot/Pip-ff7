@@ -1,4 +1,4 @@
-{
+{"rev": 2,
 	"no": 37,
 	"title": "New models 2: the story props",
 	"look": [
@@ -16,10 +16,7 @@
 			"lm_welcomed": true,
 			"firefly_joined": true
 		},
-		"at": [
-			-66,
-			92
-		],
+		"at": [-62, 96],
 		"see": [
 			{
 				"at": [
