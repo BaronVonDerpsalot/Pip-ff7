@@ -116,8 +116,6 @@ Firefly: It's a goat, Pip.
 at: Hall Square
 when: !flag:room_met_count_hello
 Firefly: Somebody behind that violet door is counting every pebble in the village.
-Pip: What for?
-Firefly: So they can spend them. They've been at it eleven years.
 Pip: I could HELP!
 Firefly: Quietly, Pip.
 
