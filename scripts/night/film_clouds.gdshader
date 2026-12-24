@@ -1,16 +1,17 @@
 shader_type spatial;
 // The sea of cloud the piano sails on (NightFilm): a sheet that heaves, lit by the moon, and melts into the sky far off.
 render_mode unshaded, cull_disabled, depth_draw_always, shadows_disabled, fog_disabled;
+#include "film_colour.gdshaderinc"
 
 uniform float come = 1.0;
 uniform vec2 gone_by = vec2(0.0);   // how far it has slid under us, metres
 uniform float now = 0.0;
-uniform vec3 crest : source_color = vec3(0.95, 0.85, 0.95);
-uniform vec3 trough : source_color = vec3(0.12, 0.13, 0.36);
-uniform vec3 far_colour : source_color = vec3(0.5, 0.35, 0.5);
+uniform vec3 crest = vec3(0.95, 0.85, 0.95);
+uniform vec3 trough = vec3(0.12, 0.13, 0.36);
+uniform vec3 far_colour = vec3(0.5, 0.35, 0.5);
 uniform vec3 moon_at = vec3(-0.4, 0.33, -0.9);
-uniform vec3 moon_colour : source_color = vec3(1.0, 0.93, 0.8);
-uniform vec3 lamp : source_color = vec3(1.0, 0.7, 0.35);   // the candle's and the lanterns' own light on it
+uniform vec3 moon_colour = vec3(1.0, 0.93, 0.8);
+uniform vec3 lamp = vec3(1.0, 0.7, 0.35);   // the candle's and the lanterns' own light on it
 uniform float lamp_bright = 0.5;
 uniform float heave = 2.6;
 
@@ -68,6 +69,6 @@ void fragment() {
 	c += lamp * lamp_bright * exp(-length(at.xz) * 0.22) * (0.35 + 0.65 * lit);
 	float far = length(at.xz);
 	c = mix(c, far_colour, smoothstep(45.0, 165.0, far) * 0.92);
-	ALBEDO = c;
+	ALBEDO = as_seen(c, OUTPUT_IS_SRGB);
 	ALPHA = come * (1.0 - smoothstep(120.0, 185.0, far));
 }

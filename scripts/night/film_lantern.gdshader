@@ -1,6 +1,7 @@
 shader_type spatial;
 // A paper lantern of the night piano's film, lit from inside.
 render_mode unshaded, cull_back, shadows_disabled, fog_disabled;
+#include "film_colour.gdshaderinc"
 #include "film_lantern.gdshaderinc"
 
 varying float up;
@@ -24,5 +25,5 @@ void fragment() {
 	float hot = (exp(-up * 2.2) + 0.25) * (0.5 + 0.5 * round_);
 	vec3 c = mix(paper * mix(1.0, 0.72, up), vec3(1.0, 0.9, 0.6), clamp(hot * 1.1, 0.0, 1.0));
 	c *= 0.94 + 0.06 * cos(UV.x * TAU * 6.0);   // its ribs
-	ALBEDO = c * flame * (1.45 + 0.35 * round_);
+	ALBEDO = as_seen(c * flame * (1.45 + 0.35 * round_), OUTPUT_IS_SRGB);
 }

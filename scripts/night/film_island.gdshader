@@ -1,9 +1,10 @@
 shader_type spatial;
 // The bit of the Green that goes up with the piano (NightFilm), and the grass on it: lit by the moon, the sky under it and the candle.
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
+#include "film_colour.gdshaderinc"
 
-uniform vec3 sky : source_color = vec3(0.4, 0.45, 0.7);
-uniform vec3 under : source_color = vec3(0.6, 0.4, 0.5);
+uniform vec3 sky = vec3(0.4, 0.45, 0.7);
+uniform vec3 under = vec3(0.6, 0.4, 0.5);
 uniform vec3 moon_at = vec3(-0.4, 0.33, -0.9);
 uniform float candle = 1.0;
 
@@ -57,5 +58,5 @@ void fragment() {
 	vec2 stone = paving(at.xz * 1.9);
 	float paved = step(0.99, top) * (1.0 - smoothstep(1.5, 1.72, length(at.xz) + 0.25 * stone.y)) * step(at.y, 0.02);
 	c = mix(c, mix(vec3(0.09, 0.07, 0.06), mix(vec3(0.5, 0.4, 0.36), vec3(0.66, 0.56, 0.46), stone.y), stone.x), paved);
-	ALBEDO = c * light * 1.25;
+	ALBEDO = as_seen(c * light * 1.25, OUTPUT_IS_SRGB);
 }

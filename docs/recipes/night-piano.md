@@ -51,6 +51,9 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_comp
 `--song=<seconds>` is how much of the song to play, by itself; a film goes round all the camera shots in that time. Add `cutscene:festival_lights,cutscene:general_glimpse,cutscene:dream_of_her` to the flags, or those play too. Probes play 6 seconds. Tests: `-- only=night_piano`.
 
 ## Gotchas
+- 2026-12-24: colours tuned on a cloud still in the Compatibility renderer came out milky in Forward+, which the PC runs: one sums what's on the screen, the other linear light. The film's shaders end in `as_seen` or `as_added` (`film_colour.gdshaderinc`) and get their colours as a Vector3 (`_raw`), so both look the same. A Color is turned linear on its way in, even with no `source_color`.
+- 2026-12-24: Forward+ stills can be taken in the cloud: `apt install mesa-vulkan-drivers`, point `VK_ICD_FILENAMES` at the `lvp` file in `/usr/share/vulkan/icd.d/`, and run with `--rendering-method forward_plus`.
+- 2026-12-24: hiding the villagers once isn't enough in a five-minute song: their routines bring them out of their doors. `_keep_abed` puts them back every frame.
 - 2026-12-24: his shut-eye pose leaves a slit of white from close by. `eyes_shut` 1.2 closes it (the turn goes a little past the blink's).
 - 2026-12-24: the top of his head is 0.66 m over his head bone when he stands 1.03 m tall, so anything put on his head goes higher than it looks.
 - 2026-12-24: in a cloud still of the real village, set the flag `cutscene:night_piano` if you start the scene by hand, or its trigger starts it a second time on top.

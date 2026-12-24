@@ -1,6 +1,7 @@
 shader_type spatial;
 // The red velvet curtain behind the night piano (NightFilm): two halves that gather to the sides as `open` goes to 1.
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
+#include "film_colour.gdshaderinc"
 
 uniform float open = 0.0;
 uniform float side = 1.0;      // which way it is drawn
@@ -35,5 +36,5 @@ void fragment() {
 	float hem = smoothstep(0.052, 0.048, cloth.y);
 	float strands = 0.6 + 0.4 * sin(cloth.x * 700.0);
 	c = mix(c, vec3(0.95, 0.62, 0.2) * strands * (0.3 + 0.9 * lit) * (0.5 + 0.5 * fold), hem);
-	ALBEDO = c;
+	ALBEDO = as_seen(c, OUTPUT_IS_SRGB);
 }

@@ -1,6 +1,7 @@
 shader_type spatial;
 // Blossom blowing through the night piano's film. It fills a box about the piano and comes round again at its edges.
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
+#include "film_colour.gdshaderinc"
 
 uniform float now = 0.0;
 uniform float share = 0.0;
@@ -43,5 +44,5 @@ void fragment() {
 	}
 	vec3 c = mix(vec3(0.98, 0.58, 0.7), vec3(1.0, 0.82, 0.86), step(0.45, kind));
 	c = mix(c, vec3(1.0, 0.75, 0.38), step(0.86, kind));
-	ALBEDO = c * shade * (0.85 + 0.15 * q.y);
+	ALBEDO = as_seen(c * shade * (0.85 + 0.15 * q.y), OUTPUT_IS_SRGB);
 }

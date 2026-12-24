@@ -2,18 +2,19 @@ shader_type spatial;
 // The sky of the night piano's film (NightFilm): a dome round the camera with the evening's colours, stars that come out and
 // go in, a veil of light and a moon that is as big as the picture wants.
 render_mode unshaded, cull_front, depth_draw_never, shadows_disabled, fog_disabled;
+#include "film_colour.gdshaderinc"
 
 uniform float come = 1.0;
-uniform vec3 top : source_color = vec3(0.03, 0.05, 0.16);
-uniform vec3 mid : source_color = vec3(0.1, 0.14, 0.32);
-uniform vec3 low : source_color = vec3(0.2, 0.2, 0.4);
+uniform vec3 top = vec3(0.03, 0.05, 0.16);
+uniform vec3 mid = vec3(0.1, 0.14, 0.32);
+uniform vec3 low = vec3(0.2, 0.2, 0.4);
 uniform vec3 moon_at = vec3(-0.4, 0.33, -0.9);
 uniform float moon_wide = 0.05;    // radius, radians
-uniform vec3 moon_colour : source_color = vec3(1.0, 0.95, 0.82);
+uniform vec3 moon_colour = vec3(1.0, 0.95, 0.82);
 uniform float halo = 1.0;
 uniform float stars = 1.0;
 uniform float veil = 0.0;          // the milky way and the curtains of light
-uniform vec3 veil_colour : source_color = vec3(0.4, 0.9, 0.8);
+uniform vec3 veil_colour = vec3(0.4, 0.9, 0.8);
 uniform float now = 0.0;
 
 varying vec3 toward;
@@ -98,6 +99,6 @@ void fragment() {
 		face += moon_colour * pow(1.0 - ball, 3.0) * 0.12;
 		sky = mix(sky, face, in_moon);
 	}
-	ALBEDO = sky;
+	ALBEDO = as_seen(sky, OUTPUT_IS_SRGB);
 	ALPHA = come;
 }

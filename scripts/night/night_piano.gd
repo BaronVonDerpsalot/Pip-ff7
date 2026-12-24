@@ -57,7 +57,7 @@ const FIGHT_VIEWS: Array[Array] = [
 	[Vector3(1.9, 1.0, 4.2), Vector3(-0.3, 1.5, 0.0), 54.0], [Vector3(-1.8, 1.6, 4.4), Vector3(-0.3, 1.35, 0.0), 52.0],
 	[Vector3(0.5, 2.2, 6.0), Vector3(-0.2, 1.6, 0.0), 54.0]]
 ## Metres round the piano with nobody up.
-const ASLEEP := 70.0
+const ASLEEP := 110.0
 ## The performance, shot by shot: where the camera goes from and to, what it looks at from and to, how wide (one or two numbers), and
 ## its share of the song. He sits at x -0.7 facing +x, his head 1.05 up, his hands at x -0.47; the lid opens this way (+z). A cut
 ## falls on the beat nearest its share. A short song takes fewer of them, spread through the list, always with the first and last.

@@ -2,6 +2,7 @@ shader_type spatial;
 // All the small lights of the night piano's film, as soft discs that face the camera. `part` 0: the music itself, notes in a ribbon that
 // winds up out of the strings. 1: the lanterns' halos. 2: sparks of fireworks. 3: the footlights and the island's bells, where they are put.
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled, skip_vertex_transform;
+#include "film_colour.gdshaderinc"
 #include "film_lantern.gdshaderinc"
 
 uniform int part = 0;
@@ -70,5 +71,5 @@ void vertex() {
 void fragment() {
 	float d = length(UV * 2.0 - 1.0);
 	float a = pow(max(0.0, 1.0 - d), 2.2) + 0.9 * smoothstep(0.24, 0.1, d) * (part == 1 ? 0.0 : 1.0);
-	ALBEDO = tint * a;
+	ALBEDO = as_added(tint * a, OUTPUT_IS_SRGB);
 }

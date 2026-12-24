@@ -231,6 +231,11 @@ func _material(file: String, order := 0) -> ShaderMaterial:
 	return mat
 
 
+## A colour for a shader as it looks on the screen (film_colour.gdshaderinc). Godot hands a Color over in linear light on Forward+.
+static func _raw(c: Color) -> Vector3:
+	return Vector3(c.r, c.g, c.b)
+
+
 func _add(mi: GeometryInstance3D, on: Node3D = self) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.extra_cull_margin = 16000.0
@@ -560,8 +565,8 @@ func show_at(secs: float, beat: float) -> void:
 	_show_curtain(bar)
 	if night._pip_face != null:
 		night._pip_face.mood = SHOTS[shot].get("mood", &"neutral") if night._state == "playing" else &"neutral"
-	_earth.set_shader_parameter("sky", cs[1].lerp(Color.WHITE, 0.25))
-	_earth.set_shader_parameter("under", cs[2])
+	_earth.set_shader_parameter("sky", _raw(cs[1].lerp(Color.WHITE, 0.25)))
+	_earth.set_shader_parameter("under", _raw(cs[2]))
 	_earth.set_shader_parameter("candle", glow)
 	_island.visible = aloft > 0.02
 	_island.scale = Vector3.ONE * smoothstep(0.0, 0.8, aloft) if aloft < 0.8 and aloft > 0.02 else Vector3.ONE
@@ -582,12 +587,12 @@ func _show_sky(bar: float, cs: Array[Color]) -> void:
 	for n in night._own_sky:
 		n.visible = come <= 0.0
 	_sky.set_shader_parameter("come", come)
-	_sky.set_shader_parameter("top", cs[0])
-	_sky.set_shader_parameter("mid", cs[1])
-	_sky.set_shader_parameter("low", cs[2])
+	_sky.set_shader_parameter("top", _raw(cs[0]))
+	_sky.set_shader_parameter("mid", _raw(cs[1]))
+	_sky.set_shader_parameter("low", _raw(cs[2]))
 	_sky.set_shader_parameter("stars", at_bar("stars", bar))
 	_sky.set_shader_parameter("veil", at_bar("veil", bar))
-	_sky.set_shader_parameter("veil_colour", Color("5fe0c0").lerp(Color("ff8ac0"), smoothstep(82.0, 88.0, bar)))
+	_sky.set_shader_parameter("veil_colour", _raw(Color("5fe0c0").lerp(Color("ff8ac0"), smoothstep(82.0, 88.0, bar))))
 	var s := SHOTS[shot]
 	var moon := Vector3(-0.42, 0.36, -1.0).normalized()   # where the village has it
 	var wide := 2.4
@@ -612,9 +617,9 @@ func _show_cloud(bar: float, cs: Array[Color]) -> void:
 	_sea.position = Vector3(0, -gap - 0.4, 0)
 	_clouds.set_shader_parameter("come", 1.0)
 	_clouds.set_shader_parameter("gone_by", _gone_by)
-	_clouds.set_shader_parameter("crest", cs[3])
-	_clouds.set_shader_parameter("trough", cs[4])
-	_clouds.set_shader_parameter("far_colour", cs[2])
+	_clouds.set_shader_parameter("crest", _raw(cs[3]))
+	_clouds.set_shader_parameter("trough", _raw(cs[4]))
+	_clouds.set_shader_parameter("far_colour", _raw(cs[2]))
 	_clouds.set_shader_parameter("lamp_bright", 0.4 * at_bar("glow", bar))
 	var inside := 1.0 - clampf(absf(gap + THICK * 0.5 - 0.5) / THICK, 0.0, 1.0)
 	if bar > 65.0 and bar < 106.0:
