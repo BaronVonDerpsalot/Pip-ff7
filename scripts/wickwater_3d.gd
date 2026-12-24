@@ -1978,7 +1978,7 @@ func _people_probe() -> void:
 			if n.get("story", "") == vid:
 				vnode = n.get("swirl_node")
 		_check(vnode != null and (vnode as KitCreature).swirl_eyes, "visitors: %s starts with swirl eyes" % vid)
-		_check(Story3D.pick_talk(_story.npc_def(vid))[0].begins_with("wk_visitor"), "visitors: %s only stares before waking" % vid)
+		_check(Story3D.pick_talk(_story.npc_def(vid))[0].get_slice(" ", 0).ends_with("_stare"), "visitors: %s only stares before waking" % vid)
 		# a fart from a long way off wakes nobody
 		var near := _pip.position
 		_pip.position = near + Vector3(FART_RANGE + 6.0, 0, 0)

@@ -73,6 +73,7 @@ OWN = {
         ]
     }
 }
+raise SystemExit("barks.json is kept by hand now (docs/recipes/npc-routines.md, 'What passers-by say'): this would write over it.")
 out = {}
 for s in data["scenes"]:
     if s["id"] in WANT:

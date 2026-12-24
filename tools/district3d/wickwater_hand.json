@@ -653,7 +653,7 @@
 			"bark_boat_frog",
 			"crowd_h1_tub_watchers",
 			"bark_festival_lamplighters",
-			"bark_deaconess_mopp"
+			"bark_tub_prodder"
 		],
 		"Bandstand Green": [
 			"crowd_h1_band_fans",
@@ -690,16 +690,16 @@
 			"bark_net_toad",
 			"bark_lily_rows_fairy",
 			"crowd_h1_froglets",
-			"bark_fork_toad",
+			"bark_signpost_toad",
 			"bark_boardwalk_lamplighter",
 			"bark_lamplighter_frog_log",
-			"bark_brother_mulch",
+			"bark_net_toad",
 			"crowd_h1_bench_grumblers"
 		],
 		"Steam Baths": [
 			"crowd_h1_festival_visitors",
 			"bark_festival_gate_watch",
-			"crowd_h1_off_duty_lamplighters",
+			"bark_lamplighter_frog_log",
 			"crowd_h1_sweethearts",
 			"bark_young_lamplighter",
 			"crowd_h1_bench_grumblers",

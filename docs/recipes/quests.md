@@ -117,7 +117,7 @@ number woken (`_keep_visitors` in `scripts/cinema3d.gd`), and it counts the `Vis
   (`_sync_story_light`). `hold: night | <checks>` on a chapter goes first while the checks pass (the night of the pots:
   set and cleared by the cutscenes `tiptoe_night` and `tiptoe_morning`, under a fade). A cutscene's `light <name>` step changes it by hand.
 - **Barks that change**: `== bark_swap <bark id>` with `when:` checks and `to: <bark id>` (the band sings the festival tune once
-  `band_tuned`). New bark ids come from the Story Room with `tools/lantern_market/extract_barks.py` (`WANT`).
+  `band_tuned`). New barks go straight into `data/lantern_market/barks.json` (`npc-routines.md`, "What passers-by say").
 - **A placement only the story brings in**: any hand-file placement can carry `"when": "<checks>"` (the toad in the courtyard).
 - **Triggers that wait for the player**: a `== trigger` with `when: ch:... + flag:... + wake_all:...` plays the moment Pip
   stands in it and every check passes, so a finale starts by itself when the last villager wakes.

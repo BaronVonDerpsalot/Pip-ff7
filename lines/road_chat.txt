@@ -309,7 +309,7 @@ Pip: They could've just asked if we minded.
 at: Barrow Start
 Pip: They RACE carts? With nothing in them?
 Firefly: Nothing at all. It's just for going fast.
-Pip: Badger's going to need to sit down when I tell him.
+Pip: Our Badger's going to need to sit down when I tell him.
 
 == at_bend
 at: Race Bend + Barrow Shed
@@ -417,7 +417,7 @@ Pip: I never know either! It's a surprise for both of us!
 == near_wheelbarrow
 near: cart
 Pip: It's got a WHEEL. On the FRONT.
-Firefly: Don't tell the wardens. They'd have made you carry twice as much.
+Firefly: We never had those at the Mouldworks. They'd have made us carry twice as much.
 
 == near_fountain
 near: fountain
@@ -445,7 +445,7 @@ Firefly: For being cross further away.
 
 == near_badger
 near: badger
-Pip: A badger! I'm going to ask if he knows Badger.
+Pip: A badger! I'm going to ask if he knows ours, from home.
 Firefly: They don't all know each other, Pip.
 Pip: They might! They've got the same stripes!
 
@@ -457,7 +457,7 @@ Pip: That's how you know there's plenty.
 
 == near_snail
 near: snail
-Pip: Do you think that one knows our Snail?
+Pip: Do you think that one knows OUR Snail, back home?
 Firefly: If so, the news is still on its way.
 
 == near_beetle
@@ -467,8 +467,8 @@ Firefly: They polish themselves, I believe. Professionally.
 
 == near_donkey
 near: donkey
-Pip: Donkey filled that vat four thousand times.
-Firefly: And this one's having a soak.
+Pip: Our Donkey carried buckets at the Mouldworks. All day. For YEARS.
+Firefly: And this one's having a nice stand about.
 Pip: I hope somebody's running Donkey a bath.
 
 == near_bat
@@ -508,7 +508,7 @@ Firefly: (whispering) I think we're standing in it.
 near: lake
 Pip: Who FILLED it?
 Firefly: Rain, Owl says. A bit at a time.
-Pip: Nobody had a quota?
+Pip: Nobody had to carry it?
 Firefly: Nobody even had a bucket.
 
 == near_lake_far
@@ -562,9 +562,9 @@ Firefly: Its end of the bargain.
 
 == near_barrel
 near: barrel
-Pip: Is there murk in there?
+Pip: Is it full of grey sludge? All the barrels were, at the Mouldworks.
 Firefly: Apples, by the smell of it.
-Pip: A whole barrel of NOT murk!
+Pip: A whole barrel of NOT sludge!
 
 == near_crate
 near: crate
@@ -582,7 +582,7 @@ Firefly: Nothing, Pip. That's what's so good about it.
 == near_bench_again
 near: bench
 when: flag:chat_near_bench
-Firefly: Snail would never get up off that.
+Firefly: Our Snail would never get up off that bench.
 Pip: He'd say he was guarding it.
 
 == near_stall
@@ -601,7 +601,7 @@ Pip: Ice cream. The secret is not cooking it.
 == near_stall_again
 near: stall
 when: flag:chat_near_stall
-Pip: At home it was grey, or it was grey with a lump.
+Pip: Dinner at the Mouldworks was grey, or it was grey with a lump.
 Firefly: You used to swap me the lump.
 Pip: You said you liked the lump!
 Firefly: I liked that you asked.
@@ -623,8 +623,8 @@ Pip: I've told it I'll be back.
 near: lamp
 Pip: Do they ever get a day off?
 Firefly: The lamps?
-Pip: You only got one flicker a shift. They've been on for AGES.
-Firefly: They're not rationed, Pip. Nobody is, here.
+Pip: You only got to glow once a day, at the Mouldworks. They've been on for AGES.
+Firefly: Nobody counts it here, Pip. They can glow as long as they like.
 
 == near_lamp_again
 near: lamp
@@ -792,32 +792,45 @@ Firefly: It's got more room to be friendly in.
 
 # --- The friends at home --------------------------------------------------------------------------------------------
 
+== home_miss_us
+# Who they all are, before any of the others below: a new player hasn't met them. The rest wait for it (`when:`).
+home
+Pip: Do you think they miss us? Back at the Mouldworks?
+Firefly: Badger, Snail, Owl and Old Mole? Every day. You got us all out, Pip.
+Pip: It was only a fart.
+Firefly: It was a very big one.
+
 == home_badger_strong
 home
+when: flag:chat_home_miss_us
 Pip: Badger could carry this whole town.
 Firefly: He'd say "don't help me", and get to the corner.
 Pip: And THEN we'd help him.
 
 == home_snail_last
 home
+when: flag:chat_home_miss_us
 Pip: Do you think Snail's finished his breakfast?
 Firefly: Which day's?
 
 == home_mole_lolly
 home
-Pip: One a day, Old Mole says.
+when: flag:chat_home_miss_us
+Pip: One lolly a day, Old Mole says.
 Firefly: And how many have you had today?
 Pip: One. And then some different ones.
 
 == home_owl_wings
 home
+when: flag:chat_home_miss_us
 Pip: Do you think Owl's wings will grow?
 Firefly: Feathers do. It takes a while.
-Pip: A real while, or a Fair Shares while?
+Pip: A real while, or a Mouldworks while?
 Firefly: A real one. With an end on it.
 
 == home_sum
 home
+when: flag:chat_home_miss_us
 Pip: One, two, three, four, five.
 Firefly: What are you counting?
 Pip: Us. It still comes to five.
@@ -825,42 +838,49 @@ Firefly: It does. Even from here.
 
 == home_joke
 home
-Pip: I've nearly finished the joke about the murk pot.
+when: flag:chat_home_miss_us
+Pip: I've nearly finished my joke about the porridge.
 Firefly: Does it have an ending?
 Pip: No. But Badger laughed at the middle!
 
 == home_owl_stories
 home
+when: flag:chat_home_miss_us
 Pip: Owl said there was a sky, and there WAS.
 Firefly: She said there was a sea as well.
 Pip: Firefly. What if it's ALL true?
 
 == home_snail_plate
 home
-Pip: Snail stood on that plate the whole time.
+when: flag:chat_home_miss_us
+Pip: Snail sat on that switch for us, the whole time we were escaping!
 Firefly: He's never once been thanked for sitting down before.
 Pip: I'm going to thank him for it every day.
 
 == home_mole_works
 home
-Pip: Old Mole's going to make ice cream in the murk works!
+when: flag:chat_home_miss_us
+Pip: Old Mole's going to make ice cream in the old factory!
 Firefly: Same pipes. Same vats. Much better idea.
 Pip: What flavour do you think he'll do first?
 Firefly: Frost. He'll want to do it properly.
 
 == home_badger_chain
 home
-Firefly: Badger held that whole gate up by its chain.
+when: flag:chat_home_miss_us
+Firefly: Badger held the factory gate open, so that we could all get out.
 Pip: He said he'd carried heavier.
 Firefly: He hadn't. I've asked him.
 
 == home_donkey
 home
-Pip: What will Donkey do, now there's no vat to fill?
-Firefly: Four thousand and one things, I should think. Slowly.
+when: flag:chat_home_miss_us
+Pip: What will Donkey do, now there's no buckets to carry?
+Firefly: Everything, I should think. Slowly.
 
 == home_rabbit
 home
+when: flag:chat_home_miss_us
 Pip: I hope Rabbit's outside right now.
 Firefly: Flat out in the grass, I should think, looking up.
 Pip: Which bit of sky do you think that is?
@@ -868,58 +888,67 @@ Firefly: Same one as us. It goes all the way over.
 
 == home_song
 home
-Pip: They'll be singing it now. All of them.
+when: flag:chat_home_miss_us
+Pip: They'll be singing our song now, back home. All of them.
 Firefly: Goat'll be flat.
 Pip: Goat's ALWAYS flat. That's how you know it's Goat.
 
 == home_lights_out
 home
-Pip: What was your favourite lights-out story?
+when: flag:chat_home_miss_us
+Pip: Which of Owl's bedtime stories was your favourite?
 Firefly: The one with a town that was lit up all night.
 Pip: ...Firefly.
 Firefly: I know. I've been trying to be normal about it.
 
 == home_send
 home
+when: flag:chat_home_miss_us
 Pip: Can we send them something?
 Firefly: What would you send?
 Pip: A dumpling. And some grass. And that goose.
 
 == home_badger_soft
 home
+when: flag:chat_home_miss_us
 Pip: Would Badger like it here?
 Firefly: He'd say it was all right. Then he'd go and look at a wall for a bit.
 Pip: Strong arms, soft heart.
 
 == home_snail_watch
 home
-Pip: Snail always knew who was watching.
+when: flag:chat_home_miss_us
+Pip: At the Mouldworks, Snail always knew who was watching us.
 Firefly: He'd be worn out here. Everybody's watching.
 Pip: But they're SMILING.
 
 == home_mole_lever
 home
-Pip: Do Old Mole's arms still ache, do you think?
+when: flag:chat_home_miss_us
+Pip: Do Old Mole's arms still ache, do you think? From all that work?
 Firefly: He'll say it's the weather.
 Pip: He hasn't HAD weather before!
 Firefly: Then he'll be thrilled.
 
 == home_bell
 home
+when: flag:chat_home_miss_us
 Pip: I keep listening for the bell.
-Firefly: Four clangs. So do I.
+Firefly: The one that got us up for work? So do I.
 Pip: It's really quiet, isn't it?
 Firefly: It's lovely. I don't trust it yet.
 
 == home_flicker
 home
-Pip: You used up your whole flicker on me.
+when: flag:chat_home_miss_us
+Pip: You only got to glow once a day, back there. You always used it on me.
 Firefly: It was a slow day.
 Pip: You did it every day!
 Firefly: They were all quite slow.
 
 == home_chain
 home
+when: flag:chat_home_miss_us
 Pip: Does your wing hurt?
 Firefly: Only when I think about it.
 Pip: Sorry! What do you do when you think about it?
@@ -927,32 +956,29 @@ Firefly: I look at you. No chain on. Then it's fine.
 
 == home_promise
 home
+when: flag:chat_home_miss_us
 Pip: I said we'd go back.
 Firefly: You did.
 Pip: With STORIES. I've already got too many. I'm going to need bigger pockets.
 
 == home_note
 home
-Pip: Say the note again. The one from the knapsack.
+when: flag:chat_home_miss_us
+Pip: Say that note again. The one we found in my bag.
 Firefly: "Eat the lollies slowly."
 Pip: Not THAT bit.
 Firefly: "Hoping for something good is braver than putting up with things."
 
-== home_goat
-home
-Pip: Goat kept the "while". From "just for a while."
-Firefly: The wardens never did get it back.
-Pip: What do you think it's for?
-Firefly: Having a nice long one, now.
-
 == home_owl_teach
 home
+when: flag:chat_home_miss_us
 Pip: Who does Owl tell stories to, now we're gone?
 Firefly: All of them. With the lights on.
 Pip: With the lights ON!
 
 == home_beds
 home
+when: flag:chat_home_miss_us
 Pip: Do you think they've kept my bunk?
 Firefly: Snail will be sitting on it.
 Pip: To keep it safe!
@@ -981,8 +1007,8 @@ Pip: I know JUST where to look!
 
 == did_tadpoles_hum
 when: flag:tadpoles_asked + !flag:tadpoles_returned
-Firefly: They hum when they're hiding. Owl would despair.
-Pip: Owl said you can't ration a tune they can't hear.
+Firefly: They hum when they're hiding. That's not how hiding works.
+Pip: Owl used to hum to us. Really, really quietly.
 Firefly: She did. I can hear these from here.
 
 == did_tadpoles
@@ -1015,8 +1041,8 @@ Pip: Owl's going to be so proud.
 
 == did_tiptoe
 when: flag:tiptoe_done + !ch:wk_murk
-Pip: Badger got four pots past his own nose. I got mine past a BOG ORGAN.
-Firefly: I'd tell him that quite gently.
+Pip: I got a whole crate of pots past a BOG ORGAN! Wait till I tell Badger!
+Firefly: You could try telling him quietly.
 
 == did_barrow
 when: flag:barrow_raced + !ch:wk_murk
@@ -1051,7 +1077,7 @@ Pip: Good. I'm going to keep it, then.
 
 == did_visitors_ask
 when: flag:visitors_asked + !flag:visitors_woken
-Pip: They look like we used to. At the end of a shift.
+Pip: They look like we used to, after a day at the Mouldworks.
 Firefly: Then you know what they need.
 Pip: Ice cream?
 Firefly: The other thing, Pip.
@@ -1291,7 +1317,7 @@ Pip: Biscuits, I think.
 
 == just_ripe
 when: flag:ripe_told + !ch:wk_murk
-Pip: My ears are still a bit IN.
+Pip: That berry was so sour, my ears are still a bit IN.
 Firefly: Swallow. No, the other way.
 
 == just_flannel_carry
@@ -1302,7 +1328,7 @@ Pip: SECRETLY.
 
 == just_flannel
 when: flag:flannel_given + !ch:wk_murk
-Pip: Mistle was dry for a whole breath!
+Pip: Mistle's wings were dry for a whole breath!
 Firefly: I've never seen anybody so frightened of being comfortable.
 
 == just_barrow
@@ -1424,7 +1450,7 @@ Firefly: Stay by me. I'm not much of a fire, but I'm on.
 
 == murk_smell
 when: ch:wk_murk + !ch:wk_murk_done
-Pip: It smells like work.
+Pip: It smells like the Mouldworks.
 Firefly: I know.
 Pip: We don't work there any more.
 Firefly: No. We don't.
@@ -1449,7 +1475,7 @@ Firefly: I see them. That's a lot of cousins.
 
 == road_story
 when: ch:wk_road
-Pip: We're going to be somebody's lights-out story.
+Pip: We're going to be one of Owl's bedtime stories.
 Firefly: Owl will put a dragon in it.
 Pip: I hope I'm the dragon!
 

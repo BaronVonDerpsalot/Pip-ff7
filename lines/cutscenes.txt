@@ -143,7 +143,7 @@ shot Pip 3.6 62 5 0 up=0.75 fov=40
 shot Pip 2.9 56 5 5 up=0.75 fov=40 &
 Pip [surprised]: ...Possibly. Why, is that bad?
 shot market_stallholders 2.6 239 3 0 up=1.05 fov=40
-Stallholder: Nobody's had ice cream since the Mouldworks blew. Come here. Come HERE.
+Stallholder: All our ice cream came from the Mouldworks, and the Mouldworks blew up. Nobody's had a scoop since. Come here. Come HERE.
 shot 15.8,3.6 5.2 178 9 0 up=0.9 fov=44
 walk Pip market_stallholders
 face Pip market_stallholders
@@ -922,7 +922,7 @@ shot fennick_glissade 2.9 60 -8 up=0.55
 shot fennick_glissade 2.0 70 -10 6 up=0.6 &
 cue No!
 shot Pip 2.3 340 10 up=0.5
-cue Eleven hours
+cue It's eleven hours long
 light night 2.5 &
 spot fennick_glissade+0.8,0.6 2.4 2
 shot fennick_glissade 3.6 80 4 up=0.6
@@ -1000,9 +1000,6 @@ cue The trouble is
 shot bramwell_nutley 4.4 195 8 up=0.5
 cue Both are wrong
 shot bramwell_nutley 2 155 0 up=0.55
-cue There was a banner
-shot bramwell_nutley 6 170 -12 up=2.4
-shot bramwell_nutley 6 190 -18 6 up=3.4 &
 cue So what you need
 shot Pip 2.5 345 10 up=0.45
 cue What I need is a majority

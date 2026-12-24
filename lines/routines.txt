@@ -28,10 +28,10 @@ Shopper: Does that rope hold a boat?
 Seller: It held two, once. Briefly.
 
 == chat gossip
-Walker: Did you hear the fountain gurgled?
-Sitter: It does that when it's pleased.
-Walker: Pleased about what?
-Sitter: Nobody tells a fountain.
+Walker: I dropped a pebble in the fountain and made a wish.
+Sitter: What did you wish for?
+Walker: My pebble back.
+Sitter: You want to use a smaller pebble.
 
 == routine sweet_tooth
 square: A
@@ -101,14 +101,14 @@ wait 6-10
 Walker: Did you hear the lamps were lit early?
 Neighbour: Nobody lit them. They did it themselves.
 == chat gossip_2
-Walker: Is it me, or is the sky listening?
-Neighbour: It does that on market days.
+Walker: Did you see ice cream fell out of the sky?
+Neighbour: I did. I was wearing it.
 == chat gossip_3
-Walker: My cousin says the pond has moved.
-Neighbour: Ponds don't move. They just rearrange.
+Walker: My cousin sneezed next to the Organ.
+Neighbour: Is that why he's moved house?
 == chat gossip_4
-Walker: Mind the cobbles, they are in a mood.
-Neighbour: They have been since Tuesday.
+Walker: What's the festival for, do you know?
+Neighbour: Pie, mostly.
 == chat smalltalk_1
 Walker: Lovely day for standing about.
 Neighbour: I thought so. I have been practising.

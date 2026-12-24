@@ -280,7 +280,7 @@ Newt: Teeth. A whole set. I had them with me in the sweet shop, here in the squa
 == store_all
 Newt: That's it. That's every peg. Nothing's lost. I could cry.
 Newt: There's only the last box now. It was here when I started. It says not to.
-Pip: It says "yet".
+Firefly: It says "yet". Underneath. Very small.
 Newt: ...So it does.
 
 == store_done
@@ -834,7 +834,7 @@ Otter: Is that the sea?
 Pip: You were on a rock.
 Otter: Eight years I've been waiting for the tide. It never crossed my mind to MOVE.
 Otter: What's the sign say, there?
-Pip: "Do not rock it."
+Firefly: "Do not rock it."
 Otter: That's good advice, that. Never take it. Here, that's your wages, bosun.
 (Twenty-five pebbles. They're a bit damp.)
 

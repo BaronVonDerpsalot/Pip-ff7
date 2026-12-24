@@ -15,7 +15,8 @@
 Pip [surprised]: ...That's not grass.
 Pip [surprised]: It's WET. Everything's a bit wet. Even the AIR is wet!
 (Reeds. Still pools. And somewhere behind them a tune, with nobody playing it.)
-Pip [happy]: Back at the Mouldworks, humming got you a clonk on the head. Here the whole PLACE is at it!
+Pip [happy]: Back at the Mouldworks, humming got you a clonk on the head. The mushrooms had us working all day, till I blew the place up. By accident.
+Pip [happy]: Here the whole PLACE is humming!
 Pip [happy]: Hoiiiiiii!
 Pip [surprised]: HELLO!?!
 (Nobody answers. The tune carries on without them.)
@@ -233,7 +234,7 @@ camera follow 0.9
 == pr_whos_her
 walk Pip 965,800
 face Pip 940,1000
-Firefly [neutral]: You were mumbling, you know. Back in the Hollow, when you were out cold. "Further on," you said. "She's further on."
+Firefly [neutral]: You were mumbling, you know. Back home, when you were out cold. "Further on," you said. "She's further on."
 Pip [surprised]: Did I?
 Firefly [neutral]: Eleven times. So. Who's her?
 camera Pip 1.2 &
@@ -279,8 +280,6 @@ Pip [surprised]: YOU shouted!
 (The reeds stop. There are mountains on every side, and between them one gap, with lanterns in it.)
 Pip [surprised]: LIGHTS! That'll be Wickwater! That's Mistle's festival!
 Firefly [happy]: It's also the only way on. I checked all the other ways. They're mountains.
-Pip [happy]: I've DONE a mountain.
-Firefly [neutral]: I know. I saw you at the top.
 Pip [happy]: Somebody there might have seen her. EVERYBODY comes, Mistle said.
 Firefly [happy]: Then we ask everybody. Lanterns first.
 

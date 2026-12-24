@@ -1,0 +1,27 @@
+{
+	"no": 181,
+	"title": "Dialogue: Fennick and Nutley explain themselves",
+	"look": [
+		"Follow the gold marks to Fennick and Nutley, and hear each of them out.",
+		"Would somebody new know what each one wants, and why?"
+	],
+	"pr": 0,
+	"card": "THE-274",
+	"added": "2026-12-24",
+	"order": 2,
+	"jump": {
+		"chapter": "wk_festival_prep",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			255,
+			8
+		],
+		"people": {
+			"fennick_glissade": "band_asked",
+			"bramwell_nutley": "treaty_asked"
+		}
+	}
+}
