@@ -5,6 +5,8 @@ extends SmokeTest
 const TALKS := "res://lines/story_3d.txt"
 ## Shelves whose entries are people, so each needs a still. The woman's face is never shown.
 const NO_STILL := ["the_woman"]
+## The second answer to each of Nanny Thrupp's questions (docs/recipes/her-canon.md)
+const OTHER_ANSWERS := ["tale_king_villain", "tale_folk_us", "tale_moth_hill", "tale_tidesend_crab"]
 
 
 func _exit_tree() -> void:
@@ -84,7 +86,10 @@ func test_entries_fit() -> void:
 	for e in Glossary.entries():
 		var full := e.duplicate(true)
 		for part: Dictionary in full["text"]:
+			if part["when"].get_slice(":", 1) in OTHER_ANSWERS:   # never there together with the answer before it, which is as long
+				part["text"] = ""
 			part["when"] = ""
+		full["text"] = (full["text"] as Array).filter(func(part: Dictionary) -> bool: return part["text"] != "")
 		var box := VBoxContainer.new()
 		box.theme = UIStyle.menu_theme()
 		box.add_theme_constant_override("separation", 16)

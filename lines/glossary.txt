@@ -14,7 +14,7 @@
 # seen:<cutscene>.
 #
 # Only what is decided or already said in the game goes in. What the Story Room keeps as a hidden answer (a `truth` field) stays
-# out: give the claims and let them argue. Never explain King Mothrag.
+# out: give the claims and let them argue. King Mothrag is only ever explained by the player's own answers (docs/recipes/her-canon.md).
 
 # ======================================================= PEOPLE =======================================================
 
@@ -261,6 +261,17 @@ source: lines/wickwater.txt
 In charge of the Festival Barrow Race: out to the first bend, round the second, and home to the line. The Committee accepts no responsibility for the pond, the grass or the badger's feelings.
 Last year's entrant walked. They still send a card.
 more: flag:barrow_raced | The prize is forty pebbles and the applause of a goose.
+
+== nanny_thrupp
+name: Nanny Thrupp
+shelf: people
+group: Around the squares
+who: The toad on the soap box
+picture: nanny_thrupp
+when: flag:tale_told
+source: lines/nanny_thrupp.txt
+She is a hundred and six, and has told Wickwater's bedtime story every night since she was nine. It's the one about King Mothrag. Some of the bigger bits have dropped off over the years, so she asks the audience.
+She can't get down off the box. Nobody has liked to mention it.
 
 == dorrit
 name: Dorrit Sump
@@ -609,10 +620,27 @@ group: The marsh
 who: He's in all the old stories
 when: met:fennick_glissade
 when: flag:mothrag_carved
+when: flag:tale_told
 source: king_mothrag, third_unspooling_of_king_mothrag, lines/wickwater.txt
 Nobody has ever met him, and nobody knows what he looked like. People date things by him all the same: such and such was before the Third Unspooling of King Mothrag, and so on.
-That was the night the moth flew, and every light it passed went out. Nobody ever says which moth. They look at you as if you ought to know.
+That was the night the moth flew, and every light it passed went out. It had been asleep in the middle of his city, as big as a church, until somebody at dinner dropped a spoon.
 more: flag:mothrag_carved | On Pip's advice, the carver on the market has done him as a frog with wings. Three more people have bought one. They said it was just how they'd pictured him.
+more: flag:tale_told | Nanny Thrupp tells the whole story from a soap box in the market. See "The night the lights went out".
+
+== night_of_the_moth
+name: The night the lights went out
+shelf: world
+group: The marsh
+who: The way Nanny Thrupp tells it now
+when: flag:tale_told
+source: lines/nanny_thrupp.txt, third_unspooling_of_king_mothrag
+There was a city wound round a giant reel of thread, with a moth asleep in the middle. Somebody dropped a spoon. The moth flew, every light it passed went out, and in the morning there was nobody there.
+more: flag:tale_king_hero | King Mothrag stood in the dark and sang to it until it went back to sleep. He only knew the one song.
+more: flag:tale_king_villain | It was King Mothrag's spoon. He dropped it on purpose, because he couldn't bear to see a light in anybody else's window.
+more: flag:tale_folk_asleep | Everybody is still in there, asleep, with the end of the thread left out for somebody to find.
+more: flag:tale_folk_us | Everybody walked over the hills and built a village with a great many lamps in it. You're standing in it.
+more: flag:tale_moth_due | The moth is asleep again. It has stirred three times. Keep a lamp lit, and never drop a spoon.
+more: flag:tale_moth_hill | The moth was so sorry that it lay down round Wickwater to keep the wind off. It's that hill. People have picnics on it.
 
 == murk
 name: Murk
@@ -626,6 +654,17 @@ The Mouldworks made it because the quota said murk. It has no other purpose. It 
 Since the bang there is a lot of it about. It gets into people as a purple swirl in the eyes, and they stare, and lose the beat. A good fart lets it out again. It leaves as smoke, and the smoke always goes the same way: down.
 Firefly says that it's only wind, gone bad, and that she can eat it if it holds still. It holds still for music, in time, and for nothing else.
 more: flag:murk_arrived | On festival night it came over the village wall by itself.
+
+== tidesend
+name: Tidesend
+shelf: world
+group: The marsh
+who: The town by the sea
+when: ch:wk_road
+source: lines/wickwater.txt, lines/cutscenes.txt
+It's the first place down the far road. It's by the sea, and that's all anybody ever says about it.
+more: flag:tale_tidesend_town | Pip has seen its lights from the top of the road. It's a proper town, with a pier, and boats, and chips.
+more: flag:tale_tidesend_crab | Pip has seen its lights from the top of the road. They stood up and moved along a bit. It's on the back of a giant crab, and it's never where you left it.
 
 == lowmere
 name: The Lowmere

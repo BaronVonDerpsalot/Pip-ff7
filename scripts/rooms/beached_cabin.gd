@@ -5,8 +5,8 @@ extends Room3D
 
 const GONE := "room_cabin_afloat"
 const SWING := 1.75            # radians a second: how fast she rocks if left to it
-const LEAN := 0.03             # how far she tips for each metre he is off the middle
-const DRAG := 0.12
+const LEAN := 0.036            # how far she tips for each metre he is off the middle
+const DRAG := 0.07             # low, so running from wall to wall gets her there even with a stop at each end
 const TIPS_AT := 0.27          # past this she goes
 
 var _tilt := 0.0

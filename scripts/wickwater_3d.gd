@@ -34,6 +34,7 @@ func _ready() -> void:
 		steam = TownSteam.attach(self)
 		wildlife = SmallWildlife.in_wickwater(self)
 		NightLook.attach(self)
+		TaleSky.attach(self)
 		lanterns = LakeLanterns.attach(self)
 		rope = RopeWalk.attach(self)
 		VillageWater.attach(self)
@@ -1397,6 +1398,8 @@ func _openings_probe() -> void:
 			continue
 		var id: String = block["id"]
 		var scene := String(block["scene"]).get_slice("|", 1).strip_edges()
+		if MOMENTS.has(scene):   # --moments has it
+			continue
 		for skip: bool in [false, true]:
 			GameState.reset()
 			QuestLog.refresh(true)
@@ -1443,6 +1446,7 @@ func _openings_probe() -> void:
 
 ## What each district's own moment (`moment: yes` in lines/story_3d.txt, THE-211) needs to start, and the flag it leaves behind.
 const MOMENTS := {
+	"mothrag_tale": {"chapter": "wk_arrive", "npc": "nanny_thrupp", "at": Vector2(8, -9), "leaves": "tale_told", "flags": ["linked:wk_arrive"]},
 	"lm_welcome": {"chapter": "wk_arrive", "npc": "market_stallholders", "at": Vector2(4, 8), "leaves": "lm_welcomed"},
 	"festival_lights": {"chapter": "wk_festival", "npc": "fennick_glissade", "at": Vector2(262, -10), "leaves": "festival_over"},
 	"reed_row_foot": {"chapter": "wk_visitors", "at": Vector2(60, 0)},
@@ -1494,6 +1498,8 @@ func _moments_probe() -> void:
 			_pip.position = Vector3(at.x, _ground_y(at.x, at.y), at.y)
 			var sun := _sun.visible
 			var air := _cam.environment
+			await _story.cinema._rest_step(["on", "0"])   # what rests his eyes stays on him for good, so it's there before the count
+			await _story.cinema._rest_step(["off", "0"])
 			var kids := _pip.find_children("*", "", true, false).size()
 			_story.check_triggers(at)
 			_check(_story.busy and GameState.get_flag("cutscene:" + id) == true, "%s: starts" % id)
@@ -1512,7 +1518,7 @@ func _moments_probe() -> void:
 			_check(_story._fade.color.a < 0.01 and _cam.environment == air and _sun.visible == sun and not stream_frozen, "%s, %s: the village's own light again" % [id, how])
 			_check(_story.cinema.room == null and Vector2(_pip.position.x, _pip.position.z).distance_to(at) < 25.0, "%s, %s: Pip is where he was" % [id, how])
 			_check(_pip.find_children("*", "", true, false).size() <= kids, "%s, %s: and empty-handed" % [id, how])
-	_check(found == 6, "six moments, one a district (%d)" % found)
+	_check(found == 7, "seven moments, one a district and the story (%d)" % found)
 	get_tree().quit()
 
 
@@ -2589,8 +2595,25 @@ func _play_trigger(at: Vector2) -> void:
 	while _story.busy and t < 150.0:
 		if pace > 0.0 and DialogueBox.is_open(get_tree()):
 			await get_tree().create_timer(pace).timeout
+		_pick_answer()
 		await _story_click()
 		t += 0.25
+
+
+## `--pick=2,1,1`: which answer to take each time a scene asks something (the first, when there are none left to take).
+var _picks := PackedStringArray(["?"])
+
+
+func _pick_answer() -> void:
+	var box := get_tree().get_first_node_in_group(&"dialogue_box") as DialogueBox
+	if box == null or box._choices.is_empty() or box._revealing() or box.has_meta("picked_%d" % box.at_line()):
+		return
+	if _picks == PackedStringArray(["?"]):
+		_picks = _arg_value("--pick=").split(",", false)
+	if not _picks.is_empty():
+		box._choice = clampi(int(_picks[0]) - 1, 0, box._choices.size() - 1)
+		_picks.remove_at(0)
+	box.set_meta("picked_%d" % box.at_line(), true)
 
 
 ## The same, but stays until `flag` is set and nothing is playing. The piano's song keeps real time while a probe's own seconds

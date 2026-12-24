@@ -494,6 +494,7 @@ func _guest_corridor() -> void:
 
 func _beached_cabin() -> void:
 	var most := 0.0
+	var held := 0.0
 	_room.put(Vector3(3.0, 0, 0.2), 0.0)
 	await _pass(1.6)
 	await _shot("beached_cabin_2")
@@ -501,11 +502,16 @@ func _beached_cabin() -> void:
 	check(not _room._going and not _room._afloat, "standing at one end doesn't tip her")
 	var side := -1.0
 	var from := Time.get_ticks_msec()
-	while not _room._going and Time.get_ticks_msec() - from < 60000:   # he runs with her: across as she swings back
-		var dt := get_process_delta_time()
+	while not _room._going and Time.get_ticks_msec() - from < 60000:   # as a player would: wall to wall, a moment at each
+		var dt := minf(get_process_delta_time(), 0.05)
+		held = maxf(held - dt, 0.0)
+		if held > 0.0:
+			await get_tree().process_frame
+			continue
 		_room.pip.position.x = clampf(_room.pip.position.x + side * _room.RUN * dt, -3.1, 3.1)
-		if signf(_room._tip_speed) == side and absf(_room._tip_speed) > 0.02:
+		if absf(_room.pip.position.x) > 3.09:
 			side = -side
+			held = 0.3
 		most = maxf(most, absf(_room._tilt))
 		if most > 0.2 and most - absf(_room._tilt) < 0.001 and not _shots_done.has("tip"):
 			_shots_done["tip"] = true

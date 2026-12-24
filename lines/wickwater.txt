@@ -370,7 +370,7 @@ Pip [happy]: Hoiiiiiii! Are you the band?
 Fennick: I am the bandleader. They are the band. It's an important distinction, mostly to me.
 Fennick: Fennick Glissade. You'll have heard of my symphony.
 Pip [happy]: No!
-Fennick: Nobody has. It's eleven hours long. It's about King Mothrag, the giant moth, and the night he flew over and put out every light in the world. You can hear them going out in the cellos.
+Fennick: Nobody has. It's eleven hours long. It's about King Mothrag, and the night a moth as big as a church flew over his city and put out every light in the world. You can hear them going out in the cellos.
 Fennick: We've never got past the overture. This year we can't even get through that.
 Fennick: The pipes need a reed. The fiddle needs a string. The drum skin's torn. Without them we're not a band. We're a queue.
 Pip [happy]: I'll find them! I'm brilliant at finding. And at music. I wrote most of the songs you've heard.
@@ -925,7 +925,7 @@ Fennick: The first note of hour two is perfect. It's the only bar that is. I've 
 # The payoff of lm_carver_mothrag (THE-221): his symphony is about King Mothrag. Brainstorm wording.
 Pip [happy]: I've got something for you! It's King Mothrag! I told the carver what he looks like!
 (Pip holds out the carving. It has wings, and a frog's face.)
-Fennick: Eleven hours, I have written about him. Nobody has ever been able to tell me what he looked like.
+Fennick: Eleven hours, I have written about him. I have never once had him in the room.
 (He looks at it for four whole bars.)
 Fennick: ...It is a frog.
 Pip [happy]: With WINGS!

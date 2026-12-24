@@ -130,6 +130,14 @@ static func load_script(id: String, path := FILE) -> Array[Dictionary]:
 			continue
 		if not inside:
 			continue
+		if line.begins_with(">"):   # an answer to the line above, and the flag it sets
+			if out.is_empty() or out[-1].verb != "line":
+				push_warning("%s:%d: an answer with no line before it: %s" % [path, number, line])
+			else:
+				if not out[-1].has("choices"):
+					out[-1]["choices"] = []
+				(out[-1]["choices"] as Array).append(DialogueBox.parse_choice(line))
+			continue
 		var step := parse_step(line)
 		if step.is_empty():
 			push_warning("%s:%d: can't read cutscene step '%s'" % [path, number, line])
@@ -143,7 +151,7 @@ const VERBS := ["camera", "zoom", "shake", "walk", "face", "say", "fart", "wait"
 		# 3D only (Cinema3D)
 		"bars", "shot", "music", "beat", "ready", "lamps", "cast", "uncast", "keep", "place", "move", "march", "dance", "act", "aside", "stomp", "murk", "drink",
 		"glow", "spot", "track", "festoon", "crowd", "behind", "skylanterns", "fireworks", "piano", "dream", "rest", "lair", "item", "room", "bend", "tap", "lean",
-		"hold", "sound", "breathe"]
+		"hold", "sound", "breathe", "if", "end", "sky"]
 ## Things a `prop` step can stand on a painted screen.
 const PROPS := {
 	"tub": "res://assets/props/story/ice_cream_tub.png",

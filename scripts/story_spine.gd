@@ -273,7 +273,7 @@ static func probe() -> PackedStringArray:
 
 static func _check_known(chk: String) -> bool:
 	var c := chk.trim_prefix("!")
-	return c.split(":")[0] in ["flag", "item", "met", "talked", "woken", "npc", "visited", "quest", "wake_all", "ch"]
+	return c.split(":")[0] in ["flag", "item", "met", "talked", "woken", "npc", "visited", "quest", "wake_all", "ch", "canon"]
 
 
 ## Plays the chapters in order on a fresh run: opens the first, finishes each chapter's quests (and sets its `done:`

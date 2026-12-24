@@ -78,6 +78,8 @@ ALIASES = {name: "villager" for name in ("walker", "neighbour", "shopper", "sell
 ALIASES |= {"frog": "drummer", "badger": "tamsin", "market badger": "tamsin", "beetle": "fenwick", "donkey": "barnaby", "snail": "hobb"}
 # and so do the keepers of the walk-in rooms (lines/rooms.txt)
 ALIASES |= {"moth": "ottoline", "hedgehog": "dorrit", "newt": "fenwick", "owl": "teeterlow", "otter": "barnaby", "goat": "wendle", "ox": "hobb"}
+# and the storyteller on the soap box (lines/nanny_thrupp.txt)
+ALIASES |= {"nanny thrupp": "bulratha"}
 
 # mood: semitones, syllable length, gap between syllables, all relative to the character
 MOODS = {"neutral": (0, 1.0, 1.0), "happy": (2, 0.9, 0.8), "grumpy": (-2, 1.05, 1.2),

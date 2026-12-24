@@ -12,18 +12,21 @@ func test_choice_parsing() -> void:
 	check(c.text == "(Say nothing.)" and c.goto == "", "choice without a target parsed as %s" % c)
 
 
-## Every "-> conversation" in a lines file names a conversation in the same file.
+## Every "-> conversation" in a lines file names a conversation in the same file. (In a cutscene "->" names a flag instead.)
 func test_choice_targets_exist() -> void:
 	var header := RegEx.create_from_string("^==\\s*(\\S+)")
 	for dir: String in LINE_FILES:
 		for f in DirAccess.get_files_at(dir):
-			if not f.ends_with(".txt"):
+			if not f.ends_with(".txt") or dir + f == Cutscene.FILE:
 				continue
 			var path: String = dir + f
 			for id in _conversations(path, header):
 				for line: Dictionary in DialogueBox.load_conversation(id, path):
 					for choice: Dictionary in line.choices:
-						if choice.goto != "":
+						if choice.goto != "" and path == Cutscene.FILE:   # an answer in a cutscene sets a flag that the scene goes on to ask about
+							check(FileAccess.get_file_as_string(path).contains("\nif %s\n" % choice.goto),
+									"%s: choice '%s' in %s sets %s, which nothing asks about" % [path, choice.text, id, choice.goto])
+						elif choice.goto != "":
 							check(not DialogueBox.load_conversation(choice.goto, path).is_empty(),
 									"%s: choice '%s' in %s goes to missing conversation %s" % [path, choice.text, id, choice.goto])
 

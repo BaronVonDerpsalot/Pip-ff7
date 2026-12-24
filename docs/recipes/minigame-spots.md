@@ -49,7 +49,7 @@ The sneak past the Organ (`pond_lullaby`) is the example. On the spot: `when:` c
 ## Easy mode and skip (THE-271)
 - In any minigame started from the world, pad Start or Tab opens a card: carry on, easy mode, skip. Easy mode is also in Options ("Easy minigames"). All of it is `scripts/minigames/minigame_assist.gd`.
 - **A new game gets easy mode by one line** in `MinigameAssist.EASY`: its script path and what to multiply each exported number by. Put difficulty in `@export`s and it needs no other code; constants ask `MinigameAssist.easy()`. `tests/test_minigame_assist.gd` fails if a named property is renamed.
-- A number the game copies once in `_ready` (the gas refill) only changes on the next visit.
+- A number the game copies once in `_ready` only changes on the next visit. Read it live where it matters (`nod_off_3d.gd` does, for the gas refill).
 - Skip leaves and sets `skipped_<id>`, which counts as getting through it for a quest spot (below).
 - The two failable set pieces (tiptoe, barrow race) are in `district_3d.gd`: after two fails the same card offers try again, easy mode, or skip, and skipping sets the block's `sets:` flag and pays its `on_set`.
 - Symbol sudoku asks `easy()` itself: Pip's hints are then always right, instead of every third one. So do the frog duet (six notes to win, five slips), fart flight (four bumps) and Mushroom Snake (longer to turn away from a wall). The dance-off also has its own Easy, Normal and Hard, picked on its first card.

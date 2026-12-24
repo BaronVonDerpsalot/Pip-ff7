@@ -141,6 +141,45 @@
 					"story": "rope_seller"
 				},
 				{
+					"t": "piece",
+					"path": "res://assets/new_models/soapbox.glb",
+					"at": [
+						9.5,
+						-13.0
+					],
+					"yaw": -20,
+					"h": 0.55
+				},
+				{
+					"t": "kit",
+					"creature": "nanny_thrupp",
+					"h": 0.95,
+					"y": 0.52,
+					"at": [
+						9.5,
+						-13.0
+					],
+					"yaw": -20,
+					"block": 0.8,
+					"action": "idle",
+					"story": "nanny_thrupp"
+				},
+				{
+					"t": "tale",
+					"what": "plinth",
+					"at": [
+						5.0,
+						-15.5
+					],
+					"yaw": -10,
+					"block": 1.6,
+					"size": [
+						2.6,
+						2.6
+					],
+					"story": "king_statue"
+				},
+				{
 					"t": "puddle",
 					"r": 2.5,
 					"at": [
@@ -3557,8 +3596,7 @@
 			"crowd": [
 				"bark_washing_frog",
 				"bark_net_toad",
-				"bark_signpost_toad",
-				"bark_net_toad"
+				"bark_signpost_toad"
 			],
 			"place": [
 				{
@@ -3872,6 +3910,30 @@
 					"h": 1.1,
 					"block": 0.5,
 					"story": "tuppence_whistlewick"
+				},
+				{
+					"t": "tale",
+					"what": "folk",
+					"at": [
+						-7.5,
+						14.5
+					],
+					"yaw": 153.0,
+					"size": [
+						4.6,
+						4.6
+					],
+					"story": "spool_reel"
+				},
+				{
+					"t": "tale",
+					"what": "nothing",
+					"at": [
+						-7.5,
+						14.5
+					],
+					"yaw": 153.0,
+					"story": "spool_home"
 				},
 				{
 					"t": "bin",
@@ -5232,10 +5294,10 @@
 				{
 					"t": "bin",
 					"at": [
-						-13.9,
-						13.0
+						-16.31,
+						9.81
 					],
-					"yaw": -133.0
+					"yaw": -121.0
 				},
 				{
 					"t": "bin",
@@ -6066,18 +6128,18 @@
 				{
 					"t": "bin",
 					"at": [
-						-2.96,
-						18.73
+						-0.99,
+						18.94
 					],
-					"yaw": 129.0
+					"yaw": 123.0
 				},
 				{
 					"t": "bin",
 					"at": [
-						-14.78,
-						-12.0
+						-13.08,
+						-13.84
 					],
-					"yaw": -111.0
+					"yaw": -103.0
 				},
 				{
 					"t": "bin",

@@ -37,4 +37,4 @@ from each sound's high-quality MP3 preview, saved as `<id>.mp3`. A copy of those
 
 `ambience/hum_*.ogg` (the tadpoles and the humming reed) are not recordings: `tools/audio/make_hum.py` makes them.
 
-`places/wind.ogg`, `organ_asleep.ogg`, `marsh_frogs.ogg`, `pot_rings.ogg` and `pot_thup.ogg` are not recordings either: `tools/audio/make_place_sounds.py` makes them.
+`places/wind.ogg`, `organ_asleep.ogg`, `marsh_frogs.ogg`, `bluebells.ogg`, `pot_rings.ogg` and `pot_thup.ogg` are not recordings either: `tools/audio/make_place_sounds.py` makes them.
