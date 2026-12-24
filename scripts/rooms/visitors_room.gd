@@ -156,6 +156,7 @@ func _ask() -> void:
 		_well_timed()
 		_take_off()
 		_landed = -1.0
+		return   # that press is spent: the one for the next landing is still to come
 	_asked = clock
 
 
