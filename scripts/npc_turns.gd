@@ -53,18 +53,31 @@ func _process(delta: float) -> void:
 	_tick = 0.2
 	for n: Dictionary in _host.get("_active_npcs"):
 		var id := String(n.get("story", ""))
-		if id == "" or not n.has("node") or n.has("reacting"):
+		if id == "" or n.has("reacting"):
 			continue
 		var def := story.npc_def(id)
 		if not def.has("here") and not def.has("away"):
 			continue
 		var here := is_here(def) and not _coming(id)
+		if not n.has("node"):
+			_spot(n, here)
+			continue
 		if here:
 			n["seen"] = true
 		if here and n.has("away"):
 			_back(n)
 		elif not here and not n.has("away"):
 			_go(n, String(def.get("runs_to", "")))
+
+
+## A talking spot with nobody of its own to show or hide (the bluebell glade): only its reach goes and comes.
+func _spot(n: Dictionary, here: bool) -> void:
+	if here and n.has("spot_at"):
+		n["pos"] = n["spot_at"]
+		n.erase("spot_at")
+	elif not here and not n.has("spot_at"):
+		n["spot_at"] = n["pos"]
+		n["pos"] = Vector3(AWAY.x, 0.0, AWAY.y)
 
 
 ## Off they go: out of reach at once, and out of sight at once unless Pip is there to see them run.

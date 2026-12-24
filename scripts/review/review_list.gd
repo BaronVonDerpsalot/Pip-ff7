@@ -90,6 +90,12 @@ static func items() -> Array[Dictionary]:
 	return out
 
 
+## The title with its number in front, which the user reads out on a call: "#12 Stone skimming".
+static func named(it: Dictionary) -> String:
+	var title := String(it.get("title", it.get("id", "")))
+	return "#%d %s" % [int(it["no"]), title] if it.has("no") else title
+
+
 ## Where results.md, results.json and the screenshots go: `review-results/` in the folder that holds the repo, which
 ## is where the editor runs from and two folders up from builds/windows/. Anywhere else, user://review/.
 static func results_dir() -> String:
@@ -136,7 +142,7 @@ static func record(it: Dictionary, verdict: String, reason := "", note := "", sh
 	var folder := results_dir()
 	DirAccess.make_dir_recursive_absolute(folder)
 	var all := results()
-	var entry := {"rev": int(it.get("rev", 1)), "title": it.get("title", it["id"]), "verdict": verdict, "reason": reason,
+	var entry := {"rev": int(it.get("rev", 1)), "no": int(it.get("no", 0)), "title": it.get("title", it["id"]), "verdict": verdict, "reason": reason,
 			"note": note, "at": Time.get_datetime_string_from_system(false, true), "pr": it.get("pr", ""),
 			"card": it.get("card", ""), "scene": scene, "spot": spot, "shot": ""}
 	if shot != null and verdict == "work":
@@ -153,7 +159,7 @@ static func record(it: Dictionary, verdict: String, reason := "", note := "", sh
 	var lines := PackedStringArray(["# Review verdicts", "", "Written by the game (docs/recipes/review-list.md).", ""])
 	for id: String in all:
 		var e: Dictionary = all[id]
-		lines.append("- **%s** `%s` rev %d: %s%s%s (%s, PR %s %s)%s%s" % [e["title"], id, int(e["rev"]),
+		lines.append("- **%s%s** `%s` rev %d: %s%s%s (%s, PR %s %s)%s%s" % ["#%d " % int(e["no"]) if int(e.get("no", 0)) > 0 else "", e["title"], id, int(e["rev"]),
 				WORDS.get(e["verdict"], e["verdict"]), (", " + String(e["reason"])) if e["reason"] != "" else "",
 				(': "%s"' % e["note"]) if e["note"] != "" else "", e["at"], str(e["pr"]).trim_suffix(".0"), e["card"],
 				(" shot: " + String(e["shot"])) if e["shot"] != "" else "",
@@ -357,13 +363,13 @@ func _open(which: Page) -> void:
 			var all := results()
 			for it in waiting:
 				var mark := "  (skipped)" if verdict_of(it, all) == "skip" else ""
-				_rows.append({"text": String(it["title"]) + mark, "note": "\n".join(PackedStringArray(it.get("look", []))),
+				_rows.append({"text": named(it) + mark, "note": "\n".join(PackedStringArray(it.get("look", []))),
 						"do": jump.bind(it)})
 			if not _kept.is_empty():
 				_rows.append({"text": "Finish reviewing", "note": "Back to where you were. Your save hasn't been touched.", "do": finish})
 			_rows.append({"text": "Close", "note": "", "do": _close})
 		Page.VERDICT:
-			title = String(item.get("title", ""))
+			title = named(item)
 			var look := "\n".join(PackedStringArray(item.get("look", [])))
 			_rows.append({"text": "Good", "note": look, "do": _decide.bind("good")})
 			_rows.append({"text": "Needs work", "note": look, "do": _open.bind(Page.REASON)})
@@ -446,7 +452,7 @@ func _toggle() -> void:
 
 
 func _show_prompt() -> void:
-	var lines := PackedStringArray([String(item.get("title", ""))])
+	var lines := PackedStringArray([named(item)])
 	for l: String in item.get("look", []):
 		lines.append(l)
 	_followed = QuestNudge.following()
@@ -535,12 +541,12 @@ func _process(delta: float) -> void:
 			_prompt_left -= delta
 	if shows and _followed and not QuestNudge.following():
 		_followed = false
-		_prompt_says(PackedStringArray([String(item.get("title", "")), "That's the end of this one."]))
+		_prompt_says(PackedStringArray([named(item), "That's the end of this one."]))
 		_hold = 0.0
 	_prompt.visible = shows and _hold <= 0.0 and _prompt_left > 0.0
 	_strip.visible = page == Page.CLOSED and not item.is_empty() and not _prompt.visible and not ScreenChanger.busy and _hold <= 0.0
 	if _strip.visible:
-		_strip.text = "Reviewing: %s.   V / R3 to judge it" % item["title"]
+		_strip.text = "Reviewing: %s.   V / R3 to judge it" % named(item)
 	var was := _badge.visible
 	_badge.visible = on_title and page == Page.CLOSED and item.is_empty()
 	if _badge.visible and not was:

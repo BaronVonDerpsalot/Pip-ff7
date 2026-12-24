@@ -1,5 +1,5 @@
 # The lore glossary in the pause menu (scripts/glossary.gd). THE ONE FILE that holds its words. How to add or change an entry:
-# docs/recipes/glossary.md. Check your work with: godot --headless --path . res://tests/run_tests.tscn -- only=glossary
+# docs/recipes/glossary.md. Check your work with: the glossary part of the tests (only=glossary, docs/recipes/glossary.md)
 #
 # "== id" starts an entry; entries show in file order. Every other line in it is one of these, or a paragraph:
 #   name: what the list calls it

@@ -260,6 +260,7 @@ func _next_line() -> void:
 	_label.modulate = TINT[line["who"]]
 	_label.visible = true
 	_babble.say(line["who"], line["text"])
+	PeachRetort.hear(_host, line["who"], line["text"], 0.9)
 	if line["who"] == "Pip":
 		PipFace.say_aloud(minf(_left, 0.4 + String(line["text"]).length() * 0.05), &"surprised" if _chat["id"] == CHASE else &"neutral")
 	_label.scale = Vector3.ONE * 0.5

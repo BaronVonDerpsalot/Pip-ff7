@@ -37,6 +37,16 @@ func test_items_point_somewhere_real() -> void:
 			check(j["chapter"] in chapters, "%s: no chapter %s" % [id, j["chapter"]])
 
 
+## The user reads the number out on a call, so every item has one of its own that never changes.
+func test_every_item_has_its_own_number() -> void:
+	var seen := {}
+	for it in ReviewList.items():
+		var no := int(it.get("no", 0))
+		check(no > 0, "%s: no \"no\" number (take one more than the highest)" % it["id"])
+		check(not seen.has(no), "%s: number %d is taken by %s" % [it["id"], no, seen.get(no, "")])
+		seen[no] = it["id"]
+
+
 func test_verdicts_are_remembered() -> void:
 	var items := ReviewList.items()
 	var first := items[0]

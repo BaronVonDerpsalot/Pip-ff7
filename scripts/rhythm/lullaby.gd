@@ -410,6 +410,7 @@ func _win() -> void:
 	_strikes = 0
 	_left = int((song_beats() - (_b - _origin)) * clock.seconds_per_beat())
 	GameState.set_flag(DONE_FLAG)
+	MinigameLink.went("won")
 	if _left > _best:
 		_best = _left
 		GameState.set_flag(BEST_FLAG, _best)
@@ -421,6 +422,7 @@ func _win() -> void:
 
 
 func _lose() -> void:
+	MinigameLink.went("close" if _way_to >= 0.6 else "low")
 	_state = "over"
 	_start_at = _clock
 	_roar()

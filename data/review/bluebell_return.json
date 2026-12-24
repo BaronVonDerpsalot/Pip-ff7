@@ -1,12 +1,13 @@
 {
-	"title": "Bluebells: going back to see her, and the quest log",
+	"no": 99,
+	"title": "Bluebells: she goes once you have spoken",
 	"look": [
-		"Talk to her again. Her voice should come much softer than the first time. Is that quiet enough, or too quiet?",
-		"Open the quest log. It should say the light started by the Barrow Shed and that the bluebells are on the Picnic Bank."
+		"Talk to the woman. When the talk ends she should fade out and not come back.",
+		"Walk back into the bluebells: there should be nobody there and nothing to talk to."
 	],
-	"pr": 600,
+	"pr": 626,
 	"card": "THE-278",
-	"added": "2026-12-23",
+	"added": "2026-12-24",
 	"order": 44,
 	"jump": {
 		"chapter": "wk_tutorial",
@@ -15,8 +16,7 @@
 			"firefly_joined": true,
 			"bluebell_wisp_1_found": true,
 			"bluebell_wisp_2_found": true,
-			"bluebell_wisp_3_found": true,
-			"bluebell_woman_seen": true
+			"bluebell_wisp_3_found": true
 		},
 		"at": [
 			325.7,
@@ -25,7 +25,7 @@
 		"see": [
 			{
 				"at": "bluebell_woman",
-				"say": "Go and see her again, then open the quest log."
+				"say": "Talk to her, watch her go, then try again."
 			}
 		]
 	}

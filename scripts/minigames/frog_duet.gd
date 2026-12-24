@@ -33,6 +33,8 @@ const BASE_HZ := 130.8  # C3
 const START_NOTES := 2
 ## The tune's length that wins the duet.
 const WIN_NOTES := 8
+## Notes past the win, in the encore, that the frog has special words for.
+const GREAT_MORE := 3
 const EASY_WIN_NOTES := 6
 ## Wrong notes the frogs forgive.
 const PATIENCE := 3
@@ -323,12 +325,14 @@ func _wrong() -> void:
 		_sing("They'll croak it again.")
 		return
 	_state = "over"
+	MinigameLink.went_by(_tune.size() - 1 if _tune.size() > START_NOTES else 0, _win_at(), _win_at() + GREAT_MORE)
 	_voice.say("bulratha", "Well. I never did.", "grumpy")
 	_say("The frogs have heard enough.")
 
 
 ## The whole tune, frogs and Pip together, then everybody cheers.
 func _win() -> void:
+	MinigameLink.went_by(_tune.size(), _win_at(), _win_at() + GREAT_MORE)
 	GameState.set_flag(DONE_FLAG)
 	_say("All together now!")
 	await _wait(1.0)

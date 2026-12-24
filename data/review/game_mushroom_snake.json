@@ -1,4 +1,5 @@
 {
+	"no": 157,
 	"title": "Minigame: Mushroom snake",
 	"look": [
 		"The count jumps with every ice cream, and you're told at halfway and for the last three.",
@@ -7,7 +8,7 @@
 	"pr": 604,
 	"card": "THE-286",
 	"added": "2026-12-22",
-	"rev": 5,
+	"rev": 6,
 	"order": 210,
 	"jump": {
 		"game": "mushroom_snake",

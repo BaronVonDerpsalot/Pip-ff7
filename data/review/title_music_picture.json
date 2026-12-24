@@ -1,0 +1,12 @@
+{
+	"no": 171,
+	"title": "Title screen: the game's music, and a picture at once",
+	"look": [
+		"Save here, quit, and start the game again. The music should be the downloaded tracks, not the lullaby.",
+		"A soft picture of where you last saved should be up straight away, then melt into the live view."
+	],
+	"pr": 627,
+	"added": "2026-12-24",
+	"order": 1,
+	"jump": {"chapter": "wk_arrive", "flags": {"lm_welcomed": true, "firefly_joined": true}, "at": [325.7, -16.4]}
+}

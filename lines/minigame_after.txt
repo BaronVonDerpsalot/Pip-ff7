@@ -1,0 +1,367 @@
+# What the minigame hosts say when Pip comes back from a go, picked by how it went. Same format as lines/slice.txt.
+# Each host has five: _low, _close (six tenths of the way or more), _won (any win after the first, which has `won_talk` and
+# the pebbles), _great (well past a win) and _left (he walked off or skipped it before the end). A second _low_2 takes
+# turns with the first. {score} is the go's number in words, {score:reed} "twelve reeds", "one reed" or "no reeds".
+# What counts as what in each game, and how a new one joins in: docs/recipes/minigame-spots.md.
+# No pebbles here: these can come round again and again. Draft wording, not canon.
+
+# --- Frog duet (Lantern Lake). The score is notes in a row ---
+
+== mg_duet_low
+Frog: {Score:note}. Then something else. I don't know what you'd call the something else.
+Pip: Jazz?
+Frog: We don't say that word near the tadpoles.
+
+== mg_duet_low_2
+Frog: You played a note that isn't in the lake. We've sent somebody down to check.
+Pip [worried]: Sorry. It slipped out.
+Frog: They mostly do. Listen first, then let go. It's good advice generally.
+
+== mg_duet_close
+Frog: {Score:note}! We were holding hands. We don't even like each other.
+Pip [worried]: And then I did the wrong one.
+Frog: You did the wrong one beautifully. Come back when you've refilled.
+
+== mg_duet_won
+Frog: {Score:note}. The far bank's crying again.
+Pip [happy]: The good kind?
+Frog: We've stopped asking.
+
+== mg_duet_great
+Frog: {Score:note}. We only know eight. We were making them up by the end, and you still gave them back.
+Pip [happy]: I didn't know where it was going either!
+Frog: That's the most frightened I've ever been. Same time tomorrow?
+
+== mg_duet_left
+Frog: Off already? Well. Every wind section needs a breather. We'll hold the note.
+(They hold the note.)
+
+# --- Mushroom snake (Lantern Market). Ice creams ---
+
+== mg_snake_low
+Snail: {Score:ice cream}.
+Pip [worried]: I bumped into me.
+Snail: Did you... say sorry?
+Pip: I said it twice. Once each.
+
+== mg_snake_low_2
+Snail: That was... quick.
+Pip: Was it?
+Snail: Everything's quick. But that was... {score:ice cream} quick.
+
+== mg_snake_close
+Snail: {Score:ice cream}. You were nearly... a whole street.
+Pip [worried]: Then my bottom was in the way.
+Snail: It's always the... bottom.
+
+== mg_snake_won
+Snail: {Score:ice cream}. None of them... real.
+Pip [happy]: I'm still full!
+Snail: That's the... mushroom.
+
+== mg_snake_great
+Snail: {Score:ice cream}. I had to go round you.
+Pip [surprised]: Did it take long?
+Snail: I'm still... going round you.
+
+== mg_snake_left
+Snail: You've stopped. Good. I was just about to say...
+(Pip waits.)
+Snail: ...don't.
+
+# --- Keep the band awake (Bandstand Green). Seconds they all played together ---
+
+== mg_band_low
+Frog: All four of them, wide awake, for {score:second}. Then the tuba went, and you can't have three people awake. It's just a queue.
+Pip [worried]: I ran out of puff!
+Frog: Beans, small one. A wind section marches on its stomach.
+
+== mg_band_low_2
+Frog: The crowd's gone home to bed. The band had saved them the trouble.
+Pip: Shall I try LOUDER?
+Frog: Try sooner. Get them while they're drooping. Once they're flat it's just weather.
+
+== mg_band_close
+Frog: That was very nearly a concert. I could see the end of it from where I was standing.
+Pip [happy]: What did it look like?
+Frog: Short. Have another go. They're already lying in position.
+
+== mg_band_won
+Frog: To the end, again. {Score:second} with every one of them upright. They're saying it could become a habit.
+Pip [happy]: Is that good?
+Frog: They've asked if there's a cream for it.
+
+== mg_band_great
+Frog: Nobody left. Not one. They stood there in all that wind and they asked for MORE.
+Pip [happy]: I had LOADS more!
+Frog: We know. The trombone's facing the other way now. It wasn't before.
+
+== mg_band_left
+Frog: Taking five, are you? Mind how you go. That's how it started with this lot.
+
+# --- The frog choir (Reed Row Crossing). Seconds they all sang in tune ---
+
+== mg_choir_low
+Frog: {Score:second} in tune. There's one button in the hat.
+Pip [happy]: That's a start!
+Frog: It's my button. It fell off while I was looking.
+
+== mg_choir_low_2
+Frog: A lady gave us money to stop.
+Pip [happy]: So we DID make some!
+Frog: ...Do you know, I hadn't looked at it like that. Small voice, small one. Low voice, the worst you've got.
+
+== mg_choir_close
+Frog: So close. They'd got their hands in their pockets.
+Pip: Were they getting the money out?
+Frog: They were cold. But it's where money's kept. It's a good sign.
+
+== mg_choir_won
+Frog: {Score:second}, all in tune, and a full hat. That's another cup.
+Pip: Have you had the first one yet?
+Frog: We're saving it. For when we're tired.
+
+== mg_choir_great
+Frog: They sang along. The whole crowd. One of them put a hat in the hat.
+Pip [happy]: That's TWO hats!
+Frog: We're a business now. I don't know how I feel about it. I was only after a coffee.
+
+== mg_choir_left
+Frog: Knocking off early? Quite right. One of us should.
+
+# --- Stone skimming (Lantern Lake). The best throw's hops. The donkey did seven ---
+
+== mg_skim_low
+Donkey: {Score:hop}, at best. The rest was plop.
+Pip [happy]: I LIKE plop.
+Donkey: I know you do. The fish have asked me to have a word.
+
+== mg_skim_low_2
+Donkey: The lake's a bit fuller than it was. That's about all we can say for that.
+Pip [worried]: I threw them ever so hard.
+Donkey: It's not about hard. Well, it is. But flat as well. Like a pancake that's late for something.
+
+== mg_skim_close
+Donkey: {Score:hop}.
+Pip [happy]: Is that nearly yours?
+Donkey: I had to sit down. Nineteen years, and my knees went at {score}. Don't rush back.
+
+== mg_skim_won
+Donkey: {Score:hop}. More than seven again. You're making it look like a small number.
+Pip: It's a lovely number! It's the best one before eight.
+Donkey: ...That's going on my gravestone. It'll skip nicely, a gravestone.
+
+== mg_skim_great
+Donkey: {Score:hop}. It was still going when I lost sight of it.
+Pip [surprised]: Where's it gone?
+Donkey: Somebody on the far bank's going to open their door in a minute, and there'll be a stone on the mat. They'll never know. But we will.
+
+== mg_skim_left
+Donkey: Not throwing? No. Sometimes you just want to hold a stone. Mind the third plank.
+
+# --- Fart flight (the market's west side). Clumps of reeds cleared ---
+
+== mg_flight_low
+Beetle: {Score:clump} of reeds, and then the marsh. You came down politely, though. I heard you say sorry to it.
+Pip [worried]: It was very wet.
+Beetle: That's the marsh for you. I'll put it in the newsletter under "Arrivals".
+
+== mg_flight_low_2
+Beetle: Have you thought about walking? I'm only asking for the insurance.
+Pip [happy]: No! Again!
+Beetle: That's the club motto, that is. I'll have it stitched on something. Little ones, nice and steady.
+
+== mg_flight_close
+Beetle: {Score:clump}! I could see the other side. I could see YOU nearly seeing the other side.
+Pip [happy]: There was a heron and he looked SO surprised!
+Beetle: Good. I want one of them to worry about it for a change.
+
+== mg_flight_won
+Beetle: Over again, on nothing but wind. We had a vote while you were up.
+Pip: Who did?
+Beetle: Me. You're president. I abstained.
+
+== mg_flight_great
+Beetle: {Score:clump}. You ran out of marsh. I didn't know it did that.
+Pip [happy]: I could see the TOPS of things!
+Beetle: What are they like?
+Pip: Like the bottoms, but happier.
+Beetle: ...I might have a little go. Not today. But I might.
+
+== mg_flight_left
+Beetle: Grounded? No shame in it. Look at me. I've been grounded since I hatched, and I run the place.
+
+# --- Pip's platformer (Lantern Market). Tumbles ---
+
+== mg_platformer_low
+Beetle: {Score:tumble}. The inspector says hello. He says you waved on the way past.
+Pip [happy]: He's got a lovely garden!
+Beetle: He says you've landed on his beans.
+
+== mg_platformer_low_2
+Beetle: Did you find anything unsafe?
+Pip: The spikes.
+Beetle: Apart from the spikes.
+Pip: The falling.
+Beetle: So just the spikes and the falling. That's a pass, that is.
+
+== mg_platformer_close
+Beetle: You were nearly at the flag! I'd got my hands ready to clap!
+Pip [worried]: Then there was a hole.
+Beetle: There is a hole there. I put it in for the view. Go on, one more, while my hands are warm.
+
+== mg_platformer_won
+Beetle: The flag again! And only {score:tumble}. I count from up here. It's not judging, it's a hobby.
+Pip [happy]: It still goes flap!
+Beetle: I should hope so. I'd have to put the sign back.
+
+== mg_platformer_great
+Beetle: Not one tumble. Not ONE. The inspector's been sat there with a cushion out, and nobody came.
+Pip [worried]: Is he sad?
+Beetle: He's written "satisfactory". I'm having it framed.
+
+== mg_platformer_left
+Beetle: Stopping there? Very sensible. That's the safest anybody's ever used it.
+
+# --- Symbol sudoku (the badger's rock). Squares still to fill ---
+
+== mg_sudoku_low
+Badger: You've done some of it. {Score} to go. Now it's worse, because I can see where it was heading.
+Pip: I got a bit stuck on the frogs.
+Badger: Everybody gets stuck on the frogs. It'll keep. It's a rock.
+
+== mg_sudoku_low_2
+Badger: {Score} to go. I looked over your shoulder. I wasn't going to say anything.
+Pip: Say what?
+Badger: I'm not going to say anything.
+(The badger's whole face is saying it.)
+
+== mg_sudoku_close
+Badger: {Score} to go. {Score}! And you've stood UP?
+Pip [happy]: I wanted to say hello!
+Badger: Hello. Sit down. I shan't sleep.
+
+== mg_sudoku_won
+Badger: Finished. One of each, all the way across. I've gone calm. I don't like it.
+Pip [happy]: Shall I scratch you another?
+Badger: Quickly, please.
+
+== mg_sudoku_great
+Badger: You did a HARD one.
+Pip [happy]: I didn't know it was hard! I just kept going until it stopped.
+Badger: I've been furious at that sort since I was a cub. And you've done it standing there, smelling of beans.
+Badger: Well done. I mean it. I'm still furious.
+
+== mg_sudoku_left
+Badger: Just looking? That's how it gets you. I was just looking, once.
+
+# --- Dance-off (Lantern Launch). The Toad says no first, always ---
+
+== mg_dance_low
+Toad: No.
+Pip: Was it bad?
+Toad: I said no. The mole wasn't even looking. He had his back to you for some of it. He still won.
+Toad: Wait for the arrow. Then step. In that order.
+
+== mg_dance_low_2
+Toad: No. Whatever that was, no.
+Pip [happy]: It was the wiggly one!
+Toad: They were all the wiggly one. Somebody asked if you'd got a wasp.
+
+== mg_dance_close
+Toad: No. Not quite.
+Pip [surprised]: NEARLY, though?
+Toad: Half the crowd were yours. The left half. I was in it. I was only standing there.
+
+== mg_dance_won
+Toad: No. I wasn't tapping. That was the other foot.
+Pip [happy]: You WERE! You were tapping!
+Toad: It's got a mind of its own. It's never had taste.
+
+== mg_dance_great
+Toad: N...
+(The toad stops. The toad starts again.)
+Toad: ...No.
+Pip [happy]: You nearly said something ELSE!
+Toad: I had something in my throat. It was very good dancing. In my throat.
+
+== mg_dance_left
+Toad: No? No. Good. Finally, somebody who understands the word.
+
+# --- Lullaby tiptoe (the pond). Getting across has the quest's own words, but for a second time round. Pip never shouts here ---
+
+== mg_lullaby_low
+Firefly: It heard you.
+Pip [worried]: I was being quiet as loud as I could.
+Firefly: That was the trouble. When it snores, be a statue. Statues don't hum.
+
+== mg_lullaby_close
+Firefly: We were nearly round. I could see the far bank.
+Pip [worried]: Then I had to... you know.
+Firefly: I know, Pip. Everyone knows. Breathe out first, then we'll go again.
+
+== mg_lullaby_won
+Firefly: Round, and not a sound. I'd have clapped, but you see the difficulty.
+
+== mg_lullaby_left
+Firefly: We don't have to do it this minute. It isn't going anywhere. That's rather the problem with it.
+
+# --- Mushroom stacking (the market). Rows eaten ---
+
+== mg_stack_low
+Market badger: {Score:row}, and then it touched the top. We said we wouldn't talk about it.
+Pip: Are you moving to another town?
+Market badger: I've got a bag packed. I've always got a bag packed. Leave no gaps next time.
+
+== mg_stack_low_2
+Market badger: You've left a hole in it. There, near the bottom. I can feel it from here.
+Pip: I was saving it for a long one!
+Market badger: Everybody's saving it for a long one. The tadpoles have a song about it. It hasn't got an ending.
+
+== mg_stack_close
+Market badger: {Score:row}. That's nearly the lot. I'd started to breathe normally.
+Pip [worried]: Then they came down ever so fast.
+Market badger: They do that. I've asked them not to. Go again, before I tense up.
+
+== mg_stack_won
+Market badger: {Score:row}, and all of it tidy. I had a little look, and then I had a little cry.
+Pip [happy]: I'm FULL!
+Market badger: You should be. That was tomorrow's stock.
+
+== mg_stack_great
+Market badger: {Score:row}. The tadpoles have gone quiet.
+Pip [worried]: Are they all right?
+Market badger: They've seen what's possible. They'll need a day or two. One of them blinked.
+
+== mg_stack_left
+Market badger: Walking away from it. I didn't know you could do that. Nobody tell the tadpoles.
+
+# --- Pip goes zorbing (Pipe Hill). Seconds, and it always gets to the bottom ---
+
+== mg_zorb_low
+Badger: {Score:second}! I had a sandwich. I had your sandwich.
+Pip [happy]: I went to see the sheep!
+Badger: They said. They thought you were ever so chatty. Less leaning back, if you want to beat them.
+
+== mg_zorb_low_2
+Badger: You took the pretty way down.
+Pip: Which bits were the pretty way?
+Badger: All the bits that weren't the hill.
+
+== mg_zorb_close
+Badger: {Score:second}. That's nearly quick, that is. The sheep did it a bit quicker, but the sheep wasn't steering.
+Pip: Should I not steer?
+Badger: I can't advise that. I can only tell you what the sheep did.
+
+== mg_zorb_won
+Badger: {Score:second}! That's silver, that. I haven't got any silver. Imagine some.
+Pip [happy]: It's LOVELY!
+Badger: Keep it somewhere safe.
+
+== mg_zorb_great
+Badger: {Score:second}! GOLD! You went past so fast I waved at where you'd been!
+Pip [happy]: I waved back! You were ALL ROUND ME!
+Badger: The sheep's seen it. She's gone back up the hill. She wants her record back.
+
+== mg_zorb_left
+Badger: Changed your mind? Fair enough. It's a big hill, and it's a small ball, and nobody's checked either.

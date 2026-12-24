@@ -110,6 +110,10 @@ static func is_open(tree: SceneTree) -> bool:
 	return tree.get_first_node_in_group(&"dialogue_box") != null
 
 
+## What {score} in a minigame host's words stands for (ScoreWords), -1 for nothing.
+static var score := -1
+
+
 ## The lines of conversation `id`, as {"speaker", "expression", "mood", "text", "choices"}; narration has
 ## speaker "". Each choice is {"text": String, "goto": String}, goto "" for "carry on".
 static func load_conversation(id: String, path := LINES_FILE, name_buttons := true) -> Array[Dictionary]:
@@ -144,8 +148,12 @@ static func load_conversation(id: String, path := LINES_FILE, name_buttons := tr
 				out.append(who)
 			else:
 				out.append({"speaker": "", "text": line, "choices": []})
-	for l in (out if name_buttons else []):
+	for l in out:
 		l["as_written"] = l["text"]  # what a recorded line is filed under (Spoken)
+	if score >= 0:
+		for l in out:
+			l["text"] = ScoreWords.fill(l["text"], score)
+	for l in (out if name_buttons else []):
 		l["text"] = ButtonHints.fill(l["text"])  # "press {run_toggle}" names the key or button in use
 	return out
 
@@ -377,6 +385,9 @@ func _show() -> void:
 	_talk_left = maxf(TALK_LEAST, line.text.length() * TALK_A_LETTER)
 	if Spoken.clip(line.speaker, words) != null:
 		_talk_left = Spoken.seconds(line.speaker, words)
+	var speed := GameSettings.chars_per_second()
+	var heard: int = maxi(line.text.findn("peach"), 0)
+	PeachRetort.hear(self, line.speaker, line.text, 0.35 + (heard / speed if speed > 0.0 else 0.4))
 	on_show = {"speaker": line.speaker, "expression": line.get("expression", ""), "talking": true, "box": get_instance_id()}
 	line_shown.emit(_at)
 	if not _revealing():

@@ -108,3 +108,69 @@ func test_the_band_plays_once_it_is_tuned() -> void:
 	GameState.set_flag("band_tuned")
 	check(MinigameSpots.is_open(band), "tuned, it can")
 	GameState.reset()
+
+
+## Coming back from a go, the host says something that fits how it went, once: a first win first, then the rest.
+func test_hosts_talk_about_how_it_went() -> void:
+	GameState.reset()
+	for spot: Dictionary in MinigameSpots.spots():
+		var id: String = spot["id"]
+		var said := {}
+		for how: String in MinigameLink.HOW:
+			if spot.has("sets") and how == "great":
+				continue  # a step in a quest: getting through it is the quest's to talk about
+			await _go(spot, how, 12)
+			var spec := MinigameSpots.word_due(spot)
+			check(spec.ends_with("_%s res://lines/minigame_after.txt" % how), "%s: %s for a go that went %s" % [id, spec, how])
+			MinigameSpots.word_starts()
+			var lines := DialogueBox.load_conversation(spec.get_slice(" ", 0), spec.get_slice(" ", 1))
+			check(not lines.is_empty(), "%s: no conversation %s" % [id, spec])
+			var text := ""
+			for line: Dictionary in lines:
+				var who := String(line["speaker"])
+				text += String(line["text"])
+				check(not String(line["text"]).contains("{"), "%s: a gap left in: %s" % [spec, line["text"]])
+				check(who == "" or DialogueBox.portrait_for(who) != null, "%s: %s has no portrait" % [spec, who])
+				check(who in ["", "Pip"] or Babble.has_voice(who), "%s: %s has no voice" % [spec, who])
+			check(not said.has(text), "%s says the same for two different goes" % id)
+			said[text] = true
+			MinigameSpots.word_said(spot)
+			check(MinigameSpots.word_due(spot) == "", "%s says it once" % id)
+	var snake: Dictionary = MinigameSpots.spots().filter(func(s: Dictionary) -> bool: return s["minigame"] == "mushroom_snake")[0]
+	await _go(snake, "low", 2)
+	check(MinigameSpots.word_due(snake).begins_with("mg_snake_low_2 "), "a second bad go gets other words")
+	GameState.set_flag("mushroom_snake_done")
+	check(MinigameSpots.word_due(snake) == snake["won_talk"], "a first win comes before how it went")
+	MinigameSpots.word_said(snake)
+	check(MinigameSpots.word_due(snake) == "" and GameState.get_flag(MinigameSpots.THANKED + "mist_snake"), "and is all that's said")
+	DialogueBox.score = -1
+	GameState.reset()
+
+
+## As if Pip had been in the spot's game, had a go that went `how`, and left.
+func _go(spot: Dictionary, how: String, score: int) -> void:
+	MinigameLink.start_here(get_tree(), spot["minigame"], func() -> void: pass)
+	if how != "left":
+		MinigameLink.went(how, score)
+	MinigameLink.leave()
+	await get_tree().process_frame  # its hooks come off as it goes
+
+
+func test_the_best_go_of_a_visit_counts() -> void:
+	MinigameLink.went_by(9, 15, 25)
+	check(MinigameLink.how_it_went().is_empty(), "a game run on its own reports to nobody")
+	MinigameLink.start_here(get_tree(), "mushroom_snake", func() -> void: pass)
+	check(MinigameLink.how_it_went()["how"] == "left", "nothing played yet")
+	for go: Array in [[3, "low", 3], [2, "low", 2], [9, "close", 9], [4, "close", 9], [15, "won", 15], [30, "great", 30], [0, "great", 30]]:
+		MinigameLink.went_by(go[0], 15, 25)
+		var now := MinigameLink.how_it_went()
+		check(now["how"] == go[1] and now["score"] == go[2], "after a %d: %s" % [go[0], now])
+	MinigameLink.drop()
+	check(MinigameLink.how_it_went().is_empty(), "dropped with its world, nobody mentions it")
+
+
+func test_scores_in_words() -> void:
+	for want: Array in [["{Score:reed}.", 0, "No reeds."], ["{Score:reed}.", 1, "One reed."], ["{score:foot|feet}", 21, "twenty-one feet"],
+			["{score} to go", 0, "nought to go"], ["{Score:second}", 112, "A hundred and twelve seconds"], ["{score}", 200, "two hundred"],
+			["{Score:hop}. At {score}", 8, "Eight hops. At eight"], ["{talk}", 3, "{talk}"]]:
+		check(ScoreWords.fill(want[0], want[1]) == want[2], "%s with %d is %s" % [want[0], want[1], ScoreWords.fill(want[0], want[1])])

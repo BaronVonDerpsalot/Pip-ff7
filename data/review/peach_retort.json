@@ -1,0 +1,23 @@
+{
+	"no": 106,
+	"title": "Pip puts people right about 'peach'",
+	"look": [
+		"Catch the post-runner on the Bandstand Green. When she says peach, a tilted bubble should pop up beside Pip.",
+		"The voice is a robot stand-in until you record 'Pip' and 'M'nayhm'piiiip' in the voice studio."
+	],
+	"pr": 626,
+	"added": "2026-12-24",
+	"order": 45,
+	"jump": {
+		"chapter": "wk_arrive",
+		"quest": "owls_letter",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			246,
+			-56
+		]
+	}
+}

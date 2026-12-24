@@ -52,7 +52,7 @@ DROP_ART = ["assets/town3d_trellis/*",
             "assets/creatures/*/trial/*", "assets/creatures/*/repaint/*", "assets/combat/backdrops/*", "assets/tests/*",
             "assets/generated/the177_house_*", "assets/generated/the177_inn*", "assets/generated/the177_shop*",
             "assets/generated/the177_stall*", "assets/generated/the177_tower*"]
-DROP_PROPS = ["acorn_trinket", "clipboard", "club", "cold_store_key", "factory_lever",
+DROP_PROPS = ["acorn_trinket", "club", "cold_store_key", "factory_lever",
               "factory_valve", "ice_lolly", "king_staff", "murk_pot", "reed_clump", "sword", "twig",
               "whip"]
 # Test and trial scenes that would open with pieces missing (the debug menu lists whatever scenes are in the build).

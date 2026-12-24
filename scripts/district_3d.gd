@@ -4614,18 +4614,45 @@ func _update_spots() -> void:
 	if not near.is_empty() and not _starting and not _auto and not _interior_open and not _int_busy and not story_has_talk \
 			and Input.is_action_just_pressed("talk"):
 		_try_start_minigame(near)
-	elif not near.is_empty() and not _starting and not _auto and not _interior_open and not _int_busy and not story_has_talk \
-			and free_to_chat() and not MinigameLink.busy() and MinigameSpots.thanks_due(near["spot"]) != "":
-		_host_thanks(near)
+	elif not _starting and not _auto and free_to_chat() and not MinigameLink.busy() and (_story == null or _story.can_talk()):
+		var host := _spot_played() if near.is_empty() else near
+		if not host.is_empty() and MinigameSpots.word_due(host["spot"]) != "":
+			_host_reacts(host)
+		elif not MinigameLink.how_it_went().is_empty():
+			_went_for += get_process_delta_time()
+			if _went_for > WENT_STALE:   # he's off somewhere else, and it's old news
+				MinigameLink.forget_went()
+				_went_for = 0.0
 
 
-## Pip is back beside a host whose game he has won: they have something to say about it, once, and a few pebbles.
-func _host_thanks(sp: Dictionary) -> void:
+## How far off a host may be and still have a word when Pip comes back from their game: the lake's edge is 4 m from the donkey.
+const WENT_RANGE := 6.0
+
+
+## The host whose game Pip is just back from, if he is in earshot.
+func _spot_played() -> Dictionary:
+	var game: String = MinigameLink.how_it_went().get("game", "")
+	for sp: Dictionary in _active_spots:
+		if game != "" and sp["game"] == game and Vector2(sp["pos"].x - _pip.position.x, sp["pos"].z - _pip.position.z).length() < WENT_RANGE:
+			return sp
+	return {}
+
+
+## Seconds Pip may be back in the world, away from the host, before how the go went is forgotten.
+const WENT_STALE := 8.0
+var _went_for := 0.0
+
+
+## Pip is back beside a host from a go at their game: they have something to say about how it went, once, and a few
+## pebbles for a first win.
+func _host_reacts(sp: Dictionary) -> void:
 	_starting = true
+	_went_for = 0.0
 	await get_tree().create_timer(0.6).timeout
 	if free_to_chat():
-		await _host_says(sp, MinigameSpots.thanks_due(sp["spot"]))
-		MinigameSpots.thanked(sp["spot"])
+		MinigameSpots.word_starts()
+		await _host_says(sp, MinigameSpots.word_due(sp["spot"]))
+		MinigameSpots.word_said(sp["spot"])
 	_starting = false
 
 
@@ -4792,6 +4819,8 @@ func place_game_over() -> void:
 	var through := MinigameSpots.finished_flags(spot).any(func(f: String) -> bool: return GameState.get_flag(f) == true)
 	for f: String in _won_before:
 		GameState.set_flag(f)
+	if through:
+		MinigameLink.forget_went()  # the quest has its own words for it
 	if through and not GameState.get_flag(String(spot["sets"])):
 		_spot_done(spot)
 
@@ -5075,7 +5104,10 @@ func _update_barks() -> void:
 		return
 	_bark3d.global_position = (best["pos"] as Vector3) + Vector3(0, 1.95, 0)
 	var denial := ClockStrikes.denial(best)
-	_bark3d.text = denial if denial != "" else _talk.line_for(best, bark_id if _barks.has(bark_id) else String(best["bark"]))
+	var said: String = denial if denial != "" else _talk.line_for(best, bark_id if _barks.has(bark_id) else String(best["bark"]))
+	if not _bark3d.visible or _bark3d.text != said:
+		PeachRetort.hear(self, "somebody", said, 0.9)   # heard once, as it comes up
+	_bark3d.text = said
 	_bark3d.visible = true
 
 

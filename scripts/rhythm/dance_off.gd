@@ -38,6 +38,8 @@ const TUNE_TURN := 156
 const BEST_FLAG := "dance_off_best"
 const LEVEL_FLAG := "dance_off_level"
 
+## Pip's share of the crowd at the end that the Toad has special words for, as he has for any win on Hard.
+const GREAT_CROWD := 0.9
 ## Easy, Normal, Hard: metres an arrow travels per beat, and what the losses are multiplied by.
 const LEVELS := [
 	{"name": "Easy", "say": "A step every other beat", "speed": 2.1, "loss": 0.75},
@@ -727,6 +729,7 @@ func _let_one(seconds: float, pitch: float, volume_db: float) -> void:
 
 
 func _win() -> void:
+	MinigameLink.went("great" if _level == LEVELS.size() - 1 or _crowd >= GREAT_CROWD else "won", score)
 	_state = "won"
 	GameState.set_flag(_done_flag)
 	_keep_best()
@@ -754,6 +757,7 @@ func _come_to() -> void:
 
 
 func _lose() -> void:
+	MinigameLink.went("won" if _encore else "close" if _crowd >= win_share * 0.6 else "low", score)
 	_state = "over"
 	_keep_best()
 	_pip_move.strike("slump")

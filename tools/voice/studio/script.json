@@ -52,6 +52,25 @@
    ]
   },
   {
+   "id": "name",
+   "name": "Putting them right",
+   "why": "Somebody has called him a peach. Quick and quiet, an aside.",
+   "lines": [
+    {
+     "id": "pip_name",
+     "say": "Pip.",
+     "how": "Quiet, quick, matter of fact. Not cross.",
+     "takes": 4
+    },
+    {
+     "id": "pip_mynameis",
+     "say": "M'nayhm'piiiip.",
+     "how": "My name's Pip, under his breath, all in one.",
+     "takes": 4
+    }
+   ]
+  },
+  {
    "id": "hoi",
    "name": "Hoiiii!",
    "why": "Pip's signature. Used on first meeting named characters.",

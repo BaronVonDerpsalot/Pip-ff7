@@ -25,6 +25,8 @@ const IN_HAND := Vector3(0.45, 0.85, -0.2)
 const BEST_FLAG := "skim_best"
 ## The donkey's own best (he says so: lines/lantern_market.txt), and the flag set the first time Pip beats it.
 const DONKEY := 7
+## Skips that the donkey has special words for.
+const GREAT_SKIPS := 11
 const DONE_FLAG := "skim_done"
 const GRAVITY := 9.8
 ## The camera keeps this far behind the stone, and goes no further out than FOLLOW_MOST (metres).
@@ -95,6 +97,7 @@ var _meter_t := 0.0
 var _power := 0.0
 var _angle := 0.0
 var _best := 0
+var _today := 0   # the best of this visit
 var _pad := false       # whether the player last touched a pad: prompts follow
 var _throws := 0
 var _follow := 0.0      # how far out over the water the camera has gone after the stone, in metres
@@ -599,6 +602,8 @@ func _finish() -> void:
 	var skips := _stone.skips
 	var before := _best
 	_best = maxi(_best, skips)
+	_today = maxi(_today, skips)
+	MinigameLink.went_by(_today, DONKEY + 1, GREAT_SKIPS)
 	var beaten: bool = _best > DONKEY and not GameState.get_flag(DONE_FLAG, false)
 	if _best > int(GameState.get_flag(BEST_FLAG, 0)):
 		GameState.set_flag(BEST_FLAG, _best)

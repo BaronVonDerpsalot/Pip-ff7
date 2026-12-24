@@ -734,6 +734,11 @@ Pip [happy]: She's STILL warm!
 item pressed_bluebell
 (He's holding a bluebell. It's already pressed.)
 Firefly [happy]: ...All right, then. Further on it is.
+# Met is met: the light by day is done with too, and she is in the glade no longer.
+flag bluebell_wisp_1_found
+flag bluebell_wisp_2_found
+flag bluebell_wisp_3_found
+flag bluebell_woman_seen
 flag dream_seen
 bars off 0.8 &
 camera follow 1.4

@@ -23,6 +23,8 @@ const FALL_PENALTY := 3.0
 ## Times that earn a medal, in seconds.
 const GOLD := 42.0
 const SILVER := 52.0
+## Seconds past silver that the badger still calls close.
+const NEARLY := 10.0
 ## Seconds the finish card ignores the button: a puff on the line isn't an answer to it.
 const CARD_GUARD := 0.8
 ## The line across the top that shows how far down the hill he is.
@@ -220,6 +222,7 @@ func _finish() -> void:
 	(get_node("Finish") as Node3D).visible = false
 	var secs := int(ceil(time))
 	var medal := "Gold" if time <= GOLD else ("Silver" if time <= SILVER else "Participation")
+	MinigameLink.went("great" if time <= GOLD else "won" if time <= SILVER else "close" if time <= SILVER + NEARLY else "low", secs)
 	var beat := _best == 0 or secs < _best
 	if beat:
 		_best = secs

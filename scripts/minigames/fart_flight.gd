@@ -17,6 +17,8 @@ const SIZE := Vector2(1920, 1080)
 
 ## Reed clumps that win the game.
 const WIN_REEDS := 20
+## Reeds, encore and all, that the beetle has special words for.
+const GREAT_REEDS := 30
 ## Knocks he shrugs off in one go.
 const BUMPS := 2
 const EASY_BUMPS := 4
@@ -380,6 +382,7 @@ func _pass() -> void:
 
 ## He dances on over the card, out of reach of everything.
 func _win() -> void:
+	MinigameLink.went_by(_score, WIN_REEDS, GREAT_REEDS)
 	_state = "won"
 	_hops = 0
 	_card_at = _time
@@ -421,6 +424,7 @@ func _hits() -> bool:
 
 
 func _down() -> void:
+	MinigameLink.went_by(_score, WIN_REEDS, GREAT_REEDS)
 	_state = "down"
 	_card_at = _time
 	_vel = 0.0
