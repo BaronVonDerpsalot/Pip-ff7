@@ -5,6 +5,7 @@ extends Control
 ## in colour, and the line so far is written small underneath.
 
 signal landed(word: String)   # one of hers
+signal ticked(beat: float, strong: bool)   # a syllable
 
 const BEATS := 4.0
 const RHYME := 3.0            # the beat the last word falls on
@@ -13,6 +14,8 @@ const COLOURS: Array[Color] = [Color("ff6fa8"), Color("ffc24a"), Color("5fd0ff")
 
 var _line: PackedStringArray = []
 var _times: Array[float] = []
+var _ticks: Array[Vector2] = []
+var _ticked := 0
 var _at := -1
 var _pop := 0.0
 var _hers := 0
@@ -28,19 +31,37 @@ func _init() -> void:
 
 ## Starts a line. `beat` counts from its first beat in `follow`.
 func start(line: String) -> void:
-	_line = line.split(" ", false)
-	_times = times(_line)
+	var marked := line.split(" ", false)
+	_times = times(marked)
+	_line = plain(line).split(" ", false)
+	_ticks = ticks(marked, _times)
 	_at = -1
+	_ticked = 0
 
 
 func blank() -> void:
 	_line = []
+	_times = []
+	_ticks = []
 	_at = -1
 	queue_redraw()
 
 
-## When each word comes, in beats: longer words get longer, and the last lands on the rhyme.
+## The line without the marks that say where its beats fall.
+static func plain(line: String) -> String:
+	return line.replace("*", "")
+
+
+## When each word comes, in beats. A line with a * on four of its words has one on each beat, the words between them spread
+## by their syllables, and what comes before the first is a run-up into the bar (so before 0). Any other line starts on the
+## first beat, longer words get longer, and the last lands on the rhyme.
 static func times(line: PackedStringArray) -> Array[float]:
+	var beats: Array[int] = []
+	for i in line.size():
+		if line[i].contains("*"):
+			beats.append(i)
+	if beats.size() == int(BEATS) and beats[-1] == line.size() - 1:
+		return _marked(line, beats)
 	var out: Array[float] = []
 	var total := 0.0
 	for i in line.size() - 1:
@@ -52,16 +73,59 @@ static func times(line: PackedStringArray) -> Array[float]:
 	return out
 
 
-static func _weight(word: String) -> float:
+static func _marked(line: PackedStringArray, beats: Array[int]) -> Array[float]:
+	var out: Array[float] = []
+	var run_up := 0
+	for i in beats[0]:
+		run_up += syllables(line[i])
+	var each := minf(1.0 / 3.0, 0.9 / maxi(run_up, 1))
+	var at := -each * run_up
+	for i in beats[0]:
+		out.append(at)
+		at += each * syllables(line[i])
+	for b in beats.size() - 1:
+		var total := 0
+		for i in range(beats[b], beats[b + 1]):
+			total += syllables(line[i])
+		var so_far := 0
+		for i in range(beats[b], beats[b + 1]):
+			out.append(b + float(so_far) / total)
+			so_far += syllables(line[i])
+	out.append(RHYME)
+	return out
+
+
+## When each syllable comes: x its beat, y 1 on a stressed one.
+static func ticks(line: PackedStringArray, at: Array[float]) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for i in line.size():
+		var n := syllables(line[i])
+		var room := (at[i + 1] - at[i]) / n if i + 1 < line.size() else 1.0 / 3.0
+		for k in n:
+			out.append(Vector2(at[i] + k * room, 1.0 if k == 0 and line[i].contains("*") else 0.0))
+	return out
+
+
+static func syllables(word: String) -> int:
+	var letters := ""
+	for c in word.to_lower().replace("'s", ""):
+		if c >= "a" and c <= "z":
+			letters += c
+	letters = letters.replace("some", "sum")
+	if letters.length() > 2 and (letters.ends_with("e") and not letters.ends_with("le") or letters.ends_with("ed") and letters[-3] not in "td"):
+		letters = letters.trim_suffix("d").trim_suffix("e")
 	var sounds := 0
 	var was := false
-	for c in word.to_lower():
+	for c in letters:
 		var vowel := c in "aeiouy"
 		if vowel and not was:
 			sounds += 1
 		was = vowel
-	var stop := 0.5 if word[-1] in ".,?!:;\"" else 0.0
-	return 0.6 + 0.4 * maxi(sounds, 1) + stop
+	return maxi(sounds, 1)
+
+
+static func _weight(word: String) -> float:
+	return 0.6 + 0.4 * syllables(word) + (0.5 if word[-1] in ".,?!:;\"" else 0.0)
 
 
 ## Is it one she gave him? They come in capitals.
@@ -73,7 +137,8 @@ static func hers(word: String) -> bool:
 	return plain.length() > 1 and plain == plain.to_upper()
 
 
-func follow(beat: float, delta: float) -> void:
+## `ahead` is how many beats early a syllable must be told of, so that its sound is out of the speakers on time.
+func follow(beat: float, delta: float, ahead := 0.0) -> void:
 	_pop = move_toward(_pop, 0.0, delta * 6.0)
 	var now := -1
 	for i in _times.size():
@@ -87,6 +152,11 @@ func follow(beat: float, delta: float) -> void:
 				landed.emit(_line[i])
 		_at = now
 		_pop = 1.0
+	var last := _ticked
+	while _ticked < _ticks.size() and beat + ahead >= _ticks[_ticked].x:
+		_ticked += 1
+	if _ticked > last:   # on a slow frame, only the newest
+		ticked.emit(_ticks[_ticked - 1].x, _ticks[_ticked - 1].y > 0.0)
 	queue_redraw()
 
 

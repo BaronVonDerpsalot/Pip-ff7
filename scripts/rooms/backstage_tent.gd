@@ -2,14 +2,19 @@ extends Room3D
 ## Behind the bandstand: the decks nobody is on. Each direction brings one part of the band in or out, on the next beat;
 ## a fart is the drop. All four at once and the tent goes off.
 
-const GISA := "res://assets/music/gisa/gisa_%s.ogg"
-const BPM := 80.3566
+const TRACK := "res://assets/music/rap/rap_%s.ogg"   # tools/music/rap_beat.py
+const BPM := 88.0
+## The rap's own takes, a verse each (rap_0 to rap_9): how fast, and how many semitones up. The same numbers are in rap_beat.py.
+const SPEEDS: Array[float] = [84.0, 88.0, 94.0, 101.0, 109.0, 118.0, 128.0, 139.0, 150.0, 162.0]
+const UP: Array[int] = [0, 0, 0, 1, 1, 2, 2, 3, 4, 5]
+const TAKE := 16.0        # beats in one
+const MUSIC_DB := -6.0
 ## Which way brings in what, and the light it switches on.
 const PARTS: Array[Dictionary] = [
-	{"key": &"move_left", "stem": "strings", "says": "strings", "colour": Color("ff6fa8")},
-	{"key": &"move_up", "stem": "plucked", "says": "plucky bits", "colour": Color("ffc24a")},
-	{"key": &"move_right", "stem": "percussion", "says": "drums", "colour": Color("5fd0ff")},
-	{"key": &"move_down", "stem": "tuned", "says": "bells", "colour": Color("9be36a")},
+	{"key": &"move_left", "stem": "bass", "says": "tuba", "colour": Color("ff6fa8")},
+	{"key": &"move_up", "stem": "plucks", "says": "plucky bits", "colour": Color("ffc24a")},
+	{"key": &"move_right", "stem": "drums", "says": "drums", "colour": Color("5fd0ff")},
+	{"key": &"move_down", "stem": "bells", "says": "bells", "colour": Color("9be36a")},
 ]
 const DECKS := Vector3(0, 0, -0.7)
 const OFF_DB := -60.0
@@ -20,6 +25,13 @@ var _on: Array[bool] = [false, false, false, false]
 var _level: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _mix := AudioStreamSynchronized.new()
 var _player: AudioStreamPlayer
+var _takes: Array[AudioStreamPlayer] = []   # two, so one take can go out under the next
+var _verses: Array[AudioStreamOggVorbis] = []
+var _verse := -1              # which take is on, -1 for the decks
+var _from := 0.0              # the beat of the song it came in on
+var _rounds := 0              # times it has been round
+var _was := 0.0
+var _late := 0.0
 var _lights: Array[SpotLight3D] = []
 var _beams: Array[StandardMaterial3D] = []
 var _buttons: Array[MeshInstance3D] = []
@@ -59,7 +71,7 @@ func _furnish() -> void:
 		_lights.append(light)
 		_beam(light)
 		_mix.stream_count = i + 1
-		var stem := (load(GISA % PARTS[i]["stem"]) as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
+		var stem := (load(TRACK % PARTS[i]["stem"]) as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
 		stem.loop = true
 		_mix.set_sync_stream(i, stem)
 		_mix.set_sync_stream_volume(i, OFF_DB)
@@ -68,7 +80,18 @@ func _furnish() -> void:
 	_player = AudioStreamPlayer.new()
 	_player.stream = _mix
 	_player.bus = GameSettings.bus("Music")
+	_player.volume_db = MUSIC_DB
 	add_child(_player)
+	for i in 2:
+		var p := AudioStreamPlayer.new()
+		p.bus = _player.bus
+		add_child(p)
+		_takes.append(p)
+	for i in SPEEDS.size():
+		var take := (load(TRACK % str(i)) as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
+		take.loop = true
+		_verses.append(take)
+	_late = AudioServer.get_output_latency()
 	var who := [["frog", "", 1.0, Vector3(-2.3, 0, 0.9), 55.0], ["frog", "spawnbury", 0.9, Vector3(-1.2, 0, 1.7), 20.0], ["newt", "", 1.05, Vector3(1.4, 0, 1.6), -24.0], ["otter", "", 1.1, Vector3(2.4, 0, 0.8), -55.0]]
 	for w: Array in who:
 		var c := creature(w[0], w[1], w[2], w[3], 180.0 - float(w[4]), "idle_2")
@@ -206,9 +229,45 @@ func band(parts: Array) -> void:
 		_player.play()
 
 
-## How fast the band plays, 1 being as written.
-func pace(k: float) -> void:
-	_player.pitch_scale = k
+## Brings in the rap's take number `n` at `beat` of the song, which has just gone by; -1 goes back to the decks.
+func verse(n: int, beat := 0.0) -> void:
+	var over := song() - beat
+	if _takes[0].playing:
+		create_tween().tween_property(_takes[0], "volume_db", OFF_DB, 0.05)
+		create_tween().tween_callback(_takes[0].stop).set_delay(0.06)
+		_takes.reverse()
+	_verse = n
+	_dancing = -1
+	_from = beat
+	_rounds = 0
+	_was = 0.0
+	_player.volume_db = MUSIC_DB if n < 0 else OFF_DB
+	if n < 0:
+		return
+	_takes[0].stream = _verses[n]
+	_takes[0].volume_db = MUSIC_DB
+	_takes[0].play(clampf(over, 0.0, TAKE - 1.0) * 60.0 / SPEEDS[n])
+
+
+## Where the music has got to, in beats, by what is coming out of the speakers. It never goes back while the same thing is on.
+func song() -> float:
+	var on: AudioStreamPlayer = _player if _verse < 0 else _takes[0]
+	if not on.playing:
+		return clock * 1.2
+	var at := _heard(on) * tempo() / 60.0
+	var whole := TAKE * (2.0 if _verse < 0 else 1.0)
+	if at < _was - whole / 2.0:
+		_rounds += 1
+	_was = at
+	return _from + _rounds * whole + at
+
+
+func _heard(p: AudioStreamPlayer) -> float:
+	return maxf(p.get_playback_position() + AudioServer.get_time_since_last_mix() - _late, 0.0)
+
+
+func tempo() -> float:
+	return BPM if _verse < 0 else SPEEDS[_verse]
 
 
 ## One of her words has landed in the rap.
@@ -238,14 +297,12 @@ func _drop() -> void:
 	_dancing = -1
 
 
-func _beat() -> float:
-	return _player.get_playback_position() * BPM / 60.0 if _player.playing else clock * 1.2
-
-
 func _step(delta: float) -> void:
 	var parts := _on.count(true)
-	var beat := _beat()
-	var thump := pow(1.0 - fmod(beat, 1.0), 2.5)
+	var beat := song()
+	if _verse >= 0:
+		_takes[0].volume_db = OFF_DB if _dropping else MUSIC_DB
+	var thump := pow(1.0 - fposmod(beat, 1.0), 2.5)
 	for i in 4:
 		_level[i] = move_toward(_level[i], 1.0 if _on[i] and not _dropping else 0.0, delta * 5.0)
 		_mix.set_sync_stream_volume(i, linear_to_db(maxf(_level[i], 0.001)))
@@ -263,7 +320,7 @@ func _step(delta: float) -> void:
 		_dancing = want
 		for i in _crowd.size():
 			if want > i:
-				_crowd[i].dance(i % 3, beat, BPM)
+				_crowd[i].dance(i % 3, beat, tempo())
 			else:
 				_crowd[i].play_clip("idle_2")
 	if captive and _rap.on:

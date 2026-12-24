@@ -1,11 +1,12 @@
 {
 	"no": 32,
+	"rev": 2,
 	"title": "The Backstage Tent: Pip's freestyle",
 	"look": [
 		"Take the microphone, right of the decks, and give him three words. With no cartridge you pick them from cards.",
-		"Can you read it one word at a time, and is it too quick or too slow?",
-		"Is his playing for time funny, or too long?",
-		"The twelve ready-written verses are in lines/raps.txt: which should go?"
+		"All new: the rap is forty lines, over a hip-hop beat that goes from 84 to 162 beats a minute. Is that fast enough at the end, and can you still read it?",
+		"Each word lands on the beat with a muted trumpet note. Do you like the trumpet as his voice, or should it go?",
+		"The twelve little stories are in lines/raps.txt: which should go?"
 	],
 	"pr": 560,
 	"card": "THE-305",
