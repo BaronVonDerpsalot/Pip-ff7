@@ -10,14 +10,16 @@ const KEEP_S := 25.0     ## someone Pip comes back to within this long is still 
 const READ_S := 0.9      ## a line up for less than this (Pip ran by) wasn't heard, so it can come round again...
 const GLIMPSE_S := 120.0 ## ...but not for this long: half of a line, over and over, is as dull as all of it
 const NEWS_EVERY := 2    ## one passer-by in this many has news, while any is left unheard
-## Crowd voices that make sense in any street, by who says them.
+## Crowd voices that make sense in any street, by who says them. Each still has to fit (see `_fits`).
 const SHARED := {
-	"any": ["crowd_h1_market_hagglers", "crowd_h1_light_watchers", "crowd_h1_sweethearts", "crowd_h1_band_fans"],
+	"any": ["crowd_h1_market_hagglers", "crowd_h1_light_watchers", "crowd_h1_sweethearts", "crowd_h1_band_fans",
+			"crowd_h1_tub_watchers", "bark_boardwalk_lamplighter", "crowd_h1_festival_helpers"],
 	"squirrel": ["crowd_h1_squirrel_gossips", "bark_festival_squirrel", "bark_courtyard_gossip_squirrel"],
-	"frog": ["bark_net_toad", "crowd_h1_froglets"],
+	"frog": ["bark_net_toad"],
+	"child": ["crowd_h1_froglets"],
 }
-## A goose has very little to say, and none of it is borrowed.
-const LONERS: Array[String] = ["goose"]
+## A goose has very little to say, and none of it is borrowed. A child doesn't talk like the grown-ups.
+const LONERS: Array[String] = ["goose", "child"]
 
 static var _sets: Array[Dictionary] = []
 ## Line -> when it was last said, as a count of lines. Kept between districts and squares, not saved.
@@ -84,7 +86,8 @@ func move_on(n: Dictionary) -> void:
 func _next(n: Dictionary, own: String) -> void:
 	_met += 1
 	var mine: Array[String] = []
-	mine.assign((_barks.get(own, {}) as Dictionary).get("lines", []))
+	if not n.has("folk") or _fits(n, own):
+		mine.assign((_barks.get(own, {}) as Dictionary).get("lines", []))
 	var line := ""
 	if n.has("folk"):   # a passer-by; anyone else keeps to their own set, which belongs to where they stand
 		var who: String = n["folk"]
@@ -95,9 +98,9 @@ func _next(n: Dictionary, own: String) -> void:
 			line = _fresh(mine)
 		if line == "":
 			var shared := _written(who, false)
-			if not alone:
-				for key: String in ["any", who]:
-					for id: String in SHARED.get(key, []):
+			for key: String in ([who] if alone else ["any", who]):
+				for id: String in SHARED.get(key, []):
+					if _fits(n, id):
 						shared.append_array((_barks.get(id, {}) as Dictionary).get("lines", []))
 			line = _fresh(shared)
 			mine = shared if alone else mine + shared
@@ -109,6 +112,17 @@ func _next(n: Dictionary, own: String) -> void:
 	n["saying"] = line
 	n["said_from"] = _now()
 	n["said_no"] = _count
+
+
+## Whether the passer-by `n` can say the bark set `id`: the right creature ("folk"), the right part of the story ("when",
+## checks as in lines/quests.txt) and the right square ("in"). A set with none of these suits anyone, anywhere.
+func _fits(n: Dictionary, id: String) -> bool:
+	var s: Dictionary = _barks.get(id, {})
+	if s.has("folk") and s["folk"] != n["folk"]:
+		return false
+	if s.has("in") and not (s["in"] as Array).has(n.get("sq", "")):
+		return false
+	return (s.get("when", []) as Array).all(func(c: String) -> bool: return QuestLog.passes(c))
 
 
 ## The lines of the sets that fit `who` and pass now: the news (sets with a `when:`), or the anytime ones. A goose only has its own.

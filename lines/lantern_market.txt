@@ -7,15 +7,15 @@
 Pip [happy]: Here! Have a scoop!
 Stallholder: Hang on. Let's count it first. Just so we know.
 (The stallholder counts the scoops in the tub, then counts them again.)
-Stallholder: Forty-two. We'll keep count of it. Just for a while. Just to be safe.
+Stallholder: Forty-two scoops, and that's all there is in the world. So we count them. Just for a while. Just to be safe.
 Pip: ...Weird. Can I have a scoop?
 (The stallholder looks at the tub, then at Pip, then at the tub. It is a very long look for an ice cream counter.)
 Stallholder: One. Which makes it forty-one. Don't let it near the others.
 
 == lm_stallholder_again
-Stallholder: Forty-one scoops. I counted twice. Don't touch it.
-Pip: I wasn't going to!
-Stallholder: Hm. Count again, then.
+Stallholder: Forty-one scoops. I've counted twice.
+Pip: I wasn't going to touch it!
+Stallholder: That's what I'd say. I'll count again.
 
 # --- A taste for ripe (THE-220): the berry stall. Words from docs/plans/lantern-market-lines.md, "Quest 1"; brainstorm. ---
 # The speaker is "Seller": the stallholders are all frogs, so assets/portraits/seller.png is the frog's portrait, and
@@ -26,7 +26,7 @@ Stallholder: Hm. Count again, then.
 Seller: Hello! You're new. Welcome to the Lantern Market. I'm the berry seller, and these are bogberries.
 Pip [happy]: Hoiiiiiii! What's a bogberry?
 Seller: A little fruit that grows in the bog. A ripe one is very, very sour. That's how people like them round here.
-Seller: Here's my trouble. I've tasted so many that my tongue's given up. I can't tell if today's are ripe, and the festival's tonight.
+Seller: Here's my trouble. I've tasted so many that my tongue's given up. I can't tell if today's are ripe, and the festival's nearly here.
 Pip [worried]: Can I help?
 Seller: You can! Eat one for me, and I'll watch your face. If it goes sour, they're ripe.
 (Pip pulls a sour face straight away, to save time.)
@@ -171,13 +171,13 @@ Seller: Still got it? Take it to Fennick, at the Bandstand. And carry it by the 
 
 == lm_pots_ring_done
 Seller: Did it find a home?
-Pip [happy]: It's going to be the first note of hour two!
+Pip [happy]: Fennick's putting it in his symphony! It's going to be the first note of hour two!
 Seller: ...I knew that one would be loud. I just didn't want to hear it alone.
 
 == lm_pots_ring_done_late
 # After the finale, when hour two has already been played once
 Seller: Did it find a home?
-Pip [happy]: It's the first note of hour two!
+Pip [happy]: Fennick put it in his symphony! It's the first note of hour two!
 Seller: ...I knew that one would be loud. I just didn't want to hear it alone.
 
 == lm_pots_ring_heard
@@ -187,7 +187,7 @@ Seller: I heard it. All the way over here. One clear note.
 Seller: Everybody turned their heads. And nobody looked away.
 
 == lm_pots_again
-Seller: Lid's extra. Everyone wants a lid since the tubs. Don't know what they think's getting in.
+Seller: Lids are extra. Everybody's wanted one since ice cream started falling out of the sky.
 
 # --- Hold the other end (THE-224): the rope stall, and the stake at the foot of the big steps. From the same plan, "Quest 3",
 # with who, what and where spelled out; brainstorm. What he shouts down the rope is in scripts/rope_walk.gd. ---

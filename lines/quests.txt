@@ -54,7 +54,7 @@ title: Ice cream rain
 from: market_stallholders
 area: Lantern Market
 starts: flag:lm_welcomed
-about: The stallholders have counted every scoop since the Mouldworks blew. Pip has one whole tub.
+about: All the ice cream came from the Mouldworks, and the Mouldworks blew up. Now every scoop gets counted, and Pip has one whole tub.
 step count | flag:tub_counted | Show the ice cream counter your tub.
 done: The tub is counted, twice, and Pip got a scoop out of it. It was his tub.
 
@@ -105,7 +105,7 @@ starts: flag:pot_asked
 about: The pot seller smashes every pot that rings, so that nothing wakes the Organ. There's one he never could. Pip is taking it to somebody who's allowed to be loud.
 step carry | flag:pot_given | Take the pot to Fennick, at the Bandstand.
 step tell | flag:pot_told | Go back to the pot seller, in the Market Square, and say where it went.
-done: The pot that rings is the first note of hour two. Nobody has to hear it alone.
+done: The pot that rings is a note in Fennick's symphony now. Nobody has to hear it alone.
 
 == treaty
 title: The Treaty of Wetfoot
@@ -126,7 +126,7 @@ chapter: wk_tutorial
 from: her_moistness_bulratha
 area: Reed Row
 starts: flag:tadpoles_asked
-about: Owl said to take friends, and Bulratha would remember a favour. Her three tadpoles went off to hide this morning, and she is furious about it. They hum.
+about: Owl said to find friends. Bulratha would remember a favour. Her three tadpoles went off to hide this morning, and she is furious about it. They hum.
 step find | flag:tadpoles_found:3 | Find the three tadpoles hiding round Reed Row, behind hedges and off in the trees. Listen for the humming.
 step return | flag:tadpoles_returned | Lead the tadpoles back to Bulratha, on her doorstep.
 done: Pip is an Honorary Frog. It is only a title.
@@ -150,10 +150,10 @@ chapter: wk_festival_prep
 from: fennick_glissade
 area: Bandstand Green
 starts: flag:band_asked
-about: The road lamps keep time with the music, and there isn't any. Fennick Glissade's band can't play tonight: the pipes need a reed, the fiddle a string and the drum a skin. Without them it's not a band, it's a queue.
+about: The road lamps keep time with the music, and there isn't any. Fennick Glissade's band can't play: the pipes need a reed, the fiddle a string and the drum a skin. Without them it's not a band, it's a queue.
 step find | flag:band_parts:3 | Find a skin on the drying frames, a reed by Lantern Lake and a string by the south stall in Lantern Row.
 step tune | flag:band_tuned | Take them to Fennick at the Bandstand, and tune up.
-done: The band is in tune for the first time in history. Hour two is possible.
+done: The band is in tune for the first time in history. They might even get past the overture.
 
 == wake_visitors
 title: Wake the swirl-eyed visitors
@@ -177,7 +177,7 @@ area: Organ Courtyard
 about: This is what keeps the road dark. Murk is pouring over the village wall, and it knocks people out faster than they can play. Run round the Organ's pond, let one off beside whoever is nodding, and burst the murk before it lands. The music has to keep going.
 step wake | flag:murk_verses:3 | Keep everyone round the Organ's pond awake for three verses of the tune. Run between them and let one off.
 step push | flag:wickwater_done | Keep the music going. The toad has a turn to take.
-done: The Organ is back in time, the village is playing, and the road to Tidesend is open.
+done: The Organ is back in time, the village is playing, and the road to Tidesend, the town by the sea, is open.
 
 == tiptoe
 title: Tiptoe past the Organ
@@ -214,7 +214,7 @@ about: The post-runner who chased Pip across the marsh is on the Bandstand Green
 step bandstand | flag:runner_1_tagged | Catch the post-runner on the Bandstand Green.
 step bend | flag:runner_2_tagged | Follow her down the road to Race Bend.
 step washing | flag:runner_caught | Corner her among the washing in Washing Lane, in Reed Row.
-done: The letter is Owl's. The only way out of the marsh is down through the Lowmere, something has settled there, and Pip is not to go alone.
+done: The letter is Owl's. The only way out of the marsh is down through the Lowmere, something bad has settled there, and Pip is not to go alone.
 
 == road_down
 title: The road down
@@ -223,7 +223,7 @@ chapter: wk_road
 from: firefly
 area: Reed Row
 starts: ch:wk_road
-about: The lamps are lit on the far road. It goes to Tidesend first, and after that it's downhill all the way to the Lowmere, where Owl says something has settled. Pip has friends to call on now.
+about: The lamps are lit on the far road. It goes to Tidesend first, a town by the sea, and after that it's downhill all the way to the Lowmere, where Owl says something bad has settled. Pip has friends to call on now.
 step go | flag:tidesend_reached | Take the far road out of Reed Row, towards Tidesend.
 done: Wickwater is behind them, and still in tune.
 

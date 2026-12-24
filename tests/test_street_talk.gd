@@ -31,7 +31,7 @@ func test_no_repeats() -> void:
 	var talk := StreetTalk.new(_barks)
 	var heard := {}
 	for i in 60:
-		var line := _meet(talk, "squirrel" if i % 3 == 2 else "frog", "crowd_h1_froglets" if i % 2 == 0 else "bark_festival_frog")
+		var line := _meet(talk, "squirrel" if i % 3 == 2 else "frog", "crowd_h1_bench_grumblers" if i % 2 == 0 else "bark_festival_frog")
 		check(line != "" and not heard.has(line), "passer-by %d repeated '%s'" % [i, line])
 		heard[line] = true
 
@@ -71,7 +71,7 @@ func test_news_waits_for_its_chapter() -> void:
 func test_every_set_is_right() -> void:
 	var seen := {}
 	for s in StreetTalk.sets():
-		check(s["who"] in ["any", "frog", "squirrel", "goose"], "%s: who is '%s'?" % [s["id"], s["who"]])
+		check(s["who"] in ["any", "frog", "squirrel", "child", "goose"], "%s: who is '%s'?" % [s["id"], s["who"]])
 		check(not (s["lines"] as Array).is_empty(), "%s has no lines" % s["id"])
 		for check_: String in s["when"]:
 			var parts := check_.trim_prefix("!").split(":")
@@ -96,3 +96,36 @@ func test_a_goose_borrows_nothing() -> void:
 	for i in 8:
 		var line := _meet(talk, "goose", "crowd_h1_froglets")
 		check(line in goose, "a goose said '%s'" % line)
+
+
+func test_children_sound_like_children() -> void:
+	GameState.reset()
+	StreetTalk.forget()
+	var talk := StreetTalk.new(_barks)
+	var theirs: Array = _barks["crowd_h1_froglets"]["lines"] + StreetTalk.sets().filter(func(s: Dictionary) -> bool: return s["who"] == "child")[0]["lines"]
+	for i in 9:
+		var line := _meet(talk, "child", "crowd_h1_bench_grumblers")
+		check(line in theirs, "a child said '%s'" % line)
+
+
+## A set tied to a creature, a part of the story or a square is only heard there.
+func test_a_set_keeps_to_its_place() -> void:
+	GameState.reset()
+	var talk := StreetTalk.new(_barks)
+	check(not talk._fits({"folk": "frog"}, "bark_festival_squirrel"), "a frog talks like a squirrel")
+	check(talk._fits({"folk": "squirrel"}, "bark_festival_squirrel"), "a squirrel can't talk like one")
+	check(not talk._fits({"folk": "frog", "sq": "A"}, "crowd_h1_pond_tiptoers"), "tiptoeing past the Organ in the market")
+	check(talk._fits({"folk": "frog", "sq": "OC.c"}, "crowd_h1_pond_tiptoers"), "nobody tiptoes round the pond")
+	check(not talk._fits({"folk": "frog"}, "bark_after_tidier_frog"), "clearing up before the festival")
+	GameState.set_flag("wickwater_done")
+	check(talk._fits({"folk": "frog"}, "bark_after_tidier_frog"), "nobody clears up after the festival")
+
+
+func test_every_bark_stands_alone() -> void:
+	for id: String in _barks:
+		var s: Dictionary = _barks[id]
+		check(not (s["lines"] as Array).is_empty(), "%s has nothing to say" % id)
+		for line: String in s["lines"]:
+			check(line.length() <= 130, "too long to read in passing: %s" % line)
+			for lore: String in ["Exhale", "Courtes", "Clause", "Ondril", "Dry Tower", "Turning Year", "Gorbold", " Tide", "Lanternwort"]:
+				check(not line.contains(lore), "%s needs the lore: %s" % [id, line])

@@ -22,7 +22,7 @@ How a conversation, a cutscene and a quest step play in the 3D Lantern Market di
   before `again` and `talk` (`Story3D.pick_talk`). The quest recipe uses them (`quests.md`, "Clone a quest").
 - Speakers use short names (Nutley, Mistle); `assets/voice/presets.json` `aliases` gives each a babble voice.
 - Each district has its own bark pool: `crowds` in the hand file, and `extra."<District>:<key>".crowd` for a scene with
-  its own voices. Barks come from the Story Room through `tools/lantern_market/extract_barks.py` (add ids to `WANT`).
+  its own voices. Barks are kept by hand in `data/lantern_market/barks.json` (`npc-routines.md`, "What passers-by say").
 - Check: `godot --headless --path . res://scenes/wickwater_3d.tscn -- --story` (every story NPC placed, clear and
   talking; the treaty end to end; save and load).
 

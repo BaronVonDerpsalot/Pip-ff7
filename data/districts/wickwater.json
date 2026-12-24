@@ -1382,7 +1382,7 @@
 			"stroll_edge": 4.95,
 			"crowd": [
 				"bark_boat_frog",
-				"bark_deaconess_mopp",
+				"bark_tub_prodder",
 				"bark_courtyard_gossip_squirrel",
 				"bark_festival_frog"
 			],
@@ -1601,7 +1601,7 @@
 			"stroll_edge": 4.95,
 			"crowd": [
 				"bark_boat_frog",
-				"bark_deaconess_mopp",
+				"bark_tub_prodder",
 				"bark_courtyard_gossip_squirrel",
 				"bark_festival_frog"
 			],
@@ -2116,7 +2116,7 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 6.75,
 			"crowd": [
-				"bark_deaconess_mopp",
+				"bark_tub_prodder",
 				"bark_courtyard_gossip_squirrel",
 				"bark_festival_frog",
 				"bark_old_glimmerwick"
@@ -2455,8 +2455,8 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 8.0,
 			"crowd": [
-				"bark_fork_toad",
-				"bark_brother_mulch",
+				"bark_signpost_toad",
+				"bark_net_toad",
 				"bark_frog_neighbour",
 				"bark_lily_rows_fairy"
 			],
@@ -2819,8 +2819,8 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 3.83,
 			"crowd": [
-				"bark_fork_toad",
-				"bark_brother_mulch",
+				"bark_signpost_toad",
+				"bark_net_toad",
 				"bark_frog_neighbour",
 				"bark_lily_rows_fairy"
 			],
@@ -3469,7 +3469,7 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.06,
 			"crowd": [
-				"bark_brother_mulch",
+				"bark_net_toad",
 				"bark_frog_neighbour",
 				"bark_lily_rows_fairy",
 				"bark_boardwalk_lamplighter"
@@ -3557,8 +3557,8 @@
 			"crowd": [
 				"bark_washing_frog",
 				"bark_net_toad",
-				"bark_fork_toad",
-				"bark_brother_mulch"
+				"bark_signpost_toad",
+				"bark_net_toad"
 			],
 			"place": [
 				{
@@ -6118,7 +6118,7 @@
 				"bark_festival_gate_watch",
 				"bark_young_lamplighter",
 				"crowd_h1_light_watchers",
-				"crowd_h1_off_duty_lamplighters"
+				"bark_lamplighter_frog_log"
 			],
 			"place": [
 				{
@@ -6169,7 +6169,7 @@
 			"crowd": [
 				"bark_young_lamplighter",
 				"crowd_h1_light_watchers",
-				"crowd_h1_off_duty_lamplighters",
+				"bark_lamplighter_frog_log",
 				"crowd_h1_bench_grumblers"
 			],
 			"place": [
@@ -6440,7 +6440,7 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"crowd_h1_off_duty_lamplighters",
+				"bark_lamplighter_frog_log",
 				"crowd_h1_bench_grumblers",
 				"crowd_h1_festival_visitors",
 				"crowd_h1_sweethearts"

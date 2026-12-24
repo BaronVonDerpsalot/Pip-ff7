@@ -652,8 +652,8 @@ square: Bandstand Green, Bandstand
 here: ch:wk_visitors
 name: A swirl-eyed drummer
 hypnotised: true
-case: woken:second_drummer | wk_visitor_woken res://lines/wickwater.txt
-talk: wk_visitor_stare res://lines/wickwater.txt
+case: woken:second_drummer | wk_drummer_woken res://lines/wickwater.txt
+talk: wk_drummer_stare res://lines/wickwater.txt
 wake: wk_drummer_wake res://lines/wickwater.txt
 
 # --- The murk push (THE-205): the ring round the Organ's pond has to be kept awake for three verses (MurkFight), then the finale plays. These three carry the flags. ---

@@ -1,0 +1,24 @@
+{
+	"no": 180,
+	"title": "Dialogue: what passers-by say",
+	"look": [
+		"Walk through the market and past a few squares, and read what people say as you go by.",
+		"Does each line make sense by itself, with nothing before it?",
+		"Any that still sound odd: note the words, and they get cut."
+	],
+	"pr": 650,
+	"card": "THE-274",
+	"added": "2026-12-24",
+	"order": 1,
+	"jump": {
+		"chapter": "wk_festival_prep",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			4,
+			8
+		]
+	}
+}

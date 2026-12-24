@@ -15,7 +15,7 @@ Firefly [happy]: And you've got a faster setting, you know. Press {run_toggle} a
 
 == wk_mistle_hello
 (A fairy no bigger than one of Pip's ears hovers by the lamp post. Her glow goes on, off, on, each time a little late.)
-Mistle [happy, happy]: Pip! You came! Wipe your feet. Three times. Once for the treaty, once for your mother, once for...
+Mistle [happy, happy]: Pip! You came! Wipe your feet. Three times. It's the rule here. Nobody remembers why, so we do it very carefully.
 Mistle [worried, scared]: There's no mat. Why is there never a mat?
 Pip [happy]: I'll wipe them on the air. Look. One. Two. Three.
 Mistle [neutral, neutral]: ...That will have to do. Thank you.
@@ -42,7 +42,7 @@ Mistle [worried, scared]: Pip. It's happening. I'm doing the thing again. On. Of
 Mistle [worried, scared]: The visitors. Their eyes. They're all over the market, in little clumps, with that purple mist round their ankles, and the music slips every time one goes by.
 Pip [happy]: I know a cure!
 Firefly: Gently, Pip.
-Mistle [happy, happy]: And there's a drummer on the Bandstand with the same eyes. The band needs him awake as much as it needed a skin.
+Mistle [happy, happy]: And there's a drummer on the Bandstand with the same eyes. The band can't keep time without him.
 Mistle [neutral, neutral]: Look for the mist. Stand near, and let one off. I think the band comes back a bit with every one you wake.
 
 == wk_mistle_waiting
@@ -124,6 +124,14 @@ Visitor: I was in a queue. There was nothing at the front of it. I was next.
 Drummer: ...Oh. Oh no. Did the beat go off? It's been in my head since the marsh road. Somebody was humming it.
 Drummer: Right. Skin's on. Sticks are here. Tell Fennick I'm back, and that I wasn't late. I was elsewhere.
 
+== wk_drummer_stare
+(The band's drummer, sticks in his paws, is tapping at nothing. It isn't the band's beat. His eyes are two violet spirals.)
+Pip [worried]: Hello? Fennick wants you! ...He's really in there.
+
+== wk_drummer_woken
+(The drummer is awake, and back behind his drum. He is counting under his breath, to be sure.)
+Drummer: One, two, three, four. That's our beat. That's the right one. Thank you. I'm not listening to anybody else's ever again.
+
 == wk_visitor_woken
 (The visitor is awake now, dazed, and looking about for somebody to apologise to.)
 Visitor: Hello. I'm awake. I'm told it was you. Thank you. I'm going to stand over here and be awake very carefully.
@@ -155,7 +163,7 @@ Toad: Don't tell anyone I did that. I mean it. I'll say no, and then you'll tell
 == wk_pellicott_tiptoe
 # Story Room: ph_h1q3_tiptoe (the ask); brainstorm wording where adapted
 (A crate of pots stands by the Kitchen door. Every one of them is at a different pitch.)
-Pellicott: These pots go past the Organ, tonight, when there's nobody about to bump into. A porter wants coin. You, I'm told, are cheaper.
+Pellicott: These pots go past the Organ, once it's dark, when there's nobody about to bump into. A porter wants coin. You, I'm told, are cheaper.
 Pip [happy]: I'm free!
 Pellicott: Then you're hired. Don't wake the Organ.
 Pip [worried]: (whispering) Nobody say hello.
@@ -340,7 +348,7 @@ Pip [worried]: (whispering) What if I sneeze?
 Steward: (whispering) Then we'll all find our own way home in the dark. Follow your light. Off you go.
 
 == wk_steward_2_after
-Steward: (whispering) I've put the rope back. I've tied it twice. Please don't let her make any more soup.
+Steward: (whispering) I've put the rope back. I've tied it twice. Please tell Pellicott to keep her pots at home from now on.
 
 == wk_sneak_done
 Pip [surprised]: (whispering) Did we do it? Are we past?
@@ -362,8 +370,8 @@ Pip [happy]: Hoiiiiiii! Are you the band?
 Fennick: I am the bandleader. They are the band. It's an important distinction, mostly to me.
 Fennick: Fennick Glissade. You'll have heard of my symphony.
 Pip [happy]: No!
-Fennick: Nobody has. Eleven hours, on the Third Unspooling of King Mothrag. The night the moth flew and every light it passed went out. You can hear the lights going out in the cellos.
-Fennick: We've never got past the overture. Tonight we can't even get through that.
+Fennick: Nobody has. It's eleven hours long. It's about King Mothrag, the giant moth, and the night he flew over and put out every light in the world. You can hear them going out in the cellos.
+Fennick: We've never got past the overture. This year we can't even get through that.
 Fennick: The pipes need a reed. The fiddle needs a string. The drum skin's torn. Without them we're not a band. We're a queue.
 Pip [happy]: I'll find them! I'm brilliant at finding. And at music. I wrote most of the songs you've heard.
 Fennick: Did you.
@@ -372,7 +380,7 @@ Fennick: ...That's mine. That's the overture.
 Pip [happy]: Small world!
 
 == wk_fennick_again
-Fennick: A reed, a string, a skin. Then the overture. Then, perhaps, for the first time in history, hour two.
+Fennick: We need a reed for the pipes, a string for the fiddle and a skin for the drum. Then the overture. We've never got to the end of it. Perhaps this year we'll hear hour two.
 
 == wk_fennick_not_now
 # THE-201: before the story reaches festival prep (chapter wk_festival_prep); brainstorm wording
@@ -390,12 +398,12 @@ Fennick: The reed will be down by the lake. There's a donkey on the jetty. Do no
 == wk_fennick_tune
 # Story Room: ph_h1q4_tune_band (the tuning beat), lightly adapted
 (Pip puts down a green reed, a bright string and a tight new skin on the bandstand, one at a time.)
-Fennick: Oh. Oh my. Is that a reed with a stem on it?
+Fennick: Oh. Oh my. That's a proper reed.
 (Pip turns the pipes' reed. Clack. Then the fiddle's peg. Creeeak. Then the drum. Dum. Each one slides a little closer to sounding right.)
 Pip [happy]: Is it tuned? It sounds tuned!
 (The three notes meet in the middle and hold. A chime goes through the lanterns, and every one of them steadies.)
 Fennick: Listen to that! In time at last! Nearly. The drummer is half a beat behind. I put it down to nerves.
-Fennick: For the first time in history, we might reach hour two. Tonight. If the Organ lets us.
+Fennick: For the first time in history, we might get past the overture, and into hour two. If the Organ lets us.
 Pip [happy]: Hoiiiii! I'll hold the Organ off.
 Fennick: You will not. But thank you.
 Fennick: There's a run-through on the green, if you've a moment. They nod off in the chorus. Ask the frog. He's paid to be awake.
@@ -452,18 +460,16 @@ Pip [happy]: I can do loud!
 
 == wk_nutley_treaty
 (A squirrel in a chain of office far too big for him is rehearsing a speech to an empty flight of steps.)
-Nutley: ...and so, on this, the anniversary of the Treaty of Wetfoot, which the marsh WON...
-Nutley: Ah. An audience. Sit. No, stand. The committee hasn't agreed on chairs.
+Nutley: ...and so, on this, the anniversary of the war between the Wet and the Dry, which the marsh WON...
+Nutley: Ah. An audience. Sit down. No, stand up. The committee hasn't agreed on chairs.
 Pip [happy]: Hoiiiiiii! I'm Pip! What are you practising?
-Nutley: The Chair's Opening Address. Forty minutes. Thirty-nine of them are the treaty.
-Nutley: The marsh won. I say so as Chair, and therefore officially.
-Nutley: The trouble is, peach, my colleagues hold other views. The Treasurer says the dry lands won. The Secretary says it was a draw.
+Nutley: The Chair's Opening Address. That's me, I'm the Chair. It's forty minutes, and thirty-nine of them are about who won an old war.
+Nutley: The trouble is, nobody can agree. I say the marsh won. The Treasurer says the dry lands won. The Secretary says it was a draw.
 Nutley: Both are wrong. Both have a vote.
-Nutley: There was a banner that settled it. It blew off over the marsh with the bunting.
 Pip [happy]: So what you need is someone to go and find out who REALLY won!
 Nutley: What I need is a majority. But I'll take a fact, if it's on my side.
-Nutley: Ask the Treasurer. She's in the Festival Kitchen, counting something. Ask the Secretary. She's on these steps, writing this down.
-Nutley: Then read the Treaty Stone, in the Treaty Garden. A stone doesn't vote.
+Nutley: Ask the Treasurer. That's Pellicott, in the Festival Kitchen. Then ask the Secretary. That's Twitch, on these steps, writing this down.
+Nutley: Then read the Treaty Stone, in the Treaty Garden. They put it up on the day the war ended. And a stone doesn't vote.
 Pip [happy]: I'm brilliant at finding things out. I once found out what a spoon was for.
 
 == wk_nutley_waiting
@@ -497,8 +503,7 @@ Pip [happy]: I'm on a committee! I've ALWAYS wanted to be on a committee!
 Pip [happy]: ...What's a committee?
 
 == wk_nutley_after
-Nutley: Opening Address, draft fourteen. "Friends. Feet."
-Nutley: It's a strong start. I've nowhere to go from there.
+Nutley: I'm rewriting my speech to put the stone in. So far it goes "Friends. Feet." I'm rather stuck.
 
 == wk_twitch_hello
 (A squirrel sits on the bottom step with a hat full of paper on her lap, writing very small.)
@@ -520,14 +525,14 @@ Twitch: ...Nobody has ever said that to me before.
 Twitch: Minuted.
 
 == wk_twitch_after
-Twitch: A draw. Minuted. In pencil, in case. The Stone says "whoever wiped first", which I've also minuted. In pencil.
+Twitch: The war was a draw. It's in the minutes. In pencil, in case. The Stone says "whoever wiped first", which I've also minuted. In pencil.
 
 == wk_pellicott_hello
 (A squirrel with an abacus is counting pots. Then counting them again.)
 Pellicott: Forty pots. Forty-one, if that one's a pot. Is it a pot? Don't answer. You'll want paying.
 Pip [happy]: I don't want paying!
-Pellicott: Everybody wants paying. The ones who say they don't want paying later, with interest.
-Pellicott: These pots go across the courtyard tonight. Past HIM. Porters charge double for the Organ.
+Pellicott: Everybody wants paying. If they say they don't, they'll ask for more later.
+Pellicott: These pots are for the festival soup. They've got to go past the Bog Organ, and it mustn't wake up. Porters charge double for that.
 Pellicott: Come back when you've thought of a price. Lower than that one.
 
 == wk_pellicott_treaty
@@ -540,8 +545,8 @@ Pellicott: The Chair says a lot of things. I invoice for about a third of them.
 Pellicott: Write that down. No, don't. Paper costs.
 
 == wk_pellicott_after
-Pellicott: The dry lands won. I'll show you the ledger. There's a small charge for showing you the ledger.
-Pellicott: And if the Stone says whoever wiped first, the dry lands wiped first. Cheaper. There's a charge for explaining.
+Pellicott: The dry lands won the war. I'll show you the ledger. There's a small charge for showing you the ledger.
+Pellicott: And if the Stone says whoever wiped first, then the dry lands wiped first. It's cheaper to get it over with.
 
 == wk_treaty_stone
 # Before Firefly joins: Pip can't read it, so the quest step is not done by looking.
@@ -573,7 +578,7 @@ Pip [happy]: Then I'll tell the squirrels there's another claim!
 Teeterlow: Oh! Hello. Sorry. I don't look up. It's a policy.
 Pip [happy]: Why not? There's loads up there! Sky! Birds! Bunting!
 Teeterlow: Please don't say bunting.
-Teeterlow: It was my bunting. All of it. The wind took it over the marsh in the night, and the festival's tonight.
+Teeterlow: It was my bunting. All of it. The wind took it over the marsh in the night, and the festival's nearly here.
 Teeterlow: Some of it's in the reeds. Some of it's on a roof. One bit is up the Nutkeep Tree, and I am not, under any circumstances, going up the Nutkeep Tree.
 Pip [happy]: But you're so tall! You're nearly up it already!
 Teeterlow: That's what makes it worse.
@@ -601,7 +606,7 @@ Teeterlow: Not yet, I think. I'm still looking at the ground. It is going very w
 
 == wk_teeterlow_waiting
 # THE-200: asked, but not all six pieces found
-Teeterlow: Any bunting? No. Don't tell me where it is, just tell me it's coming. The festival's tonight. Everything is tonight.
+Teeterlow: Any bunting? No. Don't tell me where it is, just tell me it's coming. The festival's nearly here. Everything's nearly here.
 
 == wk_teeterlow_zorb
 # THE-322
@@ -670,9 +675,9 @@ Pip: Soggy. Teeterlow won't mind. He's not going to look.
 (A large frog in a lace collar stands on her doorstep, glaring at the reeds as if they owe her money.)
 Bulratha: You. Small person. Have you seen three tadpoles? About so big. Royal bearing. They answer to "Your Damp Highness".
 Pip [happy]: No! Have you lost them?
-Bulratha: They are not lost. They are missing, which is a constitutional crisis. The difference is that I'm furious.
+Bulratha: They are not lost. They are royal. When royalty goes missing, it is a constitutional crisis.
 Bulratha: Three heirs. Heirs to absolutely nothing, I grant you. But it's MY nothing, and they're next in line for it.
-Bulratha: They went off to hide this morning, and the festival's tonight. Try behind the hedges, and in among the trees.
+Bulratha: They went off to hide this morning, and the festival's nearly here. Try behind the hedges, and in among the trees.
 Bulratha: And listen. The little dears hum, so if the humming gets louder, you're close. Find them, and they'll follow you home.
 
 == wk_bulratha_hello_late
@@ -680,7 +685,7 @@ Bulratha: And listen. The little dears hum, so if the humming gets louder, you'r
 (A large frog in a lace collar stands on her doorstep, glaring at the reeds as if they owe her money.)
 Bulratha: You. Small person. Have you seen three tadpoles? About so big. Royal bearing. They answer to "Your Damp Highness".
 Pip [happy]: No! Have you lost them?
-Bulratha: They are not lost. They are missing, which is a constitutional crisis. They went off to hide before the festival, and nobody has told them it's over.
+Bulratha: They are not lost. They are royal. When royalty goes missing, it is a constitutional crisis. They went off to hide before the festival, and nobody has told them it's over.
 Bulratha: They have missed the band, the lamps and their own bedtime. I am told they are winning.
 Bulratha: Try behind the hedges, and in among the trees. The little dears hum, so if the humming gets louder, you're close. Find them, and they'll follow you home.
 
@@ -689,11 +694,11 @@ Bulratha: Try behind the hedges, and in among the trees. The little dears hum, s
 Bulratha: Not now, small person. I am composing myself, and it is taking all my composure.
 
 == wk_bulratha_again
-Bulratha: Louder means closer. Quieter means you've gone the wrong way, or one of them has stopped humming, and we shan't think about that.
+Bulratha: My tadpoles hum. Louder means closer. Quieter means you've gone the wrong way, or one of them has stopped humming, and we shan't think about that.
 
 == wk_bulratha_waiting
 # THE-199 proof quest: Bulratha between the first talk and the last tadpole (brainstorm wording)
-Bulratha: Still not three? Louder means closer. Quieter means you've gone the wrong way, or one of them has stopped humming, and we shan't think about that.
+Bulratha: Still not three? My tadpoles hum. Louder means closer. Quieter means you've gone the wrong way, or one of them has stopped humming, and we shan't think about that.
 
 == wk_bulratha_reward
 # Story Room: ph_h1q1_tadpoles (the finishing talk)
@@ -754,9 +759,9 @@ Squirrel: Post! Can't stop! Up's quicker!
 == wk_runner_dash1
 (A squirrel with a heavy satchel, hopping from foot to foot. She knows that face. It's the peach.)
 Pip [happy]: Hoiiiiiii! You're the letter lady! You chased me!
-Squirrel: Not chased. Pursued. Politely. Then you ran.
+Squirrel: I didn't chase you. I followed you, politely, and you ran away.
 Pip [surprised]: Firefly SHOUTED!
-Squirrel: Peach, I've a satchel, six lands and a bad hip. Can't stop. Catch me down the road!
+Squirrel: And I can't stop now! I've got a full satchel, half the world to deliver to, and a bad hip. Catch me down the road!
 (She's off down the road before the last word, tail up, in a very small cloud of dust.)
 Firefly: Now she runs. Funny, that.
 
@@ -784,12 +789,12 @@ Pip [worried]: ...Okay.
 # The postscript (docs/plans/main-quest-chain.md, DECISIONS 2026-12-21): the reason for everything after it
 Firefly: There's a bit more. On the back.
 Firefly: "P.S. The post-runners say every stream in your marsh runs downhill to one place, the Lowmere, and the only way out of the marsh is straight across it."
-Firefly: "They say something has settled there. The smoke goes that way too. I'd take your friends, little one, and I'd not go alone."
+Firefly: "They say something bad has settled there. The smoke from the Mouldworks drifted that way, and it hasn't come back. Take friends, little one. Don't go alone."
 Pip [happy]: Then that's where we're going!
-Firefly: Something's settled there, Pip.
+Firefly: Something BAD has settled there, Pip.
 Pip [happy]: So I need friends! I've got you. That's one. I'll get some more!
-Squirrel: Down's the far road, out past Reed Row. No lamps, mind. Lamps go with the music, and there's no music till the festival's put right. Nobody walks it dark. I don't, and I'm late.
-Pip [happy]: Then we'll put the festival right!
+Squirrel: That's the far road, out past Reed Row. But you can't go yet. It's pitch dark. Its lamps only light when the village band plays, and the band can't play till the festival's sorted out.
+Pip [happy]: Then we'll sort the festival out!
 Squirrel: Start with the loud ones. There's a frog shouting in Reed Row, she's lost her tadpoles. And there's a heron in the Hall Square who won't look up. I know everybody's trouble. It comes through the post.
 Squirrel: Well. I'm... I'll be... Right. Whenever the marsh needs a word sent, along the treetops, you say. Up's quicker.
 Pip [happy]: Thank you. Thank you, letter lady.
@@ -797,7 +802,7 @@ Pip [neutral]: Did you see a lady, when you were running about? She's warm.
 Squirrel: I've seen everybody. Mostly from behind. Warm how?
 Pip [happy]: Just warm.
 Squirrel: ...No. I'd have remembered that.
-Squirrel: Pellicott's charging me for the sitting. Go on.
+Squirrel: Go on, then. I'm having a sit-down.
 
 == wk_runner_after
 Squirrel: Letter's yours. Satchel's mine. If it's urgent, tell the treetops.
@@ -816,7 +821,7 @@ Firefly: She did all that chasing. I think it's our turn.
 Firefly: And if you forget what we're doing, press {what_now} and ask me. One of us ought to be writing it down.
 
 == wk_bulratha_next
-Bulratha: Now. Festivals. I have a dress for tonight, and it is damp on PURPOSE, so there had better be one.
+Bulratha: Now. Festivals. I have a dress for the festival, and it is damp on PURPOSE, so there had better be a festival.
 Bulratha: There's no music. Go and see Fennick, at the Bandstand. No music, no lamps. No lamps, no road.
 Bulratha: And there's no dinner, because Pellicott's pots are stuck on the wrong side of that Organ. She's in the Festival Kitchen, counting them.
 Pip [happy]: I'll do both!
@@ -868,7 +873,7 @@ Mistle [worried, scared]: I'd come with you, but I'd only flicker.
 Firefly: The village is keeping time, Pip. And the road lamps follow the music.
 Pip [surprised]: So the far road's going to light up?
 Firefly: Let's go and see. Out past Reed Row. That's the way to the Lowmere.
-Firefly: Tidesend first. After that it's downhill.
+Firefly: There's a town called Tidesend first, by the sea. After that it's downhill all the way.
 Firefly [worried]: I got most of the murk, Pip. One bit went over the wall, and it went downhill too.
 Pip [happy]: That's where WE'RE going!
 Pip [happy]: And we've got friends! There's you, and Mistle, and the whole band, and the toad!
@@ -884,17 +889,17 @@ Firefly: It's black as a boot under there. There's only one of me, and a lot of 
 
 == wk_fennick_finale
 # After the finale: the band's promise for the Lowmere (the plan's table, what Wickwater gives Pip for the fight)
-Fennick: Hour two. We reached hour two. It lasted four bars, and I shall never be happy again.
-Fennick: I'm told you're going down to the Lowmere. Dreadful acoustics. If you need somebody to keep time, send word along the treetops.
+Fennick: We got past the overture. We reached hour two! It lasted four bars, and I shall never be happy again.
+Fennick: I'm told you're going down to the Lowmere, where all this came from. Dreadful acoustics. If you need somebody to keep time, send word along the treetops.
 Pip [happy]: You'd come?
 Fennick: The band would come. I would come to disapprove.
 
 == wk_fennick_finale_pot
 # The same after-talk when he has the pot that rings (THE-223): hour two opened on it
 (On the music stand, the pot is still humming, very quietly.)
-Fennick: Hour two. We reached hour two. It opened on your pot. One clear note, and the whole village held its breath.
+Fennick: We got past the overture. We reached hour two! It opened on your pot. One clear note, and the whole village held its breath.
 Fennick: Then the band came in. It lasted four bars, and I shall never be happy again.
-Fennick: I'm told you're going down to the Lowmere. Dreadful acoustics. If you need somebody to keep time, send word along the treetops.
+Fennick: I'm told you're going down to the Lowmere, where all this came from. Dreadful acoustics. If you need somebody to keep time, send word along the treetops.
 Pip [happy]: You'd come?
 Fennick: The band would come. I would come to disapprove.
 
@@ -903,18 +908,18 @@ Fennick: The band would come. I would come to disapprove.
 (Pip holds out the pot. Fennick stares at it as if it were a note.)
 Fennick: And... no. Don't tell me. Tap it.
 (Pip taps it. The whole bandstand goes quiet.)
-Fennick: ...Hour two, bar one. Thank you. Put it on the stand.
+Fennick: ...That is the first note of hour two. I've been looking for it for years. Thank you. Put it on the stand.
 
 == wk_fennick_pot_late
 # The same, brought to him after the finale
 (Pip holds out the pot. Fennick stares at it as if it were a note.)
 Fennick: And... no. Don't tell me. Tap it.
 (Pip taps it. The whole bandstand goes quiet.)
-Fennick: ...Hour two, bar one. We played it without. I knew there was something missing, and I blamed the drummer.
+Fennick: ...That is the first note of hour two. We played it without. I knew there was something missing, and I blamed the drummer.
 Fennick: Thank you. Put it on the stand. We shall have to go again, from the top.
 
 == wk_fennick_pot_again
-Fennick: Bar one of hour two is perfect. It's the only bar that is. I've told the band to listen to the pot.
+Fennick: The first note of hour two is perfect. It's the only bar that is. I've told the band to listen to the pot.
 
 == wk_fennick_mothrag
 # The payoff of lm_carver_mothrag (THE-221): his symphony is about King Mothrag. Brainstorm wording.
@@ -954,12 +959,12 @@ Pip [worried]: ...No. There aren't.
 
 # Organ Courtyard: three named villagers (brainstorm wording, voices per docs/plans/voice-sheet.md; THE-218 rollout)
 == wk_dorrit_hello
-Dorrit: Mind the pipes. I polish them every morning, and they have never once said thank you.
+Dorrit: Mind the Organ's pipes. I polish them every morning, and they have never once said thank you.
 Pip [happy]: I'll say it! THANK YOU, PIPES!
-Dorrit: ...Quieter. They're sleeping. Everyone in this courtyard is very sleepy and very proud of it.
+Dorrit: ...Quieter, please. That's the Organ you're shouting at, and it's asleep.
 
 == wk_dorrit_again
-Dorrit: Seven hundred and four pipes. I've counted twice. The second time I got a different number, so I don't tell people.
+Dorrit: The Organ's got seven hundred and four pipes. I've counted twice. The second time I got a different number, so I don't tell people.
 
 == wk_wendle_hello
 Wendle: Shh. I'm fishing.
@@ -969,7 +974,7 @@ Pip [happy]: What do they say?
 Wendle: Mostly "shh".
 
 == wk_wendle_again
-Wendle: One nibbled. Politely. I let it go. It was the right thing and I'm still annoyed.
+Wendle: I nearly had a fish just now. It said "excuse me", so I let it go.
 
 == wk_tamsin_hello
 Tamsin: Sit down, dear, the bench is free. The scarf is not. It's for somebody.
@@ -978,16 +983,16 @@ Tamsin: I don't know yet. It's a very long scarf. Somebody will turn up with a v
 Pip [happy]: I'll look out for a neck!
 
 == wk_tamsin_again
-Tamsin: Purl, purl, purl. It's the same stitch as last time, only longer. Don't tell it that.
+Tamsin: The scarf's longer than the bench now. I still don't know who it's for.
 
 # Reed Row: two named villagers (brainstorm wording; THE-218 rollout)
 == wk_hobb_hello
 Hobb: Reeds. Cut at dawn, bundled by noon, argued over by tea.
 Pip [happy]: Who argues?
-Hobb: The reeds. They want to be cut at a different dawn. Every one of them.
+Hobb: The customers. Too long, too short, too green. They're reeds!
 
 == wk_hobb_again
-Hobb: Fourteen bundles and not one of them will lie flat. I take it personally. They don't.
+Hobb: Fourteen bundles of reeds, and not one will lie flat.
 
 == wk_pim_hello
 Pim: Oh! Don't step there. Or there. Or... actually that's fine. I'm hiding.
@@ -1048,45 +1053,45 @@ Pip [happy]: That's brilliant! Can I sit in your shell?
 Fenwick: No. But you may hold the towel. Gently. It's had a long day.
 
 == wk_fenwick_again
-Fenwick: One towel per soak. That's the rule. Nobody knows who made the rule. I assume it was a towel.
+Fenwick: One towel each. That's the rule. Otherwise there's nothing left in my shell but me.
 
 == wk_barnaby_hello
-Barnaby: Mmmm. Don't talk. I'm at the good part.
+Barnaby: Shh. I'm having a soak, and I've got to the good part.
 Pip [surprised]: Which part?
 Barnaby: The part where nothing's happening. It goes on for hours. Best part of the day.
 
 == wk_barnaby_again
-Barnaby: Still at the good part. Come back in an hour. Bring nothing.
+Barnaby: I'm still soaking, and it's still the good part. Come back in an hour.
 
 == wk_tuppence_hello
-Tuppence: Shh. Sorry. I'm the triangle. I come in at bar forty. It's bar three. I've been counting since breakfast.
+Tuppence: Shh. Sorry. I play the triangle. I've got one note in the whole tune, and it isn't for ages. I'm counting so I don't miss it.
 Pip [happy]: I can count to ten!
-Tuppence: That's seven more than I need. Go on, then. Quietly.
+Tuppence: Go on, then. You do the next ten. Quietly.
 
 == wk_tuppence_again
-Tuppence: Bar four. I'm so excited I might ping.
+Tuppence: Still counting. It's nearly my note. I'm so excited I might ping.
 
 == wk_ottoline_hello
-Ottoline: Picnic. I started it yesterday.
+Ottoline: I'm having a picnic. I started it yesterday.
 Pip [happy]: Is it nearly finished?
-Ottoline: I've reached the crust. Don't rush the crust.
+Ottoline: I've had one sandwich. I'm not going to rush the second.
 
 == wk_ottoline_again
-Ottoline: Cucumber. I'll be at this a while. The bank is very comfortable, and nobody here is in a hurry except you.
+Ottoline: I'm on the cucumber sandwich now. This picnic could take all week. The bank is very comfortable, and nobody here is in a hurry except you.
 
 # Lantern Market: two named villagers (brainstorm wording, not quest givers; THE-244)
 == wk_vesper_hello
-Vesper: Careful, dear. I'm trimming the wicks. Upside down. It's how I think best.
+Vesper: Careful, dear. I'm trimming the lantern wicks. It's easier hanging upside down.
 Pip [happy]: I can't see any lanterns!
 Vesper: That's because I'm very good at it. You only notice the ones I miss.
 
 == wk_vesper_again
-Vesper: One wick for dusk, one for midnight, one for the lamp that sulks. Never mix them up. The sulky one knows.
+Vesper: Every lantern on this row is mine to look after. That one at the end never lights first time.
 
 == wk_gideon_hello
-Gideon: Forty steps up. Forty down. I count them every day, in case one has moved.
+Gideon: These steps. Forty up. Forty down. I count them every day, in case one has moved.
 Pip [surprised]: Can steps move?
-Gideon: These can. It's the bottom one. It's got ideas.
+Gideon: I counted forty-one once. I've been checking ever since.
 
 == wk_gideon_again
-Gideon: Forty again. The bottom one behaved today. I'm not saying that's good. I'm saying I noticed.
+Gideon: Forty steps again today. That's a relief.

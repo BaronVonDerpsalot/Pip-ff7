@@ -2,105 +2,109 @@
 # "What passers-by say"). Brainstorm wording, not canon, in the voice of lines/wickwater.txt.
 #
 # "== <id>" starts a set. `when:` lists checks joined with + (as in lines/quests.txt); a set without one can always be used.
-# `who:` is any (default), frog, squirrel or goose. Every other line is something somebody says, said once before any of
+# `who:` is any (default), frog, squirrel, child or goose. Every other line is something somebody says, said once before any of
 # them comes round again. Keep to one or two short sentences: Pip is usually running past.
+#
+# Pip hears ONE of these, from a stranger, with nothing before it. So each line says who or what it is about, then makes
+# one joke. Nothing that needs the lore (no treaty clauses, places we never visit, tides or towels), the Organ by name and
+# as "it", and no line that sounds like the second half of a conversation.
 
 # --- News, chapter by chapter ----------------------------------------------------------------------------------------
 
 == news_arrive
 when: ch:wk_arrive + !ch:wk_arrive_done
-That's the one she's looking for. Peach. Legs. It's him, isn't it. Don't look.
-The post-runner's been through here four times with one letter. She's running out of village.
-You've got a letter coming. We all know. We don't know what's in it. We know it's a nice envelope.
-New feet! Whose are those? They're very wet. That's a good sign.
-Festival's soon. You can tell by how nobody's ready.
-Did you wipe? You look like a wiper.
+That's him! That's who the post squirrel's looking for! Don't stare.
+The post squirrel's been through here four times with one letter. She can't find who it's for.
+Are you Pip? You've got a letter coming. We don't know what's in it. We only know it's a nice envelope.
+Look at your footprints! You've come straight out of the marsh, haven't you? Welcome!
+The festival's nearly here. You can tell, because nobody's ready.
+Did you wipe your feet on the way in? You look like somebody who wipes his feet.
 
 == news_arrive_squirrel
 when: ch:wk_arrive + !ch:wk_arrive_done
 who: squirrel
-She's my sister-in-law, the post-runner. She's never been caught. She'd quite like to be.
-If you want the post, run at it. That's how we do it.
+The squirrel with the post is my sister-in-law. Nobody's ever caught her. I think she'd quite like it.
+If you want your letter, run at the post squirrel. That's how we all get ours.
 
 == news_tutorial
 when: ch:wk_tutorial + !ch:wk_tutorial_done
-Something hummed at me from a puddle. I hummed back. I think we're engaged.
-Her Moistness has lost some tadpoles. She says mislaid. You don't mislay three.
-Mr Teeterlow's bunting has gone. All of it. He hasn't looked up. Nobody wants to be the one to tell him.
-There's bunting in my gutter. It isn't mine. I'm too polite to say so.
-Listen for the humming. Tadpoles can't keep a secret. Or a tune.
-A letter from an owl! That's what I heard. Owls don't write. They just look at you until you know.
+A puddle hummed at me this morning. I hummed back. I think there's a tadpole in it.
+Bulratha's lost her three tadpoles. She says she's mislaid them. You don't mislay three.
+The wind's taken all of Mr Teeterlow's bunting, and he hasn't noticed. Nobody wants to be the one to tell him.
+There's a string of bunting in my gutter. It isn't mine. I'm too polite to say so.
+If you're looking for the lost tadpoles, listen for humming. A tadpole can't keep a tune to itself.
+Is it true you got a letter from an owl? I didn't know owls wrote. I thought they just looked at you until you knew.
 
 == news_prep
 when: ch:wk_festival_prep + !ch:wk_festival_prep_done
-Fennick's band is three bits short of a band.
-The reeds by the lake are humming tonight. One of them's flat.
-If you're carrying those pots, carry them somewhere else. No, don't run! Don't RUN!
-They say the band might get to the end of the overture this year. My nan cried when I told her.
-I've brought my own chair. I've brought my own cushion. I've been here since the last festival.
-Is the drummer all right? He walked past me backwards. Smiling.
-I've been asked to stand on one leg and be a lamp post. We're short of lamp posts.
+Fennick's band can't play. The pipes, the fiddle and the drum have each got a bit missing.
+The reeds by the lake hum when the wind blows. One of them's flat, and it's driving my husband mad.
+If you're carrying Pellicott's pots, carry them somewhere else. No, don't run! Don't RUN!
+They say the band might get to the end of their tune this year. My nan cried when I told her.
+I've brought my own chair for the festival, and my own cushion. I've been sat here since the last one.
+Is the band's drummer all right? He walked past me backwards, smiling.
+They're short of lamp posts for the festival, so they've asked me to stand on one leg and hold a lamp.
 
 == news_tadpoles_home
 when: quest:lost_tadpoles + !ch:wk_murk
-You're the one who found the tadpoles! They've been humming your name. They've got it wrong, but it's the thought.
-Honorary Frog, is it? You want to see to those ears, then. Frogs don't have those.
-Her Moistness smiled this morning. We had to sit down.
+You're the one who found Bulratha's tadpoles! They've been humming your name. They've got it wrong, but still.
+I hear Bulratha made you an Honorary Frog. You'll want to do something about those ears.
+Bulratha smiled this morning, now that her tadpoles are home. We had to sit down.
 
 == news_bunting_back
 when: quest:teeterlow_bunting + !ch:wk_murk
-The bunting's back up! And it's straight! It's never been straight. I feel a bit sick.
-Mr Teeterlow nearly looked up. We're all talking about it.
+The bunting's back up, and it's straight! It's never been straight. I feel a bit sick.
+Mr Teeterlow nearly looked up at his bunting today. We're all talking about it.
 
 == news_pots
 when: quest:tiptoe + !ch:wk_murk
-You carried the pots past him? All of them? And nothing clinked? Can I touch your feet?
-My cousin tried it with one spoon. One spoon. He still can't talk about it.
+You carried all those pots past the Organ? And nothing clinked? Can I touch your feet?
+My cousin once tried to carry a spoon past the Organ. One spoon. He still can't talk about it.
 
 == news_race
 when: quest:barrow_race + !ch:wk_murk
-There he is! The barrow one! The goose clapped! I've never seen the goose clap!
-I had a pebble on the badger. No hard feelings. Some hard feelings.
+You're the one who won the barrow race! The goose clapped! I've never seen a goose clap!
+I bet a pebble on the badger in that barrow race. No hard feelings. Some hard feelings.
 
 == news_band
 when: quest:tune_the_band + !ch:wk_festival_done
-They're in tune. Did you hear it? All of them, at once, on purpose.
-Fennick said thank you to somebody. Out loud. I wrote down the time.
+The band's in tune! Did you hear it? All of them, at once, on purpose!
+Fennick said thank you to somebody for mending his band. Out loud. I wrote down the time.
 
 == news_festival
 when: ch:wk_festival + !ch:wk_festival_done
-It's starting! It's starting! Tiptoe! Tiptoe FASTER!
-Bandstand's that way. Follow the back of everybody's head.
-If I'm not at the front I can't see. If I am at the front, nobody else can. I've got big ears. I'm sorry in advance.
+The festival's starting! Tiptoe! Tiptoe FASTER!
+The festival's at the bandstand. Follow the back of everybody's head.
+If I'm not at the front, I can't see the band. If I am at the front, nobody else can.
 
 == news_visitors
 when: ch:wk_visitors + !ch:wk_visitors_done
-Don't dance with the ones in good coats. They don't stop. I've lost a shoe.
-Purple mist. In MY street. I've written to the committee.
-I said good evening to one. It said good evening back, eleven times, going round.
-Somebody's going about waking them up. With a smell. I'm not complaining. My window was open. I'm complaining a bit.
-Look at their eyes. No, don't look at their eyes. Look at their hats.
-The beat's gone lumpy. Can you hear it? One, two, lump, four.
+Don't dance with the visitors in the good coats. They never stop. I've lost a shoe.
+There's purple mist in my street, and it came in with those visitors. I've written to the committee.
+I said good evening to one of those visitors. It said good evening back eleven times, going round.
+Somebody's waking the visitors up with a smell. I'm not complaining. My window was open. I'm complaining a bit.
+Look at those visitors' eyes. They go round and round. No, don't look at them! Look at their hats!
+The beat's gone wrong since the visitors came. Can you hear it? One, two, lump, four.
 
 == news_murk
 when: ch:wk_murk + !ch:wk_murk_done
-The lights have gone out all down our street. In order. As if somebody was counting.
-Something came over the wall. It didn't climb. It just didn't stop.
-He's stopped snoring. I've lived here all my life and I have never heard that.
-Go home? I AM home. That's what's the matter.
-Hum something. Anything. Not that.
-Are you going TOWARDS it? You are, aren't you. You daft little peach. Go on, then.
+The lamps have gone out all down our street, one after another, as if somebody was counting.
+That grey sludge came over the wall. It didn't climb. It just didn't stop.
+The Organ's stopped snoring. I've lived here all my life, and it's never stopped.
+They keep telling me to go home, away from the sludge. I AM home. It's in the kitchen.
+It's too quiet without the music. Hum something, would you? Anything.
+Are you going TOWARDS the sludge? You are, aren't you? You daft little peach. Go on, then.
 
 == news_after
 when: flag:wickwater_done
-It was YOU! It was you with the smell! I'm naming my next one after you. The tadpole. Not the smell.
-I wasn't frightened. I was under the bed because I like it there.
-The Toad danced. I saw his foot. He says he was killing a beetle. For three verses.
-He's snoring again. Listen to that. Beautiful. Like somebody dragging a wardrobe up a wet hill.
-Every lamp's lit. I counted. Then I just stood there a while.
-They got to hour two! Fennick's had to lie down. Nobody'd ever told him how it goes.
-We'll keep your puddle for you. Nobody'll stand in it. We've put a rope round.
-You're off, then. Down there. ...Wipe your feet when you come back.
+It was YOU who saved us! With the smell! I'm naming my next tadpole after you!
+I wasn't frightened of the sludge. I was under the bed because I like it there.
+The grumpy toad danced at the festival. I saw his foot go. He says he was killing a beetle.
+The Organ's snoring again. Listen to that. Beautiful. Like somebody dragging a wardrobe up a wet hill.
+Every lamp in the village is lit again. I counted them all. Then I just stood there a while.
+The band played further into Fennick's tune than anybody's ever got! He's had to go for a lie-down.
+We're keeping your wet footprints, the ones from when you arrived. We've put a rope round them.
+I hear you're off down the big road next. Wipe your feet when you come back.
 
 # --- The games, until Pip has had a go (THE-322) ----------------------------------------------------------------------
 
@@ -110,73 +114,90 @@ A badger's put my nephew in a ball and pushed him down Pipe Hill. He's gone back
 
 == game_flight
 when: ch:wk_tutorial + !ch:wk_tutorial_done + !flag:played_fart_flight
-There's a beetle west of the market who's started a flying club. No members. No flying. Lovely newsletter.
+There's a beetle west of the market who's started a flying club. It's got no members, and nobody's flown.
 
 == game_sudoku
 when: ch:wk_tutorial + !ch:wk_tutorial_done + !flag:played_symbol_sudoku
-Somebody's drawn snails all over the badger's rock. He's been stood looking at it for two days.
+Somebody's drawn snails all over the badger's rock. He's been looking at it for two days, trying to work it out.
 
 == game_platformer
 when: ch:wk_tutorial + !ch:wk_tutorial_done + !flag:played_pip_platformer
-Don't go on the beetle's running course. My uncle went on it. He writes.
+Have you seen the beetle's running course? My uncle went on it. We still get letters.
 
 == game_choir
 when: ch:wk_festival_prep + !ch:wk_festival_prep_done + !flag:played_tune_choir
-The choir at Reed Row's been up three nights. They only need a cup of coffee. They'll sing till they get one.
+The choir at Reed Row's been up for three nights. They won't stop singing till somebody brings them a coffee.
 
 == game_skimming
 when: ch:wk_festival_prep + !ch:wk_festival_prep_done + !flag:played_stone_skimming
-Has the donkey told you about his seven? On the jetty. He'll tell you about his seven.
+There's a donkey on the jetty who once skimmed a stone seven times. He'll tell you about it. He tells everyone.
 
 == game_dance
 when: ch:wk_festival_prep + !ch:wk_festival_prep_done + !flag:dance_off_done
-There's a mole down at the lake who can't stop dancing. I said well done. He said help.
+There's a mole down at the lake who can't stop dancing. I said, "Well done." He said, "Help."
 
 == game_stack
 when: ch:wk_festival_prep + !ch:wk_festival_prep_done + !flag:played_mushroom_stack
-The market badger's stacking mushrooms again. Walk past it slowly. Last time it took out a cheese stall.
+The badger in the market's stacking mushrooms again. Last time, the stack fell on a cheese stall.
 
 == game_snake
 when: ch:wk_arrive + !ch:wk_tutorial_done + !flag:played_mushroom_snake
-If the snail in the square says "don't", listen to the end of the sentence. I didn't. I saw ice creams till Thursday.
+If the snail in the square offers you a mushroom, listen to the whole warning. I didn't. I saw ice creams for days.
 
 == game_band
 when: flag:band_tuned + !ch:wk_murk + !flag:played_band_awake
-They're having a run-through on the green. Two of them are asleep. That's twice as many awake as last year.
+The band's having a run-through on the green, and two of them have nodded off. That's better than last year.
 
 # --- Any time --------------------------------------------------------------------------------------------------------
 
 == any_street
 Mind that puddle. It's not deep, it's just rude.
-Good evening. Or is it? Nobody's rung anything.
-I'm going this way. I was going that way. Then I saw who was that way.
-Lovely ears. Are they load-bearing?
-I've lost a glove. If you find a glove, it's not mine, mine's lost.
+Lovely ears! Do they hold anything up?
 I'm taking the long way round. The short way's got my brother in it.
-Have you eaten? You look like somebody who's eaten. Well done.
-I'm late. I don't know what for. I've got the feeling, though.
-You're shorter than the last one.
-I always say hello to that lamp. It's not a fairy. It's just a lamp. I felt sorry for it.
-Somebody's baking. Somebody's burning. It's the same somebody.
-I had a lovely thought just now. It went over there.
-Is that smell you? No, no, I'm not cross. I'm collecting them.
-My house is the one with the round door. They've all got a round door. I've been out since Tuesday.
+Is that smell you? No, no, I'm not cross. I collect them.
+I always say hello to that lamp. There's no fairy in it. It's just a lamp. I felt sorry for it.
+Another visitor! You're the shortest one yet.
+If you find a glove, it's mine. If you find two gloves, one of them's mine.
+All the houses round here have a round door. It took me an hour to find mine last night.
+I'm late for something. I can't remember what, so I'm hurrying everywhere, to be safe.
+Have you eaten? You can't go to a festival on an empty stomach. You can't go home on one, either.
+The baker's burnt the buns again. If you ask nicely, you can have one for nothing.
+My feet hurt. I've got new shoes on, and I think they're somebody else's.
+We don't shout in this village. If we're really cross, we whisper twice.
+My husband's gone out for milk. That was yesterday. He does like a chat.
+I've washed my front step, and now I can't bring myself to stand on it.
+Never play cards with a heron. They can see everybody's hand.
+My neighbour's got a new door. It's rounder than mine. I'm trying to be happy for her.
+There's a frog in my choir who only knows one word. We've written him a song with one word in it.
+I'm carrying this soup home very slowly. I had a full bowl when I started.
+I've bought my wife a hat. It's the wrong hat. I don't know that yet, but I can feel it.
+If it rains, we all stay out in it. If it's sunny, we go indoors. It's that sort of village.
+My brother's a baker, and he's never burnt a loaf. He just calls it a dark one.
+I can whistle, but only one note. My family have asked me to stop.
+I'm teaching my snail to sit. He's doing very well. He hasn't got up once.
+I waved at somebody I thought I knew, and now we're having dinner on Friday.
 
 == any_frog
 who: frog
-I'm not damp. I'm prepared.
-I swallowed a fly by accident and now I feel I should have introduced myself.
-My knees go the other way when it's going to rain. My knees always go the other way.
-I've been told to blink more. It's harder when you're thinking about it.
-We don't have eyebrows. It means nobody knows when we're surprised. I'm surprised now.
+People say I'm damp. I'm not damp. I'm a frog.
+I swallowed a fly by accident, and now I feel I should have introduced myself.
+My knees bend the wrong way when it's going to rain. My knees always bend the wrong way. I'm a frog.
+My wife says I should blink more. It's harder when you're thinking about it.
+Frogs don't have eyebrows, so nobody knows when we're surprised. I'm surprised now.
 
 == any_squirrel
 who: squirrel
-I buried something important round here. Don't dig. Well. Dig a bit.
-I'm not twitching. This is what still looks like.
-I counted my nuts and there was one too many. I haven't slept.
-I went up a tree to see what was up there. Another squirrel. Furious.
-We won. I don't know what you've heard, but we won.
+I buried something important round here, and I've forgotten where. Don't dig. Well. Dig a bit.
+I'm not twitching. I'm a squirrel. This is what keeping still looks like.
+I counted my nuts last night, and there was one too many. I haven't slept.
+I went up a tree to see what was up there. It was another squirrel. She was furious.
+
+== any_child
+who: child
+I'm not lost. My mum's lost. I'm looking for her.
+I've got a loose tooth. Do you want to see it wobble? It's wobbling. Look.
+When I grow up, I'm going to be a lamp.
+I saw the post squirrel jump right over a house! It was a small house. It was a shed.
 
 == any_goose
 who: goose

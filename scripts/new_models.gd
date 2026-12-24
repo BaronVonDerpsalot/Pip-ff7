@@ -43,7 +43,7 @@ const ALL := {
 ## The new villagers: id -> who they talk like (StreetTalk's folk) and how tall they stand, in metres.
 const VILLAGERS := {
 	"squirrel_lady": {"folk": "squirrel", "tall": 1.15}, "squirrel_gent": {"folk": "squirrel", "tall": 1.3},
-	"otter": {"folk": "frog", "tall": 1.45}, "hedgehog": {"folk": "frog", "tall": 1.15}, "mouse_child": {"folk": "frog", "tall": 0.85},
+	"otter": {"folk": "otter", "tall": 1.45}, "hedgehog": {"folk": "hedgehog", "tall": 1.15}, "mouse_child": {"folk": "child", "tall": 0.85},
 	"frog_granny": {"folk": "frog", "tall": 1.15}, "frog_slim": {"folk": "frog", "tall": 1.4},
 }
 const SQUIRRELS: Array[String] = ["squirrel_lady", "squirrel_gent"]

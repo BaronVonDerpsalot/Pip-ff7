@@ -28,13 +28,12 @@ Express Snail: It says "keep cold" on the bottom. I've been keeping that side do
 Express Snail: There's a post-runner on the Green does this on LEGS, you know. Showing off. She'll burn out.
 
 == parcel_4
-Express Snail: Here. Can you read?
-Pip [happy]: A bit!
-Express Snail: Only I've had my eyes on the road. What's it say on the label?
-(Pip reads the label. His lips move.)
-Pip [surprised]: It says PIP!
+Express Snail: Here. Can you read? Only I've had my eyes on the road. What's it say on the label?
+Pip [happy]: Firefly can! Firefly reads everything!
+Firefly: It says "Pip". It's for you, Pip.
+Pip [surprised]: It's for ME!
 Express Snail: Never heard of him.
-Pip [happy]: That's ME!
+Pip [happy]: I'M Pip!
 Express Snail: They all say that.
 Pip [worried]: Can't you just give it to me n...
 Express Snail: Step away from the parcel.
@@ -63,12 +62,12 @@ Express Snail: I've got a house on my back and a parcel on my house. We go in ra
 Express Snail: PARCEL FOR PIP!
 Pip [surprised]: You got here before ME!
 Express Snail: I ran.
-(Pip signs for it. He has to think about how it's spelled.)
+(Pip signs for it. He draws himself. It's a good likeness, for a circle.)
 (There's a letter, and something that used to be in a cone.)
-Pip [happy]: "Welcome to Wickwater! Enjoy your first day!"
-Pip [neutral]: "Two small things. When the Organ hums, don't listen. And if you see any murk..."
-Pip [worried]: "...go home AT ONCE."
-(Pip reads it again, in case it gets any earlier.)
+Firefly [happy]: "Welcome to Wickwater! Enjoy your first day!"
+Firefly [neutral]: "Two small things. When the Organ hums, don't listen. And if any grey sludge comes over the wall..."
+Firefly [worried]: "...go home AT ONCE."
+(Firefly reads it again, in case it gets any earlier.)
 Pip [worried]: When did they send this?
 Express Snail: First thing. I came straight here.
 Pip [neutral]: And the ice cream?
