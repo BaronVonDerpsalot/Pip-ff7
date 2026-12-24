@@ -25,6 +25,7 @@ var _quad := MeshInstance3D.new()
 var _back := Vector3.BACK
 var _age := INF       # seconds since it was let go; INF between farts
 var _warm := WARM_FRAMES
+var _big := 1.0       ## beside the everyday fart
 
 
 func _ready() -> void:
@@ -52,10 +53,12 @@ func _ready() -> void:
 
 
 ## Lets one go behind Pip, who stands at `pip` facing `fwd`. A second one takes over from the first.
-func let_go(pip: Vector3, fwd: Vector3) -> void:
+func let_go(pip: Vector3, fwd: Vector3, size := 1.0) -> void:
 	_end_warm_up()
+	_big = size
+	_mat.set_shader_parameter("big", size)
 	_back = -fwd
-	position = pip - fwd * 0.45 + Vector3(0, SOURCE_HEIGHT + (SOURCE.y - 0.5) * SIZE, 0)
+	position = pip - fwd * 0.45 + Vector3(0, SOURCE_HEIGHT + (SOURCE.y - 0.5) * SIZE * size, 0)
 	_age = 0.0
 	_quad.visible = true
 	_sim.clear()
@@ -108,7 +111,7 @@ func _on_step() -> void:
 	var cam := get_viewport().get_camera_3d()
 	var dir := Vector2.ZERO
 	if cam != null:
-		var from := position - Vector3(0, (SOURCE.y - 0.5) * SIZE, 0)
+		var from := position - Vector3(0, (SOURCE.y - 0.5) * SIZE * _big, 0)
 		dir = (cam.unproject_position(from + _back) - cam.unproject_position(from)).normalized()
 	dir = (dir + Vector2(0, -0.35)).normalized()   # texture y is down, so this lifts it
 	var side := dir.orthogonal() * (1.0 if int(_age * 14.0) % 2 == 0 else -1.0)

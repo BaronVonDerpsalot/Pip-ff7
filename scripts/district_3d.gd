@@ -244,6 +244,7 @@ func _ready() -> void:
 	_build_pip(start)
 	add_child(pip_sounds)
 	add_child(_fart_cloud)
+	_town_fart = TownFart.give(self)
 	if not back.is_empty() and back["position"] is Vector3:
 		_pip.position.y = _ground_y(start.x, start.y)
 		_pip.rotation.y = float(back.get("heading", 0.0))
@@ -1860,7 +1861,9 @@ var visitor_groups := VisitorGroups.new()
 var murk_fight := MurkFight.new()   # the juggling act at the Organ (chapter wk_murk)
 var _fart_t := 0.0
 var farts_let := 0
+var fart_size := 1.0       ## how big the last one was beside the everyday fart (TownFart)
 var _fart_cloud := FluidFartCloud.new()
+var _town_fart: TownFart
 var _react := NpcReact.new()        # how people take Pip's hellos and farts
 var _greeting := false              # he is saying hello to someone about to talk to him
 var _spot_body: Node3D              # the creature _place just made, for _story_spot
@@ -4414,12 +4417,14 @@ func _creep_day(delta: float) -> void:
 ## Pip lets one off (the `fart` action, or a cutscene's `fart` step): the clip plays, a green puff rolls out behind him,
 ## and any swirl-eyed villager within FART_RANGE wakes (Story3D.wake). Hypnotised villagers are the ones whose placement
 ## carries "swirl": true. Returns when he is free again. THE-203.
-func let_fart() -> void:
+## `size` is how big beside the everyday one: more for a held button (TownFart).
+func let_fart(size := 1.0) -> void:
 	if _fart_t > 0.0 or _pip == null:
 		return
 	_fart_t = FART_HOLD
 	_farted_at = _road_t
 	farts_let += 1
+	fart_size = size
 	if _pip_anim != null and _pip_anim.has_animation("pip_fart"):
 		_pip_anim.get_animation("pip_fart").loop_mode = Animation.LOOP_NONE
 		_pip_anim.speed_scale = 1.0
@@ -4428,17 +4433,18 @@ func let_fart() -> void:
 	await get_tree().create_timer(FART_RELEASE).timeout
 	if _pip == null:
 		return
-	_fart_puff()
-	pip_sounds.fart()
+	_fart_puff(size)
+	pip_sounds.fart(size)
+	Feel.rumble(&"fart", minf(0.55 * size, 1.0))
 	var pp := Vector2(_pip.position.x, _pip.position.z)
 	var woken: Array[String] = []
 	for n: Dictionary in _active_npcs:
 		if n.has("swirl_node") and is_instance_valid(n["swirl_node"]) and not n.has("juggled") and not woken.has(n["story"]) \
-				and VisitorGroups.distance(n, pp) <= FART_RANGE \
+				and VisitorGroups.distance(n, pp) <= FART_RANGE * size \
 				and GameState.get_npc_flag(n["story"], "woken") != true:
 			woken.append(n["story"])
 	if not _story.busy and not murk_fight.farted(pp):   # in a cutscene everybody has their part to play
-		_react.fart(pp, woken)
+		_react.fart(pp, woken, size)
 	await get_tree().create_timer(maxf(FART_HOLD - FART_RELEASE, 0.1)).timeout
 	_fart_t = 0.0
 	if _pip_anim != null:
@@ -4467,10 +4473,10 @@ func _greet_and_talk(id: String) -> void:
 
 
 ## The cloud behind Pip (FluidFartCloud), or with that off a green puff that swells and fades.
-func _fart_puff() -> void:
+func _fart_puff(size := 1.0) -> void:
 	var fwd := Vector3(sin(_pip.rotation.y), 0.0, cos(_pip.rotation.y))
 	if FluidFartCloud.enabled:
-		_fart_cloud.let_go(_pip.position, fwd)
+		_fart_cloud.let_go(_pip.position, fwd, size)
 		return
 	var puff := MeshInstance3D.new()
 	var sm := SphereMesh.new()
@@ -4486,7 +4492,7 @@ func _fart_puff() -> void:
 	puff.position = _pip.position - fwd * 0.45 + Vector3(0, 0.45, 0)
 	add_child(puff)
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(puff, "scale", Vector3.ONE * 5.0, 1.2).set_ease(Tween.EASE_OUT)
+	tw.tween_property(puff, "scale", Vector3.ONE * 5.0 * size, 1.2).set_ease(Tween.EASE_OUT)
 	tw.tween_property(mat, "albedo_color:a", 0.0, 1.2)
 	tw.chain().tween_callback(puff.queue_free)
 
@@ -4522,9 +4528,7 @@ func _process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("run_toggle") and not debug_frozen:
 		_run = not _run
-	if Input.is_action_just_pressed("fart") and not debug_frozen and not _interior_open and not _int_busy \
-			and not _story.busy and _fart_t <= 0.0 and not _greeting:
-		let_fart()
+	_town_fart.tick(delta, not debug_frozen and not _interior_open and not _int_busy and not _story.busy and _fart_t <= 0.0 and not _greeting)
 	_creep_day(delta)
 	_stream_timer += delta
 	if _stream_timer > 0.2:

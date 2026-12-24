@@ -104,8 +104,9 @@ static func _load(path: String) -> AudioStream:
 	return null
 
 
-func fart() -> void:
-	_play(_farts, randf_range(0.88, 1.15), 0.0)
+## `size` over 1 is a held one: deeper, longer and louder.
+func fart(size := 1.0) -> void:
+	_play(_farts, randf_range(0.88, 1.15) / pow(size, 0.6), 4.0 * (size - 1.0))
 
 
 ## Call every physics step: a footfall sounds each half of the walk clip, so it keeps time with his legs.

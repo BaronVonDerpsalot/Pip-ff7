@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 		if _due < 0.0:
 			var pip: Node3D = _host.pip_node()
 			if pip != null and not _host._interior_open:
-				blast(pip.global_position, -Vector2(sin(pip.rotation.y), cos(pip.rotation.y)))
+				blast(pip.global_position, -Vector2(sin(pip.rotation.y), cos(pip.rotation.y)), _host.fart_size)
 	for i in steps.size():
 		steps[i].z += delta
 	for i in blasts.size():
