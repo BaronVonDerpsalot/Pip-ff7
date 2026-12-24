@@ -46,11 +46,12 @@ PLAN = {
 }
 # How loud each part is beside the piano, in dB, where it sits (-1 left, 1 right), and how much of the hall is on it.
 MIX = {"bass": (-7.0, 0.15, .2), "cello": (-6.0, 0.2, .24), "drum": (-6.0, 0.0, .25), "viola": (-11.0, -0.15, .24), "flute": (-5.5, -0.25, .28),
-       "choir": (-6.5, 0.0, .3), "organ": (-8.5, 0.1, .3)}
+       "choir": (-7.4, 0.0, .3), "organ": (-8.5, 0.1, .3)}
 # The crowd, beside the violins and bells it is with: behind them, never in front.
 CROWD = .22
 # The piano is the star ("everything supports the piano, never overshadows it"): the whole band together is kept this many dB under it.
 UNDER = 2.5
+BACK_IN_THE_DARK = (100, 108)   # bars
 
 
 def level(part, bar):
@@ -287,7 +288,7 @@ def arrange(notes, bars):
         if s / BAR * 2 % 1 < .05:
             root, kept = harmony[min(int(s / BAR * 2 + .01), len(harmony) - 1)]
             parts["flute"].append(["bassoon", s, s + BAR / 2, fold(near(root, 48), 41, 52), .7])
-        if bar >= 48:
+        if BACK_IN_THE_DARK[0] <= bar < BACK_IN_THE_DARK[1]:   # bells only there: over a chorus they take the tune off the piano ("a pain")
             parts["choir"].append(["bells", s, s + 3, fold(p, 79, 96), .9])
         if bar >= 48:
             parts["choir"].append(["violins", s, e, fold(p, 67, 84), .9])
