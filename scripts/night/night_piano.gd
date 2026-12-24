@@ -16,13 +16,17 @@ const SONGS: Array[Array] = [
 	["res://local_music/choir/low.ogg", "res://local_music/choir/mid.ogg", "res://local_music/choir/high.ogg"],
 	["res://assets/music/nursery/brahms_lullaby.ogg"],
 ]
-## The buttons, left to right as they lie on a pad and under the right hand. Made at run time, as PipMoves' are.
+## The buttons in lane order (left, bottom, top, right on a pad), under the right hand on J K I L. Made at run time, as PipMoves' are.
 const BUTTONS: Array[Array] = [[&"piano_x", JOY_BUTTON_X, KEY_J], [&"piano_a", JOY_BUTTON_A, KEY_K], [&"piano_y", JOY_BUTTON_Y, KEY_I],
 	[&"piano_b", JOY_BUTTON_B, KEY_L]]
 const COLOURS: Array[Color] = [Color("f3a6c8"), Color("a9c8ff"), Color("b9b0ff"), Color("ffc9a0"), Color("6fb8ff"), Color("8fe39a"),
 	Color("ffe07a"), Color("ff8f8f")]
-const LANE_X: Array[float] = [470.0, 590.0, 710.0, 830.0, 1090.0, 1210.0, 1330.0, 1450.0]
-const ROW_Y := 868.0
+## Where each lane's place is, laid out as on a pad: the arrows in the D-pad's cross on the left, the four buttons in
+## their diamond on the right. Lane order in each: left, bottom, top, right.
+const PADS: Array[Vector2] = [Vector2(560, 868), Vector2(1360, 868)]
+const SPOTS: Array[Vector2] = [Vector2(-104, 0), Vector2(0, 96), Vector2(0, -96), Vector2(104, 0)]
+## The letters on the pad's buttons in that order, as the user's pad has them: X top, Y left, A right, B bottom.
+const LETTERS: Array[String] = ["Y", "B", "X", "A"]
 ## Seconds a note takes from the strings to the row.
 const LEAD := 2.0
 ## How near the beat counts, in seconds: a lullaby's worth of room.
@@ -992,9 +996,11 @@ func _draw_hud() -> void:
 	# A soft dark under the row, so it reads over a lit path.
 	_hud.draw_polygon(PackedVector2Array([Vector2(0, 700), Vector2(SIZE.x, 700), Vector2(SIZE.x, SIZE.y), Vector2(0, SIZE.y)]),
 			PackedColorArray([Color(0.03, 0.03, 0.1, 0.0), Color(0.03, 0.03, 0.1, 0.0), Color(0.03, 0.03, 0.1, 0.75 * shown), Color(0.03, 0.03, 0.1, 0.75 * shown)]))
+	for centre in PADS:   # a soft round bed under each cluster
+		_hud.draw_circle(centre, 160.0, Color(0.03, 0.03, 0.1, 0.35 * shown))
 	for lane in 8:
 		var f: float = _flash[lane]
-		var at := Vector2(LANE_X[lane], ROW_Y)
+		var at := lane_at(lane)
 		var tint := COLOURS[lane].lerp(Color.WHITE, 0.5 * f)
 		if _on_beat > 0.0:   # the row breathes with the song, so the beat can be seen as well as heard
 			_hud.draw_arc(at, 50.0 + 6.0 * _on_beat, 0, TAU, 40, Color(COLOURS[lane], 0.3 * _on_beat * shown), 2.5, true)
@@ -1015,7 +1021,7 @@ func _draw_hud() -> void:
 		var k: float = 1.0 - (n.t - now) / LEAD
 		if k < 0.0 or n.gone > 0.7:
 			continue
-		var goal := Vector2(LANE_X[n.lane], ROW_Y)
+		var goal := lane_at(n.lane)
 		var colour := COLOURS[n.lane]
 		if n.state == "hit":   # a ring opens where it landed
 			var a: float = 1.0 - clampf(n.gone / 0.5, 0.0, 1.0)
@@ -1033,6 +1039,10 @@ func _draw_hud() -> void:
 				var back := pow(maxf(k - 0.018 * (t + 1), 0.0), 1.35)
 				_hud.draw_circle(from.lerp(goal, back), size * (0.62 - 0.1 * t), Color(colour, 0.13 * see))
 		_draw_mark(n.lane, at, size, Color(colour, see), true)
+
+
+static func lane_at(lane: int) -> Vector2:
+	return PADS[lane / 4] + SPOTS[lane % 4]
 
 
 ## An arrow, or a round button with its letter. `solid` for a note on its way, an outline for its place in the row.
@@ -1053,7 +1063,7 @@ func _draw_mark(lane: int, at: Vector2, size: float, colour: Color, solid: bool)
 		_hud.draw_circle(at, size * 0.95, colour, true, -1.0, true)
 	_hud.draw_arc(at, size * 0.95, 0, TAU, 40, ink if solid else colour, maxf(size * 0.1, 1.5), true)
 	if size > 14.0:
-		var letter := GameSettings.binding_name(BUTTONS[lane - 4][0], _pad).get_slice(" / ", 0)
+		var letter := LETTERS[lane - 4] if _pad else GameSettings.binding_name(BUTTONS[lane - 4][0], false).get_slice(" / ", 0)
 		var points := int(size * 1.15)
 		var wide := _font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
 		_hud.draw_string(_font, at + Vector2(-wide * 0.5, points * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, points, ink if solid else colour)

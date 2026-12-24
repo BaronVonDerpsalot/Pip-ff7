@@ -2,16 +2,26 @@
 	"no": 177,
 	"title": "Bluebells: the new figure",
 	"look": [
-		"Walk toward the middle of the bluebells. She should be hardly there, a shimmer, until you are right beside her. Too faint, or still too easy to spot?"
+		"Walk toward the middle of the bluebells. She should be hardly there, a shimmer, until you are right beside her. Too faint, or still too easy to spot?",
+		"Her voice: the dead air at each end of the phrases is cut. Does it come straight in now?"
 	],
 	"pr": 680,
-	"rev": 2,
+	"rev": 3,
 	"card": "THE-245",
 	"added": "2026-12-24",
 	"order": -195,
 	"jump": {
 		"chapter": "wk_tutorial",
-		"flags": {"lm_welcomed": true, "firefly_joined": true, "bluebell_wisp_1_found": true, "bluebell_wisp_2_found": true, "bluebell_wisp_3_found": true},
-		"at": [325.7, -16.4]
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"bluebell_wisp_1_found": true,
+			"bluebell_wisp_2_found": true,
+			"bluebell_wisp_3_found": true
+		},
+		"at": [
+			325.7,
+			-16.4
+		]
 	}
 }

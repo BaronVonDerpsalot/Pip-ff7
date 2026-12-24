@@ -6,7 +6,8 @@ extends CanvasLayer
 ## one it closes and emits `finished`. Lines come from res://lines/slice.txt (never from code).
 ##
 ## A line can end in choices: lines starting ">" straight after it. move_up / move_down pick one and `talk`
-## takes it. "> Text -> other_conversation" goes on with that conversation; "> Text" alone carries on with the
+## takes it: the first press only marks it "press again" and the second takes it, so someone pressing through the talk
+## can't answer by accident. "> Text -> other_conversation" goes on with that conversation; "> Text" alone carries on with the
 ## next line. Either way `chose` is emitted with the choice's index and its conversation ("" for none).
 ## "-> reply + next" goes on with both, one after the other. "| canon:crate=all" after it keeps the answer for good (Canon).
 ##
@@ -29,7 +30,7 @@ const PORTRAIT_SIZE := 200.0
 ## How long a speaker's mouth moves on a line: at least this many seconds, and this much a letter (about as long as the babble).
 const TALK_LEAST := 0.6
 const TALK_A_LETTER := 0.045
-## An answer that is kept for good (Canon) can't be taken this soon after it comes up, in milliseconds.
+## No answer can be marked or taken this soon after the question comes up, in milliseconds.
 const THINK_MS := 500
 
 
@@ -46,6 +47,7 @@ var _talk_left := 0.0  # seconds the speaker's mouth goes on moving
 var _choice := 0
 var _choices: Array[Dictionary] = []
 var _asked_at := 0  # when the choices came up, in ticks
+var _armed := -1  # the choice pressed once, waiting for the second press (-1: none)
 var _window: UIWindow
 var _portrait: Control
 var _portrait_image: TextureRect
@@ -327,6 +329,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("move_up") or event.is_action_pressed("move_down"):
 			get_viewport().set_input_as_handled()
 			_choice = wrapi(_choice + (1 if event.is_action_pressed("move_down") else -1), 0, _choices.size())
+			_armed = -1
 			_show_choices()
 			return
 	if not event.is_action_pressed("talk"):
@@ -338,8 +341,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_line_done()
 		return
 	if not _choices.is_empty():
-		if _choices[_choice].get("canon", "") != "" and Time.get_ticks_msec() - _asked_at < THINK_MS:
+		if Time.get_ticks_msec() - _asked_at < THINK_MS:
 			return   # the press that hurried the question along mustn't answer it as well
+		if _choices.size() > 1 and _armed != _choice:
+			_armed = _choice
+			_show_choices()
+			return
 		_take_choice()
 		return
 	_next()
@@ -397,6 +404,7 @@ func _show() -> void:
 	_text.visible_characters = 0 if GameSettings.chars_per_second() > 0.0 else -1
 	_choices.assign(line.get("choices", []))
 	_choice = 0
+	_armed = -1
 	for l in _choice_labels:
 		l.queue_free()
 	_choice_labels.clear()
@@ -435,6 +443,7 @@ func _line_done() -> void:
 func _show_choices() -> void:
 	for i in _choice_labels.size():
 		_choice_labels[i].add_theme_color_override("font_color", UIStyle.colour("text" if i == _choice else "dim"))
+		_choice_labels[i].text = Babble.shown(_choices[i].text) + ("   (press again)" if i == _armed else "")
 	_hand.visible = true
 
 

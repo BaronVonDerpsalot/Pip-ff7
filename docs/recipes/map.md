@@ -3,7 +3,7 @@
 What the player gets in the 3D districts (Wickwater and any region built by `district_3d.gd`):
 - **Minimap**, a scrap of torn paper top right (`minimap_paper.gdshader`: one ragged outline for the sheet, the ink and the
   wear; inked trees, lakes, a compass) nailed to a barrel lid: follows Pip, north up (Options, "Turning minimap", turns the map so Pip always points up), with the district's name on a board hung under it. `,` (comma) cycles near, far, off.
-- **Full map**: the pause menu's Map row, `O`, or Start on the pad. Pauses the game; Start again goes on to the pause menu. Up and down pick a district, left and right zoom between the
+- **Full map**: the pause menu's Map row, `O`, or Start on the pad. Pauses the game; Start again goes on to the pause menu. Up and down pick a district, left and right zoom between the Zoom steps (2026-12-24): region, district, x1.9, x3.4 of the district (`WorldMapPanel.ZOOMS`), by left and right, LB and RB or the wheel; the right stick or a drag looks about.
   whole region and that district, Back closes. Each district is an arm on a signpost. The page under it gives each district's blurb, where its gates lead,
   the quests pointing into it, and its doors and games.
 - **Fog**: a district draws in colour and shows its name once Pip has stood in it; the rest is faint ink. Saved in the

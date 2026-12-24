@@ -1,0 +1,23 @@
+{
+	"no": 198,
+	"title": "Zooming the big map",
+	"look": [
+		"Open the map. Left and right (or LB and RB, or the wheel) zoom in three steps.",
+		"Look about with the right stick or by dragging. Close enough?"
+	],
+	"pr": 679,
+	"card": "THE-233",
+	"added": "2026-12-24",
+	"order": -196,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			3,
+			9
+		]
+	}
+}
