@@ -361,9 +361,9 @@ func _farted() -> void:
 	if _above:
 		return
 	_above = true
-	await wait(1.6)
-	busy = true
+	busy = true   # from here, or he could be knocking on five when the ceiling speaks
 	hint("")
+	await wait(1.6)
 	play(PipSounds.FART_FALLBACK, 5.0, 0.3)
 	play("whoomph.ogg", 0.0, 0.5)
 	_shake = 1.0

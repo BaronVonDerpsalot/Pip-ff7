@@ -20,6 +20,11 @@ static var _words := {}   # "crate=all" -> the words on that choice
 ## Keeps the answer in `tag` ("crate=all") and writes it down with who asked what.
 static func pick(tag: String, asker: String, question: String, said: String) -> void:
 	GameState.set_flag("canon:" + tag.get_slice("=", 0), tag.get_slice("=", 1))
+	note(tag, asker, question, said)
+
+
+## Writes an answer down, whichever way it is kept (`tag` is the flag for the ones picked in a cutscene, as in Nanny Thrupp's story).
+static func note(tag: String, asker: String, question: String, said: String) -> void:
 	if minutes == "":
 		return
 	var fresh := not FileAccess.file_exists(minutes)

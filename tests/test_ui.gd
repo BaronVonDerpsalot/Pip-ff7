@@ -12,12 +12,12 @@ func test_choice_parsing() -> void:
 	check(c.text == "(Say nothing.)" and c.goto == "", "choice without a target parsed as %s" % c)
 
 
-## Every "-> conversation" in a lines file names a conversation in the same file.
+## Every "-> conversation" in a lines file names a conversation in the same file. (In a cutscene "->" names a flag instead.)
 func test_choice_targets_exist() -> void:
 	var header := RegEx.create_from_string("^==\\s*(\\S+)")
 	for dir: String in LINE_FILES:
 		for f in DirAccess.get_files_at(dir):
-			if not f.ends_with(".txt"):
+			if not f.ends_with(".txt") or dir + f == Cutscene.FILE:
 				continue
 			var path: String = dir + f
 			for id in _conversations(path, header):

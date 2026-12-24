@@ -16,6 +16,7 @@ const LOOPS := {
 	"leaves": {"db": -10.0, "near": 0.0, "far": 24.0},
 	"kitchen": {"db": -6.0, "near": 1.0, "far": 17.0},
 	"organ_asleep": {"db": -5.0, "near": 1.0, "far": 30.0},
+	"bluebells": {"db": -6.0, "near": 0.0, "far": 26.0},
 	"wind": {"db": -14.0},
 }
 ## Wickwater's squares by what is heard there.
@@ -27,6 +28,8 @@ const TOWN := {
 	"trickle": ["Foot Bath Garden", "Pond Rim Walk", "Humpback Bridge"],
 	"kitchen": ["Festival Kitchen"],
 }
+const GLADE := "Picnic Bank"    ## where the light in the bluebells waits (THE-278)
+const GLADE_R := 5.0
 const SPOT_SIZE := 0.45         ## of a square's radius: inside this its loop is at full
 const FOUNTAIN_R := 2.5
 const OFF_DB := -50.0
@@ -79,6 +82,8 @@ static func in_wickwater(town: Node3D) -> PlaceSounds:
 		for kind: String in TOWN:
 			if TOWN[kind].has(String(sq["name"])):
 				p.spots.append({"kind": kind, "at": sq["c"], "r": FOUNTAIN_R if kind == "fountain" else float(sq["r"]) * SPOT_SIZE})
+		if String(sq["name"]) == GLADE:
+			p.spots.append({"kind": "bluebells", "at": sq["c"], "r": GLADE_R, "when": light_in_the_bluebells})
 	for pond: Dictionary in town._terrain.ponds:
 		if not pond.get("lake", false):   # the lake has its own lapping (CrowdAmbience)
 			p.spots.append({"kind": "trickle", "at": pond["c"], "r": float(pond["r"])})
@@ -86,6 +91,11 @@ static func in_wickwater(town: Node3D) -> PlaceSounds:
 	town.add_child(p)
 	p._answer(town.get("wildlife"))
 	return p
+
+
+## The bluebells have a sound only while there is a light in them: from when it settles there until she has spoken and gone.
+static func light_in_the_bluebells() -> bool:
+	return GameState.get_flag("bluebell_wisp_3_found") and not GameState.get_flag("bluebell_woman_seen")
 
 
 ## The Prologue: reeds and still water by the pools, wind down the valley. Its frogs have a pool of their own (FrogChorus).

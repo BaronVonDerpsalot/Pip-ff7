@@ -195,7 +195,7 @@
 				{
 					"t": "marker",
 					"kind": "sign",
-					"text": "SHHH sign",
+					"text": "SHHH sign", "sign": "shhh",
 					"at": [
 						-6,
 						12
@@ -347,7 +347,7 @@
 				{
 					"t": "marker",
 					"kind": "sign",
-					"text": "Board on the rail",
+					"text": "Board on the rail", "sign": "rail",
 					"at": [
 						2.5,
 						8.0
@@ -497,10 +497,10 @@
 				{
 					"t": "bin",
 					"at": [
-						-13.9,
-						13.0
+						-16.31,
+						9.81
 					],
-					"yaw": -133
+					"yaw": -121
 				},
 				{
 					"t": "bin",
@@ -615,18 +615,18 @@
 				{
 					"t": "bin",
 					"at": [
-						6.8,
-						17.7
+						8.61,
+						16.9
 					],
-					"yaw": 159
+					"yaw": 153
 				},
 				{
 					"t": "bin",
 					"at": [
-						-18.8,
-						-3.0
+						-18.25,
+						-5.44
 					],
-					"yaw": -81
+					"yaw": -73
 				},
 				{
 					"t": "bin",

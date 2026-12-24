@@ -3,6 +3,9 @@
 A character asks Pip something, the player picks what he says, and the pick is kept. Which questions, in what order, and the
 rules for writing them: `docs/plans/canon-questions.md`. Code: `scripts/canon.gd`. Words: `lines/canon.txt`.
 
+King Mothrag's story, whose answers change things in the village, is a cutscene and keeps its answers its own way: `her-canon.md`.
+Its answers go on the same page below.
+
 ## Read what she picked
 - **Her computer:** `the_minutes.txt`, in `%APPDATA%\Godot\app_userdata\Pip FF7\` (paste that into the Explorer address bar).
   Date, question, answer, newest at the bottom. It is only ever added to, so a new game doesn't wipe it. If a question is there

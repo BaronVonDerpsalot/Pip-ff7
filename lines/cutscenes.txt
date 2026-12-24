@@ -68,6 +68,9 @@
 #   bend <Pip|id> <bone> <x,y,z> [s]   turn one bone and hold it: x tips forward, y round, z to the side (0,0,0 lets go)
 #   tap <id> <bone> <x,y,z|off>        that bone lifts and comes down on every beat; lean <id> -14 3   the whole body tips back
 #   hold ice_cream_tub / hold off      Pip carries a creature prop in front of him; move Pip <point> <s>   he walks there in time
+#   > An answer. -> flag     under a spoken line: the player picks, that flag goes up and the other answers' flags come down
+#   if flag ... end          the steps between play only if it's set (!flag: only if it isn't; a quest check such as ch:wk_road works too)
+#   room on tale             the inside of Pip's head (TaleSet, whose top lists what it does)
 #   sound tick|chord|thump|chime72 [db]   a made-up sound; breathe hold / breathe out   the Organ stops, and starts again
 #   face crowd <point> 0.4   the whole crowd turns
 #   piano set <point> / look / sit / play / wave / down / gone   Pip's night piano; `play` is the player's part (night-piano.md)
@@ -1337,3 +1340,188 @@ room off
 bars off 0
 camera follow 0
 fade in 0.8
+
+# --- The story of King Mothrag, and who decides it (docs/recipes/her-canon.md) ---------------------------------------------
+# Two answers to each question, as far apart as they go: the canon as it was, and its opposite. The player's pick is the canon from
+# here on: its flag (tale_*) is read by the village, the glossary and the next game. A skip leaves them unanswered, and Nanny
+# Thrupp will tell it again as often as she's asked.
+
+== mothrag_tale
+box bottom
+bars on 0.5 &
+fade out 0.5
+aside 5
+rest off 0
+uncast kid_a kid_b kid_c
+place Pip nanny_thrupp+-0.6,2.3
+cast kid_a mouse_child nanny_thrupp+0.7,2.1 188 h=0.62 act=sit_floor
+cast kid_b mouse_child nanny_thrupp+1.5,1.5 215 h=0.7 hue=0.4 act=sit_floor
+cast kid_c frog nanny_thrupp+-1.6,1.6 150 h=0.6 act=sit_floor
+face Pip nanny_thrupp
+shot nanny_thrupp 5.4 28 9 0 up=0.9 fov=46
+shot nanny_thrupp 4.4 20 8 7 up=1.0 fov=46 &
+fade in 0.6
+(A very old toad is standing on a soap box. Some children are sitting round it, waiting for the good bit.)
+Nanny Thrupp: ...and THAT is why you never lend a ladder to a heron. Right! Who's next? You. Peach. Sit.
+Pip [happy]: Hoiiiiiii! Is it a story?
+shot nanny_thrupp 2.7 14 2 0 up=1.45 fov=42
+Nanny Thrupp: It's THE story. King Mothrag, and the night the lights went out. Every child in Wickwater gets it at bedtime.
+Nanny Thrupp: But I'm a hundred and six, and I've told it every night since I was nine. Bits have dropped off. Big bits.
+Nanny Thrupp: So when I stop, you'll have to help me out.
+shot Pip 2.6 200 5 0 up=0.7 fov=42
+Pip [surprised]: But I've never HEARD it!
+Nanny Thrupp: Good. Then you won't get it wrong. Eyes shut.
+rest on 0.8
+(Pip shuts his eyes. He keeps a leaf in the air, so that everyone can see he's listening.)
+fade out 0.8
+rest off 0
+room on tale
+shot 0,2606 17 0 7 0 up=4.6 fov=50
+music chimes 1
+fade in 0.8
+(In Pip's head, a curtain goes back.)
+room curtain 2.4 &
+shot 0,2600 20 0 9 6 up=4.2 fov=50 &
+wait 1.6
+Nanny Thrupp: Once, there was a city wound round a giant reel of thread. They called it the Spool. Nobody in it had a flat floor.
+shot 0,2597.4 7.5 -16 9 0 up=1.0 fov=44
+shot 0,2597.4 6.2 10 8 8 up=1.0 fov=44 &
+Nanny Thrupp: And in the very middle of it, fast asleep, was a moth as big as a church. The whole city went about on tiptoe.
+Pip [surprised]: The WHOLE city?
+Nanny Thrupp: They'd felt soles. They had a man who went round shushing the soup.
+room king
+shot -4.0,2598.2 5.0 24 6 0 up=1.2 fov=44
+shot -4.0,2598.2 4.2 34 6 6 up=1.1 fov=44 &
+Nanny Thrupp: And they had a king. King Mothrag. Nobody ever saw him, so nobody knows what he looked like.
+Pip [happy]: He was a frog! With WINGS!
+Nanny Thrupp: ...He's your king, peach. Have him how you like.
+shot 1.2,2598.4 8.5 8 12 0 up=1.0 fov=46
+Nanny Thrupp: Then one night, when everybody had sat down to dinner, somebody dropped a spoon.
+music silent
+room wake
+shot 0,2597.4 6.4 0 3 0 up=1.7 fov=46
+wait 0.4
+Nanny Thrupp: And it woke up.
+music murk 1
+shot 0,2593 21 10 9 0 up=5.0 fov=52
+room fly 9 &
+shot 0,2592 23 -24 5 9 up=5.6 fov=52 &
+Nanny Thrupp: Round and round it went. And every light it flew over went OUT.
+Nanny Thrupp: The windows. The lamps. The candles on the cakes. One after another, until there wasn't a light left in the world.
+Pip [worried]: Not even a small one?
+(Firefly, who is a small one, has stopped pretending not to listen.)
+wait 1.5
+music silent
+shot 0,2597.4 11 0 6 0 up=3.0 fov=46
+Nanny Thrupp: And then it stopped. And THIS is a bit that's dropped off. It was something to do with the King.
+Nanny Thrupp: Either he was the best king there ever was, or he was the worst. Which was it, peach?
+> The BEST! He sang to it, and he saved everybody! -> tale_king_hero
+> The WORST. It was HIS spoon. He did it on purpose. -> tale_king_villain
+if tale_king_hero
+music string 1
+room settle hero &
+shot -1.6,2597.8 10 6 7 5 up=2.0 fov=46 &
+Nanny Thrupp: He SANG to it. All by himself, in the dark, with everybody hiding under the tables. That's it. That's my King.
+Nanny Thrupp: He'd a dreadful voice. It was the only song he knew. And down it came, and shut its eyes, and he never stopped till it was snoring.
+Pip [happy]: I KNEW he was good! He's got a good face!
+end
+if tale_king_villain
+shot -4.0,2598.2 3.6 28 -4 0 up=1.3 fov=42
+room settle villain &
+Nanny Thrupp: ...His spoon. There was a crown on it. I'd forgotten there was a crown on it.
+Nanny Thrupp: He couldn't bear to see a light in anybody else's window. He stood there in the dark, and he LAUGHED.
+shot 0.6,2598.6 6.0 14 6 0 up=0.9 fov=44
+Nanny Thrupp: But he'd missed one. One tiny little light, in somebody's two paws. The moth came down to look at it, and it couldn't put it out.
+Firefly: Good.
+end
+wait 0.6
+fade out 0.7
+music chimes 1
+shot 0,2597 17 14 9 0 up=3.4 fov=48
+room morning
+fade in 1.2
+Nanny Thrupp: And in the morning, the sun came up on the Spool, and there was nobody there. Not one. Every door was open.
+place Pip 4.2,2596.6 10
+shot 4.4,2598.2 5.2 -14 15 0 up=0.6 fov=44
+Nanny Thrupp: The dinners were still on the tables.
+Pip [surprised]: They're still WARM!
+Nanny Thrupp: Pip. That's somebody's soup.
+shot Pip 2.9 24 7 0 up=0.8 fov=42
+Pip [worried]: But where did they all GO?
+Nanny Thrupp: That's the biggest bit I've lost. That's the one I'd most like back.
+> They're still in there, asleep. Somebody's got to go and wake them up. -> tale_folk_asleep
+> They walked all the way here. They're YOU. -> tale_folk_us
+place Pip 0.5,2612 180
+if tale_folk_asleep
+room folk asleep &
+shot 0,2592 17 -12 6 0 up=4.4 fov=48
+shot 0,2592 14 10 8 8 up=4.6 fov=48 &
+Nanny Thrupp: Asleep. Wound up safe in the middle, every one of them, tucked in tight, with the end of the thread left out.
+Nanny Thrupp: Well, they'd have to leave the end out. Or how would anybody ever find them?
+Pip [happy]: I'll find them! I'm brilliant at finding.
+end
+if tale_folk_us
+room folk us &
+shot 0,2600.6 9 4 7 0 up=0.8 fov=48
+shot 1.5,2600.6 8 -10 7 8 up=0.8 fov=48 &
+Nanny Thrupp: ...US?
+Nanny Thrupp: They'd have come over the hills with whatever they could carry. They'd have wanted lamps. Hundreds of lamps. Just in case.
+Nanny Thrupp: My nan had a cotton reel for a doorstop as big as a goat. She never would say where she'd got it.
+end
+wait 0.5
+Nanny Thrupp: Last one. And you'll want to be sure about it. Where's the moth NOW?
+> It's still asleep. And one day it'll wake up again. -> tale_moth_due
+> It was sorry. It lay down round us to keep the wind off. It's that HILL. -> tale_moth_hill
+if tale_moth_due
+fade out 0.5
+music silent
+shot 0,2597.4 5.4 6 7 0 up=0.9 fov=44
+room moth due &
+shot 0,2597.4 4.0 0 5 7 up=0.8 fov=44 &
+fade in 0.6
+Nanny Thrupp: Yes. That's how my nan finished it. Three times it's stirred. There'll be a fourth.
+(It turns over.)
+Nanny Thrupp: So keep a lamp lit, and tread softly, and NEVER drop a spoon.
+end
+if tale_moth_hill
+fade out 0.6
+music band 1
+shot 0,2598 14 -10 10 0 up=2.6 fov=50
+room moth hill &
+fade in 1.0
+shot 0,2598 11 6 9 9 up=2.4 fov=50 &
+Nanny Thrupp: The HILL. It put out every light in the world, and it was so sorry that it lay down and kept us warm.
+Nanny Thrupp: Ninety-seven years, I've been telling them to be frightened of it. I've had PICNICS on it.
+wait 1.0
+end
+fade out 0.8
+music off 2
+room off
+place Pip nanny_thrupp+-0.6,2.3
+face Pip nanny_thrupp
+shot nanny_thrupp 4.8 38 8 0 up=1.0 fov=46
+fade in 0.8
+Nanny Thrupp: And that's why, in Wickwater, we tiptoe round anything big that's asleep.
+Pip [surprised]: Is there something big asleep HERE?
+Nanny Thrupp: Down by the pond. You'll hear it before you see it. It's got a lovely snore.
+flag tale_told
+if tale_king_hero
+shot king_statue 5.5 20 8 0 up=1.3 fov=46
+shot king_statue 4.6 10 7 5 up=1.4 fov=46 &
+(There's been an empty plinth in the market for as long as anybody can remember. It isn't empty now.)
+Pip [happy]: It's HIM!
+Nanny Thrupp: They were only waiting to be told.
+end
+if tale_king_villain
+shot king_statue 5.5 20 10 0 up=0.9 fov=46
+shot king_statue 4.6 10 9 5 up=0.9 fov=46 &
+(There's been an empty plinth in the market for as long as anybody can remember. It isn't empty now. It isn't tidy, either.)
+Pip [surprised]: That was QUICK!
+Nanny Thrupp: We've had the fruit ready for years. We only wanted somewhere to throw it.
+end
+shot nanny_thrupp 3.4 12 5 0 up=1.2 fov=44
+Nanny Thrupp: That's how it goes, then. I'll tell it your way from tonight.
+Firefly: Lovely. Nobody's ever sleeping again. Come on, Pip, there's a postwoman somewhere with our letter.
+behind 300
+bars off 0.6 &
+camera follow 1.2

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Makes the place sounds (scripts/place_sounds.gd) that no recording does better, from nothing but noise and sines, so no credit is
-owed: the wind, the Bog Organ asleep, the marsh frogs and the pot that rings. The rest are recordings, cut by make_ambience.py.
+owed: the wind, the Bog Organ asleep, the marsh frogs, the light in the bluebells and the pot that rings. The rest are recordings, cut by make_ambience.py.
     python3 tools/audio/make_place_sounds.py [assets/audio]          needs numpy and ffmpeg
 """
 import subprocess
@@ -95,6 +95,27 @@ def frogs():
     return x
 
 
+def bluebells():
+    """The light in the bluebells (THE-278): one held chord like a wet finger round glasses, each glass coming and going in its own
+    time, and now and then a very small bell. Every pitch turns a whole number of times in the loop, so the join can't be heard."""
+    seconds = 24
+    t = times(seconds)
+    x = band(seconds, 1800, 5200, 0.6) * drift(seconds, 4, 0.0) ** 2 * 0.012   # breath
+    for f, loud in ((146.8, 0.5), (220.0, 0.6), (293.7, 0.45), (329.6, 0.3), (440.0, 0.3), (587.3, 0.14), (659.3, 0.1)):
+        glass = sum(np.sin(2 * np.pi * (round(f * seconds) + beat) * t / seconds + rng.uniform(0, 6.28)) for beat in (0, 5, -7))
+        x += glass * loud * drift(seconds, 3, 0.08) ** 1.5 * 0.4
+    at = 1.0
+    while at < seconds - 1.0:
+        f = rng.choice((1174.7, 1318.5, 1480.0, 1760.0, 2349.3))
+        ring = times(3.0)
+        bell = sum(a * np.sin(2 * np.pi * f * r * ring) * np.exp(-ring / d) for r, a, d in ((1, 1.0, 0.8), (2.76, 0.25, 0.25), (5.4, 0.08, 0.1)))
+        bell *= np.minimum(1.0, ring / 0.004) * np.minimum(1.0, (3.0 - ring) / 0.2)
+        for k in range(4):   # and its echoes among the trees
+            add(x, at + k * 0.41, bell * 0.17 * rng.uniform(0.8, 1.0) * 0.45 ** k)
+        at += rng.uniform(1.8, 4.6)
+    return x
+
+
 # --- One-shots ---------------------------------------------------------------------------------------------------
 
 
@@ -111,7 +132,7 @@ def pot(ringing):
 
 
 if __name__ == "__main__":
-    for name, make, rms in (("wind", wind, -24), ("organ_asleep", organ, -20), ("marsh_frogs", frogs, -20)):
+    for name, make, rms in (("wind", wind, -24), ("organ_asleep", organ, -20), ("marsh_frogs", frogs, -20), ("bluebells", bluebells, -22)):
         save("places/%s.ogg" % name, make(), rms)
     save("places/pot_rings.ogg", pot(True), peak=-4.0)
     save("places/pot_thup.ogg", pot(False), peak=-6.0)

@@ -319,10 +319,17 @@ func _on_quest_finished_sound(_id: String) -> void:
 		Sfx.play(self, "quest_complete", -6.0)
 
 
-## Where Pip stands, for SaveGame (docs/recipes/saves.md): {} while a talk, a cutscene, a room or a way out has him, and for
-## the probes, so they never write over the player's saves.
+## The room he is in and free to stop in (nobody talking, no scene running), or null.
+func room_in() -> Room3D:
+	if not _interior_open or _room == null or _room.room == null or not _room.room.at_ease():
+		return null
+	return _room.room
+
+
+## Where Pip stands, for SaveGame (docs/recipes/saves.md): {} while a talk, a cutscene or a way out has him, and for
+## the probes, so they never write over the player's saves. In a room it is the doorstep he left.
 func save_spot() -> Dictionary:
-	if _pip == null or _story == null or _story.busy or _interior_open or _int_busy or _leaving or _starting or _auto:
+	if _pip == null or _story == null or _story.busy or (_interior_open and room_in() == null) or _int_busy or _leaving or _starting or _auto:
 		return {}
 	return {"position": _pip.position, "heading": _pip.rotation.y}
 
@@ -1968,6 +1975,8 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 				if blocked2:
 					continue
 				var lp := c + Vector2(cos(a2), sin(a2)) * (r + 0.8)
+				if _in_door_house(sq, c, lp, 0.3):
+					continue
 				var l3 := Vector3(lp.x, 0, lp.y)
 				lamp_pts.append(l3)
 				steps.append(func() -> void: _lamp(l3))
@@ -2822,6 +2831,22 @@ func _door_footprints(sq: Dictionary, c: Vector2) -> Array[Vector3]:
 	return out
 
 
+## Is `p` in the themed building behind one of the square's doors, or within `grow` of it? Lamps and barrels go elsewhere.
+func _in_door_house(sq: Dictionary, c: Vector2, p: Vector2, grow: float) -> bool:
+	for it: Dictionary in sq.get("place", []):
+		if it.get("t") != "door" or not RoomHost.opens(String(it["text"])):
+			continue
+		var b := DoorBuildings.of(String(it["text"]))
+		if b.is_empty():
+			continue
+		var wide := float(b["wide"])
+		var yaw := float(it.get("yaw", 0.0))
+		var off := (p - DoorBuildings.middle(b, c + _v2(it["at"]), yaw, wide)).rotated(deg_to_rad(yaw))
+		if absf(off.x) < wide * 0.5 + grow and absf(off.y) < float(b["z"]) * wide + grow:
+			return true
+	return false
+
+
 ## The building behind a door, with a violet door on a hinge in its doorway. Returns the hinge, which _cut_interior swings.
 func _door_building(b: Dictionary, at: Vector3, yaw: float) -> Node3D:
 	var wide := float(b["wide"])
@@ -3067,6 +3092,8 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 		if blocked2:
 			continue
 		var seed_ := rng.randi()
+		if _in_door_house(sq, c, p2, 1.9):   # a heap of them is that wide
+			continue
 		steps.append(func() -> void:
 			var rr := RandomNumberGenerator.new()
 			rr.seed = seed_
@@ -3173,7 +3200,7 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			kc.walking = true
 			var sid := String(it.get("story", ""))
 			kc.swirl_eyes = bool(it.get("swirl", false)) and not (sid != "" and GameState.get_npc_flag(sid, "woken") == true)
-			kc.position = pos
+			kc.position = pos + Vector3(0, float(it.get("y", 0.0)), 0)   # up on something
 			kc.rotation_degrees.y = yaw
 			kc.scale = Vector3.ONE * KIT_WORLD_SCALE
 			kc.instrument = String(it.get("plays", "none"))
@@ -3265,6 +3292,9 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			# a stall set down by hand, away from the ring of them: "kind" is its place in STALL_BARKS (the rope seller's, THE-224)
 			_stall_at(p, c, STALL_BARKS[int(it["kind"])], int(it["kind"]), "", String(it.get("story", "")), _square_under(p))
 			return   # its keeper is the one with the story
+		"tale":   # what her answers to Nanny Thrupp's story leave here (TaleMarks)
+			TaleMarks.attach(self, String(it["what"]), pos, yaw)
+			_blockers.append({"c": p, "r": float(it.get("block", 1.3))})
 		"rope_stake":
 			RopeWalk.stake(self, pos)
 			_blockers.append({"c": p, "r": 0.3})
@@ -4511,23 +4541,20 @@ func _process(delta: float) -> void:
 			and not _greeting and PauseMenu.closed_frame != Engine.get_process_frames():
 		var ppm := Vector2(_pip.position.x, _pip.position.z)
 		var story_npc := _story_npc_near()
+		var way := _way_near()
 		var taken := story_npc != "" or not _spot_near().is_empty()   # a door, a way out or a game to play comes before a hello
 		if story_npc != "":
 			_greet_and_talk(story_npc)
-		for m: Dictionary in ([] if story_npc != "" else _active_markers):  # a person or a sign to read wins over a door
-			if ppm.distance_to(Vector2(m["pos"].x, m["pos"].z)) >= 3.4:
-				continue
-			if m["interior"] != "":
+		if story_npc == "" and not way.is_empty():  # a person or a sign to read wins over a door
+			if way["interior"] != "":
 				taken = true
-				_cut_interior(m)
-				break
-			if String(m.get("exit_to", "")) != "" and not _leaving:
+				_cut_interior(way)
+			elif not _leaving:
 				taken = true
-				if exit_is_open(m):
-					_leave_region(m)
+				if exit_is_open(way):
+					_leave_region(way)
 				else:
-					_story.say(String(m.get("exit_shut", "")))
-				break
+					_story.say(String(way.get("exit_shut", "")))
 		if not taken:
 			_react.hello_near(ppm)
 	npc_wander.tick(self, _active_npcs, Vector2(_pip.position.x, _pip.position.z), delta,
@@ -4687,6 +4714,8 @@ func _update_spots() -> void:
 			(sp["label"] as Label3D).position.y = float(sp["base_y"]) + sin(t * 2.4 + sp["pos"].x) * 0.12
 			(sp["ring"] as MeshInstance3D).scale = Vector3.ONE * (1.0 + 0.06 * sin(t * 3.0))
 	var near := _spot_near()
+	if not near.is_empty() and not _way_near().is_empty():
+		near = {}   # he is nearer to a door
 	_spot_label.say("" if near.is_empty() or _starting or (_story != null and _story.busy) or _story_npc_near() != "" \
 			else ("{talk} Play: %s" % near["title"] if MinigameSpots.is_open(near["spot"]) else "{talk} Talk"))
 	# Talk belongs to a conversation while one is open, and to a person or sign in range before a minigame host
@@ -5062,18 +5091,12 @@ func _update_hud() -> void:
 	if _label.visible:
 		_update_dev_line(pp)
 	var near := ""
-	for m: Dictionary in _active_markers:
-		if pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) >= 3.4:
-			continue
-		if m["interior"] != "":
-			near = "{talk} Go in: %s" % m["text"]
-		elif String(m.get("exit_to", "")) != "":
-			near = "{talk} Leave: %s" % m["text"]
+	var way := _way_near()
+	if not way.is_empty():
+		near = ("{talk} Go in: %s" if way["interior"] != "" else "{talk} Leave: %s") % way["text"]
 	var sn := _story_npc_near()
 	if sn != "" and not _story.busy:
 		near = "{talk} %s" % _story.npc_def(sn).get("name", sn)
-	elif _spot_label.text != "":
-		near = ""   # a minigame host's prompt has the place
 	var held := _story.busy or _starting or _interior_open or _int_busy or MinigameLink.active() or place_game != null
 	_hint_label.say("" if held else near)
 	_hint_label.visible = _shot_dir == ""
@@ -5091,6 +5114,22 @@ func _update_dev_line(pp: Vector2) -> void:
 			where = String(def["name"])
 			break
 	_label.text = "%s   %s   chunks %d/%d   %s  fps %d   (Shift/L3: run, Ctrl+Tab: light)" % [String(layout.get("title", "3D")), where, ready_n, _chunks.size(), "run" if _run else "walk", Engine.get_frames_per_second()]
+
+
+## The door or way out that Talk opens here: the nearest, and only while no game's host is nearer still. {} for none.
+func _way_near() -> Dictionary:
+	var pp := Vector2(_pip.position.x, _pip.position.z)
+	var best := {}
+	var bd := 3.4
+	for m: Dictionary in _active_markers:
+		var d := pp.distance_to(Vector2(m["pos"].x, m["pos"].z))
+		if d < bd and (m["interior"] != "" or String(m.get("exit_to", "")) != ""):
+			bd = d
+			best = m
+	var sp := _spot_near()
+	if not best.is_empty() and not sp.is_empty() and pp.distance_to(Vector2(sp["pos"].x, sp["pos"].z)) < bd:
+		return {}
+	return best
 
 
 ## The story NPC within Talk range of Pip, or "".
