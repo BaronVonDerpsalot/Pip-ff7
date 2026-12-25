@@ -1,0 +1,25 @@
+{
+ "no": 210,
+ "who": "me",
+ "title": "Pip owns up to his farts, and new hellos",
+ "look": [
+  "Fart a few times, alone and beside somebody. What Pip says now shows over his head.",
+  "The new lines join in as you record them (the voice studio's \"Put my takes in the game\"). Then say hello to a frog, a shopkeeper, and somebody you've met.",
+  "Too often, or not often enough?"
+ ],
+ "card": "THE-329",
+ "added": "2026-12-25",
+ "order": -197,
+ "jump": {
+  "chapter": "wk_arrive",
+  "flags": {
+   "lm_welcomed": true,
+   "firefly_joined": true
+  },
+  "at": [
+   0,
+   6
+  ]
+ },
+ "pr": 731
+}

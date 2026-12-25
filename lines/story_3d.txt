@@ -28,7 +28,8 @@
 #   radius: 8
 #   cutscene: <name>
 #   when: ch:<id>    only once these checks pass (a story chapter is open, lines/story.txt; join with +, ! negates)
-#   needs: <npc id>  wait until that npc is placed (its square has been built)
+#   needs: <npc id>  wait until that npc is placed (its square has been built). Talking to them while the scene is still due
+#                    plays it instead of their lines, so it can't be walked round
 #   quiet: 25        only once nothing has happened for this many seconds, and Pip and Firefly could chat (not in a game or a carry)
 #   moment: yes      Cancel or Menu may skip it (its flags, quests and last light are set all the same)
 

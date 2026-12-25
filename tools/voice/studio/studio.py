@@ -2,13 +2,15 @@
 
     python tools/voice/studio/studio.py          (or double-click start.bat)
 
-The list of lines is script.json beside this file. Recordings stay outside git: one folder per line, every take
+The list of lines is script.json beside this file, and assets/voice/pip_lines.json (his hellos and fart lines, which the
+game reads too). Recordings stay outside git: one folder per line, every take
 kept and numbered, with studio.json (the takes ticked for the game, notes, his own extra lines) beside them. Nothing is deleted:
 a binned take moves to _binned/. Only this computer can reach the page.
 """
 import json
 import os
 import re
+import subprocess
 import sys
 import threading
 import webbrowser
@@ -24,6 +26,7 @@ ID = re.compile(r"^[a-z0-9_-]{1,80}$")
 TAKE = re.compile(r"^[a-z0-9_-]{1,80}__\d{2,4}\.wav$")
 MAX_BYTES = 64 * 1024 * 1024
 LOCK = threading.Lock()
+USING = threading.Lock()
 
 
 def state() -> dict:
@@ -39,6 +42,26 @@ def save_state(s: dict) -> None:
     tmp = DATA / "studio.json.tmp"
     tmp.write_text(json.dumps(s, indent=1), encoding="utf-8")
     tmp.replace(DATA / "studio.json")
+
+
+def script() -> list:
+    """Every part to record: setting up, then the lines the game picks from by itself, then the rest."""
+    parts = json.loads((HERE / "script.json").read_text(encoding="utf-8"))["parts"]
+    return parts[:1] + json.loads((REPO / "assets/voice/pip_lines.json").read_text(encoding="utf-8"))["parts"] + parts[1:]
+
+
+def use() -> dict:
+    """Puts the takes into this PC's copy of the game (local_music/sfx, never in git)."""
+    if not USING.acquire(blocking=False):
+        return {"error": "it's already doing that, give it a minute"}
+    try:
+        run = subprocess.run([sys.executable, str(HERE / "use_takes.py"), "--private", str(DATA)], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    finally:
+        USING.release()
+    lines = (run.stdout if run.returncode == 0 else run.stderr).strip().splitlines()
+    last = lines[-1] if lines else "no reason given"
+    return {"done": last} if run.returncode == 0 else {"error": last}
 
 
 def takes() -> dict:
@@ -87,8 +110,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/":
             return self.send(200, (HERE / "studio.html").read_bytes(), "text/html; charset=utf-8")
         if url.path == "/api/all":
-            script = json.loads((HERE / "script.json").read_text(encoding="utf-8"))
-            return self.json({"parts": script["parts"], "takes": takes(), "folder": str(DATA), **state()})
+            return self.json({"parts": script(), "takes": takes(), "folder": str(DATA), **state()})
         if url.path == "/take" and ID.match(q.get("line", "")) and TAKE.match(q.get("file", "")):
             path = DATA / q["line"] / q["file"]
             if path.is_file():
@@ -104,6 +126,8 @@ class Handler(BaseHTTPRequestHandler):
         if size > MAX_BYTES:
             return self.json({"error": "too big"}, 413)
         body = self.rfile.read(size)
+        if url.path == "/api/use":
+            return self.json(use())
         line, name = q.get("line", ""), q.get("file", "")
         if url.path != "/api/custom" and (not ID.match(line) or line == "_binned"):
             return self.json({"error": "bad line"}, 400)

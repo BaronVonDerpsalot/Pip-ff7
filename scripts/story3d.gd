@@ -229,6 +229,12 @@ func talk(id: String) -> void:
 		return
 	if not _npcs.has(id):
 		return
+	# A scene that `needs:` this person and hasn't played yet comes first: Pip can reach them without crossing its spot
+	# (from another square, say), and their everyday lines are written for after it.
+	for t: Dictionary in _triggers:
+		if t.get("needs", "") == id and _due(t):
+			await _start_trigger(t)
+			return
 	var def: Dictionary = _npcs[id]
 	var pick := pick_talk(def)
 	var spec: String = pick[0]
@@ -624,31 +630,37 @@ func check_triggers(pip: Vector2) -> void:
 	if busy:
 		return
 	for t: Dictionary in read_triggers():
-		var cs: String = t.get("cutscene", "")
-		if cs == "" or GameState.get_flag("cutscene:" + cs):
+		if not _due(t):
 			continue
 		var at: PackedStringArray = String(t.get("at", "0,0")).split(",")
 		if pip.distance_to(Vector2(float(at[0]), float(at[1]))) > float(t.get("radius", 6.0)):
 			continue
-		var when: String = t.get("when", "")
-		var gated := false
-		for chk in when.split("+", false):
-			if not QuestLog.passes(chk.strip_edges()):
-				gated = true
-		var quiet := float(t.get("quiet", 0.0))
-		if quiet > 0.0 and not (links_on and _free_s >= quiet and _host.call("free_to_chat") and not _host.call("road_chatting")):
-			continue  # it waits for a lull
-		if gated:
-			continue  # its story chapter hasn't opened (lines/story.txt)
-		var need: String = t.get("needs", "")
-		if need != "" and _where(need) == Vector3.INF:
-			continue  # that NPC's chunk hasn't been built yet
-		GameState.set_flag("cutscene:" + cs)
-		if t.get("moment", "") == "yes":
-			_play_skippable(cs)
-		else:
-			play(cs)
+		_start_trigger(t)
 		return
+
+
+## Whether a trigger's cutscene is still to play and may play now, leaving aside where Pip is.
+func _due(t: Dictionary) -> bool:
+	var cs: String = t.get("cutscene", "")
+	if cs == "" or GameState.get_flag("cutscene:" + cs):
+		return false
+	for chk in String(t.get("when", "")).split("+", false):
+		if not QuestLog.passes(chk.strip_edges()):
+			return false  # its story chapter hasn't opened (lines/story.txt)
+	var quiet := float(t.get("quiet", 0.0))
+	if quiet > 0.0 and not (links_on and _free_s >= quiet and _host.call("free_to_chat") and not _host.call("road_chatting")):
+		return false  # it waits for a lull
+	var need: String = t.get("needs", "")
+	return need == "" or _where(need) != Vector3.INF   # that NPC's chunk has to be built
+
+
+func _start_trigger(t: Dictionary) -> void:
+	var cs: String = t["cutscene"]
+	GameState.set_flag("cutscene:" + cs)
+	if t.get("moment", "") == "yes":
+		await _play_skippable(cs)
+	else:
+		await play(cs)
 
 
 func read_triggers() -> Array[Dictionary]:

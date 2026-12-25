@@ -3,7 +3,8 @@
 Double-click `tools\voice\studio\start.bat` on the PC (or `python tools/voice/studio/studio.py`). A page opens at
 http://localhost:8765 with every line still to record. Closing the black window stops it.
 
-- **The list** is `tools/voice/studio/script.json`. To ask him for a recording, add a line there (its part, a new id,
+- **The list** is `tools/voice/studio/script.json`, and `assets/voice/pip_lines.json` for his hellos and fart lines, which the
+  game reads too (`hello.md`, "Pip's lines"). To ask him for a recording, add a line there (its part, a new id,
   what to say, how to say it, how many takes) and commit. Never change or reuse an id that has recordings.
 - **The takes** are 24-bit mono WAVs in `..\kept-assets\voice\studio\<line id>\`, with `studio.json` beside them
   (ticked takes, notes, his own lines). Any account reads them from the PC's folder; a cloud session with the PC off
@@ -13,7 +14,10 @@ http://localhost:8765 with every line still to record. Closing the black window 
   picks between them without repeating: hellos and `pip_name` / `pip_mynameis` as `<line id>_1.wav`, `_2`…
   (`hello.md`); Hello snap as `<word>.wav`, `<word>_2.wav`… (`hello-snap.md`). His other noises with a place in
   the game are the `NOISES` in `use_takes.py`, played with `PipVoice.now`; the rest of the lines aren't played yet.
-- **Putting them in:** `python tools/voice/studio/use_takes.py` does the trimming, loudness and naming (ticked takes,
+- **Hearing them at once:** "Put my takes in the game" on the page trims and copies the takes the game has a place for into
+  `local_music/sfx/` on that PC (`use_takes.py --private`). Not in git, wins over the repo's, and a build made on that PC carries
+  them. Pressing it again does only the new ones. Hello snap's words aren't included.
+- **Putting them in the repo:** `python tools/voice/studio/use_takes.py` does the trimming, loudness and naming (ticked takes,
   else all), then import and commit the `.ogg` and `.import` files. The user's takes first went in 2026-12-24.
 - **Using a take in the game** means copying it into `assets/`, and the repo is public: ask the user first.
 - Nothing is deleted: "Bin" moves a take to `_binned\`.

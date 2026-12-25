@@ -115,7 +115,7 @@ func talk(box_top: bool) -> void:
 func _on_line(i: int, box: DialogueBox) -> void:
 	if box.speaker_at(i) == "Pip" and box.text_at(i).begins_with("HELLO"):
 		box.hush()  # not the gibberish as well
-		PipVoice.hello(_host, 3)
+		PipVoice.play(_host, ["hello_l3"], 1.0, 0.0)   # one everybody can hear is a hello, as the well sends it back
 		await get_tree().create_timer(ECHO_S).timeout
 		PipVoice.play(_host, ["hello_l3"], 0.72, -7.0)
 
