@@ -1,0 +1,357 @@
+# Silly things to poke (scripts/pokes/, docs/recipes/surprises.md). Same format as lines/slice.txt. Placeholder wording, not canon.
+# All of these are said in the air over whoever says them, one after another, except the post box's, which opens the usual window.
+# A number on the end is which time it is; after the last, they go round again from wherever that thing's script says.
+
+# --- The stone frog, Organ Courtyard (stone_frog_poke.gd). Every boop squeaks. frog_6 lets him go.
+== frog_1
+Pip: Boop.
+Stone frog: ...
+== frog_2
+Pip: He's SQUEAKY!
+== frog_3
+Stone frog: That was your foot.
+== frog_4
+Stone frog: I'm stone. Solid stone. Ask anyone.
+== frog_5
+Stone frog: Mind the valve.
+Pip: What's a valve?
+== frog_6
+Stone frog: Oh no.
+== frog_down
+Stone frog: Nobody saw that.
+Pip: I saw it!
+Stone frog: Nobody IMPORTANT saw that.
+== frog_up
+Stone frog: There. Solid stone.
+== frog_fart_1
+Stone frog: Ooh. I was getting low.
+== frog_fart_2
+Stone frog: That's PLENTY.
+
+# --- The festival drum, Bandstand Green (drum_poke.gd). It knocks five times and needs two back.
+== drum_ask
+Drum: ...
+== drum_one
+Drum: AND?
+== drum_done_1
+Pip: Bom BOM!
+Drum: Oh, thank you. Oh, that's better.
+== drum_done_2
+Drum: Lovely. Every time.
+== drum_done_3
+Drum: I had one stuck in me all winter once.
+== drum_left_1
+Drum: You can't just LEAVE it!
+== drum_left_2
+Drum: PLEASE.
+== drum_fart
+Drum: ...I'll allow it.
+
+# --- The registration desk, Hall Square (desk_poke.gd). There's nobody at it. The board on top counts up as these go by.
+== desk_1
+Pip: Hello!
+Desk: Take a ticket.
+Pip: I got TWELVE!
+== desk_2
+Desk: Number four!
+Desk: ...No four.
+== desk_3
+Desk: Number five! Five's gone home.
+== desk_4
+Desk: Number six!
+Pip: Is it twelve yet?
+Desk: It's six.
+== desk_5
+Desk: Number seven! Seven's been told not to come back.
+== desk_6
+Desk: Number eight! You didn't see anything, eight.
+== desk_7
+Desk: Number ten!
+Pip: What about nine?
+Desk: Seven ate nine. We don't talk about it.
+== desk_8
+Desk: Number eleven! Bet that got your hopes up.
+== desk_9
+Desk: Number twelve!
+Pip: That's ME! I'm TWELVE!
+Desk: How can I help?
+Pip: ...Can I have a ticket, please?
+Desk: Certainly. You're number forty.
+== desk_10
+Desk: Closed for lunch.
+== desk_11
+Desk: Still lunch.
+== desk_12
+Desk: It's a very big sandwich.
+== desk_fart_1
+Desk: There's a form for that.
+== desk_fart_2
+Desk: You'll want the desk outside.
+
+# --- Test Your Wind, Festival Games (striker_poke.gd). Talk only hits it. The numbers it calls out are in the script.
+== striker_1
+Pip: HYAH!
+Machine: With your HANDS? Oh dear.
+== striker_2
+Machine: Test your WIND, it says. Your WIND.
+== striker_3
+Pip: HYAAAH!
+Machine: Hands are for waving. What else have you got?
+== striker_fart_1
+Machine: A bit damp.
+== striker_fart_2
+Machine: Ooh. Blustery.
+== striker_fart_3
+Machine: Hold on to your hats!
+== striker_win
+Machine: ...It's never done that before.
+Pip: I'm the WINDIEST!
+== striker_land
+Machine: Found it.
+
+# --- The steamer, Dumpling Quarter (steamer_poke.gd). Three baskets, a dumpling in each.
+== steamer_1
+Top dumpling: Do you MIND? We're steaming.
+== steamer_2
+Middle dumpling: Shut the lid! You're letting the hot out!
+== steamer_3
+Bottom dumpling: Is it our turn yet?
+Pip: Your turn for what?
+Bottom dumpling: I don't know! They won't say! It's a SURPRISE!
+== steamer_4
+Top dumpling: Room for one more, if you like.
+Pip: What happens after?
+Top dumpling: After what?
+Middle dumpling: ...After?
+== steamer_5
+Middle dumpling: We've talked about it, and we're not going to think about it.
+== steamer_fart_1
+Top dumpling: Who put CABBAGE in?
+== steamer_fart_2
+Bottom dumpling: That's not one of ours!
+
+# --- The mushroom choir, Old Willow and the Reed Shallows (choir_poke.gd). Each press is the next note.
+== choir_end_1
+Big mushroom: And... rest.
+Big mushroom: You can stop now.
+Big mushroom: He'll stop.
+Little mushroom: Sorry. I was enjoying it.
+== choir_end_2
+Little mushroom: Did I come in late?
+Big mushroom: You came in yesterday.
+== choir_end_3
+Big mushroom: Beautiful. Let's never do it again.
+Little mushroom: Again?
+== choir_fart_1
+Big mushroom: Who was THAT?
+Little mushroom: The bass.
+== choir_fart_2
+Big mushroom: Once more, from the bottom.
+
+# --- The post box, Lantern Row (post_box_poke.gd). In the window, because he has a choice. post_2 to post_4 go round.
+== post_1
+Post box: Aaaaaah.
+Pip [worried]: Are you poorly?
+Post box: I'm OPEN. Put something in.
+> Post a leaf -> post_leaf
+> Post a hello -> post_hello
+> Post your hand -> post_hand
+== post_2
+Post box: I had one yesterday that was all commas. I couldn't finish it.
+> Post a leaf -> post_leaf
+> Post a hello -> post_hello
+> Post your hand -> post_hand
+== post_3
+Post box: I don't READ them. I TASTE them. The sad ones are salty.
+> Post a leaf -> post_leaf
+> Post a hello -> post_hello
+> Post your hand -> post_hand
+== post_4
+Post box: Somebody posted a sandwich once. No name, no address. Best letter I ever had.
+> Post a leaf -> post_leaf
+> Post a hello -> post_hello
+> Post your hand -> post_hand
+== post_leaf
+(Munch.)
+Post box: Crunchy. Who's it for?
+Pip [happy]: Anybody!
+Post box: Oh, him. He gets a LOT of post.
+== post_hello
+Pip [happy]: HELLOOO!
+(Gulp.)
+Post box: That'll be there by Thursday.
+== post_hand
+Post box: Mmmf.
+Pip [surprised]: That's my HAND!
+Post box: Whoof iff ip FOR?
+Pip [worried]: It's for ME!
+(Ptoo.)
+Post box: Then what are you posting it for?
+== post_hello_back
+Post box: Delivery!
+== post_fart_1
+Post box: Air mail!
+== post_fart_2
+Post box: Return to sender.
+
+# --- The gentleman nobody can see, Waiting Benches (unseen_poke.gd).
+== unseen_1
+Pip: A hat!
+Unseen gentleman: This seat's taken.
+== unseen_2
+Unseen gentleman: I'm sitting HERE.
+Pip: Where?
+Unseen gentleman: HERE. Between the hat and the newspaper.
+== unseen_3
+Unseen gentleman: Invisible. Since Tuesday. You're the first to notice.
+== unseen_4
+Unseen gentleman: I did go to the doctor. He said he couldn't see me.
+== unseen_5
+Pip: Are you sad about it?
+Unseen gentleman: No, no. This is my happy face.
+== unseen_6
+Unseen gentleman: That's my knee.
+Pip: Sorry!
+Unseen gentleman: That is NOT my knee.
+== unseen_7
+Unseen gentleman: And I'd just had my hair done.
+Pip: It looks nice!
+Unseen gentleman: ...Do you know, you're the only one who's said.
+== unseen_fart_1
+Unseen gentleman: I'm invisible, not DEAD.
+== unseen_fart_2
+Unseen gentleman: I've gone GREEN. You can't tell. But I have.
+
+# --- The door in the middle of Pipe Hill (doors_poke.gd). Each press opens the next one in. doors_in_1 to 3 are whoever's at the end.
+== doors_1
+Pip: Knock knock!
+Pip: ...It's another door!
+== doors_2
+Pip: It's a door in a DOOR!
+== doors_3
+Pip: They're getting smaller!
+== doors_4
+Pip: It's so LITTLE.
+== doors_in_1
+Tiny voice: WHAT.
+Pip: Hello!
+Tiny voice: I'm in the BATH.
+Tiny voice: Shut it. Shut ALL of them.
+== doors_in_2
+Tiny voice: Did you KNOCK?
+Pip: Five times!
+Tiny voice: I thought that was weather.
+== doors_in_3
+Tiny voice: Come in, then.
+Pip: I don't fit!
+Tiny voice: No. That's what all the doors are for.
+== doors_fart_1
+Tiny voice: NOT TODAY, THANK YOU.
+== doors_fart_2
+Tiny voice: It came through the KEYHOLE.
+
+# --- The signpost that points at him, Awning Maze and Reed Row Crossing (signpost_poke.gd). What its arms say is in the script.
+== signpost_1
+Pip: Why's it pointing at ME?
+
+# --- The gong, Festival Kitchen (gong_poke.gd). What its board says is in the script.
+== gong_1
+Pip: Bong?
+== gong_dud
+Pip: ...Oh.
+
+# --- The turnip patch, Toad's Cottage (turnip_poke.gd). turnip_4 is a very long one, turnip_5 is all of them.
+== turnip_1
+Turnip: Do you MIND?
+== turnip_2
+Turnip: I'm not DONE yet!
+== turnip_3
+Turnip: Is it Tuesday?
+Pip: I don't think so.
+Turnip: Then put me BACK.
+== turnip_4
+Pip: It keeps GOING!
+Turnip: I've been here a while.
+== turnip_5
+Turnips: He's doing us one at a time.
+Turnips: Act like carrots.
+== turnip_fart_1
+Turnip: ...Has it gone?
+== turnip_fart_2
+Turnip: ...It has NOT gone.
+
+# --- The bale of hay, Picnic Bank (hay_poke.gd). It isn't one.
+== hay_1
+Pip: Hey!
+Hay: Hay.
+Pip: No, HEY!
+Hay: No. Hay.
+== hay_2
+Pip: Are you a sheep?
+Hay: I'm hay.
+== hay_3
+Pip: Hay doesn't talk.
+Hay: ...
+Hay: Correct.
+== hay_4
+Pip: What does hay say?
+Hay: Baa.
+Hay: HAY. It says HAY.
+== hay_5
+Hay: That was the wind.
+== hay_6
+Hay: Has he gone?
+Pip: No!
+Hay: Hay.
+== hay_fart_1
+Hay: THAT isn't hay.
+== hay_fart_2
+Hay: I can't move. I'm hay. This is AWFUL.
+
+# --- The balloon, Bathhouse Forecourt (balloon_poke.gd). Talk only worries it; four farts and it's off.
+== balloon_1
+Balloon: Show me your hands. Any pins?
+Pip: No pins!
+== balloon_2
+Balloon: Careful. I'm ALL skin.
+== balloon_3
+Pip: What's inside you?
+Balloon: I've never dared ask.
+== balloon_4
+Balloon: I'd be bigger, if somebody had the puff.
+== balloon_fart_1
+Balloon: Ooh! What was THAT?
+== balloon_fart_2
+Balloon: Again! Do that again!
+== balloon_fart_3
+Balloon: I can see my HOUSE!
+== balloon_go
+Balloon: I'M FREEEEEEE!
+Pip: BYE!
+== balloon_back
+Balloon: It's just more sky.
+Pip: What was it like?
+Balloon: Birds. All of them pointy.
+
+# --- The mud bubble, the Prologue's lily pad pool (marsh_bubble.gd). In the window. bubble_after_1 and 2 take turns.
+== bubble_1
+(There's a bubble in the mud. It's looking at him, as much as a bubble can.)
+Pip [happy]: Poke.
+(PFFFRRRT.)
+Pip [surprised]: That wasn't me!
+Pip [worried]: ...I don't THINK that was me.
+== bubble_2
+Pip [neutral]: Poke.
+(PFFFRRRT.)
+Pip [happy]: Same to YOU!
+== bubble_3
+(This time Pip goes very, very slowly.)
+(...)
+(PFFFRRRT.)
+Pip [angry]: I hadn't even TOUCHED it!
+== bubble_after_1
+(PFFFRRRT.)
+Pip [happy]: Bless you.
+== bubble_after_2
+(PFFFRRRT.)
+Pip [neutral]: It's got better at it.

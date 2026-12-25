@@ -26,7 +26,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | make or change the music video, or film any cinematic in the 3D village | `music-video.md` |
 | build a room Pip can walk into, or change one of them, or add a lost thing | `rooms.md` |
 | change the rope seller's quest, or lay anything thin on the paving | `rope-walk.md` |
-| add or change a surprise, a running gag or a set piece in the town | `surprises.md` |
+| add or change a surprise, a running gag, a thing to poke or a set piece in the town | `surprises.md` |
 | change Pip's freestyle rap, its words or its listening program | `rap.md` |
 | put a joke or a memory on a wall as graffiti | `graffiti.md` |
 | add to or change the lore glossary in the pause menu | `glossary.md` |

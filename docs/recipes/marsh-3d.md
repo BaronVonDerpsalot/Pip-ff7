@@ -23,6 +23,7 @@ look, and they are by default (the user's yes, DECISIONS 2026-12-22). The painti
   in talks she has a line in, a bright light otherwise (`on_stage`, `form`). Wickwater's is `FireflyCompanion`. The
   painted screens keep the drawn `FireflyFollower`, which still decides where she flies.
 - The dustbin at the pool's dead end is `MarshBin` (`scripts/marsh_bin.gd`), placed by `bin` in `PLACES`; 3D only.
+- The mud bubble at the edge of the pool is `MarshBubble` (`scripts/pokes/marsh_bubble.gd`), placed by `bubble` there; 3D only.
 - Pip's own footprints and splashes are `MarshSteps` (`scripts/marsh_steps.gd`), here and on the walk to Wickwater. Two draws in
   all, none on Low. Pictures: `tools/marsh_steps_probe`.
 - Steps made for these scenes (`lines/cutscenes.txt`, top): `wipe`, `prop <name> pocket <who>`, `prop <name> held <who>`

@@ -167,3 +167,35 @@ func test_the_dead_ends_bin() -> void:
 	pool.queue_free()
 	await frames(2)
 	GameState.reset()
+
+
+## The mud bubble by the pool (THE-334): he can get to it, it has something new to say each time, and it leaves him free.
+func test_the_mud_bubble() -> void:
+	GameState.reset()
+	var ways: SmokeTest = (load("res://tests/test_ways_through.gd") as GDScript).new()
+	add_child(ways)
+	var pool := await _open(POOL)
+	var bubble := pool.get_node_or_null("World/MarshBubble") as MarshBubble
+	check(bubble != null, "no mud bubble at the pool")
+	if bubble == null:
+		return
+	var seen: Dictionary = ways.call("_reach", pool, (pool.get_node("Entries").get_child(0) as Node2D).position)
+	var spot := Vector2.INF
+	for c: Vector2i in seen:
+		pool.pip.position = Vector2(c * 4)
+		if bubble._distance() < MarshBin.REACH * 0.8:
+			spot = Vector2(c * 4)
+			break
+	check(spot != Vector2.INF, "Pip can't get to the mud bubble")
+	ways.queue_free()
+	pool.pip.position = spot
+	await frames(5)
+	for i in MarshBubble.TALKS + MarshBubble.AFTERS + 1:
+		check(bubble.in_reach(), "the bubble can't be poked from beside it")
+		bubble.search()
+		check(DialogueBox.is_open(get_tree()), "poke %d of the bubble has no words" % (i + 1))
+		await _mash_until(func() -> bool: return not bubble._busy, 900)
+	check(not pool.pip.talking, "Pip is still talking to a bubble")
+	pool.queue_free()
+	await frames(2)
+	GameState.reset()
