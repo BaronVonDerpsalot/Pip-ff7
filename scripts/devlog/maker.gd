@@ -14,13 +14,16 @@ const HEAD_R := 0.22
 const HEAD_UP := 0.86  # hips to the middle of his head
 const NECK_UP := 0.66  # hips to the top of the stump
 const HIPS := 0.92
+const WAIST := HIPS - 0.12  # where his back starts to curve
+const WAIST_LONG := 0.5
 const SKIN := Color(0.93, 0.6, 0.45)
 const DEAD := Color(0.66, 0.74, 0.62)
 ## What goes, and how far through the build-up it goes.
-const LEAVES := [[0.1, "forehead"], [0.2, "hat"], [0.35, "beard"], [0.45, "ears"], [0.6, "teeth"], [0.72, "hair"], [0.84, "face"]]
+const LEAVES := [[0.1, "forehead"], [0.2, "hat"], [0.35, "beard"], [0.45, "ears"], [0.6, "teeth"], [0.66, "back"], [0.72, "hair"], [0.84, "face"]]
 
 var damage := 0.0
 var headless := false
+var snapped := false  # until then he bends like anyone else
 var gone := {}
 var cans := 0
 var spine := Node3D.new()
@@ -33,6 +36,8 @@ var _parts := {}
 var _under: MeshInstance3D  # what's behind the hair, the beard and the face
 var _headwork: Array[MeshInstance3D] = []
 var _body: Array[MeshInstance3D] = []
+var _legs: MeshInstance3D
+var _torso: MeshInstance3D
 var _squash := 0.0
 var _lean := 0.0
 var _arm_swing := 0.0
@@ -41,10 +46,14 @@ var _arm_speed := 0.0
 
 func _ready() -> void:
 	var bits_of := MODEL.instantiate()
-	_body.append(_bit(bits_of, "legs", self))
+	_legs = _bit(bits_of, "legs", self)
+	_torso = _bit(bits_of, "torso", self)  # not under the spine: the shader bends it
+	_torso.position.y = HIPS
+	for m: MeshInstance3D in [_legs, _torso]:
+		m.extra_cull_margin = 1.0
+		_body.append(m)
 	spine.position.y = HIPS
 	add_child(spine)
-	_body.append(_bit(bits_of, "torso", spine))
 	for called: String in ["arm_l", "arm_r"]:
 		var arm := Node3D.new()
 		arm.position = (bits_of.find_child(called, true, false) as Node3D).position
@@ -128,16 +137,52 @@ func swing(k: float, tremble := 0.0) -> void:
 		reach = NECK_UP
 		stand = -0.52 + dent
 	position.x = lerpf(position.x, stand, 0.08)
-	var touch := asin(clampf((-position.x + dent - front) / reach, 0.1, 0.98))
+	var touch := _touch(-position.x + dent - front, reach)
 	var before := _lean
 	_lean = touch * k if k > 0.0 else 0.95 * k
-	spine.rotation.z = -_lean + randf_range(-tremble, tremble)
+	bend(_lean - randf_range(-tremble, tremble))
 	head.rotation.z = -0.32 * maxf(k, 0.0) - 0.35 * minf(k, 0.0) * -1.0
 	# The arms are along for the ride: a pendulum pushed about by the swing.
 	_arm_speed += (-_arm_swing * 60.0 - _arm_speed * 4.0 + (_lean - before) * 900.0) * 0.033
 	_arm_swing = clampf(_arm_swing + _arm_speed * 0.033, -1.0, 1.2)
 	for i in 2:
 		arms[i].rotation.z = _lean + _arm_swing * (0.9 if i else 1.1)
+
+
+## Leans him `angle` towards the wall: the legs and torso curve in the shader, and the spine node (head and arms) rides on top.
+func bend(angle: float) -> void:
+	var from := HIPS if snapped else WAIST
+	var long := 0.0 if snapped else WAIST_LONG
+	for m: MeshInstance3D in [_legs, _torso]:
+		for mat: ShaderMaterial in [m.material_override, m.material_override.next_pass]:
+			mat.set_shader_parameter("bend", 0.0 if snapped and m == _legs else angle)
+			mat.set_shader_parameter("bend_from", from)
+			mat.set_shader_parameter("bend_long", long)
+			mat.set_shader_parameter("bend_base", m.position.y)
+	var end := Vector2(0.0, from)
+	if long > 0.0 and absf(angle) > 0.001:
+		end += Vector2(1.0 - cos(angle), sin(angle)) * long / angle
+	else:
+		end.y += long
+	var over := Vector2(sin(angle), cos(angle)) * (HIPS - from - long)
+	spine.position = Vector3(end.x + over.x, end.y + over.y, 0.0)
+	spine.rotation.z = -angle
+
+
+## The lean that puts something `up` above his hips `out` in front of his feet.
+func _touch(out: float, up: float) -> float:
+	if snapped:
+		return asin(clampf(out / up, 0.1, 0.98))
+	var low := 0.1
+	var high := 1.45
+	for i in 12:
+		var a := (low + high) / 2.0
+		var at := (1.0 - cos(a)) * WAIST_LONG / a + sin(a) * (HIPS + up - WAIST - WAIST_LONG)
+		if at < out:
+			low = a
+		else:
+			high = a
+	return (low + high) / 2.0
 
 
 ## Forehead meets plaster. Anything due to leave, leaves.
@@ -163,6 +208,8 @@ func hit(force: float) -> void:
 
 func _leave(what: String, force: float) -> void:
 	gone[what] = true
+	if what == "back":
+		snapped = true
 	if what in ["beard", "hair", "face"]:
 		_under.visible = true
 	if _parts.has(what):

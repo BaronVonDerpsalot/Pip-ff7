@@ -24,7 +24,7 @@ stats are still in `tools/devlog_credits/`. The Christmas ending is a different 
 - **Music**: `make_music.py` makes three tracks from nothing (the only borrowed tune is "Jingle Bells", 1857), so there's no licence.
   For another track, put the ogg and a `.json` beside it with its bpm, first beat, and the bars where the parts start.
 - **Villagers**: `CAST` in `party.gd`; after `PATIENT` of them they land every beat. **Claude**: `claude.gd` (the computer at his side, a starburst on its screen, until it gets up), landing `CLAUDE_BEFORE` beats
-  before the credits. **The maker**: `maker.gd`; a real model keeps `swing`, `hit`, `lose_head` and `damage`.
+  before the credits. **The maker**: `maker.gd`; a real model keeps `swing`, `bend`, `hit`, `lose_head` and `damage`. His back curves in the two shaders (`bend`, `bend_from`, `bend_long`) until `back` in `LEAVES`, when it turns into the old hinge at the hips on purpose.
 
 ## Known gaps
 - `art`: the computer with cables for hair, the room, the jacket, scarf and goggles are boxes and balls. Pip's
