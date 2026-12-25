@@ -138,7 +138,8 @@ static func paths(ids: Array) -> Array[String]:
 
 ## Everything that can stand in the town and is switched on: the files, for loading ahead.
 static func town_paths() -> Array[String]:
-	var ids: Array = SQUIRRELS + OTHERS + ["stall_a", "stall_b", "barrel", "crate", "bench", "rock_mossy", "festival_arch", "foot_bath", "game_stall"]
+	var ids: Array = SQUIRRELS + OTHERS + ["stall_a", "stall_b", "barrel", "crate", "bench", "rock_mossy", "festival_arch", "foot_bath", "game_stall",
+			"zorb_mushroom", "zorb_bale", "zorb_sheep_loaf"]   # the last three are Pokes'
 	for s in SHAPES:
 		ids.append(s["id"])
 	for some: Array in EXTRAS.values():

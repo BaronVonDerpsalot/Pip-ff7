@@ -80,6 +80,8 @@ ALIASES |= {"frog": "drummer", "badger": "tamsin", "market badger": "tamsin", "b
 ALIASES |= {"moth": "ottoline", "hedgehog": "dorrit", "newt": "fenwick", "owl": "teeterlow", "otter": "barnaby", "goat": "wendle", "ox": "hobb"}
 # and the storyteller on the soap box (lines/nanny_thrupp.txt)
 ALIASES |= {"nanny thrupp": "bulratha"}
+# and the post box (lines/pokes.txt)
+ALIASES |= {"post box": "teeterlow"}
 
 # mood: semitones, syllable length, gap between syllables, all relative to the character
 MOODS = {"neutral": (0, 1.0, 1.0), "happy": (2, 0.9, 0.8), "grumpy": (-2, 1.05, 1.2),
