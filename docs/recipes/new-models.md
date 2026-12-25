@@ -31,9 +31,12 @@ Meshy's bones the kit's names, and cuts triangles as far as the shape allows. It
   ink, no import needed. Rigged characters with a scaled skeleton (the frog) come out black there: use `tools/new_models/sheet.gd`.
 - **A cut character must be measured moving**, not only standing: `mangle_check` (`character-rigs.md`) before and after. At 6,000
   the frog, the slim frog and the mouse child held; the hedgehog, the frog granny and the cel squirrel stretched more, so leave those.
+- **Then set how its picture is stored:** import, run `python3 tools/art/model_textures.py`, import again (`loading.md`, "Model pictures").
 - **What to slim first:** `tools/art3d/tally.tscn` (headless) adds up triangles by model file where Pip stands. Size alone
   misleads: a 12,500-triangle frog standing 48 times costs more than any house. The ink line doubles every model, and that
   copy has no simpler version for the distance.
+- **Meshy paints what it never saw pure magenta** (2026-12-25): the bathhouse stood in the town with a pink patch by its door for
+  three days. `ready.py` paints it over with the nearest real colour, and `--check` prints PINK for any model that has it.
 - Leaf and petal cards can't be cut this way: `Flower_4_Group` (1,690 triangles, about 600 placed) loses its petals.
 
 ## Which tool makes it
@@ -43,6 +46,10 @@ Meshy's bones the kit's names, and cuts triangles as far as the shape allows. It
 | Something `ready.py` can't get under budget (thin awnings, many loose parts) | the same with `meshy-smart-topology-latest` (T3 preview), quads | 20 |
 | Characters | `meshy-t2.5` + `meshy-n1`, then `rig_model` | 15 + 5 |
 | Wells, carts, plain boxes | TRELLIS.2 on a pod; it tore the curved roofs (`house-models.md`) | pod time |
+
+**Look at a T3 model from all sides before using it** (2026-12-25): the bakery (`town3d/shop`, 30,000 triangles, 23,125 after
+`ready.py`) came back from T3 at 6,930 with pieces of wall and roof missing, so it wasn't used. The bathhouse was fine. The front
+and Meshy's thumbnail hardly show it: photograph it with `side_by_side.tscn` at `--yaw=-35` and `--yaw=145`.
 
 Why not T3 for everything: the T3 bathhouse is 5,696 triangles, and the t2.5 one we already had goes to 8,870 for
 free with nothing visible lost, and to 5,699 (`--target`) with only small trim missing. Prices from Meshy's own balance call, 2026-12-25; look again before a batch.

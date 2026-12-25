@@ -176,6 +176,33 @@ def cut(glb, budget, tol, forced):
     return "99%% of the surface moved under %.2f%%, %.3f%% of it moved far, area %.2f" % seen
 
 
+def holes(im):
+    """Where the picture is the pure magenta Meshy leaves on parts it never saw (a whole patch of it under the bathhouse)."""
+    import numpy as np
+    from scipy import ndimage
+    p = np.asarray(im.convert("RGB")).astype(int)
+    core = (np.minimum(p[..., 0], p[..., 2]) > 130) & (p[..., 1] < 30) & (abs(p[..., 0] - p[..., 2]) < 40)
+    if core.mean() < 0.0005:
+        return None
+    blush = np.minimum(p[..., 0], p[..., 2]) - p[..., 1] > 12   # the pink the picture's own blur left round the patch
+    return ndimage.binary_dilation(core, iterations=3) | (ndimage.binary_dilation(core, iterations=16) & blush)
+
+
+def fill_holes(im):
+    """Paints them with the nearest colour that is really there, darkened a little: they are always in shadowed places."""
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+    bad = holes(im)
+    if bad is None:
+        return im
+    p = np.asarray(im).copy()
+    row, col = ndimage.distance_transform_edt(bad, return_distances=False, return_indices=True)
+    p[bad, :3] = (p[row, col][bad, :3] * 0.8).astype(p.dtype)
+    print(f"  painted over {bad.mean() * 100:.1f}% of the picture: Meshy left it magenta")
+    return Image.fromarray(p)
+
+
 def tidy_materials(glb, size, name):
     from PIL import Image
     js = glb.js
@@ -194,7 +221,7 @@ def tidy_materials(glb, size, name):
         old = js["images"][js["textures"][t]["source"]]
         im = Image.open(io.BytesIO(glb.blobs[old["bufferView"]]))
         clear = im.mode in ("RGBA", "LA") and im.getchannel("A").getextrema()[0] < 255
-        im = im.convert("RGBA" if clear else "RGB")
+        im = fill_holes(im.convert("RGBA" if clear else "RGB"))
         if max(im.size) > size:
             im.thumbnail((size, size), Image.LANCZOS)
         buf = io.BytesIO()
@@ -203,7 +230,7 @@ def tidy_materials(glb, size, name):
         js["bufferViews"].append({"buffer": 0})
         textures.append({**js["textures"][t], "source": len(images)})
         images.append({"bufferView": len(glb.blobs) - 1, "mimeType": "image/png" if clear else "image/jpeg",
-            "name": name + "_base" + (str(len(images)) if images else "")})
+            **({"name": name + "_base" + (str(len(images)) if images else "")} if name else {})})
     for m in js.get("materials", []):
         for slot in (m["pbrMetallicRoughness"].get("baseColorTexture"), m.get("emissiveTexture")):
             if slot:
@@ -216,12 +243,12 @@ def ready(a):
     glb = Glb(a.src)
     tris, px = BUDGET[a.kind]
     tris = a.budget or tris
-    before, name = glb.triangles(), a.name or os.path.basename(a.dst).rsplit(".", 1)[0]
+    before = glb.triangles()
     for n in glb.js.get("nodes", []):
         if n.get("name", "").startswith("mixamorig:"):
             n["name"] = MIXAMO_TO_KIT.get(n["name"][10:], n["name"][10:])
     if not a.keep_picture:
-        tidy_materials(glb, a.px or px, name)
+        tidy_materials(glb, a.px or px, a.name)
     said = cut(glb, tris, a.tol, a.target)
     glb.write(a.dst)
     after = glb.triangles()
@@ -247,7 +274,16 @@ def check(files):
             over.append((glb.triangles() / BUDGET[kind][0], f, kind, glb.triangles()))
     for r, f, kind, n in sorted(over, reverse=True):
         print(f"OVER {f}: {n} triangles, {r:.1f} times the {kind} budget")
-    print(f"{len(files)} models, {len(over)} over budget")
+    pink = []
+    for f in files:
+        glb = Glb(f)
+        from PIL import Image
+        for x in glb.js.get("images", []):
+            if "bufferView" in x and holes(Image.open(io.BytesIO(glb.blobs[x["bufferView"]]))) is not None:
+                pink.append(f)
+    for f in pink:
+        print(f"PINK {f}: Meshy's magenta filler is in its picture")
+    print(f"{len(files)} models, {len(over)} over budget, {len(pink)} with magenta filler")
 
 
 def main():
@@ -257,7 +293,7 @@ def main():
     ap.add_argument("kind", choices=BUDGET)
     ap.add_argument("src")
     ap.add_argument("dst")
-    ap.add_argument("--name", default="", help="names the picture inside the file (Godot names its texture after it)")
+    ap.add_argument("--name", default="", help="names the picture inside the file; without it Godot calls the texture <file>_0")
     ap.add_argument("--px", type=int, default=0)
     ap.add_argument("--tol", type=float, default=0.35)
     ap.add_argument("--budget", type=int, default=0, help="aim lower than the kind's own budget, still inside --tol")
