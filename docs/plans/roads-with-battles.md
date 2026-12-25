@@ -1,6 +1,6 @@
 # Roads between districts: the painted look, with fights on them
 
-Plan of 2026-12-25 for THE-276, a proposal for the user to correct. Nothing is built. Only the lines marked **Decided** have a line in `docs/DECISIONS.md`; the rest waits for the user's yes.
+Plan of 2026-12-25 for THE-276, a proposal for the user to correct. Nothing is built. Lines marked **Decided** or **Picked** are in `docs/DECISIONS.md`. The user has said yes to building the first road once three polish issues are closed.
 
 **In short:** the long roads between Wickwater's districts get the painted trees and high camera of the land before Wickwater. Foes stand on them where Pip can see them, so he can fight, sneak past or run. Most of the battle system is already built and in the game's code. The new work is the roads' look, and starting a fight without reloading the town. One road is built first, and the user plays it before the rest.
 
@@ -90,9 +90,9 @@ No Meshy or RunPod in any of them. Christine's copies stay without fights until 
 - **Three closed.** Five of the seven only wait for the user to play and say yes: mushroom stacking (THE-16), stone skimming (THE-232), the lake (THE-234), skip and easy mode (THE-271) and the light in the bluebells (THE-278). The other two are the cartridge (THE-259) and the headbutting dev log (THE-265).
 - **Or the user's waiver in words** for this one piece of work, logged in DECISIONS.
 
-## Open for the user
+## Asked and picked
 1. ~~How fights start~~: picked 2026-12-25, foes he can see.
 2. ~~What is at stake~~: picked 2026-12-25, the crossing.
-3. When to start: after three polish issues close, or now with the cap waived.
+3. ~~When to start~~: picked 2026-12-25, once three polish issues are closed.
 
 Not asked, easy to change once the first road is played: which road is first, how many foes, the camera's height, and which roads stay safe.
