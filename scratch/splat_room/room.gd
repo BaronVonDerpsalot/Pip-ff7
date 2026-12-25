@@ -93,38 +93,16 @@ func _put_pip(at: Vector2) -> void:
 
 func _make_pip() -> void:
 	add_child(_pip)
-	var model := (load("res://pip/pip_live.glb") as PackedScene).instantiate() as Node3D
+	var model := PipLive3D.MODEL.instantiate() as Node3D
 	model.scale = Vector3.ONE * PIP_SCALE
 	_pip.add_child(model)
-	_dress(model)
+	var dresser := PipLive3D.new()
+	dresser._dress(model)
+	_hull = dresser._hull_mat
+	dresser.free()
 	_anim = model.get_node("AnimationPlayer") as AnimationPlayer
 	PipLoops.learn(_anim)
 	_anim.play("pip_idle")
-
-
-## As PipLive3D dresses him in the game.
-func _dress(node: Node) -> void:
-	if node is MeshInstance3D:
-		var mi := node as MeshInstance3D
-		for i in mi.mesh.get_surface_count():
-			var src := mi.mesh.surface_get_material(i)
-			var kind := src.resource_name if src else ""
-			var mat := ShaderMaterial.new()
-			mat.shader = load("res://pip/pip_toon.gdshader")
-			if kind.begins_with("pip_eye"):
-				mat.set_shader_parameter("use_texture", false)
-				mat.set_shader_parameter("flat_tone", true)
-				mat.set_shader_parameter("base_colour", (src as BaseMaterial3D).albedo_color if src is BaseMaterial3D else Color.WHITE)
-			elif kind == "pip_brow":
-				mat.set_shader_parameter("base_tex", load("res://pip/pip_live_pip texture.png"))
-			else:
-				mat.set_shader_parameter("base_tex", load("res://pip/pip_live_pip_base_belly.png"))
-				_hull = ShaderMaterial.new()
-				_hull.shader = load("res://pip/pip_hull.gdshader")
-				mat.next_pass = _hull
-			mi.set_surface_override_material(i, mat)
-	for child in node.get_children():
-		_dress(child)
 
 
 func _make_ui() -> void:
@@ -151,7 +129,7 @@ func _make_ui() -> void:
 	column.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	column.position += Vector2(-420, 28)
 	layer.add_child(column)
-	for row: Array in [["measure", _measure], ["share", _next_share], ["sharp", _next_sharp], ["floor", _swap_floor], ["feet", _swap_feet], ["boxes", _show_boxes]]:
+	for row: Array in [["measure", _measure], ["share", _next_share], ["sharp", _next_sharp], ["floor", _swap_floor], ["feet", _swap_feet], ["boxes", _show_boxes], ["race", _race]]:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(372, 62)
 		b.add_theme_font_size_override("font_size", 25)
@@ -182,11 +160,17 @@ func _name_buttons() -> void:
 		"floor": "Floor: %s" % ("bumpy" if _bumpy else "smooth"),
 		"feet": "Feet: %s" % ("one flat floor" if _flat else "follow the floor"),
 		"boxes": "Boxes: %s" % ("shown" if _boxes else "hidden"),
+		"race": "Race the toy kart",
 	}
 	var n := 1
 	for key: String in names:
 		(_buttons[key] as Button).text = ("%d  " % n if keys else "") + names[key]
 		n += 1
+
+
+func _race() -> void:
+	if not _measuring:
+		get_tree().change_scene_to_file("res://race.tscn")
 
 
 func _next_share() -> void:

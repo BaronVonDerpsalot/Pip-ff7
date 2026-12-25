@@ -1,6 +1,8 @@
 # Made by setup.sh, native/build.sh and Godot; the room belongs to its author and is fetched, not kept here.
 pip/
 room/
+kart/
+course.png
 bin/
 export_presets.cfg
 *.import

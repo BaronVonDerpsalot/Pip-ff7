@@ -1,6 +1,6 @@
 # Pip in a Gaussian splat room: a test (THE-339)
 
-Can Pip run about a room made of splats at a decent frame rate on the user's PC (GTX 1050 Ti Max-Q) and a Galaxy S23? This is a Godot project of its own, so nothing here reaches the game or Christine's copy.
+Can Pip run about a room made of splats at a decent frame rate on the user's PC (GTX 1050 Ti Max-Q) and a Galaxy S23? And what is it like to race a toy kart round one? This is a Godot project of its own, so nothing here reaches the game or Christine's copy.
 
 ## Run it
 1. `GODOT=... NDK=... native/build.sh` makes the sorter for Linux, Windows and Android.
@@ -16,7 +16,17 @@ Buttons 1 to 6 on the screen (or the keys): measure, how many splats, sharpness,
 - **Floor and boxes** (`prep.py`): the floor's height every 5 cm comes from the splats, smoothed, and Pip's feet and shadow follow it. Everything 10 to 80 cm up is furniture, as tall as it really is, so he can jump on it. Only the walls are traced by hand (`WALLS`), because scans have holes in them.
 - **Bumpy floor**: the same room with up to 4.5 cm of bumps put in. The floor was measured back to within half a centimetre on average.
 
+## The race
+`race.tscn` opens first; `room.tscn` (Pip walking) is a button away in each. Pip's kart from the game's test drive (THE-336) is raced round the furniture as a toy.
+- **Driving**: `setup.sh` copies the game's own `kart_body`, `kart_course`, `kart_model` and `kart_pip` untouched. They work in the kart's own metres, under a node scaled by `TOY` (0.08: a kart about 8 cm wide). `pip_dress.gd` stands in for the game's `PipLive3D`.
+- **The lap** (`course.py`): drawn by hand as points in the room (`LAP`), then made only as wide as the nearest leg or pot between 3 and 20 cm up allows. It writes `course.png` to check. For another room, redraw `LAP` and `heights()`.
+- **Heights** come from the lap and not the splats' floor: two flat floors and boards over the door sill. That lets the kart fly off the step.
+- **Camera**: kept between the lap's edges, so it can't end up in a chair leg.
+- `-- --laps` has the bot drive the race with no picture and print the times; `-- --shots=<folder> --from=5` takes five pictures from there; `-- --touch` shows the phone's buttons.
+
 ## Learnt
+- `CPUParticles3D` with `local_coords` off ignores the scale of the nodes above it: scale the mesh and speeds by hand.
+- Vertex and MultiMesh colours need `vertex_color_is_srgb`, or Forward+ shows them washed out.
 - The cost is layers, not splats: about a hundred big faint ones lie over each pixel. Sharpness and `faintest` help most; drawing fewer splats helps less.
 - Splats beside the camera smear across the picture unless they're left out (the margin in `splat_sorter.c`).
 - 4.7's Compatibility takes ALBEDO as screen colours in an unshaded see-through shader. Converting first made everything too dark.

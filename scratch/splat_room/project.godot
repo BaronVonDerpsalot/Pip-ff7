@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="Pip splat room test"
-run/main_scene="res://room.tscn"
+run/main_scene="res://race.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://pip/icon.svg"
 
