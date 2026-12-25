@@ -29,10 +29,13 @@ Max is the look the game was built with and changes nothing. Each tier below onl
 | Mesh level of detail (switch-over) | 1 | 1.5 | 3 | 6 |
 | Texture sharpness (mip bias) | 0 | 0 | +0.5 | +1 |
 
-Not done, and why: texture sizes. Resident textures are only about 130 to 170 MB (below), so VRAM is not the risk; the render targets are. Shrinking textures needs an import-time change on the 2048 px Meshy atlases and is the next lever if the laptop still struggles.
+Texture sizes don't change with the tier: model pictures are packed for the card on every tier instead (`loading.md`, "Model pictures").
 
 ## Choosing and changing it
 - First run: `Quality.auto_pick` reads the card's name. Integrated Radeon (`Radeon(TM) Graphics`, Vega, 780M) or Intel (UHD, Iris, HD) gives Low; small old discrete cards (MX, GT 7xx/10xx, GTX 950/750, RX 550/560) Medium; web and phone Medium; everything else, and an unreadable name, Max. The name check is unit-tested (`tests/test_quality.gd`); how the real laptop's driver reports its name is not known yet.
+- Another computer: `quality.cfg` keeps the card's name beside the tier. When the saves folder moves to a computer with a different
+  card, the tier is picked afresh there (`Quality.tier_for`). A file from before 2026-12-25 has no name: its tier stands unless this card would get a lower one.
+- Players: Options > Picture > Picture quality, in every build. The gift build has no debug menu, so this is the only way there.
 - Debug menu (F1, or L3 + R3 on the pad): "Quality" at the top of the "Picture and frame rate" page. Saved in `user://quality.cfg`.
 - One run only: `-- --quality=low` (or medium, high, max) saves nothing.
 - A scene joins by calling `Quality.register(viewport, env, sun, cam)` after building; street lamps call `Quality.tune_lamp`; ink twins `Quality.tag_ink`. New levers: add a key to every row of `Quality.TIERS` (Max is null) and apply it in `Quality.apply`.
@@ -52,7 +55,7 @@ Memory: renderer-reported textures 170 MB at Max, 130 MB at Low; video memory 23
 ## Spec sheet (estimates until it runs on the real laptop)
 - **Minimum:** 64-bit Windows 10 or 11, OpenGL 3.3 capable graphics (integrated Radeon Vega 8 / Intel UHD 620 class), 8 GB RAM, 1 GB of video memory, a few GB free. Expect Low at 720p to 1080p, aiming for 30 fps first. Not measured on such a machine yet.
 - **Recommended:** 16 GB RAM, a discrete card with 2 GB or more (GTX 1050 class) for High to Max at 60 fps. The dev PC does Max at 60 fps.
-- The first real frame rates must come from `--fps` on the laptop (see the district recipe), at Low, then Medium. If Low is still under 30 fps there, the next levers are in this order: texture sizes, fewer villagers (each is a live 3D viewport updated every frame), then smaller districts.
+- The first real frame rates must come from `--fps` on the laptop (see the district recipe), at Low, then Medium. If Low is still under 30 fps there, the next levers are in this order: fewer villagers (each is a live 3D viewport updated every frame), then smaller districts.
 
 ## What changes the look (for the user's eye)
 `docs/probes/quality/quality-tiers-sheet.jpg`: Max, Medium, Low side by side at three spots.

@@ -113,6 +113,18 @@ static func apply(env: Environment, sun: DirectionalLight3D, cam: Camera3D, vp: 
 			tree.process_frame.connect(func() -> void: _add_atmosphere(tree, cfg), CONNECT_ONE_SHOT)
 
 
+## Puts back the look's own shadow distance after a change of graphics tier has written over it, and keeps glow off where
+## the look has it off, so that a tier changed while playing looks as it will the next time the place loads.
+static func after_tier(env: Environment, sun: DirectionalLight3D) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var cfg := _values()
+	if sun != null and cfg.has_section_key("sun", "directional_shadow_max_distance"):
+		sun.directional_shadow_max_distance = float(cfg.get_value("sun", "directional_shadow_max_distance"))
+	if env != null and not cfg.get_value("env", "glow_enabled", true):
+		env.glow_enabled = false
+
+
 static func _add_atmosphere(tree: SceneTree, cfg: ConfigFile) -> void:
 	var scene := tree.current_scene
 	if scene == null:

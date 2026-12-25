@@ -1,7 +1,7 @@
 class_name OptionsMenu
 extends CanvasLayer
 ## The Options menu: text speed, sound volumes, the game-feel effects (screen shake, rumble, hit-stop, the juicy walk
-## and run), reduce flashing, full screen, simple graphics and remapping the controls, plus the credits. Opened with
+## and run), reduce flashing, the picture (full screen, quality, blur, simple graphics) and remapping the controls, plus the credits. Opened with
 ## `options` (Esc, the pad's View button) on any painted screen with Pip, from the pause menu (GameMenu), or from the
 ## title screen. It pauses the game while open, and every change takes effect and is saved at once (GameSettings).
 ##
@@ -14,7 +14,7 @@ signal closed
 const VIEW := Vector2(1920, 1080)
 const ROW_FONT := 42
 const VALUE_WIDTH := 460.0
-const TITLES := {"main": "Options", "sound": "Sound", "feel": "Shake and feel", "controls": "Controls"}
+const TITLES := {"main": "Options", "sound": "Sound", "picture": "Picture", "feel": "Shake and feel", "controls": "Controls"}
 
 ## Whether the row that closed the menu goes somewhere else (the credits, the debug menu), so that whoever opened it
 ## doesn't come back.
@@ -147,6 +147,7 @@ func _show_page(page: String) -> void:
 	_armed = ""
 	match page:
 		"sound": _rows = _sound_rows()
+		"picture": _rows = _picture_rows()
 		"feel": _rows = _feel_rows()
 		"controls": _rows = _control_rows()
 		_: _rows = _main_rows()
@@ -198,6 +199,26 @@ func _sound_rows() -> Array[Dictionary]:
 	]
 
 
+func _picture_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	if GameSettings.has_window():
+		rows.append(_toggle("Full screen", "full_screen", "Fill the whole screen, or play in a window."))
+	rows.append({"name": "Picture quality", "kind": "pick", "names": Quality.NAMES, "hint": "",
+			"say": func() -> String: return Quality.say(Quality.current()) + " Turn it down if the game runs slowly. Some of it shows at the next place.",
+			"read": Quality.current,
+			"write": Quality.set_tier})
+	rows.append({"name": "Tilt-shift blur", "kind": "switch",
+			"hint": "Softens the top and bottom of the 3D picture, like a model village. Turn it off if the game runs slowly.",
+			"read": ViewPrefs.tilt_shift,
+			"write": ViewPrefs.set_tilt_shift})
+	rows.append({"name": "Simple graphics", "kind": "switch",
+			"hint": "Turn this on if the game runs slowly even on Low. Colours change a little. It starts the next time the game does.",
+			"read": RendererRelaunch.simple_chosen,
+			"write": RendererRelaunch.choose_simple})
+	rows.append(_back_row("Back to Options."))
+	return rows
+
+
 func _feel_rows() -> Array[Dictionary]:
 	return [
 		_pick("Screen shake", GameSettings.STRENGTH_NAMES, "shake",
@@ -218,26 +239,18 @@ func _main_rows() -> Array[Dictionary]:
 		_pick("Text speed", GameSettings.TEXT_SPEED_NAMES, "text_speed",
 				"How fast lines type out in conversations. Pressing Talk finishes a line at once."),
 		_page_row("Sound", "sound", "How loud the music, the effects and the voices are."),
+		_page_row("Picture", "picture", "Full screen, and how much is drawn. Look here if the game runs slowly."),
 		_page_row("Shake and feel", "feel", "Screen shake, rumble, flashing, and the bounce in Pip's step."),
 		_page_row("Controls", "controls", "Change which keys and pad buttons do what."),
 		_toggle("Easy minigames", "easy_minigames", "Slower, roomier, more forgiving minigames, race and tiptoe."),
 		_toggle("Turning minimap", "minimap_turns", "The little map turns as Pip does, so he always points up. Off keeps north at the top."),
 	]
-	if GameSettings.has_window():
-		rows.append(_toggle("Full screen", "full_screen", "Fill the whole screen, or play in a window."))
-	rows.append({"name": "Tilt-shift blur", "kind": "switch",
-			"hint": "Softens the top and bottom of the 3D picture, like a model village. Turn it off if the game runs slowly.",
-			"read": ViewPrefs.tilt_shift,
-			"write": ViewPrefs.set_tilt_shift})
-	rows.append({"name": "Simple graphics", "kind": "switch",
-			"hint": "Turn this on if the game runs slowly. Colours change a little. It starts the next time the game does.",
-			"read": RendererRelaunch.simple_chosen,
-			"write": RendererRelaunch.choose_simple})
 	rows.append({"name": "Reset to defaults", "kind": "button", "hint": "Every option and control back as it was.",
 			"sure": "Every option and control goes back as it was. Press again to do it.",
 			"press": func() -> void:
 				GameSettings.reset_all()
 				ViewPrefs.set_tilt_shift(true)
+				Quality.set_tier(Quality.auto_pick())
 				_refresh()
 				_info.text = "Done. Everything is back as it was."})
 	rows.append({"name": "Credits", "kind": "button", "hint": "Roll the credits, then come back here.",
@@ -303,7 +316,7 @@ func _refresh() -> void:
 		_info.text = "Press the new key or pad button for %s. Esc or the Menu button cancels." % row.name
 		_hints.show_hints([])
 		return
-	_info.text = row.hint
+	_info.text = (row.say as Callable).call() if row.has("say") else row.hint
 	var pick := "Change" if row.kind in ["bind", "pick", "toggle", "switch", "volume"] else "Choose"
 	var hints: Array = [[ButtonHints.PICK, pick]]
 	if _values[_choice].arrows:
@@ -312,13 +325,18 @@ func _refresh() -> void:
 	_hints.show_hints(hints)
 
 
+## Which of its names a "pick" row is on. Like a switch, one kept somewhere other than GameSettings brings its own get and set.
+func _picked(row: Dictionary) -> int:
+	return row.read.call() if row.has("read") else GameSettings.value(row.setting)
+
+
 func _fill(v: OptionValue, row: Dictionary) -> void:
 	v.arrows = row.kind in ["pick", "toggle", "switch", "volume"]
 	v.leads_on = row.kind == "page"
 	v.text = ""
 	match row.kind:
 		"pick":
-			var at: int = GameSettings.value(row.setting)
+			var at := _picked(row)
 			v.text = row.names[at]
 			v.less = at > 0
 			v.more = at < row.names.size() - 1
@@ -399,11 +417,14 @@ func _change(by: int, round_again := false) -> void:
 	match row.kind:
 		"pick":
 			var n: int = row.names.size()
-			var was: int = GameSettings.value(row.setting)
+			var was := _picked(row)
 			var now := wrapi(was + by, 0, n) if round_again else clampi(was + by, 0, n - 1)
 			if now == was:
 				return
-			GameSettings.set_value(row.setting, now)
+			if row.has("write"):
+				row.write.call(now)
+			else:
+				GameSettings.set_value(row.setting, now)
 		"toggle":
 			GameSettings.set_value(row.setting, not GameSettings.value(row.setting))
 			if row.setting == "full_screen":
