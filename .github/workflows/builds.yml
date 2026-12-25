@@ -13,12 +13,13 @@ on:
       - '!tools/**'
       - 'tools/build/**'
       - '!**.md'
-      - '!.github/workflows/tests.yml'
+      - '!.github/workflows/**'
+      - '.github/workflows/builds.yml'
   workflow_dispatch:
 
 concurrency:
   group: builds-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}   # main's always finish, as in tests.yml
 
 permissions:
   contents: read
@@ -44,8 +45,11 @@ jobs:
           version: ${{ env.GODOT_VERSION }}
           templates: true
 
+      - name: Import
+        uses: ./.github/actions/import
+
       - name: Export
-        run: CHECK=0 tools/build/build.sh "$RUNNER_TEMP/builds"
+        run: CHECK=0 ZIP=0 tools/build/build.sh "$RUNNER_TEMP/builds"
 
       # Uploaded as folders, not build.sh's zips: GitHub zips an artifact for download anyway, so the web one
       # downloads as a zip with index.html at the top, ready for itch.io or tools/build/web_to_artifact.py.

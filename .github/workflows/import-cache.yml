@@ -1,0 +1,52 @@
+# Keeps main's imported art as a download on the "import-cache" release, because cloud threads can't read GitHub's own
+# caches: tools/cloud_setup.sh starts from it. It holds only what Godot makes from the art in this repo.
+# How-to: docs/recipes/ci.md.
+name: Import cache
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/**'
+      - .github/workflows/import-cache.yml
+  workflow_dispatch:
+
+concurrency:
+  group: import-cache
+
+permissions:
+  contents: write   # for the release
+
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT: ${{ github.workspace }}/../godot/godot
+
+jobs:
+  import-cache:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Get Godot
+        uses: ./.github/actions/godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+
+      - name: Import
+        uses: ./.github/actions/import
+
+      - name: Put it on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="$RUNNER_TEMP/import-$GODOT_VERSION.tar.gz"
+          tar -cf - .godot | gzip -1 > "$file"
+          ls -la "$file"
+          gh release view import-cache > /dev/null 2>&1 || gh release create import-cache --prerelease --latest=false \
+            --title "Import cache (for tools, not a game)" \
+            --notes "Godot's imported copy of this repo's art, so test runs start quicker. Remade by itself; see docs/recipes/ci.md."
+          gh release upload import-cache "$file" --clobber

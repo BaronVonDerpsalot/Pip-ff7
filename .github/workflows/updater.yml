@@ -10,6 +10,7 @@ on:
       - tools/build/update.py
       - tools/build/test_updater.py
       - tools/build/check_build.py
+      - .github/actions/import/action.yml
       - .github/workflows/updater.yml
   workflow_dispatch:
 
@@ -24,6 +25,11 @@ jobs:
   updater:
     runs-on: windows-latest
     timeout-minutes: 60
+    # Two machines side by side, each with a gift copy of its own: the updater's cases want the machine to themselves.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [cases, patch]
     defaults:
       run:
         shell: bash
@@ -51,22 +57,24 @@ jobs:
           rm "$tpz"
           echo "GODOT=$(cygpath -m "$PWD")/Godot_v4.7.2-stable_win64_console.exe" >> "$GITHUB_ENV"
 
+      - name: Import
+        uses: ./.github/actions/import
+
       - name: Build a gift copy
-        id: build
         run: |
           python tools/build/set_regions.py
           python tools/build/update.py stamp
-          for i in 1 2; do "$GODOT" --headless --path . --import > "$RUNNER_TEMP/import$i.log" 2>&1; done
           mkdir -p ../builds/windows-gift
           "$GODOT" --headless --path . --export-release "Windows Gift" "../builds/windows-gift/Pip FF7.exe" > "$RUNNER_TEMP/export.log" 2>&1
           python tools/build/update.py keep "../builds/windows-gift/Pip FF7.exe"
           python tools/build/update.py given "../builds/windows-gift/Pip FF7.exe"
 
       - name: Good and broken updates, crashes, bad downloads
+        if: matrix.part == 'cases'
         run: python tools/build/test_updater.py "../builds/gift-base/$(cat ../builds/gift-base/given.txt).exe"
 
       - name: Make an update and play the game with it
-        if: always() && steps.build.outcome == 'success'
+        if: matrix.part == 'patch'
         run: |
           printf '\n; changed by the updater test\n' >> lines/menu.cfg
           python tools/build/update.py patch > "$RUNNER_TEMP/patch.log" 2>&1 || bad=1
