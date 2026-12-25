@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip companion</title>
+<style>
+  :root { --paper: #e8d9b4; --ink: #2f2317; --card: #f4ead0; --dim: #7a6648; --warn: #a63d2a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px 12px 260px; background: var(--paper); color: var(--ink);
+         font: 16px/1.4 system-ui, sans-serif; }
+  .card { background: var(--card); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  h1 { font-size: 22px; margin: 0 0 2px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 0 0 6px; }
+  .doing { font-size: 18px; font-weight: 600; }
+  .dim { color: var(--dim); font-size: 14px; }
+  ul { margin: 0; padding-left: 18px; }
+  #lost { display: none; background: var(--warn); color: #fff; border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
+  #log div { padding: 4px 0; border-top: 1px solid #00000014; }
+  #log .note { font-weight: 600; }
+  #log .stuck { color: var(--warn); }
+  time { color: var(--dim); font-size: 13px; margin-right: 8px; font-variant-numeric: tabular-nums; }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); padding: 10px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  button { font: inherit; border: 0; border-radius: 10px; padding: 10px 12px; background: var(--card); color: var(--ink); flex: 1 0 auto; }
+  button.on { background: #d69a3a; }
+  .row { display: flex; gap: 8px; }
+  textarea { flex: 1; font: inherit; border-radius: 10px; border: 0; padding: 10px; resize: none; }
+  #send { flex: 0 0 auto; font-weight: 700; }
+  #said { color: var(--paper); font-size: 13px; min-height: 18px; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div id="lost"></div>
+<div class="card">
+  <h1 id="place">Waiting for the game</h1>
+  <div class="doing" id="doing"></div>
+  <div class="dim" id="meta"></div>
+</div>
+<div class="card"><h2>Heading for</h2><div id="aim"></div><div class="dim" id="aimfor"></div></div>
+<div class="card" id="talkcard" hidden><h2>Last words</h2><div id="talk"></div></div>
+<div class="card" id="questcard" hidden><h2>On the go</h2><ul id="quests"></ul></div>
+<div class="card" id="offcard" hidden><h2>Seen but not taken up</h2><ul id="offered"></ul></div>
+<div class="card"><h2>What's happened</h2><div id="log"></div></div>
+<footer>
+  <div class="tags" id="tags"></div>
+  <div class="row">
+    <textarea id="text" rows="2" placeholder="Note this moment"></textarea>
+    <button id="send">Save</button>
+  </div>
+  <div id="said"></div>
+</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const TAGS = ["Bug", "Stuck", "Confused", "Funny", "Loved it", "Needs more"];
+const QUEUE = "pip-notes";
+let picked = "", mark = "", lastOk = Date.now(), sending = false;
+
+function post(path, body) {
+  return fetch(path, {method: "POST", headers: {"X-Pip": "1", "Content-Type": "application/json"},
+    body: JSON.stringify(body), signal: AbortSignal.timeout(4000)}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+}
+const queued = () => JSON.parse(localStorage.getItem(QUEUE) || "[]");
+const keep = list => localStorage.setItem(QUEUE, JSON.stringify(list));
+
+// Notes wait on the phone while the game isn't answering (a freeze, a crash), then go.
+async function flush() {
+  if (sending) return;
+  sending = true;
+  try {
+    while (queued().length) {
+      await post("/note", queued()[0]);
+      keep(queued().slice(1));
+      $("said").textContent = "Saved";
+    }
+  } catch (e) {
+    $("said").textContent = queued().length + " waiting on this phone for the game";
+  }
+  sending = false;
+}
+function addNote(tag, text) {
+  keep([...queued(), {tag, text, mark: mark || newMark()}]);
+  mark = ""; picked = ""; $("text").value = ""; paintTags();
+  flush();
+}
+// Named here, so a note knows its moment before the game has answered.
+const newMark = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+// Take the moment (and its picture) when you start writing, not when you finish.
+function takeMark() {
+  if (mark) return;
+  mark = newMark();
+  post("/mark", {mark}).catch(() => {});
+}
+function paintTags() {
+  for (const b of $("tags").children) b.classList.toggle("on", b.textContent === picked);
+}
+for (const tag of TAGS) {
+  const b = document.createElement("button");
+  b.textContent = tag;
+  b.addEventListener("click", () => {
+    const text = $("text").value.trim();
+    if (text) { picked = picked === tag ? "" : tag; paintTags(); return; }  // writing: the tag goes with Save
+    addNote(tag, "");
+  });
+  $("tags").append(b);
+}
+$("text").addEventListener("focus", takeMark);
+$("text").addEventListener("input", takeMark);
+$("send").addEventListener("click", () => {
+  const text = $("text").value.trim();
+  if (text || picked) addNote(picked, text);
+});
+
+function list(card, ul, items) {
+  $(card).hidden = !items.length;
+  $(ul).replaceChildren(...items.map(t => { const li = document.createElement("li"); li.textContent = t; return li; }));
+}
+function show(state) {
+  const n = state.now;
+  if (!n.place) return;
+  $("place").textContent = n.place;
+  $("doing").textContent = n.doing;
+  $("meta").textContent = [n.chapter, "played " + n.played, n.fps + " fps"].filter(Boolean).join(" · ");
+  $("aim").textContent = n.aim || "Nothing in particular";
+  $("aimfor").textContent = n.aim ? "Unchanged for " + n.aim_for : "";
+  $("talkcard").hidden = !n.talk.length;
+  $("talk").replaceChildren(...n.talk.slice(-3).map(l => {
+    const d = document.createElement("div");
+    d.textContent = (l.who ? l.who + ": " : "") + l.text;
+    return d;
+  }));
+  list("questcard", "quests", n.quests);
+  list("offcard", "offered", n.offered);
+  $("log").replaceChildren(...state.events.slice().reverse().map(e => {
+    const d = document.createElement("div"), t = document.createElement("time");
+    d.className = e.kind;
+    t.textContent = e.time.slice(0, 5);
+    d.append(t, e.text);
+    return d;
+  }));
+}
+async function tick() {
+  try {
+    const r = await fetch("/state", {signal: AbortSignal.timeout(3000)});
+    show(await r.json());
+    lastOk = Date.now();
+    $("lost").style.display = "none";
+    if (queued().length) flush();
+  } catch (e) {
+    if (Date.now() - lastOk > 4000) {
+      $("lost").style.display = "block";
+      $("lost").textContent = "The game hasn't answered since " + new Date(lastOk).toTimeString().slice(0, 5)
+        + ". It may be loading, frozen or closed. Your notes are kept here.";
+    }
+  }
+  setTimeout(tick, 1500);
+}
+tick();
+</script>
+</body>
+</html>
