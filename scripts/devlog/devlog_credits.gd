@@ -44,6 +44,9 @@ const FEEDBACK := {0: ["26 Dec", "The villagers would like a word."], 5: ["Commu
 	10: ["Release notes", "Improved floor."], 15: ["Known issue", "He keeps doing this."], 22: ["Final review", "Approved, with stomping."]}
 ## Claude goes last, eight beats before the credits, and asks first.
 const CLAUDE_BEFORE := 8.0
+## Beats after the song for one last look at him, and where on him (facing +x, from his feet) it all comes out.
+const CODA := 24.0
+const ARSE := Vector3(-0.18, 0.91, 0.0)
 const CLAUDE_WAITS := Vector3(-0.7, 0.0, -0.3)
 const CLAUDE_VIEW := [Vector3(-4.7, 1.25, 0.5), Vector3(-1.1, 0.8, -0.45), 38.0]
 const CHANGELOG := {
@@ -86,6 +89,8 @@ var _pilot := Pilot.new()
 var _claude := Claude.new()
 var _asked := false
 var _stomped := false
+var _coda := false
+var _next_can := 0.0
 var _fade := ColorRect.new()
 var _roll := Label.new()
 var _credits := ""
@@ -219,9 +224,13 @@ func _add_hits(from: float, until: float, step: float, force: float, i: int) -> 
 # --- every frame ------------------------------------------------------------------------------------------------------
 
 func _process(delta: float) -> void:
-	beat = beat + delta * track["bpm"] / 60.0 if _shot_dir != "" else _clock.beat_now()
-	if _shot_dir == "" and not _music.playing and beat < 1.0 and thumps > 0:
-		beat = track["bars"] * 4.0 + 8.0
+	var end: float = track["bars"] * 4.0
+	if _shot_dir != "" or beat >= end:  # past the song there's no clock to follow
+		beat += delta * track["bpm"] / 60.0
+	else:
+		beat = _clock.beat_now()
+		if not _music.playing and beat < 1.0 and thumps > 0:
+			beat = end
 	while _next_hit < hits.size() and beat >= hits[_next_hit]["beat"]:
 		_hit(hits[_next_hit])
 		_next_hit += 1
@@ -232,6 +241,7 @@ func _process(delta: float) -> void:
 	_afters(delta)
 	_party.twinkle(beat)
 	_look(delta)
+	_encore()
 	_fill_bars()
 	_fill_harm()
 	if _shots.size() > 0 and beat >= _shots[0]:
@@ -241,7 +251,7 @@ func _process(delta: float) -> void:
 		_shots.remove_at(0)
 		if _shots.is_empty():
 			get_tree().quit()
-	if beat > track["bars"] * 4.0 + 5.0:
+	if beat > end + CODA:
 		if _quit:
 			get_tree().quit()
 		elif _shot_dir == "":
@@ -382,6 +392,8 @@ func _fill_harm() -> void:
 
 ## Pip has watched quite enough of this. Then so has everybody else.
 func _ending(delta: float) -> void:
+	if _coda:
+		return
 	var k: float = beat - track["end_bar"] * 4.0
 	if _lolly.visible:
 		_lolly.rotation.y += delta * 1.2
@@ -482,7 +494,7 @@ func _kick() -> void:
 ## The blood: a fountain from the neck that jumps with the beat, from the moment there's a neck to speak of.
 func _bleed() -> void:
 	var off: float = beat - track["drop_bar"] * 4.0
-	if off < 0.0:
+	if off < 0.0 or _coda:
 		return
 	var pulse := 0.6 + 0.4 * exp(-3.0 * fposmod(beat, 1.0 if off < 8.0 or _kicked else 2.0))
 	var k: float = beat - track["end_bar"] * 4.0
@@ -501,7 +513,7 @@ func _afters(delta: float) -> void:
 	var soon: float = track["soon_bar"] * 4.0
 	var pilot: float = track["pilot_bar"] * 4.0
 	var end: float = track["bars"] * 4.0
-	if beat < a - 2.0:
+	if beat < a - 2.0 or beat >= end:
 		return
 	if beat < pilot:
 		_fade.color = Color(INKY.darkened(0.5), smoothstep(a - 2.0, a, beat))
@@ -532,6 +544,44 @@ func _afters(delta: float) -> void:
 		_title.visible = k > beats * 0.38 and k < beats - 1.0
 		_title.text = "\"See you soon, sky pilot.\""
 		_title.position.y = 900.0
+
+
+## One more thing, after the plane has gone: he is still on the floor, face down, and there are cans left in him.
+func _encore() -> void:
+	var k: float = beat - track["bars"] * 4.0
+	if k < 0.0:
+		return
+	if not _coda:
+		_coda = true
+		_pilot.visible = false
+		_camera.current = true
+		_env.background_color = Color(0.2, 0.3, 0.56)
+		_title.visible = false
+		for gone: Node3D in [_pip, _claude, _party, _lolly, _crt]:
+			gone.visible = false
+		_maker.clear_cans()  # the earlier ones would bury him
+		_maker.visible = true
+		_maker.basis = Basis(Vector3.DOWN, Vector3.BACK, Vector3.LEFT).scaled_local(Vector3(0.6, 1.0, 1.0))
+		_maker.position = REST + Vector3(0.0, 0.17, -1.0)
+		for side: float in [-1.0, 1.0]:  # only slightly bloodied
+			var mark := _maker._ball(0.07, Party.BLOOD, ARSE + Vector3(-0.005, 0.015 * side, 0.07 * side))
+			mark.scale = Vector3(0.3, 0.8 + 0.2 * side, 0.85)
+			_maker.add_child(mark)
+		_maker.most = _maker.cans + 100
+		_next_can = 3.0
+	_lolly.visible = false
+	var arse := _maker.to_global(ARSE)
+	_camera.look_at_from_position(arse + Vector3(-2.4, 1.6, 0.6), arse + Vector3(0.0, 0.5, 0.0))
+	_camera.fov = 46.0
+	_camera.h_offset = 0.0
+	while k >= _next_can and k < CODA - 3.0:
+		if _next_can == 3.0:
+			_play("fart", 2.0)
+		_next_can += 0.25
+		var away := Vector2.from_angle(randf() * TAU) * randf_range(0.5, 1.6)
+		_maker.dispense(Vector3(away.x, randf_range(3.6, 5.2), away.y), ARSE + Vector3(-0.1, 0.0, 0.0))
+		_play("pop", -8.0, randf_range(0.7, 1.4))
+	_fade.color = Color(INKY.darkened(0.5), 1.0 - smoothstep(0.0, 2.0, k) + smoothstep(CODA - 2.0, CODA, k))
 
 
 func _say(when: String, what: String, colour: Color) -> void:
