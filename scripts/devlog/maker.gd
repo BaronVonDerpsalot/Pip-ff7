@@ -26,6 +26,7 @@ var headless := false
 var snapped := false  # until then he bends like anyone else
 var gone := {}
 var cans := 0
+var most := MOST_CANS
 var spine := Node3D.new()
 var head := Node3D.new()
 var dent := 0.0  # how far in the wall has gone, so he can still reach it
@@ -245,8 +246,8 @@ func lose_head() -> void:
 
 
 ## With nothing left up top, the habit finds another way out.
-func dispense(speed: Vector3) -> void:
-	if cans >= MOST_CANS:
+func dispense(speed: Vector3, from := Vector3(-0.34, HIPS - 0.02, 0.0)) -> void:
+	if cans >= most:
 		return
 	cans += 1
 	var scene := CAN.instantiate()
@@ -260,9 +261,15 @@ func dispense(speed: Vector3) -> void:
 	scene.free()
 	get_parent().add_child(can)
 	can.scale = Vector3.ONE * 2.1
-	can.global_position = to_global(Vector3(-0.34, HIPS - 0.02, 0.0))
+	can.global_position = to_global(from)
 	can.rotation = Vector3(0.0, randf() * TAU, PI / 2)
 	bits.append({"node": can, "speed": speed, "spin": Vector3(randf_range(-1, 1), randf_range(-1, 1), 1.0) * 11.0, "floor": 0.13, "rolls": true})
+
+
+func clear_cans() -> void:
+	for bit: Dictionary in bits.filter(func(b: Dictionary) -> bool: return b.has("rolls")):
+		(bit["node"] as Node).queue_free()
+		bits.erase(bit)
 
 
 func fall(delta: float) -> void:

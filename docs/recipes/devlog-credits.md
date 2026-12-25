@@ -3,7 +3,8 @@
 `scenes/devlog_credits.tscn` (THE-179; scripts in `scripts/devlog/`, data and music in `assets/devlog/`) is a rough version. The
 creator beats his head on a wall in time to the music, once for each real mistake, while real counts fill up beside him. "Let's
 make the whole thing 3D" takes his head off. Pip dropkicks him, 28 villagers stomp on the rest, Claude asks politely and then
-stomps too, the credits roll, and Pip flies off in a biplane (THE-263). About 2 minutes 10.
+stomps too, the credits roll, and Pip flies off in a biplane (THE-263). After the song, one last look: cans
+fountain out of the creator's backside (`CODA` in `devlog_credits.gd`). About 2 minutes 15.
 
 **It opens from the title's Extras** (`extras.md`), where Esc or B skips it. The scripts that make its music and count its
 stats are still in `tools/devlog_credits/`. The Christmas ending is a different thing: `ending.md`.
