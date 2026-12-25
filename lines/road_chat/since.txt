@@ -1,0 +1,668 @@
+# The big bank, 5 of 6: what has happened, and what Pip has done so far. How a chat is written: the top of lines/road_chat.txt.
+# One whose `when:` has only just come true is news: it comes up within a few seconds (RoadChat._look_for_news), then waits
+# its turn with the rest. Draft wording, not canon.
+
+# --- Quests ----------------------------------------------------------------------------------------------------------------------
+
+== sn_letter_sign
+when: flag:runner_caught
+Firefly: You signed for it with a drawing of yourself.
+Pip: It was a very GOOD drawing.
+Firefly: It was on the squirrel.
+
+== sn_letter_keep
+when: flag:runner_caught
+Pip: Can a letter run out?
+Firefly: How do you mean?
+Pip: If we read it too many times.
+Firefly: No, Pip. It's one of the few things that doesn't.
+
+== sn_tad_royal
+when: flag:tadpoles_returned
+Pip: I'm a frog, and I'm on the way to being a DUKE.
+Firefly: Who told you that?
+Pip: The littlest one. He said "blub", but he MEANT it.
+
+== sn_tad_miss
+when: flag:tadpoles_returned
+Pip: It's quiet with nobody following us.
+Firefly: You miss them.
+Pip: I keep looking round to see if they're in STEP.
+
+== sn_bunting_up
+when: flag:bunting_returned
+Pip: He nearly looked UP, Firefly!
+Firefly: I saw. He got as far as the door handles.
+
+== sn_yarn
+when: flag:hat_given
+Pip: Three balls of blue, and now there's MORE scarf!
+Firefly: It'll reach whoever it's for before they've even set off.
+
+== sn_flannel
+when: flag:flannel_told
+Pip: It's NOT a towel.
+Firefly: No.
+Pip: It's a small, square, fluffy thing for drying with.
+Firefly: Which is not a towel. You've got the hang of this town.
+
+== sn_rope
+when: flag:rope_told
+Pip: I held the END!
+Firefly: Somebody had to. It would have just been a rope, otherwise.
+
+== sn_pot
+when: flag:pot_told
+Pip: A pot that rings! What if they ALL ring, and nobody's hit them yet?
+Firefly: Pip, put your spoon away.
+
+== sn_ripe
+when: flag:ripe_told
+Firefly: How's your face?
+Pip: It's come back out. Mostly.
+Firefly: You said "one more" straight afterwards.
+Pip: I was being POLITE!
+
+== sn_band_hum
+when: flag:band_tuned
+Firefly: Fennick smiled. Did you see? Only on one side. It was over in a moment.
+Pip: I'll get him to do the OTHER side.
+
+== sn_pots_job
+when: flag:tiptoe_done
+Firefly: You carried pots again. I did wonder if you'd mind.
+Pip: These ones were for SOUP. And I got to put them down!
+Firefly: Yes. That's the whole difference, isn't it.
+
+== sn_pots_quiet
+when: flag:organ_sneaked
+Pip: I was so quiet that I couldn't hear if I was THERE.
+Firefly: You were. You were holding on to my foot.
+
+== sn_barrow_first
+when: flag:barrow_first
+Pip: I came FIRST!
+Firefly: I was there. I was a little way behind, picking up your hat.
+Pip: I haven't GOT a hat!
+Firefly: Then I owe somebody a hat.
+
+== sn_barrow_badger
+when: flag:barrow_raced
+Pip: The badger shook my hand really HARD.
+Firefly: He's got feelings about it.
+Pip: We could have a race for WHO SHAKES HARDEST!
+
+== sn_treaty_wipe
+when: flag:treaty_told
+Pip: It was a draw, and they won, and THEY won!
+Firefly: Yes.
+Pip: So EVERYBODY won! Why's everybody cross?
+Firefly: I'd ask, but it'd be another eleven years.
+
+== sn_deer
+when: met:deer_sign
+Firefly: "Please do not bite the deer." Who would even think of it?
+Pip: ...
+Firefly: Pip?
+Pip: Nobody. Lovely day.
+
+== sn_fruit
+when: met:fruit_stack_seller
+Pip: I keep thinking about the fruit stack.
+Firefly: Still?
+Pip: How do you make something out of only NICE things, and have it come out like THAT?
+
+== sn_nanny
+when: flag:tale_told
+Pip: She's told that story every night for NINETY-SEVEN YEARS.
+Firefly: And tonight she'll tell it with your bits in.
+Pip: I hope they do my VOICE.
+
+== sn_nanny_hero
+when: flag:tale_king_hero
+Pip: He sang a whole MOTH better.
+Firefly: Do you think you could?
+Pip: I could do the first bit, and then we'd be FRIENDS, so I wouldn't need the rest.
+
+== sn_nanny_villain
+when: flag:tale_king_villain
+Firefly: All that trouble, over one spoon.
+Pip: It must have been a really GOOD spoon.
+Firefly: Whose side are you on?
+Pip: The spoon's.
+
+== sn_visitors_sorry
+when: flag:visitors_woken
+Pip: One of them shook my hand, and then smelled his hand, and then said thank you AGAIN.
+Firefly: That's breeding.
+
+== sn_visitors_hands
+when: flag:visitors_woken
+Firefly: You didn't get cross with a single one of them.
+Pip: They weren't being horrible. They were being LOST.
+Firefly: I wouldn't have thought of that. I'd have shouted.
+
+== sn_festival_dance
+when: flag:festival_over
+Pip: Did you see me DANCING?
+Firefly: Everybody saw you dancing. They'd left a space.
+
+== sn_festival_glow
+when: flag:festival_over
+Firefly: All those lanterns, and a little boy pointed at me. "That one's my favourite."
+Pip: What did you DO?
+Firefly: I'm afraid I showed off.
+
+# --- The murk. Only these are used while it is here. ---------------------------------------------------------------------------------
+
+== mk_hold
+when: ch:wk_murk + !ch:wk_murk_done
+Pip: Can I hold your foot?
+Firefly: You don't have to ask.
+
+== mk_lamps
+when: ch:wk_murk + !ch:wk_murk_done
+Firefly: There were forty lamps on this road. I liked every one of them.
+Pip: They're not gone. They're just OUT.
+Firefly: ...Out. Yes. Out can be mended.
+
+== mk_cross
+when: ch:wk_murk + !ch:wk_murk_done
+Pip: You've gone very bright.
+Firefly: I'm angry.
+Pip: It suits you.
+
+== mk_people
+when: ch:wk_murk + !ch:wk_murk_done
+Pip: They were all so nice to us.
+Firefly: Then let's go and be nice back. Loudly.
+
+== mk_hum
+when: ch:wk_murk + !ch:wk_murk_done
+Firefly: If the lights go out, hum. That's what they say here.
+Pip: Hm hm hmmm...
+Firefly: There. That's one light on.
+
+== mk_again
+when: ch:wk_murk + !ch:wk_murk_done
+Pip: I thought we'd got AWAY from it.
+Firefly: So did I.
+Pip: Well, it hasn't got away from US.
+
+== mk_scared
+when: ch:wk_murk + !ch:wk_murk_done
+Pip: Are you scared?
+Firefly: Yes.
+Pip: Me too. Shall we do it together, then?
+
+# --- Afterwards ---------------------------------------------------------------------------------------------------------------------------
+
+== sn_after_hero
+when: flag:wickwater_done
+Pip: That lady said I'm a hero.
+Firefly: What did you say?
+Pip: I said no, I'm Pip.
+
+== sn_after_toad
+when: flag:wickwater_done
+Firefly: He stamped. In time. He'll never forgive us.
+Pip: It was the best stamp I've ever SEEN.
+Firefly: Don't tell him. He'd have to deny having feet.
+
+== sn_after_organ
+when: flag:wickwater_done
+Pip: It never even woke UP.
+Firefly: Biggest night in the history of the village, and it had its eyes shut.
+Pip: I hope it had a NICE one.
+
+== sn_after_lamps
+when: flag:wickwater_done
+Firefly: Every one of them lit. I went round and looked.
+Pip: ALL of them? When?
+Firefly: You were eating. There was time.
+
+== sn_after_song
+when: flag:night_piano_done
+Firefly: I didn't know you had that in you.
+Pip: Nor did I! It must have been BEHIND something!
+
+== sn_after_piano
+when: flag:night_piano_done
+Pip: The black ones are for the sad bits, and the white ones are for walking about.
+Firefly: Is that how it works?
+Pip: It's how it worked LAST night.
+
+== sn_after_leave
+when: ch:wk_road
+Firefly: I don't mind leaving, when there's somewhere to come back to.
+Pip: Have we got two of those now?
+Firefly: Home, and here. Yes. Two.
+
+== sn_after_next
+when: ch:wk_road
+Pip: What do you think's down there?
+Firefly: I've no idea.
+Pip: That's my favourite thing that's EVER down there.
+
+# --- Games ---------------------------------------------------------------------------------------------------------------------------------------
+
+== gm_duet
+when: flag:played_frog_duet
+Pip: They said I was in TUNE!
+Firefly: You were. I've gone over it several times, looking for the mistake.
+
+== gm_duet_won
+when: flag:frog_duet_done
+Firefly: Somebody on the far bank was crying.
+Pip: Happy crying?
+Firefly: He'd shut his window, so I couldn't ask.
+
+== gm_snake
+when: flag:played_mushroom_snake
+Pip: I was as long as a STREET.
+Firefly: You were lying on your back, going "nyom nyom nyom".
+Pip: But LONG.
+
+== gm_snake_mush
+when: flag:mushroom_snake_done
+Firefly: I never thought I'd see you eat a mushroom.
+Pip: It was a PURPLE one. The purple ones are all right.
+Firefly: I'd like that not to be a rule.
+
+== gm_platform
+when: flag:played_pip_platformer
+Pip: I jumped on a person's HEAD!
+Firefly: How did he take it?
+Pip: He went flat!
+
+== gm_platform_flag
+when: flag:pip_platformer_done
+Firefly: All those spikes, for a flag that goes flap.
+Pip: It went REALLY flap.
+
+== gm_band
+when: flag:played_band_awake
+Pip: They kept nodding off, so I kept letting them HAVE it!
+Firefly: I've never seen a trombone look so frightened.
+
+== gm_choir
+when: flag:played_tune_choir
+Pip: They sing to buy coffee, and the coffee's so they can SING.
+Firefly: Don't think about it too long. You'll end up on a committee.
+
+== gm_flight
+when: flag:played_fart_flight
+Pip: I FLEW! With my BOTTOM!
+Firefly: I've spent my whole life learning to do it with wings.
+Pip: I could TEACH you!
+
+== gm_flight_won
+when: flag:fart_flight_done
+Firefly: There's a heron who's given up flying since he saw you.
+Pip: Was he INSPIRED?
+Firefly: He was behind you.
+
+== gm_skim
+when: flag:played_stone_skimming
+Pip: The stone went hop, hop, hop, and then it LIVED there.
+Firefly: It'd been sitting on that beach for a thousand years. Imagine its surprise.
+
+== gm_sudoku
+when: flag:played_symbol_sudoku
+Pip: No snail can ever sit next to a snail.
+Firefly: It's only a puzzle.
+Pip: It's very SAD, though. For the snails.
+
+== gm_dance
+when: flag:played_dance_off
+Firefly: Where did you learn to do that thing with your hips?
+Pip: That's just how they GO.
+
+== gm_dance_won
+when: flag:dance_off_done
+Pip: I out-danced a MOLE!
+Firefly: You did. Old Mole must never hear of it.
+Pip: He'd want a GO!
+
+== gm_stack
+when: flag:played_mushroom_stack
+Firefly: You spent all that time piling mushrooms up, and then cheered when they went.
+Pip: They fit TOGETHER! And then they said bye!
+
+== gm_zorb
+when: flag:played_zorbing
+Pip: The sky was the ground, and the ground was the sky, and there was a SHEEP!
+Firefly: I followed as well as I could. I had to stop looking.
+
+== gm_zorb_done
+when: flag:zorb_done
+Firefly: You walked sideways for ten minutes after that hill.
+Pip: YOU were all sideways. I was fixing it.
+
+== gm_snap
+when: flag:played_hello_snap
+Pip: He's so BRAVE. He waits right to the end of every word.
+Firefly: I've known you a long time, Pip, and I've never seen you do that.
+
+# --- Things they found out there ----------------------------------------------------------------------------------------------------------------------
+
+== fd_storeroom
+when: flag:room_store_met + !flag:room_box_open
+Pip: How can you lose LOST things?
+Firefly: He's very good at his job. He just does it backwards.
+
+== fd_storeroom_done
+when: flag:room_box_open
+Pip: He was in that box the whole time, waiting for his TURN.
+Firefly: And then you opened it, and it was.
+Pip: That's a really good TURN.
+
+== fd_dustin
+when: flag:dustin:1
+Pip: There was somebody IN the bin!
+Firefly: There often is. It's usually you.
+
+== fd_dustin_boot
+when: flag:dustin:3
+Firefly: You do know you've been burgling that man.
+Pip: I've been VISITING.
+Firefly: With your arm.
+
+== fd_well
+when: flag:well_talks:2
+Pip: I shouted "ice cream", and it asked what FLAVOUR.
+Firefly: So you've finally met somebody who listens.
+
+== fd_well_knees
+when: flag:well_talks:3
+Firefly: Somebody goes there at night and tells it about his knees.
+Pip: I hope it says something NICE about them.
+
+== fd_parcel
+when: flag:parcel_talks:1 + !flag:parcel_delivered
+Pip: That snail's in SUCH a hurry.
+Firefly: He is. You can see it in every single part of him except the moving bit.
+
+== fd_parcel_done
+when: flag:parcel_delivered
+Pip: It was for ME! All that way, and it was for ME!
+Firefly: I nearly told him he could have handed it to you on Monday.
+Pip: I'm glad you DIDN'T.
+
+== fd_goslings
+when: flag:goslings_mother_met
+Pip: I was a MUM!
+Firefly: You were a very good one. You taught all five of them to fall over.
+
+== fd_statue
+when: flag:statue_met
+Pip: Statues have to have their LUNCH, too.
+Firefly: You do realise nobody will ever believe us.
+Pip: The sandwich will.
+
+== fd_clock
+when: flag:clock_jigs:2
+Firefly: Not one of them will admit to it.
+Pip: Maybe they don't KNOW! Maybe WE do it as well!
+Firefly: ...I wish you hadn't said that.
+
+== fd_lanterns
+when: flag:lake_lanterns:1
+Pip: Our one's still going! I can see it! It's the best one.
+Firefly: They all look the same from here.
+Pip: Not the one that's OURS.
+
+== fd_rec
+at: Monarch's Rec
+near: back
+Pip: That was the best mud I've EVER been in.
+Firefly: You were in it for some time. They finished the match round you.
+
+== fd_down
+when: flag:never_up
+Firefly: There's a man back there who's decided to live on the pavement.
+Pip: He's got a lovely VIEW.
+Firefly: He's got a view of ankles, Pip.
+
+== fd_moth
+when: flag:room_moth_sees
+Pip: She saw it all in the BALL!
+Firefly: It's a lamp.
+Pip: She saw it all in the LAMP!
+
+== fd_tent
+when: flag:room_rap_done
+Firefly: Where do you keep all those words?
+Pip: I don't! They come out before I've SEEN them!
+
+== fd_counting
+when: flag:room_count_met
+Pip: He counts pebbles so he can get to the END.
+Firefly: He's the first person who counts things that I've wanted to make a cup of tea.
+
+== fd_workshop
+when: flag:room_lantern_met
+Pip: The goat ate the WHOLE lantern.
+Firefly: He said he was checking it.
+Pip: And was it all RIGHT?
+
+== fd_minutes
+when: flag:room_minutes_met
+Pip: "The Pip opened its mouth." That's ME! I'm in a BOOK!
+Firefly: It's going to be a very long one, now.
+
+== fd_sweets
+when: flag:room_sweets_met
+Firefly: How many scoops was that?
+Pip: Before it fell, or after?
+Firefly: After.
+Pip: NONE. But it was a lovely before.
+
+== fd_boiler
+when: flag:room_boiler_lit
+Pip: I farted, and everybody's bath got WARM.
+Firefly: They think it's the boiler. I'd let them.
+
+== fd_visitor
+when: flag:room_visitor_bonked
+Pip: That bed was so BIG, and so BOUNCY, and so near the CEILING.
+Firefly: I heard. There's a dent.
+Pip: In me or in the ceiling?
+Firefly: I didn't like to ask either of you.
+
+# --- Silly things he has poked --------------------------------------------------------------------------------------------------------------------------------
+
+== pk_frog
+when: flag:poke_frog:2
+Firefly: That stone frog squeaked.
+Pip: He says it was my FOOT.
+Firefly: You believed him?
+Pip: He was so SURE!
+
+== pk_drum
+when: flag:poke_drum
+Pip: It says "bom", and then you HAVE to say "bom BOM".
+Firefly: What if you didn't?
+Pip: ...I don't want to talk about that.
+
+== pk_desk
+when: flag:poke_desk
+Firefly: You're still holding your ticket.
+Pip: They might call me BACK!
+Firefly: Back for what?
+Pip: For my TURN! It's the best bit of anything!
+
+== pk_striker
+when: flag:poke_striker
+Pip: It wanted my WIND! Finally!
+Firefly: There's a man in the next street still looking for his hat.
+
+== pk_steamer
+when: flag:poke_steamer
+Pip: The bottom one thinks it's a SURPRISE.
+Firefly: It will be.
+Pip: ...Firefly. Do you think it's a nice one?
+Firefly: Let's walk a bit faster.
+
+== pk_choir
+when: flag:poke_choir
+Firefly: Singing mushrooms. I didn't know how I'd feel about that.
+Pip: How DO you?
+Firefly: They were flat, and they were sorry. I think I liked them.
+
+== pk_post
+when: flag:poke_post_box
+Pip: I posted my HAND.
+Firefly: To whom?
+Pip: Me! And it GOT there!
+
+== pk_unseen
+when: flag:poke_unseen
+Pip: He's invisible, and he'd had his HAIR done.
+Firefly: You told him it looked nice.
+Pip: It DID!
+
+== pk_doors
+when: flag:poke_doors
+Firefly: Five doors, one inside the other, and somebody in the bath at the end of it.
+Pip: It's the best house I've EVER been shouted out of.
+
+== pk_signpost
+when: flag:poke_signpost
+Pip: The signpost was pointing at ME!
+Firefly: Then for once we know where you are.
+
+== pk_gong
+when: flag:poke_gong
+Pip: I'm still a bit BONG.
+Firefly: I can hear you humming. Don't touch any glasses.
+
+== pk_turnip
+when: flag:poke_turnip
+Firefly: You woke that turnip up.
+Pip: He was CROSS. Do you think they all are?
+Firefly: I'm never going to look at a stew the same way.
+
+== pk_hay
+when: flag:poke_hay
+Firefly: You've got hay in your ears.
+Pip: It's for LATER.
+
+== pk_balloon
+when: flag:poke_balloon
+Pip: Balloons are just farts in a COAT.
+Firefly: Don't say that near the children.
+
+# --- Counts -------------------------------------------------------------------------------------------------------------------------------------------------------
+
+== ct_farts_10
+when: flag:stat_farts:10
+Firefly: I'm not counting. I want you to know that.
+Pip: Counting what?
+Firefly: Exactly.
+
+== ct_farts_50
+when: flag:stat_farts:50
+Firefly: Do they ever run out?
+Pip: The farts? No! Do YOU ever run out of light?
+Firefly: Not with you about.
+
+== ct_farts_100
+when: flag:stat_farts:100
+Pip: I think that was a special one. It felt like a BIRTHDAY.
+Firefly: There've been a great many. I'd say you were due a cake.
+
+== ct_farts_250
+when: flag:stat_farts:250
+Firefly: People are setting their clocks by you.
+Pip: What time is it?
+Firefly: Quarter past parp.
+
+== ct_farts_500
+when: flag:stat_farts:500
+Firefly: I believe there's now more of it than there is of you.
+Pip: And we're BOTH doing really well!
+
+== ct_farts_1000
+when: flag:stat_farts:1000
+Firefly: Owl will want this written down. It's history.
+Pip: Is it GOOD history?
+Firefly: It's certainly been felt.
+
+== ct_bins_5
+when: flag:bins_searched:5
+Firefly: What are you hoping to find in there?
+Pip: I don't KNOW! That's why I've got to LOOK!
+
+== ct_bins_15
+when: flag:bins_searched:15
+Firefly: You smell of other people's Tuesdays.
+Pip: Thank you!
+
+== ct_bins_30
+when: flag:bins_searched:30
+Pip: I think I've met every bin in the WHOLE town.
+Firefly: They speak very highly of you.
+
+== ct_ponds_3
+when: flag:stat_ponds:3
+Firefly: There was a bridge.
+Pip: I KNOW! I saw it from the water!
+
+== ct_ponds_10
+when: flag:stat_ponds:10
+Pip: Water's just WALKING, but all over.
+Firefly: You've been wet since we met. I'm not sure I'd recognise you dry.
+
+== ct_ices_20
+when: flag:stat_icecreams:20
+Firefly: The letter said "eat something that isn't ice cream".
+Pip: I had a CONE.
+
+== ct_rich
+when: pebbles:100
+Pip: I'm RICH! Listen! I rattle!
+Firefly: What will you do with it all?
+Pip: Rattle!
+
+== ct_poor
+when: !pebbles:5 + flag:runner_caught
+Firefly: You're out of pebbles.
+Pip: It's all right. I've still got all the things they turned INTO.
+
+# --- What he told them on the form (lines/canon.txt) ---------------------------------------------------------------------------------------------------------------------
+
+== cn_rd_age
+when: canon:age + !canon:age=lots
+Firefly: You told Miss Twitch you were "{canon:age}"
+Pip: She wrote it DOWN!
+Firefly: Yes. So now it's true.
+
+== cn_rd_crate_all
+when: canon:crate=all
+Firefly: You told her you took all of it. The whole crate.
+Pip: I DID.
+Firefly: So that's what rattles.
+
+== cn_rd_crate_spoon
+when: canon:crate=spoon
+Firefly: Just the one spoon, you said.
+Pip: ...It's had FRIENDS since.
+
+== cn_rd_kin_firefly
+when: canon:kin=firefly
+Firefly: You put me down as your next of kin.
+Pip: Is that all right?
+Firefly: It's... I've got something in my eye. It's a gnat. Several gnats.
+
+== cn_rd_kin_five
+when: canon:kin=five
+Firefly: There was one line, and you gave her five of us.
+Pip: There ARE five of you!
+Firefly: Yes. I liked watching her turn the page round.
+
+== cn_rd_sword
+when: canon:sword
+Firefly: You had that great warrior beaten, and you put the sword down. I tell people that.
+Pip: What do they say?
+Firefly: They ask to meet you.

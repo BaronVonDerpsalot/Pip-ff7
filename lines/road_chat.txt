@@ -1,15 +1,18 @@
 # What Pip and Firefly say to each other as they walk about Wickwater (scripts/road_chat.gd; docs/recipes/npc-routines.md,
 # "Chat on the road"). Bubbles over their heads: nothing stops, no button. Brainstorm wording, not canon.
 #
+# More of them live in lines/road_chat/, one file for each kind, all in this format: put a new one there (or a new file),
+# unless it belongs to something that calls it by name. The ones here come first, in this order; those are dealt at random.
+#
 # "== <id>" starts a chat, heard once in a game. Everything else about it is optional:
 #   when:  checks joined with + (as in lines/quests.txt), all of them true
 #   at:    squares by name (data/districts), joined with +, any one of them
-#   near:  kinds of thing beside him, joined with +, any one of them (things_near in district_3d.gd; the list is in the recipe)
+#   near:  kinds of thing beside him or what he is up to, joined with +, any one of them (the list is in the recipe)
 #   light: day, golden, dusk, night, bluehour or murk, joined with +
 #   home   on its own line: it's about the friends at home
 #   first  on its own line: ahead of everything
 #   called on its own line: only when the game asks for it by name (RoadChat.call_chat), because something has just happened
-# Two to four short lines each. What goes first is in RoadChat.pick; within a kind it is the order they are written here,
+# Two to five short lines each, 90 letters at most. What goes first is in RoadChat.pick; within a kind it is the order they are written here,
 # so put the rare things above the common ones. In the murk (wk_murk) only chats that ask for that chapter are used.
 #
 # Who they are: two escaped prisoners who have hardly been outside. Pip is amazed by everything. Firefly knows what Owl told

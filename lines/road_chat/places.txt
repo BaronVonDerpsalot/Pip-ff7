@@ -1,0 +1,943 @@
+# The big bank, 1 of 6: places. How a chat is written: the top of lines/road_chat.txt. Dealt at random, not in this order.
+# Draft wording, not canon.
+
+# --- Lantern Market -----------------------------------------------------------------------------------------------------
+
+== pl_market_loud
+at: Market Square
+Pip: Everybody's talking at the SAME TIME.
+Firefly: That's a market.
+Pip: How do they know whose turn it is?
+Firefly: I don't think anybody's checked.
+
+== pl_market_give
+at: Market Square
+Pip: That lady gave him a turnip and he said THANK you.
+Firefly: It's called manners.
+Pip: But it was a TURNIP.
+
+== pl_market_middle
+at: Market Square
+Pip: If I stand in the middle, I'm in the middle of EVERYTHING.
+Firefly: You're in the middle of somebody's queue.
+
+== pl_market_money
+at: Market Square
+Pip: They give you things if you give them pebbles!
+Firefly: Yes.
+Pip: But pebbles are on the FLOOR.
+Firefly: Don't tell anybody. It'd all fall apart.
+
+== pl_market_bench
+at: Market Square
+Firefly: I like it here. Nobody's walking in a line.
+Pip: That man's walking in a circle!
+Firefly: Good for him.
+
+== pl_market_smell
+at: Market Square
+Pip: I can smell nine things.
+Firefly: Go on.
+Pip: Onions. Hats. Wet hats. Onions again. ...That one's me.
+
+== pl_market_sell
+at: Market Square
+Pip: I want a stall.
+Firefly: What would you sell?
+Pip: Hellos! Two for nothing!
+Firefly: You'd run out of customers before you ran out of hellos.
+
+== pl_market_list
+at: Market Square
+Firefly: What do we need?
+Pip: Nothing!
+Firefly: Then this is the best-stocked place I've ever been.
+
+== pl_row_colours
+at: Lantern Row
+Pip: That one's red, and that one's orange, and that one's YOU colour.
+Firefly: Amber.
+Pip: They named a colour after you?
+Firefly: ...Let's say yes.
+
+== pl_row_which
+at: Lantern Row
+Pip: Which one's the best lantern?
+Firefly: They're all doing very well.
+Pip: You've got a favourite. You went brighter at that one.
+Firefly: I did not.
+
+== pl_row_ask
+at: Lantern Row
+Firefly: Nobody tells them when they can shine. They just get lit, and off they go.
+Pip: Like you!
+Firefly: Like me. I'm still getting used to it.
+
+== pl_row_moth
+at: Lantern Row
+Pip: Do moths live here?
+Firefly: They visit. They don't talk. They just stare at the lamps with their mouths open.
+Pip: I do that!
+
+== pl_row_ladder
+at: Lantern Row
+Pip: How do they reach the top ones?
+Firefly: Ladders. Or a bat.
+Pip: I'm going to be tall AND a bat.
+
+== pl_dump_lid
+at: Dumpling Quarter
+Pip: Why do they keep them in little baskets with lids?
+Firefly: To keep the steam in.
+Pip: What's the steam done?
+
+== pl_dump_try
+at: Dumpling Quarter
+Firefly: You could try one.
+Pip: Is it sweet?
+Firefly: It's cabbage.
+Pip: I'll be kind about it from here.
+
+== pl_dump_shape
+at: Dumpling Quarter
+Pip: They look like tiny pillows.
+Firefly: They're somebody's lunch, Pip. Don't tuck them in.
+
+== pl_dump_mistle
+at: Dumpling Quarter
+when: flag:mistle_met
+Pip: Three wipes for every door. How many doors is that a day?
+Firefly: More than she's got feet for.
+Pip: She should live OUTSIDE. No doors!
+
+== pl_dump_fold
+at: Dumpling Quarter
+Firefly: Look at her hands. Forty of those a minute, and she's telling a joke as well.
+Pip: Nobody's making her go faster?
+Firefly: No. She's just very good.
+
+== pl_awn_stripes
+at: Awning Maze
+Pip: I'm in a stripy bit. Now I'm in a not stripy bit. STRIPY!
+Firefly: I could watch this all afternoon. I may have to.
+
+== pl_awn_lost
+at: Awning Maze
+Firefly: We're lost.
+Pip: We can't be. I'm HERE.
+Firefly: ...That's either very wise or no help at all.
+
+== pl_awn_left
+at: Awning Maze
+Pip: Go left!
+Firefly: That's right.
+Pip: Thank you!
+Firefly: No, Pip. That's your right.
+
+== pl_awn_drip
+at: Awning Maze
+Pip: Something dripped on me.
+Firefly: It's water.
+Pip: How do you know?
+Firefly: You haven't asked for more.
+
+== pl_stair_top
+at: Stair Alley
+Pip: What's at the top of the stairs?
+Firefly: The top.
+Pip: And what do they keep there?
+Firefly: People who are out of breath.
+
+== pl_stair_down
+at: Stair Alley
+Pip: Do the stairs go down as well?
+Firefly: The same ones do.
+Pip: BOTH ways? They got twice the stairs for the same stairs!
+
+== pl_stair_race
+at: Stair Alley
+Pip: Race you to the top!
+Firefly: I can fly.
+Pip: Then I'll start now, and you start after tea.
+
+== pl_stair_legs
+at: Stair Alley
+Pip: These steps are made for somebody else's knees.
+Firefly: You're climbing them with your stomach, Pip.
+Pip: It's the strongest bit of me!
+
+# --- Organ Courtyard. They whisper here. ----------------------------------------------------------------------------------
+
+== pl_organ_dream
+at: Organ Courtyard
+Pip: (whispering) What if WE'RE what it's dreaming?
+Firefly: (whispering) Then it's got a very good imagination. And a worrying sense of smell.
+
+== pl_organ_hold
+at: Organ Courtyard
+Pip: (whispering) I need to let one off.
+Firefly: (whispering) Can it wait?
+Pip: (whispering) It's asking the same about me.
+
+== pl_organ_tune
+at: Organ Courtyard
+Firefly: (whispering) Listen. That bit there. That's nearly one of Owl's.
+Pip: (whispering) Do you think it knows her?
+Firefly: (whispering) I think it knows everybody's.
+
+== pl_organ_big
+at: Organ Courtyard
+Pip: (whispering) If I was that big, I'd be ever so gentle too.
+Firefly: (whispering) I know you would.
+
+== pl_organ_blanket
+at: Organ Courtyard
+Pip: (whispering) Has anybody given it a blanket?
+Firefly: (whispering) Where would you get one that size?
+Pip: (whispering) We could all bring a bit.
+
+== pl_steps_market
+at: Market Steps
+Pip: Is this the market or not the market?
+Firefly: It's the steps to it.
+Pip: So it's the market getting READY.
+
+== pl_steps_barrel
+at: Market Steps
+Pip: How would you get a barrel up here?
+Firefly: Slowly. And you'd get it down again very fast.
+Pip: Can we do the second one?
+
+== pl_duck_name
+at: Duckboard Lane
+Pip: Duckboard Lane! Where are the DUCKS?
+Firefly: It's what you call the planks.
+Pip: They named planks after ducks and didn't TELL them?
+
+== pl_duck_quack
+at: Duckboard Lane
+Pip: This one squeaks. This one doesn't. This one squeaks.
+Firefly: You've got a tune going.
+Pip: I WROTE this road.
+
+== pl_steam_find
+at: Steam Path
+Pip: Firefly? Where've you gone?
+Firefly: I'm next to you. I'm the bright bit.
+Pip: Everything's a bright bit!
+
+== pl_steam_face
+at: Steam Path
+Firefly: Steam used to mean the vats.
+Pip: This steam smells of soap.
+Firefly: Yes. I'm giving it a chance.
+
+== pl_steam_dragon
+at: Steam Path
+Pip: There might be a dragon under here.
+Firefly: There might be a pipe under here.
+Pip: A dragon with a PIPE!
+
+== pl_avenue_trees
+at: Lantern Avenue
+Pip: They put the lamps in the trees!
+Firefly: It saves on posts.
+Pip: Do the trees mind being up all night?
+Firefly: I think they like the company.
+
+== pl_avenue_slow
+at: Lantern Avenue
+Firefly: This is a road for walking slowly on.
+Pip: How slowly?
+Firefly: Snail would be told to calm down.
+
+== pl_festway
+at: Festival Way
+Pip: Is this the way to the festival?
+Firefly: It's called Festival Way.
+Pip: That's not an answer! It could be a TRICK!
+Firefly: Who would do that to you?
+
+== pl_festway_hum
+at: Festival Way
+Pip: My feet have started going in time.
+Firefly: In time with what?
+Pip: With EACH OTHER! They never do that!
+
+== pl_gate_wipe
+at: Lantern Gate
+Pip: I've wiped my feet, and I'm going to wipe them again on the way out.
+Firefly: Why on the way out?
+Pip: So the outside stays nice.
+
+== pl_gate_old
+at: Lantern Gate
+Firefly: The last gate we went through took five people to hold open.
+Pip: This one's got a flowerpot.
+Firefly: A flowerpot. That's all. I keep looking at it.
+
+== pl_gate_both
+at: Lantern Gate
+Pip: I'm IN. I'm OUT. I'm IN. I'm OUT.
+Firefly: Take as long as you like.
+
+== pl_board_sway
+at: Approach Boardwalk
+Pip: It wobbles!
+Firefly: It gives a bit. That's so it doesn't break.
+Pip: I give a bit.
+Firefly: You give a lot, Pip. You're in no danger.
+
+== pl_board_under
+at: Approach Boardwalk
+Pip: What's under the boards?
+Firefly: Marsh.
+Pip: And under the marsh?
+Firefly: Wetter marsh.
+
+== pl_rim_ripple
+at: Pond Rim Walk
+Pip: (whispering) The water goes up when it breathes in!
+Firefly: (whispering) And down when it breathes out.
+Pip: (whispering) What does it do when it BURPS?
+Firefly: (whispering) I believe that's the tide.
+
+== pl_rim_edge
+at: Pond Rim Walk
+Firefly: (whispering) Walk on the inside, Pip.
+Pip: (whispering) Why?
+Firefly: (whispering) Because I've seen you on the outside.
+
+== pl_snout_bogey
+at: Under the Snout
+Pip: (whispering) What if it sneezes?
+Firefly: (whispering) Then we'll have moved house.
+
+== pl_snout_warm
+at: Under the Snout
+Pip: (whispering) It's warm under here. Like standing next to Badger.
+Firefly: (whispering) It snores like him, too.
+
+== pl_belly_rumble
+at: Belly Shallows
+Pip: (whispering) Was that its tummy or mine?
+Firefly: (whispering) Yours. Its was the nice low one.
+
+== pl_belly_paddle
+at: Belly Shallows
+Pip: (whispering) Can I paddle in its puddle?
+Firefly: (whispering) Would you want somebody paddling in yours?
+Pip: (whispering) YES!
+
+== pl_pipe_shout
+at: Pipe Hill
+Pip: I shouted in that pipe, and it came out of THAT pipe!
+Firefly: What did you shout?
+Pip: "What did you shout?"
+
+== pl_pipe_fart
+at: Pipe Hill
+Pip: Firefly. These pipes.
+Firefly: No.
+Pip: But think how LONG it would be.
+Firefly: I have thought. That's why it's no.
+
+== pl_pipe_work
+at: Pipe Hill
+Firefly: All that pipe, and nobody has to carry what comes out of it.
+Pip: What comes out of it?
+Firefly: B flat.
+
+== pl_horn_far
+at: Listening Horn
+Pip: I can hear somebody a long way off having a biscuit.
+Firefly: What sort?
+Pip: Crunchy. He's pleased with it.
+
+== pl_horn_home
+at: Listening Horn
+Pip: If I listen really hard, will I hear home?
+Firefly: Try.
+Pip: ...Somebody's humming.
+Firefly: That's me. But it's the right tune.
+
+== pl_horn_ear
+at: Listening Horn
+Pip: It's an ear for the whole hill!
+Firefly: It must hear some terrible things.
+Pip: It must hear some BRILLIANT things.
+
+== pl_shrine_first
+at: First Lantern Shrine
+Pip: Somebody had to be the first one to be brave.
+Firefly: It's a lantern, Pip.
+Pip: I know. Well done, lantern.
+
+== pl_shrine_wish
+at: First Lantern Shrine
+Pip: Do you say anything to it?
+Firefly: I said "evening". One light to another.
+Pip: What did it say?
+Firefly: It flickered. I choose to think it was a nod.
+
+# --- Reed Row --------------------------------------------------------------------------------------------------------------
+
+== pl_cross_pick
+at: Reed Row Crossing
+Pip: Eeny, meeny, miny...
+Firefly: You've pointed at yourself.
+Pip: Then I'm the way to go!
+
+== pl_cross_wrong
+at: Reed Row Crossing
+Pip: What if we go the wrong way?
+Firefly: Then we'll see something we didn't mean to.
+Pip: That's the BEST sort of thing!
+
+== pl_cross_ox
+at: Reed Row Crossing
+Firefly: The ox has right of way.
+Pip: How do you know?
+Firefly: Look at it, and then look at us.
+
+== pl_wash_hide
+at: Washing Lane
+Pip: You can't see me! I'm behind a sheet!
+Firefly: I can see your feet. And your ears. And your tail.
+Pip: But not the MIDDLE.
+
+== pl_wash_none
+at: Washing Lane
+Pip: Why do they wear clothes if they only have to wash them?
+Firefly: To have something to hang up.
+Pip: I've got nothing to hang up.
+Firefly: The village is grateful you don't lean over that line.
+
+== pl_wash_smell
+at: Washing Lane
+Firefly: Smell that. That's clean.
+Pip: It doesn't smell of ANYTHING.
+Firefly: Yes. Isn't it extraordinary.
+
+== pl_wash_sock
+at: Washing Lane
+Pip: One sock! Where's his friend?
+Firefly: Nobody knows. It happens to all of them in the end.
+Pip: I'm going to look out for him.
+
+== pl_canal_bath
+at: Steamy Canal
+Pip: It's a river that's been in the bath!
+Firefly: It's what's left over from the bath.
+Pip: So it's bath SOUP.
+Firefly: Please don't look at it like that.
+
+== pl_canal_frogs
+at: Steamy Canal
+Firefly: I'm told the frogs come here when their knees hurt.
+Pip: Do frogs have knees?
+Firefly: They have very little else.
+
+== pl_lily_knock
+at: Bulratha's Lily House
+Pip: How do you knock on a leaf?
+Firefly: You don't. You wait to be noticed.
+Pip: I'm good at that! HELLO!
+
+== pl_lily_posh
+at: Bulratha's Lily House
+Pip: Should I bow?
+Firefly: A small one.
+Pip: I've fallen over.
+Firefly: Leave it. She'll think it's foreign.
+
+== pl_toadgate
+at: Toad's Gate
+Pip: His gate says no as well.
+Firefly: It's a gate. It creaks.
+Pip: It creaks "NO".
+
+== pl_toadgate_mat
+at: Toad's Gate
+Pip: There's a mat, and it hasn't got a single foot on it.
+Firefly: He keeps it to show people what he isn't doing.
+
+== pl_toadcot_pie
+at: Toad's Cottage
+Pip: Do you think he's lonely?
+Firefly: I think he likes it quiet.
+Pip: I'll be quiet AT him, then. ...I'M BEING QUIET!
+
+== pl_toadcot_yes
+at: Toad's Cottage
+Pip: One day he's going to say yes by accident.
+Firefly: He'll have to move house.
+
+== pl_reeds_tall
+at: Reed Shallows + Hide-and-Seek Reeds
+Pip: The grass is taller than ME.
+Firefly: They're reeds.
+Pip: The grass is taller than me and it can READ?
+
+== pl_reeds_whisper
+at: Reed Shallows + Hide-and-Seek Reeds
+Pip: What are they whispering?
+Firefly: "Shhh," mostly.
+Pip: To WHO? They're the only ones talking!
+
+== pl_hide_seek
+at: Hide-and-Seek Reeds
+Pip: Count to ten, and I'll hide!
+Firefly: One.
+Pip: I'm behind you!
+Firefly: You're still not very good at this.
+
+== pl_hide_glow
+at: Hide-and-Seek Reeds
+Pip: You hide this time.
+Firefly: I glow, Pip.
+Pip: I'll shut my eyes the whole way through. To be fair.
+
+== pl_tad_wave
+at: Tadpole Pool
+Pip: They've all got tails, like me!
+Firefly: Theirs drop off.
+Pip: ...Theirs WHAT?
+
+== pl_tad_grow
+at: Tadpole Pool
+Pip: So first they're a dot, then a comma, then a FROG.
+Firefly: You'd get on with Miss Twitch.
+
+== pl_store_corner
+at: Corner Store
+Pip: Do they sell anything round?
+Firefly: Why?
+Pip: To cheer the corners up.
+
+== pl_store_tins
+at: Corner Store
+Pip: That shelf's all the same tin!
+Firefly: Somebody ordered too many.
+Pip: Somebody LOVES that tin.
+
+== pl_bridge_middle
+at: Humpback Bridge
+Pip: Uuuuuup... and DOWN!
+Firefly: Again?
+Pip: How did you KNOW?
+
+== pl_bridge_troll
+at: Humpback Bridge
+Pip: Does anybody live under it?
+Firefly: Only ducks.
+Pip: Do they charge?
+Firefly: They ask. It isn't the same.
+
+== pl_bridge_stick
+at: Humpback Bridge
+Pip: If you drop a stick in this side, it comes out THAT side!
+Firefly: What does it do in between?
+Pip: Nobody knows. That's the magic bit.
+
+== pl_far_edge
+at: Far Boardwalk
+Firefly: This is about as far as the village goes.
+Pip: What comes next?
+Firefly: The next bit.
+Pip: I like the next bit. We ALWAYS end up in it.
+
+== pl_far_her
+at: Far Boardwalk
+Pip: Do you think she's that way?
+Firefly: She's further on. You said so yourself.
+Pip: Everywhere's further on from here!
+Firefly: Then we can't go wrong.
+
+# --- Bandstand Green ---------------------------------------------------------------------------------------------------------
+
+== pl_green_roll
+at: Bandstand Green
+Pip: It's all grass and it's nobody's!
+Firefly: It's everybody's.
+Pip: Then some of it's MINE. I'll have this bit. You can stand on it.
+
+== pl_green_sky
+at: Bandstand Green
+Firefly: There's a lot of sky over this one.
+Pip: Is there more here than other places?
+Firefly: It's the same amount. There's just less in the way.
+
+== pl_green_picnic
+at: Bandstand Green
+Pip: Those people are eating on the FLOOR. On purpose!
+Firefly: And they've brought a blanket for it.
+Pip: I've been having picnics my whole LIFE.
+
+== pl_start_ready
+at: Barrow Start
+Pip: Ready, steady...
+Firefly: Pip, there isn't a race on.
+Pip: That's how you get a good start!
+
+== pl_start_lines
+at: Barrow Start
+Firefly: A line on the ground that you're meant to run away from.
+Pip: Best kind of line.
+Firefly: I was just thinking that.
+
+== pl_shed_barrows
+at: Barrow Shed
+Pip: Where do the barrows go when they're not racing?
+Firefly: In here. They lean on each other.
+Pip: Do they talk about it?
+Firefly: "Bit wobbly on the second bend." I'd imagine.
+
+== pl_shed_push
+at: Barrow Shed
+Pip: At home the carts went where the arrows said.
+Firefly: And here they go in the pond.
+Pip: I like here.
+
+== pl_bend_which
+at: Race Bend
+Pip: Is it bending left or right?
+Firefly: It depends which way you're going.
+Pip: That's true of EVERYTHING, Firefly.
+Firefly: ...Where do you keep these?
+
+== pl_bend_fence
+at: Race Bend
+Firefly: That fence has been mended a lot.
+Pip: It must be very popular.
+
+== pl_band_baton
+at: Bandstand
+Pip: What's the stick for?
+Firefly: He waves it, and they all start.
+Pip: I could wave a stick! What if I wave it and the TREES start?
+
+== pl_band_notes
+at: Bandstand
+Pip: It's all dots and lines.
+Firefly: That's the tune. Written down.
+Pip: So it can't get away?
+Firefly: So somebody else can have it when you're gone.
+
+== pl_band_rest
+at: Bandstand
+Pip: Tuppence just stands there with the triangle, waiting.
+Firefly: And then one "ting", and everybody cries.
+Pip: I want to be a TING.
+
+== pl_games_prize
+at: Festival Games
+Pip: I want the big prize. The really big one.
+Firefly: That's the owner, Pip. He's sitting down.
+
+== pl_games_fair
+at: Festival Games
+Firefly: I think that game's a bit of a swindle.
+Pip: But he looked so HAPPY when I missed!
+
+== pl_ring_ear
+at: Ring Toss Stall
+Pip: I could catch those on my EARS.
+Firefly: You're meant to throw them.
+Pip: Then who's going to catch them?
+
+== pl_ring_miss
+at: Ring Toss Stall
+Pip: It's really hard to miss everything.
+Firefly: You've made it look easy.
+
+== pl_dry_drum
+at: Drying Frames
+Pip: So that's what a drum looks like before it's a drum.
+Firefly: Flat, and not saying much.
+Pip: It doesn't KNOW yet!
+
+== pl_dry_me
+at: Drying Frames
+Pip: Could they hang ME up till I'm dry?
+Firefly: You'd be up there till the spring.
+Pip: Think of the VIEW.
+
+== pl_willow_curtain
+at: Old Willow
+Pip: It's got a curtain! We're BACKSTAGE!
+Firefly: What's the show?
+Pip: Everything out there!
+
+== pl_willow_wood
+at: Old Willow
+Firefly: Three hundred years, and it's never been anywhere.
+Pip: Everybody comes to see IT.
+Firefly: That's true. That's one way to do it.
+
+== pl_willow_secret
+at: Old Willow
+Pip: Tell me a secret. It's that sort of tree.
+Firefly: I kept one of your jokes. For the bad days.
+Pip: Which one?
+Firefly: The one with no ending.
+
+== pl_rec_mud
+at: Monarch's Rec
+Pip: MUD!
+Firefly: I was going to say "careful".
+Pip: It's TOO LATE for careful!
+
+== pl_rec_ball
+at: Monarch's Rec
+Pip: It goes pok, pok, pok, squelch.
+Firefly: The squelch isn't in the rules.
+Pip: The squelch is the best bit!
+
+== pl_rec_slip
+at: Monarch's Rec
+Firefly: Has anybody ever stayed upright here?
+Pip: That man did!
+Firefly: He's stuck, Pip.
+
+== pl_picnic_ants
+at: Picnic Bank
+Pip: There's ants carrying a crumb. They're all HELPING.
+Firefly: Nobody's told them they'll get four as well.
+Pip: Go on, ants!
+
+== pl_picnic_slope
+at: Picnic Bank
+Pip: What if I rolled down it?
+Firefly: You'd get to the bottom.
+Pip: And THEN what if I rolled down it?
+
+== pl_picnic_blue
+at: Picnic Bank
+when: flag:bluebell_woman_seen
+Pip: This is where she was.
+Firefly: Yes.
+Pip: The flowers still know. Look, they're all leaning the same way.
+
+== pl_launch_send
+at: Lantern Launch
+Pip: They put a light on the water and just let it GO?
+Firefly: That's the whole idea.
+Pip: Doesn't it get lonely?
+Firefly: It's got all the others. And it's got somewhere to be.
+
+== pl_launch_far
+at: Lantern Launch
+Firefly: I like this end of the lake. You can see how far a light goes.
+Pip: How far do YOU go?
+Firefly: I haven't found the edge yet.
+
+# --- Committee Hall ------------------------------------------------------------------------------------------------------------
+
+== pl_hallsq_vote
+at: Hall Square
+Pip: I vote for ice cream!
+Firefly: Nobody's asked a question yet.
+Pip: They'll get there.
+
+== pl_hallsq_big
+at: Hall Square
+Pip: Why's the hall so big if there's only three of them?
+Firefly: Two of them aren't speaking. It needs the room.
+
+== pl_hallsq_statue
+at: Hall Square
+Pip: Why's he pointing?
+Firefly: He's pointing at the future.
+Pip: ...That's a bin.
+
+== pl_kitchen_soup
+at: Festival Kitchen
+Pip: That pot's bigger than my whole old room.
+Firefly: It's got better things in it, too.
+Pip: It's got LEEKS in it.
+Firefly: I said what I said.
+
+== pl_kitchen_lick
+at: Festival Kitchen
+Pip: Can I help? I'm brilliant at spoons.
+Firefly: Stirring them or licking them?
+Pip: They don't have to KNOW which.
+
+== pl_kitchen_plates
+at: Festival Kitchen
+Firefly: Second helpings. They just have them, and nobody looks round first.
+Pip: Is that a rule?
+Firefly: No. That's what it looks like when there isn't one.
+
+== pl_hsteps_hat
+at: Hall Steps
+Pip: She keeps all the words in her HAT.
+Firefly: It's where the committee's best ideas go.
+Pip: On her head?
+Firefly: Nowhere near anybody else's.
+
+== pl_hsteps_sit
+at: Hall Steps
+Pip: These are really good steps for sitting.
+Firefly: They're for going into meetings.
+Pip: Everybody's SITTING, though.
+Firefly: They've been to the meetings.
+
+== pl_tgarden_quiet
+at: Treaty Garden
+Firefly: They stopped a war, and then somebody planted roses on it.
+Pip: Do roses help?
+Firefly: Nobody's been cross in here since. Or not standing up.
+
+== pl_tgarden_half
+at: Treaty Garden
+Pip: This side's wet and that side's dry!
+Firefly: That'll be on purpose.
+Pip: I'm going to stand on both, so nobody's left out.
+
+== pl_tstone_foot
+at: Treaty Stone
+Pip: My foot fits in the footprint!
+Firefly: Please don't have started a war, Pip.
+Pip: I might have FINISHED it!
+
+== pl_tstone_read
+at: Treaty Stone
+Pip: How do you know what the scratches say?
+Firefly: Owl taught me, in the dark. She had to draw them on my wing.
+Pip: Did it tickle?
+Firefly: Only the vowels.
+
+== pl_nut_drop
+at: Nutkeep Tree
+Pip: Something hit me on the head!
+Firefly: That's an acorn.
+Pip: It's a PRESENT!
+
+== pl_nut_door
+at: Nutkeep Tree
+Pip: They've got a front door in a TREE!
+Firefly: Where did you think squirrels lived?
+Pip: Just... going past.
+
+== pl_nest_tidy
+at: Squirrel Nest
+Pip: It's all twigs. Did they mean it?
+Firefly: That's the good twigs.
+Pip: How can you tell?
+Firefly: By how they're looking at your feet.
+
+== pl_nest_high
+at: Squirrel Nest
+Firefly: You don't mind heights, do you?
+Pip: No! I mind FLOORS. They come up so fast.
+
+== pl_top_wave
+at: Nutkeep Top
+Pip: HELLO, EVERYBODY!
+Firefly: Four people waved.
+Pip: FIVE! That one's a tree, but he meant it!
+
+== pl_top_roofs
+at: Nutkeep Top
+Pip: Which roof is ours?
+Firefly: We haven't got one.
+Pip: So we can have ANY of them!
+Firefly: That isn't how... It's a nice thought, though.
+
+# --- Steam Baths -----------------------------------------------------------------------------------------------------------------
+
+== pl_bath_brave
+at: Bathhouse Forecourt
+Pip: They go in dirty and they come out PINK.
+Firefly: You're already pink.
+Pip: So I've DONE it!
+
+== pl_bath_towel
+at: Bathhouse Forecourt
+Pip: That man's only wearing a towel!
+Firefly: You're not wearing a towel.
+Pip: ...I'm WINNING!
+
+== pl_bath_bubbles
+at: Bathhouse Forecourt
+Firefly: They'd never let you in, you know. You'd do the bubbles.
+Pip: People LIKE bubbles!
+Firefly: Not once they've worked it out.
+
+== pl_lbridge_soap
+at: Laundry Bridge
+Pip: The river's got a beard!
+Firefly: That's soap.
+Pip: It SUITS it.
+
+== pl_lbridge_sing
+at: Laundry Bridge
+Firefly: They sing while they scrub. Have you noticed?
+Pip: And nobody clubs them!
+Firefly: Somebody joined in. From a window.
+
+== pl_landing_bags
+at: Visitors' Landing
+Pip: Look at all their BAGS.
+Firefly: People bring everything, so they can feel at home.
+Pip: We only brought a stick and a hanky.
+Firefly: And each other. It packs down very small.
+
+== pl_landing_us
+at: Visitors' Landing
+Pip: Are WE visitors?
+Firefly: I suppose so.
+Pip: When do we stop?
+Firefly: When somebody asks us to put the kettle on.
+
+== pl_wait_turn
+at: Waiting Benches
+Pip: I'm going to wait as well!
+Firefly: What for?
+Pip: I'll find out when it's my turn!
+
+== pl_wait_good
+at: Waiting Benches
+Firefly: We used to be very good at waiting.
+Pip: You were. I was really bad at it.
+Firefly: You were terrible. Thank goodness.
+
+== pl_balc_drip
+at: Bathhouse Balcony
+Pip: If I drip off here, it's RAIN.
+Firefly: It's you, Pip. They'll look up, and it'll be you.
+Pip: HELLO!
+
+== pl_balc_view
+at: Bathhouse Balcony
+Firefly: Everybody looks peaceful from up here.
+Pip: That one's dropped his cake.
+Firefly: Nearly everybody.
+
+== pl_foot_hot
+at: Foot Bath Garden
+Pip: It's a bath only for FEET?
+Firefly: You sit there, and your feet have a nice time.
+Pip: What does the rest of you do?
+Firefly: It's happy for them.
+
+== pl_foot_ripple
+at: Foot Bath Garden
+Pip: I put one toe in, and the donkey said "Aaaah".
+Firefly: I think that was about something else.
+Pip: I'll do the other toe and see.
+
+== pl_nutkeep_count
+at: Nutkeep Tree + Squirrel Nest
+Pip: How do they remember where all the nuts are?
+Firefly: They don't. That's where trees come from.
+Pip: Trees are LOST LUNCH?
+
+== pl_treaty_shoes
+at: Treaty Garden + Treaty Stone
+Pip: Eleven years of being cross about FEET.
+Firefly: It's always something small.
+Pip: I'm small. Nobody's ever been cross about me for eleven years.
+Firefly: The day's young.

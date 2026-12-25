@@ -1,0 +1,775 @@
+# The big bank, 6 of 6: any time, anywhere. How a chat is written: the top of lines/road_chat.txt. Dealt at random, except
+# that a follow-on (`when: flag:chat_<id>`) waits until the one before it has been heard. Draft wording, not canon.
+
+# --- I spy: a game they play all the way round the village -------------------------------------------------------------------
+
+== ay_spy_1
+Pip: I spy, with my little eye, something beginning with... erm.
+Firefly: You don't know any letters.
+Pip: Something beginning with a NOISE. "Buh."
+
+== ay_spy_2
+when: flag:chat_ay_spy_1
+Firefly: Bush.
+Pip: What?
+Firefly: "Buh." I've been thinking about it.
+Pip: It was "building"! But I LOVE bush. You can have it.
+
+== ay_spy_3
+when: flag:chat_ay_spy_2
+Firefly: My turn. I spy something beginning with "Puh".
+Pip: Pond! Path! Puddle! Pigeon! ...I give up.
+Firefly: It's you, Pip.
+Pip: That was my NEXT one!
+
+== ay_spy_4
+when: flag:chat_ay_spy_3
+Pip: I spy something beginning with "Fuh".
+Firefly: Me?
+Pip: No.
+Firefly: ...Oh, PIP.
+
+== ay_spy_5
+when: flag:chat_ay_spy_4
+Pip: I spy something beginning with "Huh".
+Firefly: Is it "home"?
+Pip: It was "hat". But now I'm thinking about home.
+Firefly: So am I. Well played.
+
+# --- Pip's story, in instalments --------------------------------------------------------------------------------------------------
+
+== ay_duck_1
+Pip: Do you want to hear a story? I'm making it up.
+Firefly: Go on.
+Pip: Once upon a time there was a duck. That's all I've got so far.
+
+== ay_duck_2
+when: flag:chat_ay_duck_1
+Pip: The duck was SAD.
+Firefly: Why?
+Pip: I don't know yet. He won't tell me.
+
+== ay_duck_3
+when: flag:chat_ay_duck_2
+Firefly: What happened to the duck?
+Pip: He'd lost his QUACK. He opened his mouth, and it was just wind.
+Firefly: You know, I'm actually quite gripped.
+
+== ay_duck_4
+when: flag:chat_ay_duck_3
+Pip: So he asked everybody if they'd seen it. He asked a goose.
+Firefly: What did the goose say?
+Pip: "Honk." Which was RUDE, considering.
+
+== ay_duck_5
+when: flag:chat_ay_duck_4
+Pip: Then the duck met a lamp.
+Firefly: A lamp.
+Pip: A really good one. She said, "I haven't got your quack, but I'll help you look."
+Firefly: ...I like the lamp.
+
+== ay_duck_6
+when: flag:chat_ay_duck_5
+Pip: They looked under everything. And it got dark. But not very dark, because of the lamp.
+Firefly: Did they find it?
+Pip: Don't RUSH me. I'm at the sad bit.
+
+== ay_duck_7
+when: flag:chat_ay_duck_6
+Pip: And then the duck laughed at something the lamp said, and it came out "QUACK"!
+Firefly: It was in there all along?
+Pip: It only comes out when you've got COMPANY.
+
+== ay_duck_8
+when: flag:chat_ay_duck_7
+Firefly: I've been thinking about your duck.
+Pip: He's very well. He's got a boat now.
+Firefly: And the lamp?
+Pip: She's on the FRONT.
+
+# --- Firefly learns to do things for no reason ---------------------------------------------------------------------------------------
+
+== ay_glow_1
+Firefly: I did something this morning. I glowed. There wasn't any reason for it.
+Pip: What did it feel like?
+Firefly: Unnecessary. I might do it again.
+
+== ay_glow_2
+when: flag:chat_ay_glow_1
+Firefly: I did it again.
+Pip: The glow?
+Firefly: Twice. There was a beetle, and I thought he might like it.
+Pip: Did he?
+Firefly: He walked into a wall. But he looked happy.
+
+== ay_glow_3
+when: flag:chat_ay_glow_2
+Pip: Do a big one!
+Firefly: What for?
+Pip: For NOTHING!
+Firefly: ...There. Oh, that's rather good, isn't it.
+
+== ay_glow_4
+when: flag:chat_ay_glow_3
+Firefly: I keep a bit back, still. At the end of the day. In case somebody needs it.
+Pip: But there's always MORE.
+Firefly: I know. I'm telling the rest of me.
+
+== ay_glow_5
+when: flag:chat_ay_glow_4
+Firefly: I didn't keep any back last night.
+Pip: None?
+Firefly: None at all. I went right out. And this morning, there it was.
+Pip: I TOLD you there was more!
+
+# --- Pip teaches Firefly to say hello --------------------------------------------------------------------------------------------------
+
+== ay_hoi_1
+Pip: You never say "hoiiii".
+Firefly: I say "good afternoon".
+Pip: That's a hello with its COAT on.
+
+== ay_hoi_2
+when: flag:chat_ay_hoi_1
+Pip: Try it. Hoiiiiiii!
+Firefly: Hoi.
+Pip: You have to mean it with your FEET.
+
+== ay_hoi_3
+when: flag:chat_ay_hoi_2
+Firefly: ...Hoiii.
+Pip: That was THREE i's! You're getting really good!
+Firefly: Nobody was listening, were they?
+Pip: Only everybody!
+
+== ay_hoi_4
+when: flag:chat_ay_hoi_3
+Firefly: HOIIIIII!
+Pip: FIREFLY!
+Firefly: I don't know what came over me.
+Pip: It was BEAUTIFUL. That lady's dropped her shopping!
+
+# --- Jokes, with and without endings -----------------------------------------------------------------------------------------------------
+
+== ay_joke_1
+Pip: Knock knock!
+Firefly: Who's there?
+Pip: ME! I'm right HERE!
+
+== ay_joke_2
+when: flag:chat_ay_joke_1
+Firefly: It's meant to be a joke, Pip. You say who it is, and then there's a twist.
+Pip: Knock knock!
+Firefly: Who's there?
+Pip: Pip! But TWISTED!
+
+== ay_joke_3
+when: flag:chat_ay_joke_2
+Firefly: I'll do one. Knock knock.
+Pip: COME IN!
+Firefly: ...That's a much nicer way to do it, actually.
+
+== ay_joke_4
+Pip: Why did the frog cross the pond?
+Firefly: Why?
+Pip: I don't know. I waved, but he was BUSY.
+
+== ay_joke_5
+Pip: What's brown and sticky?
+Firefly: Oh dear. What?
+Pip: A STICK!
+Firefly: That's... good. That's a proper one. Where did you get it?
+Pip: I found it on the ground. It was a stick.
+
+== ay_joke_6
+Firefly: What do you call a snail on a ship?
+Pip: What?
+Firefly: A snailor.
+Pip: ...
+Firefly: I've been saving that for a year and a half.
+
+== ay_joke_7
+when: flag:chat_ay_joke_6
+Pip: HA! SNAILOR! I just GOT it!
+Firefly: I'd nearly given up on you.
+
+# --- Words ---------------------------------------------------------------------------------------------------------------------------------------
+
+== ay_word_afternoon
+Pip: What's "afternoon"?
+Firefly: It's after noon.
+Pip: Well, I know THAT.
+
+== ay_word_holiday
+Pip: What's a holiday?
+Firefly: It's when you stop doing what you do, and go and look at something.
+Pip: So we're on one!
+Firefly: Goodness. I think we are.
+
+== ay_word_maybe
+Pip: My favourite word's "maybe".
+Firefly: Why?
+Pip: It's got a YES in it, if you wait.
+
+== ay_word_spare
+Pip: What's "spare" mean?
+Firefly: It's when there's enough, and then there's another one.
+Pip: They've got a WORD for that?
+
+== ay_word_weekend
+Pip: What's a weekend?
+Firefly: Two days off, all in a row.
+Pip: In a ROW? Do they get DIZZY?
+
+== ay_word_stranger
+Pip: What's a stranger?
+Firefly: Somebody you haven't met.
+Pip: Oh! I call those "next".
+
+== ay_word_lost
+Pip: How do you know when you're lost?
+Firefly: When you don't know where you are.
+Pip: I NEVER know where I am. I'm not lost, though. You're here.
+
+== ay_word_quite
+Firefly: That was quite good.
+Pip: How good's "quite"?
+Firefly: From me? Fireworks.
+
+== ay_word_etc
+Pip: What's "et cetera"?
+Firefly: It means "and all the rest of it".
+Pip: I want an ice cream et cetera.
+
+== ay_word_busy
+Pip: Everybody says they're "busy".
+Firefly: It means they've got things to do.
+Pip: But they're smiling. We were NEVER smiling-busy.
+
+== ay_word_mine
+Firefly: What's yours, Pip? Of everything. What do you call yours?
+Pip: You. And the stick.
+Firefly: In that order?
+Pip: ...It's a very good stick.
+
+# --- Pip has a think ----------------------------------------------------------------------------------------------------------------------------------
+
+== ay_think_ears
+Pip: Do you think my ears are still growing?
+Firefly: I hope not. We'll need a wider road.
+
+== ay_think_duck
+Pip: Do ducks know they're ducks?
+Firefly: I think they suspect.
+
+== ay_think_yesterday
+Pip: Where does yesterday go?
+Firefly: You keep it. It gets smaller, and you keep the good bits.
+Pip: I'm going to need a really big YESTERDAY.
+
+== ay_think_ground
+Pip: We've never seen the BACK of the ground.
+Firefly: No.
+Pip: It might be really good!
+
+== ay_think_fish
+Pip: Do fish get wet?
+Firefly: They're the only ones who don't mind the question.
+
+== ay_think_elbow
+Pip: I've found out what elbows are for!
+Firefly: Go on.
+Pip: So your arm knows where to TURN.
+
+== ay_think_tail
+Pip: If my tail's a ball, what's the rest of me?
+Firefly: The game.
+
+== ay_think_big
+Pip: When I'm big, will I still be me?
+Firefly: You'll be more of you.
+Pip: They should WARN people.
+
+== ay_think_left
+Pip: Why have I got two hands and only one tummy?
+Firefly: So one can point while the other one's busy.
+
+== ay_think_road
+Pip: Who decided where the road goes?
+Firefly: Somebody walked it first, and everybody else thought, "That looks all right."
+Pip: I bet they were just looking for a WEE.
+
+== ay_think_name
+Pip: Why am I called Pip?
+Firefly: It's what's in the middle of things. What they grow from.
+Pip: ...I thought it was because I'm SMALL.
+Firefly: It's that as well.
+
+== ay_think_glow
+Pip: When you glow, where does the dark go?
+Firefly: It waits just over there. It's quite patient.
+Pip: Hello, dark! You can come back LATER!
+
+== ay_think_worm
+Pip: A worm's just a tail that got its OWN life.
+Firefly: Good for it.
+
+== ay_think_nose
+Pip: I can see my own nose! It's been there ALL THIS TIME!
+Firefly: It's a good job it wasn't anything important.
+
+== ay_think_sneeze
+Pip: Is a sneeze a fart that got lost?
+Firefly: ...I'd like to say no.
+
+== ay_think_shoes
+Pip: Shoes are just little houses for your feet.
+Firefly: And you've never wanted any?
+Pip: My feet like the OUTDOORS.
+
+# --- Pip has done everything ---------------------------------------------------------------------------------------------------------------------------------
+
+== ay_did_pirate
+Pip: I used to be a pirate.
+Firefly: When?
+Pip: Between breakfast and the other breakfast.
+
+== ay_did_wrote
+Pip: Somebody was whistling MY song back there!
+Firefly: Which one was yours?
+Pip: The one that goes up, and then comes down again.
+Firefly: They nearly all do that.
+Pip: I've been very BUSY.
+
+== ay_did_king
+Pip: I was a king once.
+Firefly: For how long?
+Pip: Till I needed the toilet.
+
+== ay_did_dentist
+Pip: I could be a dentist.
+Firefly: What does a dentist do?
+Pip: He puts the dents in.
+
+== ay_did_mountain
+Pip: I climbed a mountain once.
+Firefly: I was there. It was a heap of laundry.
+Pip: It had a SUMMIT, Firefly.
+
+== ay_did_thousand
+Pip: I'm over four thousand years old, you know.
+Firefly: You asked me this morning what a Thursday was.
+Pip: They hadn't been INVENTED.
+
+== ay_did_spy
+Pip: I'd be a brilliant spy.
+Firefly: You wave at people you're hiding from.
+Pip: So they won't SUSPECT.
+
+== ay_did_dragon
+Pip: I fought a dragon once.
+Firefly: Who won?
+Pip: We had a biscuit. So the biscuit lost.
+
+== ay_did_judge
+Pip: I could be a judge.
+Firefly: Somebody's stolen a cake. What do you say?
+Pip: "Is there any LEFT?"
+
+== ay_did_poet
+Pip: I've written a poem. "Oh, tree. You are a tree. Oh, tree."
+Firefly: Does it go on?
+Pip: The TREE does.
+
+== ay_did_inventor
+Pip: I've invented something. It's a spoon, but on BOTH ends.
+Firefly: What's the other end for?
+Pip: A FRIEND.
+
+== ay_did_explain
+Pip: I know how clocks work.
+Firefly: How?
+Pip: There's a very small man, and he's really good at COUNTING.
+Firefly: I hope he gets a day off.
+
+# --- The two of them ----------------------------------------------------------------------------------------------------------------------------------------------
+
+== ay_us_follow
+Pip: How do you always know where I am?
+Firefly: I follow my nose.
+Pip: Where does it say I am?
+Firefly: Everywhere, usually. For about a mile.
+
+== ay_us_fair
+Pip: You carry the light, and I carry the bag.
+Firefly: What's in the bag?
+Pip: Spoons. We're a very good TEAM.
+
+== ay_us_argue
+Pip: Have we ever had an argument?
+Firefly: No.
+Pip: YES, we have!
+Firefly: ...There. Now we have. How was it?
+Pip: Horrible. Let's not do any more.
+
+== ay_us_quiet
+Firefly: You've been quiet for nearly a minute.
+Pip: I was giving you a TURN.
+
+== ay_us_best
+Pip: What's the best thing you've seen today?
+Firefly: You, seeing everything.
+Pip: That's CHEATING! I can't see that one!
+
+== ay_us_swap
+Pip: If we swapped, I'd be the light and you'd be the farts.
+Firefly: I don't think either of us would be happy.
+Pip: I'd be a BIT happy.
+
+== ay_us_wrong
+Firefly: I was wrong about something today.
+Pip: What?
+Firefly: I told that beetle you were shy.
+
+== ay_us_wait
+Pip: Would you wait for me, if I was slow?
+Firefly: I've got nowhere to be that you're not going to be late for.
+
+== ay_us_sorry
+Pip: Sorry about the smell.
+Firefly: Which one?
+Pip: All the ones up to NOW. And the next one.
+
+== ay_us_scold
+Pip: Are you ever cross with me?
+Firefly: I was going to be, once. Then you gave me half a biscuit.
+Pip: It was the bit I'd dropped!
+Firefly: I know. You'd blown on it.
+
+== ay_us_brighter
+Pip: You're brighter than when we got here.
+Firefly: It's the food.
+Pip: And ME!
+Firefly: Pip. You ARE the food.
+
+== ay_us_carry
+Pip: If you got tired, I'd carry you all the way.
+Firefly: All the way where?
+Pip: I hadn't got to that bit. I'd just PICKED YOU UP.
+
+== ay_us_wing
+Pip: What's it like, flying?
+Firefly: Like hearing your name called by somebody nice.
+Pip: ...That's what WALKING'S like!
+
+== ay_us_protect
+Firefly: If anybody's ever unkind to you, you point them out to me.
+Pip: What would you do?
+Firefly: I'd be very bright, very close to their face.
+
+== ay_us_count
+Firefly: That's the ninth time you've said "look at that".
+Pip: You're COUNTING!
+Firefly: ...I was enjoying it. I think that might be allowed.
+
+== ay_us_song
+Firefly: You hum when you're happy. Did you know?
+Pip: I hum ALL the time!
+Firefly: Yes.
+
+== ay_us_think
+Pip: What are you thinking?
+Firefly: That I've never been this far from a wall.
+Pip: Is it nice?
+Firefly: It's a bit draughty. I love it.
+
+== ay_us_leaf
+Pip: I got you a present! It's a leaf.
+Firefly: Thank you. I'll put it with the others.
+Pip: You KEPT them?
+Firefly: Of course I kept them.
+
+# --- What Firefly has noticed ----------------------------------------------------------------------------------------------------------------------------------------
+
+== ay_ff_late
+Firefly: I heard somebody say "sorry I'm late", and the other one said "you're here now".
+Pip: And then what happened?
+Firefly: Nothing. That was all of it. I had to go and sit on a leaf.
+
+== ay_ff_ask
+Firefly: They ask each other "are you all right?" All day long.
+Pip: Are they all right?
+Firefly: Mostly. But they still ask.
+
+== ay_ff_polite
+Firefly: A man held a door for me. I'm the size of a nut.
+Pip: How long did he hold it?
+Firefly: Until I was through. I went slowly. I wanted it to last.
+
+== ay_ff_chair
+Firefly: People leave chairs outside. Overnight. And in the morning they're still there.
+Pip: Where would they GO?
+Firefly: That's what I love about this place. Nobody's even wondered.
+
+== ay_ff_whistle
+Firefly: A whistle went, just now, and I jumped. It was a kettle.
+Pip: What did it want?
+Firefly: To tell somebody their tea was ready.
+
+== ay_ff_plan
+Firefly: I used to know exactly what would happen tomorrow.
+Pip: What's happening tomorrow?
+Firefly: I've no idea. I keep turning it over, like a sweet.
+
+== ay_ff_read
+Pip: What's it like, being able to read?
+Firefly: Everything's always talking to you. Mostly it says "Wet Paint".
+
+== ay_ff_wrong
+Firefly: Owl said that people outside would be just like us, only drier.
+Pip: Are they?
+Firefly: She hadn't been here for a while.
+
+== ay_ff_laugh
+Pip: You laughed!
+Firefly: I did not. I flickered.
+Pip: You flickered OUT LOUD!
+
+== ay_ff_tough
+Firefly: I'm not soft, you know.
+Pip: No.
+Firefly: I bit a warden once.
+Pip: You DIDN'T!
+Firefly: He tasted of cellar.
+
+== ay_ff_sing
+Pip: You were singing!
+Firefly: I was clearing my throat.
+Pip: It had a CHORUS.
+
+== ay_ff_list
+Firefly: I've started a list of things nobody told us about.
+Pip: What's on it?
+Firefly: Jam. Hammocks. Saying "after you".
+
+== ay_ff_list_2
+when: flag:chat_ay_ff_list
+Firefly: I've got more for the list. Bubbles. Being early. Second helpings.
+Pip: Put GEESE.
+Firefly: Geese are on a different list.
+
+== ay_ff_list_3
+when: flag:chat_ay_ff_list_2
+Pip: What's on the list now?
+Firefly: Cushions. Echoes. The smell of a hot stone when it rains.
+Pip: What do you do when it's FULL?
+Firefly: Get a longer list.
+
+== ay_ff_list_4
+when: flag:chat_ay_ff_list_3
+Firefly: I've put you on the list.
+Pip: But you KNEW about me!
+Firefly: I knew what you were like in there. Nobody told me what you'd be like out here.
+
+# --- Food, mostly --------------------------------------------------------------------------------------------------------------------------------------------------------
+
+== ay_food_flavour
+Pip: What flavour would I be?
+Firefly: You'd be the one people point at and say "what's THAT?"
+Pip: And then they'd have TWO.
+
+== ay_food_soup
+Pip: Soup's just a drink that's gone WRONG.
+Firefly: People like it.
+Pip: People like it because they're brave.
+
+== ay_food_sky
+Pip: Does snow taste of anything?
+Firefly: I don't know. I've only heard about it.
+Pip: It's the sky doing ice cream, and nobody's put the FLAVOUR in!
+
+== ay_food_carrot
+Pip: That lady gave me a carrot.
+Firefly: What did you do with it?
+Pip: I introduced it to a horse.
+Firefly: There isn't a horse.
+Pip: I introduced it to a DONKEY.
+
+== ay_food_melt
+Pip: What's sad about ice cream is, it's always LEAVING.
+Firefly: So you have to be there for it.
+Pip: I'm ALWAYS there for it.
+
+== ay_food_magic
+Firefly: Do you really think it's magic?
+Pip: You put it in, and it's cold, and it comes out as WARM. What else would you call that?
+Firefly: ...You've got me there.
+
+== ay_food_cone
+Pip: They invented a bowl you can EAT.
+Firefly: The cone?
+Pip: Somebody was washing up, and they thought: NO.
+
+== ay_food_share
+Pip: I got two! One's yours.
+Firefly: You know I can't eat a whole ice cream.
+Pip: I know. But it's still YOURS. I'll just look after it, in my mouth.
+
+== ay_food_cheese
+Pip: Cheese is milk that's been in PRISON.
+Firefly: And look how it's come out. Strong. A bit blue.
+Pip: Like us!
+
+# --- Pip's stick, and other belongings ---------------------------------------------------------------------------------------------------------------------------------------
+
+== ay_stick_1
+Pip: I found a REALLY good stick.
+Firefly: What makes it good?
+Pip: Look at the END of it!
+
+== ay_stick_2
+when: flag:chat_ay_stick_1
+Firefly: Where's the stick?
+Pip: I put it back.
+Firefly: You loved that stick.
+Pip: That's why. Somebody else might need to find it.
+
+== ay_stick_3
+when: flag:chat_ay_stick_2
+Pip: Firefly! There's a boy with my STICK!
+Firefly: Do you want it back?
+Pip: No! Look at his FACE! He's found out about the END of it!
+
+== ay_pocket
+Firefly: Where do you put everything? You've got no pockets.
+Pip: I just put it away.
+Firefly: But where?
+Pip: AWAY, Firefly.
+
+== ay_hanky
+Pip: Do you like my hanky? It's got DOTS.
+Firefly: They suit you.
+Pip: One of them's jam.
+
+# --- Spoons, weather, feet and other matters ---------------------------------------------------------------------------------------------------------------------------------------
+
+== ay_spoon_save
+Pip: If there's ever a big emergency, we'll have SPOONS.
+Firefly: I can't think of one where that would help.
+Pip: A really big BOWL of something. Running at us.
+
+== ay_feet_print
+Firefly: You've left footprints all the way along.
+Pip: That's so the road remembers me.
+Firefly: It isn't likely to forget.
+
+== ay_feet_count
+Pip: I've been walking on my feet ALL DAY.
+Firefly: They've been very good about it.
+Pip: Well done, feet! ...The left one's shy.
+
+== ay_weather_wind
+Pip: The wind's going the same way as us!
+Firefly: Perhaps it heard it was nice there.
+
+== ay_weather_cloud
+light: day + golden
+Pip: That cloud looks like a pie.
+Firefly: They all look like pies to you.
+Pip: That one looks like TWO pies.
+
+== ay_weather_cloud_me
+light: day + golden
+Firefly: That cloud looks like you.
+Pip: Which bit?
+Firefly: It's round, and it's going the wrong way, and it's having a lovely time.
+
+== ay_people_wave
+Pip: I waved at that man, and he waved BACK!
+Firefly: He was swatting a fly.
+Pip: He was swatting it HELLO.
+
+== ay_people_baby
+Pip: That baby looked at me for AGES.
+Firefly: She'd never seen anybody so nearly the right size.
+
+== ay_people_old
+Pip: That lady's got lines all over her face.
+Firefly: That's from laughing.
+Pip: She must've heard some really GOOD ones.
+
+== ay_people_hats
+Pip: Why do people take their hats off to say hello?
+Firefly: To show there's nothing under it.
+Pip: There's a HEAD under it! Every time!
+
+== ay_people_hum
+Firefly: Have you noticed? They all hum here. While they work.
+Pip: And the work still gets DONE!
+Firefly: Somebody should've told the king.
+
+== ay_people_bow
+Pip: I bowed to that lady, and I went right OVER.
+Firefly: She clapped.
+Pip: I might do it on PURPOSE next time.
+
+== ay_people_sad
+Pip: That man looked a bit sad.
+Firefly: What did you do?
+Pip: I stood next to him till he'd finished.
+
+== ay_people_kind
+Firefly: You gave that boy your last lolly.
+Pip: He hadn't GOT one.
+Firefly: No. But now you haven't.
+Pip: Yes, but I know what they TASTE like.
+
+== ay_sound_hum
+Pip: What's that humming?
+Firefly: It's the Organ. It's always there. You stop noticing.
+Pip: I'm not going to stop noticing. I'm going to notice it EXTRA.
+
+== ay_sound_plop
+Pip: Plop!
+Firefly: What was that?
+Pip: A frog said it. I'm passing it ON.
+
+== ay_race_snail
+Pip: If you, me and Snail had a race, who'd win?
+Firefly: You'd stop to look at something. I'd stop to wait for you.
+Pip: So SNAIL would! FINALLY!
+
+== ay_count_steps
+Pip: One, two, three, four, lots.
+Firefly: There are some numbers after four, you know.
+Pip: I've seen them. They're just lots with NAMES.
+
+== ay_dare
+Pip: I dare you to touch that wall.
+Firefly: Why?
+Pip: It's a DARE!
+Firefly: ...There. I've touched it.
+Pip: You're the bravest person I KNOW.
+
+== ay_rules_new
+when: flag:chat_any_rules
+Pip: What rules have you made up?
+Firefly: "Look at one nice thing before lunch." And "no shouting at the bees".
+Pip: I'm following BOTH of them!
+
+== ay_wish
+Pip: If you had a wish, what would you have?
+Firefly: I've had it.
+Pip: When?
+Firefly: It's still going on.
+
+== ay_scared_of
+Pip: I'm not scared of anything. Except mushrooms. And the big spoon.
+Firefly: Which big spoon?
+Pip: The one I haven't MET yet.
+
+== ay_end_world
+Pip: What happens when we've seen EVERYTHING?
+Firefly: We'd have to go back and see it from the other side.
+Pip: There's an OTHER SIDE to everything? We're never going to be FINISHED!
+Firefly: No. Isn't it lovely.

@@ -1,0 +1,583 @@
+# The big bank, 3 of 6: what Pip is up to, and what light it is. How a chat is written: the top of lines/road_chat.txt.
+# Dealt at random. Draft wording, not canon.
+#   running  he has run for six seconds        wet     he is standing in water       back    he has been in this square before
+#   still    he has stood a while              high    he is up above the rooftops   farted  he has just let one off
+#   spree    three of them, one after another
+
+# --- Running ------------------------------------------------------------------------------------------------------------------
+
+== do_run_why
+near: running
+Firefly: What are we running from?
+Pip: NOTHING!
+Firefly: Oh, good. That's new.
+
+== do_run_to
+near: running
+Firefly: Where are we going so fast?
+Pip: I don't know! But we're nearly THERE!
+
+== do_run_legs
+near: running
+Pip: My legs have gone on ahead!
+Firefly: I'll let you know if they turn off.
+
+== do_run_tail
+near: running
+Firefly: Your tail bounces when you run.
+Pip: It's CHEERING!
+
+== do_run_puff
+near: running
+Pip: Huff. Puff. Huff.
+Firefly: You could walk.
+Pip: Huff. NEVER. Puff.
+
+== do_run_wind
+near: running
+Pip: I'm making my OWN wind!
+Firefly: Yes. In several ways.
+
+== do_run_corridor
+near: running
+Firefly: "No running in the corridors." Do you remember?
+Pip: There's no CORRIDORS!
+Firefly: Then I can't see a single thing wrong with it.
+
+== do_run_sing
+near: running
+Pip: Dun dun dun DUN dun dun!
+Firefly: What's that?
+Pip: It's my running music! I wrote it just now, for my LEGS!
+
+== do_run_fly
+near: running
+Firefly: I'm not even trying, you know.
+Pip: What?
+Firefly: Nothing! Lovely pace!
+
+== do_run_ears
+near: running
+Pip: I can hear my EARS flapping!
+Firefly: Tuck them in. You're nearly taking off.
+
+== do_run_stop
+near: running
+Firefly: Do you know how to stop?
+Pip: I usually use a WALL!
+
+== do_run_people
+near: running
+Pip: HELLO! Hello! Sorry! HELLO! Sorry!
+Firefly: He means all of it!
+
+# --- Wet feet ------------------------------------------------------------------------------------------------------------------
+
+== do_wet_cold
+near: wet
+Pip: It's COLD! It's cold, it's cold, it's cold!
+Firefly: You could get out.
+Pip: Why would I get OUT?
+
+== do_wet_toes
+near: wet
+Pip: Something's nibbling my toe.
+Firefly: Is it friendly?
+Pip: It's THOROUGH.
+
+== do_wet_wade
+near: wet
+Firefly: I'll stay up here, if it's all the same.
+Pip: You could stand on my head!
+Firefly: I've seen what's in your hair. Now it's floating.
+
+== do_wet_boat
+near: wet
+Pip: I'm a BOAT!
+Firefly: Boats go on top.
+Pip: I'm a boat that's EXPLORING!
+
+== do_wet_bubbles
+near: wet
+Firefly: Pip. There are bubbles.
+Pip: That's a fish.
+Firefly: Behind you.
+Pip: ...That's a fish that's behind me.
+
+== do_wet_bath
+near: wet
+Pip: Does this count as a bath?
+Firefly: Is there soap?
+Pip: There's a FROG.
+Firefly: Then it doesn't count.
+
+== do_wet_reflect
+near: wet
+Pip: The other Pip's gone all wobbly.
+Firefly: You're standing on him.
+Pip: SORRY!
+
+== do_wet_bigger
+near: wet
+Pip: The rings are coming off me! I'm making RINGS!
+Firefly: They'll get all the way to the other side.
+Pip: Then that's a HELLO!
+
+== do_wet_shoes
+near: wet
+Firefly: You know what's good about not wearing shoes?
+Pip: EVERYTHING!
+Firefly: Yes. That was going to be my list.
+
+== do_wet_swim
+near: wet
+Pip: Can I swim?
+Firefly: Of course you can.
+Pip: No, I mean CAN I?
+Firefly: Ah. Stay where you can stand.
+
+# --- Been here before ------------------------------------------------------------------------------------------------------------
+
+== do_back_know
+near: back
+Pip: I KNOW this place! We've been here!
+Firefly: We have.
+Pip: I've never been somewhere TWICE on purpose!
+
+== do_back_same
+near: back
+Pip: It's all still HERE!
+Firefly: What did you think would happen to it?
+Pip: I thought it might only be for us!
+
+== do_back_print
+near: back
+Pip: Those are my footprints from before!
+Firefly: You were in a good mood.
+Pip: How can you TELL?
+Firefly: They're not all pointing the same way.
+
+== do_back_local
+near: back
+Pip: That man said "you again"!
+Firefly: How did he say it?
+Pip: With his EYEBROWS!
+Firefly: You're a local now.
+
+== do_back_guide
+near: back
+Pip: On your left, a wall. On your right, a different wall.
+Firefly: What's this?
+Pip: I'm doing a TOUR! I know it REALLY well now!
+
+== do_back_smell
+near: back
+Firefly: I'd have known we'd been here with my eyes shut.
+Pip: Is it the flowers?
+Firefly: It's not the flowers.
+
+== do_back_change
+near: back
+Pip: Something's different.
+Firefly: The light's moved.
+Pip: That's IT. ...Who moved it?
+
+== do_back_round
+near: back
+Firefly: We've come round in a circle.
+Pip: That's how you know it all joins UP!
+
+== do_back_corridor
+near: back
+Firefly: I used to hate seeing the same wall twice.
+Pip: And now?
+Firefly: Now I think, "Oh, hello, wall."
+
+== do_back_miss
+near: back
+Pip: Do you think it missed us?
+Firefly: It's a square, Pip.
+Pip: It looks PLEASED, though.
+
+== do_back_way
+near: back
+Pip: I remember the way from here!
+Firefly: Go on, then.
+Pip: ...I remember that there WAS one.
+
+# --- Stopped ----------------------------------------------------------------------------------------------------------------------------
+
+== do_still_ear
+near: still
+Pip: My ears are ringing.
+Firefly: That's quiet. You haven't met.
+
+== do_still_wait
+near: still
+Firefly: Are we waiting for something?
+Pip: I'm letting the world go PAST for a bit.
+
+== do_still_game
+near: still
+Pip: I'm being a statue.
+Firefly: You're talking.
+Pip: I'm a statue of somebody TALKING.
+
+== do_still_look
+near: still
+Firefly: Four seconds. That's a record.
+Pip: Is there a PRIZE?
+Firefly: It's gone.
+
+== do_still_breathe
+near: still
+Pip: Breathe in. Now out. That was all OURS.
+Firefly: What was?
+Pip: That breath! Nobody gave it to us!
+
+== do_still_think
+near: still
+Firefly: What are you thinking about?
+Pip: Her.
+Firefly: Good thoughts?
+Pip: She was laughing at something. I think it was me.
+
+== do_still_tired
+near: still
+Firefly: We can stop as long as you like, you know.
+Pip: As long as I LIKE?
+Firefly: Nobody's got a whistle.
+Pip: ...I'd like four more seconds, please.
+
+== do_still_shadow
+near: still
+Pip: When I stop, my shadow stops as well.
+Firefly: He's very loyal.
+Pip: I'm trying to catch him out.
+
+== do_still_lost
+near: still
+Firefly: Have you forgotten where we were going?
+Pip: No! ...Did we say?
+Firefly: No.
+Pip: Then I haven't forgotten!
+
+== do_still_bird
+near: still
+Pip: (whispering) There's a bird. If I don't move, he'll think I'm a tree.
+Firefly: (whispering) What sort of tree?
+Pip: (whispering) A peach one.
+
+# --- Up high ---------------------------------------------------------------------------------------------------------------------------------
+
+== do_high_spit
+near: high
+Pip: If I dropped a leaf from here, how long would it take?
+Firefly: Drop one and see.
+Pip: ...It went UP!
+
+== do_high_owl
+near: high
+Firefly: Owl must have seen everything like this, once. All small, and joined together.
+Pip: She'll see it again.
+Firefly: Yes. I've decided that too.
+
+== do_high_wide
+near: high
+Pip: I thought the factory was the biggest thing in the WORLD.
+Firefly: We all did. They told us so.
+Pip: You could lose it in that FIELD.
+
+== do_high_shout
+near: high
+Pip: I can see EVERYBODY'S tea!
+Firefly: That's their business, Pip.
+Pip: He's having TWO!
+
+== do_high_road
+near: high
+Pip: The road looks like a bit of string from here.
+Firefly: What's on the other end?
+Pip: US, in a minute!
+
+== do_high_cloud
+near: high
+Pip: We're nearly up with the bears.
+Firefly: The cloud ones?
+Pip: I'll wave, in case they've got the kettle on.
+
+== do_high_scared
+near: high
+Firefly: Hold on to something.
+Pip: I'm holding on to YOU!
+Firefly: I'm a firefly, Pip. Hold on to something else as well.
+
+# --- Farts ------------------------------------------------------------------------------------------------------------------------------------
+
+== do_fart_note
+near: farted
+Pip: That one had a TUNE in it!
+Firefly: I heard. It resolved.
+
+== do_fart_find
+near: farted
+Firefly: Well. If we're ever separated, that's that sorted.
+Pip: I'll do one every few minutes. To be SAFE.
+
+== do_fart_sorry
+near: farted
+Pip: SORRY! Sorry, everybody! That was ME!
+Firefly: They'd narrowed it down.
+
+== do_fart_ate
+near: farted
+Firefly: Vanilla.
+Pip: You can TELL?
+Firefly: And something you found on the floor.
+
+== do_fart_flower
+near: farted
+Pip: The flowers have all gone floppy.
+Firefly: They've bowed. Let's call it bowing.
+
+== do_fart_king
+near: farted
+Firefly: To think a king lost his whole kingdom to one of those.
+Pip: That was a GOOD one, though.
+Firefly: It was. This was more of an encore.
+
+== do_fart_echo
+near: farted
+Pip: ...Did it come BACK?
+Firefly: That's an echo.
+Pip: It's even better the second time!
+
+== do_fart_magic
+near: farted
+Pip: It's the ice cream. It's magic coming out.
+Firefly: I've never seen magic make a frog cough.
+
+== do_fart_wait
+near: farted
+Firefly: You could hold one in.
+Pip: I tried that once. My hat came off.
+Firefly: You don't have a hat.
+Pip: Not ANY more.
+
+== do_fart_word
+near: farted
+Pip: What's the posh word for it?
+Firefly: "Pardon."
+Pip: That's a lovely word for it.
+
+== do_fart_warm
+near: farted
+Firefly: I'm not complaining. I'm glowing about a third brighter.
+Pip: You're WELCOME!
+
+== do_fart_people
+near: farted
+Pip: They're all looking at the sky.
+Firefly: It's what people do when they don't want to look at you.
+
+== do_fart_small
+near: farted
+Pip: That was only a little one.
+Firefly: There's a man over there holding on to his wife.
+
+== do_fart_name
+near: farted
+Pip: I'm going to call that one Desmond.
+Firefly: He's getting about, is Desmond.
+
+== do_fart_taste
+near: farted
+Firefly: Bold start. Slightly nutty. It's got the whole marsh in it.
+Pip: You should do this for a JOB!
+Firefly: I'm beginning to think I do.
+
+== do_fart_who
+near: farted
+Pip: Who was THAT?
+Firefly: Pip.
+Pip: I thought I'd try it the other way round.
+
+== do_fart_bend
+near: farted
+Firefly: Next time, point it away from the bakery.
+Pip: They looked HUNGRY.
+Firefly: They're not now.
+
+== do_fart_badger
+near: farted
+Pip: Badger used to say "better out than in".
+Firefly: He slept in the top bunk.
+
+== do_fart_wake
+near: farted
+Pip: Well, everybody's awake.
+Firefly: Everybody was awake, Pip.
+Pip: They're MORE awake.
+
+== do_spree_1
+near: spree
+Firefly: Is this a message? Are you spelling something?
+Pip: I don't know how to SPELL!
+Firefly: It's coming out very clearly.
+
+== do_spree_2
+near: spree
+Pip: I can't STOP!
+Firefly: Do you want to stop?
+Pip: NO!
+
+== do_spree_3
+near: spree
+Firefly: I'm so bright I can see through my own wings.
+Pip: Do you want MORE?
+Firefly: I'd like to be able to blink.
+
+== do_spree_4
+near: spree
+Pip: That's THREE!
+Firefly: It's a set. People pay for a set.
+
+== do_spree_5
+near: spree
+Firefly: What did you EAT?
+Pip: Breakfast! And then the other breakfasts!
+
+== do_spree_6
+near: spree
+Firefly: Somebody's shut their window.
+Pip: Which one?
+Firefly: All of them, now.
+
+== do_spree_7
+near: spree
+Pip: It's like a CONVERSATION.
+Firefly: I'm trying not to hear both sides of it.
+
+# --- Light -------------------------------------------------------------------------------------------------------------------------------------
+
+== do_day_warm
+light: day + golden
+Pip: The sun's on my back. It's like somebody's put their hand there.
+Firefly: Mine too. Nobody told me it'd be warm.
+Pip: Owl DID!
+Firefly: She did. I thought she was being kind.
+
+== do_day_blue
+light: day
+Pip: Who picked blue?
+Firefly: For the sky?
+Pip: They did REALLY well.
+
+== do_day_hours
+light: day
+Pip: It's been daytime for AGES!
+Firefly: It goes on till it's finished.
+Pip: They're so generous with it.
+
+== do_day_you
+light: day
+Pip: Do people see you, when it's sunny?
+Firefly: Not much.
+Pip: I can.
+Firefly: I know. That's the main thing.
+
+== do_day_squint
+light: day + golden
+Firefly: Don't look right at the sun.
+Pip: Why? Is it shy?
+Firefly: It's very full of itself. It doesn't need the encouragement.
+
+== do_gold_syrup
+light: golden
+Pip: Everything's gone like SYRUP.
+Firefly: It's getting late. It does this on the way out.
+Pip: What a nice way to LEAVE.
+
+== do_gold_long
+light: golden
+Pip: Look how tall my shadow is! I'm ENORMOUS!
+Firefly: You're about right, I'd say.
+
+== do_gold_ears
+light: golden
+Firefly: The light goes through your ears.
+Pip: What colour?
+Firefly: Same as mine.
+
+== do_dusk_turn
+light: dusk
+Firefly: This is my favourite bit. When it's too dark for them and too light for me.
+Pip: Why's that good?
+Firefly: Nobody's needed yet. You can just look.
+
+== do_dusk_first
+light: dusk
+Pip: Somebody's put the first lamp on!
+Firefly: Quick. Say goodnight to the day.
+Pip: Goodnight, day! You were really GOOD!
+
+== do_dusk_bat
+light: dusk
+Pip: The birds have gone flappy.
+Firefly: Those are bats.
+Pip: The birds have gone home, and the bats are looking after it for them!
+
+== do_dusk_smell
+light: dusk
+Pip: It smells different when it's going dark.
+Firefly: It's everybody's tea, all at once.
+
+== do_night_own
+light: night + bluehour
+Pip: You're the best thing in the whole dark.
+Firefly: There's a moon, Pip.
+Pip: I've SEEN the moon.
+
+== do_night_moon
+light: night
+Pip: Somebody's taken a bite out of the moon.
+Firefly: Don't look at me.
+Pip: It'll be cheese, then. Or I'd have heard.
+
+== do_night_star
+light: night
+Pip: That one's twinkling. Is it all right?
+Firefly: It's a long way off. It's waving.
+Pip: HELLO, STAR!
+
+== do_night_lights
+light: night + bluehour
+Firefly: They leave a light on for people who aren't home yet.
+Pip: Do they know us?
+Firefly: No. They leave it on anyway.
+
+== do_night_noise
+light: night + bluehour
+Pip: What was that?
+Firefly: An owl.
+Pip: OURS?
+Firefly: No. But I looked, too.
+
+== do_night_quiet
+light: night
+Pip: Even the ducks are whispering.
+Firefly: It's the rule. Dark's for talking small.
+Pip: (whispering) hoiiiii.
+
+== do_night_lightsout
+light: night
+Firefly: This would be lights-out, at home.
+Pip: Do you want a story?
+Firefly: You've got one?
+Pip: Once upon a time there was US.
+
+== do_blue_early
+light: bluehour
+Pip: It's not night, and it's not day. What is it?
+Firefly: It's the bit they forgot to name.
+Pip: I'm calling it Susan.

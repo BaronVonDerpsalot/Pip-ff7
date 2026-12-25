@@ -4,16 +4,14 @@
 	"who": "me",
 	"title": "Pip and Firefly chat as they walk",
 	"look": [
-		"New: 10 with your jokes in: the cloud bears, Pippin and The Pipster, \"I WROTE that!\", the chef, the surgeon, the DJ, and a bag full of spoons.",
-		"Before that: 33 more, that follow the quest you are on: one tadpole found, all the bunting in, a reed in his pocket. The rest talk about what is beside them (benches, bins, lamps, grass, the goat), the light, what you have just done, and the friends at home.",
-		"Just wander for five minutes. Is it company, or is it too much? About one every half minute.",
-		"Chase the squirrel for the letter: they should both shout after her the whole way.",
-		"Try standing still, letting one off, climbing up to Hall Square, or going out after dark.",
-		"The wording is a first draft, all in lines/road_chat.txt. Say which ones to bin."
+		"New: about 660 more chats, so roughly four hours of wandering before you hear one twice. They come a little closer together too, about every 20 seconds in place of 27.",
+		"They now react within seconds to what you have just done: come out of a minigame, poke something silly, let off three in a row, run, paddle, or come back to a square.",
+		"Some carry on from one another as you go: a game of I spy, Pip's story about a duck, and Firefly learning to glow for no reason.",
+		"Just wander for ten minutes. Is it company, or is it too much? Say which ones to bin."
 	],
-	"card": "THE-242",
+	"card": "THE-340",
 	"added": "2026-12-22",
-	"rev": 4,
+	"rev": 5,
 	"order": 43,
 	"jump": {
 		"chapter": "wk_arrive",
