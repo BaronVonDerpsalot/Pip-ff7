@@ -133,4 +133,10 @@ func _leaves() -> void:
 		await _wait(after)
 		get_tree().change_scene_to_file(TITLE)
 		await _wait(0.5)
-	_check(true, "left Wickwater mid-build five times (read the log for errors)")
+	# and within a moment of the cover starting to lift: the 3D picture, held back under it, comes on
+	get_tree().change_scene_to_file(WICKWATER)
+	await _until(func() -> bool: return get_viewport().disable_3d, 10.0)
+	await _until(func() -> bool: return not get_viewport().disable_3d, 40.0)
+	get_tree().change_scene_to_file(TITLE)
+	await _wait(0.5)
+	_check(true, "left Wickwater mid-build six times (read the log for errors)")
