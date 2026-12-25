@@ -12,18 +12,20 @@ func _exit_tree() -> void:
 
 func test_every_chat_is_right() -> void:
 	var names: Array[String] = []
-	var kinds: Array[String] = ["lamp", "lake", "grass", "high", "still", "farted", "house", "stall"]
+	var kinds: Array[String] = ["lamp", "lake", "grass", "high", "still", "farted", "house", "stall",
+			"running", "wet", "back", "spree"]
 	for sq: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string(DISTRICT)) as Dictionary)["squares"]:
 		names.append(String(sq["name"]))
 		for it: Dictionary in sq["place"]:
 			kinds.append(World._sight_kind(it))
 	var seen := {}
+	var follows := {}
 	for c in RoadChat.chats():
 		var id: String = c["id"]
 		check(not seen.has(id), "two chats called " + id)
 		seen[id] = true
 		var lines: Array[Dictionary] = c["lines"]
-		check(lines.size() >= 2 and (lines.size() <= 4 or id == RoadChat.CHASE), "%s has %d lines" % [id, lines.size()])
+		check(lines.size() >= 2 and (lines.size() <= 5 or id == RoadChat.CHASE), "%s has %d lines" % [id, lines.size()])
 		for l in lines:
 			check(RoadChat.TINT.has(l["who"]), "%s: who is '%s'?" % [id, l["who"]])
 			check(String(l["text"]).length() <= 90, "%s: too long for a bubble: %s" % [id, l["text"]])
@@ -37,7 +39,12 @@ func test_every_chat_is_right() -> void:
 			var parts := chk.trim_prefix("!").split(":")
 			var ok := parts.size() == 2 and parts[0] in ["ch", "flag", "woken", "wake_all"]
 			ok = ok or (parts.size() == 3 and parts[0] == "flag" and parts[2].is_valid_int())
+			ok = ok or (parts.size() == 2 and (parts[0] in ["canon", "met"] or (parts[0] == "pebbles" and parts[1].is_valid_int())))
+			if parts[0] == "flag" and parts[1].begins_with(RoadChat.HEARD):
+				follows[parts[1].trim_prefix(RoadChat.HEARD)] = id
 			check(ok, "%s: odd check %s" % [id, chk])
+	for before: String in follows:
+		check(seen.has(before), "%s follows %s, which isn't there" % [follows[before], before])
 
 
 func test_each_is_heard_once() -> void:
@@ -52,7 +59,7 @@ func test_each_is_heard_once() -> void:
 		check(not heard.has(c["id"]), "heard twice: %s" % c["id"])
 		heard[c["id"]] = true
 		GameState.set_flag(RoadChat.HEARD + String(c["id"]))
-		if heard.size() > 300:
+		if heard.size() > 2000:
 			break
 	check(heard.has("arrive_letter") and heard.has("any_hum"), "chats missing: %s" % [heard.keys()])
 	check(not heard.has("murk_near") and not heard.has("at_organ"), "a chat from somewhere else: %s" % [heard.keys()])
@@ -70,7 +77,7 @@ func test_they_notice_what_is_there() -> void:
 	check(_all("", [], "day").has("did_tadpoles"), "the tadpoles are forgotten")
 	GameState.set_flag("ch:wk_murk")
 	for id in _all("Market Square", ["fountain"], "murk"):
-		check(id.begins_with("murk_"), "small talk in the murk: " + id)
+		check(id.begins_with("murk_") or id.begins_with("mk_"), "small talk in the murk: " + id)
 
 
 func _id(c: Dictionary) -> String:
@@ -146,3 +153,73 @@ func test_they_keep_up_with_the_quest() -> void:
 	GameState.set_flag("tadpoles_returned")
 	check(not _id(RoadChat.pick("Washing Lane")).begins_with("just_tadpole"), "still on about the tadpoles after they are home")
 	GameState.reset()
+
+
+## The bank in lines/road_chat/ is read too, and the build takes it along.
+func test_there_is_a_bank() -> void:
+	var deep := RoadChat.chats().filter(func(c: Dictionary) -> bool: return c["deep"])
+	check(deep.size() > 500, "only %d chats in the bank" % deep.size())
+	var export := FileAccess.get_file_as_string("res://export_presets.cfg")
+	for f in DirAccess.get_files_at(RoadChat.BANK):
+		check("res://lines/road_chat/".path_join(f).trim_prefix("res://").match("lines/*.txt"), "the build leaves out " + f)
+	check(export.count("lines/*.txt") >= 3, "a build that leaves the lines out")
+
+
+## What has only just come true is said ahead of where he is, and a run that has just been loaded has no news.
+func test_news_comes_first() -> void:
+	GameState.reset()
+	GameState.set_flag("played_zorbing")
+	RoadChat._look_for_news()
+	check(RoadChat._news.is_empty(), "old news in a loaded run: %s" % [RoadChat._news.keys()])
+	GameState.set_flag("played_dance_off")
+	RoadChat._look_for_news()
+	check(RoadChat._news.keys() == ["gm_dance"], "news: %s" % [RoadChat._news.keys()])
+	check(_id(RoadChat.pick("Washing Lane", [], "day", 0.5, [], "", RoadChat._news)) == "gm_dance", "the news can wait")
+	GameState.reset()
+
+
+## An old one only comes round once there is nothing new, never one of the last few, and never a story one.
+func test_old_ones_come_round_last() -> void:
+	GameState.reset()
+	RoadChat._look_for_news()
+	check(RoadChat.again("Washing Lane", [], "day").is_empty(), "an old one before there are any")
+	while true:
+		var c := RoadChat.pick("Washing Lane")
+		if c.is_empty():
+			break
+		GameState.set_flag(RoadChat.HEARD + String(c["id"]))
+	for i in 50:
+		var c := RoadChat.again("Washing Lane", [], "day")
+		check(not c.is_empty() and RoadChat.kind_of(c) != "story", "nothing left to say, or old news: %s" % c.get("id", ""))
+	RoadChat._recent.assign(RoadChat.chats().map(_id))
+	check(RoadChat.again("Washing Lane", [], "day").is_empty(), "the same one straight away")
+	RoadChat._recent.clear()
+	GameState.reset()
+
+
+## Running, a string of farts and coming back to a square are things to talk about.
+func test_they_notice_what_he_is_up_to() -> void:
+	var host := Busy.new()
+	add_child(host)
+	var chat := RoadChat.new()
+	host.add_child(chat)
+	chat.setup(host, host._pip)
+	chat._watch("Market Square")
+	check(chat._doing().is_empty(), "he is up to something: %s" % [chat._doing()])
+	host._ran = 7.0
+	host._pip.position.y = -1.0
+	for i in 3:
+		host.farts_let += 1
+		chat._watch("")
+	chat._clock += RoadChat.BACK_S + 1.0
+	chat._farts.assign([chat._clock, chat._clock, chat._clock])
+	chat._watch("Market Square")
+	check(chat._doing() == ["running", "wet", "back", "spree"], "he is up to %s" % [chat._doing()])
+	chat._watch("Lantern Row")
+	check(not chat._doing().has("back"), "back somewhere he has never been")
+	host.queue_free()
+
+
+class Busy extends Host:
+	var _ran := 0.0
+	var farts_let := 0

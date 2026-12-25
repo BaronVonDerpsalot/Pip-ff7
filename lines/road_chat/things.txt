@@ -1,0 +1,702 @@
+# The big bank, 2 of 6: things and people beside them. How a chat is written: the top of lines/road_chat.txt. Dealt at
+# random, the rarer things first. Draft wording, not canon.
+
+# --- People ------------------------------------------------------------------------------------------------------------------
+
+== th_ox_quiet
+near: ox
+Pip: I said hello, and he just breathed.
+Firefly: That was hello. You were standing in it.
+
+== th_ox_shade
+near: ox
+Pip: He's so big he's got WEATHER.
+Firefly: That's his shadow.
+Pip: It's cooler in here!
+
+== th_ox_badger
+near: ox
+Firefly: Badger always thought he was the strongest there was.
+Pip: Shall we tell him?
+Firefly: We'll tell him there's somebody he'd get on with.
+
+== th_goat_eat
+near: goat
+Pip: He's eating a hat!
+Firefly: Is it his?
+Pip: It is NOW.
+
+== th_goat_stare
+near: goat
+Pip: Why are his eyes sideways?
+Firefly: So he can see round the sides of things.
+Pip: Hello, sides of me!
+
+== th_goat_stairs
+near: goat
+when: met:gideon_tread
+Pip: He counts them every day in case one's moved.
+Firefly: I used to have to count things.
+Pip: He does it because he LIKES them.
+Firefly: Yes. It's a different sound altogether.
+
+== th_goose_honk
+near: goose
+Pip: HONK!
+Firefly: Don't start a conversation you can't finish.
+
+== th_goose_boss
+near: goose
+Pip: Is the goose in charge?
+Firefly: Nobody's said so.
+Pip: But is it?
+Firefly: Nobody's said not, either.
+
+== th_goose_mind
+near: goose
+Pip: Everybody always says "mind the geese".
+Firefly: Yes.
+Pip: I DON'T mind them. I think they're great!
+
+== th_badger_scarf
+near: badger
+when: met:tamsin_plume
+Pip: It's the longest scarf in the world, and it's for somebody she hasn't MET.
+Firefly: That's not so odd. You're walking the whole world for one.
+Pip: ...I hope she's got a long neck.
+
+== th_badger_hug
+near: badger
+Pip: Do you think he'd mind a hug?
+Firefly: He's a stranger, Pip.
+Pip: He's BADGER shaped.
+
+== th_rabbit_hide
+near: rabbit
+Pip: I can see you!
+Firefly: You're meant to say it more quietly.
+Pip: (whispering) I can see you!
+
+== th_rabbit_ears
+near: rabbit
+Pip: Those are GOOD ears.
+Firefly: Yours are bigger.
+Pip: I know. I'm being encouraging.
+
+== th_snail_shell
+near: snail
+Pip: He takes his house with him EVERYWHERE.
+Firefly: Saves locking up.
+Pip: What if somebody rings the bell while he's out?
+
+== th_snail_pass
+near: snail
+Firefly: Don't say "you're going slowly".
+Pip: I was going to say "you're going REALLY WELL".
+Firefly: ...I'd forgotten who I was with.
+
+== th_beetle_mirror
+near: beetle
+Pip: I can see my face in him!
+Firefly: Step back a bit. He's trying to have lunch.
+
+== th_beetle_towel
+near: beetle
+when: met:fenwick_lathe
+Pip: He keeps the towels warm under his SHELL.
+Firefly: I tried not to think about that.
+Pip: I'm thinking about it a LOT.
+
+== th_donkey_nothing
+near: donkey
+Pip: What are you doing?
+Firefly: He's doing nothing. He's very busy.
+Pip: Can I help?
+
+== th_donkey_ears
+near: donkey
+Pip: He moved one ear.
+Firefly: That's a speech, from a donkey.
+Pip: I moved one BACK!
+
+== th_bat_down
+near: bat
+Pip: He's upside down!
+Firefly: Or everybody else is, and he's been polite about it.
+Pip: ...I need to sit down. Which way is down?
+
+== th_bat_wick
+near: bat
+when: met:vesper_wick
+Firefly: You only notice the lamps Vesper misses. That's what I'd call good work.
+Pip: I notice ALL of them.
+Firefly: Then you've made somebody's evening.
+
+== th_frog_jump
+near: frog
+Pip: How high can you jump?
+Firefly: Him, or me?
+Pip: Anybody! I'm collecting!
+
+== th_frog_wide
+near: frog
+Pip: His mouth goes all the way ROUND.
+Firefly: Think of the ice cream.
+Pip: I AM thinking of the ice cream.
+
+== th_frog_cousin
+near: frog
+when: flag:tadpoles_returned
+Pip: Ribbit. ...He nodded! I said it RIGHT!
+Firefly: What did you say?
+Pip: I don't know! I'm only honorary!
+
+== th_squirrel_talk
+near: squirrel
+Pip: I only heard every other word.
+Firefly: She only said every other word. The rest are in the post.
+
+== th_squirrel_tail
+near: squirrel
+Pip: They've got such BIG tails.
+Firefly: What's yours for?
+Pip: It's so you know where I stop.
+
+== th_squirrel_run
+near: squirrel
+Firefly: I still flinch a bit, when I see one run.
+Pip: She only wanted to give us a letter!
+Firefly: Nobody had ever chased us with good news before.
+
+== th_hedgehog_pat
+near: hedgehog
+Pip: Can I stroke him?
+Firefly: One way. Not the other way.
+Pip: ...It was the other way.
+
+== th_hedgehog_round
+near: hedgehog
+Pip: He's round, like me!
+Firefly: He's got a good many points you haven't.
+
+== th_fennick_look
+near: fennick
+Pip: He keeps looking up at the sky and sighing.
+Firefly: He's hearing hour nine.
+Pip: Is it a sad hour?
+Firefly: I think he's just hungry by then.
+
+== th_fennick_coat
+near: fennick
+Pip: His coat's got a tail, and HE'S got a tail!
+Firefly: He likes to be sure.
+
+== th_teeter_up
+near: teeterlow
+Pip: What's the weather like up there?
+Firefly: Please don't, Pip. He's only just forgotten.
+
+== th_teeter_kind
+near: teeterlow
+Pip: He's scared of tall, and he's TALL. Every day!
+Firefly: And he still stands up every morning.
+Pip: That's the bravest person in the town!
+
+== th_mistle_small
+near: mistle
+Pip: She's littler than my EAR.
+Firefly: And she worries enough for somebody the size of an ox.
+Pip: Where does she KEEP it?
+
+== th_mistle_glow
+near: mistle
+Pip: Do you two talk? You know. In glow?
+Firefly: A bit.
+Pip: What does she say?
+Firefly: "Sorry," mostly. I say "don't be".
+
+# --- Things ------------------------------------------------------------------------------------------------------------------
+
+== th_fountain_drink
+near: fountain
+Pip: I drank some!
+Firefly: How was it?
+Pip: It tasted of coins.
+
+== th_fountain_wish
+near: fountain
+Pip: People throw their pebbles IN?
+Firefly: And then they shut their eyes and want something.
+Pip: I do that for FREE.
+
+== th_fountain_job
+near: fountain
+Firefly: I keep waiting for somebody to come and collect it.
+Pip: Collect what?
+Firefly: The water. It just falls down, and they let it.
+
+== th_cart_wheel
+near: cart
+Pip: Get in! I'll push!
+Firefly: I weigh nothing, Pip.
+Pip: Then it'll be EASY!
+
+== th_cart_load
+near: cart
+Firefly: Half full. Somebody loaded that until it looked about right, and stopped.
+Pip: And went home for tea!
+Firefly: The cheek of it. It's wonderful.
+
+== th_arch_through
+near: arch
+Pip: I've been through it four times, and I feel MORE important every time.
+Firefly: Stop at five. You'll be unbearable.
+
+== th_arch_wind
+near: arch
+Pip: Who forgot the door?
+Firefly: It never had one.
+Pip: They built it and then they TRUSTED everybody.
+
+== th_sign_point
+near: sign
+Pip: Read it to me!
+Firefly: "Please keep off the grass."
+Pip: ...Which grass?
+Firefly: The grass you're on, Pip.
+
+== th_sign_shout
+near: sign
+Pip: That one's got a lot of letters. It must be a STORY.
+Firefly: It says "No parking".
+Pip: How does it END?
+
+== th_sign_name
+near: sign
+Pip: Is my name on it?
+Firefly: No.
+Pip: Can we ask them to put it on?
+Firefly: "This way to Pip." I'd follow it.
+
+== th_pillar_hug
+near: pillar
+Pip: My arms don't go all the way round.
+Firefly: You don't have to hug everything.
+Pip: Nobody EVER hugs this one, I bet.
+
+== th_pillar_lean
+near: pillar
+Pip: If I lean on it, am I helping?
+Firefly: Enormously.
+Pip: I thought so. I can feel it relax.
+
+== th_barrel_in
+near: barrel
+Pip: I could live in that.
+Firefly: You say that about everything with a lid.
+
+== th_barrel_roll
+near: barrel
+Pip: If you lay it down, it's a wheel with an INSIDE.
+Firefly: No, Pip.
+Pip: I didn't ask anything!
+Firefly: It was a loud thought.
+
+== th_oak_acorn
+near: oak
+Pip: This was as small as an acorn once.
+Firefly: So there's hope for you yet.
+Pip: I'm going to be HUGE.
+
+== th_oak_climb
+near: oak
+Pip: Who lives at the top?
+Firefly: Whoever got there first.
+Pip: Nobody made them go up in order of how good they'd been?
+
+== th_pond_duck
+near: pond
+Pip: That duck's upside down!
+Firefly: It's having its lunch.
+Pip: With its BOTTOM?
+Firefly: Its bottom's keeping watch.
+
+== th_pond_stone
+near: pond
+Pip: The rings go out, and out, and out, and then they stop.
+Firefly: They don't stop. They just get too polite to mention it.
+
+== th_pond_fish
+near: pond
+Pip: There's a fish looking at me.
+Firefly: What's he saying?
+Pip: "O." He's saying "O".
+
+== th_lake_ship
+near: lake
+Pip: I'm going to have a boat.
+Firefly: What would you call it?
+Pip: "The Firefly".
+Firefly: ...I'd want it to float, then.
+
+== th_lake_quiet
+near: lake
+Firefly: It's the biggest quiet thing I've ever seen.
+Pip: Can I shout at it?
+Firefly: Go on. It's got room.
+
+== th_lake_edge
+near: lake
+Pip: Where does the lake stop and the wet start?
+Firefly: You're the expert. You're usually standing on it.
+
+== th_door_violet
+near: door
+Pip: Another door that isn't for keeping people in!
+Firefly: Knock first.
+Pip: On a door that OPENS? What for?
+Firefly: So they can hide the biscuits.
+
+== th_door_open
+near: door
+Firefly: I always have to try the handle. Just once. To see that it turns.
+Pip: Does it?
+Firefly: Every time. I don't get tired of it.
+
+== th_door_mat
+near: door
+Pip: Wipe, wipe, wipe.
+Firefly: We're not going in.
+Pip: No, but now I COULD.
+
+== th_puddle_jump
+near: puddle
+Pip: PUDDLE!
+Firefly: I'll wait here. No. I'll wait over THERE.
+
+== th_puddle_sky
+near: puddle
+Pip: There's a bit of sky on the floor.
+Firefly: Somebody ought to pick it up.
+Pip: I'll jump in it, so they know where it is.
+
+== th_puddle_mine
+near: puddle
+Pip: Did I make that one?
+Firefly: Not this time.
+Pip: It's really good. I'd have been PROUD of it.
+
+== th_stand_pages
+near: music_stand
+Pip: Is that all eleven hours?
+Firefly: That's hour one. The rest are in a shed.
+
+== th_stand_wrote
+near: music_stand
+Pip: I remember when I wrote this bit.
+Firefly: It's a coffee stain, Pip.
+Pip: It was a very hard week.
+
+== th_frame_stretch
+near: drying_frame
+Pip: It's being pulled from every side!
+Firefly: That's what makes it ring, later on.
+Pip: Like us!
+Firefly: ...Yes. A bit like us.
+
+== th_mud_print
+near: muddy_rec
+Pip: Look! A Pip, in the mud! Lying down!
+Firefly: That's where you fell over.
+Pip: It's a really good likeness!
+
+== th_maze_edge
+near: awning_maze
+Firefly: It's like being inside a very big sweet.
+Pip: You're not allowed to LICK it. I checked.
+
+# --- The things there are most of --------------------------------------------------------------------------------------------------
+
+== th_bench_two
+near: bench
+Pip: It's made for two!
+Firefly: It's made for four.
+Pip: Not the way I'd do it.
+
+== th_bench_name
+near: bench
+Firefly: There's a name carved on this one. "For Olwen, who liked the view."
+Pip: Is she here?
+Firefly: No. But somebody saved her a seat.
+
+== th_bench_legs
+near: bench
+Pip: My feet don't touch the ground.
+Firefly: Does it bother you?
+Pip: No! They're having a FLY.
+
+== th_bench_share
+near: bench
+Pip: That man budged up for that lady, and he didn't even know her!
+Firefly: People do.
+Pip: I'd budge up for ANYBODY. I'd budge right off the end.
+
+== th_bin_smell
+near: bin
+Firefly: You're slowing down.
+Pip: No I'm not.
+Firefly: You always slow down near a bin. It's like walking with a cart.
+
+== th_bin_polite
+near: bin
+Pip: I'm not going in. I'm just saying hello to it.
+Firefly: Your arm's in.
+Pip: That's how you SHAKE HANDS with a bin!
+
+== th_bin_treasure
+near: bin
+Pip: How can they throw it away when it's still a THING?
+Firefly: They've got other things.
+Pip: So had the king.
+
+== th_bin_lid
+near: bin
+Pip: It's got a hat on!
+Firefly: Leave it on, please.
+Pip: It's rude to wear a hat indoors.
+Firefly: It's outdoors.
+
+== th_stall_touch
+near: stall
+Pip: Can I touch it?
+Firefly: Ask first.
+Pip: CAN I TOUCH IT?
+Firefly: Ask the person, Pip. Not the marrow.
+
+== th_stall_free
+near: stall
+Pip: She said "have a taste", and I said "what do I have to do?"
+Firefly: What did she say?
+Pip: "Chew."
+
+== th_stall_buy
+near: stall
+Pip: I bought something!
+Firefly: What is it?
+Pip: I don't know, but it's MINE.
+Firefly: You've bought the price tag.
+
+== th_stall_shout
+near: stall
+Firefly: That one shouts all day about how fresh his fish is.
+Pip: Is it?
+Firefly: It looked at me when he said it.
+
+== th_lamp_nod
+near: lamp
+Pip: You nodded at that lamp!
+Firefly: It's only polite. We're in the same line of work.
+
+== th_lamp_moth
+near: lamp
+Pip: Do moths ever come and bump into YOU?
+Firefly: Once. He apologised, and then he did it again.
+
+== th_lamp_post
+near: lamp
+Pip: Why are they so tall?
+Firefly: So the light has further to fall.
+Pip: Does it hurt itself?
+
+== th_lamp_whose
+near: lamp
+Pip: Whose lamp is it?
+Firefly: Whoever's walking under it.
+Pip: It's MINE! ...Now it's hers! ...Now it's nobody's. Quick, go back.
+
+== th_rock_name
+near: rock
+Pip: I'm going to call that one Gerald.
+Firefly: Why?
+Pip: He told me.
+
+== th_rock_sit
+near: rock
+Pip: He's been here longer than ANYBODY.
+Firefly: And never once been told to move along.
+Pip: You tell 'em, rock.
+
+== th_rock_wish
+near: rock
+Pip: What do you think it's thinking?
+Firefly: One thing. Very slowly.
+Pip: I hope it's a good one!
+
+== th_rock_moss
+near: rock
+Pip: This one's wearing a jumper!
+Firefly: That's moss.
+Pip: Who KNITTED it?
+Firefly: Time, I think.
+
+== th_tree_hello
+near: tree
+Pip: I shook its hand!
+Firefly: That's a twig. And you've still got it.
+Pip: Oh no. SORRY! Do you want it BACK?
+
+== th_tree_bird
+near: tree
+Pip: The tree's singing!
+Firefly: That's a bird.
+Pip: What's the bird singing about?
+Firefly: "This is my tree." It's most of what they say.
+
+== th_tree_under
+near: tree
+Firefly: There's a bit of the ground here that doesn't get rained on.
+Pip: The tree does it for us!
+Firefly: It doesn't know it's doing it.
+Pip: That's the nicest way.
+
+== th_tree_count
+near: tree
+Pip: How many leaves has it got?
+Firefly: Nobody's counting.
+Pip: That's my favourite number!
+
+== th_bush_rustle
+near: bush
+Pip: It rustled! Who's in there?
+Firefly: A blackbird.
+Pip: How do you know?
+Firefly: It said something very rude in blackbird.
+
+== th_bush_haircut
+near: bush
+Pip: That one's had a haircut!
+Firefly: They clip them into shapes.
+Pip: What shape is it?
+Firefly: Bush.
+
+== th_bush_berry
+near: bush
+Pip: Berries! Are they the nice sort?
+Firefly: I don't know.
+Pip: They're not the nice sort.
+
+== th_bush_hide
+near: bush
+Pip: If a warden came, I'd hide in THAT one.
+Firefly: There's no wardens here, Pip.
+Pip: Then I'd hide in it for FUN!
+
+== th_fence_side
+near: fence
+Pip: Which side's the inside?
+Firefly: Neither. It just goes along.
+Pip: A fence with two OUTSIDES!
+
+== th_fence_gap
+near: fence
+Pip: There's a gap I could fit through.
+Firefly: There's a gate next to it.
+Pip: Where's the FUN in a gate?
+
+== th_fence_lean
+near: fence
+Pip: I'm leaning on it. How do I look?
+Firefly: Like somebody who owns a field.
+Pip: ...I might get a field.
+
+== th_wall_walk
+near: lowwall
+Pip: Look! I'm on top of a WALL!
+Firefly: You were under enough of them. You've earned it.
+
+== th_crate_what
+near: crate
+Pip: What's in the box?
+Firefly: Something that needed a box.
+Pip: That could be ANYTHING!
+Firefly: I know. I'd keep it shut and stay happy.
+
+== th_crate_shove
+near: crate
+Pip: Badger would've had to shift that.
+Firefly: Badger could sit on it, now.
+Pip: And have a biscuit!
+Firefly: And let somebody else go "hnnngh".
+
+== th_stilt_tall
+near: stilt
+Pip: If the house gets tired, does it sit down?
+Firefly: I hope somebody's told whoever's underneath.
+
+== th_stilt_wade
+near: stilt
+Pip: It's paddling!
+Firefly: It's a jetty.
+Pip: It's got its TROUSERS rolled up!
+
+== th_house_supper
+near: house
+Pip: Somebody's having their tea in there.
+Firefly: Don't press your nose on the glass.
+Pip: I'm not. It's my whole face.
+
+== th_house_chim
+near: house
+Pip: The house is smoking!
+Firefly: It's got a fire in. For being cosy.
+Pip: A fire with nobody shouting about it!
+
+== th_house_ours
+near: house
+Pip: If we had a house, what would be in it?
+Firefly: A window. A door. You.
+Pip: And ICE CREAM.
+Firefly: You'd be in it, Pip. I'd assumed the ice cream.
+
+== th_house_key
+near: house
+Firefly: They leave a key under the flowerpot. Everybody knows it's there.
+Pip: Then what's the lock for?
+Firefly: I think it's for the door's feelings.
+
+== th_house_roof
+near: house
+Pip: The roofs all go up at the corners.
+Firefly: They're smiling.
+Pip: ...They ARE! I can't UNSEE it!
+
+== th_grass_lie
+near: grass
+Pip: I want to lie on ALL of it.
+Firefly: You'll have to do it in goes.
+
+== th_grass_bug
+near: grass
+Pip: There's a whole town of tiny people down there!
+Firefly: Do they look busy?
+Pip: One of them's got a LEAF.
+Firefly: It'll be market day.
+
+== th_grass_flower
+near: grass
+Pip: A flower! For you!
+Firefly: Thank you. Where shall I wear it?
+Pip: On your... You haven't got a... I'll wear it FOR you.
+
+== th_grass_feet
+near: grass
+Firefly: You leave a green line behind you, where it's bent over.
+Pip: So we can find our way back!
+Firefly: It stands up again.
+Pip: So nobody can FOLLOW us! It's thought of EVERYTHING!
+
+== th_grass_wind
+near: grass
+Pip: The grass is waving!
+Firefly: Are you going to wave back?
+Pip: I'm doing BOTH arms.

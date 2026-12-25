@@ -1,0 +1,293 @@
+# The big bank, 4 of 6: the friends at home, the Mouldworks, and her. How a chat is written: the top of lines/road_chat.txt.
+# Dealt at random. Draft wording, not canon. Never a joke at her expense, and never her name: nobody has told him it yet.
+
+== hm_badger_laugh
+home
+Pip: Badger's got the best laugh. It goes in instead of out.
+Firefly: He had to keep it small. I'd like to hear it full size.
+Pip: It'll knock the ROOF off!
+
+== hm_badger_pots
+home
+Firefly: Badger will be carrying something. Even now. He won't know how not to.
+Pip: He could carry a chair!
+Firefly: And then sit on it. One of us should write to him.
+
+== hm_badger_secret
+home
+Pip: "Don't help me," he said. So I helped him in SECRET.
+Firefly: You held on to his tail, Pip.
+Pip: From BEHIND. So he couldn't see!
+
+== hm_badger_story
+home
+Pip: When we get home, I'm going to tell Badger all of it with ACTIONS.
+Firefly: Stand him near something soft.
+
+== hm_snail_first
+home
+Pip: I want Snail to be FIRST at something.
+Firefly: What at?
+Pip: Being last. He'd win EASILY.
+
+== hm_snail_letter
+home
+Firefly: Snail will have started a letter to you.
+Pip: What does it say?
+Firefly: "Dear." He's thinking about the next bit.
+
+== hm_snail_fair
+home
+Firefly: You told Snail it wasn't fair, once. Do you remember?
+Pip: It WASN'T.
+Firefly: No. But he'd never heard anybody say it. He told all of us. It took him a week.
+
+== hm_snail_sit
+home
+Pip: What do you think Snail's sitting on today?
+Firefly: Something important.
+Pip: How will he know it's important?
+Firefly: He's sitting on it.
+
+== hm_owl_map
+home
+Pip: Did Owl ever come HERE? When she could fly?
+Firefly: She said there was a town that snored. We thought she was making it up.
+Pip: She KNEW!
+
+== hm_owl_sky
+home
+Firefly: Owl used to describe blue to us. In the dark. She was very patient.
+Pip: What did you think it'd be?
+Firefly: Smaller.
+
+== hm_owl_right
+home
+Pip: Owl's been right about the sky, and the stars, and the rain.
+Firefly: She said there's a bird somewhere that can't fly and doesn't mind.
+Pip: I want to be his FRIEND.
+
+== hm_owl_voice
+home
+Firefly: When I read a sign out, I hear it in her voice first.
+Pip: I hear it in YOURS.
+Firefly: ...That's a nice way for it to go round.
+
+== hm_owl_line
+home
+Pip: What would Owl say, if she was here?
+Firefly: "Stand up straight, and look at that."
+Pip: At WHAT?
+Firefly: Anything. She'd mean all of it.
+
+== hm_mole_pipes
+home
+Firefly: Old Mole kept your lolly up his sleeve all shift. His arm must have been freezing.
+Pip: He said it was for ME.
+Firefly: Every one he ever made was for somebody.
+
+== hm_mole_new
+home
+Pip: I'm going to bring Old Mole a new flavour.
+Firefly: Which?
+Pip: I haven't decided. It's between "yellow" and "Tuesday".
+
+== hm_mole_teach
+home
+Pip: Old Mole said he'd teach me to make them PROPERLY.
+Firefly: You'd eat it before it froze.
+Pip: That's called "quality".
+
+== hm_mole_hum
+home
+Firefly: Do you know what Old Mole used to hum, when he scraped the frost off?
+Pip: MY one?
+Firefly: Yours. Since the first day you got told off for it.
+
+== hm_note_brave
+home
+Pip: They said I was brave. In the note.
+Firefly: You were.
+Pip: I was SCARED.
+Firefly: That's the only time it counts.
+
+== hm_note_pocket
+home
+Pip: I've still got the note.
+Firefly: You can't read it.
+Pip: No. But I know where all the KIND bits are. They're worn down.
+
+== hm_five_things
+home
+Firefly: Chain, plate, lamp, rope, lever.
+Pip: What's that?
+Firefly: The gate. I say it sometimes. Five of us, and one of you going through.
+
+== hm_where_now
+home
+Pip: What time is it at home?
+Firefly: Same as here.
+Pip: So they're doing a NOW as well! The same one!
+
+== hm_first_smile
+home
+Pip: There was a board that said how many days since anybody smiled.
+Firefly: Four thousand and something.
+Pip: What does it say today?
+Firefly: I'd think they've used it for firewood.
+
+== hm_flicker_good
+home
+Pip: You said you were saving your flicker for something good.
+Firefly: I was.
+Pip: But then you spent it on ME.
+Firefly: ...Take your time, Pip. You'll get there.
+
+== hm_shift
+home
+Firefly: About now we'd have been on the second shift.
+Pip: What would we be doing?
+Firefly: The first shift, again.
+Pip: I'd rather do THIS shift.
+
+== hm_quiet_shoes
+home
+Pip: I still walk quietly past doors.
+Firefly: You've never walked quietly past anything in your life.
+Pip: In my HEAD I do.
+
+== hm_porridge
+home
+Firefly: What don't you miss?
+Pip: The grey dinner.
+Firefly: And what do you miss?
+Pip: Who I had it WITH.
+
+== hm_hum_floor
+home
+Firefly: The day the whole floor hummed. I think about that a good deal.
+Pip: It went all up my FEET!
+Firefly: You started that, you know. By being told to stop.
+
+== hm_go_back
+home
+Pip: When we go back, will you come?
+Firefly: Pip. I'm on the way there already. I'm just going round by everywhere else.
+
+== hm_little_ones
+home
+Pip: Owl's teaching the little ones our song.
+Firefly: They'll get the words wrong.
+Pip: GOOD. Then there'll be more words!
+
+== hm_works_open
+home
+Firefly: Think of it. Ice cream coming out of that place again.
+Pip: And everybody who worked there gets the FIRST one.
+Firefly: Yes. I'd like to see that.
+Pip: And the second one!
+
+== hm_map_draw
+home
+Pip: I'm going to draw them a map of where we've been.
+Firefly: What have you got so far?
+Pip: Us. In the middle. And then a duck.
+
+== hm_souvenir
+home
+Firefly: You could bring them each something small.
+Pip: Badger gets a pebble. Snail gets a leaf. Owl gets a feather!
+Firefly: She's got feathers.
+Pip: Not THIS one.
+
+== hm_noise
+home
+Pip: Do you remember the noise? The big machine noise?
+Firefly: I noticed when it stopped. I hadn't known I was holding my shoulders up.
+Pip: Fireflies have got SHOULDERS?
+
+# --- Her ------------------------------------------------------------------------------------------------------------------------
+
+== hr_know
+home
+Pip: How will I know it's her?
+Firefly: How do you know it's morning?
+Pip: Everything gets WARMER.
+Firefly: There you are, then.
+
+== hr_first
+home
+Pip: What do you say to somebody you've already missed?
+Firefly: What would you like to say?
+Pip: "There you are!"
+Firefly: I'd leave it at that. It's perfect.
+
+== hr_ears
+home
+Pip: What if she doesn't like big ears?
+Firefly: Then we've got the wrong person, and we'll carry on looking.
+
+== hr_waiting
+home
+Firefly: Do you ever worry it's a long way?
+Pip: No! Every bit of it's NEARER.
+
+== hr_things
+home
+Pip: I'm saving things up to show her.
+Firefly: What sort of things?
+Pip: That duck. This stick. You.
+
+== hr_like
+home
+Firefly: What's she like, Pip?
+Pip: Like when you've been carrying something, and you put it down.
+Firefly: ...I'd like to meet her very much.
+
+== hr_ice
+home
+Pip: Do you think she likes ice cream?
+Firefly: I'd be surprised if she didn't.
+Pip: I'd let her have the last bit.
+Firefly: Goodness. You ARE serious.
+
+== hr_hand
+home
+Pip: She held my hand. In the dream bit. Hers was bigger.
+Firefly: Most people's are.
+Pip: It was the RIGHT bigger.
+
+== hr_friends
+home
+Pip: Will she like all of you as well?
+Firefly: Will she have us?
+Pip: She'll have to have ALL of us. We come as a set.
+
+== hr_blue
+home
+when: flag:bluebell_woman_seen
+Pip: She said I was on the right track.
+Firefly: I heard her.
+Pip: I didn't know there was a TRACK! I was just going!
+
+== hr_name
+home
+when: flag:bluebell_woman_seen
+Pip: She knew my name.
+Firefly: Yes. I've been thinking about that.
+Pip: I haven't. I've just been being HAPPY about it.
+
+== hr_canon_hello
+home
+when: canon:first
+Firefly: You told me what you'd do, when you find her. "{canon:first}"
+Pip: I've been PRACTISING.
+Firefly: On whom?
+Pip: A bush. It went really well.
+
+== hr_canon_she
+home
+when: canon:she
+Firefly: "{canon:she}" That's what you told me about her.
+Pip: It's still true!
+Firefly: I know. I just like saying it.
