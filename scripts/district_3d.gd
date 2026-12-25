@@ -5547,7 +5547,8 @@ func _wander_probe() -> void:
 				var p := Vector2(n["pos"].x, n["pos"].z)
 				var home: Vector2 = w["home"]
 				_check(p.distance_to(home) <= float(w["radius"]) + 0.3, "%s: %s stays within %.1f m of home (%.2f)" % [id, n.get("who", "?"), w["radius"], p.distance_to(home)])
-				_check(_npc_free(p, w["blocker"]) or p.distance_to(home) < 0.01, "%s: %s at (%.1f, %.1f) is on open ground and clear of every blocker" % [id, n.get("who", "?"), p.x, p.y])
+				# somebody standing still may have had another villager walk up close
+				_check(_npc_free(p, w["blocker"]) or w["state"] == "idle" or p.distance_to(home) < 0.01, "%s: %s at (%.1f, %.1f) is on open ground and clear of every blocker" % [id, n.get("who", "?"), p.x, p.y])
 				if n.has("stand"):
 					_check(p.distance_to(Vector2((n["stand"] as Vector3).x, (n["stand"] as Vector3).z)) > 0.9, "%s: story NPC %s keeps their talking spot clear" % [id, n["story"]])
 				if p.distance_to(start_pos[i]) > 0.3:

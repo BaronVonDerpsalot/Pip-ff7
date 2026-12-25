@@ -14,8 +14,8 @@ instead, and stop it once `the fakeout took` is printed (the 3D marsh is very sl
 `--jump=<chapter>` starts at a chapter with the earlier ones marked done, no save needed, so several stretches run side by side
 (e.g. `--jump=wk_festival_prep --until=wk_visitors` beside `--jump=wk_visitors`), each with its own `XDG_DATA_HOME`.
 Other flags are at the top of `bot.gd` (`--from=prologue`, `--chapter=<id>`, `--until=<chapter>`, `--side`). Read the
-`BOT ... FAIL` lines and the last line, `BOT RESULT`. It is slow (about 16 minutes for all of Wickwater), so run it in the
-background, a chapter at a time.
+`BOT ... FAIL` lines and the last line, `BOT RESULT`. One run through all of Wickwater takes about 16 minutes;
+`python3 tools/run_tests.py --bot` plays it in stretches side by side in six, and GitHub does that every night (`ci.md`).
 
 ### In the packaged game (THE-307)
 The build leaves `tools/` out, so work in a copy of the repo in `/tmp`: copy `bot.gd` and `start.gd` to `scripts/zz_bot/`, and

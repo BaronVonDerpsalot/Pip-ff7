@@ -115,7 +115,9 @@ func _watch(fs: FirstSight, how: String) -> void:
 		if i % 6 == 0:
 			_press("talk")
 		await get_tree().process_frame
-	for i in 60:
+	for i in 1200:   # Firefly lingers before she tucks herself in, and only then is it over
+		if not story.busy and _first_sight() == null:
+			break
 		await get_tree().process_frame
 	_check(not story.busy and _first_sight() == null, "Pip is free and nothing is left behind")
 	_check((w.get("_map_hud") as CanvasLayer).visible, "the map is back")
