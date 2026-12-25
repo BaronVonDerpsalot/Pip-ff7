@@ -33,6 +33,8 @@ Gisa (`assets/music/gisa/`) is a Filmstro track exported as four instrument stem
 A different track needs its own loop numbers (`START`, `LOOP_LEN` in `tools/music/make_loops.py`). They were found by matching mel spectrograms of all four renders against themselves for the repeat with the best match (Olympus repeats every 61.94 s; nothing longer matched well), then refining the length to the sample by waveform correlation.
 
 ## Private sound effects (Uppbeat)
+A private sound does nothing until it is in `local_music/` on the PC: one left only in a project's files is never heard (2026-12-22).
+
 `Sfx` (`scripts/sfx.gd`) plays `local_music/sfx/<name>.ogg` if it is there and is silent if not. Uppbeat files never go in the repo (their licence bans redistributing the audio). Masters: the user's downloads (also Drive "Pip music" / `uppbeat`); `python tools/audio/make_uppbeat_sfx.py <downloads> local_music/sfx` cuts and levels them (run it on the PC: without this folder he hears none of them, 2026-12-22). Wired: `menu_click`, `quest_complete`, `marsh_frogs`, `night_crickets`, `fireworks`. A Windows build carries them only if the presets' `include_filter` lists `local_music/sfx/*`.
 
 ## Gotchas

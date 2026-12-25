@@ -22,6 +22,7 @@ hands are in `pip-blender.md`; costs and the pod's kill switch in `runpod-killsw
 ## Slimming and budgets (2026-12-25)
 `tools/art3d/ready.py` does what took up to three scripts: drops the maps the toon fill ignores, shrinks the picture, gives
 Meshy's bones the kit's names, and cuts triangles as far as the shape allows. It takes seconds and costs nothing.
+- **Low poly is the standard for every new mesh** (the user, DECISIONS 2026-12-25).
 - **Budgets, in triangles:** prop 4,000, house 8,000, landmark 12,000, walker 8,000. A quad is two triangles, so the user's
   "3-4k polys" from Meshy's quad mode is 6-8k here. `--check` lists every model in `assets/` that is over.
 - **It only keeps a cut you shouldn't see:** 99% of the surface within 0.35% of the model's size, and next to none of it
