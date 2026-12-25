@@ -61,6 +61,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | shorten a loading wait, or make the build smaller | `loading.md` |
 | find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |
 | find out what broke while the user played (errors, crashes, freezes) | `crash-logs.md` |
+| go through the notes the user took while watching someone play, or change the phone companion | `companion.md` |
 | hunt visual bugs: people in tables, walking on the spot, floating, clipping, camera in walls, text over text | `visual-sweep.md` |
 | review the game for polish: what falls flat, dead stretches, unanswered presses | `game-critic.md` |
 | run Godot, tests, probes or screenshots | `ci.md` ("Run them yourself"), `godot.md`, `playtest-helper.md` |
