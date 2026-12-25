@@ -2,7 +2,7 @@
 
 A running list of the notable fails, absurd moments and hard-won fixes from making Pip FF7. It feeds the credits "dev log" gag (THE-179), where the creator beats his head against a wall in time to the music and each mistake lands harder.
 
-How it's kept (all accounts, A, B and C): the rule is `docs/planning.md`, "Dev-log moments". One line per moment, appended at the bottom, deadpan, no blame, no owner names (say "the user").
+How it's kept (all accounts): the rule is `docs/planning.md`, "Dev-log moments". One line per moment, appended at the bottom, deadpan, no blame, no owner names (say "the user").
 
 Format: `- YYYY-MM-DD [m35|wgv|hsm] <one flat sentence> (<cost or fix, optional>) — <THE-n or PR #n, or —>`
 

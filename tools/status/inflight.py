@@ -27,6 +27,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from board import claim_status  # noqa: E402
+
 REPO = "BaronVonDerpsalot/Pip-ff7"
 ROOT = Path(__file__).resolve().parents[2]
 NOW = dt.datetime.now(dt.timezone.utc)
@@ -139,11 +142,11 @@ def section_decisions(days: int) -> None:
     since = (NOW - dt.timedelta(days=days)).date()
     hits = []
     for line in path.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"- (\d{4}-\d{2}-\d{2}) — (.*)", line)
+        m = re.match(r"- (\d{4}-\d{2}-\d{2})(?: —|:) (.*)", line)
         if m and dt.date.fromisoformat(m.group(1)) >= since:
             hits.append(f"- {m.group(1)}: {m.group(2)[:110]}")
     if len(hits) > 15:
-        print(f"- ({len(hits) - 15} older lines left out; read docs/DECISIONS.md for them)")
+        print(f"- ({len(hits) - 15} older lines left out: grep '^- <date>' docs/DECISIONS.md)")
     print("\n".join(hits[-15:]) or "- none")
 
 
@@ -165,43 +168,84 @@ def section_runpod() -> None:
         print(f"- not reachable from here ({e.__class__.__name__}); skip unless a job needs a pod")
 
 
-LINEAR_Q = """
-query($team: String!) {
-  started: issues(first: 50, filter: {team: {key: {eq: $team}}, state: {type: {eq: "started"}}}) {
-    nodes { identifier title updatedAt labels { nodes { name } } comments(last: 1) { nodes { createdAt body } } }
-  }
-  handoff: issues(first: 50, filter: {team: {key: {eq: $team}}, state: {type: {nin: ["completed", "canceled"]}},
-                   labels: {parent: {name: {eq: "Handoff"}}}}) {
-    nodes { identifier title updatedAt labels { nodes { name } } }
+STARTED_Q = """
+query($team: String!, $after: String) {
+  issues(first: 50, after: $after, filter: {team: {key: {eq: $team}}, state: {type: {eq: "started"}}}) {
+    pageInfo { hasNextPage endCursor }
+    nodes { identifier title state { name } labels { nodes { name } }
+            comments(last: 5) { nodes { createdAt updatedAt body } } }
   }
 }"""
+
+REST_Q = """
+query($team: String!) {
+  handoff: issues(first: 50, filter: {team: {key: {eq: $team}}, state: {type: {nin: ["completed", "canceled"]}},
+                   labels: {parent: {name: {eq: "Handoff"}}}}) {
+    nodes { identifier title labels { nodes { name } } }
+  }
+  polish: issues(first: 50, filter: {team: {key: {eq: $team}}, state: {type: {nin: ["completed", "canceled"]}},
+                  labels: {name: {eq: "polish-due"}}}) {
+    nodes { identifier title createdAt }
+  }
+  projects(filter: {name: {eq: "Pip FF7"}}) { nodes { projectUpdates(first: 1) { nodes { createdAt updatedAt body } } } }
+}"""
+
+
+def linear(query: str, **variables) -> dict:
+    headers = {"Content-Type": "application/json", "User-Agent": "pip-inflight",
+               "Authorization": os.environ.get("LINEAR_API_KEY", "proxy")}
+    body = json.dumps({"query": query, "variables": {"team": "THE", **variables}}).encode()
+    req = urllib.request.Request("https://api.linear.app/graphql", data=body, headers=headers)
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read())["data"]
 
 
 def section_linear() -> None:
     print("\n## Linear")
-    headers = {"Content-Type": "application/json", "User-Agent": "pip-inflight"}
-    if os.environ.get("LINEAR_API_KEY"):
-        headers["Authorization"] = os.environ["LINEAR_API_KEY"]
-    body = json.dumps({"query": LINEAR_Q, "variables": {"team": "THE"}}).encode()
     try:
-        req = urllib.request.Request("https://api.linear.app/graphql", data=body, headers=headers)
-        with urllib.request.urlopen(req, timeout=20) as r:
-            data = json.loads(r.read())["data"]
+        started, after = [], None
+        while True:
+            page = linear(STARTED_Q, after=after)["issues"]
+            started += page["nodes"]
+            if not page["pageInfo"]["hasNextPage"]:
+                break
+            after = page["pageInfo"]["endCursor"]
+        data = linear(REST_Q)
     except Exception as e:  # noqa: BLE001
         print(f"- not reachable from the script ({e.__class__.__name__}). Read it through the Linear connector (/pickup step 3).")
         return
-    print("In Progress (last comment age; a claim with no baton for 12h has lapsed):")
-    for i in data["started"]["nodes"]:
-        last = i["comments"]["nodes"]
-        when = age(last[0]["createdAt"]) if last else "no comments"
-        baton = " baton" if last and "Baton" in last[0]["body"][:40] else ""
-        print(f"- {i['identifier']} {i['title'][:70]} — last comment {when}{baton}")
+    groups: dict[str, list[str]] = {"held": [], "released": [], "lapsed": [], "free": []}
+    waiting = []
+    for i in started:
+        names = [l["name"] for l in i["labels"]["nodes"]]
+        comments = sorted(i["comments"]["nodes"], key=lambda c: c["createdAt"])
+        status, who = claim_status(comments)
+        if i["state"]["name"] == "In Review" or ("User" in names and status != "held"):
+            waiting.append(i["identifier"])
+            continue
+        touched = age(max(c["updatedAt"] for c in comments)) if comments else "no comments"
+        groups[status].append(f"- {i['identifier']} {i['title'][:70]} — {who + ', ' if who else ''}last touched {touched}")
+    for status, title in (("held", "Being worked on (claimed, touched in the last 12h; leave these alone)"),
+                          ("released", "Released: free to take"),
+                          ("lapsed", "Claim lapsed (over 12h quiet): free to take after reading the baton"),
+                          ("free", "In Progress with no claim in the last 5 comments: check before taking")):
+        if groups[status]:
+            print(f"{title}:")
+            print("\n".join(groups[status]))
+    print(f"Built, waiting on the user ({len(waiting)}; nothing for an agent to do or read): {', '.join(waiting) or 'none'}")
     print("Handoff inbox:")
-    for i in data["handoff"]["nodes"] or []:
+    for i in data["handoff"]["nodes"]:
         to = [l["name"] for l in i["labels"]["nodes"] if l["name"].startswith("For ")]
         print(f"- {i['identifier']} {i['title'][:70]} — {', '.join(to) or 'no addressee'}")
     if not data["handoff"]["nodes"]:
         print("- empty")
+    polish = sorted(data["polish"]["nodes"], key=lambda i: i["createdAt"])
+    print(f"Polish debt ({len(polish)} open; the cap is 5, or 2 of a kind):")
+    print("\n".join(f"- {i['identifier']} {i['title'][:70]} — {age(i['createdAt'])} old" for i in polish) or "- none")
+    updates = [u for p in data["projects"]["nodes"] for u in p["projectUpdates"]["nodes"]]
+    if updates:
+        text = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1", updates[0]["body"])
+        print(f"\n## Newest roll-up (posted {age(updates[0]['createdAt'])} ago, edited {age(updates[0]['updatedAt'])} ago)\n{text}")
 
 
 def main() -> None:
