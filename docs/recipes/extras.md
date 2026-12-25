@@ -11,6 +11,7 @@ are `lines/extras.txt`.
 
 - **The film:** a bedsheet, a projector with Firefly for a bulb, a 3-2-1, and the camera goes in until the film has the whole
   screen. Its first frame waits until then, so nothing is missed. Talk skips the opening, and pauses: back on the grass with Pip.
+  The night crickets stop while a video has the screen and come back with the grass: under a film they are heard as a whine.
 - **The code:** he lugs the card in and holds it still. The card is flat white, unblurred and square on, for phones; after
   changing anything near it, scan a screenshot (`cv2.QRCodeDetector`).
 - **Look at it:** `tools/extras_probe/probe.tscn` saves pictures of every part, with stand-in files or none.

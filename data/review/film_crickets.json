@@ -1,0 +1,8 @@
+{
+	"no": 206,
+	"who": "me",
+	"title": "No whine under the two videos",
+	"look": ["Title, Extras: play the video present and the film. Is the high whine gone?", "Press Talk in the middle: the crickets should come back on the grass."],
+	"pr": 715, "card": "THE-300", "added": "2026-12-25", "order": 5,
+	"jump": {"scene": "res://scenes/extras.tscn"}
+}
