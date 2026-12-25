@@ -4486,7 +4486,8 @@ func _creep_day(delta: float) -> void:
 ## What he has to say for himself after one (only now and then: the fart is the main event).
 func _host_fart_noise(size: float) -> void:
 	await get_tree().create_timer(0.7).timeout
-	PipVoice.now(self, ["fart_proud"] if size > 1.0 else ["fart_relief", "fart_proud"], 0.4, 10.0)
+	if not _react.just_caught():
+		_react.fart_words("fart_big" if size > 1.0 else "fart", 0.5, 6.0)
 
 
 var _ran := 0.0        # seconds of running since he last stood still

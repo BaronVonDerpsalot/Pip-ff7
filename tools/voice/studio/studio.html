@@ -61,6 +61,7 @@ aside h3{margin:16px 14px 4px;font-size:12px;text-transform:uppercase;letter-spa
   <div id="state"></div>
   <div class="dim">Record as many versions as you like. Tick the good ones and the game varies between them; tick none and it can use any you haven't binned.</div>
   <div id="takes"></div>
+  <div class="row"><button id="use">Put my takes in the game</button><span class="dim">Then start the game to hear them. Only on this PC.</span></div>
   <div class="row"><input id="note" style="flex:1" placeholder="Optional: a note about this line, e.g. &quot;take 3 is the one&quot; (press Enter to save it)"></div>
   <div class="row"><input id="own" style="flex:1" placeholder="Thought of something else to say? Type it here to record it too"><button id="add">Add line</button></div>
   <div class="dim keys"><b>Space</b> record / stop &nbsp; <b>←</b> <b>→</b> previous / next line &nbsp; <b>P</b> play your last take &nbsp; <b>Enter</b> next line still to do</div>
@@ -75,7 +76,7 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
 const count = l => (data.takes[l.id] || []).length;
 const done = l => count(l) >= l.takes;
 // Lines the game has a slot for (voice-studio.md). Keep in step with what scripts/ actually plays.
-const inGame = l => /^(hello_(l[123]|hi)|pip_name|pip_mynameis|snap_.+|hoi_(classic|short|then)|move_(jump|land|fall|splash|pant)|react_(yay|yes|no|oh|sorry|uhoh)|feel_(laugh|hum|sigh)|fart_(oops|relief|proud)|game_(miss|again|throw))$/.test(l.id);
+const inGame = l => l.when || /^(hello_(l[123]|hi)|pip_name|pip_mynameis|snap_.+|hoi_(classic|short|then)|move_(jump|land|fall|splash|pant)|react_(yay|yes|no|oh|sorry|uhoh)|feel_(laugh|hum|sigh)|fart_(oops|relief|proud)|game_(miss|again|throw))$/.test(l.id);
 const READY = "Ready. Press Space (or Record) and say the big words.";
 function say(text, kind) { $("state").textContent = text; $("state").className = kind || ""; }
 
@@ -189,6 +190,12 @@ async function toggle() {
 $("rec").onclick = () => { $("rec").blur(); toggle(); };
 $("mic").onclick = () => { $("mic").blur(); startMic(); };
 $("mics").onchange = () => { localStorage.setItem("pipMic", $("mics").value); $("mics").blur(); startMic(); };
+$("use").onclick = async () => {
+  $("use").blur(); $("use").disabled = true; say("Putting your takes in the game. The first time can take a few minutes. You can carry on recording.");
+  try { const r = await post("/api/use", {}); if (r.error) throw new Error(r.error); say("✓ " + r.done, "ok"); }
+  catch (e) { say("They did NOT go in: " + e.message + ". Your recordings are safe. Tell Claude what this says.", "bad"); }
+  $("use").disabled = false;
+};
 $("prev").onclick = () => { $("prev").blur(); go(at - 1); };
 $("next").onclick = () => { $("next").blur(); go(at + 1); };
 $("todo").onclick = () => { $("todo").blur(); nextTodo(); };
