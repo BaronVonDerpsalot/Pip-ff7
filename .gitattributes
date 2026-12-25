@@ -4,5 +4,10 @@
 # Video loops for screens go through Git LFS (Godot plays Ogg Theora only)
 *.ogv filter=lfs diff=lfs merge=lfs -text
 
+# Append-only logs: when two branches each add a line, keep both instead of stopping on a conflict
+# (works for merges and rebases done with git; GitHub's own merge button may still stop)
+docs/DECISIONS.md merge=union
+docs/devlog/moments.md merge=union
+
 # Windows batch files need CRLF, or cmd misreads labels and goto
 *.bat text eol=crlf
