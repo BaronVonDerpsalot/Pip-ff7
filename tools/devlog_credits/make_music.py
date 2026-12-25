@@ -18,7 +18,7 @@ from scipy.signal import butter, sosfilt
 SR = 44100
 OUT = Path(__file__).resolve().parents[2] / "assets/devlog/audio"
 RNG = np.random.default_rng(179)
-MORE_BARS = 32  # 0, 16 or 32: extra drop, at about 2 bars a mistake
+MORE_BARS = 0   # 0, 16 or 32: extra drop, at about 2 bars a mistake
 FIRST_BAR, DROP_BAR, END_BAR = 4, 36, 52 + MORE_BARS  # headbutts from, head off at, dropkick at
 CREDITS_BAR, SOON_BAR, PILOT_BAR, BARS = END_BAR + 16, END_BAR + 32, END_BAR + 35, END_BAR + 42  # stomping stops at CREDITS_BAR
 
