@@ -2,12 +2,14 @@
 loudness, fades both ends and writes .ogg.
 
     python tools/voice/studio/use_takes.py [studio folder]     (needs numpy and ffmpeg)
+    python tools/voice/studio/use_takes.py --private [folder]  into local_music/sfx instead, never in git: the studio's button
 
 Takes the ticked takes of a line, or every take still in its folder when none is ticked. Only the lines the game plays
 (docs/recipes/voice-studio.md). THE REPO IS PUBLIC: ask the user before committing what this writes.
 """
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -15,17 +17,26 @@ from pathlib import Path
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[3]
+PRIVATE = REPO / "local_music/sfx"
 PIP = REPO / "assets/audio/pip"
 SNAP = REPO / "assets/minigames/hello_snap"
 RATE = 48000
 # Rumble off the desk, then a gentle hiss reduction (the room is quiet; more than this dulls the voice).
 CLEAN = "highpass=f=75,adeclick,afftdn=nr=12:nf=-60"
-# Lines played by name (PipVoice.now). Hellos, his name and Hello snap are matched separately.
+# Lines played by name (PipVoice.now). His name, Hello snap and the lines in pip_lines.json are matched separately.
 NOISES = {"hoi_classic", "hoi_short", "hoi_then", "move_jump", "move_land", "move_fall", "move_splash", "move_pant",
-          "react_yay", "react_yes", "react_no", "react_oh", "react_sorry", "react_uhoh", "feel_laugh", "feel_hum",
-          "feel_sigh", "fart_oops", "fart_relief", "fart_proud", "game_miss", "game_again", "game_throw"}
+          "react_yay", "react_yes", "react_no", "react_oh", "feel_laugh", "feel_hum",
+          "feel_sigh", "game_miss", "game_again", "game_throw"}
 # How loud each is meant to be (dB, voiced RMS): the cheekier the hello, the louder.
-LOUD = {"hello_l1": -19.0, "hello_hi": -19.0, "hello_l2": -18.0, "hello_l3": -16.0, "snap_bellow": -15.0}
+LOUD = {"snap_bellow": -15.0}
+
+
+def wanted() -> dict:
+    """The lines the game picks from by itself: id -> how loud. Loud hellos are louder, chirpy ones a little quieter."""
+    parts = json.loads((REPO / "assets/voice/pip_lines.json").read_text(encoding="utf-8"))["parts"]
+    level = {"hello3": -16.0, "hello2": -18.0, "answered": -18.0}
+    return {x["id"]: next((level[w] for w in x["when"] if w in level), -18.0 if x["when"][0].startswith("fart") else -19.0)
+            for p in parts for x in p["lines"]}
 
 
 def load(path: Path) -> np.ndarray:
@@ -68,14 +79,25 @@ def save(y: np.ndarray, path: Path) -> None:
 
 
 def main() -> None:
-    studio = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO.parent / "kept-assets/voice/studio"
+    args = [a for a in sys.argv[1:] if a != "--private"]
+    private = "--private" in sys.argv
+    if not shutil.which("ffmpeg"):
+        sys.exit("ffmpeg isn't installed on this computer")
+    studio = Path(args[0]) if args else REPO.parent / "kept-assets/voice/studio"
+    lines = wanted()
+    # What went in last time, so the button only does the new ones.
+    log = PRIVATE / "studio_takes.json"
+    before = json.loads(log.read_text(encoding="utf-8")) if private and log.exists() else {}
+    now, new, bad = {}, 0, []
+    if private:
+        PRIVATE.mkdir(parents=True, exist_ok=True)
     saved = studio / "studio.json"
     stars = json.loads(saved.read_text(encoding="utf-8")).get("stars", {}) if saved.exists() else {}
-    for folder in sorted(studio.iterdir()):
+    for folder in sorted(studio.iterdir()) if studio.exists() else []:
         line = folder.name
-        if re.fullmatch(r"hello_(l[123]|hi)|pip_name|pip_mynameis", line) or line in NOISES:
-            out, stem, first = PIP, line, f"{line}_1"
-        elif line.startswith("snap_"):
+        if line in lines or line in NOISES or line in ("pip_name", "pip_mynameis"):
+            out, stem, first = PRIVATE if private else PIP, line, f"{line}_1"
+        elif not private and line.startswith("snap_"):
             out, stem = SNAP, line.removeprefix("snap_")
             first = stem
         else:
@@ -85,10 +107,21 @@ def main() -> None:
         takes = [folder / t for t in ticked if (folder / t).is_file()] or sorted(folder.glob("*.wav"))
         if not takes:
             continue
+        if private:
+            now[line] = [[t.name, t.stat().st_mtime] for t in takes]
+            if now[line] == before.get(line):
+                continue
         out.mkdir(parents=True, exist_ok=True)
         keep = set()
         fade = 0.6 if line == "move_fall" else 0.0  # the user's note: fade this one away
-        done = [clean(load(take), LOUD.get(line, -18.0), fade) for take in takes]
+        done = []
+        for take in takes:
+            try:
+                done.append(clean(load(take), lines.get(line, LOUD.get(line, -18.0)), fade))
+            except (ValueError, subprocess.CalledProcessError):  # silence, or a file that won't open
+                bad.append(take.name)
+        if not done:
+            continue
         whole = [y for y in done if len(y) >= RATE * 3 // 20]  # not the blips the space bar cut off, if there's better
         for i, y in enumerate(whole or done, 1):
             name = first if i == 1 else f"{stem}_{i}"
@@ -98,7 +131,16 @@ def main() -> None:
             if re.fullmatch(re.escape(stem) + r"(_\d+)?", old.stem) and old.stem not in keep:
                 old.unlink()
                 Path(f"{old}.import").unlink(missing_ok=True)
+        new += 1
         print(f"{line}: {len(takes)}")
+    if private:
+        for line in before.keys() - now.keys():  # every take of it binned since
+            for old in PRIVATE.glob(f"{line}_*.ogg"):
+                if re.fullmatch(re.escape(line) + r"_\d+", old.stem):
+                    old.unlink()
+        log.write_text(json.dumps(now, indent=1), encoding="utf-8")
+    silent = f" Nothing could be heard in {', '.join(bad)}." if bad else ""
+    print(f"{new} {'line' if new == 1 else 'lines'} put in.{silent}" if new or bad else "Nothing new since last time.")
 
 
 if __name__ == "__main__":
