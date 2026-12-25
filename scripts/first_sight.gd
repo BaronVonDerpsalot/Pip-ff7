@@ -70,6 +70,8 @@ func _exit_tree() -> void:
 
 
 func _run(first: bool) -> void:
+	if not is_inside_tree():
+		return  # the scene was left before the cover got to start
 	var story: Story3D = _host.get("_story")
 	story.busy = true
 	revealed = first

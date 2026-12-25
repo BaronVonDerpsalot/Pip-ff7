@@ -1,0 +1,8 @@
+{
+	"no": 207,
+	"who": "me",
+	"title": "Picture quality in Options, and quicker trips back into town",
+	"look": ["Options, Picture: step Picture quality from Low to Max. Does each step look right, in town too?", "Play a minigame and come back. Is the wait shorter, with the grass already up round Pip?", "Walk close to a few houses, barrels and villagers. Do they look as crisp as before?"],
+	"card": "THE-306", "added": "2026-12-25", "order": 5,
+	"jump": {"see": [{"at": "C", "say": "Look at the houses and barrels up close, then try Options, Picture."}], "chapter": "wk_arrive", "flags": {"lm_welcomed": true, "firefly_joined": true}}
+}

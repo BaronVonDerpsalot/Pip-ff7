@@ -55,3 +55,33 @@ func test_each_tier_is_no_more_than_the_next() -> void:
 			check(float(a["scale"]) <= float(b["scale"]), "3D scale grows with tier at %d" % i)
 		if a["msaa"] != null and b["msaa"] != null:
 			check(int(a["msaa"]) <= int(b["msaa"]), "MSAA grows with tier at %d" % i)
+
+
+## The saves folder goes from one laptop to the next with quality.cfg in it: the choice made on the old card must not stick.
+func test_another_card_is_picked_for_afresh() -> void:
+	var gtx := "NVIDIA GeForce GTX 1050 Ti with Max-Q Design"
+	var amd := "AMD Radeon(TM) Graphics"
+	check(Quality.tier_for(Quality.Tier.MAX, gtx, amd, Quality.Tier.LOW) == Quality.Tier.LOW, "Max came along to a weaker card")
+	check(Quality.tier_for(Quality.Tier.LOW, amd, gtx, Quality.Tier.MAX) == Quality.Tier.MAX, "Low came along to a stronger card")
+	check(Quality.tier_for(Quality.Tier.HIGH, amd, amd, Quality.Tier.LOW) == Quality.Tier.HIGH, "a choice on this card was lost")
+	check(Quality.tier_for(Quality.Tier.MEDIUM, gtx, gtx + "/PCIe/SSE2", Quality.Tier.MAX) == Quality.Tier.MEDIUM, "Simple graphics looked like another card")
+	check(Quality.tier_for(Quality.Tier.MAX, "", amd, Quality.Tier.LOW) == Quality.Tier.LOW, "an old file's Max stuck on a weak card")
+	check(Quality.tier_for(Quality.Tier.MEDIUM, "", gtx, Quality.Tier.MAX) == Quality.Tier.MEDIUM, "an old file's choice was lost")
+	check(Quality.tier_for(Quality.Tier.HIGH, amd, "", Quality.Tier.MAX) == Quality.Tier.HIGH, "a run with no graphics changed the choice")
+
+
+func test_options_change_the_quality() -> void:
+	var was := Quality.current()
+	Quality.set_tier(Quality.Tier.MEDIUM)
+	var menu := OptionsMenu.open(get_tree())
+	menu._show_page("picture")
+	menu._choice = menu._rows.find_custom(func(r: Dictionary) -> bool: return r.name == "Picture quality")
+	check(menu._choice >= 0, "no Picture quality row")
+	menu._change(1)
+	check(Quality.current() == Quality.Tier.HIGH, "right didn't go from Medium to High")
+	menu._change(1)
+	menu._change(1)
+	check(Quality.current() == Quality.Tier.MAX, "right didn't stop at Max")
+	menu.close()
+	Quality.set_tier(was)
+	await frames(2)
