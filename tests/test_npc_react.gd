@@ -57,7 +57,6 @@ func _settle(n: Dictionary) -> void:
 func _seed_for(answers: bool) -> void:
 	for s in 200:
 		_react.rng.seed = s
-		_react.rng.randi()   # the word over Pip
 		if (_react.rng.randf() < NpcReact.ANSWER_CHANCE) == answers:
 			_react.rng.seed = s
 			return
@@ -127,12 +126,47 @@ func test_putting_the_square_away_mid_hello_is_safe() -> void:
 	await _stop()
 
 
-func test_every_level_has_several_takes() -> void:
-	for level: int in PipVoice.KINDS:
-		var takes := 0
-		for kind: String in PipVoice.KINDS[level]:
-			takes += PipSounds._load_kind(kind).size()
-		check(takes >= 3, "hello level %d has only %d takes" % [level, takes])
+func test_every_level_has_a_recording() -> void:
+	for when: String in ["hello1", "hello2", "hello3", "fart", "fart_big", "fart_near"]:
+		check(PipVoice.has(when), "nothing recorded for %s" % when)
+
+
+const WHENS: Array[String] = ["hello1", "hello2", "hello3", "again", "answered", "frog", "squirrel", "goose", "shop", "group", "fart", "fart_big",
+	"fart_near"]
+
+
+func test_the_lines_to_record_are_in_order() -> void:
+	var people := FileAccess.get_file_as_string("res://lines/story_3d.txt")
+	var ids := {}
+	for l: Dictionary in PipVoice.read_lines():
+		var id := String(l["id"])
+		check(not ids.has(id), "%s is there twice" % id)
+		ids[id] = true
+		check(RegEx.create_from_string("^[a-z0-9_]*[a-z]$").search(id) != null or id.begins_with("hello_l"), "%s: an id ends in a letter" % id)
+		check(not (l["when"] as Array).is_empty(), "%s is never said" % id)
+		for w: String in l["when"]:
+			check(people.contains("== npc %s\n" % w.trim_prefix("id:")) if w.begins_with("id:") else WHENS.has(w), "%s: no such when, %s" % [id, w])
+
+
+func test_a_new_recording_is_picked_and_its_words_shown() -> void:
+	_start()
+	var n := _place.villager(FROG, Vector3.ZERO)
+	n["story"] = "mistle"
+	var take: String = (PipVoice._files()["hello_hi"] as Array)[0]
+	var was := PipVoice._lines
+	PipVoice._lines = PipVoice.recorded(PipVoice.read_lines(), {"hello_l1": [take], "kind_frog_ribbit": [take], "name_mistle": [take]})
+	check(_react.suits(n, n["node"]) == ["frog"], "knew a name before meeting them, or not a frog: %s" % [_react.suits(n, n["node"])])
+	GameState.set_npc_flag("mistle", "met", true)
+	var heard := {}
+	for i in 60:
+		_react._say_hello(n, 1)
+		heard[_react._pip_label.text] = true
+	check(heard.size() == 3 and heard.has("Hello, Mistle!"), "heard only %s" % [heard.keys()])
+	check(not PipVoice.has("fart") and PipVoice.say_for(self, "fart").is_empty(), "said a line nobody has recorded")
+	GameState.set_npc_flag("mistle", "met", false)
+	PipVoice._lines = was
+	check(PipVoice.shown("(whispered) Hello!") == "Hello!", "the stage direction shows")
+	await _stop()
 
 
 func test_a_line_never_repeats_itself() -> void:

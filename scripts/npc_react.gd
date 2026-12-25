@@ -17,7 +17,9 @@ const FALLS: Array[String] = ["knock_down", "faint"]
 const SHOCKS: Array[String] = ["jump", "stomp", "cast", "victory", "dance_swing", "dance_arms"]
 const SHOCK_S := 2.6            ## a shock that goes on longer than this is cut short
 const GREET_AGAIN_S := 90.0     ## someone with something to say is only greeted first when it's been this long
-const GREET_S := 0.6            ## and how long that holds up the talk
+const GREET_S := 0.6            ## and how long that holds up the talk: at least this,
+const GREET_MOST_S := 1.8       ## and at most this, when he has more to say
+const FART_WORDS := 0.75        ## how often he owns up when somebody near has caught it
 const SICK_RANGE := 5.0         ## metres from Pip's fart
 const SICK_MAX := 6             ## the nearest few, so a full square doesn't stall the game
 const FOES: Array[String] = ["murk", "grunt", "foreman", "general", "warden", "warrior"]
@@ -39,6 +41,8 @@ var _host: Node3D
 var _pip_label: Label3D
 var _labels: Array[Label3D] = []
 var _babble: Babble
+var _fart_quiet := 0.0
+var _caught_at := -10000   # when a fart last made somebody sick
 
 
 func setup(host: Node3D) -> void:
@@ -85,13 +89,14 @@ func hello(n: Dictionary) -> void:
 	n["reacting"] = true
 	n["greeted"] = Time.get_ticks_msec()
 	hellos += 1
-	_say_hello(n, level)
+	var secs := _say_hello(n, level)
 	await _wait(0.35)
 	if not _still(n, body):
 		return
 	_face_pip(body)
 	if level < 3:
 		await _startle(body)
+		await _wait(secs - 1.2)   # let him finish
 		if not _still(n, body):
 			return
 		if rng.randf() < ANSWER_CHANCE:
@@ -105,6 +110,8 @@ func hello(n: Dictionary) -> void:
 		await _shock(body)
 		if _still(n, body):
 			await _answer(n, body, AT_LAST)
+			if _still(n, body):
+				_over_pip(PipVoice.say_for(self, "answered"))
 	_done(n, body)
 
 
@@ -115,9 +122,9 @@ func greet(n: Dictionary) -> float:
 		return 0.0
 	n["greeted"] = Time.get_ticks_msec()
 	hellos += 1
-	_say_hello(n, 1)
+	var secs := _say_hello(n, 1)
 	_greeted(n, body)
-	return GREET_S
+	return clampf(secs, GREET_S, GREET_MOST_S)
 
 
 func _greeted(n: Dictionary, body: Node3D) -> void:
@@ -129,15 +136,53 @@ func _greeted(n: Dictionary, body: Node3D) -> void:
 	_done(n, body)
 
 
-func _say_hello(n: Dictionary, level: int) -> void:
+## Which hellos suit them (the `when`s in PipVoice.LINES).
+func suits(n: Dictionary, body: Node3D) -> Array[String]:
+	var out: Array[String] = []
+	var id := String(n.get("story", ""))
+	if id != "" and GameState.get_npc_flag(id, "met") == true:   # he knows their name now
+		out.append("id:" + id)
+	if n.has("greeted_before"):
+		out.append("again")
+	if n.has("stall"):
+		out.append("shop")
+	if not (n.get("party", []) as Array).is_empty():
+		out.append("group")
+	var kind := _kind(body)
+	for k: String in ["frog", "squirrel", "goose"]:
+		if kind.begins_with(k):
+			out.append(k)
+	return out
+
+
+## Says it and shows it. How long it takes, in seconds.
+func _say_hello(n: Dictionary, level: int) -> float:
 	var pip: Node3D = _host.get("_pip")
 	var to: Vector3 = n["pos"] - pip.position
 	pip.rotation.y = atan2(to.x, to.z)
-	PipVoice.hello(self, level)
+	var said := PipVoice.hello(self, level, suits(n, body_of(n)))
+	n["greeted_before"] = true
 	PipFace.say_aloud(0.5 + 0.35 * level, &"happy", true)
+	_over_pip(said, 1.1 + 0.2 * level, 0.9 + 0.3 * level)
+	return float(said.get("secs", 0.0))
+
+
+## The words of what he has just said (PipVoice.say_for), over his head for as long as he says it.
+func _over_pip(said: Dictionary, secs := 1.1, size := 1.1) -> void:
+	if said.is_empty():
+		return
 	if _pip_label == null or not is_instance_valid(_pip_label):
 		_pip_label = _make_label()
-	_show_label(_pip_label, pip, _one(PipVoice.WORDS[level]), 1.1 + 0.2 * level, 0.9 + 0.3 * level, 1.45)
+	_show_label(_pip_label, _host.get("_pip"), PipVoice.shown(said["say"]), maxf(secs, float(said["secs"]) + 0.2), size, 1.45)
+
+
+## What he has to say about a fart: `when` is "fart", "fart_big" or "fart_near". Not over himself, and not every time.
+func fart_words(when: String, chance: float, rest: float) -> void:
+	var at := Time.get_ticks_msec() / 1000.0
+	if at < _fart_quiet or PipVoice.talking() or rng.randf() >= chance:
+		return
+	_fart_quiet = at + rest
+	_over_pip(PipVoice.say_for(self, when, -2.0))
 
 
 ## A start: up on their toes and down again, with the shared clips' flinch where they can.
@@ -208,7 +253,8 @@ func fart(at: Vector2, waking: Array[String] = [], size := 1.0) -> void:
 	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var lot := mini(near.size(), roundi(SICK_MAX * minf(size, 1.5)))
 	if lot > 0:   # once they've had a moment to take it in
-		_host.create_tween().tween_callback(PipVoice.now.bind(_host, ["fart_oops", "react_sorry", "react_uhoh"], 0.7, 8.0)).set_delay(1.2)   # his tween, so it goes with the town if he leaves it first
+		_caught_at = Time.get_ticks_msec()
+		create_tween().tween_callback(fart_words.bind("fart_near", FART_WORDS, 6.0)).set_delay(1.2)   # goes with the town if he leaves it first
 	for i in lot:
 		var one: Array = near[i]
 		_be_sick(one[1], one[2], i == 0 or (i == lot - 1 and lot > 2), 0.15 + float(one[0]) * 0.14 + rng.randf_range(0.0, 0.25))
@@ -296,8 +342,17 @@ static func _tall(body: Node3D) -> float:
 	return float(body.get_meta("tall", 1.2))
 
 
+## True just after one that somebody near has caught: what he says then is for them.
+func just_caught() -> bool:
+	return Time.get_ticks_msec() - _caught_at < 2000
+
+
+static func _kind(body: Node3D) -> String:
+	return (body as KitCreature).creature if body is KitCreature else body.scene_file_path.get_file()
+
+
 func _voice(body: Node3D) -> String:
-	var kind := (body as KitCreature).creature if body is KitCreature else body.scene_file_path.get_file()
+	var kind := _kind(body)
 	return "squirrel" if kind.begins_with("squirrel") else "villager"
 
 
