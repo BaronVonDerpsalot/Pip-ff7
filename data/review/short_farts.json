@@ -1,0 +1,24 @@
+{
+	"no": 210,
+	"first": 185,
+	"who": "benefit",
+	"title": "A mountain of new farts",
+	"look": [
+		"Fart over and over, a good twenty times.",
+		"Any that sound wrong: not a fart, noisy, or too long? Funny enough?"
+	],
+	"card": "THE-332",
+	"added": "2026-12-25",
+	"order": -95,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			6
+		]
+	}
+}
