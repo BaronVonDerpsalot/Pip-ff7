@@ -37,8 +37,6 @@ const SILENT_DB := -80.0
 const LEAD := 0.06
 ## A pool's track is left once it has played this long, at the end of a whole time through.
 const POOL_MIN_S := 90.0
-## Every this many changes a pool plays its odd track out (ScreenMusic, a district's own track).
-const POOL_ODD_EVERY := 3
 ## Between two of a pool's tracks the music rests: this many seconds of only the place itself, after the old one has faded.
 const POOL_REST_S := Vector2(18.0, 32.0)
 ## How fast hush() takes the music down and lets it back, in dB per second.
@@ -94,7 +92,8 @@ var _silencing: Tween
 var _pool: Array[String] = []
 var _pool_odd := ""
 var _pool_left := 0.0
-var _pool_changes := 0
+## The last of the pool itself to play, so it isn't the next again after the odd track.
+var _pool_last := ""
 var _pool_fade := 5.0
 ## The pool is a playlist (play_list): its tracks in order, each once through, with no rest between.
 var _in_order := false
@@ -163,9 +162,10 @@ func play_track_once(path: String, fade := 1.5) -> void:
 		_play(path, fade)
 
 
-## Plays from a pool of tracks, so no place loops one. If a pool track (or `odd`) is already playing it carries
-## on; otherwise one is picked at random. Once it has played POOL_MIN_S or more, the next comes in at the end of
-## a time through, after a rest, and every POOL_ODD_EVERY-th change is `odd`. Tracks not on this machine are left out.
+## Plays from a pool of tracks, so no place loops one. If a pool track is already playing it carries on;
+## otherwise one is picked at random. `odd` (a district's own track) comes in at once when asked for, and then
+## takes every other turn with the pool. A turn is POOL_MIN_S or more, ending on a time through, with a rest
+## before the next. A rest isn't broken. Tracks not on this machine are left out.
 func play_pool(paths: Array, odd := "", fade := 5.0) -> void:
 	var here: Array[String] = []
 	for path: String in paths:
@@ -179,11 +179,12 @@ func play_pool(paths: Array, odd := "", fade := 5.0) -> void:
 	_pool_fade = fade
 	if resting:
 		return
-	if track_path in _pool or (_pool_odd != "" and track_path == _pool_odd):
+	var carry_on := track_path == _pool_odd if _pool_odd != "" else track_path in _pool
+	if carry_on:
 		if _pool_left <= 0.0:
 			_pool_left = _turn_length(fade)
 		return
-	_pool_play(_pool.pick_random(), fade)
+	_pool_play(_pool_odd if _pool_odd != "" else _pool.pick_random(), fade)
 
 
 ## Plays `paths` in the order given, each once through, the next crossfading in over the end of the last, and
@@ -221,10 +222,9 @@ func _rest() -> void:
 
 
 func _next_in_pool() -> void:
-	_pool_changes += 1
-	var next := _pool_odd if _pool_odd != "" and _pool_changes % POOL_ODD_EVERY == 0 else ""
-	if next == "" or next == track_path:
-		var others := _pool.filter(func(p: String) -> bool: return p != track_path)
+	var next := _pool_odd if track_path != _pool_odd else ""
+	if next == "":
+		var others := _pool.filter(func(p: String) -> bool: return p != track_path and p != _pool_last)
 		if others.is_empty():
 			others = _pool
 		next = others.pick_random()
@@ -232,6 +232,8 @@ func _next_in_pool() -> void:
 
 
 func _pool_play(path: String, fade: float) -> void:
+	if path in _pool:
+		_pool_last = path
 	_play(path, fade)
 	_pool_left = _turn_length(fade)
 

@@ -92,6 +92,27 @@ func test_a_pool_rests_between_tracks() -> void:
 	music.free()
 
 
+func test_a_district_track_comes_first_then_takes_turns() -> void:
+	var music := Music.new()
+	add_child(music)
+	var a := "res://assets/music/estuary/track.json"
+	var b := "res://assets/music/lotis/track.json"
+	var own := "res://assets/music/autumn/track.json"
+	music.play_pool([a, b], "", 0.2)
+	await frames(2)
+	music.play_pool([a, b], own, 0.2)
+	check(music.track_path == own, "arriving in a district plays its own track at once")
+	var heard: Array[String] = []
+	for i in 4:
+		music._next_in_pool()
+		heard.append(music.track_path)
+	check(heard[0] != own and heard[1] == own and heard[2] != own and heard[3] == own, "then it takes every other turn")
+	check(heard[0] != heard[2], "and the pool doesn't repeat itself around it")
+	music.play_pool([a, b], "", 0.2)
+	check(music.track_path == own or music.track_path in [a, b], "a district with none leaves the pool going")
+	music.free()
+
+
 func test_a_playlist_plays_in_order_and_round_again() -> void:
 	var music := Music.new()
 	add_child(music)
