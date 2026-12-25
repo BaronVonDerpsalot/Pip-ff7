@@ -151,6 +151,8 @@ func fall(n: Dictionary, body: Node3D, turn: int, words := "down") -> bool:
 				_say(body, "never_farted" if f["never"] else "lying_%d" % int(f["hits"]), true)
 				f["until"] = maxf(float(f["until"]), _clock + LIE_MORE)
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return false
 		if not _react._still(n, body, turn):
 			return false
 	await _rise(body)
@@ -437,6 +439,8 @@ func _watch_him(n: Dictionary, body: Node3D) -> void:
 	var town := _host.get("_town_fart") as TownFart
 	while town.charging:
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 		if not _react._still(n, body, turn):
 			return
 	await _react._wait(1.4)   # by now it has got to them, or it never will
