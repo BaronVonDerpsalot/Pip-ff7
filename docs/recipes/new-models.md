@@ -32,6 +32,8 @@ Meshy's bones the kit's names, and cuts triangles as far as the shape allows. It
 - **What to slim first:** `tools/art3d/tally.tscn` (headless) adds up triangles by model file where Pip stands. Size alone
   misleads: a 12,500-triangle frog standing 48 times costs more than any house. The ink line doubles every model, and that
   copy has no simpler version for the distance.
+- **Meshy paints what it never saw pure magenta** (2026-12-25): the bathhouse stood in the town with a pink patch by its door for
+  three days. `ready.py` paints it over with the nearest real colour, and `--check` prints PINK for any model that has it.
 - Leaf and petal cards can't be cut this way: `Flower_4_Group` (1,690 triangles, about 600 placed) loses its petals.
 
 ## Which tool makes it
