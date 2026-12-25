@@ -25,6 +25,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change Extras, or give Christine a private film or QR code | `extras.md` |
 | make or change the music video, or film any cinematic in the 3D village | `music-video.md` |
 | make a video of Pip in AI-painted worlds or styles | `world-walk-video.md` |
+| put Pip in a scanned room (Gaussian splats), or draw splats at all | `../../scratch/splat_room/README.md` (a test) |
 | build a room Pip can walk into, or change one of them, or add a lost thing | `rooms.md` |
 | change the rope seller's quest, or lay anything thin on the paving | `rope-walk.md` |
 | add or change a surprise, a running gag, a thing to poke or a set piece in the town | `surprises.md` |

@@ -1,0 +1,8 @@
+[configuration]
+entry_symbol = "splat_sorter_init"
+compatibility_minimum = "4.7"
+
+[libraries]
+linux.x86_64 = "res://bin/splat_sorter.linux.x86_64.so"
+windows.x86_64 = "res://bin/splat_sorter.windows.x86_64.dll"
+android.arm64 = "res://bin/libsplat_sorter.android.arm64.so"
