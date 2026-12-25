@@ -244,6 +244,10 @@ func talk(id: String) -> void:
 	# "conversation [res://lines/file.txt]": the slice's file unless one is named
 	var conv := spec.get_slice(" ", 0)
 	var file := spec.get_slice(" ", 1) if spec.find(" ") > 0 else DialogueBox.LINES_FILE
+	var chat := next_chat(def, conv)
+	if chat != "":
+		conv = chat
+		file = CHATS_FILE
 	var scene := opening_of(def, conv)
 	var picked: Array[String] = []   # the talks chosen on the way through this one
 	busy = true
@@ -309,6 +313,31 @@ static func more_lines(def: Dictionary, conv: String) -> Array[Dictionary]:
 			var spec := parts[2].strip_edges()
 			return DialogueBox.load_conversation(spec.get_slice(" ", 0), spec.get_slice(" ", 1) if spec.contains(" ") else DialogueBox.LINES_FILE)
 	return []
+
+
+const CHATS_FILE := "res://lines/chats.txt"
+
+
+## The small talk that `def` has instead of the standing talk `conv`, or "" for `conv` itself (THE-330). Only the talks named in
+## their `chats:` lead to one, and only once heard. Then <id>_1, <id>_2 ... of lines/chats.txt come in order, one a visit;
+## when all have been heard, the standing talk takes its turn and they go round again. None while the murk is in the village.
+static func next_chat(def: Dictionary, conv: String) -> String:
+	var id := String(def.get("id", ""))
+	if not String(def.get("chats", "")).split(" ", false).has(conv) or GameState.get_npc_flag(id, HEARD + conv) != true \
+			or (QuestLog.passes("ch:wk_murk") and not QuestLog.passes("flag:wickwater_done")):
+		return ""
+	var turn := int(GameState.get_npc_flag(id, "chats", 0))
+	GameState.set_npc_flag(id, "chats", turn + 1)
+	var chat := "%s_%d" % [id, turn % (chat_count(id) + 1) + 1]
+	return "" if DialogueBox.load_conversation(chat, CHATS_FILE).is_empty() else chat
+
+
+## How many small talks `id` has in lines/chats.txt, numbered from 1.
+static func chat_count(id: String) -> int:
+	var n := 0
+	while not DialogueBox.load_conversation("%s_%d" % [id, n + 1], CHATS_FILE).is_empty():
+		n += 1
+	return n
 
 
 ## Npc flag for a conversation Pip has heard, before its name.

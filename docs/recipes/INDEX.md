@@ -35,7 +35,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the zorbing hill, its ball or Pip's outfit in it | `zorbing.md` |
 | add a question whose answer becomes canon, use an answer in a line, or read what she picked | `canon-questions.md` |
 | work on the Hello snap game, or give it Pip's own voice | `hello-snap.md` |
-| make villagers walk, chat, queue, gather or follow a day, or change what passers-by or Pip and Firefly say as they walk | `npc-routines.md`, `npc-wander.md` |
+| make villagers walk, chat, queue, gather or follow a day, or change what passers-by or Pip and Firefly say as they walk, or give a villager more to say | `npc-routines.md`, `npc-wander.md` |
 | change Pip's hellos, swap in his recorded voice, or change what a fart does to people nearby | `hello.md` |
 | fix a character that comes apart, stretches or bends wrongly when it moves, or check a new rig | `character-rigs.md` |
 | change how a creature or NPC looks | `npc-look.md`, `npc-repaint-bake.md`, `character-expressions.md` |

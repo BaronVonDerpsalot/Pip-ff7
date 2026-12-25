@@ -51,6 +51,17 @@ Most villagers now wait in a line at a stall or shop, stand in a small knot, or 
 - Bark sets are kept by hand in `data/lantern_market/barks.json` (`extract_barks.py` is retired). A set can carry `folk` (who can say it), `when` (a list of checks) and `in` (square ids, such as `OC.c`). A passer-by whose set doesn't fit says something from the news, the anytime lines or `SHARED` instead. Stallholders always say their own.
 - Whoever is talking keeps the floor by 0.7 m, so two people side by side don't swap at every step.
 
+- `in:` on a set in `lines/street_talk.txt` ties it to a district (LM, OC, RR, BG, CH, SB): one passer-by in three there says one of its lines, and nobody does anywhere else (THE-330).
+
+## Talking to somebody again (THE-330)
+Christine goes back to everybody, so a named villager needs more than a hello and one line after it.
+- `chats:` on an npc in `lines/story_3d.txt` lists the standing talks (`wk_gideon_again`) that small talk may follow. Once Pip has heard one of those, each new Talk plays the next of `<npc id>_1`, `<npc id>_2` ... from `lines/chats.txt`. After the last, the standing talk takes a turn and they go round again. To add one, write the next number there; nothing else needs touching.
+- Never list a talk that reminds Pip what to do ("Three balls of blue, dear"): it must be there every time he asks. Nobody makes small talk in the murk chapter.
+- A small talk is a whole joke, true at any point in the story, and hands out no job. It doesn't raise the small speech bubble, which is for the story's news.
+- The named villagers also have a line for the murk (`wk_<name>_murk`) and one for after the finale (`wk_<name>_late`), as `case:` lines.
+- Check: `only=talk_news` (order, and that every small talk belongs to somebody), and `scratch/react/chats.tscn`, which goes up to a few of them in the town and talks until they come round.
+- What strangers answer to a hello is at the top of `scripts/npc_react.gd`.
+
 ## Chat on the road
 - Pip and Firefly talk as they walk: `scripts/road_chat.gd` (hung on `FireflyCompanion`), words in `lines/road_chat.txt`. Bubbles over their heads, no button, nothing stops. Each chat is heard once in a game (flag `chat_<id>`).
 - What they notice, all optional and all written in the lines file: `at:` the square, `near:` things beside him, `light:` the time of day, `when:` how far the story has got (chapters and any story flag), `home` for the friends at home. A follow-on asks for the first with `when: flag:chat_<id>`.

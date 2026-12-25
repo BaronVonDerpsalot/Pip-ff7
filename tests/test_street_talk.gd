@@ -88,6 +88,28 @@ func test_every_set_is_right() -> void:
 			check(_barks.has(id), "no bark set %s" % id)
 
 
+## Lines about a district are only said in it, and one passer-by in a few says one there.
+func test_a_district_has_its_own_talk() -> void:
+	GameState.reset()
+	StreetTalk.forget()
+	for pair: Array in [["A", "LM"], ["st:CD", "LM"], ["SB.c", "SB"], ["st:OC.b1~f1", "OC"], ["st:Organ Courtyard:e1~Lantern Market:c#0", ""], ["", ""]]:
+		check(StreetTalk.district_of(pair[0]) == pair[1], "%s is in '%s'" % [pair[0], StreetTalk.district_of(pair[0])])
+	for s in StreetTalk.sets():
+		check(s["in"] in ["", "LM", "OC", "RR", "BG", "CH", "SB"], "%s: in where? '%s'" % [s["id"], s["in"]])
+	var talk := StreetTalk.new(_barks)
+	var baths := talk._written("frog", false, "SB")
+	check(baths.size() >= 5, "nobody talks about the baths")
+	var heard := {"SB.c": 0, "RR.c": 0}
+	for i in 24:
+		for sq: String in heard:
+			var n := {"folk": "frog", "sq": sq}
+			var line := talk.line_for(n, "crowd_h1_bench_grumblers")
+			n["said_from"] = int(n["said_from"]) - 2000
+			talk.line_for(n, "crowd_h1_bench_grumblers")
+			heard[sq] += int(line in baths)
+	check(heard["SB.c"] >= 3 and heard["RR.c"] == 0, "talk about the baths: %s" % [heard])
+
+
 func test_a_goose_borrows_nothing() -> void:
 	GameState.reset()
 	StreetTalk.forget()

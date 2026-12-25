@@ -2,7 +2,7 @@
 # "What passers-by say"). Brainstorm wording, not canon, in the voice of lines/wickwater.txt.
 #
 # "== <id>" starts a set. `when:` lists checks joined with + (as in lines/quests.txt); a set without one can always be used.
-# `who:` is any (default), frog, squirrel, child or goose. Every other line is something somebody says, said once before any of
+# `who:` is any (default), frog, squirrel, child or goose. `in:` is a district (see the end of the file). Every other line is something somebody says, said once before any of
 # them comes round again. Keep to one or two short sentences: Pip is usually running past.
 #
 # Pip hears ONE of these, from a stranger, with nothing before it. So each line says who or what it is about, then makes
@@ -34,6 +34,10 @@ The wind's taken all of Mr Teeterlow's bunting, and he hasn't noticed. Nobody wa
 There's a string of bunting in my gutter. It isn't mine. I'm too polite to say so.
 If you're looking for the lost tadpoles, listen for humming. A tadpole can't keep a tune to itself.
 Is it true you got a letter from an owl? I didn't know owls wrote. I thought they just looked at you until you knew.
+I found one of those lost tadpoles in my watering can. It asked me to put the lid back on.
+Mr Teeterlow's up on the hall steps, looking at the ground. If you find his bunting, tell him gently.
+Bulratha came round looking for her tadpoles. She looked in my teapot. I hadn't even let her in.
+There's a bit of bunting stuck to the Organ. It goes in and out when it snores. I could watch it all day.
 
 == news_prep
 when: ch:wk_festival_prep + !ch:wk_festival_prep_done
@@ -44,17 +48,24 @@ They say the band might get to the end of their tune this year. My nan cried whe
 I've brought my own chair for the festival, and my own cushion. I've been sat here since the last one.
 Is the band's drummer all right? He walked past me backwards, smiling.
 They're short of lamp posts for the festival, so they've asked me to stand on one leg and hold a lamp.
+Everybody's getting ready for the festival. I've been told to bring a dish. I've brought a dish. There's nothing in it.
+The band's fiddler has a string missing. She's humming that bit. It's the best bit.
+I've ironed my good ears for the festival. Don't touch them.
+There's a barrow race over by the bandstand. My uncle came third once. He was only crossing the road.
+Treasurer Pellicott wants her pots moved past the Organ, in the dark. I've told her I've got a bad arm. I've told her it's both.
 
 == news_tadpoles_home
 when: quest:lost_tadpoles + !ch:wk_murk
 You're the one who found Bulratha's tadpoles! They've been humming your name. They've got it wrong, but still.
 I hear Bulratha made you an Honorary Frog. You'll want to do something about those ears.
 Bulratha smiled this morning, now that her tadpoles are home. We had to sit down.
+Three tadpoles went by just now, bouncing in step. Bulratha was behind them, pretending not to bounce.
 
 == news_bunting_back
 when: quest:teeterlow_bunting + !ch:wk_murk
 The bunting's back up, and it's straight! It's never been straight. I feel a bit sick.
 Mr Teeterlow nearly looked up at his bunting today. We're all talking about it.
+I hung my washing next to the new bunting, and somebody saluted my vest.
 
 == news_pots
 when: quest:tiptoe + !ch:wk_murk
@@ -65,17 +76,22 @@ My cousin once tried to carry a spoon past the Organ. One spoon. He still can't 
 when: quest:barrow_race + !ch:wk_murk
 You're the one who won the barrow race! The goose clapped! I've never seen a goose clap!
 I bet a pebble on the badger in that barrow race. No hard feelings. Some hard feelings.
+They're still talking about your barrow race. The bend's got a dent in it, and they've put a little fence round it.
 
 == news_band
 when: quest:tune_the_band + !ch:wk_festival_done
 The band's in tune! Did you hear it? All of them, at once, on purpose!
 Fennick said thank you to somebody for mending his band. Out loud. I wrote down the time.
+The band's in tune, so I've had to stop blaming them. It turns out that it's me who can't dance.
 
 == news_festival
 when: ch:wk_festival + !ch:wk_festival_done
 The festival's starting! Tiptoe! Tiptoe FASTER!
 The festival's at the bandstand. Follow the back of everybody's head.
 If I'm not at the front, I can't see the band. If I am at the front, nobody else can.
+I've waited all year for this festival, and now I need the toilet.
+If the band gets to the end of the tune tonight, I'm going to throw my hat. I've brought a spare.
+Everybody's off to the festival! I've left a note for the goldfish. I haven't got a goldfish. I panicked.
 
 == news_visitors
 when: ch:wk_visitors + !ch:wk_visitors_done
@@ -85,6 +101,9 @@ I said good evening to one of those visitors. It said good evening back eleven t
 Somebody's waking the visitors up with a smell. I'm not complaining. My window was open. I'm complaining a bit.
 Look at those visitors' eyes. They go round and round. No, don't look at them! Look at their hats!
 The beat's gone wrong since the visitors came. Can you hear it? One, two, lump, four.
+One of those swirly visitors is dancing with my coat stand. They're quite good together.
+I clapped to be polite, and now the visitors won't let me stop. Hold my hands still, would you?
+My husband looked one of those visitors in the eye. He's been stirring the same cup of tea ever since.
 
 == news_murk
 when: ch:wk_murk + !ch:wk_murk_done
@@ -94,6 +113,10 @@ The Organ's stopped snoring. I've lived here all my life, and it's never stopped
 They keep telling me to go home, away from the sludge. I AM home. It's in the kitchen.
 It's too quiet without the music. Hum something, would you? Anything.
 Are you going TOWARDS the sludge? You are, aren't you? You daft little peach. Go on, then.
+I've put a chair against the door to keep the sludge out. It's come in and sat on the chair.
+The sludge took my front step. I'd only just washed it.
+Hold my hand a minute, would you? It's for you. It's not for me.
+There's a lamp still lit at the end of our road. Everybody's standing round it, and nobody's saying why.
 
 == news_after
 when: flag:wickwater_done
@@ -105,6 +128,12 @@ Every lamp in the village is lit again. I counted them all. Then I just stood th
 The band played further into Fennick's tune than anybody's ever got! He's had to go for a lie-down.
 We're keeping your wet footprints, the ones from when you arrived. We've put a rope round them.
 I hear you're off down the big road next. Wipe your feet when you come back.
+The sludge left a ring round our whole house. My wife says it was there before.
+Everybody wants to shake your hand. I'd rather not. I know where that smell came from.
+I slept right through the sludge. I woke up, and everybody was hugging. I just joined in.
+They're writing a song about you. They're stuck. Nothing rhymes with it that you can sing in front of children.
+The committee voted to thank you. It was three votes to none. They've had to go and sit down.
+That smell of yours is still in my curtains. I'm not washing them. That's history, that is.
 
 # --- What Pip told Nanny Thrupp (docs/recipes/her-canon.md) -----------------------------------------------------------
 
@@ -202,6 +231,41 @@ My brother's a baker, and he's never burnt a loaf. He just calls it a dark one.
 I can whistle, but only one note. My family have asked me to stop.
 I'm teaching my snail to sit. He's doing very well. He hasn't got up once.
 I waved at somebody I thought I knew, and now we're having dinner on Friday.
+I've lost my glasses. If you see a blurry frog, that's my husband.
+My aunt's ninety, and she still climbs trees. We've asked her to stop. She can't hear us from up there.
+I bought a chair with three legs, because it was cheaper. I've been leaning ever since.
+Somebody's borrowed my ladder. I know who it is. I can see him. He can't get down.
+I made a pie for my neighbour, to say sorry. Now I need to make another one, to say sorry for the pie.
+I've got a splendid singing voice. It's just that it's nowhere near my mouth.
+You look like somebody I know. He owes me a spoon.
+I've been told to walk more. So I walk to the pie shop. Then I have to walk back, so that's two walks.
+My dog's very well trained. When I call him, he stays exactly where he is. I haven't got a dog. It's a log.
+I've grown a marrow as big as my son. He's furious. He was hoping to be the big one.
+We've got a ghost in our attic. He's no trouble. He only comes down for the biscuits.
+I wrote a letter to myself so that I'd get some post. It was quite rude.
+I'm not nosy. I just like to stand near things.
+I've been saving this bun for later. It's been later for three days now. I'm scared to look.
+My twin brother lives over there. We're not alike. He's the one who looks like me.
+I had a bath yesterday, whether I needed it or not. I did. They'd put up a sign.
+If anybody asks, I was with you all morning, and I've never even seen a trifle.
+I've got a wobbly table, so I've put a book under one leg. Now I can't find out how it ends.
+My gran's knitted me a hat with room to grow. I'm fifty-two.
+I'm going home by a different road today, so that my front door gets a surprise.
+Did you just wave at me, or were you swatting something? I'm going to say it was a wave.
+I've got a bucket with a hole in it. I use it for carrying things I don't really want.
+My wife told me to go and get some fresh air. I've got some. I don't know where to put it.
+I keep a stone in my pocket for luck. My trousers keep falling down. So it's working for somebody.
+There's nothing wrong with my cooking. The smoke is how you know it's ready.
+I asked for a haircut, and he cut one hair. I said, "Is that it?" He said, "Which one did you want?"
+I've been married forty years. She says it's forty-one. I'm not going to argue. I was only there for some of it.
+A snail overtook me this morning. He didn't say anything. He just looked back.
+I gave my pet beetle a name, and he's never once used it.
+You've got something on your nose. No, I think that's just your nose. It's lovely. Carry on.
+I'm collecting for the poor. It's me. I'm the poor.
+I can do a perfect owl. Listen. "Hello, I'm an owl."
+My hat blew off, and somebody said that I looked better. I've been cross about it since breakfast.
+Somebody's moved our bench to face the other way. Now I can see where I've been sitting all these years. It's a wall.
+I told my son that he could be anything he wanted. He's a hat stand. He's doing ever so well.
 
 == any_frog
 who: frog
@@ -210,6 +274,15 @@ I swallowed a fly by accident, and now I feel I should have introduced myself.
 My knees bend the wrong way when it's going to rain. My knees always bend the wrong way. I'm a frog.
 My wife says I should blink more. It's harder when you're thinking about it.
 Frogs don't have eyebrows, so nobody knows when we're surprised. I'm surprised now.
+I jumped over a puddle this morning, just to show off. I landed in a different puddle.
+My tongue's longer than I am. I've got it all rolled up in there. It's like living with a carpet.
+I'm sitting on a lily pad for the first time tonight. I've always been more of a chair frog.
+My voice drops right down in the evening. I say "good night", and next door's plates fall off the shelf.
+A princess kissed my cousin once. Nothing happened. She said thank you, and he said, "Is that it?"
+I was a tadpole until I was six. Then I got legs, and everybody wanted things carrying.
+I've had the same fly buzzing round me all day. I'm full. I'm just enjoying the company.
+I tried to grow a beard, but it was pond.
+Being green's very handy. I sat in a hedge for an hour today, and nobody asked me to do anything.
 
 == any_squirrel
 who: squirrel
@@ -217,6 +290,15 @@ I buried something important round here, and I've forgotten where. Don't dig. We
 I'm not twitching. I'm a squirrel. This is what keeping still looks like.
 I counted my nuts last night, and there was one too many. I haven't slept.
 I went up a tree to see what was up there. It was another squirrel. She was furious.
+My tail's up, so I'm happy. If it goes down, I'm thinking. If it comes off, run and get somebody.
+I've hidden my nuts in forty different places, so nobody can find them. Nobody can. I've tried.
+I jumped from that roof to that roof this morning. Then I remembered what I'd left on that roof.
+I fell out of a tree once. I pretended that I'd meant to. I've had to do it every Tuesday since.
+Never lend a squirrel a hat. You'll get it back full of acorns, and he'll want the acorns.
+I'm not eating. My cheeks are just like this. Mmf. Don't make me laugh.
+Somebody's planted an oak tree right where I buried my lunch. I don't know how they knew.
+I had a lie-in this morning. Four whole minutes. I feel terrible.
+My nephew's a flying squirrel. That's what he says. I've seen it. It's falling with your arms out.
 
 == any_child
 who: child
@@ -224,6 +306,16 @@ I'm not lost. My mum's lost. I'm looking for her.
 I've got a loose tooth. Do you want to see it wobble? It's wobbling. Look.
 When I grow up, I'm going to be a lamp.
 I saw the post squirrel jump right over a house! It was a small house. It was a shed.
+My big brother says that there's a monster in the pond. I threw it a bun. It threw it BACK.
+I can count to a hundred. One, two, a hundred.
+I'm running away from home. I'm only allowed to go as far as the lamp.
+I ate a worm. It was a dare. Nobody dared me. I dared the worm.
+My dad can lift up a whole house. He hasn't done it yet. He's got a bad back.
+I've got a stick. It's a sword. It's a horse. It's a stick again now, I'm tired.
+Mum says it's rude to ask why you smell. So I'm not asking. I'm just standing here.
+I'm four and three quarters. How old are you? That's not a real number.
+I'm the king of this step. You can be the king of that one. It's not as good.
+I drew a picture of you. That's your ears, and that's your other ears.
 
 == any_goose
 who: goose
@@ -232,6 +324,14 @@ I'm not blocking the road. I'm the bit of the road that's a goose.
 I know what you did. You don't. But I do.
 I've decided to let you pass. Remember that.
 I've bitten better than you. I've bitten a door.
+Honk. That wasn't for you. You'll know when it's for you.
+There were two geese here before. Don't ask.
+Walk on. Slower. Not that slowly.
+I don't chase people. I walk quickly behind them until they feel bad.
+Your ankles have been noticed.
+I like you. Don't make it strange.
+Is that bread? You smell like somebody who's known bread.
+I was asked to leave the choir. I didn't leave. They did.
 
 == game_snap
 when: ch:wk_tutorial + !ch:wk_tutorial_done + !flag:played_hello_snap
@@ -244,8 +344,79 @@ when: flag:raining
 I pegged the washing out ten minutes ago. That's what's done this.
 It's only a shower. I said that last time, and we lost a table.
 Don't stand there with your mouth open, love. Oh, you're doing it on purpose.
+I've got an umbrella at home. It's lovely and dry there. I think about it a lot.
+It's raining on this side of the street and not on that side. I'm staying here. I was here first.
+I came out in the rain to fetch the cushions in. I've been sat on them since, to keep them dry.
 
 == rain_frog
 when: flag:raining
 who: frog
 Lovely weather for frogs, people keep telling me. Well, I'm a frog, and I'm soaked.
+I love the rain. I just don't like it when it gets me wet.
+
+# --- About where they are (THE-330) ---------------------------------------------------------------------------------------
+# `in:` is the district: LM Lantern Market, OC Organ Courtyard, RR Reed Row, BG Bandstand Green, CH Committee Hall, SB Steam
+# Baths. One passer-by in three says one of these there, and nobody says them anywhere else.
+
+== here_market
+in: LM
+You can buy anything in this market except what you came for.
+I came to the market with ten pebbles, and I'm going home with a lamp, a goose and no pebbles. The goose isn't mine.
+Those steps at Stair Alley go up for ever. I sent my husband up for a bun in the morning. I can still see him.
+There's a man at the market who sells left gloves. There's another man who sells right ones. They don't speak.
+I've had a dumpling from every stall in the Dumpling Quarter. I'm not well, but I'm very well informed.
+I got lost under all those awnings once. I came out with a job.
+The carver at the market made a statue of my wife. It's a frog. She's a frog. But it's not that frog.
+I dropped a pebble in the fountain and wished for a pebble. I got it back out. So it works.
+I always say "just looking" at the stalls. I've been just looking at that pot for six years. We're very close.
+
+== here_organ
+in: OC
+When the Organ breathes in, my hat goes that way. When it breathes out, I get it back.
+My baby won't sleep unless the Organ's snoring. My husband won't sleep unless it stops. I've not slept since spring.
+I proposed to my wife beside this pond, in a whisper. She said, "Pardon?" I said, "Never mind." We've got six children.
+I dropped a tray by the Organ once. I caught every single cup. I've never been the same.
+See how all the lamps get brighter when the Organ breathes in? I do that with my tummy.
+I work next door to the Organ. I'm a whisperer. I used to be a blacksmith.
+Somebody put a scarf on the Organ last winter. Nobody saw who did it. It snored a whole tune lower till the spring.
+
+== here_reeds
+in: RR
+You can't see over the reeds down here, so we just wave and hope.
+My washing's been out for a week. It's as dry as it's ever going to get, and that's still quite wet.
+We all live in lily houses on Reed Row. When next door has a party, our kitchen goes round.
+I've got a lovely view of the canal from my kitchen. When it rains, I've got a lovely canal in my kitchen.
+That toad down there told me "no" this morning. I'd only sneezed.
+I lost a boot in the mud here when I was nine. It came up last week. It still fits. I don't know what that says about me.
+There's a humpback bridge at the end of Reed Row. Go over it fast, and you leave your dinner behind.
+
+== here_bandstand
+in: BG
+I sat on this grass for a picnic, and a barrow went over my egg.
+The old willow's a good listener. I told it a secret once, and all its leaves fell off. It was autumn, but still.
+Ring toss is easy. You throw the ring, you miss, and you buy another ring. I've got the hang of it.
+They play ping pong in the mud over at the Rec. I went to watch. I live there now, up to the knees.
+Shh! The band's about to start! They've been about to start since Monday.
+I'm learning to dance. I've got the feet. I've got the arms. I just can't get them to come on the same day.
+We float paper lanterns on the lake here. You make a wish. I wished for mine to come back. It's a good lantern.
+
+== here_hall
+in: CH
+That's the Committee Hall. It took a hundred years to build. Ninety of those were choosing the door.
+I went to the hall to complain about the queue at the hall. I'm still in it.
+The Nutkeep Tree's so tall that when a nut falls off the top, you've got time to finish your sandwich.
+You can smell the festival kitchen from here. That's onions. That's more onions. That's somebody crying.
+I put a suggestion in the committee's box. They wrote back and suggested that I didn't.
+There's an old stone in the Treaty Garden that says to wipe your feet. I do it for the stone. It's been stood there all alone.
+The squirrels argue so loudly in that hall that the pigeons have moved out. They left a note. It was a very short one.
+
+== here_baths
+in: SB
+You go into the Steam Baths wrinkled, and you come out more wrinkled. But happier about it.
+I can't see a thing in this steam. I've been chatting to a lamp post. Nice fellow. Good listener.
+My husband went into the baths a frog and came out a slightly bigger frog. It's the water. It gets in.
+I left my clothes on a bench at the baths. Now somebody's walking about being me.
+The foot bath's for feet. I've put a sign up. I shouldn't have to put a sign up.
+I've waited so long on these benches for a bath that I've dried out. Now I really do need one.
+There's a donkey in the foot bath who's been there longer than the bath.
+It's so steamy here that my moustache has gone curly. I haven't got a moustache. Whose is this?

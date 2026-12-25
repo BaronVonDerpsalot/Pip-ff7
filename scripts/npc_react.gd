@@ -24,13 +24,38 @@ const SICK_RANGE := 5.0         ## metres from Pip's fart
 const SICK_MAX := 6             ## the nearest few, so a full square doesn't stall the game
 const FOES: Array[String] = ["murk", "grunt", "foreman", "general", "warden", "warrior"]
 
-const ANSWERS := ["Hello!", "Oh! Hello, dear.", "Hello, hello.", "Evening! Morning! One of those.", "Hello yourself!", "Well, hello!",
-	"Ooh, you made me jump. Hello!", "And a good hello to you."]
-const IGNORES := ["...", "...", "Hm?", "(looks the other way)", "(pretends to be a post)", "(studies the sky)"]
-const AT_LAST := ["All right, all right! Hello!", "Ow. ...Hello.", "HELLO! There! Happy?", "I heard you the first time. Hello.",
-	"My heart! ...Hello.", "Hello. Goodness me. Hello."]
+const ANSWERS := [
+	"Hello!", "Oh! Hello, dear.", "Hello, hello.", "Evening! Morning! One of those.", "Hello yourself!", "Well, hello!",
+	"Ooh, you made me jump. Hello!", "And a good hello to you.", "Hello, ears!", "Hello! Do I know you? I do now.",
+	"Oh, it's you! Hello!", "Hello! Mind my foot.", "Hello, small one.", "Hello! I was miles away.",
+	"Hello, love. Lovely shouting.", "Hello! I've got my mouth full.", "Hello! Sorry. Wrong way round. Hello!",
+	"Hello! Is it me you want?", "Hello! That's a big voice.", "Hello! You again! Good!",
+	"Hello! I thought you were a bird.", "Hello, hello. Who's died? Nobody? Good.",
+	"Hello! I was hoping somebody would.", "Hello! I've been saving that one.", "Ooh, a hello! Hello!",
+	"Hello, dear. You've got leaf on you.", "Hello! Say it again, I liked it.", "Hello! Nice ears. Both of them.",
+	"Hello! I'd wave, but I am waving.", "Hello! What a morning. Is it morning?", "Hello! I nearly said it first.",
+	"Hello, sunshine.", "Hello! Don't tell me your name, I'll lose it."
+]
+const IGNORES := [
+	"...", "...", "Hm?", "(looks the other way)", "(pretends to be a post)", "(studies the sky)",
+	"(is suddenly very busy)", "(looks behind, to see who you mean)", "(hums)", "(counts own fingers)",
+	"(goes on tiptoe, for no reason)", "(shuts one eye)", "Was that the wind?", "(finds something in an ear)",
+	"(reads own hand)", "Mm.", "(waits for it to stop)", "(admires a cobble)"
+]
+const AT_LAST := [
+	"All right, all right! Hello!", "Ow. ...Hello.", "HELLO! There! Happy?", "I heard you the first time. Hello.",
+	"My heart! ...Hello.", "Hello. Goodness me. Hello.", "Hello! HELLO! Hello. There's three.",
+	"I was asleep standing up! Hello!", "You could wake a pond! Hello.",
+	"Hello! My hat's gone! I haven't got a hat! Hello!", "All right! Hello! You win!",
+	"Hello. I'll just stay down here a minute.", "Hello! They heard that in the next village!",
+	"Hello! I've swallowed something. Hello.", "Yes! Hello! What a set of lungs!", "Hello. I'd like to sit down now."
+]
 const GASPS := ["Waaah!", "Eek!", "Gaaah!", "Aaagh!"]
-const SICK_WORDS := ["Oh no. Oh n-", "What IS that?", "I don't feel...", "My eyes!", "Not again.", "Is that... HRRK."]
+const SICK_WORDS := [
+	"Oh no. Oh n-", "What IS that?", "I don't feel...", "My eyes!", "Not again.", "Is that... HRRK.", "Is it a drain?",
+	"Who did- oh no.", "It's in my MOUTH.", "I can hear it.", "Tell my wife I-", "It's got a taste!",
+	"Open a window! We're outside!", "Oh, that's ripe.", "My knees have gone.", "What did you EAT?"
+]
 
 var rng := RandomNumberGenerator.new()
 ## Off in the probes that press Talk and expect the conversation there and then.

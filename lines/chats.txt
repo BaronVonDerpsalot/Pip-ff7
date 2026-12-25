@@ -1,0 +1,544 @@
+# What people in Wickwater say when Pip comes back to talk to them again and again (THE-330; docs/recipes/npc-routines.md,
+# "Talking to somebody again"). Same format as lines/wickwater.txt. Brainstorm wording, not canon.
+#
+# "== <npc id>_<n>": the n-th small talk of that npc in lines/story_3d.txt, numbered from 1 with no gaps. Its `chats:` key there
+# lists the talks these may follow. Each is heard once, in order, before any comes round again.
+#
+# Christine talks to everyone, so these are for her. Each is a whole joke by itself: nothing to know first, nothing that stops
+# being true when the story moves on (no "the festival's tomorrow"), and nobody hands out a job.
+
+# --- Organ Courtyard ---------------------------------------------------------------------------------------------------
+
+== dorrit_sump_1
+Dorrit: I've named one of the Organ's pipes. Only one. I don't want the others to find out.
+Pip [happy]: What's it called?
+Dorrit: Pipe.
+
+== dorrit_sump_2
+Dorrit: I found a family of mice living in one of the low pipes. Every time the Organ snores, they all slide out.
+Pip [happy]: Are they all right?
+Dorrit: They queue up to go again.
+
+== dorrit_sump_3
+Pip [happy]: Can I polish a bit?
+Dorrit: You may polish that bit there. The bit nobody looks at.
+(Pip polishes it with his elbow, his ear, and for one moment his tongue.)
+Dorrit: ...I'll do it again when you've gone.
+
+== dorrit_sump_4
+Dorrit: Do you know what a goose is best at?
+Pip [happy]: Honking!
+Dorrit: Honking. And I took a job beside the one thing in the village you mustn't honk at. My mother still asks me why.
+
+== dorrit_sump_5
+Dorrit: I can see my face in that pipe, now I've polished it.
+Pip [happy]: I can see mine! It's all LONG!
+Dorrit: That one's bent. In this one, I'm a swan.
+
+== wendle_brack_1
+Wendle: Shh. There's a big one down there. He's telling the others about the time he nearly got caught.
+Pip [surprised]: Who nearly caught him?
+Wendle: I did. He's making me sound much taller.
+
+== wendle_brack_2
+Pip [happy]: Have you ever caught a fish?
+Wendle: Once. We both said sorry, and I walked him home.
+
+== wendle_brack_3
+Wendle: I brought a sandwich to eat while I listened for fish. Then I heard one of them say it could smell a sandwich.
+Pip [happy]: Did you share it?
+Wendle: I threw in half. It went very quiet. Then somebody down there said, "Pickle?"
+
+== wendle_brack_4
+(Pip puts his ear right down to the water, next to Wendle's.)
+Pip [happy]: I can hear one! It's going "glub"!
+Wendle: That's your ear filling up.
+
+== wendle_brack_5
+Wendle: My wife thinks I come here for the fish.
+Pip [happy]: Don't you?
+Wendle: We've got nine kids, and they're all goats. I come here for the "shh".
+
+== tamsin_plume_1
+Tamsin: I knitted a jumper for a snail once. Lovely fit. He could only get it on by moving out.
+
+== tamsin_plume_2
+Pip [happy]: Can you knit ANYTHING?
+Tamsin: I knitted a bucket, dear. It was a beautiful bucket.
+Pip [happy]: Did it hold water?
+Tamsin: It held it for a moment. Like a goodbye.
+
+== tamsin_plume_3
+Tamsin: I count my stitches out loud, so nobody ever talks to me. Forty-one, forty-two, hello dear, forty...
+(She looks at the knitting. She looks at Pip.)
+Tamsin: Well. It's got three sleeves now.
+
+== tamsin_plume_4
+Tamsin: My grandson asked me for something warm to wear. He's a hedgehog. Don't ask, it's a big family.
+Pip [happy]: Did you make him a jumper?
+Tamsin: I did. He put it on, and now it's a net.
+
+== tamsin_plume_5
+Pip [happy]: Who's the scarf for? Have you found out yet?
+Tamsin: A heron tried it on this morning. It went round him twice, and we had to go and find the other end.
+
+== organ_steward_1
+Steward: (whispering) I had hiccups in here once. Four hours. Silent ones.
+Pip [worried]: (whispering) How do you do a silent hiccup?
+Steward: (whispering) It all goes to the feet.
+
+== organ_steward_2
+Steward: (whispering) I've got a brother on the main gate. He honks all day. For MONEY.
+Pip [happy]: (whispering) Do you wish you had his job?
+(The goose shuts its eyes. Its whole neck goes tight, all the way up. Nothing comes out.)
+Steward: (whispering) ...No.
+
+== organ_steward_3
+Pip [happy]: (whispering) What would happen if you did ONE honk?
+Steward: (whispering) I don't think there's such a thing as one.
+
+== organ_steward_2_1
+Steward: (whispering) A moth landed on the Organ's nose last week. We evacuated the street.
+Pip [worried]: (whispering) What happened?
+Steward: (whispering) It left. The moth, I mean. The street's still out there. Somebody ought to tell them.
+
+== organ_steward_2_2
+Steward: (whispering) I've got a very quiet lunch today. It's soup. Yesterday I brought a carrot.
+Pip [surprised]: (whispering) Is a carrot loud?
+Steward: (whispering) I sucked it. It took until dark.
+
+== organ_steward_2_3
+Pip [happy]: (whispering) What's the loudest thing you've ever done?
+(The frog looks both ways, and leans in.)
+Steward: (whispering) I wore corduroy.
+
+# --- Reed Row ----------------------------------------------------------------------------------------------------------
+
+== hobb_sedgeley_1
+Hobb: Had a customer this morning. Wanted a reed that was straight, but not boring.
+Pip [happy]: What did you give him?
+Hobb: A reed. I told him it had been to sea.
+
+== hobb_sedgeley_2
+Pip [happy]: Which one's the best reed?
+Hobb: That one.
+Pip [happy]: Why?
+Hobb: It's the only one that's never been any trouble.
+
+== hobb_sedgeley_3
+Hobb: People see an ox, and they say, "Can you pull this cart?" Nobody ever says, "How are you, Hobb?"
+Pip [happy]: How are you, Hobb?
+(There's a long silence. Hobb looks at his feet.)
+Hobb: I could pull a cart, actually. I feel marvellous.
+
+== hobb_sedgeley_4
+Hobb: A gentleman brought a reed back yesterday. He said it was broken.
+Pip [worried]: Was it?
+Hobb: It was two reeds. I'd given him one for nothing.
+
+== hobb_sedgeley_5
+Hobb: I tried selling flowers, one summer. Prettier than reeds. Nobody argues over a flower.
+Pip [happy]: What happened?
+Hobb: I ate them.
+
+== pim_dabble_1
+Pim: I hid in a barrel yesterday. It was a really good one. Then somebody bought it.
+Pip [surprised]: What did you do?
+Pim: I live in two places now.
+
+== pim_dabble_2
+Pim: You hide, and I'll count! One. Two. Three. Um.
+Pip [happy]: FOUR!
+Pim: You're meant to be hiding!
+Pip [worried]: I AM! I was behind you!
+
+== pim_dabble_3
+Pim: The trick to hiding is to think like a bush. What does a bush think about?
+Pip [happy]: Birds!
+Pim: Oh, that's good. I'd been doing soil.
+
+== pim_dabble_4
+Pip [happy]: Found you!
+Pim: You can't have found me, I wasn't hiding yet. I was just standing here.
+Pip [happy]: You were standing really WELL.
+Pim: Thank you. I've had a lot of practice at not being seen doing it.
+
+== pim_dabble_5
+Pim: I once hid so well that they had the party without me.
+Pip [worried]: Oh no. Did you miss the cake?
+Pim: I was IN the cake.
+
+== her_moistness_bulratha_1
+Bulratha: I have a throne, you know. It is a lily pad. One sits on it and one goes slowly round.
+Pip [happy]: Can I have a go?
+Bulratha: You may watch me go round.
+
+== her_moistness_bulratha_2
+Bulratha: The heirs have been practising their royal wave. They have no arms yet. It is mostly tail.
+Pip [happy]: I bet it's a really good wave!
+Bulratha: It put out the fire.
+
+== her_moistness_bulratha_3
+Bulratha: I wrote to my cousin, the Duchess of the Drain, to say that you had been made an Honorary Frog.
+Pip [happy]: What did she say?
+Bulratha: She asked what you were before. I could not think how to put it. I sent her a drawing of a potato with ears.
+
+== her_moistness_bulratha_4
+Pip [happy]: Do I bow now? Is it bowing?
+Bulratha: A small bow will do.
+(Pip bows. His ears go on bowing after the rest of him has stopped.)
+Bulratha: That is the most anybody has ever bowed to me. Do not tell the others. They will feel they have to grow some.
+
+== toad_who_wont_1
+Pip [happy]: Do you like ANYTHING?
+Toad: No.
+Pip [happy]: Not even sitting down?
+(The toad thinks about it for much longer than he means to.)
+Toad: ...Go away.
+
+== toad_who_wont_2
+Toad: No.
+Pip [happy]: I was only going to say hello!
+Toad: And I was only going to say no. We've both had what we came for.
+
+== toad_who_wont_3
+Pip [happy]: If I said "Shall I go away?", you'd have to say no!
+Toad: ...
+Toad: Who told you about that?
+
+== toad_who_wont_4
+Toad: Somebody left a pie on my doorstep. No note. No name. I know what that is. That's friendliness.
+Pip [surprised]: What did you do with it?
+Toad: I ate it, to teach them a lesson.
+
+== toad_stomper_1
+Toad: Somebody waved at me today. Because of the dancing. This is exactly what I was afraid of.
+Pip [happy]: Did you wave back?
+Toad: I put my hand up to say stop. They took it the wrong way.
+
+== toad_stomper_2
+Pip [happy]: Will you dance again?
+Toad: No.
+Pip [happy]: Your foot's going!
+Toad: It's not my foot. I'm looking after it for somebody.
+
+# --- Steam Baths ---------------------------------------------------------------------------------------------------------
+
+== fenwick_lathe_1
+Fenwick: A gentleman came out of the baths yesterday wearing two towels. Two! I had to look at the sky.
+Pip [worried]: What did you say to him?
+Fenwick: I said, "I hope you're both very warm."
+
+== fenwick_lathe_2
+Fenwick: Every towel I give out comes back wet. Every single one. You'd think that somebody would say sorry.
+
+== fenwick_lathe_3
+Pip [happy]: What's the best thing about being a beetle?
+Fenwick: I've never lost a coat. I've never had one stolen. And if it rains, I just shut.
+
+== fenwick_lathe_4
+Fenwick: That's my favourite towel, the one on the end. I don't lend it out.
+Pip [happy]: What's special about it?
+Fenwick: It's dry.
+
+== fenwick_lathe_5
+Fenwick: I tried a bath once, to see what all the fuss was about. I floated. On my back.
+Pip [happy]: That sounds lovely!
+Fenwick: I couldn't turn over. I was in there until Thursday.
+
+== barnaby_soak_1
+Barnaby: I've been in so long that my hooves have gone soft. Feel that. Actually, don't. You'd leave a dent.
+
+== barnaby_soak_2
+Pip [happy]: Do you ever get out?
+Barnaby: I got out once. It was all just standing about in the cold, being a donkey.
+
+== barnaby_soak_3
+Barnaby: Somebody asked me to carry their shopping. I said I'd love to, and I'm just in the bath.
+Pip [happy]: When was that?
+Barnaby: Spring.
+
+== barnaby_soak_4
+(A line of bubbles comes up beside Barnaby. Everybody looks at it.)
+Pip [happy]: Was that YOU?
+Barnaby: It's a hot spring.
+Pip [happy]: I do hot springs ALL the time!
+
+== barnaby_soak_5
+Barnaby: I do all my best thinking in here. This morning I thought, "Warm." It's still true.
+
+# --- Bandstand Green ---------------------------------------------------------------------------------------------------
+
+== tuppence_whistlewick_1
+Tuppence: I polished my triangle this morning, and it went ting. By itself. In front of everybody.
+Pip [happy]: Was it a good ting?
+Tuppence: It was the best one I've ever done, and it was the wrong day.
+
+== tuppence_whistlewick_2
+Tuppence: They asked if I'd like to play the drum instead. All those notes! Hundreds of them! How would I know which one was mine?
+
+== tuppence_whistlewick_3
+Pip [happy]: What happens if you miss your note?
+Tuppence: I wait for the next one.
+Pip [happy]: When's that?
+Tuppence: Next year.
+
+== tuppence_whistlewick_4
+Tuppence: Four thousand and six, four thousand and seven...
+Pip [happy]: That's how old I am! Nearly!
+Tuppence: ...Was it six or seven?
+(Tuppence looks at the sky for a while, and starts again from one.)
+
+== tuppence_whistlewick_5
+Tuppence: Why has a triangle got a gap in the corner? I asked the man who made it.
+Pip [happy]: What did he say?
+Tuppence: He said, "Has it?"
+
+== ottoline_crumb_1
+Ottoline: An ant came to my picnic. I said, "Do sit down." Now there are four hundred, and they've brought chairs.
+
+== ottoline_crumb_2
+Ottoline: People say to me, "Ottoline, you'll be late." Late for what? I'm already where I'm going.
+
+== ottoline_crumb_3
+Pip [happy]: Can I have a sandwich?
+Ottoline: Of course, dear. I'll pass you one.
+(The sandwich begins to move. Pip watches it. A cloud goes over. The sandwich is nearly off the plate.)
+Pip [happy]: I'll come back!
+
+== ottoline_crumb_4
+Ottoline: I went for a run this morning.
+Pip [surprised]: Where did you go?
+Ottoline: Here. I started from there.
+(She nods at a daisy, just beside her.)
+
+== ottoline_crumb_5
+Ottoline: My sister's coming to join me. She lives behind that tree, so I'm expecting her on Tuesday.
+
+== fennick_glissade_1
+Fennick: Somebody in the front row coughed in the overture last year. It was in B flat. It was better than the clarinet.
+Fennick: I've written it in.
+
+== fennick_glissade_2
+Pip [happy]: What's in hour six of your symphony?
+Fennick: A silence. A great, dark, terrible silence, forty minutes long.
+Pip [happy]: I could do the silence!
+Fennick: You could not. I've met you.
+
+== fennick_glissade_3
+Fennick: They say to me, "Maestro, could it be shorter?" A river could be shorter. We'd call it a puddle.
+Pip [happy]: I LOVE puddles!
+Fennick: ...Yes. That's the trouble. Everybody does.
+
+== fennick_glissade_4
+Pip [happy]: How do you know when to wave the stick?
+Fennick: It is a baton. I raise it, and forty hearts stop beating.
+(He raises it. Somewhere behind him, a drummer drops a biscuit.)
+Fennick: You see.
+
+# --- Committee Hall ----------------------------------------------------------------------------------------------------
+
+== bramwell_nutley_1
+Nutley: Officially, peach, I am very busy. Unofficially, I have been trying to get this medal on straight since breakfast.
+Pip [happy]: What did you win it for?
+Nutley: Attendance. There were three of us, and two were late.
+
+== bramwell_nutley_2
+Nutley: We held a vote on whether to hold fewer votes. It was a tie. We're voting again on Friday.
+
+== bramwell_nutley_3
+Nutley: A great leader must be able to speak without notes. Watch this. "Friends."
+(He looks at the sky. He looks at his feet. He pats all his pockets.)
+Nutley: ...It's a very powerful opening.
+
+== bramwell_nutley_4
+Pip [happy]: Are you in charge of EVERYTHING?
+Nutley: Officially, yes.
+Pip [happy]: Can you make it stop raining?
+Nutley: I have asked it to. In writing. It got the letter wet.
+
+== ondine_twitch_1
+Twitch: "Pip. Came back. Smelled faintly of pond. Seemed pleased." Minuted.
+Pip [happy]: I AM pleased!
+Twitch: "Confirmed it."
+
+== ondine_twitch_2
+Twitch: At the last meeting, nobody spoke for an hour. It's the best meeting we've ever had. I wrote "Agreed".
+
+== ondine_twitch_3
+Twitch: People think that I don't have opinions. I've got one. I keep it in a drawer.
+Pip [happy]: What is it?
+(She looks up and down the steps. She leans in.)
+Twitch: Too much nutmeg.
+
+== ondine_twitch_4
+Pip [happy]: Write down that I'm brilliant at jumping!
+Twitch: I can only write down what I've seen.
+(Pip jumps. It isn't his best one. There's a wobble.)
+Twitch: "Pip left the ground. The ground was there when he got back." Minuted.
+
+== hazel_pellicott_1
+Pellicott: That's three times you've said hello to me. I've only said it once. You're two up. I'll send a bill.
+
+== hazel_pellicott_2
+Pip [happy]: What's the most expensive thing in the village?
+Pellicott: Soup. People will keep having seconds.
+
+== hazel_pellicott_3
+Pellicott: Somebody gave me a present once. For nothing. I've been looking for the catch for eleven years.
+Pip [happy]: What was it?
+Pellicott: A plant. It keeps GROWING. That's how they get you.
+
+== hazel_pellicott_4
+Pellicott: Seven spoons went out, and eight spoons came back. That's worse than losing one. Now somebody's going to come asking.
+
+== mr_teeterlow_1
+Teeterlow: They wanted me to change the lamp in the hall, since I'm tall. I did it with my eyes shut. I've changed something. I don't know what.
+
+== mr_teeterlow_2
+Pip [happy]: What's it like, being so tall?
+Teeterlow: My head's in a different weather. It snowed on my hat last summer, and nobody down there would believe me.
+
+== mr_teeterlow_3
+Teeterlow: I've been stood on one leg all morning. It helps. Only half of me's up here.
+
+== mr_teeterlow_4
+Teeterlow: An apple fell on me yesterday, and I wasn't even under an apple tree. I've decided not to think about it.
+Pip [worried]: Where did it come from?
+Teeterlow: Please don't make me think about it.
+
+# --- Lantern Market ----------------------------------------------------------------------------------------------------
+
+== mistle_1
+Mistle [worried, scared]: I made a list of everything I'm worried about. Then I lost the list. So now I'm worried about that, and it wasn't even on it.
+Pip [happy]: I'll help you find it!
+Mistle [worried, scared]: Oh, don't read it. It's got you on it. Twice. Nicely.
+
+== mistle_2
+Mistle [neutral, neutral]: Somebody told me I should try taking a deep breath. I took one, and a gnat went in.
+Mistle [worried, scared]: It came out again. It was very nice about it. That's worse, isn't it?
+
+== mistle_3
+Pip [happy]: What do you do when you're NOT worried?
+Mistle [happy, happy]: I had an evening like that once. It was lovely. I sat on that lamp, and I thought, "Nothing's wrong."
+Mistle [worried, scared]: Then I thought, "Have I missed something?"
+
+== mistle_4
+Mistle [neutral, neutral]: I'm quite brave about spiders. People are surprised.
+Pip [happy]: I'm brave about spiders too!
+Mistle [worried, scared]: It's buttons I can't do. They just look at you.
+
+== vesper_wick_1
+Vesper: You're upside down again, dear. You were upside down the last time we spoke. Does it hurt?
+Pip [happy]: I think it's YOU that's upside down!
+Vesper: That's what they all say. All of them, upside down.
+
+== vesper_wick_2
+Vesper: I put my tea down for one minute this morning, and it went straight up on to the ceiling. The one you're standing on.
+
+== vesper_wick_3
+Vesper: I'm a night person. I get up when the sun goes down, and I have my breakfast by moonlight.
+Pip [happy]: What do you have?
+Vesper: Gnats on toast. I just have the gnats.
+
+== vesper_wick_4
+Pip [happy]: Do you ever fall off?
+Vesper: Once, dear. I fell all the way up on to the floor.
+
+== vesper_wick_5
+Vesper: I've got very good hearing. I can hear a moth change its mind.
+Pip [happy]: What can you hear now?
+Vesper: Your tummy. It would like a pie.
+
+== gideon_tread_1
+Gideon: I counted the steps with my eyes shut today, to test myself. Thirty-nine.
+Pip [worried]: Where did the other one go?
+Gideon: I found it with my chin.
+
+== gideon_tread_2
+Pip [happy]: Which step's your favourite?
+Gideon: Nineteen. It's nearly halfway. It's got it all to look forward to.
+
+== gideon_tread_3
+Gideon: My brother counts stairs too. Well, he did. He got a job with a ladder. We don't talk about it.
+
+== gideon_tread_4
+Pip [happy]: I went up them two at a time!
+Gideon: Then you've only done twenty. You'll have to go back and do the others.
+
+== gideon_tread_5
+Gideon: Somebody asked me why I don't count something else. So I tried it with ducks. They MOVE.
+
+== berry_seller_1
+Seller: I had a customer who said they weren't sour enough. I looked at him. His ears were inside out.
+
+== berry_seller_2
+Pip [happy]: What's your favourite berry?
+Seller: Can I tell you a secret? I don't like berries. I like the little baskets.
+
+== berry_seller_3
+Seller: I've got a sign here that says "PLEASE DON'T SQUEEZE THE BERRIES".
+(Pip has a very purple paw. He puts it behind him.)
+Seller: ...It's a new sign.
+
+== cloth_seller_1
+Seller: A gentleman asked me for something in brown. I said, "What sort of brown?" He pointed at the whole marsh.
+
+== cloth_seller_2
+Pip [happy]: Have you got anything in my size?
+Seller: I've got a hanky.
+Pip [happy]: Is it a CAPE?
+Seller: It is now.
+
+== cloth_seller_3
+Seller: I sewed my own sleeve to a flag this morning. I didn't find out until they'd put it up.
+
+== carver_seller_1
+Seller: I tried to carve a duck this morning, for a change. I got as far as the beak.
+Pip [happy]: Then what?
+Seller: Then it looked at me, and it was a frog with something in its mouth.
+
+== carver_seller_2
+Pip [happy]: Can you carve ME?
+(The carver looks at Pip for some time. He turns a piece of wood round. He turns it back.)
+Seller: I can do you a frog with a secret.
+
+== carver_seller_3
+Seller: I had one come back. A lady said that it stares at her in the night. I said, "Turn it round." She said, "I did."
+
+== pot_seller_1
+Seller: I drop one now and then, to check they're quiet. This morning I dropped nine. Not a sound. I've got no pots, but I'm very proud.
+
+== pot_seller_2
+Pip [happy]: What's the biggest pot you've ever made?
+Seller: I was inside it at the time. I hadn't thought it through.
+
+== pot_seller_3
+Seller: A lady asked me if this pot was good for flowers. I said I'd ask one.
+(The seller looks at the pot. There's a daisy in it.)
+Seller: She's thinking about it.
+
+== rope_seller_1
+Seller: I sold a man a rope with only one end. He was very pleased. He's coming back when he finds out.
+Pip [worried]: Where's the other end?
+Seller: I've still got it. I'm selling it tomorrow.
+
+== rope_seller_2
+Pip [happy]: Can you tie a bow?
+Seller: I can tie a bow, a double bow, and a thing I did by accident in the spring that we had to build a shed round.
+
+== rope_seller_3
+Seller: We had a tug of war here last summer. Frogs against squirrels. It was going very well until somebody asked where the pond was.
+
+== fruit_stack_seller_1
+Seller: I've improved the fruit stack! I've put another piece of fruit on top!
+Pip [worried]: Is it colder?
+Seller: It's TALLER.
+
+== fruit_stack_seller_2
+Seller: What do you think of this one? It's the fruit stack, but lying down.
+Pip [worried]: ...That's just fruit.
+Seller: That's just fruit! I'll call it that!
+
+== fruit_stack_seller_3
+Seller: A customer told me the fruit stack changed his life. He had a sit-down afterwards, and he missed his boat.
