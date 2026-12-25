@@ -27,3 +27,6 @@ update_base.json
 
 # The rap's Claude key (docs/recipes/rap.md): private, and kept beside the .exe or in ../private, never here.
 claude_key.txt
+
+# Python leaves these beside any tool that imports another
+__pycache__/
