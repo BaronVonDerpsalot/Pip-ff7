@@ -1,12 +1,21 @@
 #!/usr/bin/env bash
-# A debug APK to try the game on an Android phone or TV stick: the Prologue and Wickwater, as the Windows build holds.
+# An APK for an Android phone or TV stick: the Prologue and Wickwater, as the Windows build holds.
 # It works on a copy of the repo, so project.godot and export_presets.cfg here (and Christine's build) don't change.
-# How-to: docs/recipes/delivery.md, "Android test build".
-#   tools/android/build_apk.sh <keystore> [out.apk]
+# How-to: docs/recipes/delivery.md, "Android build".
+#   tools/android/build_apk.sh <keystore> [out.apk]                    a debug test copy
+#   tools/android/build_apk.sh --gift <keystore> [out.apk] [save dir]  Christine's copy: release, debug tools off,
+#                                                                      and the saves in <save dir> come with it
 # Needs: GODOT (with the android_* export templates), ANDROID_HOME (platform-tools and build-tools), a JDK.
-# The keystore is a debug one (user androiddebugkey, password android). Keep using the same file, or the phone
-# refuses to install a new build over the old one.
+# Private music goes in only if local_music/ is here.
+# The keystore is user androiddebugkey, password android. Keep using the same file, or the phone refuses to install
+# a new build over the old one, and removing the old one loses her saves.
 set -euo pipefail
+gift=""
+if [ "${1:-}" = --gift ]; then
+	gift=gift
+	shift
+fi
+saves="${3:+$(realpath "$3")}"
 cd "$(dirname "$0")/../.."
 keystore="$(realpath "$1")"
 out="$(realpath -m "${2:-../builds/android/pip-ff7-test.apk}")"
@@ -19,8 +28,16 @@ mkdir -p "$(dirname "$out")"
 tar --exclude=./.git -cf - . | tar -xf - -C "$work"
 cd "$work"
 python3 tools/build/set_regions.py
+rm -f update_base.json
+if [ -n "$saves" ]; then
+	mkdir seed_save
+	cp "$saves"/*.cfg seed_save/
+	# Named .bytes so the import leaves the slot pictures as they are.
+	for png in "$saves"/*.png; do [ -e "$png" ] && cp "$png" "seed_save/$(basename "$png").bytes"; done
+	cp tools/android/seed_save.gd scripts/
+fi
 "$GODOT" --headless --path . --script tools/android/set_etc2.gd
-python3 tools/android/add_preset.py
+python3 tools/android/add_preset.py $gift
 
 # Godot reads the SDK and JDK from the editor's own settings.
 settings="${XDG_CONFIG_HOME:-$HOME/.config}/godot/editor_settings-4.7.tres"
@@ -29,12 +46,15 @@ mkdir -p "$(dirname "$settings")"
 jdk="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")}"
 sed -i '/^export\/android\/\(android\|java\)_sdk_path = /d' "$settings"
 printf 'export/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$jdk" >> "$settings"
-export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$keystore"
-export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
-export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+for kind in DEBUG RELEASE; do
+	export "GODOT_ANDROID_KEYSTORE_${kind}_PATH=$keystore" "GODOT_ANDROID_KEYSTORE_${kind}_USER=androiddebugkey" \
+		"GODOT_ANDROID_KEYSTORE_${kind}_PASSWORD=android"
+done
 
 "$GODOT" --headless --path . --import
 "$GODOT" --headless --path . --import
-"$GODOT" --headless --path . --export-debug "Android" "$out"
+export=--export-debug
+[ -z "$gift" ] || export=--export-release
+"$GODOT" --headless --path . "$export" "Android" "$out"
 test -s "$out"
 ls -la "$out"
