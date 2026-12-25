@@ -41,7 +41,7 @@ fi
 
 if [ ! -d .godot/imported ]; then
 	mkdir "$tmp/kept"
-	if curl -fsSL "$kept" | tar xz -C "$tmp/kept"; then
+	if curl -fsSL "$kept" 2> /dev/null | tar xz -C "$tmp/kept" 2> /dev/null; then
 		rm -rf .godot
 		mv "$tmp/kept/.godot" .godot
 	else
@@ -49,9 +49,7 @@ if [ ! -d .godot/imported ]; then
 	fi
 fi
 git ls-files --others --exclude-standard | sort > "$tmp/before"
-for i in 1 2; do
-	"$GODOT" --headless --path . --import > "$tmp/import.log" 2>&1 || { tail -30 "$tmp/import.log"; exit 1; }
-done
+tools/import.sh
 # The import leaves a few hundred files beside old art that has no .import file in git. Keep them out of this clone's status.
 git ls-files --others --exclude-standard | sort | comm -13 "$tmp/before" - | sed 's|^|/|' >> "$(git rev-parse --git-path info/exclude)"
 echo "Ready. Godot is $GODOT"

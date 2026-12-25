@@ -10,7 +10,6 @@ on:
       - tools/build/update.py
       - tools/build/test_updater.py
       - tools/build/check_build.py
-      - .github/actions/import/action.yml
       - .github/workflows/updater.yml
   workflow_dispatch:
 

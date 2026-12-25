@@ -9,7 +9,7 @@ runs:
       shell: bash
       run: |
         godot="$("$GODOT" --version | tr -d '\r' | head -1)"
-        echo "stem=import-${{ runner.os }}-$godot-" >> "$GITHUB_OUTPUT"
+        echo "stem=import2-${{ runner.os }}-$godot-" >> "$GITHUB_OUTPUT"
         echo "assets=$(git rev-parse HEAD:assets)" >> "$GITHUB_OUTPUT"
 
     - id: cache
@@ -19,12 +19,8 @@ runs:
         key: ${{ steps.key.outputs.stem }}${{ steps.key.outputs.assets }}
         restore-keys: ${{ steps.key.outputs.stem }}
 
-    # Two imports: the first on a fresh checkout logs "Failed loading resource" for files made during it.
     - shell: bash
-      run: |
-        for i in 1 2; do
-          "$GODOT" --headless --path . --import > "$RUNNER_TEMP/import$i.log" 2>&1 || { tail -50 "$RUNNER_TEMP/import$i.log"; exit 1; }
-        done
+      run: tools/import.sh --pack
 
     # Each one is about 1 GB of the repo's 10, and GitHub drops the oldest by itself.
     - if: steps.cache.outputs.cache-matched-key == '' || (github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true')

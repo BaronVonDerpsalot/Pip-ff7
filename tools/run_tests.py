@@ -32,11 +32,32 @@ TEST_LIMIT = 600  # seconds before a test file counts as hung
 # most end with PROBE RESULT.
 WICK, MARKET = "res://scenes/wickwater_3d.tscn", "res://scenes/lantern_market_3d.tscn"
 PROBES = [
-    ("routines", WICK, ["--routines"], 330, "every villager's day in every square: nobody stuck, and the cost of a frame"),
-    ("probe", WICK, ["--probe"], 160, "the whole region: roads walk through, squares build, exits work"),
+    ("routines", WICK, ["--routines"], 180, "every villager's day in every square: nobody stuck, and the cost of a frame"),
+    ("moments", WICK, ["--moments"], 155, "the story's big moments play and let go of Pip"),
+    ("terrain", WICK, ["--terrain"], 150, "the ground: heights, water, nothing floating"),
+    ("room", "res://tools/rooms/room_probe.tscn", [], 100, "every walk-in room opens and can be left"),
+    ("hosts", WICK, ["--hosts"], 90, "the minigame hosts stand where they should and start their games"),
+    ("probe", WICK, ["--probe"], 75, "the whole region: roads walk through, squares build, exits work"),
+    ("dustin", "res://tools/dustin_probe/probe.tscn", [], 75, "Dustin's scenes"),
+    ("wander", WICK, ["--wander"], 65, "strolling villagers keep to their patch and off the props"),
+    ("market-quests", "res://tools/quests/market_quests_probe.tscn", ["--market-quests"], 60, "the market's side quests"),
+    ("openings", WICK, ["--openings"], 55, "the quest givers' opening scenes"),
+    ("stage-games", WICK, ["--stage-games"], 55, "the games staged in the town"),
+    ("landmarks", "res://tools/landmark_probe/probe.tscn", [], 50, "each district's landmark"),
+    ("save", "res://tools/save_probe/probe.tscn", [], 40, "saving and loading in each kind of place"),
+    ("ground", WICK, ["--ground"], 35, "the floor flicker"),
+    ("grass", "res://tools/grass_probe/probe.tscn", [], 30, "farts and feet move the grass"),
+    ("first-sight", "res://tools/first_sight_probe/reveal.tscn", [], 30, "Wickwater's first sight plays and lets go of Pip"),
+    ("guide", WICK, ["--guide"], 27, "the quest trail and arrow point the right way"),
+    ("steam", "res://tools/steam_probe/probe.tscn", [], 26, "steam and chimney smoke"),
+    ("hat", "res://tools/quests/hat_probe.tscn", ["--hat"], 23, "the hat quest"),
+    ("lake-game", WICK, ["--lake-game"], 18, "stone skimming at Lantern Lake"),
+    ("graffiti", WICK, ["--graffiti"], 12, "the graffiti sits on its walls"),
+    ("spine", WICK, ["--spine"], 10, "the story's chapters are in order"),
+    ("no-dev-text", "res://tools/first_sight_probe/dev_text.tscn", [], 10, "no developer text in the played game"),
+    ("menu", "res://tools/ui/menu_probe/probe.tscn", [], 6, "the pause menu's pages"),
+    ("marsh-steps", "res://tools/marsh_steps_probe/probe.tscn", [], 5, "footprints and splashes in the marsh"),
 ]
-
-
 BOT = "res://tools/playthrough_bot/bot.tscn"
 BOTS = [
     ("bot-arrival", BOT, ["--bot", "--from=wickwater", "--until=wk_festival_prep"], 300, "Wickwater's first two chapters"),
