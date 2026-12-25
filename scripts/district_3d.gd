@@ -3202,7 +3202,7 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 		else:
 			var seed3 := hash(str(it.get("at", [])) + String(it["t"]))
 			steps.append(func() -> void: _place(it, c, seed3))
-	for what: Array in NewModels.EXTRAS.get(sq_id, []):   # last, when everything it must keep clear of is there
+	for what: Array in NewModels.EXTRAS.get(sq_id, []) + Pokes.PLACES.get(sq_id, []):   # last, when everything it must keep clear of is there
 		steps.append(func() -> void: _extra(what, c, r, dirs, sq_id))
 	if TownLandmarks.has(sq_id):
 		steps.append(func() -> void: TownLandmarks.build(self, sq_id, c, r, dirs))
@@ -3524,7 +3524,7 @@ func _fresh_shape(what: Dictionary, base: Vector3, yaw: float) -> void:
 ## A new thing for a square (NewModels.EXTRAS), on the free ground nearest to where it was wanted. It faces the middle.
 func _extra(what: Array, c: Vector2, r: float, dirs: Array[float], square := "") -> void:
 	var file := NewModels.path(what[0])
-	if file == "" and what[0] != "nest" and what[0] != "statue":
+	if file == "" and what[0] != "nest" and what[0] != "statue" and not Pokes.KINDS.has(what[0]):
 		return
 	var room: float = what[4]
 	for i in 72:
@@ -3548,11 +3548,22 @@ func _extra(what: Array, c: Vector2, r: float, dirs: Array[float], square := "")
 			_chunk_npc_list.append(spot)
 			_blockers.append({"c": p, "r": room})
 			return
+		if Pokes.KINDS.has(what[0]):   # something silly to poke (THE-334)
+			var poke := Pokes.attach(self, what[0], square, spot["pos"], atan2(to_c.x, to_c.y))
+			spot.merge({"story": poke.id, "who": "poke", "talker": poke})
+			_chunk_npc_list.append(spot)
+			_blockers.append({"c": p, "r": room})
+			return
 		var fit: Dictionary = what[3]
-		_note_new(_piece(file, Vector3(p.x, 0, p.y), rad_to_deg(atan2(c.x - p.x, c.y - p.y)), fit.get("wide", 0.0), fit.get("tall", 0.0), Color.WHITE, 0.03,
-				0.6 if what[0] == "float_lantern" else 0.0), what[0])
+		var piece := _piece(file, Vector3(p.x, 0, p.y), rad_to_deg(atan2(c.x - p.x, c.y - p.y)), fit.get("wide", 0.0), fit.get("tall", 0.0), Color.WHITE, 0.03,
+				0.6 if what[0] == "float_lantern" else 0.0)
+		_note_new(piece, what[0])
 		_blockers.append({"c": p, "r": room, "word": String(what[0])})
 		_dressing_count += 1
+		if Pokes.ON_MODEL.has(what[0]):
+			var on := Pokes.attach(self, Pokes.ON_MODEL[what[0]], square, spot["pos"], atan2(to_c.x, to_c.y), piece)
+			spot.merge({"story": on.id, "who": "poke", "talker": on})
+			_chunk_npc_list.append(spot)
 		if what[0] == "well":
 			var well := WishingWell.attach(self, square, spot["pos"], atan2(to_c.x, to_c.y))
 			spot.merge({"story": well.id, "who": "well", "talker": well})
@@ -3977,14 +3988,14 @@ var _rester: PipRester
 
 func _rest_tick(delta: float) -> void:
 	var idle := not _pip_moving and _pip_anim.current_animation == "pip_idle" and _crate == null and _barrow == null \
-			and not _auto and not creeping and free_to_chat()
+			and not _auto and not creeping and free_to_chat() and not Poke.lively()
 	if idle or not _rester.is_up():
 		_rester.tick(idle, delta)
 	_rest_close = move_toward(_rest_close, smoothstep(0.0, 1.0, _rester.pose.lie), delta * (0.22 if idle else 1.2))
 
 
 func someone_speaks() -> bool:
-	return _bark3d.visible
+	return _bark3d.visible or Poke.on_air()
 
 
 ## The name of the square Pip is in, "" between squares.

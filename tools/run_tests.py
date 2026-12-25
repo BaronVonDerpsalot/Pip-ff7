@@ -49,6 +49,7 @@ PROBES = [
     ("grass", "res://tools/grass_probe/probe.tscn", [], 30, "farts and feet move the grass"),
     ("first-sight", "res://tools/first_sight_probe/reveal.tscn", [], 30, "Wickwater's first sight plays and lets go of Pip"),
     ("guide", WICK, ["--guide"], 27, "the quest trail and arrow point the right way"),
+    ("pokes", "res://tools/poke_probe/probe.tscn", [], 150, "the silly things to poke: each has words, notices a fart and frees Pip"),
     ("steam", "res://tools/steam_probe/probe.tscn", [], 26, "steam and chimney smoke"),
     ("hat", "res://tools/quests/hat_probe.tscn", ["--hat"], 23, "the hat quest"),
     ("lake-game", WICK, ["--lake-game"], 18, "stone skimming at Lantern Lake"),

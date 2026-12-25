@@ -13,6 +13,7 @@ const REACH := 1.5
 const NEAR := 3.2
 
 var screen: Screen
+var file := BinSearch.FILE   ## where its words are
 var _busy := false
 
 
@@ -63,7 +64,7 @@ func _say(conversations: Array[String]) -> void:
 	screen.pip.talking = true
 	screen.pip.face_point(position)
 	for id in conversations:
-		var box := DialogueBox.open(get_tree(), id, false, BinSearch.FILE)
+		var box := DialogueBox.open(get_tree(), id, false, file)
 		if box != null:
 			await box.finished
 	screen.pip.talking = false
