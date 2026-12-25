@@ -40,7 +40,12 @@ func _go() -> void:
 	for v: String in views:
 		await _look_from(v)
 	var was := Quality.tier
-	var many := steam._mm.instance_count
+	var many := -1
+	for i in 20:   # houses may still be going up, each with its own steam
+		if steam._mm.instance_count == many:
+			break
+		many = steam._mm.instance_count
+		await get_tree().create_timer(3.0).timeout
 	Quality.tier = Quality.Tier.MEDIUM
 	await get_tree().create_timer(1.2).timeout
 	_check(steam.visible and steam._mm.instance_count <= many * 0.6, "Medium: about half the puffs (%d of %d)" % [steam._mm.instance_count, many])
