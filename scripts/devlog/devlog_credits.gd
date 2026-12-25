@@ -48,6 +48,7 @@ const CLAUDE_WAITS := Vector3(-0.7, 0.0, -0.3)
 const CLAUDE_VIEW := [Vector3(-4.7, 1.25, 0.5), Vector3(-1.1, 0.8, -0.45), 38.0]
 const CHANGELOG := {
 	"forehead": "Changed: forehead", "hat": "Removed: Christmas spirit", "beard": "Removed: beard", "cans": "Dispensing: Irn-Bru Zero", "ears": "Removed: ears (both)", "teeth": "Fixed: too many teeth",
+	"back": "Breaking change: back",
 	"hair": "Deprecated: hair", "face": "Known issue: face", "head": "BREAKING: head", "body": "Uninstalled: creator", "claude": "Co-Stomped-By: Claude"}
 
 @export var track_name := "denpa"
@@ -352,7 +353,9 @@ func _announce(i: int) -> void:
 
 
 func _on_lost(what: String) -> void:
-	if what != "forehead":
+	if what == "back":
+		_play("crack", 4.0, 0.6)
+	elif what != "forehead":
 		_play("pop", -2.0)
 	var line := Label.new()
 	line.text = CHANGELOG[what]
@@ -466,7 +469,7 @@ func _kick() -> void:
 	_shake = 1.8
 	_wall_mat.set_shader_parameter("hole", 1.0)
 	_wall_mat.set_shader_parameter("blood", 0.35)
-	_maker.spine.rotation.z = 0.0
+	_maker.bend(0.0)
 	for i in 2:  # arms out, for the shape he leaves
 		_maker.arms[i].rotation = Vector3(2.2 * (1.0 if i == 0 else -1.0), 0.0, 0.0)
 	_dust.amount = 90
