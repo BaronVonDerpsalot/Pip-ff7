@@ -1,5 +1,6 @@
 """Run by build_apk.sh on its throwaway copy: adds an "Android" preset holding what "Windows Desktop" holds.
-With "gift" as the argument it is Christine's copy: debug tools off and her own app name."""
+With "gift" as the argument it is Christine's copy: debug tools off and her own app name.
+With "kart" it is the kart test drive, an app of its own."""
 import re
 import sys
 import time
@@ -16,6 +17,8 @@ def line(key):
 
 
 gift = sys.argv[1:] == ["gift"]
+kart = sys.argv[1:] == ["kart"]
+app, title = ("pipff7", "Pip FF7") if gift else ("pipff7kart", "Pip kart test") if kart else ("pipff7test", "Pip FF7 test")
 features = 'custom_features="christmas,gift"' if gift else line("custom_features")
 include = line("include_filter")[:-1] + ', seed_save/*"'
 number = sum(1 for b in blocks if b.startswith("[preset."))
@@ -38,8 +41,8 @@ export_path=""
 gradle_build/use_gradle_build=false
 architectures/armeabi-v7a=true
 architectures/arm64-v8a=true
-package/unique_name="com.pipster.{"pipff7" if gift else "pipff7test"}"
-package/name="{"Pip FF7" if gift else "Pip FF7 test"}"
+package/unique_name="com.pipster.{app}"
+package/name="{title}"
 version/code={time.strftime("%y%m%d%H", time.gmtime())}
 version/name="{time.strftime("%Y-%m-%d", time.gmtime())}"
 permissions/internet=true

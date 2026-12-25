@@ -1,0 +1,15 @@
+{
+	"no": 216,
+	"who": "me",
+	"title": "The kart test drive",
+	"look": [
+		"Drive the grey-box lap, then Market streets. Drift the bends to fill the tank and spend it on the straights.",
+		"Does it feel like a kart? Too slippery, too stiff, too slow?",
+		"Read out the frame rate from the card at the end."
+	],
+	"pr": 0,
+	"card": "THE-336",
+	"added": "2026-12-25",
+	"order": 23,
+	"jump": {"scene": "res://scenes/kart/kart_test.tscn"}
+}

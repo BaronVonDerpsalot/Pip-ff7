@@ -5,6 +5,8 @@
 #   tools/android/build_apk.sh <keystore> [out.apk]                    a debug test copy
 #   tools/android/build_apk.sh --gift <keystore> [out.apk] [save dir]  Christine's copy: release, debug tools off,
 #                                                                      and the saves in <save dir> come with it
+#   tools/android/build_apk.sh --kart <keystore> [out.apk]             a debug copy that opens on the kart test drive,
+#                                                                      with its own name, so it sits beside the others
 # Needs: GODOT (with the android_* export templates), ANDROID_HOME (platform-tools and build-tools), a JDK.
 # Private music goes in only if local_music/ is here.
 # The keystore is user androiddebugkey, password android. Keep using the same file, or the phone refuses to install
@@ -13,6 +15,11 @@ set -euo pipefail
 gift=""
 if [ "${1:-}" = --gift ]; then
 	gift=gift
+	shift
+fi
+kart=""
+if [ "${1:-}" = --kart ]; then
+	kart=kart
 	shift
 fi
 saves="${3:+$(realpath "$3")}"
@@ -37,7 +44,8 @@ if [ -n "$saves" ]; then
 	cp tools/android/seed_save.gd scripts/
 fi
 "$GODOT" --headless --path . --script tools/android/set_etc2.gd
-python3 tools/android/add_preset.py $gift
+python3 tools/android/add_preset.py $gift $kart
+[ -z "$kart" ] || sed -i 's#^run/main_scene=.*#run/main_scene="res://scenes/kart/kart_test.tscn"#' project.godot   # the throwaway copy's
 
 # Godot reads the SDK and JDK from the editor's own settings.
 settings="${XDG_CONFIG_HOME:-$HOME/.config}/godot/editor_settings-4.7.tres"

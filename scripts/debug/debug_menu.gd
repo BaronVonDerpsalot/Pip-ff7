@@ -461,6 +461,8 @@ func _game_rows() -> Array[Dictionary]:
 		paths.sort()
 		for path in paths:
 			rows.append(_jump(path.get_file().get_basename().capitalize(), path, false))
+	rows.append(_header("Being tried out"))
+	rows.append(_jump("Kart test drive", "res://scenes/kart/kart_test.tscn", false))
 	return rows
 
 
