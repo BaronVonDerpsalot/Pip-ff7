@@ -1,0 +1,107 @@
+{
+	"no": 213,
+	"who": "me",
+	"title": "Silly things to poke, all round the town",
+	"look": [
+		"The marks take you to all sixteen. Press the talk button on each a few times: most have more to say.",
+		"Then fart beside it. Most of them mind.",
+		"Which are funny, which fall flat, and are any of the noises too loud?"
+	],
+	"pr": 736,
+	"card": "THE-334",
+	"added": "2026-12-25",
+	"order": 4,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-6,
+			4
+		],
+		"see": [
+			{
+				"at": "C",
+				"say": "Poke the steamer full of dumplings.",
+				"near": 12
+			},
+			{
+				"at": "B",
+				"say": "Poke the post box.",
+				"near": 12
+			},
+			{
+				"at": "D",
+				"say": "Poke the signpost.",
+				"near": 12
+			},
+			{
+				"at": "OC.c1",
+				"say": "Poke the doors.",
+				"near": 12
+			},
+			{
+				"at": "OC.c",
+				"say": "Poke the stone frog.",
+				"near": 12
+			},
+			{
+				"at": "RR.c",
+				"say": "Poke the other signpost.",
+				"near": 12
+			},
+			{
+				"at": "RR.c1",
+				"say": "Poke the mushroom choir.",
+				"near": 12
+			},
+			{
+				"at": "RR.b2",
+				"say": "Poke the giant turnip.",
+				"near": 12
+			},
+			{
+				"at": "BG.c",
+				"say": "Poke the big drum.",
+				"near": 12
+			},
+			{
+				"at": "BG.c1",
+				"say": "Poke Test Your Wind.",
+				"near": 12
+			},
+			{
+				"at": "BG.e1",
+				"say": "Poke the other mushroom choir.",
+				"near": 12
+			},
+			{
+				"at": "BG.f1",
+				"say": "Poke the hay bale.",
+				"near": 12
+			},
+			{
+				"at": "CH.c",
+				"say": "Poke the registration desk.",
+				"near": 12
+			},
+			{
+				"at": "CH.f1",
+				"say": "Poke the gong.",
+				"near": 12
+			},
+			{
+				"at": "SB.c",
+				"say": "Poke the balloon.",
+				"near": 12
+			},
+			{
+				"at": "SB.c2",
+				"say": "Poke the gentleman who isn't there.",
+				"near": 12
+			}
+		]
+	}
+}

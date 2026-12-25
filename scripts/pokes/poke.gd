@@ -134,7 +134,8 @@ func _process(delta: float) -> void:
 
 func _smell(size: float) -> void:
 	await get_tree().create_timer(FART_S).timeout
-	_farted(size)
+	if is_inside_tree():
+		_farted(size)
 
 
 ## Says conversation `conv` of lines/pokes.txt in the air, line by line. Returns when it is over, or something else is said.
@@ -157,7 +158,7 @@ func say(conv: String) -> bool:
 		while _left > 0.0:
 			_label.global_position = pip().global_position + Vector3.UP * PIP_UP if his else to_global(_mouth(l["speaker"]))
 			await get_tree().process_frame
-			if run != _run:
+			if not is_inside_tree() or run != _run:
 				return false
 	_label.visible = false
 	return true
@@ -190,7 +191,8 @@ func noise(what: Variant, pitch := 1.0, db := 0.0, at := Vector3(0.0, 1.0, 0.0))
 
 
 func secs(s: float) -> void:
-	await get_tree().create_timer(s).timeout
+	if is_inside_tree():
+		await get_tree().create_timer(s).timeout
 
 
 # --- Shapes -------------------------------------------------------------------------------------------------------

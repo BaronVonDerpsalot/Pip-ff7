@@ -29,21 +29,21 @@ func _ready() -> void:
 func shape() -> Node3D:
 	_mud = Node3D.new()
 	var patch := CylinderMesh.new()
-	patch.top_radius = 0.62
-	patch.bottom_radius = 0.72
-	patch.height = 0.06
+	patch.top_radius = 0.85
+	patch.bottom_radius = 0.95
+	patch.height = 0.03
 	patch.radial_segments = 28
-	_part(patch, Color("4b3626"), 0.35, _mud).position.y = 0.03
+	_part(patch, Color("6b4426"), 0.7, _mud).position.y = 0.015
 	_bubble = Node3D.new()
 	_mud.add_child(_bubble)
 	var dome := SphereMesh.new()
-	dome.radius = 0.36
-	dome.height = 0.72
-	_part(dome, Color("7a5a3c"), 0.12, _bubble)
+	dome.radius = 0.5
+	dome.height = 1.0
+	_part(dome, Color("b07a45"), 0.45, _bubble)
 	var glint := SphereMesh.new()
-	glint.radius = 0.06
-	glint.height = 0.12
-	_part(glint, Color("f3e6d0"), 0.2, _bubble).position = Vector3(-0.13, 0.24, 0.22)
+	glint.radius = 0.08
+	glint.height = 0.16
+	_part(glint, Color("f3e6d0"), 0.2, _bubble).position = Vector3(-0.18, 0.33, 0.3)
 	_label = Label3D.new()
 	_label.text = "Mud bubble (poke)"
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -53,7 +53,7 @@ func shape() -> Node3D:
 	_label.pixel_size = 0.004
 	_label.render_priority = 12
 	_label.outline_render_priority = 11
-	_label.position.y = 1.0
+	_label.position.y = 1.35
 	_label.modulate = Color(1.0, 0.95, 0.75)
 	_label.outline_modulate = Color(0.1, 0.08, 0.05)
 	_mud.add_child(_label)
@@ -67,7 +67,7 @@ func _part(mesh: Mesh, colour: Color, rough: float, parent: Node3D) -> MeshInsta
 	m.albedo_color = colour
 	m.roughness = rough
 	m.emission_enabled = true   # the sun is behind everything here
-	m.emission = colour * 0.3
+	m.emission = colour * 0.45
 	mi.material_override = m
 	parent.add_child(mi)
 	return mi
@@ -114,5 +114,5 @@ func _answer(_at: Vector2) -> void:
 	if _distance() > NEAR * 1.5:
 		return
 	await get_tree().create_timer(1.3).timeout
-	if not _busy:
+	if is_inside_tree() and not _busy:
 		_pop()
