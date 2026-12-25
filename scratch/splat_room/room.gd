@@ -180,7 +180,7 @@ func _next_share() -> void:
 
 
 func _next_sharp() -> void:
-	_sharp = {1.0: 0.7, 0.7: 0.5, 0.5: 1.0}[_sharp]
+	_sharp = {1.0: 0.7, 0.7: 0.5, 0.5: 0.35, 0.35: 1.0}[_sharp]
 	_sharpen()
 	_name_buttons()
 
