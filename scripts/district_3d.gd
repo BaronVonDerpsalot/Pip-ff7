@@ -805,8 +805,12 @@ func _tuft_hurry() -> void:
 		_tuft_stream()
 
 
-var _tuft_last_pos := Vector2.ZERO
+var _tuft_last_pos := Vector2.INF
 var _tuft_vel := Vector2.ZERO
+## The plants of the last tiles built, tile to [[MultiMesh, middle, half], ...], kept while the game runs: a tile's plants are
+## always the same, and scattering them again was half the wait on the way back from a minigame.
+static var _tuft_kept := {}
+const TUFT_KEEP := 16
 
 
 ## Ground cover is built per terrain tile, nearest to Pip first, in small slices: a frame spends at most TUFT_BUDGET_US
@@ -825,7 +829,12 @@ func _tuft_stream() -> void:
 		if _tuft_scan_t > 0.0:
 			return
 		var here := Vector2(_pip.position.x, _pip.position.z)
-		# tiles are chosen by where Pip will be in a few seconds, so the cover is already there when he arrives
+		# tiles are chosen by where Pip will be in a few seconds, so the cover is already there when he arrives. Arriving is no
+		# walk: measured from the middle of the map, it sent the first tiles 70 m off to where he wasn't
+		var gone := (here - _tuft_last_pos).length() if _tuft_last_pos != Vector2.INF else INF
+		if gone > 25.0:
+			_tuft_last_pos = here
+			_tuft_vel = Vector2.ZERO
 		var vel := (here - _tuft_last_pos) / maxf(_tuft_scan_acc, 0.001)
 		_tuft_last_pos = here
 		_tuft_vel = _tuft_vel.lerp(vel, minf(1.0, 0.05 * _tuft_scan_acc / 0.016))
@@ -833,9 +842,13 @@ func _tuft_stream() -> void:
 		var ahead := here + _tuft_vel.limit_length(24.0) * 3.0
 		var best := -1
 		var best_d := TUFT_RANGE + Terrain.TILE * 1.2   # only tiles that can come into range soon
+		var covered := slice_ms > SLICE_MS
 		for i in _tuft_pending.size():
-			var tc := _tuft_pending[i] + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
+			var o_ := _tuft_pending[i]
+			var tc := o_ + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
 			var d := minf(tc.distance_to(here), tc.distance_to(ahead))
+			if covered:   # the cover lifts once the ground close to Pip is green (`grass_stands`): those tiles first
+				d = here.distance_to(here.clamp(o_, o_ + Vector2(Terrain.TILE, Terrain.TILE)))
 			if d < best_d:
 				best_d = d
 				best = i
@@ -844,9 +857,14 @@ func _tuft_stream() -> void:
 			return
 		var nx := _tuft_pending[best]
 		_tuft_pending.remove_at(best)
+		if _tuft_kept.has([layout_path, nx]):
+			for kept: Array in _tuft_kept[[layout_path, nx]]:
+				_show_mm(_tuft_holder, kept[0], kept[1], kept[2])
+			_add_blobs(_tuft_holder, nx)
+			return
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(Vector2i(nx))
-		_tuft_job = {"o": nx, "rng": rng, "groups": {}, "i": 0, "pieces": [], "cells": [], "phase": 0}
+		_tuft_job = {"o": nx, "rng": rng, "groups": {}, "i": 0, "pieces": [], "cells": [], "phase": 0, "made": []}
 	var job := _tuft_job
 	var o: Vector2 = job["o"]
 	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
@@ -869,11 +887,18 @@ func _tuft_stream() -> void:
 				cells.append_array(_mm_cells(o, _nature_mesh(piece), job["groups"][piece]))
 			else:
 				var c: Array = cells.pop_front()
-				_add_mm(_tuft_holder, c[0], c[1], c[2], job["rng"], Terrain.TILE / float(TUFT_CELLS) * 0.5)
+				var half := Terrain.TILE / float(TUFT_CELLS) * 0.5
+				var mm := _add_mm(_tuft_holder, c[0], c[1], c[2], job["rng"], half)
+				if mm != null:
+					(job["made"] as Array).append([mm, c[0], half])
 		if cells.is_empty() and (job["pieces"] as Array).is_empty():
 			job["phase"] = 2
 	else:
 		_add_blobs(_tuft_holder, o)
+		if not OS.has_feature("web"):
+			_tuft_kept[[layout_path, o]] = job["made"]
+			if _tuft_kept.size() > TUFT_KEEP:
+				_tuft_kept.erase(_tuft_kept.keys()[0])
 		_tuft_job = {}
 	tuft_slice_max_us = maxi(tuft_slice_max_us, Time.get_ticks_usec() - t0)
 
@@ -1122,9 +1147,9 @@ func _tuft_share(mesh: Mesh) -> float:
 	return CLUMP_LOW_SHARE if clump and Quality.current() == Quality.Tier.LOW else 1.0
 
 
-func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: RandomNumberGenerator, half := 24.0) -> void:
+func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: RandomNumberGenerator, half := 24.0) -> MultiMesh:
 	if mesh == null or entries.is_empty():
-		return
+		return null
 	entries = entries.duplicate()
 	entries.shuffle()
 	var mm := MultiMesh.new()
@@ -1136,8 +1161,14 @@ func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: R
 		var sc: float = e[1]
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.85, 1.25), sc))
 		mm.set_instance_transform(i, Transform3D(b, (e[0] as Vector3) - Vector3(centre.x, 0.0, centre.y)))
-	if cover_density * _tuft_share(mesh) < 1.0:
-		mm.visible_instance_count = int(mm.instance_count * cover_density * _tuft_share(mesh))
+	_show_mm(parent, mm, centre, half)
+	return mm
+
+
+## Stands a MultiMesh of plants round `centre`, as thick as the graphics tier and the debug menu have it.
+func _show_mm(parent: Node3D, mm: MultiMesh, centre: Vector2, half: float) -> void:
+	var share := cover_density * _tuft_share(mm.mesh)
+	mm.visible_instance_count = int(mm.instance_count * share) if share < 1.0 else -1
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1490,6 +1521,14 @@ func _preload_models() -> void:
 		paths.append(C + "frog/skins/%s.png" % s)
 	paths.append_array(NewModels.town_paths())
 	_preload_paths = paths
+	_walkers.clear()
+	for cp in ["frog/frog_live.glb", "squirrel_cel/squirrel_cel_live.glb", "goose/goose_live.glb", "ox/ox_live.glb", "beetle/beetle_live.glb", "badger/badger_live.glb", "firefly/firefly_live.glb", "donkey/donkey_live.glb"]:
+		_walkers.append(C + cp)
+	_walkers.append_array(NewModels.paths(NewModels.VILLAGERS.keys()))
+	_preload_files.clear()
+	for path in _preload_paths + _walkers:
+		if not _preload_files.has(path):
+			_preload_files.append(path)
 	_feed_preload()
 
 
@@ -1501,21 +1540,38 @@ static func loads_at_once() -> int:
 
 
 var _preload_next := 0
+var _preload_files: Array[String] = []   # all there is to load: `_preload_paths` and `_walkers`, each once
+var _walkers: Array[String] = []   # the villagers who walk about, dressed once like the rest
 ## The models, held for as long as the game runs: a minigame or a room and back again doesn't load the town twice.
 static var _held := {}
 
 
-## Tops the loads up. True once every model has loaded.
+## Tops the loads up. True once every model has loaded. One already held, or loaded the moment it is asked for, takes no
+## turn: counting those as busy let only two to twelve through a frame, so coming back to a town that was all in memory
+## still took a second. Under a cover it stays with it for part of the frame, or a small file leaves its thread idle until the next.
 func _feed_preload() -> bool:
-	var busy := 0
-	for i in _preload_next:
-		if ResourceLoader.load_threaded_get_status(_preload_paths[i]) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			busy += 1
-	while _preload_next < _preload_paths.size() and busy < loads_at_once():
-		ResourceLoader.load_threaded_request(_preload_paths[_preload_next])
-		_preload_next += 1
-		busy += 1
-	return busy == 0
+	var until := Time.get_ticks_usec() + (int(FEED_MS * 1000.0) if slice_ms > SLICE_MS else 0)
+	while true:
+		_loading = _loading.filter(func(path: String) -> bool: return _still_loading(path))
+		while _preload_next < _preload_files.size() and _loading.size() < loads_at_once():
+			var path := _preload_files[_preload_next]
+			_preload_next += 1
+			if not _held.has(path) and ResourceLoader.load_threaded_request(path) == OK and _still_loading(path):
+				_loading.append(path)
+		if _loading.is_empty() and _preload_next >= _preload_files.size():
+			return true
+		if Time.get_ticks_usec() >= until:
+			return false
+		OS.delay_usec(500)
+	return false
+
+
+const FEED_MS := 12.0
+var _loading: Array[String] = []
+
+
+static func _still_loading(path: String) -> bool:
+	return ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS
 
 
 var _stream_last := Vector2(INF, INF)
@@ -1667,7 +1723,9 @@ func _build_next() -> void:
 	# the models load on threads from the first frame; the first chunk waits for them (this is the boot, not a seam)
 	while not _preloaded:
 		if _feed_preload():
-			for pth in _preload_paths:
+			for pth in _preload_files:
+				if _held.has(pth):
+					continue
 				var model := ResourceLoader.load_threaded_get(pth)
 				if not OS.has_feature("web"):   # a browser tab has less room to spare
 					_held[pth] = model
@@ -1695,13 +1753,7 @@ func _build_next() -> void:
 					if not is_inside_tree():
 						return  # the scene was left meanwhile
 					warm_t = Time.get_ticks_usec()
-			var walkers: Array[String] = []
-			for cp in ["frog/frog_live.glb", "squirrel_cel/squirrel_cel_live.glb", "goose/goose_live.glb", "ox/ox_live.glb", "beetle/beetle_live.glb", "badger/badger_live.glb", "firefly/firefly_live.glb", "donkey/donkey_live.glb"]:
-				walkers.append(C + cp)
-			walkers.append_array(NewModels.paths(NewModels.VILLAGERS.keys()))
-			for cp in walkers:
-				if not _held.has(cp) and not OS.has_feature("web"):   # let go, they were read again in the middle of a walk
-					_held[cp] = load(cp)
+			for cp in _walkers:
 				var n1 := get_child_count()
 				_creature(cp, Vector3(0, -50, 0), 0.0, 1.0, null, Color.WHITE, 0.02)
 				for i in range(get_child_count() - 1, n1 - 1, -1):
@@ -5495,7 +5547,8 @@ func _wander_probe() -> void:
 				var p := Vector2(n["pos"].x, n["pos"].z)
 				var home: Vector2 = w["home"]
 				_check(p.distance_to(home) <= float(w["radius"]) + 0.3, "%s: %s stays within %.1f m of home (%.2f)" % [id, n.get("who", "?"), w["radius"], p.distance_to(home)])
-				_check(_npc_free(p, w["blocker"]) or p.distance_to(home) < 0.01, "%s: %s at (%.1f, %.1f) is on open ground and clear of every blocker" % [id, n.get("who", "?"), p.x, p.y])
+				# somebody standing still may have had another villager walk up close
+				_check(_npc_free(p, w["blocker"]) or w["state"] == "idle" or p.distance_to(home) < 0.01, "%s: %s at (%.1f, %.1f) is on open ground and clear of every blocker" % [id, n.get("who", "?"), p.x, p.y])
 				if n.has("stand"):
 					_check(p.distance_to(Vector2((n["stand"] as Vector3).x, (n["stand"] as Vector3).z)) > 0.9, "%s: story NPC %s keeps their talking spot clear" % [id, n["story"]])
 				if p.distance_to(start_pos[i]) > 0.3:

@@ -12,6 +12,8 @@ hands are in `pip-blender.md`; costs and the pod's kill switch in `runpod-killsw
    About ten jobs queue at once; a refused one goes again later with the same `request_id`.
 4. **Make it game-ready in one command**: `python3 tools/art3d/ready.py <prop|house|landmark|walker> raw.glb <where it goes>`
    (next section). Walkers go to `assets/creatures/<id>/<id>_live.glb` with `--name <id>`, the rest to `assets/new_models/<id>.glb`.
+   Then pack the pictures for the graphics card: `--import` once, `python3 tools/art/model_textures.py`, and `--import` again
+   (why: `loading.md`, "Model pictures").
 5. **Look at them** before wiring: `tools/new_models/sheet.gd` makes a contact sheet.
 6. **Wire them in** through `scripts/new_models.gd`: `NewModels.path(id)` is the file, or "" when that model is switched off,
    and every user of it falls back to what was there before. Debug menu > New models has a switch for each.

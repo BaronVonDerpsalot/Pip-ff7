@@ -6,8 +6,9 @@ extends RefCounted
 ##
 ## A 3D scene hands over its environment, sun and camera with `Quality.register` once it has built them; that applies
 ## the saved tier. The debug menu's Picture and frame rate page changes it live (`Quality.set_tier`). The tier is kept in
-## user://quality.cfg; on a first run it is picked from the graphics card (`auto_pick`). `--quality=low` (or
-## medium, high, max) after `--` overrides it for one run and saves nothing.
+## user://quality.cfg; on a first run, or when that file came from another computer, it is picked from the graphics card
+## (`auto_pick`). Players change it in Options > Picture. `--quality=low` (or medium, high, max) after `--` overrides it for
+## one run and saves nothing.
 ##
 ## Rule for adding a lever: a tier row holds the value for that tier, and Max holds null ("leave it as the scene
 ## built it"), so the scene's own value is the baseline and Max is always the current look.
@@ -73,12 +74,31 @@ static func ensure() -> void:
 			if i >= 0:
 				tier = i as Tier
 				return
-	var cfg := ConfigFile.new()
-	if cfg.load(PATH) == OK and cfg.has_section_key("graphics", "tier"):
-		tier = clampi(int(cfg.get_value("graphics", "tier")), 0, NAMES.size() - 1) as Tier
+	var card := RenderingServer.get_video_adapter_name()
+	if not cap_cfg.has_section_key("graphics", "tier"):
+		tier = auto_pick()
+		save()
 		return
-	tier = auto_pick()
-	save()
+	var kept := clampi(int(cap_cfg.get_value("graphics", "tier")), 0, NAMES.size() - 1)
+	var kept_card := String(cap_cfg.get_value("graphics", "card", ""))
+	tier = tier_for(kept, kept_card, card, auto_pick()) as Tier
+	if card != "" and (tier != kept or not same_card(kept_card, card)):
+		save()
+
+
+## The tier to use, given the one kept, the card it was kept on ("" in a file from before 25 Dec 2026), this card and what
+## this card would get on a first run. Her saves move from one laptop to another as a folder, and this file goes along: a
+## choice made on another card doesn't count. With no card written down, it stands unless it is too much for this one.
+static func tier_for(kept: int, kept_card: String, card: String, picked: int) -> int:
+	if card == "" or same_card(kept_card, card):
+		return kept
+	return mini(kept, picked) if kept_card == "" else picked
+
+
+## Whether two names are one card. OpenGL adds to the name Vulkan gives ("NVIDIA GeForce GTX 1050 Ti/PCIe/SSE2"), and
+## Simple graphics must not look like a new computer.
+static func same_card(a: String, b: String) -> bool:
+	return a != "" and b != "" and (a.contains(b) or b.contains(a))
 
 
 ## Frame cap: 0 is off. 60 by default: with the vsync off, an uncapped game runs the graphics card flat out and heats the laptop.
@@ -96,6 +116,12 @@ static func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("graphics", "tier", int(tier))
 	cfg.set_value("graphics", "fps_cap", fps_cap)
+	var card := RenderingServer.get_video_adapter_name()
+	if card == "":   # no graphics (a test run): leave the name that is there
+		var was := ConfigFile.new()
+		if was.load(PATH) == OK:
+			card = String(was.get_value("graphics", "card", ""))
+	cfg.set_value("graphics", "card", card)
 	if cfg.save(PATH) != OK:
 		push_warning("Quality: couldn't save %s" % PATH)
 
@@ -143,12 +169,16 @@ static func register(viewport: Viewport, env: Environment, sun: DirectionalLight
 		TiltShift3D.attach(scene, cam)
 
 
-## Changes the tier now (the debug menu), keeps it for next time and applies it to the registered scene.
+## Changes the tier now (Options, the debug menu), keeps it for next time and applies it to the registered scene.
 static func set_tier(t: int) -> void:
 	ensure()
+	if is_instance_valid(_env) and TIERS[tier]["glow"] == null:   # the look, the time of day or a cutscene may have changed it since
+		_base["glow"] = _env.glow_enabled
 	tier = clampi(t, 0, NAMES.size() - 1) as Tier
 	save()
 	apply()
+	# on the title and in Options there may be no scene, or one that has gone: a freed object can't be passed on
+	LookSaved.after_tier(_env if is_instance_valid(_env) else null, _sun if is_instance_valid(_sun) else null)
 
 
 static func stream_mul() -> float:
@@ -250,6 +280,14 @@ static func apply() -> void:
 
 static func _pick(tier_value: Variant, base: Variant) -> Variant:
 	return base if tier_value == null else tier_value
+
+
+## One line for the player on what a tier is, for Options > Picture.
+static func say(t: int) -> String:
+	return ["The plainest and quickest: softer picture, no ink outlines, dark windows at night.",
+			"Nearly the full look, for a computer that finds High hard work.",
+			"The full look, a little lighter on the graphics card.",
+			"Everything on."][t]
 
 
 ## One line saying what the tier is, for the debug menu.

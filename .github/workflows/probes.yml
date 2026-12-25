@@ -1,0 +1,54 @@
+# The slower checks (PROBES in tools/run_tests.py) every night on main, and a bot that plays Wickwater's story from
+# arrival to end card with button presses. Also on "Run workflow", and when the list itself changes.
+# Reports only. How-to: docs/recipes/ci.md.
+name: Nightly probes
+
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  push:
+    paths:
+      - tools/run_tests.py
+      - .github/workflows/probes.yml
+  workflow_dispatch:
+
+concurrency:
+  group: probes-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT: ${{ github.workspace }}/../godot/godot
+
+jobs:
+  probes:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [probes, bot]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Get Godot
+        uses: ./.github/actions/godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+
+      - name: Import
+        uses: ./.github/actions/import
+
+      - name: Run them
+        run: |
+          status=0
+          python3 tools/run_tests.py --${{ matrix.part }} > output.txt 2>&1 || status=$?
+          cat output.txt
+          { echo '```'; cat output.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $status

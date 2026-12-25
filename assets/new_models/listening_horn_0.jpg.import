@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/listening_horn_0.jpg-e48cdc8de925d9041bd74514
 
 [params]
 
-compress/mode=1
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.8
 compress/uastc_level=0
@@ -40,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

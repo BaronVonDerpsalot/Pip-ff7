@@ -1,15 +1,20 @@
-# Smoke tests (tests/run_tests.tscn) on every push to any branch, and on "Run workflow" in the Actions tab.
+# Smoke tests (tools/run_tests.py) on every push to any branch that changes more than docs, and on "Run workflow" in the
+# Actions tab.
 # Reports only: no branch protection or required checks, so a red cross never stops a push (DECISIONS, 2026-12-10).
 # How-to: docs/recipes/ci.md.
 name: Tests
 
 on:
   push:
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
   workflow_dispatch:
 
+# A newer push to a branch stops the older run. On main a run that has started always finishes, so main gets its verdict.
 concurrency:
   group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   GODOT_VERSION: 4.7.2
@@ -30,22 +35,22 @@ jobs:
         with:
           version: ${{ env.GODOT_VERSION }}
 
-      # Two imports: the first on a fresh checkout logs "Failed loading resource" for files made during it.
       - name: Import
-        run: |
-          "$GODOT" --headless --path . --import > import.log 2>&1 || { tail -50 import.log; exit 1; }
-          "$GODOT" --headless --path . --import > import.log 2>&1 || { tail -50 import.log; exit 1; }
+        uses: ./.github/actions/import
 
-      # The timeout stops a run that never quits (a scene that swaps the tree out from under the runner).
+      # One Godot per test file, four at a time. A file that never finishes is stopped and named.
       - name: Smoke tests
         run: |
           status=0
-          timeout 15m "$GODOT" --headless --path . res://tests/run_tests.tscn > test-output.txt 2>&1 || status=$?
+          python3 tools/run_tests.py > test-output.txt 2>&1 || status=$?
           cat test-output.txt
           {
             echo '### Smoke tests'
             echo '```'
-            grep -E '^(PASS|FAIL|        [^ (]|[0-9]+ passed)' test-output.txt || echo "No results: Godot stopped early (exit $status)."
+            tail -2 test-output.txt
+            grep -E '^(FAIL|        [^ (])' test-output.txt || true
+            echo
+            grep -E '^PASS' test-output.txt | sort || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit $status

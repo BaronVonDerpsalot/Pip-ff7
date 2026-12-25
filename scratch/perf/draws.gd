@@ -29,11 +29,13 @@ func _run(w: Node) -> void:
 		w.set("_cam_yaw", 0.0)
 		(w.get("_cam") as Camera3D).position = Vector3.ZERO
 		w.call("_update_stream", true)
+		get_viewport().disable_3d = true   # nothing drawn while the streets go up: minutes less in the cloud
 		var quiet := 0
 		while quiet < 6:
 			await get_tree().process_frame
 			(w.get("_cam") as Camera3D).position = Vector3.ZERO
 			quiet = 0 if w.get("_building") or not (w.get("_queue") as Array).is_empty() or not w.call("ground_cover_ready", c) or not w.get("_preloaded") else quiet + 1
+		get_viewport().disable_3d = false
 		await _count(id, "all")
 		if _arg("shots", "") != "":
 			get_viewport().get_texture().get_image().save_png(_arg("shots", "").path_join("%s.png" % id))
