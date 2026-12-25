@@ -10,6 +10,7 @@ const KEEP_S := 25.0     ## someone Pip comes back to within this long is still 
 const READ_S := 0.9      ## a line up for less than this (Pip ran by) wasn't heard, so it can come round again...
 const GLIMPSE_S := 120.0 ## ...but not for this long: half of a line, over and over, is as dull as all of it
 const NEWS_EVERY := 2    ## one passer-by in this many has news, while any is left unheard
+const PLACE_EVERY := 3   ## and one in this many talks about the district they are in
 ## Crowd voices that make sense in any street, by who says them. Each still has to fit (see `_fits`).
 const SHARED := {
 	"any": ["crowd_h1_market_hagglers", "crowd_h1_light_watchers", "crowd_h1_sweethearts", "crowd_h1_band_fans",
@@ -43,12 +44,14 @@ static func sets() -> Array[Dictionary]:
 		if line.is_empty() or line.begins_with("#"):
 			continue
 		if line.begins_with("== "):
-			_sets.append({"id": line.trim_prefix("== "), "when": [] as Array[String], "who": "any", "lines": [] as Array[String]})
+			_sets.append({"id": line.trim_prefix("== "), "when": [] as Array[String], "who": "any", "in": "", "lines": [] as Array[String]})
 		elif line.begins_with("when: "):
 			for check in line.trim_prefix("when: ").split("+", false):
 				(_sets[-1]["when"] as Array[String]).append(check.strip_edges())
 		elif line.begins_with("who: "):
 			_sets[-1]["who"] = line.trim_prefix("who: ")
+		elif line.begins_with("in: "):
+			_sets[-1]["in"] = line.trim_prefix("in: ")
 		else:
 			(_sets[-1]["lines"] as Array[String]).append(line)
 	return _sets
@@ -94,10 +97,13 @@ func _next(n: Dictionary, own: String) -> void:
 		var alone := LONERS.has(who)
 		if _met % NEWS_EVERY == 0 and not alone:
 			line = _fresh(_written(who, true))
+		var here := _written(who, false, district_of(n.get("sq", "")))
+		if line == "" and _met % PLACE_EVERY == 0:
+			line = _fresh(here)
 		if line == "" and not alone:
 			line = _fresh(mine)
 		if line == "":
-			var shared := _written(who, false)
+			var shared := _written(who, false) + here
 			for key: String in ([who] if alone else ["any", who]):
 				for id: String in SHARED.get(key, []):
 					if _fits(n, id):
@@ -125,12 +131,22 @@ func _fits(n: Dictionary, id: String) -> bool:
 	return (s.get("when", []) as Array).all(func(c: String) -> bool: return QuestLog.passes(c))
 
 
-## The lines of the sets that fit `who` and pass now: the news (sets with a `when:`), or the anytime ones. A goose only has its own.
-func _written(who: String, news: bool) -> Array[String]:
+## The district a square or street of Wickwater is in, as `in:` names it: OC, RR, BG, CH, SB, or LM for the Lantern Market, whose
+## squares and streets are plain letters. "" on the roads between districts.
+static func district_of(sq: String) -> String:
+	sq = sq.trim_prefix("st:")
+	if sq == "" or sq.contains(":"):
+		return ""
+	return sq.get_slice(".", 0) if sq.contains(".") else "LM"
+
+
+## The lines of the sets that fit `who` and pass now: the news (sets with a `when:`), or the anytime ones; with `place`, the
+## anytime ones about that district instead. A goose only has its own.
+func _written(who: String, news: bool, place := "") -> Array[String]:
 	var out: Array[String] = []
 	for s in sets():
 		var checks: Array[String] = s["when"]
-		if checks.is_empty() == news or not (s["who"] == who or (s["who"] == "any" and not LONERS.has(who))):
+		if s["in"] != place or checks.is_empty() == news or not (s["who"] == who or (s["who"] == "any" and not LONERS.has(who))):
 			continue
 		var ok := true
 		for check in checks:

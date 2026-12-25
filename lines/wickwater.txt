@@ -967,6 +967,17 @@ Dorrit: ...Quieter, please. That's the Organ you're shouting at, and it's asleep
 == wk_dorrit_again
 Dorrit: The Organ's got seven hundred and four pipes. I've counted twice. The second time I got a different number, so I don't tell people.
 
+== wk_dorrit_murk
+# THE-330
+Dorrit: There's sludge on my pipes! Grey sludge! I only did them this morning!
+Dorrit: I'm not leaving. If it wants these pipes, it can bring its own cloth.
+
+== wk_dorrit_late
+# THE-330: after the finale
+Dorrit: I've polished all the sludge off. It came up lovely underneath. I'm not going to say thank you to it.
+Pip [happy]: I'll say it! Thank you, SLUDGE!
+Dorrit: Please don't. It might come back for more.
+
 == wk_wendle_hello
 Wendle: Shh. I'm fishing.
 Pip [surprised]: Where's your rod?
@@ -976,6 +987,17 @@ Wendle: Mostly "shh".
 
 == wk_wendle_again
 Wendle: I nearly had a fish just now. It said "excuse me", so I let it go.
+
+== wk_wendle_murk
+# THE-330
+Wendle: The fish have stopped talking. All of them, all at once. I don't like it.
+Wendle: I'll stay here with them. Somebody ought to.
+
+== wk_wendle_late
+# THE-330: after the finale
+Wendle: The fish are talking again. I can hardly get a word in.
+Pip [happy]: What are they saying?
+Wendle: They're saying it was them. They say they scared it off.
 
 == wk_tamsin_hello
 Tamsin: Sit down, dear, the bench is free. The scarf is not. It's for somebody.
@@ -1020,6 +1042,16 @@ Pip [happy]: Three! All of you, home.
 == wk_tamsin_again
 Tamsin: The scarf's longer than the bench now. I still don't know who it's for.
 
+== wk_tamsin_murk
+# THE-330
+Tamsin: Keep your hat on, dear, there's sludge about. I can see you coming. It's the only nice thing out there to look at.
+
+== wk_tamsin_late
+# THE-330: after the finale
+Tamsin: I wrapped my scarf round the whole street when that sludge came, to keep us all warm. So now I know who it was for.
+Pip [happy]: Who?
+Tamsin: Everybody, dear. It wasn't long enough.
+
 # Reed Row: two named villagers (brainstorm wording; THE-218 rollout)
 == wk_hobb_hello
 Hobb: Reeds. Cut at dawn, bundled by noon, argued over by tea.
@@ -1028,6 +1060,17 @@ Hobb: The customers. Too long, too short, too green. They're reeds!
 
 == wk_hobb_again
 Hobb: Fourteen bundles of reeds, and not one will lie flat.
+
+== wk_hobb_murk
+# THE-330
+Hobb: Fourteen bundles of reeds, I had. That sludge has gone grey over nine of them.
+Hobb: I've had customers like that. You just stand still and don't give it a discount.
+
+== wk_hobb_late
+# THE-330: after the finale
+Hobb: A lady wants to buy the reeds that went grey in the sludge. She says they're unusual.
+Pip [happy]: Are you going to sell them?
+Hobb: I've put the price up.
 
 == wk_pim_hello
 Pim: Oh! Don't step there. Or there. Or... actually that's fine. I'm hiding.
@@ -1038,6 +1081,18 @@ Pim: ...Well. That's the first time anyone's been so quick.
 
 == wk_pim_again
 Pim: Shh, I'm hiding again. You can stand next to me. That counts as helping.
+
+== wk_pim_murk
+# THE-330
+Pim: Is it still out there, the grey stuff? I'm hiding. Properly this time. It's not as much fun.
+Pip [worried]: I'll go and look.
+Pim: ...You'd better be the best at it.
+
+== wk_pim_late
+# THE-330: after the finale
+Pim: I hid from the sludge, and it didn't find me! Nobody can say I'm not good at it now!
+Pip [happy]: You're the BEST at it!
+Pim: I know. I only came out because I needed a wee.
 
 # THE-245: the light in the bluebells (side quest). Draft wording. She is never named, and her face is never described.
 # "A voice" is hers: her phrases play with an echo, one a line, and each line in the glade shows a little more of her
@@ -1090,6 +1145,16 @@ Fenwick: No. But you may hold the towel. Gently. It's had a long day.
 == wk_fenwick_again
 Fenwick: One towel each. That's the rule. Otherwise there's nothing left in my shell but me.
 
+== wk_fenwick_murk
+# THE-330
+Fenwick: There's a grey sludge coming up the path, and it hasn't wiped anything. I've brought the towels in.
+Fenwick: Get in the shell, all of you! Not you, dear, you won't fit. I'm talking to the towels.
+
+== wk_fenwick_late
+# THE-330: after the finale
+Fenwick: The whole village wanted a bath, after that sludge. Every towel I own went out at once.
+Fenwick: I stood here with an empty shell. I've never felt so light. I nearly took off.
+
 == wk_barnaby_hello
 Barnaby: Shh. I'm having a soak, and I've got to the good part.
 Pip [surprised]: Which part?
@@ -1097,6 +1162,17 @@ Barnaby: The part where nothing's happening. It goes on for hours. Best part of 
 
 == wk_barnaby_again
 Barnaby: I'm still soaking, and it's still the good part. Come back in an hour.
+
+== wk_barnaby_murk
+# THE-330
+Barnaby: The water's gone cold. All the lamps went out, and then the water went cold.
+Barnaby: I'm staying in. If I get out, it's won.
+
+== wk_barnaby_late
+# THE-330: after the finale
+Barnaby: Did I miss something? There was a lot of shouting, and then a smell, and then the water went warm again.
+Pip [happy]: That was the SLUDGE! And me!
+Barnaby: Which bit was you? No. Don't tell me. I'm sitting in it.
 
 == wk_tuppence_hello
 Tuppence: Shh. Sorry. I play the triangle. I've got one note in the whole tune, and it isn't for ages. I'm counting so I don't miss it.
@@ -1106,6 +1182,17 @@ Tuppence: Go on, then. You do the next ten. Quietly.
 == wk_tuppence_again
 Tuppence: Still counting. It's nearly my note. I'm so excited I might ping.
 
+== wk_tuppence_murk
+# THE-330
+Tuppence: It's gone so quiet. I'm still counting. If I stop, there won't be any tune left at all.
+Pip [happy]: You keep going! I'll be quick!
+
+== wk_tuppence_late
+# THE-330: after the finale
+Tuppence: I did it! I played my note! I went ting!
+Pip [happy]: I heard it!
+Tuppence: Everybody heard it! It was a bit early! It was about an hour early!
+
 == wk_ottoline_hello
 Ottoline: I'm having a picnic. I started it yesterday.
 Pip [happy]: Is it nearly finished?
@@ -1113,6 +1200,17 @@ Ottoline: I've had one sandwich. I'm not going to rush the second.
 
 == wk_ottoline_again
 Ottoline: I'm on the cucumber sandwich now. This picnic could take all week. The bank is very comfortable, and nobody here is in a hurry except you.
+
+== wk_ottoline_murk
+# THE-330
+Ottoline: There's something grey coming up the bank, dear. I've started running away.
+Pip [worried]: You haven't moved!
+Ottoline: I've only just started.
+
+== wk_ottoline_late
+# THE-330: after the finale
+Ottoline: I ran away from the sludge, dear, as fast as I could. By the time I'd got to the edge of my blanket, you'd fixed it.
+Ottoline: So I ran back. I'm worn out.
 
 # Lantern Market: two named villagers (brainstorm wording, not quest givers; THE-244)
 == wk_vesper_hello
@@ -1123,6 +1221,17 @@ Vesper: That's because I'm very good at it. You only notice the ones I miss.
 == wk_vesper_again
 Vesper: Every lantern on this row is mine to look after. That one at the end never lights first time.
 
+== wk_vesper_murk
+# THE-330
+Vesper: Somebody's put out my whole row, dear. Every lantern. I trimmed those by hand.
+Vesper: I can see perfectly well in the dark. It's everybody else I'm worried about. You go carefully.
+
+== wk_vesper_late
+# THE-330: after the finale
+Vesper: They're all lit again, dear, the whole row. Even that one at the end that never lights first time.
+Pip [happy]: Did it light first time?
+Vesper: It lit before the others. It's been unbearable ever since.
+
 == wk_gideon_hello
 Gideon: These steps. Forty up. Forty down. I count them every day, in case one has moved.
 Pip [surprised]: Can steps move?
@@ -1130,6 +1239,16 @@ Gideon: I counted forty-one once. I've been checking ever since.
 
 == wk_gideon_again
 Gideon: Forty steps again today. That's a relief.
+
+== wk_gideon_murk
+# THE-330
+Gideon: The sludge has covered my bottom six steps. So that's thirty-four. Thirty-three. I don't like counting this way.
+
+== wk_gideon_late
+# THE-330: after the finale
+Gideon: Forty steps. All of them there, all of them clean. I went up and down three times, just to say hello.
+Pip [happy]: So you did a hundred and TWENTY!
+Gideon: Two hundred and forty. You forgot down. People always forget down.
 
 # --- Signs about the village ---------------------------------------------------------------------------------------
 
