@@ -47,6 +47,10 @@ Meshy's bones the kit's names, and cuts triangles as far as the shape allows. It
 | Characters | `meshy-t2.5` + `meshy-n1`, then `rig_model` | 15 + 5 |
 | Wells, carts, plain boxes | TRELLIS.2 on a pod; it tore the curved roofs (`house-models.md`) | pod time |
 
+**Look at a T3 model from all sides before using it** (2026-12-25): the bakery (`town3d/shop`, 30,000 triangles, 23,125 after
+`ready.py`) came back from T3 at 6,930 with pieces of wall and roof missing, so it wasn't used. The bathhouse was fine. The front
+and Meshy's thumbnail hardly show it: photograph it with `side_by_side.tscn` at `--yaw=-35` and `--yaw=145`.
+
 Why not T3 for everything: the T3 bathhouse is 5,696 triangles, and the t2.5 one we already had goes to 8,870 for
 free with nothing visible lost, and to 5,699 (`--target`) with only small trim missing. Prices from Meshy's own balance call, 2026-12-25; look again before a batch.
 
