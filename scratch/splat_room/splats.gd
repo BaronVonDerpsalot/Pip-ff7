@@ -12,6 +12,8 @@ var share := 1.0:
 	set(value):
 		share = value
 		_mat.set_shader_parameter("faintest", 0.008 if share > 0.9 else 0.016 if share > 0.4 else 0.025)
+## Splats nearer the camera than this aren't drawn.
+var near := 0.12
 var sort_ms := 0.0
 var cell := 0.05
 var origin := Vector2.ZERO
@@ -110,7 +112,7 @@ func follow(camera: Camera3D) -> void:
 	var ty := tan(deg_to_rad(camera.fov) * 0.5)
 	var view := PackedFloat32Array([t.origin.x, t.origin.y, t.origin.z, t.basis.x.x, t.basis.x.y, t.basis.x.z,
 		t.basis.y.x, t.basis.y.y, t.basis.y.z, -t.basis.z.x, -t.basis.z.y, -t.basis.z.z,
-		ty * screen.x / screen.y, ty, 0.12, count * share])
+		ty * screen.x / screen.y, ty, near, count * share])
 	_task = WorkerThreadPool.add_task(_sort.bind(view), true)
 
 
