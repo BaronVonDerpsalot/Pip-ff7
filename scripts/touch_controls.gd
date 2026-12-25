@@ -44,6 +44,11 @@ func _ready() -> void:
 
 ## Touch positions reach _input already on the 1920x1080 canvas, letterbox taken off.
 func _input(event: InputEvent) -> void:
+	# Someone playing on a pad doesn't need the buttons over the picture. A touch brings them back.
+	if visible and _is_pad(event):
+		for index: int in _held.keys() + [_stick_touch]:
+			_release(index)
+		visible = false
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if not visible:
@@ -59,6 +64,13 @@ func _input(event: InputEvent) -> void:
 		if drag.index == _stick_touch:
 			_move_stick(drag.position)
 			get_viewport().set_input_as_handled()
+
+
+## A pad button, or a stick pushed well past its rest.
+func _is_pad(event: InputEvent) -> bool:
+	if event is InputEventJoypadButton:
+		return event.pressed
+	return event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5
 
 
 func _press(index: int, pos: Vector2) -> void:
