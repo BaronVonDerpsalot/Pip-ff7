@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Gets a cloud container (or any Linux machine) ready to run the game: Godot at ../godot/godot, and the project imported,
-# starting from the import GitHub keeps for main, so it takes under a minute in place of five. Safe to run again.
+# starting from the import GitHub keeps for main, so it takes about a minute in place of five. Safe to run again.
 # How-to: docs/recipes/ci.md, "Run them yourself".
 #   tools/cloud_setup.sh                 Godot and the import
 #   tools/cloud_setup.sh --templates     also the export templates, for tools/build/build.sh

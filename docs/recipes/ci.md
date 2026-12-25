@@ -4,9 +4,9 @@ What runs on GitHub by itself, where to see it, and how to change it. Why it onl
 
 ## Run them yourself
 - **Getting a cloud thread ready:** `tools/cloud_setup.sh` (add `--templates` to export builds) fetches Godot to `../godot/godot`
-  and starts from the import GitHub keeps for main, so it's under a minute in place of five. Then `export GODOT=$PWD/../godot/godot`.
+  and starts from the import GitHub keeps for main, so it takes about a minute in place of five. Then `export GODOT=$PWD/../godot/godot`.
 - **Tests:** `python3 tools/run_tests.py`, or `python3 tools/run_tests.py screens ui` for the files with those words in their names.
-  Each test file gets a Godot and a `user://` of its own, four at a time, so real saves are never touched. It works on the PC too.
+  Each test file gets a Godot and a `user://` of its own, four at a time (all of them: under four minutes), so real saves are never touched. It works on the PC too.
 - **Probes:** `python3 tools/run_tests.py --probes`, or name some: `--probes save guide`. `--probes --list` says what each checks
   and how long it takes. `--bot` plays Wickwater's story and the Prologue in four stretches side by side, about six minutes.
 - While working, run only what your change touches. GitHub runs the rest on the push.
