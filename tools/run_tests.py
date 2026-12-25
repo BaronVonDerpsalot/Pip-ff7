@@ -4,7 +4,8 @@
     python3 tools/run_tests.py                    every test, one Godot per file
     python3 tools/run_tests.py screens ui         only test files with these in their names
     python3 tools/run_tests.py --probes           every probe in PROBES below (long: `--list` shows how long)
-    python3 tools/run_tests.py --probes story save    only these
+    python3 tools/run_tests.py --probes routines      only these
+    python3 tools/run_tests.py --bot                  the playthrough bot plays all of Wickwater, in stretches side by side
 
 Godot is $GODOT, or the usual places. Each run gets a user:// of its own, so nothing touches real saves and no run sees
 another's. Exit code 1 if anything failed; the full logs of failures are kept and named.
@@ -33,6 +34,15 @@ WICK, MARKET = "res://scenes/wickwater_3d.tscn", "res://scenes/lantern_market_3d
 PROBES = [
     ("routines", WICK, ["--routines"], 330, "every villager's day in every square: nobody stuck, and the cost of a frame"),
     ("probe", WICK, ["--probe"], 160, "the whole region: roads walk through, squares build, exits work"),
+]
+
+
+BOT = "res://tools/playthrough_bot/bot.tscn"
+BOTS = [
+    ("bot-arrival", BOT, ["--bot", "--from=wickwater", "--until=wk_festival_prep"], 300, "Wickwater's first two chapters"),
+    ("bot-festival", BOT, ["--bot", "--jump=wk_festival_prep", "--until=wk_visitors"], 400, "the festival and its preparations"),
+    ("bot-finale", BOT, ["--bot", "--jump=wk_visitors"], 400, "the visitors, the murk and the road out"),
+    ("bot-marsh", BOT, ["--bot", "--from=marsh"], 60, "the Prologue after the fakeout"),
 ]
 
 
@@ -79,11 +89,11 @@ def run_probe(godot, work, job):
     name, scene, args, usual, _what = job
     limit = max(240, usual * 4)
     text, code, took = play(godot, ["--fixed-fps", "60", scene, "--", *args], work / name, limit)
-    bad = list(dict.fromkeys(l.strip() for l in text.splitlines() if re.match(r"\s*FAIL\b|SCRIPT ERROR|PROBE RESULT FAIL", l)))
-    passes = len(re.findall(r"^\s*PASS\b", text, re.M))
+    bad = list(dict.fromkeys(l.strip() for l in text.splitlines() if re.search(r"\bFAIL\b|SCRIPT ERROR", l)))
+    passes = len(re.findall(r"^.*\bPASS\b", text, re.M))
     if code is None:
         bad.append(f"never finished ({limit} s)")
-    elif not passes and "PROBE RESULT PASS" not in text:
+    elif not passes:
         bad.append(f"checked nothing (exit {code})")
     lines = [f"{'FAIL' if bad else 'PASS'}  {name}: {took:.0f} s, {passes} checks passed"]
     lines += ["        " + l[:220] for l in bad[:8]] + ([f"        and {len(bad) - 8} more"] if len(bad) > 8 else [])
@@ -94,14 +104,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("names", nargs="*")
     ap.add_argument("--probes", action="store_true")
+    ap.add_argument("--bot", action="store_true")
     ap.add_argument("--list", action="store_true", help="only say what would run")
     ap.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 2))
     a = ap.parse_args()
-    if a.probes:
-        jobs = [p for p in PROBES if not a.names or p[0] in a.names]
-        unknown = set(a.names) - {p[0] for p in PROBES}
+    if a.probes or a.bot:
+        known = (PROBES if a.probes else []) + (BOTS if a.bot else [])
+        jobs = sorted((p for p in known if not a.names or p[0] in a.names), key=lambda p: -p[3])
+        unknown = set(a.names) - {p[0] for p in known}
         if unknown:
-            sys.exit(f"No probe called {', '.join(sorted(unknown))}. There are: {', '.join(p[0] for p in PROBES)}")
+            sys.exit(f"Nothing called {', '.join(sorted(unknown))}. There are: {', '.join(p[0] for p in known)}")
     else:
         found = sorted(p.stem for p in (ROOT / "tests").glob("test_*.gd"))
         jobs = [n for n in SLOW if n in found] + [n for n in found if n not in SLOW]
@@ -117,7 +129,7 @@ def main():
         sys.exit("The project isn't imported yet: run Godot with --headless --path . --import, twice.")
     work = pathlib.Path(tempfile.mkdtemp(prefix="piptests-"))
     start, passed, failed, times = time.time(), 0, 0, []
-    run = run_probe if a.probes else run_test
+    run = run_probe if a.probes or a.bot else run_test
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:
         for done in concurrent.futures.as_completed([pool.submit(run, godot, work, j) for j in jobs]):
             name, ok, bad, took, lines, warnings = done.result()
