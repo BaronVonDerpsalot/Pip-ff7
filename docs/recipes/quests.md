@@ -190,3 +190,5 @@ view). Beside the target the bottom of the screen names it with the Talk button.
 - **Something Pip wears** (2026-12-24, Tamsin's hat): `scripts/pip_hat.gd` rides his head bone, and `PipFace.wake` / `PipLive3D` put it on
   every 3D Pip, so a new wearable is a model fitted to `pip_live.glb`'s rest pose and an item with `use="hat"`-style toggling.
   Probe: `tools/quests/hat_probe.tscn -- --hat`.
+- **Say who, what and where** (2026-12-22, the user's play notes on the market quests): the words that start a quest should be
+  welcoming and explicit: who wants it, what they want, where to go. Assume the player knows none of the lore.

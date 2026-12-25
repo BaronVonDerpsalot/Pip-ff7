@@ -197,31 +197,10 @@ func _copy() -> void:
 		_voice.pitch_scale = PITCHES[o["who"]]
 		_voice.volume_db = -5.0
 		_voice.play()
-		_puff((o["body"] as Node3D).global_position - (o["body"] as Node3D).global_basis.z.normalized() * 0.15)
+		FartFolk.puff(self, (o["body"] as Node3D).global_position - (o["body"] as Node3D).global_basis.z.normalized() * 0.15)
 		var tween := create_tween()
 		tween.tween_method(func(k: float) -> void: o["jump"] = sin(k * PI) * 0.2, 0.0, 1.0, 0.22)
 		await get_tree().create_timer(FART_GAP if o["who"] < ALL - 2 else 0.55).timeout   # Five needs a moment
-
-
-func _puff(at: Vector3) -> void:
-	var puff := MeshInstance3D.new()
-	var ball := SphereMesh.new()
-	ball.radius = 0.11
-	ball.height = 0.2
-	puff.mesh = ball
-	var gas := StandardMaterial3D.new()
-	gas.albedo_color = Color(0.72, 0.86, 0.42, 0.75)
-	gas.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	gas.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	puff.material_override = gas
-	puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(puff)
-	puff.global_position = at
-	var tween := create_tween().set_parallel()
-	tween.tween_property(puff, "scale", Vector3.ONE * 2.6, 0.9)
-	tween.tween_property(puff, "position:y", puff.position.y + 0.35, 0.9)
-	tween.tween_property(gas, "albedo_color:a", 0.0, 0.9)
-	tween.chain().tween_callback(puff.queue_free)
 
 
 func peep(at: Vector3) -> void:

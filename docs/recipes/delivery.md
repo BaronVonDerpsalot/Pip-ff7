@@ -43,6 +43,16 @@ Each build also stamps the gift copy and keeps it in `../builds/gift-base/`, so 
 - **Windows:** run the .exe. It opens a 1280×720 window on the marsh.
 - **Both, Pip's looks:** walk him and check that he takes on the light at his feet, casts his own soft shadow (none on water), shows a reflection only inside water with a ring when he steps in, hides behind the boardwalk and stream bridge posts, and that reeds, willow fronds and water move on every screen.
 
+## Android build
+An APK for a phone or a Fire TV Stick on Fire OS (THE-328): the Prologue and Wickwater, both ARM chips, Compatibility renderer. No touch versions of menus or minigames, so play with a Bluetooth pad.
+- `GODOT=... ANDROID_HOME=... tools/android/build_apk.sh <keystore> [out.apk]` makes a debug test copy. It builds from a copy of the repo, so the ETC2/ASTC setting and the "Android" preset never reach `project.godot`, `export_presets.cfg` or Christine's Windows build.
+- `build_apk.sh --gift <keystore> [out.apk] [save folder]` makes her copy: release export, debug tools off, named "Pip FF7". A save folder (her PC's `%APPDATA%\Godot\app_userdata\Pip FF7\saves`) is brought over on the first start (`tools/android/seed_save.gd`), without writing over anything on the phone.
+- Private music goes in only if `local_music/` is in the folder built from, which a fresh cloud clone lacks.
+- **Updates:** build again and install over the top; saves stay. It must be signed with the same keystore, or the old app has to be removed first, which loses the saves. Her copy's keystore is `android/christine.keystore` in the hsm project's files. Keep a copy on the PC; never commit it. Her copy also updates itself over the internet (`updates.md`, "Her phone"); a new APK is needed only for what a patch can't change.
+- A cloud thread has a JDK. Get `platform-tools` and `build-tools;35.0.1` with `sdkmanager` (the command-line tools zip from dl.google.com), and `android_*` from the export templates.
+- About 470 MB.
+- **Gotcha** (2026-12-25): a `.gdignore` in a folder keeps it out of the export even when `include_filter` names it.
+
 ## itch.io
 - Upload the web zip as an HTML game and tick "This file will be played in the browser". Use a 1280×720 viewport with the fullscreen button on, and leave "SharedArrayBuffer support" off, since the build is single-threaded.
 - Keep the page private: Draft (secret link) or Restricted (password). Christine only gets finished products (`DECISIONS.md`).

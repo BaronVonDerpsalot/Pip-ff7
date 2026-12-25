@@ -1,0 +1,20 @@
+{
+	"no": 215,
+	"who": "me",
+	"title": "A bubble in the mud by the lily pads",
+	"look": [
+		"Go up to the bubble at the edge of the pool, on the left, and poke it a few times.",
+		"Fart near it too. Is it funny, and does it look like mud?"
+	],
+	"pr": 739,
+	"card": "THE-334",
+	"added": "2026-12-25",
+	"order": 22,
+	"jump": {
+		"scene": "res://scenes/screens/m1_lilypad_pool_morning_01.tscn",
+		"marsh_3d": true,
+		"flags": {
+			"prologue": true
+		}
+	}
+}

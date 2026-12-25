@@ -1460,6 +1460,7 @@ const MOMENTS := {
 
 
 const AT_PIANO := 1.0e6   # skip it while Pip is playing
+const BY_TALK := -2.0     # don't skip: start it by talking to whoever it `needs:`, not by walking onto its spot
 
 ## Probe (`-- --moments [--only=a,b]`): each district's moment starts by itself, plays to the end and hands everything back; and Cancel
 ## skips it, a second or so in and again halfway, with the story just as far on and nothing left behind.
@@ -1479,8 +1480,9 @@ func _moments_probe() -> void:
 			_check(MOMENTS.has(id), "%s is in MOMENTS" % id)
 			continue
 		var m: Dictionary = MOMENTS[id]
-		for skip_at: float in [-1.0, 1.2, 9.0] + ([AT_PIANO] if m.has("piano") else []):
-			var how := "played" if skip_at < 0.0 else ("skipped at the piano" if skip_at == AT_PIANO else "skipped after %.0f s" % skip_at)
+		for skip_at: float in [-1.0, 1.2, 9.0] + ([AT_PIANO] if m.has("piano") else []) + ([BY_TALK] if t.has("needs") else []):
+			var talked := skip_at == BY_TALK
+			var how := "talked into" if talked else ("played" if skip_at < 0.0 else ("skipped at the piano" if skip_at == AT_PIANO else "skipped after %.0f s" % skip_at))
 			GameState.reset()
 			QuestLog.refresh(true)
 			StorySpine.jump(m["chapter"])
@@ -1503,8 +1505,12 @@ func _moments_probe() -> void:
 			await _story.cinema._rest_step(["on", "0"])   # what rests his eyes stays on him for good, so it's there before the count
 			await _story.cinema._rest_step(["off", "0"])
 			var kids := _pip.find_children("*", "", true, false).size()
-			_story.check_triggers(at)
-			_check(_story.busy and GameState.get_flag("cutscene:" + id) == true, "%s: starts" % id)
+			if talked:
+				_check(await _go_to_npc(m["npc"], where[m["npc"]]), "%s: reached off its spot" % id)
+				_story.talk(m["npc"])
+			else:
+				_story.check_triggers(at)
+			_check(_story.busy and GameState.get_flag("cutscene:" + id) == true, "%s, %s: starts" % [id, how])
 			var s := 0.0
 			while _story.busy and s < 200.0:
 				if skip_at >= 0.0 and s >= skip_at or skip_at == AT_PIANO and _story.cinema.night != null and _story.cinema.night._state == "playing":

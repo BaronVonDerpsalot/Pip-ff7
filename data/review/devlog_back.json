@@ -1,0 +1,15 @@
+{
+ "no": 208,
+ "who": "me",
+ "title": "Dev log: your back bends, then breaks",
+ "look": [
+  "Play the dev log. Do you bend like a person until the changelog says your back broke, a few lines before the 3D one? Is it the shorter timing you wanted? Watch past the plane for the cans."
+ ],
+ "pr": 725,
+ "card": "THE-179",
+ "added": "2026-12-25",
+ "order": 41,
+ "jump": {
+  "scene": "res://scenes/devlog_credits.tscn"
+ }
+}

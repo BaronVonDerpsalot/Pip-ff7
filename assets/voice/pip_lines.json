@@ -1,0 +1,1485 @@
+{
+ "_how": "Pip's hellos and fart lines, for the voice studio AND the game (scripts/pip_voice.gd): a line plays, and its words show over him, once it has a recording. Add a line here and it is on the studio's list. `when` says what sets it off (docs/recipes/hello.md). Ids never change once recorded, and never end in _ and a number.",
+ "parts": [
+  {
+   "id": "hi",
+   "name": "Hello 1: chirpy",
+   "why": "The everyday hello, to anybody at all. Bright, and pleased to have found a person.",
+   "lines": [
+    {
+     "id": "hello_l1",
+     "say": "Hello!",
+     "how": "Level 1: chirpy. Delighted to have found a person.",
+     "takes": 5,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hello_hi",
+     "say": "Hiya!",
+     "how": "Level 1 variation. Small and bright.",
+     "takes": 3,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_there",
+     "say": "Hello there!",
+     "how": "Bright and simple.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_hoihoi",
+     "say": "Hoi hoi!",
+     "how": "Two quick bounces.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_you",
+     "say": "Hello, you!",
+     "how": "As if you'd been hoping it was them.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_hihihi",
+     "say": "Hi! Hi! Hi!",
+     "how": "Three in a row, each one happier.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_impip",
+     "say": "Hello! I'm Pip!",
+     "how": "Proud of both facts.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_person",
+     "say": "Ooh! A person! Hello!",
+     "how": "Best thing you've found all day.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_meetyou",
+     "say": "Lovely to meet you!",
+     "how": "Your very best manners.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_morning",
+     "say": "Good morning! Or the other one!",
+     "how": "No idea what time it is. Not worried.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_howdo",
+     "say": "How do you do!",
+     "how": "Posh. Doing an impression of a grown-up.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_howdoi",
+     "say": "How do I do! No. How do YOU do!",
+     "how": "Muddled, then fixed, then proud.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_justhello",
+     "say": "Hello! That's all!",
+     "how": "Said it, job done.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_saving",
+     "say": "I've been saving this one. HELLO!",
+     "how": "Quiet build-up, then let it go.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_busy",
+     "say": "Hello! Are you busy?",
+     "how": "Hopeful.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_face",
+     "say": "Hello! What a good face!",
+     "how": "Completely sincere.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_doing",
+     "say": "Hello! What are we doing?",
+     "how": "You've already joined in.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_itsme",
+     "say": "Hello! It's me!",
+     "how": "As if they'd been waiting for you.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_feet",
+     "say": "Hello! And hello to your feet!",
+     "how": "Up to them, then down to the floor.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_sing",
+     "say": "Hel-lo-o-o!",
+     "how": "Sung, up and down like a doorbell.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_mouthful",
+     "say": "Hewwo!",
+     "how": "As if your mouth is full.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_breath",
+     "say": "(puffed out) Hello! I ran!",
+     "how": "Out of breath, delighted to have made it.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    },
+    {
+     "id": "hi_secret",
+     "say": "(whispered) Hello!",
+     "how": "A secret hello, just for them.",
+     "takes": 2,
+     "when": [
+      "hello1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "again",
+   "name": "Hello 1: people he has met already",
+   "why": "For anyone Pip has already said hello to.",
+   "lines": [
+    {
+     "id": "again_hello",
+     "say": "Hello again!",
+     "how": "Just as pleased as the first time.",
+     "takes": 2,
+     "when": [
+      "again"
+     ]
+    },
+    {
+     "id": "again_me",
+     "say": "It's me again!",
+     "how": "Good news for everybody.",
+     "takes": 2,
+     "when": [
+      "again"
+     ]
+    },
+    {
+     "id": "again_you",
+     "say": "You again! Brilliant!",
+     "how": "What are the chances?",
+     "takes": 2,
+     "when": [
+      "again"
+     ]
+    },
+    {
+     "id": "again_back",
+     "say": "I came back!",
+     "how": "They must have been worried.",
+     "takes": 2,
+     "when": [
+      "again"
+     ]
+    },
+    {
+     "id": "again_miss",
+     "say": "Did you miss me?",
+     "how": "You've been gone about a minute.",
+     "takes": 2,
+     "when": [
+      "again"
+     ]
+    },
+    {
+     "id": "again_another",
+     "say": "Here's another hello! Hello!",
+     "how": "Handing it over like a present.",
+     "takes": 2,
+     "when": [
+      "again"
+     ]
+    },
+    {
+     "id": "again_still",
+     "say": "Still me!",
+     "how": "Cheerful. Just checking in.",
+     "takes": 2,
+     "when": [
+      "again"
+     ]
+    },
+    {
+     "id": "again_friends",
+     "say": "Hello, old friend!",
+     "how": "You met this morning.",
+     "takes": 2,
+     "when": [
+      "again"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cheek",
+   "name": "Hello 2: cheeky",
+   "why": "They ignored the last one. You know they heard you.",
+   "lines": [
+    {
+     "id": "hello_l2",
+     "say": "Hel-LOOO?",
+     "how": "Level 2: cheeky, slightly insolent. You know they heard you.",
+     "takes": 5,
+     "when": [
+      "hello2"
+     ]
+    },
+    {
+     "id": "cheek_yoohoo",
+     "say": "Yoo-hoo!",
+     "how": "Sing-song, with a wave in it.",
+     "takes": 2,
+     "when": [
+      "hello2"
+     ]
+    },
+    {
+     "id": "cheek_isaid",
+     "say": "I said, hello.",
+     "how": "Patient. Very patient.",
+     "takes": 2,
+     "when": [
+      "hello2"
+     ]
+    },
+    {
+     "id": "cheek_anybody",
+     "say": "Anybody in there?",
+     "how": "Peering into their ear.",
+     "takes": 2,
+     "when": [
+      "hello2"
+     ]
+    },
+    {
+     "id": "cheek_psst",
+     "say": "Psst! Hello!",
+     "how": "A loud whisper.",
+     "takes": 2,
+     "when": [
+      "hello2"
+     ]
+    },
+    {
+     "id": "cheek_ahem",
+     "say": "Ahem. Hello.",
+     "how": "A big pretend cough first.",
+     "takes": 2,
+     "when": [
+      "hello2"
+     ]
+    },
+    {
+     "id": "cheek_seeyou",
+     "say": "I can see you!",
+     "how": "Sing-song. Caught them.",
+     "takes": 2,
+     "when": [
+      "hello2"
+     ]
+    },
+    {
+     "id": "cheek_small",
+     "say": "Was that one too small? HELLO!",
+     "how": "Kind question, then a bigger one.",
+     "takes": 2,
+     "when": [
+      "hello2"
+     ]
+    },
+    {
+     "id": "cheek_wait",
+     "say": "I'll wait.",
+     "how": "Settling in. You have all day.",
+     "takes": 2,
+     "when": [
+      "hello2"
+     ]
+    },
+    {
+     "id": "cheek_post",
+     "say": "Are you a post?",
+     "how": "Honestly asking.",
+     "takes": 2,
+     "when": [
+      "hello2"
+     ]
+    },
+    {
+     "id": "cheek_knock",
+     "say": "Knock knock! Hello!",
+     "how": "Doing the knocking with your voice.",
+     "takes": 2,
+     "when": [
+      "hello2"
+     ]
+    },
+    {
+     "id": "cheek_ears",
+     "say": "Hello, ears!",
+     "how": "Skipping them and talking straight to the ears.",
+     "takes": 2,
+     "when": [
+      "hello2"
+     ]
+    },
+    {
+     "id": "cheek_yourgo",
+     "say": "I said hello. Now it's your go.",
+     "how": "Explaining the rules, kindly.",
+     "takes": 2,
+     "when": [
+      "hello2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "loud",
+   "name": "Hello 3: LOUD",
+   "why": "The one that knocks them over. Move back from the mic.",
+   "lines": [
+    {
+     "id": "hello_l3",
+     "say": "HELLO!?!",
+     "how": "Level 3: insolent and insistent. Enough to knock someone over backwards.",
+     "takes": 5,
+     "when": [
+      "hello3"
+     ]
+    },
+    {
+     "id": "loud_three",
+     "say": "HELLO! HELLO! HELLO!",
+     "how": "Each one bigger than the last.",
+     "takes": 2,
+     "when": [
+      "hello3"
+     ]
+    },
+    {
+     "id": "loud_oi",
+     "say": "OI! HELLO!",
+     "how": "Right across a field.",
+     "takes": 2,
+     "when": [
+      "hello3"
+     ]
+    },
+    {
+     "id": "loud_please",
+     "say": "HELLO, PLEASE!",
+     "how": "Still remembering his manners.",
+     "takes": 2,
+     "when": [
+      "hello3"
+     ]
+    },
+    {
+     "id": "loud_saying",
+     "say": "I'M SAYING HELLO!",
+     "how": "In case that wasn't clear.",
+     "takes": 2,
+     "when": [
+      "hello3"
+     ]
+    },
+    {
+     "id": "loud_wakey",
+     "say": "WAKEY WAKEY!",
+     "how": "Jolly, and much too loud.",
+     "takes": 2,
+     "when": [
+      "hello3"
+     ]
+    },
+    {
+     "id": "loud_long",
+     "say": "HELLOOOOOOOOO!",
+     "how": "Go until you run out of air.",
+     "takes": 2,
+     "when": [
+      "hello3"
+     ]
+    },
+    {
+     "id": "loud_hoi",
+     "say": "HOI! HOI! HOI!",
+     "how": "Like a very keen seal.",
+     "takes": 2,
+     "when": [
+      "hello3"
+     ]
+    },
+    {
+     "id": "loud_onepip",
+     "say": "IT'S PIP! HELLO!",
+     "how": "Announcing yourself to the whole village.",
+     "takes": 2,
+     "when": [
+      "hello3"
+     ]
+    },
+    {
+     "id": "loud_wind",
+     "say": "Hel... hel... HELLO!",
+     "how": "Wind it up like a sneeze.",
+     "takes": 2,
+     "when": [
+      "hello3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gotone",
+   "name": "They finally said hello back",
+   "why": "Straight after a loud one has worked and they've picked themselves up.",
+   "lines": [
+    {
+     "id": "gotone_there",
+     "say": "There it is!",
+     "how": "Delighted. You knew they had one in there.",
+     "takes": 2,
+     "when": [
+      "answered"
+     ]
+    },
+    {
+     "id": "gotone_thanks",
+     "say": "Thank you!",
+     "how": "Really means it.",
+     "takes": 2,
+     "when": [
+      "answered"
+     ]
+    },
+    {
+     "id": "gotone_lovely",
+     "say": "Ooh, that was a lovely one.",
+     "how": "Judging their hello. Top marks.",
+     "takes": 2,
+     "when": [
+      "answered"
+     ]
+    },
+    {
+     "id": "gotone_sorry",
+     "say": "Sorry! That was a big one.",
+     "how": "Sincere, a tiny bit proud.",
+     "takes": 2,
+     "when": [
+      "answered"
+     ]
+    },
+    {
+     "id": "gotone_allright",
+     "say": "Are you all right down there?",
+     "how": "Kind. Leaning over them.",
+     "takes": 2,
+     "when": [
+      "answered"
+     ]
+    },
+    {
+     "id": "gotone_worth",
+     "say": "Worth the wait!",
+     "how": "Beaming.",
+     "takes": 2,
+     "when": [
+      "answered"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kind",
+   "name": "Hellos for frogs, squirrels and geese",
+   "why": "For whoever is in front of him.",
+   "lines": [
+    {
+     "id": "kind_frog_hello",
+     "say": "Hello, frog!",
+     "how": "Bright. Naming what you see.",
+     "takes": 2,
+     "when": [
+      "frog"
+     ]
+    },
+    {
+     "id": "kind_frog_ribbit",
+     "say": "Ribbit! Did I say it right?",
+     "how": "Your best frog, then anxious to have got it right.",
+     "takes": 2,
+     "when": [
+      "frog"
+     ]
+    },
+    {
+     "id": "kind_frog_damp",
+     "say": "Hello! You look nice and damp!",
+     "how": "The highest compliment.",
+     "takes": 2,
+     "when": [
+      "frog"
+     ]
+    },
+    {
+     "id": "kind_frog_jump",
+     "say": "Hello! Good jumping weather!",
+     "how": "Chatting about the weather, frog style.",
+     "takes": 2,
+     "when": [
+      "frog"
+     ]
+    },
+    {
+     "id": "kind_squirrel_hello",
+     "say": "Hello, squirrel!",
+     "how": "Bright. Naming what you see.",
+     "takes": 2,
+     "when": [
+      "squirrel"
+     ]
+    },
+    {
+     "id": "kind_squirrel_tail",
+     "say": "Hello! What a tail!",
+     "how": "In awe.",
+     "takes": 2,
+     "when": [
+      "squirrel"
+     ]
+    },
+    {
+     "id": "kind_squirrel_nuts",
+     "say": "Hello! How are your nuts?",
+     "how": "A polite question. Pip sees nothing funny in it.",
+     "takes": 2,
+     "when": [
+      "squirrel"
+     ]
+    },
+    {
+     "id": "kind_squirrel_fluffy",
+     "say": "Hello, fluffy!",
+     "how": "Can't help it.",
+     "takes": 2,
+     "when": [
+      "squirrel"
+     ]
+    },
+    {
+     "id": "kind_goose_honk",
+     "say": "HONK! That's hello in goose.",
+     "how": "A proper honk, then explaining it.",
+     "takes": 2,
+     "when": [
+      "goose"
+     ]
+    },
+    {
+     "id": "kind_goose_nice",
+     "say": "Hello, goose. Nice goose.",
+     "how": "Careful. No sudden moves.",
+     "takes": 2,
+     "when": [
+      "goose"
+     ]
+    },
+    {
+     "id": "kind_goose_sir",
+     "say": "Good day, goose!",
+     "how": "Very respectful. Geese are important.",
+     "takes": 2,
+     "when": [
+      "goose"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shop",
+   "name": "Hellos for shopkeepers",
+   "why": "For anybody standing behind a stall or a shop window.",
+   "lines": [
+    {
+     "id": "shop_selling",
+     "say": "Hello! What are you selling?",
+     "how": "You want one, whatever it is.",
+     "takes": 2,
+     "when": [
+      "shop"
+     ]
+    },
+    {
+     "id": "shop_looking",
+     "say": "Hello! I'm only looking!",
+     "how": "Looking very hard indeed.",
+     "takes": 2,
+     "when": [
+      "shop"
+     ]
+    },
+    {
+     "id": "shop_shop",
+     "say": "Hello, shop!",
+     "how": "To the whole shop at once.",
+     "takes": 2,
+     "when": [
+      "shop"
+     ]
+    },
+    {
+     "id": "shop_open",
+     "say": "Ooh, is it open? Hello!",
+     "how": "Nose over the counter.",
+     "takes": 2,
+     "when": [
+      "shop"
+     ]
+    },
+    {
+     "id": "shop_icecream",
+     "say": "Hello! Is any of it ice cream?",
+     "how": "The only question that matters.",
+     "takes": 2,
+     "when": [
+      "shop"
+     ]
+    },
+    {
+     "id": "shop_one",
+     "say": "Hello! One of everything, please!",
+     "how": "You have no money. It hasn't come up.",
+     "takes": 2,
+     "when": [
+      "shop"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "group",
+   "name": "Hellos for a little crowd",
+   "why": "For several people standing together.",
+   "lines": [
+    {
+     "id": "group_everybody",
+     "say": "Hello, everybody!",
+     "how": "Arms wide.",
+     "takes": 2,
+     "when": [
+      "group"
+     ]
+    },
+    {
+     "id": "group_andyou",
+     "say": "Hello! And you! And you!",
+     "how": "Going along the row. Nobody gets missed.",
+     "takes": 2,
+     "when": [
+      "group"
+     ]
+    },
+    {
+     "id": "group_lots",
+     "say": "Ooh, there's LOTS of you!",
+     "how": "Jackpot.",
+     "takes": 2,
+     "when": [
+      "group"
+     ]
+    },
+    {
+     "id": "group_allofyou",
+     "say": "One hello each!",
+     "how": "Handing them out.",
+     "takes": 2,
+     "when": [
+      "group"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "name": "Hellos by name",
+   "why": "Only for people Pip has already met, so he knows what they're called.",
+   "lines": [
+    {
+     "id": "name_mistle",
+     "say": "Hello, Mistle!",
+     "how": "Gentle. She's easily startled.",
+     "takes": 2,
+     "when": [
+      "id:mistle"
+     ]
+    },
+    {
+     "id": "name_fennick",
+     "say": "Hoi, Fennick!",
+     "how": "He's in the middle of something. He always is.",
+     "takes": 2,
+     "when": [
+      "id:fennick_glissade"
+     ]
+    },
+    {
+     "id": "name_nutley",
+     "say": "Chairsquirrel Nutley! Hello!",
+     "how": "Saluting an important squirrel.",
+     "takes": 2,
+     "when": [
+      "id:bramwell_nutley"
+     ]
+    },
+    {
+     "id": "name_twitch",
+     "say": "Hello, Secretary Twitch!",
+     "how": "She's writing it down. Say it clearly.",
+     "takes": 2,
+     "when": [
+      "id:ondine_twitch"
+     ]
+    },
+    {
+     "id": "name_pellicott",
+     "say": "Hoi, Treasurer Pellicott!",
+     "how": "Hoping hellos are free.",
+     "takes": 2,
+     "when": [
+      "id:hazel_pellicott"
+     ]
+    },
+    {
+     "id": "name_teeterlow",
+     "say": "Mr Teeterlow! Hello!",
+     "how": "Shouted up, he's tall.",
+     "takes": 2,
+     "when": [
+      "id:mr_teeterlow"
+     ]
+    },
+    {
+     "id": "name_bulratha",
+     "say": "Hello, Your Moistness!",
+     "how": "With a bow in it.",
+     "takes": 2,
+     "when": [
+      "id:her_moistness_bulratha"
+     ]
+    },
+    {
+     "id": "name_nanny",
+     "say": "Hello, Nanny Thrupp!",
+     "how": "The way you'd say it to your favourite nan.",
+     "takes": 2,
+     "when": [
+      "id:nanny_thrupp"
+     ]
+    },
+    {
+     "id": "name_dorrit",
+     "say": "Dorrit! Hello!",
+     "how": "Bright, an old friend.",
+     "takes": 2,
+     "when": [
+      "id:dorrit_sump"
+     ]
+    },
+    {
+     "id": "name_wendle",
+     "say": "Hello, Wendle!",
+     "how": "Bright, an old friend.",
+     "takes": 2,
+     "when": [
+      "id:wendle_brack"
+     ]
+    },
+    {
+     "id": "name_tamsin",
+     "say": "Hoi, Tamsin!",
+     "how": "Bright, an old friend.",
+     "takes": 2,
+     "when": [
+      "id:tamsin_plume"
+     ]
+    },
+    {
+     "id": "name_hobb",
+     "say": "Hobb! Hello!",
+     "how": "Short and bouncy.",
+     "takes": 2,
+     "when": [
+      "id:hobb_sedgeley"
+     ]
+    },
+    {
+     "id": "name_pim",
+     "say": "Hello, Pim!",
+     "how": "Tickled that it's nearly your name.",
+     "takes": 2,
+     "when": [
+      "id:pim_dabble"
+     ]
+    },
+    {
+     "id": "name_fenwick",
+     "say": "Hoi, Fenwick!",
+     "how": "Bright, an old friend.",
+     "takes": 2,
+     "when": [
+      "id:fenwick_lathe"
+     ]
+    },
+    {
+     "id": "name_barnaby",
+     "say": "Barnaby! Hello!",
+     "how": "Bright, an old friend.",
+     "takes": 2,
+     "when": [
+      "id:barnaby_soak"
+     ]
+    },
+    {
+     "id": "name_tuppence",
+     "say": "Hello, Tuppence!",
+     "how": "Bright, an old friend.",
+     "takes": 2,
+     "when": [
+      "id:tuppence_whistlewick"
+     ]
+    },
+    {
+     "id": "name_ottoline",
+     "say": "Hoi, Ottoline!",
+     "how": "Enjoying the word.",
+     "takes": 2,
+     "when": [
+      "id:ottoline_crumb"
+     ]
+    },
+    {
+     "id": "name_vesper",
+     "say": "Vesper! Hello!",
+     "how": "Bright, an old friend.",
+     "takes": 2,
+     "when": [
+      "id:vesper_wick"
+     ]
+    },
+    {
+     "id": "name_gideon",
+     "say": "Hello, Gideon!",
+     "how": "Bright, an old friend.",
+     "takes": 2,
+     "when": [
+      "id:gideon_tread"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fart_any",
+   "name": "Farts: any old one",
+   "why": "Straight after an everyday fart. Do as many as make you laugh.",
+   "lines": [
+    {
+     "id": "fart_relief",
+     "say": "Ahhhh.",
+     "how": "Relief.",
+     "takes": 3,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_proud",
+     "say": "Ha!",
+     "how": "Very pleased with that one.",
+     "takes": 3,
+     "when": [
+      "fart",
+      "fart_big"
+     ]
+    },
+    {
+     "id": "fart_any_pewee",
+     "say": "Pewwwweeee!",
+     "how": "Nose held. Drag it right out.",
+     "takes": 3,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_stinker",
+     "say": "Hehehe, what a stinker!",
+     "how": "Giggling before you've even started.",
+     "takes": 3,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_phwoar",
+     "say": "Phwoar!",
+     "how": "It has just reached you.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_ripe",
+     "say": "Ooh, that's a ripe one.",
+     "how": "A connoisseur.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_pardon",
+     "say": "Pardon me!",
+     "how": "Terribly polite.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_pardonbum",
+     "say": "Pardon my bottom!",
+     "how": "On its behalf.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_betterout",
+     "say": "Better out than in!",
+     "how": "Wise words from your nan.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_giggle",
+     "say": "Heeheeheehee!",
+     "how": "Helpless little giggle.",
+     "takes": 3,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_whodid",
+     "say": "Who did THAT? ...Me!",
+     "how": "Shocked, then delighted.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_notme",
+     "say": "It wasn't me! It was a bit me.",
+     "how": "Big denial, then honest.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_duck",
+     "say": "Was that a duck?",
+     "how": "Looking round for the duck.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_warm",
+     "say": "Ooh! Warm!",
+     "how": "A nice surprise.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_wiggle",
+     "say": "That one had a wiggle in it!",
+     "how": "Admiring the craft.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_tickled",
+     "say": "That one tickled!",
+     "how": "Squirming.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_squeaky",
+     "say": "Ooh, a squeaky one!",
+     "how": "Charmed by it.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_parp",
+     "say": "PARP!",
+     "how": "Joining in with your mouth.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_toot",
+     "say": "Toot toot!",
+     "how": "You're a train.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_sniff",
+     "say": "(sniff, sniff) ...Oh dear.",
+     "how": "Two proper sniffs. Then regret.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_more",
+     "say": "Plenty more where that came from!",
+     "how": "A promise.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_free",
+     "say": "Off you go! Be free!",
+     "how": "Waving it goodbye.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_ears",
+     "say": "I felt that one in my ears!",
+     "how": "Amazed.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_phew",
+     "say": "Phew! That's better.",
+     "how": "Lighter already.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_breakfast",
+     "say": "That was breakfast!",
+     "how": "You recognise it.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_wet",
+     "say": "Hmm. Bit damp.",
+     "how": "Stop. Think. Worry.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_goodone",
+     "say": "Oh, that was a GOOD one.",
+     "how": "Quietly impressed.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    },
+    {
+     "id": "fart_any_bless",
+     "say": "Bless me!",
+     "how": "As if it was a sneeze.",
+     "takes": 2,
+     "when": [
+      "fart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fart_huge",
+   "name": "Farts: the enormous ones",
+   "why": "After he has held one in and let it all go.",
+   "lines": [
+    {
+     "id": "fart_huge_whoa",
+     "say": "WHOA!",
+     "how": "It moved you.",
+     "takes": 2,
+     "when": [
+      "fart_big"
+     ]
+    },
+    {
+     "id": "fart_huge_tookoff",
+     "say": "I nearly took OFF!",
+     "how": "Thrilled. Would do it again.",
+     "takes": 2,
+     "when": [
+      "fart_big"
+     ]
+    },
+    {
+     "id": "fart_huge_big",
+     "say": "THAT was a BIG one!",
+     "how": "For anybody who missed it.",
+     "takes": 2,
+     "when": [
+      "fart_big"
+     ]
+    },
+    {
+     "id": "fart_huge_corners",
+     "say": "That one had CORNERS!",
+     "how": "Eyes watering.",
+     "takes": 2,
+     "when": [
+      "fart_big"
+     ]
+    },
+    {
+     "id": "fart_huge_leaf",
+     "say": "My leaf's gone all wobbly!",
+     "how": "Holding on to it.",
+     "takes": 2,
+     "when": [
+      "fart_big"
+     ]
+    },
+    {
+     "id": "fart_huge_bottom",
+     "say": "Ohhh, my poor bottom.",
+     "how": "Tender.",
+     "takes": 2,
+     "when": [
+      "fart_big"
+     ]
+    },
+    {
+     "id": "fart_huge_three",
+     "say": "That was at least three!",
+     "how": "Counting them up.",
+     "takes": 2,
+     "when": [
+      "fart_big"
+     ]
+    },
+    {
+     "id": "fart_huge_lighter",
+     "say": "I'm so much LIGHTER!",
+     "how": "Floating.",
+     "takes": 2,
+     "when": [
+      "fart_big"
+     ]
+    },
+    {
+     "id": "fart_huge_ground",
+     "say": "Did the ground move?",
+     "how": "Honestly asking.",
+     "takes": 2,
+     "when": [
+      "fart_big"
+     ]
+    },
+    {
+     "id": "fart_huge_laugh",
+     "say": "(can't speak for laughing)",
+     "how": "Try to say something. Fail.",
+     "takes": 3,
+     "when": [
+      "fart_big"
+     ]
+    },
+    {
+     "id": "fart_huge_best",
+     "say": "New best one!",
+     "how": "A record. You keep records.",
+     "takes": 2,
+     "when": [
+      "fart_big"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fart_near",
+   "name": "Farts: with people nearby",
+   "why": "Somebody has just gone green and folded up.",
+   "lines": [
+    {
+     "id": "fart_oops",
+     "say": "Oops.",
+     "how": "That one was not planned.",
+     "takes": 3,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "react_sorry",
+     "say": "SORRY!",
+     "how": "Loud and completely sincere.",
+     "takes": 3,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "react_uhoh",
+     "say": "Uh oh.",
+     "how": "It was probably Pip's fault.",
+     "takes": 3,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "fart_near_everybody",
+     "say": "Sorry! Sorry, everybody!",
+     "how": "To the whole square.",
+     "takes": 2,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "fart_near_green",
+     "say": "Oh dear. You've gone green.",
+     "how": "Concerned. Helpful.",
+     "takes": 2,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "fart_near_breathe",
+     "say": "Don't breathe in!",
+     "how": "Too late.",
+     "takes": 2,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "fart_near_breatheears",
+     "say": "Breathe through your ears!",
+     "how": "Top advice. Urgent.",
+     "takes": 2,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "fart_near_goesaway",
+     "say": "It goes away! It does go away!",
+     "how": "Reassuring. Mostly.",
+     "takes": 2,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "fart_near_nose",
+     "say": "Sorry about your nose!",
+     "how": "Really means it.",
+     "takes": 2,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "fart_near_mine",
+     "say": "That was mine! Sorry!",
+     "how": "Owning up at once.",
+     "takes": 2,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "fart_near_saveyourselves",
+     "say": "Run! Save yourselves!",
+     "how": "A hero, warning the village.",
+     "takes": 2,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "fart_near_getusedto",
+     "say": "You do get used to it!",
+     "how": "Four thousand years of experience.",
+     "takes": 2,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "fart_near_little",
+     "say": "It was only a little one!",
+     "how": "It was not.",
+     "takes": 2,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "fart_near_warned",
+     "say": "I should have said sorry in advance.",
+     "how": "Next time you will.",
+     "takes": 2,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "fart_near_hanky",
+     "say": "Does anyone need a leaf?",
+     "how": "Offering a hanky.",
+     "takes": 2,
+     "when": [
+      "fart_near"
+     ]
+    },
+    {
+     "id": "fart_near_friends",
+     "say": "Are we still friends?",
+     "how": "Small and worried.",
+     "takes": 2,
+     "when": [
+      "fart_near"
+     ]
+    }
+   ]
+  }
+ ]
+}

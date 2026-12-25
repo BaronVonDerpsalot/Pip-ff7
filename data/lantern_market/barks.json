@@ -377,7 +377,10 @@
   "lines": [
    "Bogberries! Fresh bogberries! So sour that your ears fold in!",
    "Taste a bogberry. Go on. If you pull a face, that means it's ripe.",
-   "I don't sell ice cream, only berries. Berries come off a bush. I understand a bush."
+   "I don't sell ice cream, only berries. Berries come off a bush. I understand a bush.",
+   "Two punnets for the price of three! No, wait. Don't wait! Quick!",
+   "I had a wasp in here this morning. He was a very good customer. He didn't haggle once.",
+   "Mind your sleeves! Bogberry never washes out. This apron used to be white. So did I."
   ]
  },
  "bark_stall_carver": {
@@ -385,7 +388,10 @@
   "lines": [
    "Carved frogs! Get your carved frogs! No two the same, mostly by accident!",
    "People ask me to carve all sorts of animals. They still get a frog.",
-   "This frog looks surprised because my knife slipped. He's my favourite."
+   "This frog looks surprised because my knife slipped. He's my favourite.",
+   "I sneezed while I was carving this one, and now he's got two noses. He's half price, or double. I can't decide.",
+   "Splinters are free! I give everybody one. I don't mean to.",
+   "I started with a whole tree. I've just got the one frog to show for it. But look at his little face!"
   ]
  },
  "bark_stall_cloth": {
@@ -393,7 +399,10 @@
   "lines": [
    "Cloth! Sashes! Flags! Anything you like, except towels!",
    "I've been sewing flags all week. The wind took half of them, so now I'm sewing them again.",
-   "This cloth's lily silk. It never quite dries, but it's very smart."
+   "This cloth's lily silk. It never quite dries, but it's very smart.",
+   "Feel that! That's quality, that is! Now feel this! That's my sleeve! Let go!",
+   "I sell it by the arm. It's my arm. I've got short arms. I've got a lot of cloth and very few friends.",
+   "Stripes make you look taller, and spots make you look closer. That's just science."
   ]
  },
  "bark_stall_pots": {
@@ -401,14 +410,20 @@
   "lines": [
    "Quiet pots! They don't clang, they don't clatter, and they won't wake the Organ!",
    "Every pot I make, I tap it once. If it rings, I smash it. Quietly.",
-   "Lids are extra. Everybody's wanted a lid since ice cream started falling out of the sky."
+   "Lids are extra. Everybody's wanted a lid since ice cream started falling out of the sky.",
+   "This one's a teapot. That one's a teapot too. That one's a hat. Don't pour from the hat.",
+   "I made a pot so quiet that I've lost it. It's in here somewhere. Watch your feet.",
+   "If you break it, you've bought it. If you hug it, you've also bought it. Nobody can resist hugging it."
   ]
  },
  "bark_stall_rope": {
   "at": "the rope stallholder",
   "lines": [
    "Reed rope! Best in the marsh! Never snaps, never dries, never smells nice!",
-   "I sell my rope by the armful. It depends whose arm, so bring somebody tall."
+   "I sell my rope by the armful. It depends whose arm, so bring somebody tall.",
+   "Knots are extra! I can do you a big one, a small one, or one that we'll both regret!",
+   "This rope's so strong that I tied up the shop with it last night. I had to come in through the roof.",
+   "Buy a rope, and I'll throw in the other end for nothing!"
   ]
  },
  "bark_tansy_quickbough": {

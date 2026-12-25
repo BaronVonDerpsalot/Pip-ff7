@@ -48,6 +48,9 @@ Six rules (DECISIONS, 2026-12-18). They sit on top of the model and image rules 
 ### Creature mood
 Creature mood: the baddies must genuinely look menacing, properly "Korean horror" menacing, so write that into their concepts and captions and judge the result against it. Every other creature may be neutral, grumpy, happy, laughing or kind, but never scary. (DECISIONS, 2026-12-18)
 
+### New meshes
+Low poly is the standard for new meshes. Budgets and how to slim one: `recipes/new-models.md`. (DECISIONS, 2026-12-25)
+
 ### Dev-log moments
 Standing rule for every account, DECISIONS 2026-12-18. When a session hits a notable fail, an absurd moment or a hard-won fix, it records it in the same turn. Skip routine snags (those go to `/reflect`) and never invent moments. Records count as docs-only, so merge at once.
 

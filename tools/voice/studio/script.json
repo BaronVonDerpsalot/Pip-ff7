@@ -1,5 +1,5 @@
 {
- "_how": "The recording list. Any account adds lines here (one commit); the studio reads it on every page load. Ids never change once recorded.",
+ "_how": "The recording list. Any account adds lines here (one commit); the studio reads it on every page load. Ids never change once recorded. His hellos and fart lines are in assets/voice/pip_lines.json, which the game reads too.",
  "parts": [
   {
    "id": "setup",
@@ -17,37 +17,6 @@
      "say": "HOIIIIII!",
      "how": "Your loudest Pip. Set the mic level so this doesn't hit red.",
      "takes": 1
-    }
-   ]
-  },
-  {
-   "id": "hello",
-   "name": "Hellos, three levels (THE-251)",
-   "why": "Tap talk and Pip greets anyone who isn't an enemy. Make every take different.",
-   "lines": [
-    {
-     "id": "hello_l1",
-     "say": "Hello!",
-     "how": "Level 1: chirpy. Delighted to have found a person.",
-     "takes": 5
-    },
-    {
-     "id": "hello_l2",
-     "say": "Hel-LOOO?",
-     "how": "Level 2: cheeky, slightly insolent. You know they heard you.",
-     "takes": 5
-    },
-    {
-     "id": "hello_l3",
-     "say": "HELLO!?!",
-     "how": "Level 3: insolent and insistent. Enough to knock someone over backwards.",
-     "takes": 5
-    },
-    {
-     "id": "hello_hi",
-     "say": "Hiya!",
-     "how": "Level 1 variation. Small and bright.",
-     "takes": 3
     }
    ]
   },
@@ -240,18 +209,6 @@
      "takes": 3
     },
     {
-     "id": "react_uhoh",
-     "say": "Uh oh.",
-     "how": "It was probably Pip's fault.",
-     "takes": 3
-    },
-    {
-     "id": "react_sorry",
-     "say": "SORRY!",
-     "how": "Loud and completely sincere.",
-     "takes": 3
-    },
-    {
      "id": "react_yay",
      "say": "Yaaay!",
      "how": "Something has gone right.",
@@ -385,24 +342,6 @@
      "say": "Nnnnnng...",
      "how": "Charging up.",
      "takes": 5
-    },
-    {
-     "id": "fart_relief",
-     "say": "Ahhhh.",
-     "how": "Relief.",
-     "takes": 3
-    },
-    {
-     "id": "fart_oops",
-     "say": "Oops.",
-     "how": "That one was not planned.",
-     "takes": 3
-    },
-    {
-     "id": "fart_proud",
-     "say": "Ha!",
-     "how": "Very pleased with that one.",
-     "takes": 3
     }
    ]
   },

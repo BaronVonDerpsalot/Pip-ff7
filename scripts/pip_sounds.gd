@@ -2,7 +2,8 @@ class_name PipSounds
 extends Node
 ## Pip's farts and footsteps in the 3D worlds. To swap a sound, put fart.ogg, step_wood.ogg or step_grass.ogg (GROUNDS has the rest; or wav
 ## or mp3, or numbered takes such as step_wood_2.ogg, picked between at random) in local_music/sfx/ (private: never
-## committed). Without them the repo's own play: assets/pip/fart.wav and assets/audio/pip/step_*.ogg.
+## committed). The repo's own play too: assets/audio/pip/fart_*.ogg (the private farts join them) and step_*.ogg (only
+## without private ones); assets/pip/fart.wav is what tunes are sung on.
 
 const DIRS: Array[String] = ["res://local_music/sfx/", "res://assets/audio/pip/"]
 const FART_FALLBACK := "res://assets/pip/fart.wav"
@@ -20,19 +21,31 @@ const GROUNDS := {
 const RUN_DB := 2.0
 
 static var _fart_takes: Array[AudioStream] = []
+static var _base_farts: Array[AudioStream] = []
 
 var _farts: Array[AudioStream] = []
 var _steps := {}
 var _half := -1
 
 
-## Every take of Pip's fart: the private recordings, else the repo's own.
+## Every take of Pip's fart: the private recordings and the repo's short ones (fart_1 and up), all in one hat.
 static func fart_takes() -> Array[AudioStream]:
 	if _fart_takes.is_empty():
-		_fart_takes = _load_kind("fart")
-		if _fart_takes.is_empty() and ResourceLoader.exists(FART_FALLBACK):
-			_fart_takes.append(load(FART_FALLBACK) as AudioStream)
+		for dir in DIRS:
+			_fart_takes.append_array(_load_from(dir, "fart"))
+		if _fart_takes.is_empty():
+			_fart_takes.append_array(_tune_takes())
 	return _fart_takes
+
+
+## The ones tunes are written for: the private recordings, else the repo's long one. Never the random short ones,
+## which each have a pitch of their own.
+static func _tune_takes() -> Array[AudioStream]:
+	if _base_farts.is_empty():
+		_base_farts = _load_from(DIRS[0], "fart")
+		if _base_farts.is_empty() and ResourceLoader.exists(FART_FALLBACK):
+			_base_farts.append(load(FART_FALLBACK) as AudioStream)
+	return _base_farts
 
 
 ## One take at random: what every screen and minigame plays for a fart.
@@ -40,12 +53,12 @@ static func fart_stream() -> AudioStream:
 	return fart_takes().pick_random() if not fart_takes().is_empty() else null
 
 
-## For a fart sung to a note: the squeak (else the repo's fart) and the pitch that brings it to the repo fart's
+## For a fart sung to a note: the squeak (else the first) and the pitch that brings it to the repo's long fart's
 ## own, about 108 Hz, so tunes written for that stay in tune.
 static func tuned_fart() -> Array:
-	var takes := fart_takes()
+	var takes := _tune_takes()
 	if takes.size() < 2:
-		return [fart_stream(), 1.0]
+		return [takes[0] if not takes.is_empty() else null, 1.0]
 	return [takes[1], 108.0 / 158.0]
 
 

@@ -27,6 +27,19 @@ The two halves by hand: `update.py patch`, then `update.py send`. An agent may r
 to that release) only with the user's yes for that very update.
 Each patch is made against her original build, so she only ever needs the newest one.
 
+## Her phone (Android)
+The same updater, with its own builds and manifest (`update-android.json` on the same `gift-updates` release).
+1. `build_apk.sh --gift` (`delivery.md`, "Android build") stamps the APK and keeps `<stamp>.pck`, `.json`, `.commit` and any
+   saves in `PIP_ANDROID_BASE` (`../builds/android-base`; in the hsm cloud project, `/mnt/project-files/builds/android-base`).
+2. Once she has that APK: `python3 tools/build/update.py given <stamp> --android`.
+3. An update: `python3 tools/build/update.py patch --android` (needs Godot, its Linux release template and the same
+   `local_music/` as her build, but no Android SDK). Sending needs the user's yes, as on PC. From a cloud thread, which
+   can't upload releases with `gh release`, give him `builds/updates-android/`'s two files to drop onto the release page.
+- She gets it by closing the game fully (swiped away) and opening it, twice. A patch that breaks the start closes the
+  game instead of restarting it, and the next start is without it.
+- 2026-12-25: a patch with no changes still holds the converted scenes (about 0.1 MB): their bytes differ each export. Harmless.
+- Tested on Linux with the Android pack and a local release page. Not yet tried on a phone.
+
 ## What a patch can't change
 Project settings, input keys, autoloads and `updater.gd` itself are read before the patch is in place. They need a
 new full build (and `given` again). The patch script says when one of them differs. So `updater.gd` must be right in the

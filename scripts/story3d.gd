@@ -229,6 +229,12 @@ func talk(id: String) -> void:
 		return
 	if not _npcs.has(id):
 		return
+	# A scene that `needs:` this person and hasn't played yet comes first: Pip can reach them without crossing its spot
+	# (from another square, say), and their everyday lines are written for after it.
+	for t: Dictionary in _triggers:
+		if t.get("needs", "") == id and _due(t):
+			await _start_trigger(t)
+			return
 	var def: Dictionary = _npcs[id]
 	var pick := pick_talk(def)
 	var spec: String = pick[0]
@@ -238,6 +244,10 @@ func talk(id: String) -> void:
 	# "conversation [res://lines/file.txt]": the slice's file unless one is named
 	var conv := spec.get_slice(" ", 0)
 	var file := spec.get_slice(" ", 1) if spec.find(" ") > 0 else DialogueBox.LINES_FILE
+	var chat := next_chat(def, conv)
+	if chat != "":
+		conv = chat
+		file = CHATS_FILE
 	var scene := opening_of(def, conv)
 	var picked: Array[String] = []   # the talks chosen on the way through this one
 	busy = true
@@ -303,6 +313,31 @@ static func more_lines(def: Dictionary, conv: String) -> Array[Dictionary]:
 			var spec := parts[2].strip_edges()
 			return DialogueBox.load_conversation(spec.get_slice(" ", 0), spec.get_slice(" ", 1) if spec.contains(" ") else DialogueBox.LINES_FILE)
 	return []
+
+
+const CHATS_FILE := "res://lines/chats.txt"
+
+
+## The small talk that `def` has instead of the standing talk `conv`, or "" for `conv` itself (THE-330). Only the talks named in
+## their `chats:` lead to one, and only once heard. Then <id>_1, <id>_2 ... of lines/chats.txt come in order, one a visit;
+## when all have been heard, the standing talk takes its turn and they go round again. None while the murk is in the village.
+static func next_chat(def: Dictionary, conv: String) -> String:
+	var id := String(def.get("id", ""))
+	if not String(def.get("chats", "")).split(" ", false).has(conv) or GameState.get_npc_flag(id, HEARD + conv) != true \
+			or (QuestLog.passes("ch:wk_murk") and not QuestLog.passes("flag:wickwater_done")):
+		return ""
+	var turn := int(GameState.get_npc_flag(id, "chats", 0))
+	GameState.set_npc_flag(id, "chats", turn + 1)
+	var chat := "%s_%d" % [id, turn % (chat_count(id) + 1) + 1]
+	return "" if DialogueBox.load_conversation(chat, CHATS_FILE).is_empty() else chat
+
+
+## How many small talks `id` has in lines/chats.txt, numbered from 1.
+static func chat_count(id: String) -> int:
+	var n := 0
+	while not DialogueBox.load_conversation("%s_%d" % [id, n + 1], CHATS_FILE).is_empty():
+		n += 1
+	return n
 
 
 ## Npc flag for a conversation Pip has heard, before its name.
@@ -595,31 +630,37 @@ func check_triggers(pip: Vector2) -> void:
 	if busy:
 		return
 	for t: Dictionary in read_triggers():
-		var cs: String = t.get("cutscene", "")
-		if cs == "" or GameState.get_flag("cutscene:" + cs):
+		if not _due(t):
 			continue
 		var at: PackedStringArray = String(t.get("at", "0,0")).split(",")
 		if pip.distance_to(Vector2(float(at[0]), float(at[1]))) > float(t.get("radius", 6.0)):
 			continue
-		var when: String = t.get("when", "")
-		var gated := false
-		for chk in when.split("+", false):
-			if not QuestLog.passes(chk.strip_edges()):
-				gated = true
-		var quiet := float(t.get("quiet", 0.0))
-		if quiet > 0.0 and not (links_on and _free_s >= quiet and _host.call("free_to_chat") and not _host.call("road_chatting")):
-			continue  # it waits for a lull
-		if gated:
-			continue  # its story chapter hasn't opened (lines/story.txt)
-		var need: String = t.get("needs", "")
-		if need != "" and _where(need) == Vector3.INF:
-			continue  # that NPC's chunk hasn't been built yet
-		GameState.set_flag("cutscene:" + cs)
-		if t.get("moment", "") == "yes":
-			_play_skippable(cs)
-		else:
-			play(cs)
+		_start_trigger(t)
 		return
+
+
+## Whether a trigger's cutscene is still to play and may play now, leaving aside where Pip is.
+func _due(t: Dictionary) -> bool:
+	var cs: String = t.get("cutscene", "")
+	if cs == "" or GameState.get_flag("cutscene:" + cs):
+		return false
+	for chk in String(t.get("when", "")).split("+", false):
+		if not QuestLog.passes(chk.strip_edges()):
+			return false  # its story chapter hasn't opened (lines/story.txt)
+	var quiet := float(t.get("quiet", 0.0))
+	if quiet > 0.0 and not (links_on and _free_s >= quiet and _host.call("free_to_chat") and not _host.call("road_chatting")):
+		return false  # it waits for a lull
+	var need: String = t.get("needs", "")
+	return need == "" or _where(need) != Vector3.INF   # that NPC's chunk has to be built
+
+
+func _start_trigger(t: Dictionary) -> void:
+	var cs: String = t["cutscene"]
+	GameState.set_flag("cutscene:" + cs)
+	if t.get("moment", "") == "yes":
+		await _play_skippable(cs)
+	else:
+		await play(cs)
 
 
 func read_triggers() -> Array[Dictionary]:

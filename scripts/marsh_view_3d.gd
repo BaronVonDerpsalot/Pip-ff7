@@ -116,6 +116,7 @@ func _ready() -> void:
 	Sfx.loop(self, "marsh_frogs", -8.0)
 	_was = screen.pip.position
 	_place_bin()
+	_place_bubble()
 	PlaceSounds.in_prologue(self, SmallWildlife.in_marsh(self))
 	_grass = GrassStir.in_marsh(self)
 	MarshSteps.give(self, land, func() -> Vector3: return _stand_in(screen.pip).global_position)
@@ -259,6 +260,8 @@ func _sync() -> void:
 			_show_person(node as Node2D)
 		elif node is FireflyFollower:
 			_show_firefly(node as FireflyFollower)
+		elif node is MarshBubble:
+			_show_bubble(node as MarshBubble)
 		elif node is MarshBin:
 			_show_bin(node as MarshBin)
 		elif node is Sprite2D:
@@ -626,6 +629,25 @@ func _show_bin(bin: MarshBin) -> void:
 	var label := stand.get_node(^"Title") as Label3D
 	label.visible = bin.in_reach()
 	label.text = BinSearch.prompt(MarshBin.FLAG)
+
+
+# --- the mud bubble (THE-334) ------------------------------------------------------------------------------------------
+
+func _place_bubble() -> void:
+	if not land.place.has("bubble"):
+		return
+	var bubble := MarshBubble.new()
+	bubble.screen = screen
+	bubble.position = Vector2(land.place["bubble"][0], land.place["bubble"][1])
+	screen.pip.get_parent().add_child(bubble)
+
+
+func _show_bubble(bubble: MarshBubble) -> void:
+	if not _things.has(bubble):
+		var made := bubble.shape()
+		add_child(made)
+		_things[bubble] = made
+	(_things[bubble] as Node3D).position = land.spot(bubble.position)
 
 
 ## The soft shade somebody stands in.

@@ -8,7 +8,7 @@ extends PrologueOverworld
 ## wider Pip may roam than the painted path. `spine`: the middle of the path in painting pixels ([]: read off the walk
 ## area). `ponds`: x, y in painting pixels, then the radius in metres. `haze`: the colour of the distance, and
 ## the metres where it starts and is full. `clear`: a round of bare earth, as `keep`. `reeds`: how many stands of reeds. `keep`: spots kept clear (x, y in pixels, metres).
-## `bin`: a dustbin to search (MarshBin), at a dead end.
+## `bin`: a dustbin to search (MarshBin), at a dead end. `bubble`: a mud bubble to poke (MarshBubble).
 ## `banks`: spots that stay dry, the same way. `looks`: a cutscene camera point on something tall in the painting, then
 ## the foot of that thing here and the height to look at.
 const PLACES := {
@@ -23,7 +23,7 @@ const PLACES := {
 			[1640, 610], [1712, 480], [1760, 376]],
 		"ponds": [[930, 560, 6.4], [660, 560, 5.6], [1190, 550, 5.4], [800, 680, 5.0], [1060, 670, 4.6], [930, 440, 5.0],
 			[620, 450, 4.0], [1240, 440, 4.0]],
-		"keep": [[1200, 830, 3.0], [311, 1000, 3.0]], "bin": [160, 415], "banks": [[1262, 800, 1.5], [1140, 800, 1.2], [1462, 800, 1.2]]},
+		"keep": [[1200, 830, 3.0], [311, 1000, 3.0]], "bin": [160, 415], "bubble": [560, 868], "banks": [[1262, 800, 1.5], [1140, 800, 1.2], [1462, 800, 1.2]]},
 	"m1_light_in_mist_morning_01": {"long": 34.0, "grow": 2.2, "haze": [Color(0.97, 0.94, 0.86), 18.0, 115.0], "clear": [], "reeds": 2300, "seed": 41, "spine": [],
 		"ponds": [[560, 470, 4.0], [430, 660, 3.6], [1500, 480, 4.0], [1560, 700, 3.8], [520, 860, 2.6], [1430, 900, 2.6]],
 		"keep": [[955, 800, 3.0]]},

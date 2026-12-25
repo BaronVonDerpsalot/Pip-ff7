@@ -17,6 +17,9 @@
 #   replay: <conversation> | <cutscene>   choosing that conversation in their talk plays the cutscene again, any number of times
 #   on_set: <flag> | <effect> | <effect>   the first time that flag is set by a talk: count:<counter> adds 1 to an int flag,
 #                    item:<id>[:n] gives an item, take:<id>[:n] takes one back, pebbles:<n> gives pebbles, -<n> spends them (the pickup and reward mechanic, quests.md)
+#   chats: <conversation> <conversation> ...   the standing talks that <id>_1, <id>_2 ... in lines/chats.txt may follow: once one of
+#                    these has been heard, each new Talk gets the next of them (docs/recipes/npc-routines.md). Leave out any talk
+#                    that reminds Pip what to do, so the reminder is always there
 #   here: <check> [+ <check>]   only there while these pass; away: the other way round, gone while they pass (npc_turns.gd)
 # The npc flags `met` and `talked` (QuestLog's met: and talked: checks) are set by every talk.
 #
@@ -25,7 +28,8 @@
 #   radius: 8
 #   cutscene: <name>
 #   when: ch:<id>    only once these checks pass (a story chapter is open, lines/story.txt; join with +, ! negates)
-#   needs: <npc id>  wait until that npc is placed (its square has been built)
+#   needs: <npc id>  wait until that npc is placed (its square has been built). Talking to them while the scene is still due
+#                    plays it instead of their lines, so it can't be walked round
 #   quiet: 25        only once nothing has happened for this many seconds, and Pip and Firefly could chat (not in a game or a carry)
 #   moment: yes      Cancel or Menu may skip it (its flags, quests and last light are set all the same)
 
@@ -45,6 +49,7 @@ case: flag:ripe_told | lm_berries_again res://lines/lantern_market.txt
 case: flag:ripe_asked | lm_berries_ripe_done res://lines/lantern_market.txt | ripe_told
 case: flag:festival_over | lm_berries_ripe_ask_late res://lines/lantern_market.txt | ripe_asked
 talk: lm_berries_ripe_ask res://lines/lantern_market.txt
+chats: lm_berries_again
 sets: ripe_asked
 on_set: ripe_told | item:ripe_bogberry
 
@@ -59,6 +64,7 @@ case: flag:flannel_told | lm_cloth_sash_ask res://lines/lantern_market.txt | sas
 case: flag:flannel_given | lm_cloth_flannel_done res://lines/lantern_market.txt | flannel_told
 case: flag:flannel_asked | lm_cloth_flannel_waiting res://lines/lantern_market.txt
 talk: lm_cloth_flannel_ask res://lines/lantern_market.txt
+chats: lm_cloth_again
 sets: flannel_asked
 on_set: flannel_asked | item:small_flannel
 on_set: flannel_told | pebbles:15
@@ -71,6 +77,7 @@ name: Carver
 case: flag:tale_king_hero + !flag:mothrag_carved | lm_carver_mothrag_told res://lines/lantern_market.txt | mothrag_carved
 case: flag:tale_king_villain + !flag:mothrag_carved | lm_carver_mothrag_told res://lines/lantern_market.txt | mothrag_carved
 talk: lm_carver_mothrag res://lines/lantern_market.txt
+chats: lm_carver_again
 again: lm_carver_again res://lines/lantern_market.txt
 sets: mothrag_carved
 on_set: mothrag_carved | item:mothrag_carving
@@ -128,6 +135,7 @@ case: flag:pot_asked | lm_pots_ring_waiting res://lines/lantern_market.txt
 case: ch:wk_festival_prep + flag:pots_met | lm_pots_ring_ask res://lines/lantern_market.txt | pot_asked
 case: ch:wk_festival_prep | lm_pots_hello res://lines/lantern_market.txt | pot_asked
 talk: lm_pots_hello res://lines/lantern_market.txt
+chats: lm_pots_again lm_pots_ring_heard
 again: lm_pots_again res://lines/lantern_market.txt
 sets: pots_met
 then: lm_pots_hello | ch:wk_festival_prep | lm_pots_ring_ask_on res://lines/lantern_market.txt
@@ -143,6 +151,7 @@ case: flag:rope_measured | lm_rope_measure_done res://lines/lantern_market.txt |
 case: flag:rope_asked | lm_rope_measure_waiting res://lines/lantern_market.txt
 case: ch:wk_murk + !flag:wickwater_done | lm_rope_murk res://lines/lantern_market.txt
 talk: lm_rope_measure_ask res://lines/lantern_market.txt
+chats: lm_rope_again
 sets: rope_asked
 on_set: rope_told | item:one_pip_of_rope | pebbles:10
 
@@ -156,6 +165,7 @@ talk: lm_rope_stake res://lines/lantern_market.txt
 square: Lantern Market, Dumpling Quarter (stall 0)
 name: Fruit stall
 talk: lm_fruit_stack_try res://lines/lantern_market.txt
+chats: lm_fruit_stack_again
 again: lm_fruit_stack_again res://lines/lantern_market.txt
 sets: stack_tried
 on_set: stack_tried | item:sauce_spoon
@@ -196,6 +206,7 @@ case: flag:visitors_asked | wk_mistle_waiting res://lines/wickwater.txt
 case: ch:wk_visitors | wk_mistle_visitors res://lines/wickwater.txt | visitors_asked
 case: flag:flannel_given | lm_mistle_dry_again res://lines/lantern_market.txt
 talk: wk_mistle_hello res://lines/wickwater.txt
+chats: wk_mistle_again lm_mistle_dry_again wk_mistle_after_all
 again: wk_mistle_again res://lines/wickwater.txt
 sets: mistle_met
 then: wk_mistle_again | !flag:played_fart_flight | wk_mistle_beetle res://lines/wickwater.txt
@@ -222,6 +233,7 @@ here: !ch:wk_murk
 case: flag:tiptoe_done | wk_steward_after res://lines/wickwater.txt
 case: flag:tiptoe_given + !flag:organ_sneaked | wk_steward_pots res://lines/wickwater.txt
 talk: wk_steward_hello res://lines/wickwater.txt
+chats: wk_steward_again wk_steward_after
 again: wk_steward_again res://lines/wickwater.txt
 sets: steward_met
 
@@ -232,6 +244,7 @@ here: !ch:wk_murk
 case: flag:tiptoe_done | wk_steward_2_after res://lines/wickwater.txt
 case: flag:tiptoe_given + !flag:organ_sneaked | wk_steward_2_pots res://lines/wickwater.txt
 talk: wk_steward_2_hello res://lines/wickwater.txt
+chats: wk_steward_2_hello wk_steward_2_after
 
 # The first time Pip comes near the Organ: he shouts at it, and the stewards tell him why not to.
 == trigger organ_stewards
@@ -293,6 +306,7 @@ case: flag:band_tuned | wk_fennick_after res://lines/wickwater.txt
 case: flag:band_asked + flag:band_parts:3 | wk_fennick_tune res://lines/wickwater.txt | band_tuned
 case: flag:band_asked | wk_fennick_waiting res://lines/wickwater.txt
 talk: wk_fennick_hello res://lines/wickwater.txt
+chats: wk_fennick_after wk_fennick_finale wk_fennick_pot_again wk_fennick_stand_again wk_fennick_mothrag_again
 sets: band_asked
 then: wk_fennick_waiting | !flag:played_stone_skimming + !flag:band_reed_found | wk_fennick_donkey res://lines/wickwater.txt
 then: wk_fennick_after | !flag:played_band_awake | wk_fennick_rehearsal res://lines/wickwater.txt
@@ -324,6 +338,7 @@ case: flag:treaty_seen + flag:treaty_pellicott + flag:treaty_twitch | wk_nutley_
 case: flag:treaty_asked + flag:treaty_seen | wk_nutley_not_yet res://lines/wickwater.txt
 case: flag:treaty_asked | wk_nutley_waiting res://lines/wickwater.txt
 talk: wk_nutley_treaty res://lines/wickwater.txt
+chats: wk_nutley_after
 sets: treaty_asked
 
 == npc ondine_twitch
@@ -335,6 +350,7 @@ case: canon:business + !flag:form_read_back | cn_form_back res://lines/canon.txt
 case: flag:treaty_twitch + !canon:business | cn_form res://lines/canon.txt
 case: flag:treaty_twitch | wk_twitch_after res://lines/wickwater.txt
 talk: wk_twitch_hello res://lines/wickwater.txt
+chats: wk_twitch_after
 then: wk_twitch_hello | !canon:business | cn_form res://lines/canon.txt
 then: wk_twitch_treaty | !canon:business | cn_form res://lines/canon.txt
 
@@ -352,6 +368,7 @@ case: flag:tiptoe_given | wk_pellicott_tiptoe_waiting res://lines/wickwater.txt
 case: ch:wk_festival_prep + !flag:tiptoe_given | wk_pellicott_tiptoe res://lines/wickwater.txt | tiptoe_given
 case: flag:treaty_pellicott | wk_pellicott_after res://lines/wickwater.txt
 talk: wk_pellicott_hello res://lines/wickwater.txt
+chats: wk_pellicott_hello wk_pellicott_after wk_pellicott_tiptoe_after
 
 # She goes ahead by the road while he creeps, and pays him where the pots end up (THE-318), so he hasn't the whole village to
 # walk back across. There from the end of the sneak until the morning after; back in her Kitchen then (`away:` above).
@@ -386,6 +403,7 @@ case: flag:bunting_asked + flag:festival_over | wk_teeterlow_waiting_late res://
 case: flag:bunting_asked | wk_teeterlow_waiting res://lines/wickwater.txt
 case: flag:festival_over | wk_teeterlow_hello_late res://lines/wickwater.txt | bunting_asked
 talk: wk_teeterlow_hello res://lines/wickwater.txt
+chats: wk_teeterlow_after
 sets: bunting_asked
 then: wk_teeterlow_waiting | !flag:played_zorbing | wk_teeterlow_zorb res://lines/wickwater.txt
 then: wk_teeterlow_reward | !ch:wk_festival_prep | wk_teeterlow_next res://lines/wickwater.txt
@@ -409,6 +427,7 @@ case: flag:tadpoles_asked + flag:tadpoles_found:3 | wk_bulratha_reward res://lin
 case: flag:tadpoles_asked | wk_bulratha_waiting res://lines/wickwater.txt
 case: flag:festival_over | wk_bulratha_hello_late res://lines/wickwater.txt | tadpoles_asked
 talk: wk_bulratha_hello res://lines/wickwater.txt
+chats: wk_bulratha_after
 again: wk_bulratha_again res://lines/wickwater.txt
 sets: tadpoles_asked
 then: wk_bulratha_after | !flag:played_tune_choir | wk_bulratha_choir res://lines/wickwater.txt
@@ -420,6 +439,7 @@ square: Reed Row, Toad's Cottage
 name: The toad who won't
 here: !ch:wk_murk
 talk: wk_toad_hello res://lines/wickwater.txt
+chats: wk_toad_again
 again: wk_toad_again res://lines/wickwater.txt
 sets: toad_said_no
 
@@ -560,39 +580,54 @@ on_set: runner_caught | item:owls_letter | pebbles:20
 == npc dorrit_sump
 square: Organ Courtyard
 name: Dorrit Sump
+case: ch:wk_murk + !flag:wickwater_done | wk_dorrit_murk res://lines/wickwater.txt
+case: flag:wickwater_done + flag:dorrit_met | wk_dorrit_late res://lines/wickwater.txt
 talk: wk_dorrit_hello res://lines/wickwater.txt
+chats: wk_dorrit_again wk_dorrit_late
 again: wk_dorrit_again res://lines/wickwater.txt
 sets: dorrit_met
 
 == npc wendle_brack
 square: Organ Courtyard
 name: Wendle Brack
+case: ch:wk_murk + !flag:wickwater_done | wk_wendle_murk res://lines/wickwater.txt
+case: flag:wickwater_done + flag:wendle_met | wk_wendle_late res://lines/wickwater.txt
 talk: wk_wendle_hello res://lines/wickwater.txt
+chats: wk_wendle_again wk_wendle_late
 again: wk_wendle_again res://lines/wickwater.txt
 sets: wendle_met
 
 == npc tamsin_plume
 square: Organ Courtyard
 name: Tamsin Plume
+case: ch:wk_murk + !flag:wickwater_done + flag:hat_given | wk_tamsin_murk res://lines/wickwater.txt
+case: flag:wickwater_done + flag:hat_given | wk_tamsin_late res://lines/wickwater.txt
 case: flag:hat_given | wk_tamsin_hat_after res://lines/wickwater.txt
 case: flag:yarn_asked + flag:yarn_found:3 | wk_tamsin_hat_reward res://lines/wickwater.txt | hat_given
 case: flag:yarn_asked | wk_tamsin_hat_waiting res://lines/wickwater.txt
 case: flag:tamsin_met | wk_tamsin_hat_ask res://lines/wickwater.txt | yarn_asked
 talk: wk_tamsin_hello res://lines/wickwater.txt
+chats: wk_tamsin_hat_after wk_tamsin_late
 sets: yarn_asked
 on_set: hat_given | item:funky_hat
 
 == npc hobb_sedgeley
 square: Reed Row, Reed Row Crossing
 name: Hobb Sedgeley
+case: ch:wk_murk + !flag:wickwater_done | wk_hobb_murk res://lines/wickwater.txt
+case: flag:wickwater_done + flag:hobb_met | wk_hobb_late res://lines/wickwater.txt
 talk: wk_hobb_hello res://lines/wickwater.txt
+chats: wk_hobb_again wk_hobb_late
 again: wk_hobb_again res://lines/wickwater.txt
 sets: hobb_met
 
 == npc pim_dabble
 square: Reed Row, Reed Row Crossing
 name: Pim Dabble
+case: ch:wk_murk + !flag:wickwater_done | wk_pim_murk res://lines/wickwater.txt
+case: flag:wickwater_done + flag:pim_met | wk_pim_late res://lines/wickwater.txt
 talk: wk_pim_hello res://lines/wickwater.txt
+chats: wk_pim_again wk_pim_late
 again: wk_pim_again res://lines/wickwater.txt
 sets: pim_met
 
@@ -767,6 +802,7 @@ square: Organ Courtyard
 name: The toad who won't
 case: flag:wickwater_done | wk_toad_after res://lines/wickwater.txt
 talk: wk_toad_stomper res://lines/wickwater.txt
+chats: wk_toad_after
 
 # --- The three turns of the story that are cinematics (lines/cutscenes.txt). Each plays once per save. ---
 # 1. The festival at dusk: the lights come on, the band plays in tune (chapter wk_festival).
@@ -971,42 +1007,60 @@ on_set: bluebell_woman_seen | item:pressed_bluebell
 == npc fenwick_lathe
 square: Steam Baths, Bathhouse Forecourt
 name: Fenwick Lathe
+case: ch:wk_murk + !flag:wickwater_done | wk_fenwick_murk res://lines/wickwater.txt
+case: flag:wickwater_done + flag:fenwick_met | wk_fenwick_late res://lines/wickwater.txt
 talk: wk_fenwick_hello res://lines/wickwater.txt
+chats: wk_fenwick_again wk_fenwick_late
 again: wk_fenwick_again res://lines/wickwater.txt
 sets: fenwick_met
 
 == npc barnaby_soak
 square: Steam Baths, Foot Bath Garden
 name: Barnaby Soak
+case: ch:wk_murk + !flag:wickwater_done | wk_barnaby_murk res://lines/wickwater.txt
+case: flag:wickwater_done + flag:barnaby_met | wk_barnaby_late res://lines/wickwater.txt
 talk: wk_barnaby_hello res://lines/wickwater.txt
+chats: wk_barnaby_again wk_barnaby_late
 again: wk_barnaby_again res://lines/wickwater.txt
 sets: barnaby_met
 
 == npc tuppence_whistlewick
 square: Bandstand Green
 name: Tuppence Whistlewick
+case: ch:wk_murk + !flag:wickwater_done | wk_tuppence_murk res://lines/wickwater.txt
+case: flag:wickwater_done + flag:tuppence_met | wk_tuppence_late res://lines/wickwater.txt
 talk: wk_tuppence_hello res://lines/wickwater.txt
+chats: wk_tuppence_again wk_tuppence_late
 again: wk_tuppence_again res://lines/wickwater.txt
 sets: tuppence_met
 
 == npc ottoline_crumb
 square: Bandstand Green, Picnic Bank
 name: Ottoline Crumb
+case: ch:wk_murk + !flag:wickwater_done | wk_ottoline_murk res://lines/wickwater.txt
+case: flag:wickwater_done + flag:ottoline_met | wk_ottoline_late res://lines/wickwater.txt
 talk: wk_ottoline_hello res://lines/wickwater.txt
+chats: wk_ottoline_again wk_ottoline_late
 again: wk_ottoline_again res://lines/wickwater.txt
 sets: ottoline_met
 
 == npc vesper_wick
 square: Lantern Market, Lantern Row
 name: Vesper Wick
+case: ch:wk_murk + !flag:wickwater_done | wk_vesper_murk res://lines/wickwater.txt
+case: flag:wickwater_done + flag:vesper_met | wk_vesper_late res://lines/wickwater.txt
 talk: wk_vesper_hello res://lines/wickwater.txt
+chats: wk_vesper_again wk_vesper_late
 again: wk_vesper_again res://lines/wickwater.txt
 sets: vesper_met
 
 == npc gideon_tread
 square: Lantern Market, Stair Alley
 name: Gideon Tread
+case: ch:wk_murk + !flag:wickwater_done | wk_gideon_murk res://lines/wickwater.txt
+case: flag:wickwater_done + flag:gideon_met | wk_gideon_late res://lines/wickwater.txt
 talk: wk_gideon_hello res://lines/wickwater.txt
+chats: wk_gideon_again wk_gideon_late
 again: wk_gideon_again res://lines/wickwater.txt
 sets: gideon_met
 

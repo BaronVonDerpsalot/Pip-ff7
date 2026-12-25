@@ -422,7 +422,12 @@ func _take_lost() -> void:
 	_dropped = {}
 	LostThings.find(id)
 	await show_off(thing)
-	await say("lost_" + id, {}, ["lost_first"] as Array[String] if LostThings.count_found() == 1 and not GameState.get_flag("room_store_met") else [] as Array[String])
+	# typed out in full: `[x] as Array[String] if ... else [] as Array[String]` gives a plain Array on one side, and the
+	# call fails with Pip left busy
+	var then: Array[String] = []
+	if LostThings.count_found() == 1 and not GameState.get_flag("room_store_met"):
+		then.append("lost_first")
+	await say("lost_" + id, {}, then)
 	thing.queue_free()
 
 

@@ -24,9 +24,10 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | add a mistake, a stat or a track to the headbutting dev log | `devlog-credits.md` |
 | change Extras, or give Christine a private film or QR code | `extras.md` |
 | make or change the music video, or film any cinematic in the 3D village | `music-video.md` |
+| make a video of Pip in AI-painted worlds or styles | `world-walk-video.md` |
 | build a room Pip can walk into, or change one of them, or add a lost thing | `rooms.md` |
 | change the rope seller's quest, or lay anything thin on the paving | `rope-walk.md` |
-| add or change a surprise, a running gag or a set piece in the town | `surprises.md` |
+| add or change a surprise, a running gag, a thing to poke or a set piece in the town | `surprises.md` |
 | change Pip's freestyle rap, its words or its listening program | `rap.md` |
 | put a joke or a memory on a wall as graffiti | `graffiti.md` |
 | add to or change the lore glossary in the pause menu | `glossary.md` |
@@ -35,7 +36,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the zorbing hill, its ball or Pip's outfit in it | `zorbing.md` |
 | add a question whose answer becomes canon, use an answer in a line, or read what she picked | `canon-questions.md` |
 | work on the Hello snap game, or give it Pip's own voice | `hello-snap.md` |
-| make villagers walk, chat, queue, gather or follow a day, or change what passers-by or Pip and Firefly say as they walk | `npc-routines.md`, `npc-wander.md` |
+| make villagers walk, chat, queue, gather or follow a day, or change what passers-by or Pip and Firefly say as they walk, or give a villager more to say | `npc-routines.md`, `npc-wander.md` |
 | change Pip's hellos, swap in his recorded voice, or change what a fart does to people nearby | `hello.md` |
 | fix a character that comes apart, stretches or bends wrongly when it moves, or check a new rig | `character-rigs.md` |
 | change how a creature or NPC looks | `npc-look.md`, `npc-repaint-bake.md`, `character-expressions.md` |
@@ -61,6 +62,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | shorten a loading wait, or make the build smaller | `loading.md` |
 | find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |
 | find out what broke while the user played (errors, crashes, freezes) | `crash-logs.md` |
+| go through the notes the user took while watching someone play, or change the phone companion | `companion.md` |
 | hunt visual bugs: people in tables, walking on the spot, floating, clipping, camera in walls, text over text | `visual-sweep.md` |
 | review the game for polish: what falls flat, dead stretches, unanswered presses | `game-critic.md` |
 | run Godot, tests, probes or screenshots | `ci.md` ("Run them yourself"), `godot.md`, `playtest-helper.md` |
@@ -74,6 +76,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | crowd or ambient sound that follows the villagers | `crowd-ambience.md` |
 | the sound of a place (fountain, steam, reeds, birds, night), or footsteps by ground | `place-sounds.md` |
 | a timed course, race or tiptoe | planned: `docs/plans/recipe-candidates.md` (row 1) |
+| kart racing, or laying out Tidesend (its racetrack comes first) | planned: `docs/plans/kart-racing.md` |
 | a shop | planned, design call first: `docs/plans/recipe-candidates.md` |
 
 Add a row when you add a recipe. `/pickup` and `docs/handover/TEMPLATE.md` point here.

@@ -38,6 +38,46 @@ func _told(story: Story3D, id: String, conv: String) -> void:
 	GameState.set_npc_flag(id, "last", String(Story3D.pick_talk(story._npcs[id])[0]).get_slice(" ", 0))
 
 
+## Somebody with small talk (THE-330) has a new one on each visit, says none of them twice while one is left, and comes back to
+## what they usually say.
+func test_small_talk_goes_round() -> void:
+	GameState.reset()
+	var def := {"id": "gideon_tread", "chats": "wk_gideon_again"}
+	var n := Story3D.chat_count("gideon_tread")
+	check(n >= 3, "Gideon has %d small talks" % n)
+	check(Story3D.next_chat(def, "wk_gideon_again") == "", "small talk before what he usually says")
+	GameState.set_npc_flag("gideon_tread", Story3D.HEARD + "wk_gideon_again", true)
+	check(Story3D.next_chat(def, "wk_gideon_murk") == "", "small talk instead of a talk that isn't in `chats:`")
+	for lap in 2:
+		for i in n:
+			check(Story3D.next_chat(def, "wk_gideon_again") == "gideon_tread_%d" % (i + 1), "visit %d isn't small talk %d" % [i, i + 1])
+		check(Story3D.next_chat(def, "wk_gideon_again") == "", "his usual line never comes round again")
+	GameState.set_flag("ch:wk_murk")
+	check(Story3D.next_chat(def, "wk_gideon_again") == "", "small talk in the murk")
+	GameState.set_flag("wickwater_done")
+	check(Story3D.next_chat(def, "wk_gideon_again") != "", "no small talk after the finale")
+
+
+## Every `chats:` key leads somewhere, and every small talk in lines/chats.txt belongs to somebody and can be reached.
+func test_small_talk_is_wired() -> void:
+	var reached := {}
+	for block: Dictionary in Story3D.read_blocks():
+		if not block.has("chats"):
+			continue
+		var talks: Array[String] = [String(block.get("talk", "")).get_slice(" ", 0), String(block.get("again", "")).get_slice(" ", 0)]
+		for c: String in block.get("cases", []):
+			talks.append(c.get_slice("|", 1).strip_edges().get_slice(" ", 0))
+		for conv in String(block["chats"]).split(" ", false):
+			check(talks.has(conv), "%s: `chats:` names %s, which they never say" % [block["id"], conv])
+		var n := Story3D.chat_count(block["id"])
+		check(n > 0, "%s has `chats:` and no small talk" % block["id"])
+		for i in n:
+			reached["%s_%d" % [block["id"], i + 1]] = true
+	for line in FileAccess.get_file_as_string(Story3D.CHATS_FILE).split("\n"):
+		if line.begins_with("== "):
+			check(reached.has(line.trim_prefix("== ").strip_edges()), "nobody says %s" % line)
+
+
 ## People know when it is over, and nobody says the festival is tonight once it has been.
 func test_people_keep_up_with_the_story() -> void:
 	var said := {

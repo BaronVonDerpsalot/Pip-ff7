@@ -1,0 +1,27 @@
+{
+	"no": 211,
+	"who": "me",
+	"title": "Villagers have more to say",
+	"look": [
+		"Follow the gold marks: Gideon at the big steps, Vesper on Lantern Row. Talk to each of them five or six times.",
+		"Then say hello to strangers and walk past people in two districts. Is it funny, and does anything sound off?"
+	],
+	"card": "THE-330",
+	"added": "2026-12-25",
+	"order": 41,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			6
+		],
+		"people": {
+			"gideon_tread": "gideon_met",
+			"vesper_wick": "vesper_met"
+		}
+	}
+}

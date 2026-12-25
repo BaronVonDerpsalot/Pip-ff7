@@ -131,6 +131,70 @@ Seller: For you, three. For everyone else, four.
 Shopper: Last one?
 Seller: There is always one more. Don't ask where from.
 
+== chat gossip_5
+Walker: I saw a goose run today.
+Neighbour: After you, or away from you?
+== chat gossip_6
+Walker: They've painted the hall door.
+Neighbour: I know. I'm stuck to it.
+== chat gossip_7
+Walker: I heard you've got a new hat.
+Neighbour: I heard that too. I can't find it.
+== chat gossip_8
+Walker: Somebody's stolen my gate.
+Neighbour: At least they shut it.
+== chat gossip_9
+Walker: The baker's giving buns away.
+Neighbour: That's not giving. That's getting rid.
+== chat gossip_10
+Walker: Did you hear a big noise last night?
+Neighbour: It was me. I've said sorry to everybody else.
+== chat gossip_11
+Walker: They say it'll be a dry summer.
+Neighbour: They say that in the rain.
+== chat gossip_12
+Walker: The post squirrel's got a new bag.
+Neighbour: So that's where my curtain went.
+== chat smalltalk_5
+Walker: How are your knees?
+Neighbour: One's fine. We don't talk about the other.
+== chat smalltalk_6
+Walker: You've had your ears cut.
+Neighbour: I've had my hat moved.
+== chat smalltalk_7
+Walker: Is it me, or is it warm?
+Neighbour: It's you. You're standing on my foot.
+== chat smalltalk_8
+Walker: What did you have for your tea?
+Neighbour: I had tea.
+== chat smalltalk_9
+Walker: How old's your little one now?
+Neighbour: He's taller than me. I don't like to ask.
+== chat smalltalk_10
+Walker: I like your new door.
+Neighbour: That's my wall. I've lost the door.
+== chat smalltalk_11
+Walker: Did you sleep well?
+Neighbour: I was very good at it. I only woke up once, at the end.
+== chat smalltalk_12
+Walker: Shall we sit down?
+Neighbour: I am sat down.
+== chat shop_4
+Shopper: Is this one waterproof?
+Seller: It is until it gets wet.
+== chat shop_5
+Shopper: Have you got it in blue?
+Seller: I've got it in a bag. You could guess.
+== chat shop_6
+Shopper: Is that the real price?
+Seller: It's the price. I wouldn't call it real.
+== chat shop_7
+Shopper: What does it do?
+Seller: It does very well, thank you.
+== chat shop_8
+Shopper: Can I bring it back if I don't like it?
+Seller: You can bring it back if I don't like it.
+
 # Day patterns (THE-229): most villagers now stand in a knot, wait in a line at a stall or shop, or gather round the middle
 # of the square, and only a few mill about. `weight: n` makes a pattern n times as common. Verbs: queue (line at a stall
 # or shop window), huddle <a-b> (stand in a small group, seconds), gather <a-b> (a looser crowd round the middle),
@@ -206,7 +270,7 @@ work bench 50-90
 work fish 40-80
 wait 6-12
 walk_to near
-say "Ah, that's better.|Lovely.|Mind your feet."
+say "Ah, that's better.|Lovely.|Mind your feet.|I'll get up in a minute.|This is my best thing.|Who's that waving?|Ooh, my back.|I could stay here till Tuesday."
 wait 10-20
 
 == template worker
@@ -232,7 +296,7 @@ steps:
 leave_house
 queue
 walk_to rim
-say "Back in a bit.|Mustn't dawdle.|Forgot the other thing."
+say "Back in a bit.|Mustn't dawdle.|Forgot the other thing.|Left the pan on!|What did she say? Eggs?|Coming! Nobody called me. Coming!|I've come out in my slippers.|Is it this way? It was yesterday."
 stroll_home
 wait 30-60
 
