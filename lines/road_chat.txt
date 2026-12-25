@@ -52,6 +52,28 @@ Firefly: That's it. That's all of it.
 Pip: Can we ask for it again?
 Firefly: You could try leaving some washing out.
 
+# --- Never getting up again ---------------------------------------------------------------------------------------------
+# He has farted on somebody lying down until they gave up standing for good (scripts/fart_folk.gd).
+
+== never_up_1
+called
+Pip: ...Are they getting up?
+Firefly: They said never, Pip.
+Pip: But they'll get up for TEA.
+Firefly: I think that was the last of the tea.
+
+== never_up_2
+called
+Pip: That's another one!
+Firefly: You're running out of people who stand.
+Pip: They look COMFY.
+Firefly: They look green.
+
+== never_up_3
+called
+Firefly: Three. You've done three.
+Pip: I'm making a lovely flat village!
+
 # --- The market clock -------------------------------------------------------------------------------------------------
 # It has struck, the whole square has danced, and they have all gone back to their shopping (scripts/clock_strikes.gd).
 

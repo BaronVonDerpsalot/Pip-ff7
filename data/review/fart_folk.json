@@ -1,0 +1,25 @@
+{
+	"no": 212,
+	"who": "me",
+	"title": "Farting on people who are down",
+	"look": [
+		"Say hello to somebody who ignores you until they fall over, then fart on them. Do it three times and they never get up again.",
+		"Walk right away and come back: they should still be there, with a sign.",
+		"Then fart near people on their feet, a lot, and hold one in beside them. Which reactions make you laugh, and which come round too often?"
+	],
+	"pr": 0,
+	"card": "THE-333",
+	"added": "2026-12-25",
+	"order": 49,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			6
+		]
+	}
+}
