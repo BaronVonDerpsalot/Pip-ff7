@@ -23,6 +23,7 @@ func _ready() -> void:
 			await _portraits(a.trim_prefix("--portraits="))
 			get_tree().quit()
 			return
+	var taken := 0   # after the first room with a lost thing, he has one already: that talk goes another way
 	for path: String in RoomHost.ROOMS.values():
 		var id := path.get_file().get_basename()
 		if only != "" and only != id:
@@ -44,6 +45,12 @@ func _ready() -> void:
 			check(_reaches(s), "%s: he can walk to '%s'" % [id, s["words"] if s["words"] is String else s["words"].call()])
 		var lost := LostThings.in_room(id)
 		if lost != "":
+			if taken > 0 or only != "":
+				for other: String in LostThings.THINGS:
+					if other != lost:
+						LostThings.find(other)
+						break
+			taken += 1
 			_room._take_lost()
 			await _pass(1.5)
 			await _shot(id + "_lost")
