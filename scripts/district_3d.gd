@@ -5320,7 +5320,7 @@ func _update_barks() -> void:
 		var bd := 3.8
 		if not _interior_open and not _story.busy and place_game == null:
 			for n: Dictionary in _active_npcs:
-				if n.get("story", "") != "" or n.has("inside") or n.has("in_line"):
+				if n.get("story", "") != "" or n.has("inside") or n.has("in_line") or n.has("stays"):
 					continue  # a story NPC talks with Talk (Story3D), not with a bark; a villager indoors says nothing, and one in
 					# a line has lines of their own (NpcRoutines)
 				var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
@@ -5343,6 +5343,8 @@ func _update_barks() -> void:
 		return
 	_bark3d.global_position = (best["pos"] as Vector3) + Vector3(0, 1.95, 0)
 	var denial := ClockStrikes.denial(best)
+	if denial == "":
+		denial = _react.folk.grudge(best)
 	var said: String = denial if denial != "" else _talk.line_for(best, bark_id if _barks.has(bark_id) else String(best["bark"]))
 	if not _bark3d.visible or _bark3d.text != said:
 		PeachRetort.hear(self, "somebody", said, 0.9)   # heard once, as it comes up

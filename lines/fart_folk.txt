@@ -1,0 +1,287 @@
+# How people take one of Pip's farts (scripts/fart_folk.gd; docs/recipes/hello.md, "Farts"). Bubbles over their heads.
+# "== <when>" starts a list, then one line each. Add as many as you like: nobody says one twice until they have all been said.
+
+# --- On the floor -----------------------------------------------------------------------------------------------------
+# Knocked flat by a hello (or a fart), and lying there.
+== down
+Ow.
+I'll just be down here.
+Was that a hello or the weather?
+I can see up my own nose.
+Nobody move me. Something clicked.
+It's quite nice, actually. Cool.
+That was a lot of hello.
+I've landed on my sandwich.
+Give me a minute. Give me several.
+
+# The first one he lets off on them while they're down.
+== lying_1
+Bleurgh! Why would you DO that?
+Bleurgh! I was already DOWN!
+HRRK. On my FACE?
+Who DOES that?
+Oh, that's low. That's very low. So am I.
+Bleurgh! I only wouldn't say hello!
+You came OVER here to do that!
+No! Not from up there!
+It rolls DOWNHILL!
+Bleurgh! It's gone in my ear!
+
+# The second.
+== lying_2
+AGAIN? Why AGAIN?
+There was a SECOND one?
+You looked me in the EYE!
+What did I DO? Tell me what I DID!
+I had just got my breath back! I want to give it away!
+That one was WARM!
+Is this because I didn't say hello? HELLO! There! HELLO!
+I can taste COLOURS.
+Bleurgh! It's got into my socks! I'm not WEARING socks!
+Stop! I'll give you my hat! I'll BUY a hat!
+
+# The third, and that's that. After this most of them really never do.
+== never
+I'm never getting up ever again.
+That's it. I'm never getting up ever again.
+Right. I live here now. I'm never getting up.
+No. No more standing. Standing is over. I'm never getting up again.
+Tell them I was tall once. I'm never getting up ever again.
+Every time I'm up, I end up down. I'm never getting up ever again.
+
+# Somebody with a stall or a story to get back to, who said never and then has to.
+== sulk_over
+...All right. I've left something on the stove.
+...I need a wee. This changes nothing.
+...I've got work. I'm still cross.
+...The floor's damp. YOU win.
+...I'm up. We are not friends.
+
+# Up again after only one or two.
+== up_after
+I'm up. DON'T.
+I'm up! Stay THERE! Face the other WAY!
+Hello. HELLO! I said it! Put it AWAY!
+Right. Which end was talking to me?
+I shall be telling people about this.
+Hello. Next time just write.
+
+# Talk, to somebody who is down for a moment.
+== hello_floor
+Not NOW.
+Hello. Can you see my dignity from there?
+Oh, NOW he wants to chat.
+Hello. Mind your feet. Mind your everything.
+Is it safe? Is it pointing at me?
+
+# --- Never getting up again -------------------------------------------------------------------------------------------
+# To themselves, as Pip goes by.
+== never_idle
+Lovely clouds.
+You see a lot of ankles down here.
+Don't mind me.
+(hums)
+I've named all the cobbles. That one's Gerald.
+Somebody stepped over me earlier. Very polite.
+I don't miss it. Being up.
+An ant went by. We nodded.
+I used to have places to be. Imagine.
+The rent's very reasonable.
+I can feel the clock through my back.
+Oh, it's HIM. Play dead. (plays dead)
+
+# Talk.
+== never_hello
+Hello. No.
+Hello. I'm not getting up, if that's what this is.
+Hello, up there!
+I meant it, you know.
+Hello. Could you scratch my nose? No? No.
+Hello. Go on without me.
+I'm very happy down here. Go away.
+Hello. How's standing? Still tiring?
+If anybody asks, I'm a rug.
+Hello. I've had offers to be a bridge.
+
+# Another fart. They are past caring.
+== never_farted
+I LIVE here!
+In my own HOME!
+Bleurgh! ...Still not getting up.
+Yes. Fine. I expected that.
+That's going in the visitors' book.
+You'll have to do better than that. No! Don't!
+Bleurgh! I'd leave if I had legs! I've got legs. I'm not leaving.
+And a good day to YOU.
+HRRK. Straight up and straight back down again.
+Four out of ten. I've had worse. From you.
+
+# The boards somebody has put up beside them by the time he comes back. Short: they have to fit.
+== sign
+PLEASE STEP OVER
+NOT GETTING UP. WE ASKED.
+DO NOT FART
+RESTING. INDEFINITELY.
+WET PAINT (IT ISN'T, BUT KEEP OFF)
+THIS ONE LIVES HERE
+OUT OF ORDER
+NO HELLOS
+
+# --- On their feet ----------------------------------------------------------------------------------------------------
+# He's holding one in, and they have seen his face.
+== dread
+What's that face? Why are you doing a FACE?
+No. No no no no.
+He's going to do it. He's DOING it.
+Is he... is he SWELLING?
+Not here! There are PEOPLE here! I'm people!
+Point it at the POND!
+I know that wobble!
+Put it back! PUT IT BACK!
+
+# And they're lying down, so there is nowhere to go.
+== dread_floor
+No. No no. I can't MOVE.
+Not again. I'm at NOSE HEIGHT!
+Oh, I see. I see how it is.
+Please. I've got a mother.
+At least turn ROUND!
+
+# He has been holding it for a very long time.
+== dread_long
+...Is it stuck?
+...Are you all right?
+Should we get somebody?
+The waiting is WORSE.
+I've got things to do. Go on, then.
+
+# A second one before they've finished being sick from the first.
+== second
+AGAIN?! I hadn't FINISHED!
+Another? I'm still on the last o-
+There's MORE of it?!
+That's it. Down I go.
+I can't be sick TWICE at onc-
+
+# Over they go, stiff as a board.
+== keel
+Oh, that's str-
+(goes over like a plank)
+Night night.
+I'll just li-
+Is it getting dark or is it m-
+
+# A Mega, and nobody is left standing.
+== blown
+WAAAAAAGH!
+MY HAAAAAT!
+IT'S GOT ME!
+TIMBERRRR!
+HOLD ON TO SOMETHIIING!
+
+# Somebody who knows about these things.
+== judge_sniff
+(sniffs)
+Hm. Hold on. (sniffs)
+Ah. One moment. (sniffs again)
+Nobody speak. (sniffs)
+== judge
+Four out of ten. Rushed.
+Six. Good start, no middle.
+Seven out of ten. Notes of cabbage.
+Five. You've done better.
+Three. My nan does three before breakfast.
+Six and a half. Lovely round finish.
+Pond weed. A hint of toast. Seven.
+Two. Was that a chair?
+== judge_big
+NINE! I've waited all my LIFE!
+Nine out of ten. I lost an eyebrow.
+Ten. TEN! Somebody write this down!
+Eight. It had a second verse!
+Magnificent. I shall never smell again. Ten.
+That had a beginning, a middle and an ECHO. Nine.
+
+# One back.
+== back_warn
+Oh, is that how it is?
+Right. RIGHT.
+Hold my shopping.
+You think you're the only one?
+I've been waiting for an excuse.
+== back
+Two can play at that!
+THERE. Have it back.
+Mine was better.
+And one for your friend.
+Now we're even.
+I've had beans.
+== back_goose
+HONK.
+HONK. (it wasn't a honk)
+
+# Holds their breath till they can't.
+== breath
+(holds breath)
+(big breath in, and holds it)
+== breath_still
+(still holding it)
+(has gone a funny colour)
+(waves politely)
+== breath_out
+HAAAAH! ...Oh NO.
+PWAAAH! Is it gone? IT'S NOT GONE!
+HHHHAAA- that was the WORST time to breathe in!
+
+== fury
+I have JUST had this air CLEANED!
+I was EATING that air!
+EVERY! SINGLE! DAY!
+I ONLY CAME OUT FOR A TURNIP!
+This is a nice SQUARE! This WAS a nice SQUARE!
+
+# Two of them, and neither has noticed who is standing there.
+== blame
+Was that YOU?
+Bernard! In PUBLIC?
+I beg your PARDON?
+Oh, that is DISGUSTING. Say sorry.
+You said you'd seen somebody about that!
+== blame_deny
+ME? It was YOU!
+How DARE you. Mine whistle.
+That was never me! I'd be PROUD!
+I thought it was you! I was being NICE about it!
+I've not had one since Tuesday!
+== blame_end
+...Oh. It was the little one.
+...It was him, wasn't it.
+...We'll say no more about it.
+...He's SMILING.
+
+# Behind a counter, with nowhere to go.
+== shop
+Not near the STOCK!
+That's going on your bill.
+You sniff it, you've bought it!
+It's in the CLOTH now! It'll never come out of the cloth!
+Everything's half price! Everything's HALF PRICE!
+I can't leave! I've got to stand in it!
+
+# --- Later --------------------------------------------------------------------------------------------------------------
+# What they say when he walks up again soon after, in place of whatever they were going to say.
+== grudge
+Oh. It's you. Stay down wind.
+I'm breathing through my mouth. That's not a compliment.
+I can still taste it.
+You owe me a breakfast.
+My eyes have only just stopped.
+We don't have to talk about it.
+Which way's the wind? Just asking.
+== grudge_3
+There's a form about you. I've filled it in. Twice.
+I've started holding my breath when I hear feet.
+You do this on PURPOSE. You DO!
+My family's asked me to move house.
+I used to have a sense of smell. We were very close.
+I've told the children you're a drain.
