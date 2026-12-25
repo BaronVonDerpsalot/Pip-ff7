@@ -31,6 +31,7 @@ Meshy's bones the kit's names, and cuts triangles as far as the shape allows. It
   ink, no import needed. Rigged characters with a scaled skeleton (the frog) come out black there: use `tools/new_models/sheet.gd`.
 - **A cut character must be measured moving**, not only standing: `mangle_check` (`character-rigs.md`) before and after. At 6,000
   the frog, the slim frog and the mouse child held; the hedgehog, the frog granny and the cel squirrel stretched more, so leave those.
+- **Then set how its picture is stored:** import, run `python3 tools/art/model_textures.py`, import again (`loading.md`, "Model pictures").
 - **What to slim first:** `tools/art3d/tally.tscn` (headless) adds up triangles by model file where Pip stands. Size alone
   misleads: a 12,500-triangle frog standing 48 times costs more than any house. The ink line doubles every model, and that
   copy has no simpler version for the distance.
