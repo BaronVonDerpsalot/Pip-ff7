@@ -5,6 +5,8 @@
 #   tools/android/build_apk.sh <keystore> [out.apk]                    a debug test copy
 #   tools/android/build_apk.sh --gift <keystore> [out.apk] [save dir]  Christine's copy: release, debug tools off,
 #                                                                      and the saves in <save dir> come with it
+#   tools/android/build_apk.sh --kart <keystore> [out.apk]             a debug copy that opens on the kart test drive,
+#                                                                      with its own name, so it sits beside the others
 #   tools/android/build_apk.sh --patch <base> <out.pck>                what changed since her copy (update.py --android)
 # Her copy also leaves <stamp>.pck, .json and .commit in PIP_ANDROID_BASE (../builds/android-base): updates are made
 # against them, so keep them. docs/recipes/updates.md.
@@ -13,7 +15,7 @@
 # The keystore is user androiddebugkey, password android. Keep using the same file, or the phone refuses to install
 # a new build over the old one, and removing the old one loses her saves.
 set -euo pipefail
-gift="" base="" keystore="" saves=""
+gift="" kart="" base="" keystore="" saves=""
 case "${1:-}" in
 --gift)
 	gift=gift
@@ -27,6 +29,11 @@ case "${1:-}" in
 	out="$(realpath -m "$3")"
 	[ -f "$base.pck" ] || { echo "no kept build $base.pck"; exit 1; }
 	[ ! -d "$base.saves" ] || saves="$base.saves"
+	;;
+--kart)
+	kart=kart
+	shift
+	keystore="$(realpath "$1")"
 	;;
 *) keystore="$(realpath "$1")" ;;
 esac
@@ -57,7 +64,8 @@ if [ -n "$saves" ]; then
 	cp tools/android/seed_save.gd scripts/
 fi
 "$GODOT" --headless --path . --script tools/android/set_etc2.gd
-python3 tools/android/add_preset.py $gift
+python3 tools/android/add_preset.py $gift $kart
+[ -z "$kart" ] || sed -i 's#^run/main_scene=.*#run/main_scene="res://scenes/kart/kart_test.tscn"#' project.godot   # the throwaway copy's
 
 if [ -n "$base" ]; then
 	"$GODOT" --headless --path . --import

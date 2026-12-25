@@ -184,6 +184,7 @@ func _flush() -> void:
 
 
 func stop() -> void:
+	set_process(false)   # whoever stopped it may run before it does this frame, and the file is about to close
 	_flush()
 	_file.close()
 	var full := ProjectSettings.globalize_path(_path)
