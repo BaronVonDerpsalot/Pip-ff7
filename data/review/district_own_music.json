@@ -1,0 +1,10 @@
+{
+	"no": 209,
+	"who": "me",
+	"title": "Each district's own music on arrival",
+	"look": ["Walk into the Lantern Market: its own tune should start within a few seconds.", "Stay a while: it takes turns with the village tunes. Is that enough variety?"],
+	"card": "THE-284",
+	"added": "2026-12-25",
+	"order": -95,
+	"jump": {"flags": {"lm_welcomed": true, "firefly_joined": true}, "see": [{"at": "A", "say": "Walk into the Lantern Market."}]}
+}
