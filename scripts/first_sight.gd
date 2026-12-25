@@ -109,7 +109,11 @@ func _run(first: bool) -> void:
 		_land()
 	for i in 2:   # a drawn frame or two under the cover, so the first one seen is a whole one
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return  # the scene was left meanwhile
 	await _fade(0.0, 0.5)
+	if not is_inside_tree():
+		return
 	if first:
 		_skippable = false
 		_host.set("stream_at", Vector2.INF)
