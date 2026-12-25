@@ -13,6 +13,7 @@ const SICK := Color(0.62, 0.78, 0.2)
 var body: Node3D
 var tall := 1.2               ## their height in the world, in metres
 var puddle := true
+var lying := false            ## flat on their back: it goes straight up (FartFolk)
 var _mat: ShaderMaterial
 var _meshes: Array[MeshInstance3D] = []
 var _skel: Skeleton3D
@@ -23,15 +24,20 @@ var _poured := 0
 var _splats: Array[MeshInstance3D] = []
 
 
-## Starts it on `body`, which faces its own +z. Null when they already have it.
-static func start(on: Node3D, height: float, with_puddle := true) -> NpcSick:
-	if on == null or on.has_meta(&"sick") or on.get_parent() == null:
+## Starts it on `body`, which faces its own +z. Null when they already have it, though somebody `flat` on their back gets a second go.
+static func start(on: Node3D, height: float, with_puddle := true, flat := false) -> NpcSick:
+	if on == null or on.get_parent() == null:
+		return null
+	if on.has_meta(&"sick"):
+		if flat and is_instance_valid(on.get_meta(&"sick")):
+			(on.get_meta(&"sick") as NpcSick)._again()
 		return null
 	var s := NpcSick.new()
 	s.body = on
 	s.tall = height
-	s.puddle = with_puddle
-	on.set_meta(&"sick", true)
+	s.puddle = with_puddle and not flat
+	s.lying = flat
+	on.set_meta(&"sick", s)
 	on.get_parent().add_child(s)
 	return s
 
@@ -55,6 +61,16 @@ func _ready() -> void:
 	add_child(_stream)
 
 
+## Another dose on top of the last, now that they're down. Already green, so it goes straight to the heaving.
+func _again() -> void:
+	for s in _splats:
+		s.set_meta("born", float(s.get_meta("born")) - _t + 0.55)
+	_t = 0.55
+	_poured = 0
+	lying = true
+	puddle = false
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	if not is_instance_valid(body) or not body.is_inside_tree():
@@ -62,7 +78,7 @@ func _process(delta: float) -> void:
 		return
 	var fade := 1.0 - smoothstep(LASTS - 2.4, LASTS, _t)
 	_mat.set_shader_parameter("amount", smoothstep(0.0, 0.55, _t) * fade)
-	_mat.set_shader_parameter("feet_y", body.global_position.y)
+	_mat.set_shader_parameter("feet_y", body.global_position.y - (tall * 0.6 if lying else 0.0))   # it is deepest up at the head
 	var pouring := false
 	for i in SickClip.HEAVES.size():
 		var h: float = SickClip.HEAVES[i]
@@ -77,7 +93,9 @@ func _process(delta: float) -> void:
 	if pouring:
 		var fwd := _forward()
 		_stream.global_position = _mouth()
-		_stream.direction = (fwd + Vector3.DOWN * 0.35).normalized()
+		_stream.direction = (Vector3.UP + fwd * 0.12) if lying else (fwd + Vector3.DOWN * 0.35).normalized()
+		_stream.initial_velocity_min = (2.6 if lying else 1.1) * tall
+		_stream.initial_velocity_max = (3.6 if lying else 1.9) * tall
 	for s in _splats:
 		var age: float = _t - float(s.get_meta("born"))
 		s.scale = Vector3.ONE * smoothstep(0.1, 0.6, age)
@@ -109,6 +127,10 @@ func _forward() -> Vector3:
 
 
 func _mouth() -> Vector3:
+	if lying:
+		var head := (_skel.global_transform * _skel.get_bone_global_pose(_head)).origin if _skel != null and _head >= 0 \
+				else body.global_position + body.global_basis.y.normalized() * tall * 0.8
+		return head + Vector3.UP * tall * 0.14
 	if _skel != null and _head >= 0:
 		return (_skel.global_transform * _skel.get_bone_global_pose(_head)).origin + _forward() * tall * 0.2 + Vector3(0, tall * 0.04, 0)
 	return body.global_position + Vector3(0, tall * 0.6, 0) + _forward() * tall * 0.3

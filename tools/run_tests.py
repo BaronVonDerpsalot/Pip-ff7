@@ -38,6 +38,7 @@ PROBES = [
     ("room", "res://tools/rooms/room_probe.tscn", [], 100, "every walk-in room opens and can be left"),
     ("hosts", WICK, ["--hosts"], 90, "the minigame hosts stand where they should and start their games"),
     ("probe", WICK, ["--probe"], 75, "the whole region: roads walk through, squares build, exits work"),
+    ("fart-folk", "res://tools/fart_folk_probe/probe.tscn", [], 60, "farting on somebody who is down: they never get up, and are still there later"),
     ("dustin", "res://tools/dustin_probe/probe.tscn", [], 75, "Dustin's scenes"),
     ("wander", WICK, ["--wander"], 65, "strolling villagers keep to their patch and off the props"),
     ("market-quests", "res://tools/quests/market_quests_probe.tscn", ["--market-quests"], 60, "the market's side quests"),

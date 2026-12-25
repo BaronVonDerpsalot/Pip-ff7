@@ -507,6 +507,7 @@ func _build_stats() -> void:
 	c.add_child(UIStyle.label("(all true)", 30, "dim"))
 	var rows := [
 		["Farts let off", PlayStats.count(PlayStats.FARTS)],
+		["Villagers who are never getting up again", FartFolk.never_list().size()],
 		["Hellos said", PlayStats.hellos()],
 		["Ice creams eaten", PlayStats.count(PlayStats.ICE_CREAMS)],
 		["Times walked into the pond on purpose", PlayStats.count(PlayStats.PONDS)],

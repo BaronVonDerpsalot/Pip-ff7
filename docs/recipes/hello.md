@@ -1,7 +1,8 @@
-# Pip's hellos, and farting near people (THE-251, LPR-01)
+# Pip's hellos, and farting near people (THE-251, LPR-01, THE-333)
 
 Pip can say hello to anyone who isn't an enemy, in any 3D district. Code: `scripts/npc_react.gd` (`NpcReact`), driven from
-`scripts/district_3d.gd`; sounds: `scripts/pip_voice.gd`; the sickness: `scripts/npc_sick.gd` and `scripts/sick_clip.gd`.
+`scripts/district_3d.gd`; sounds: `scripts/pip_voice.gd`; the sickness: `scripts/npc_sick.gd` and `scripts/sick_clip.gd`;
+everything else people make of a fart: `scripts/fart_folk.gd` (`FartFolk`), its words in `lines/fart_folk.txt`.
 
 ## The three levels
 Talk, with no story person, door, exit or minigame in reach, says hello to the nearest person within 3.8 m.
@@ -35,16 +36,33 @@ user before copying a take into `assets/`.
 (`SICK_MAX`, `SICK_RANGE`) go green, fold up and are sick twice, with a puddle. The swirl-eyed whom that fart wakes are spared.
 On the marsh, `scripts/villager.gd` (`be_sick`) does it for the frog Pip has just woken, before they talk.
 
+**Somebody on the floor** (the user, 2026-12-25: "Christine finds it funny to fart on them while they're down"). A loud hello knocks them
+flat for `LIE_S`. Each fart in that time, even while they are still falling, gets words and a fountain and keeps them there longer. The third
+(`NEVER_AFTER`) is "I'm never getting up ever again", and they don't: a passer-by stays for the rest of the game (flag `never_up`,
+saved), loses their routine, grumbles as Pip goes by, answers Talk, and has a sign beside them when he comes back. Past `NEVER_MOST` of
+them the first gives in. Keepers and story people say it, sulk for `SULK_S` and get up.
+
+**On their feet**, whoever speaks up is sick about half the time (`_way`). Otherwise they judge it out of ten, send one back, hold their
+breath till they're purple, keel over, lose their temper or blame whoever is beside them. A second fart before they've finished being
+sick puts them on the floor, and so does any Mega, all of them at once. If he holds one in near people they see it coming (`dread`), and
+for `GRUDGE_S` after a fart they have something to say about it in place of their usual words. To add a line, add it to the file. To add
+a way: a list of words, a case in `takes_it` and its name in `_way`.
+
 No bought or Mixamo clip is used: the sickness is keyed by hand on the shared rig, so every biped has it, and bodies with no bones
 (the goose) tip instead. A better clip named `sick` in any of `KitCreature.CLIP_FILES` replaces it with no code change; keep its
 heaves at `SickClip.HEAVES`, or change those, so the pouring keeps time.
 
 ## Check it
+- `python3 tools/run_tests.py --probes fart-folk`: in the real square, down for good and still there later. The same scene takes pictures.
 - `run_tests.tscn -- only=npc_react`, and `only=marsh_view_3d` for the marsh.
 - Pictures: `scratch/react/town.tscn` (a line, the hellos, a fart, a shop) and `scratch/react/studio.tscn` (a clip as a filmstrip);
   the commands are at the top of each script. In the cloud, turn the render loop off and `force_draw` only the frames you keep, as
   `town.gd` does: that took it from over 9 minutes to under 5.
 
 ## Gotchas
+- 2026-12-25: a fart can cut in on a hello. Every reaction takes a `turn` from `_begin` and checks `_still(n, body, turn)` after each wait.
+  `at_it` in the entry says it is one of ours; the market clock sets `reacting` alone, and its dancers are left to it.
+- 2026-12-25: the shared `faint` clip only sits down. `knock_down` is the one that ends flat, and well clear of where the feet were, so
+  the round shadow has to be moved under them.
 - 2026-12-22: anything that moves or animates people must skip an entry with `reacting`, or the clip is cut off and they slide.
 - 2026-12-22: probes that press Talk and expect the conversation at once need `_react.greets = false` (`_skip_story_triggers` sets it).

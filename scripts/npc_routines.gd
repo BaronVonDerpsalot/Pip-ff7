@@ -241,6 +241,32 @@ func _bind() -> void:
 		s.erase("gy_at")
 
 
+## This villager has no more plans: out of any line, crowd or chat, and nobody waits for them (FartFolk: never getting up again).
+func retire(n: Dictionary) -> void:
+	for i in range(states.size() - 1, -1, -1):
+		var s: Dictionary = states[i]
+		if not is_same(s["n"], n):
+			continue
+		var with: Dictionary = s["partner"]
+		if s["phase"] == "chat" and with.get("pos_of", "") == "walker":
+			with["s"]["phase"] = with["s"].get("resume_phase", "wait")
+		for o: Dictionary in states:
+			if is_same((o["partner"] as Dictionary).get("n"), n):
+				_release_bubble(o)
+				o["partner"] = {}
+				o["phase"] = "wait"
+				o["t"] = 1.0
+		_drop_bubble_for(s)
+		_leave_attraction(s)
+		NpcJobs.stop(s)
+		_free_marker(s)
+		s["def"]["_bound"] = false
+		n.erase("routine")
+		states.remove_at(i)
+		_rebuild_near()
+		return
+
+
 ## The states within reach of Pip (with a margin for the half second until the next look); everyone else stands frozen.
 func _rebuild_near() -> void:
 	var pip := _pip_seen
@@ -262,7 +288,7 @@ func _bind_templates(live_npcs: Array) -> void:
 		return
 	# everyone else in a square or on a street gets a day pattern, picked by square and slot so it is the same every run
 	for n: Dictionary in live_npcs:
-		if n.has("routine") or n.has("story") or n.has("stall") or n.get("node") == null:
+		if n.has("routine") or n.has("story") or n.has("stall") or n.get("node") == null or FartFolk.stays_down(n):
 			continue
 		var sq := String(n.get("sq", ""))
 		var slot := int(n.get("slot", -1))
@@ -296,7 +322,7 @@ func _find_npc(def: Dictionary, live_npcs: Array) -> Dictionary:
 	if who.size() < 2:
 		return {}
 	for n: Dictionary in live_npcs:
-		if n.has("routine"):
+		if n.has("routine") or FartFolk.stays_down(n):
 			continue
 		if who[0] == "stroller" and n.get("sq", "") == def["square"] and n.get("slot", -2) == int(who[1]):
 			return n
