@@ -1,13 +1,14 @@
 shader_type spatial;
-// Draws a room's splats, furthest first (splats.gd gives the order). Each is a flat square facing the camera, stretched to the
-// ellipse its 3D blob makes on the screen and faded from the middle. They write no depth but do read it, so whatever is solid
-// (Pip) is covered by the splats in front of him and covers the ones behind.
+// Draws a room's splats, furthest first (splats.gd gives the order). Each is a square in the room, not on the screen: it lies in
+// the plane through the blob's middle where lines of sight from the camera are closest to that middle, counted in the blob's own
+// sizes. For a flat patch of floor that is the floor itself. The usual way, an ellipse on the screen, smears such a patch up in
+// front of whatever stands on it when the camera is low, which looks like fog. They write no depth but do read it.
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, shadows_disabled, fog_disabled, skip_vertex_transform;
 
 uniform highp sampler2D order_tex : filter_nearest, repeat_disable;
 uniform highp sampler2D pos_tex : filter_nearest, repeat_disable;
-uniform highp sampler2D cov_a_tex : filter_nearest, repeat_disable;   // xx xy xz yy, in square centimetres
-uniform highp sampler2D cov_b_tex : filter_nearest, repeat_disable;   // yz zz
+uniform highp sampler2D axes_a_tex : filter_nearest, repeat_disable;   // turn (a quaternion's x y z), log2 of the first size
+uniform highp sampler2D axes_b_tex : filter_nearest, repeat_disable;   // log2 of the other two sizes
 uniform sampler2D colour_tex : filter_nearest, repeat_disable;
 uniform int count = 0;
 // The faintest a splat's edge is drawn. Most of the cost is big faint splats lying over each other, a hundred deep.
@@ -34,32 +35,32 @@ void vertex() {
 		int s = int(texelFetch(order_tex, ivec2(i % PER_ROW, i / PER_ROW), 0).r + 0.5);
 		ivec2 cell = ivec2(s % PER_ROW, s / PER_ROW);
 		vec3 p = texelFetch(pos_tex, cell, 0).xyz;
-		vec4 a = texelFetch(cov_a_tex, cell, 0) * 1e-4;
-		vec2 b = texelFetch(cov_b_tex, cell, 0).rg * 1e-4;
+		vec4 a = texelFetch(axes_a_tex, cell, 0);
+		vec2 b = texelFetch(axes_b_tex, cell, 0).rg;
 		colour = texelFetch(colour_tex, cell, 0);
 		vec3 v = (VIEW_MATRIX * vec4(p, 1.0)).xyz;
-		mat3 turn = mat3(VIEW_MATRIX);
-		mat3 cov = turn * mat3(vec3(a.x, a.y, a.z), vec3(a.y, a.w, b.x), vec3(a.z, b.x, b.y)) * transpose(turn);
-		vec2 f = vec2(PROJECTION_MATRIX[0][0], PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE * 0.5;
-		float z = v.z;
-		vec3 jx = vec3(-f.x / z, 0.0, f.x * v.x / (z * z));
-		vec3 jy = vec3(0.0, -f.y / z, f.y * v.y / (z * z));
-		vec3 cx = cov * jx;
-		float xx = dot(jx, cx) + 0.2;
-		float xy = dot(jy, cx);
-		float yy = dot(jy, cov * jy) + 0.2;
-		float mid = (xx + yy) * 0.5;
-		float off = length(vec2((xx - yy) * 0.5, xy));
-		float big = mid + off;
-		float small = max(mid - off, 0.1);
-		vec2 way = abs(xy) < 1e-4 ? (xx >= yy ? vec2(1.0, 0.0) : vec2(0.0, 1.0)) : normalize(vec2(xy, big - xx));
+		vec3 q = a.xyz;
+		float w = sqrt(max(1.0 - dot(q, q), 0.0));
+		mat3 turn = mat3(VIEW_MATRIX) * mat3(
+			vec3(1.0 - 2.0 * (q.y * q.y + q.z * q.z), 2.0 * (q.x * q.y + w * q.z), 2.0 * (q.x * q.z - w * q.y)),
+			vec3(2.0 * (q.x * q.y - w * q.z), 1.0 - 2.0 * (q.x * q.x + q.z * q.z), 2.0 * (q.y * q.z + w * q.x)),
+			vec3(2.0 * (q.x * q.z + w * q.y), 2.0 * (q.y * q.z - w * q.x), 1.0 - 2.0 * (q.x * q.x + q.y * q.y)));
+		// half a pixel fatter all round, so thin ones don't flicker
+		float pixel = 0.9 * length(v) / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
+		vec3 size = sqrt(exp2(2.0 * vec3(a.w, b)) + pixel * pixel);
+		// Where the camera is, in the blob's own turn and sizes; the square is at right angles to that.
+		vec3 eye = (transpose(turn) * v) / size;
+		float off = length(eye);
+		vec3 n = eye / max(off, 1e-6);
+		vec3 e1 = normalize(abs(n.x) < 0.6 ? cross(n, vec3(1.0, 0.0, 0.0)) : cross(n, vec3(0.0, 1.0, 0.0)));
+		vec3 e2 = cross(n, e1);
+		colour.a *= smoothstep(1.0, 2.0, off);   // the camera is inside it
 		// Out to where it's too faint to matter, and no further.
 		float reach = min(sqrt(2.0 * max(log(max(colour.a / faintest, 1.0)), 0.0)), 2.6);
 		at = VERTEX.xy * reach;
-		vec2 px = at.x * min(sqrt(big), 700.0) * way + at.y * min(sqrt(small), 700.0) * vec2(-way.y, way.x);
-		vec4 clip = PROJECTION_MATRIX * vec4(v, 1.0);
-		clip.xy += px / (VIEWPORT_SIZE * 0.5) * clip.w;
-		POSITION = clip;
+		if (reach > 0.0) {
+			POSITION = PROJECTION_MATRIX * vec4(v + turn * (size * (e1 * at.x + e2 * at.y)), 1.0);
+		}
 		// The colours stay screen colours: Compatibility takes them as such, and in Forward+ gamma_blend.gd makes the picture match.
 		shaded = shadow_dark * (1.0 - smoothstep(0.05, 0.14, abs(p.y - shadow_at.y)));
 	}

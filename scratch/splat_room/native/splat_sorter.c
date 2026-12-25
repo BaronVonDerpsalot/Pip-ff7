@@ -1,6 +1,6 @@
 // SplatSorter: puts a room's splats in back-to-front order for the camera, on whatever thread calls it.
 // One small Godot class in plain C, so it builds for Windows, Android and Linux with nothing but a compiler (build.sh).
-//   setup(PackedFloat32Array xyz, how many)                the splats' centres
+//   setup(PackedFloat32Array xyzr, how many)               the splats' centres, and how far out each can be seen
 //   sort(PackedByteArray like, PackedFloat32Array view)    a copy of `like` filled with splat numbers as floats, furthest first
 //   count()                                                how many of them the last sort kept
 // view = camera position, right, up, forward (3 floats each), tan(half fov) x and y, near, how many splats to use.
@@ -13,7 +13,7 @@
 typedef struct { void *a; void *b; } Name;          // room enough for a StringName or a String
 typedef struct { uint8_t raw[40]; } Slot;           // room enough for a Variant or a packed array
 typedef struct {
-	float *xyz;
+	float *xyzr;
 	uint16_t *key;
 	uint32_t *id;
 	int n, kept;
@@ -44,7 +44,7 @@ static GDExtensionObjectPtr create(void *u, GDExtensionBool notify) {
 static void destroy(void *u, GDExtensionClassInstancePtr p) {
 	(void)u;
 	Sorter *s = p;
-	free(s->xyz); free(s->key); free(s->id); free(s);
+	free(s->xyzr); free(s->key); free(s->id); free(s);
 }
 
 
@@ -56,10 +56,10 @@ static void setup(void *u, GDExtensionClassInstancePtr p, const GDExtensionConst
 	to_floats(&f, (GDExtensionVariantPtr)a[0]);
 	to_int(&n, (GDExtensionVariantPtr)a[1]);
 	s->n = (int)n;
-	s->xyz = realloc(s->xyz, n * 3 * sizeof(float));
+	s->xyzr = realloc(s->xyzr, n * 4 * sizeof(float));
 	s->key = realloc(s->key, n * sizeof(uint16_t));
 	s->id = realloc(s->id, n * sizeof(uint32_t));
-	if (n > 0) memcpy(s->xyz, floats_r(&f, 0), n * 3 * sizeof(float));
+	if (n > 0) memcpy(s->xyzr, floats_r(&f, 0), n * 4 * sizeof(float));
 	drop_floats(&f);
 }
 
@@ -75,6 +75,7 @@ static void sort(void *u, GDExtensionClassInstancePtr p, const GDExtensionConstV
 	int use = (int)v[15];
 	if (use > s->n) use = s->n;
 	const float far = 60.0f;
+	const float wide = sqrtf(1.0f + tx * tx), high = sqrtf(1.0f + ty * ty);
 	memset(s->hist, 0, sizeof(s->hist));
 	int kept = 0;
 	// Nearer splats get finer steps: the bucket goes with the log of the depth, from the float's own bits.
@@ -82,14 +83,14 @@ static void sort(void *u, GDExtensionClassInstancePtr p, const GDExtensionConstV
 	b0.f = near; b1.f = far;
 	const float scale = (BUCKETS - 1) / (float)(b1.i - b0.i);
 	for (int i = 0; i < use; i++) {
-		const float x = s->xyz[i * 3] - px, y = s->xyz[i * 3 + 1] - py, z = s->xyz[i * 3 + 2] - pz;
+		const float x = s->xyzr[i * 4] - px, y = s->xyzr[i * 4 + 1] - py, z = s->xyzr[i * 4 + 2] - pz;
 		const float d = x * v[9] + y * v[10] + z * v[11];
-		if (d < near || d >= far) continue;
-		// a margin for the splat's own size; wider, and the ones beside the camera smear right across the picture
-		const float m = 0.04f + d * 0.12f;
-		if (fabsf(x * v[3] + y * v[4] + z * v[5]) > d * tx + m) continue;
-		if (fabsf(x * v[6] + y * v[7] + z * v[8]) > d * ty + m) continue;
-		b.f = d;
+		const float r = s->xyzr[i * 4 + 3];
+		// its middle may be behind the camera and its edge still in the picture, as with a big flat patch of floor
+		if (d + r < near || d >= far) continue;
+		if (fabsf(x * v[3] + y * v[4] + z * v[5]) > d * tx + r * wide) continue;
+		if (fabsf(x * v[6] + y * v[7] + z * v[8]) > d * ty + r * high) continue;
+		b.f = d > near ? d : near;
 		const uint16_t k = (uint16_t)(BUCKETS - 1 - (int)((b.i - b0.i) * scale));
 		s->key[kept] = k;
 		s->id[kept++] = i;

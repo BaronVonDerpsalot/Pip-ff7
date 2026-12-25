@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
+from scipy.spatial.transform import Rotation
 
 CELL = 0.05
 FLIP = True                         # this room's y points down
@@ -51,6 +52,15 @@ def axes(quat, scale):
                   2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x),
                   2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)], -1).reshape(-1, 3, 3)
     return r * scale[:, None, :]
+
+
+def turns(m):
+    """A splat's axes as a quaternion's x y z (w is never below nought) and three sizes."""
+    size = np.maximum(np.linalg.norm(m, axis=1), 1e-4)
+    r = m / size[:, None, :]
+    r[:, :, 2] *= np.sign(np.linalg.det(r))[:, None]
+    q = Rotation.from_matrix(r).as_quat()
+    return q[:, :3] * np.where(q[:, 3:] < 0, -1, 1), size
 
 
 def blur(a, w, s):
@@ -137,17 +147,18 @@ def boxes(top):
 
 def write(name, pos, m, col, op):
     floor, top, inside = measure(pos, m, op)
-    cov = (m @ m.transpose(0, 2, 1)) * 1e4                      # in square centimetres, to fit half floats
     n = len(pos); rows = -(-n // 1024); full = rows * 1024
     def block(a, kind):
         b = np.zeros((full, a.shape[1]), kind); b[:n] = a; return b.tobytes()
     a = np.concatenate([pos, np.ones((n, 1), "f")], 1)
-    b = np.stack([cov[:, 0, 0], cov[:, 0, 1], cov[:, 0, 2], cov[:, 1, 1]], 1)
-    c = np.stack([cov[:, 1, 2], cov[:, 2, 2]], 1)
+    turn, size = turns(m)
+    b = np.concatenate([turn, np.log2(size[:, :1])], 1)
+    c = np.log2(size[:, 1:])
+    reach = np.minimum(np.sqrt(2 * np.log(np.maximum(op / 0.008, 1))), 2.6) * size.max(1)      # how far out it can be seen
     d = np.concatenate([col, op[:, None]], 1) * 255 + 0.5
     out = Path(__file__).parent / "room"; out.mkdir(exist_ok=True)
     (out / f"{name}.bin").write_bytes(block(a, "<f4") + block(b, "<f2") + block(c, "<f2") + block(d, "u1")
-                                      + pos.astype("<f4").tobytes() + floor.astype("<f4").tobytes() + top.astype("<f4").tobytes())
+                                      + np.concatenate([pos, reach[:, None]], 1).astype("<f4").tobytes() + floor.astype("<f4").tobytes() + top.astype("<f4").tobytes())
     b = boxes(top)
     (out / f"{name}.json").write_text(json.dumps({"count": n, "rows": rows, "cell": CELL, "origin": [BOUNDS[0], BOUNDS[2]],
         "size": [top.shape[1], top.shape[0]], "start": START, "boxes": b}))
@@ -187,4 +198,5 @@ def main():
     Image.fromarray(pic).resize((nx * 4, nz * 4), 0).save(Path(__file__).parent / "room" / "plan.png")
 
 
-main()
+if __name__ == "__main__":
+    main()
