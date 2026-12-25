@@ -6,7 +6,6 @@ extends Minigame3D
 ## starts, and in the run spends beans' gas on a fart puff that pushes and hops; ui_cancel leaves from the cards.
 
 const BALL_SHADER := preload("res://scripts/minigames/zorb_ball.gdshader")
-const FART := preload("res://assets/pip/fart.wav")
 const SPLASH := preload("res://assets/audio/skim/plop.ogg")
 const RADIUS := 1.25
 const BEST_FLAG := "zorb_best"  # seconds, lower is better
@@ -454,7 +453,7 @@ func _collect(was_s: float) -> void:
 ## A fart: a shove downhill and a hop. It works in mid-air too, which is how streams get rescued.
 func puff() -> bool:
 	if gas < PUFF_COST or _fallen >= 0.0:
-		_sound(FART, -16.0, 2.4)  # a sad little one
+		_sound(PipSounds.fart_stream(), -16.0, 2.4)  # a sad little one
 		return false
 	gas -= PUFF_COST
 	vs += 6.5
@@ -464,7 +463,7 @@ func puff() -> bool:
 	_shock = 1.0
 	_puffs.position = ZorbCourse.world(s - 1.3, u, y + RADIUS)
 	_puffs.restart()
-	_sound(FART, 0.0, randf_range(0.85, 1.15))
+	_sound(PipSounds.fart_stream(), 0.0, randf_range(0.85, 1.15))
 	Feel.rumble(&"fart")
 	return true
 
