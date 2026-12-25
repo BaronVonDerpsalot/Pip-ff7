@@ -2,7 +2,8 @@
 # Exports the Web and Windows builds and zips them, the same way as tools/build/build.bat on the PC.
 # Used by the GitHub Actions workflow and by cloud threads. How-to: docs/recipes/delivery.md, "One-click builds".
 #   GODOT=/path/to/godot tools/build/build.sh [out_dir]      (out_dir defaults to ../builds, next to the repo)
-# Ends by playing the Windows build (tools/build/check_build.py, about 3 minutes); CHECK=0 skips that.
+# Ends by playing the Windows build (tools/build/check_build.py, about 3 minutes); CHECK=0 skips that,
+# and ZIP=0 the zips.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 GODOT="${GODOT:-godot}"
@@ -29,10 +30,12 @@ if [ "$OUT" = "$(cd .. && pwd)/builds" ]; then
 	python3 tools/build/private_film.py
 fi
 
-rm -f "$OUT/web/pip-ff7-web.zip" "$OUT/windows/pip-ff7-windows.zip"
-(cd "$OUT/web/site" && zip -qr ../pip-ff7-web.zip .)
-(cd "$OUT/windows" && zip -q pip-ff7-windows.zip "Pip FF7.exe")
-ls -la "$OUT/web/pip-ff7-web.zip" "$OUT/windows/pip-ff7-windows.zip"
+if [ "${ZIP:-1}" != 0 ]; then
+	rm -f "$OUT/web/pip-ff7-web.zip" "$OUT/windows/pip-ff7-windows.zip"
+	(cd "$OUT/web/site" && zip -qr ../pip-ff7-web.zip .)
+	(cd "$OUT/windows" && zip -q pip-ff7-windows.zip "Pip FF7.exe")
+	ls -la "$OUT/web/pip-ff7-web.zip" "$OUT/windows/pip-ff7-windows.zip"
+fi
 
 if [ "${CHECK:-1}" != 0 ]; then
 	python3 tools/build/check_build.py "$OUT/windows/Pip FF7.exe"

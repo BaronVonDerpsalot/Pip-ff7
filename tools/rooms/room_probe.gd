@@ -438,7 +438,9 @@ func _sweet_shop() -> void:
 	check(_room._scoops.size() >= 6, "well-dropped scoops stay up (%d)" % _room._scoops.size())
 	await _pass(0.8)
 	await _shot("sweet_shop_2")
-	for i in 3:
+	for i in 12:   # off to one side until it goes over: how many that takes depends on the sway
+		if _room._state in [_room.TOPPLE, _room.OVER]:
+			break
 		_room._next_x = (_room._xs[-1] if not _room._xs.is_empty() else 0.0) + 0.24
 		_room._press(&"talk")
 		await _pass(0.6)

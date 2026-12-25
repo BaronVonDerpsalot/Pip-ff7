@@ -19,7 +19,7 @@ How all three accounts get their last work into Christine's copy. The live queue
 |---|---|
 | Now | **Finish what is started**; start only what the user asks for. Each account comments on THE-170: every unmerged piece (branch or PR, what it is, its class from the list below, how far it is), or "nothing left" |
 | When a piece is ready | Merge it in the order below, one at a time. A piece that isn't ready doesn't hold up one that is |
-| The user says "cut" | Nobody merges anything until GitHub's Tests and Builds have both finished on main's last commit (about 15 minutes each; every new merge cancels the run before it) |
+| The user says "cut" | Nobody merges anything until GitHub's Tests and Builds have both finished on main's last commit (about 5 and 10 minutes; a run on main that has started always finishes) |
 | Both green | m35, and only m35, cuts the `christmas` branch |
 | After the cut | Main is open again, but nothing on it reaches the gift. Only fixes for things that spoil the gift go to `christmas`, through m35 |
 

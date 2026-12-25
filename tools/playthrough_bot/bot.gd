@@ -367,7 +367,12 @@ func _open_cell(grid: AStarGrid2D, at: Vector2) -> Vector2i:
 
 ## The autosave must hold this very moment: load it as Continue does, and compare the run and Pip's place.
 func _reload_check() -> void:
-	await _wait(12.0)  # the district leaves ten seconds between autosaves
+	for i in 4:   # the district leaves ten seconds between autosaves; a scene that starts meanwhile is saved after it
+		var before := GameState.flags.duplicate(true)
+		await _click_through(2.0)
+		await _wait(12.0)
+		if GameState.flags == before:
+			break
 	var scene := _scene().scene_file_path
 	var flags := GameState.flags.duplicate(true)
 	var npcs := GameState.npcs.duplicate(true)

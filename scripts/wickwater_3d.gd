@@ -2576,7 +2576,8 @@ func _guide_look(shot: String, at: Vector2, target: String, kind: String) -> voi
 	for i in 60:
 		await get_tree().process_frame
 	var seen := _cam.is_position_in_frustum(Vector3(to.x, _ground_y(to.x, to.y) + 1.5, to.y))
-	_check(g._arrow.visible == (not seen and at.distance_to(to) > QuestGuide.ARROW_LOOK), "%s: the arrow shows only while the goal is out of view (%s, seen %s)" % [shot, g._arrow.visible, seen])
+	var marked := seen and at.distance_to(to) < QuestGuide.RANGE_MAIN - QuestGuide.FADE   # further off its mark isn't drawn
+	_check(g._arrow.visible == (not marked and at.distance_to(to) > QuestGuide.ARROW_LOOK), "%s: the arrow shows only while the goal's mark is out of view (%s, marked %s)" % [shot, g._arrow.visible, marked])
 	if g._arrow.visible:
 		var way := Vector2(sin(g._arrow.rotation.y), cos(g._arrow.rotation.y))
 		var want := (trail[1] - at).normalized()

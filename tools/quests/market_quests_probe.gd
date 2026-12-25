@@ -239,18 +239,18 @@ func _fennick() -> String:
 func _mistle_order() -> void:
 	_fresh("wk_visitors")
 	GameState.set_flag("flannel_asked")
-	_picks("wk_mistle_visitors", "never met, visitors chapter: the main quest's ask comes first")
+	_takes("wk_mistle_visitors", "never met, visitors chapter: the main quest's ask comes first")
 	GameState.set_flag("visitors_asked")
-	_picks("lm_cloth_flannel_mistle", "visitors under way: she takes the flannel")
+	_takes("lm_cloth_flannel_mistle", "visitors under way: she takes the flannel")
 	GameState.set_flag("flannel_given")
-	_picks("wk_mistle_waiting", "flannel given: back to the visitors")
+	_takes("wk_mistle_waiting", "flannel given: back to the visitors")
 	GameState.set_flag("visitors_woken")
-	_picks("wk_mistle_after_visitors", "visitors awake: her own line, not the flannel's")
+	_takes("wk_mistle_after_visitors", "visitors awake: her own line, not the flannel's")
 	GameState.flags.erase("flannel_given")
-	_picks("lm_cloth_flannel_mistle", "visitors awake, flannel late: she still takes it")
+	_takes("lm_cloth_flannel_mistle", "visitors awake, flannel late: she still takes it")
 
 
-func _picks(conv: String, what: String) -> void:
+func _takes(conv: String, what: String) -> void:
 	var got := String(Story3D.pick_talk(_story.npc_def("mistle"))[0]).get_slice(" ", 0)
 	_check(got == conv, "mistle: %s (%s, plays %s)" % [what, conv, got])
 
