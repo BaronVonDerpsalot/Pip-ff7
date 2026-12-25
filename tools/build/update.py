@@ -6,6 +6,8 @@
     python3 tools/build/update.py given [<base or exe>]  "this is the one Christine has" (newest kept if not named)
     python3 tools/build/update.py patch [--godot <exe>]  what changed since that one, played through, ready to send
     python3 tools/build/update.py send                   puts the last patch where her game finds it. Asks first.
+
+Add --android for her phone's copy, which has its own builds, patches and manifest (docs/recipes/updates.md).
 """
 import argparse
 import datetime
@@ -31,7 +33,19 @@ BASES = BUILDS / "gift-base"
 OUT = BUILDS / "updates"
 TAG = "gift-updates"
 REPO = "BaronVonDerpsalot/Pip-ff7"
+ANDROID = False
+EXT = ".exe"                 # what a kept build is: the Windows .exe, or for the phone the pack inside the APK
+NAME = "update"              # the manifest is <NAME>.json, the patches <NAME>-<version>.pck
 MANIFEST = f"https://github.com/{REPO}/releases/download/{TAG}/update.json"
+BUILD_APK = ROOT / "tools/android/build_apk.sh"
+
+
+def for_android():
+    global ANDROID, EXT, NAME, MANIFEST, BASES, OUT
+    ANDROID, EXT, NAME = True, ".pck", "update-android"
+    MANIFEST = f"https://github.com/{REPO}/releases/download/{TAG}/{NAME}.json"
+    BASES = pathlib.Path(os.environ.get("PIP_ANDROID_BASE") or BUILDS / "android-base").resolve()
+    OUT = BUILDS / "updates-android"
 
 
 def now():
@@ -45,7 +59,7 @@ def stamp():
 def keep(exe):
     base = json.loads(STAMP.read_text())["base"]
     BASES.mkdir(parents=True, exist_ok=True)
-    shutil.copy(exe, BASES / f"{base}.exe")
+    shutil.copy(exe, BASES / f"{base}{EXT}")
     shutil.copy(STAMP, BASES / f"{base}.json")
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     (BASES / f"{base}.commit").write_text(commit + "\n")
@@ -54,16 +68,16 @@ def keep(exe):
 
 def given(base):
     if not base:
-        kept = sorted(p.stem for p in BASES.glob("*.exe"))
+        kept = sorted(p.stem for p in BASES.glob(f"*{EXT}"))
         if not kept:
             sys.exit(f"no kept build in {BASES}: run the build first")
         base = kept[-1]
-    elif base.lower().endswith(".exe"):  # the very file she was given, off a stick or a share
-        same = [p.stem for p in BASES.glob("*.exe") if filecmp.cmp(p, base, shallow=False)]
+    elif base.lower().endswith(EXT):  # the very file she was given, off a stick or a share
+        same = [p.stem for p in BASES.glob(f"*{EXT}") if filecmp.cmp(p, base, shallow=False)]
         if not same:
             sys.exit(f"{base} is none of the kept builds in {BASES}, so no update can be made for it")
         base = same[0]
-    if not (BASES / f"{base}.exe").is_file():
+    if not (BASES / f"{base}{EXT}").is_file():
         sys.exit(f"no kept build {base} in {BASES}")
     (BASES / "given.txt").write_text(base + "\n")
     print(f"Christine has build {base}; updates are made against it")
@@ -80,18 +94,12 @@ def her_build():
     if not marker.is_file():
         sys.exit("say which build Christine has first: update.py given")
     base = marker.read_text().strip()
-    if not (BASES / f"{base}.exe").is_file():
+    if not (BASES / f"{base}{EXT}").is_file():
         sys.exit(f"Christine has build {base}, but it is gone from {BASES}: no update can be made for it")
     return base
 
 
-def patch(godot, allow_music, play, runner):
-    base = her_build()
-    exe = BASES / f"{base}.exe"
-    (OUT / "update.json").unlink(missing_ok=True)  # so a patch that fails below can't leave an older one to be sent
-    OUT.mkdir(parents=True, exist_ok=True)
-    version = int(now().strftime("%y%m%d%H%M"))
-    out = OUT / f"update-{version}.pck"
+def export_patch(godot, base, exe, out):
     before = STAMP.read_bytes() if STAMP.is_file() else None
     try:
         shutil.copy(BASES / f"{base}.json", STAMP)   # her own stamp, so it isn't part of the patch
@@ -105,6 +113,21 @@ def patch(godot, allow_music, play, runner):
             STAMP.unlink(missing_ok=True)
         else:
             STAMP.write_bytes(before)
+
+
+def patch(godot, allow_music, play, runner):
+    base = her_build()
+    exe = BASES / f"{base}{EXT}"
+    (OUT / f"{NAME}.json").unlink(missing_ok=True)  # so a patch that fails below can't leave an older one to be sent
+    OUT.mkdir(parents=True, exist_ok=True)
+    version = int(now().strftime("%y%m%d%H%M"))
+    out = OUT / f"{NAME}-{version}.pck"
+    if ANDROID:
+        # The phone's copy is prepared in a throwaway copy of the project, so the script that built it exports the patch.
+        subprocess.run(["bash", BUILD_APK, "--patch", BASES / base, out], check=True,
+                       env=dict(os.environ, GODOT=find_godot(godot)))
+    else:
+        export_patch(godot, base, exe, out)
     if not out.is_file():
         sys.exit("the export made no patch: read the lines above")
     entries = pack_entries(out)
@@ -135,14 +158,14 @@ def patch(godot, allow_music, play, runner):
             sys.exit(f"STOPPED: the updated game failed at: {', '.join(failed)}. Nothing is ready to send.")
     manifest = {"base": base, "version": version, "url": out.name, "size": out.stat().st_size,
                 "sha256": hashlib.sha256(out.read_bytes()).hexdigest()}
-    (OUT / "update.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    (OUT / f"{NAME}.json").write_text(json.dumps(manifest, indent=1) + "\n")
     print(f"\n{len(files)} changed files, {len(lost)} taken out, {manifest['size'] / 1e6:.1f} MB: {out}")
-    print("Nothing has been sent. To put it in Christine's game:  python3 tools/build/update.py send")
+    print("Nothing has been sent. To put it in Christine's game:  python3 tools/build/update.py send" + (" --android" if ANDROID else ""))
 
 
 def send():
     """Only for the user, or on his yes for this very update."""
-    manifest = OUT / "update.json"
+    manifest = OUT / f"{NAME}.json"
     if not manifest.is_file():
         sys.exit("no patch is ready: run update.py patch first")
     info = json.loads(manifest.read_text())
@@ -171,7 +194,7 @@ def send():
         there = published(MANIFEST) is not None
         page = f"https://github.com/{REPO}/releases/" + (f"edit/{TAG}" if there else f"new?tag={TAG}&title=Game+updates")
         print(f"\nThe gh program isn't set up here, so upload by hand on the page that opens:\n  {page}")
-        print(f"1. Drop in {pack.name} and wait for it to finish.\n2. Delete the old update.json there, if any, and drop in "
+        print(f"1. Drop in {pack.name} and wait for it to finish.\n2. Delete the old {NAME}.json there, if any, and drop in "
               f"the new one.\n3. Save.\nBoth are in {OUT}")
         webbrowser.open(page)
         if hasattr(os, "startfile"):
@@ -205,7 +228,10 @@ def main():
     ap.add_argument("--allow-music", action="store_true")
     ap.add_argument("--no-play", action="store_true", help="skip playing the updated game")
     ap.add_argument("--runner", help="not on Windows: Godot's Linux release template")
+    ap.add_argument("--android", action="store_true", help="her phone's copy")
     a = ap.parse_args()
+    if a.android:
+        for_android()
     if a.command == "stamp":
         stamp()
     elif a.command == "keep":

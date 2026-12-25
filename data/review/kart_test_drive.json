@@ -1,5 +1,5 @@
 {
-	"no": 216,
+	"no": 217,
 	"who": "me",
 	"title": "The kart test drive",
 	"look": [
@@ -10,6 +10,6 @@
 	"pr": 0,
 	"card": "THE-336",
 	"added": "2026-12-25",
-	"order": 23,
+	"order": 24,
 	"jump": {"scene": "res://scenes/kart/kart_test.tscn"}
 }

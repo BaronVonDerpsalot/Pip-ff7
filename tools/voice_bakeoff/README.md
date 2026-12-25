@@ -24,5 +24,6 @@ Eight builds of seven voice models performed 19 lines each. Listening page: http
 | DramaBox | 4 | the general, Bulratha's rage, Toad's flat "No.", Teeterlow's dread |
 | VoxCPM2 | 3 | Mistle, Bulratha's default line, Toad being tender |
 
+- His taste: British voices, and foreign accents, where the uncanny valley is harder to spot. Sad and quiet lines played that way; everything else, the default included, "a touch dramatic". He found the earlier Drama 3 voices "a little flat".
 - Drama 3 in either size took 11 of 18. Five of the six 39 GB picks are takes with the accent written into the line.
 - Higgs, LAION-Box, Scenema and Qwen3 won nothing. Whispered terror (Mistle) got no pick, so no model has earned it yet.
