@@ -19,6 +19,7 @@ at polish, and cool shit." Each is one script hung on the district, one probe, o
 - Nothing stops her walking off, and nothing starts while a talk, race, carry or minigame has Pip (`free_to_chat` in `district_3d.gd`).
 - They work by being rare, so the town is nearly full. The user, 2026-12-23, on the first five: "Is the magic in how sparse they are?"
   Prefer giving one that is there another turn, or letting two of them meet, to adding a ninth.
+  That is for the ones above, which happen to him. Things that wait to be poked are welcome in any number (the user, 2026-12-25), below.
 - The first time comes soon; after that it is rare. Count the times in a flag, and let the joke move on each time.
 - Whoever takes a villager over sets `reacting` in their entry and takes it off again, whatever interrupts (`hello.md`).
 - To move someone with a routine, set `pos` in their `NpcRoutines.states` entry and call `_apply`: their walk carries on from there after.
@@ -29,3 +30,17 @@ at polish, and cool shit." Each is one script hung on the district, one probe, o
 - A new well is one line in `NewModels.EXTRAS`; the district gives it its voice.
 - Faces for the dialogue box that are only an old one dressed up: `tools/dustin_probe/portraits.py`.
 - No new in-jokes: the user sends those.
+
+## Things to poke (THE-334)
+The user, 2026-12-25: "Stuff that makes no difference to anything, but is entertaining to interact with." They wait for the talk
+button, move on a turn each time, notice a fart, and give nothing. There are fourteen kinds in sixteen places, and a mud bubble in
+the marsh (`marsh-3d.md`).
+- Code: one script each in `scripts/pokes/`, on `Poke` (`poke.gd`). Which square each is in: `PLACES` in `pokes.gd`; `ON_MODEL`
+  gives a voice to a prop that already stood there. Words: `lines/pokes.txt`. Sounds: `tools/pokes/make_sounds.py`.
+- A new one: a script that extends `Poke` with `_build`, `prompt`, `_poked` and `_farted`; a line in `KINDS` and in `PLACES`; its
+  words. Prefer a square that has none.
+- The words float over whoever says them and Pip keeps his legs, so she can leave halfway. Only the post box opens the dialogue
+  window, because it asks him things.
+- While one speaks, `Poke.on_air()` keeps Pip and Firefly's road chat quiet, and `Poke.lively()` keeps him from lying down.
+- Look at them: `tools/poke_probe/probe.gd`, `--only=gong,choir --out=<dir>` for a sheet of pictures each. In the cloud add
+  `--rendering-driver opengl3 --rendering-method gl_compatibility`: on software Vulkan the squares are never built in time.
