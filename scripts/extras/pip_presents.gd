@@ -16,6 +16,7 @@ const CREAM := Color(1.0, 0.97, 0.88)
 const INK := Color(0.2, 0.15, 0.13)
 const COUNT_SECONDS := 0.85
 const LINE_EVERY := 8.0
+const CRICKETS_DB := -16.0
 
 var part: StringName = &""
 
@@ -35,6 +36,8 @@ var _words: Label
 var _babble := Babble.new()
 var _hints := ButtonHints.new()
 var _whirr: AudioStreamPlayer
+var _crickets: AudioStreamPlayer
+var _cricket_fade: Tween
 var _run := 0                 # goes up whenever something new takes over, so what was waiting gives up
 var _skip := false
 var _nth := {}
@@ -85,7 +88,7 @@ func _play() -> void:
 	_place = _picture.get_meta(&"place")
 	add_child(_picture)
 	move_child(_picture, 0)
-	Sfx.loop(self, "night_crickets", -16.0)
+	_crickets = Sfx.loop(self, "night_crickets", CRICKETS_DB)
 	await get_tree().process_frame
 	if not is_inside_tree() or run != _run:
 		return
@@ -170,6 +173,7 @@ func _roll() -> void:
 	if _whirr != null:
 		_whirr.stop()
 	_video.paused = false
+	_chirp(false)
 	_fade(_screen, 1.0, 0.35).tween_callback(_hide_the_marsh)
 
 
@@ -183,6 +187,7 @@ func _pause() -> void:
 	_run += 1
 	_start(&"paused")
 	_video.paused = true
+	_chirp(true)
 	_back_to_the_grass()
 	_hint([[ButtonHints.PICK, "Carry on"], [ButtonHints.BACK, "Back"]])
 	if await _wait(0.9, false):
@@ -203,6 +208,7 @@ func _film_over() -> void:
 	_run += 1
 	_start(&"over")
 	_place.show_film(null)
+	_chirp(true)
 	_back_to_the_grass()
 	if _whirr != null:
 		_whirr.play()
@@ -225,6 +231,20 @@ func _again() -> void:
 		_nothing_on_it()
 		return
 	_carry_on()
+
+
+## The crickets stop while the film has the screen: under its sound they are heard as a whine (the user, 25 Dec).
+func _chirp(on: bool) -> void:
+	if _crickets == null:
+		return
+	if _cricket_fade != null:
+		_cricket_fade.kill()
+	if on:
+		_crickets.stream_paused = false
+	_cricket_fade = create_tween()
+	_cricket_fade.tween_property(_crickets, "volume_db", CRICKETS_DB if on else -60.0, 0.8 if on else 0.35)
+	if not on:
+		_cricket_fade.tween_callback(_crickets.set_stream_paused.bind(true))
 
 
 func _back_to_the_grass() -> void:
