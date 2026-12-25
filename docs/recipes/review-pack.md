@@ -65,7 +65,7 @@ NOTES
 3. Per ask: a Linear issue in the active milestone, or if it is outside it, a Backlog issue (CLAUDE.md "Staying
    on course").
 4. NOTES: a decision-like note goes to `DECISIONS.md` only with his yes; gotchas go into the matching recipe.
-5. Group by Area label and start one thread per group for Code-owned issues (`planning.md`, "Grouping work").
+5. Group by Area label and start one thread per group for Code-owned issues (`coordinating.md`, "Grouping work").
 6. Reply with one short grouped summary: Needs you, Done, Filed, Started. If the block is malformed or partial,
    use what is clear and ask about the rest.
 

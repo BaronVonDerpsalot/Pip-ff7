@@ -12,12 +12,13 @@ In a claude.ai Project with no shell, follow these steps by hand with the GitHub
 **Review verdicts:** if the PC folder is reachable, read `Pip FF7/review-results/results.md` and act on it (`docs/recipes/review-list.md`). With a clone, also run `python3 tools/review/check_review.py` after fetching and add an item for anything it flags.
 
 ## 1. Run the script
-`python3 tools/status/inflight.py` from the repo root (pull first). It prints open PRs with their kind (docs-only, tools-only, game, high-stakes), stacks, age and handover files; recent DECISIONS lines; the instructions version in `planning.md`; RunPod state; and Linear if the script can reach it. Read its output, not raw API calls.
+`python3 tools/status/inflight.py` from the repo root (pull first). It prints open PRs with their kind (docs-only, tools-only, game, high-stakes), stacks, age and handover files; recent DECISIONS lines; the instructions version in `planning.md`; RunPod state; and, if it can reach Linear, the cards being worked on, released and lapsed, the Handoff inbox, polish debt and the newest roll-up. Read its output, not raw API calls.
 
 ## 2. Instructions version
-Compare the version it prints with the `Pip FF7 rules v…` line in your own instructions. If yours is older, the brief's first line says so: "This account carries vX; the repo has vY. Paste the block from `docs/planning.md`, 'The instructions', into this account."
+Compare the version it prints with the `Pip FF7 rules v…` line in your own instructions. If yours is older, the brief's first line says so: "This account carries vX; the repo has vY. Paste the block from `docs/coordinating.md`, 'The instructions', into this account."
 
-## 3. Linear (skip what the script already printed)
+## 3. Linear
+**If the script printed its Linear section, steps 3 and 3b are done: don't open the connector or read each card's comments.** Read one card only when you are about to take it (`python3 tools/status/board.py show THE-12`). Its "Built, waiting on the user" cards are for him, not you. The list below is for when the script can't reach Linear.
 Which account this is: `docs/planning.md`, "Which account am I".
 - **Handoff inbox:** `list_issues` with `team: "THE"`, `label:` `For A` on m35, `For B` on wgv, `For C` on hsm, open states. Each is a request from another account: do it if it's in scope, or say why not on the issue.
 - **Batons:** `list_issues` with `team: "THE"`, `state: "In Progress"`. For each, `list_comments` and find the comment that starts `Baton`. A `Released` comment newer than the claim means it is free now. No baton or claim for 12 hours means the claim has lapsed: say so, and the issue may be picked up after reading what's there.

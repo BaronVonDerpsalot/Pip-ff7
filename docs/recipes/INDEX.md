@@ -45,7 +45,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | paint a screen, make Pip hide behind things | `painting-from-blockout.md`, `blockout-to-screen.md`, `screens-layering.md`, `/occlusion` |
 | add motion to a painting (water, foliage, lanterns) | `motion-overlay.md`, `object-effects.md`, `fluid-sim.md` |
 | flash, pair or tune the cartridge board | `cartridge.md` |
-| make new 3D models, put them in the town, or add shared animations | `new-models.md` |
+| make new 3D models, slim one, put them in the town, or add shared animations | `new-models.md` |
 | use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |
 | compare voice models or make spoken lines on RunPod | `../../tools/voice_bakeoff/README.md` |
 | build a screen, wire it in, change the flow | `screens-flow.md`, `screens-bulk-wiring.md` |

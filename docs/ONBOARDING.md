@@ -11,7 +11,7 @@ Written 2026-12-11 so a second Claude, a collaborator or any new agent starts le
 - Christine only ever sees finished things.
 
 ## Where threads run
-- When the user is at the PC (assume so unless he says otherwise or the device is offline), Pip game threads run there via Remote Control. **Start the session in the `Pip-ff7` repo subfolder, not the parent `Pip FF7`**: in the parent, Ziva only exposes `start_godot`. The repo folder may need adding under Desktop > Settings > Claude Code > Remote Control. The rule for when to use the PC or the cloud is in `docs/planning.md`, "Where work runs".
+- When the user is at the PC (assume so unless he says otherwise or the device is offline), Pip game threads run there via Remote Control. **Start the session in the `Pip-ff7` repo subfolder, not the parent `Pip FF7`**: in the parent, Ziva only exposes `start_godot`. The repo folder may need adding under Desktop > Settings > Claude Code > Remote Control. The rule for when to use the PC or the cloud is in `docs/coordinating.md`, "Where work runs".
 - Cloud environment settings (network hosts, secrets) can't be edited from the mobile app. Do that with him on the laptop.
 
 ## Seeing the game from the cloud
