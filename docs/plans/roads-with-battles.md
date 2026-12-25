@@ -45,7 +45,7 @@ The three short roads through Lantern Market stay safe, so there is always a cal
 - If Pip turns back, the camera stays put until he has gone about 15 m the other way, then swings round once.
 
 ## How a fight starts
-**Proposed: foes he can see.**
+**Picked 2026-12-25: foes he can see.**
 - They wander or doze on and beside the road. If Pip comes close they notice and chase him for a few metres. Touching one starts the fight.
 - **Sneak:** creeping gets him past a dozing one, and there is always room to go round.
 - **First strike:** a fart as they touch gives Pip the first turn. Being caught from behind gives it to them.
@@ -53,12 +53,10 @@ The three short roads through Lantern Market stay safe, so there is always a cal
 - **No fights** while a race, a chase, a carrying job or a story scene is on. Foes on that road keep away.
 - The first one is a lone murk blob that can't be missed, with a few short lines to teach the time gauge.
 
-The other way is the classic surprise fight every so often. It is less to build, but the player can't choose, and on a road crossed many times it grates.
-
 In the fight itself, the town is frozen and hidden, not unloaded: the battle opens on top of it and closes back to the same step on the road. The backdrops are the three painted marsh clearings we already have, which match the painted road.
 
 ## What is at stake
-**Proposed: the road is one small journey.**
+**Picked 2026-12-25: the road is one small journey.**
 - Pip's health and fart points and Firefly's light **carry over from fight to fight on a road**, and fill up again on reaching a district. Today every fight starts full, so nothing would be at stake.
 - The game **saves by itself as he steps onto a road**. Losing is still a game over back to the last save, and that save is at the gate, so what is lost is the crossing.
 - Winning gives experience, pebbles and frozen treats. Running away gives nothing.
@@ -93,8 +91,8 @@ No Meshy or RunPod in any of them. Christine's copies stay without fights until 
 - **Or the user's waiver in words** for this one piece of work, logged in DECISIONS.
 
 ## Open for the user
-1. How fights start: foes he can see (proposed), surprise fights, or both.
-2. What is at stake: health carried along the road and losing goes back to the gate (proposed), full health each fight, or back to the last save he made himself.
+1. ~~How fights start~~: picked 2026-12-25, foes he can see.
+2. ~~What is at stake~~: picked 2026-12-25, the crossing.
 3. When to start: after three polish issues close, or now with the cap waived.
 
 Not asked, easy to change once the first road is played: which road is first, how many foes, the camera's height, and which roads stay safe.
