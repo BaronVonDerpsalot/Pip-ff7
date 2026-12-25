@@ -10,12 +10,40 @@ hands are in `pip-blender.md`; costs and the pod's kill switch in `runpod-killsw
 2. **Whiten the background** by flood fill from the corners, not with rembg: rembg cuts holes in pale tummies and drum skins.
 3. **Meshy**: `image_to_3d` with `meshy-t2.5` and texture `meshy-n1` (15 credits), then `rig_model` for anyone who walks (5).
    About ten jobs queue at once; a refused one goes again later with the same `request_id`.
-4. **Shrink** the texture to 1024 and name the files: walkers go to `assets/creatures/<id>/<id>_live.glb`, the rest to
-   `assets/new_models/<id>.glb`.
+4. **Make it game-ready in one command**: `python3 tools/art3d/ready.py <prop|house|landmark|walker> raw.glb <where it goes>`
+   (next section). Walkers go to `assets/creatures/<id>/<id>_live.glb` with `--name <id>`, the rest to `assets/new_models/<id>.glb`.
 5. **Look at them** before wiring: `tools/new_models/sheet.gd` makes a contact sheet.
 6. **Wire them in** through `scripts/new_models.gd`: `NewModels.path(id)` is the file, or "" when that model is switched off,
    and every user of it falls back to what was there before. Debug menu > New models has a switch for each.
 7. **Look at them where they stand**: `tools/new_models/look.tscn` (every new thing in a square; `--old` shows the old ones).
+
+## Slimming and budgets (2026-12-25)
+`tools/art3d/ready.py` does what took up to three scripts: drops the maps the toon fill ignores, shrinks the picture, gives
+Meshy's bones the kit's names, and cuts triangles as far as the shape allows. It takes seconds and costs nothing.
+- **Budgets, in triangles:** prop 4,000, house 8,000, landmark 12,000, walker 8,000. A quad is two triangles, so the user's
+  "3-4k polys" from Meshy's quad mode is 6-8k here. `--check` lists every model in `assets/` that is over.
+- **It only keeps a cut you shouldn't see:** 99% of the surface within 0.35% of the model's size, and next to none of it
+  moving further. If it says OVER, the shape can't go lower that way. `--budget=N` aims lower under the same rule;
+  `--target=N` goes to N regardless, for a picture to judge. `--keep-picture` for a model already in the game.
+- **Look at it:** `tools/art3d/side_by_side.tscn` (command in the script) draws files next to each other with the game's fill and
+  ink, no import needed. Rigged characters with a scaled skeleton (the frog) come out black there: use `tools/new_models/sheet.gd`.
+- **A cut character must be measured moving**, not only standing: `mangle_check` (`character-rigs.md`) before and after. At 6,000
+  the frog, the slim frog and the mouse child held; the hedgehog, the frog granny and the cel squirrel stretched more, so leave those.
+- **What to slim first:** `tools/art3d/tally.tscn` (headless) adds up triangles by model file where Pip stands. Size alone
+  misleads: a 12,500-triangle frog standing 48 times costs more than any house. The ink line doubles every model, and that
+  copy has no simpler version for the distance.
+- Leaf and petal cards can't be cut this way: `Flower_4_Group` (1,690 triangles, about 600 placed) loses its petals.
+
+## Which tool makes it
+| For | Use | Credits |
+|---|---|---|
+| Houses, props, landmarks | concept, `image_to_3d` with `meshy-t2.5` + `meshy-n1`, then `ready.py` | 15 |
+| Something `ready.py` can't get under budget (thin awnings, many loose parts) | the same with `meshy-smart-topology-latest` (T3 preview), quads | 20 |
+| Characters | `meshy-t2.5` + `meshy-n1`, then `rig_model` | 15 + 5 |
+| Wells, carts, plain boxes | TRELLIS.2 on a pod; it tore the curved roofs (`house-models.md`) | pod time |
+
+Why not T3 for everything: the T3 bathhouse is 5,696 triangles, and the t2.5 one we already had goes to 8,870 for
+free with nothing visible lost, and to 5,699 (`--target`) with only small trim missing. Prices from Meshy's own balance call, 2026-12-25; look again before a batch.
 
 ## Shared clips
 There are 81 in `assets/creatures/_clips/`, in five files: the first two, `everyday_clips`, `mean_clips` and `fight_clips`. Any
@@ -38,7 +66,7 @@ them is asked for. Debug menu > Animations plays any clip on a mushroom beside P
   pair straight out. Four of the twelve grim mushrooms did it. Look at the thumbnail before rigging, and make that one again
   without `pose_mode`: the rig takes hanging arms and the shared clips still fit.
 - **Fetch a rigged character with `animation: walking`** (2026-12-23): the plain download has no clip in it, and the kit needs
-  its AnimationPlayer. Then `slim_meshy_glb.py <in> <out> 1024 <id>`, which also renames the bones.
+  its AnimationPlayer. Then `ready.py walker`, which also renames the bones.
 - **Grass and shadows round the feet become part of the model**: white them out of the concept first, by hand if need be.
 - The twelve mushrooms (`shroom_*` and `minion_*`) and their heights are in `ClipStage.WHO` and `ClipStage.TALL`. A wide cap
   hides the face in `run` and `charge` from a high camera, so film those from low down.
