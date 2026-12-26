@@ -51,7 +51,7 @@ today (checked against `docs/recipes/` and `scripts/`, 2026-12-20).
 | 9 | **Scene dressing and props** | constant | `blockout.md`, `world-filler`, `house-models.md`, `scene-builder-3d.md`, prop trial (THE-219) | a "place props in a district" page: hand file entries, kit props, collision, how to check | the prop pipeline picks are still open | 0.5 session after THE-219 settles |
 | 10 | **Minigames from scratch** | about 1 per region | `minigame-spots.md` covers hosting, not building | a "start a new minigame" template scene with leave-handling and a played flag already done | template scene | 0.5 session |
 | 11 | **Music cues per quest** | every quest swell | `music.md`, stems | a `music:` effect on quest steps ("louder near pickup" from THE-199 is hand-coded) | `on_set: music:` and proximity swell as a reusable node | 0.5 session |
-| 12 | **Region intake** (a new region from board to playable) | 3 more | `region-specs.md`, `world-filler`, `overworld-json.md` | it is a sequence of existing recipes in order; a checklist page | none, only the checklist | 0.5 session |
+| 12 | **Region intake** (a new region from board to playable) | 3 more | `region-specs.md`, `world-filler`, `overworld-json.md` | it is a sequence of existing recipes in order; a checklist page | written 2026-12-26: `recipes/build-a-part.md` | done |
 
 ## 3. The pipeline needs more setup, and which bits
 

@@ -2,6 +2,8 @@
 
 How a region's 3D world is made from the map board, and how to change it. The Lantern Market test's own notes (sizes, streaming, gotchas) are in `lantern-market-3d.md`; they all still hold, because the builder is that test's machinery.
 
+Starting a new region? This is step 4 of `build-a-part.md`; do the steps before it first.
+
 ## The pieces
 - `tools/map_board/specs/<region>.json`: the board's scene spec (districts, centre and tails, joins, gates, overworld roads; each scene's shot, kind, env and props). Written as in `region-specs.md`.
 - `tools/district3d/<region>_hand.json`: what the board does not say. District origins and heights, tail directions, bends for long gate streets (`gate_via`), hand-laid districts (`hand`, e.g. `lantern_market_hand.json`), which painted interior each indoor scene's door opens, the two roads out, and extra placements per scene (`extra`: creatures, ponds, kit pieces; `drop_shapes` drops board shapes by index).

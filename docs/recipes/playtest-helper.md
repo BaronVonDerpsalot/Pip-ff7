@@ -28,4 +28,3 @@ Off by default; Debug menu (F1, or L3 + R3 on the pad) > **Playtest helper**.
 - 2026-12-12: the Logger's `_log_error` takes `Array[ScriptBacktrace]` (not `ScriptBackTrace`), and runs on any
   thread, so it only touches its own data behind a Mutex. A script's `push_error` names the engine's file; the
   helper reports the first script frame instead.
-- Pad feel (RB for marks, reading it on a TV) is untested: no pad or TV in the cloud.

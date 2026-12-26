@@ -13,6 +13,16 @@ func _run() -> void:
 	for s in takes:
 		longest = maxf(longest, s.get_length())
 	print("takes %d, longest %.2f s" % [takes.size(), longest])
+	# two rounds in rotation: each round holds every take once, and none plays twice running
+	var heard: Array[AudioStream] = []
+	for i in takes.size() * 2:
+		heard.append(PipSounds.fart_stream())
+	for round in 2:
+		var seen := {}
+		for s in heard.slice(round * takes.size(), (round + 1) * takes.size()):
+			seen[s] = true
+		print("rotation %d: %d of %d heard" % [round + 1, seen.size(), takes.size()])
+	print("same twice running: %s" % range(1, heard.size()).any(func(i: int) -> bool: return heard[i] == heard[i - 1]))
 	var tuned := PipSounds.tuned_fart()
 	print("tuned %s x%.3f" % [(tuned[0] as AudioStream).resource_path, tuned[1]])
 	var z: Script = load("res://scripts/minigames/zorbing.gd")

@@ -369,6 +369,7 @@ func _let_one_off() -> void:
 	if _fart_wait > 0.0:
 		return
 	_fart_wait = 0.9
+	_fart_player.stream = PipSounds.fart_stream()
 	_fart_player.pitch_scale = randf_range(0.9, 1.15)
 	_fart_player.play()
 	if part == &"credits" and _album.get_child_count() > 0:

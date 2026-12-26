@@ -305,7 +305,7 @@ func dud() -> void:
 	var tween := create_tween()
 	tween.tween_property(sprite, "scale", Vector2(1.04, 0.95), 0.08)
 	tween.tween_property(sprite, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	if PipSounds.fart_stream() != null:
+	if not PipSounds.fart_takes().is_empty():
 		var player := AudioStreamPlayer2D.new()
 		player.bus = GameSettings.bus("Effects")
 		player.stream = PipSounds.fart_stream()
@@ -433,7 +433,7 @@ func _puff(power := -1.0) -> void:
 ## louder and longer in the rumble; -1 is the plain fart.
 func _play_fart_sound(power := -1.0) -> void:
 	_rumble(1.0 if power < 0.0 else clampf(0.35 + power * 0.65, 0.3, 1.0), 1.0 if power < 0.0 else clampf(0.5 + power, 0.6, 1.8))
-	if PipSounds.fart_stream() == null:
+	if PipSounds.fart_takes().is_empty():
 		return
 	var player := AudioStreamPlayer2D.new()
 	player.stream = PipSounds.fart_stream()

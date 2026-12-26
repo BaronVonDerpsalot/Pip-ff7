@@ -5,9 +5,11 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 
 | When you are about to... | Read |
 |---|---|
+| build a whole part of the game (the next region), or work out what comes next in one | `build-a-part.md` |
 | build any feature over one session (minigame, quest, cinematic, NPC, shop) | `staged-build.md` (MVP, user test, polish) |
 | finish anything the user has to see or hear, or read what he made of it | `review-list.md` |
 | touch the title screen, or add a place Pip can save in | `title.md` |
+| change a menu, the pause screen or the dialogue box, add a key or button, or use the debug menu | `ui.md` |
 | add or change a quest, pickup, reward or flag | `quests.md`, then `story-spine.md` for where it sits in the order |
 | write a conversation, cutscene or cinematic | `cutscenes.md`, `story-3d.md`, `story-weaving.md`; tracked shot: `cinematics-tracked.md` |
 | change the Prologue's marsh screens in 3D, or switch them on | `marsh-3d.md` |
@@ -16,6 +18,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | write anything about King Mothrag, the Spool or the moth, or add a question whose answer shows up in the world | `her-canon.md` |
 | stage a big moment in 3D (planned shots, light, band, parade, murk) or change the barrow race | `cinematics-3d.md` |
 | change how Pip walks, runs or looks (moods, blinks, his talking picture), or put him in a new scene | `pip-loops.md`; new clips or props from his rig: `pip-blender.md` |
+| find a bone, axis or weight limit on Pip's rig | `pip-rig.md` (work on a copy) |
 | change or retune the murk fight (nine to keep awake before the push) | `murk-fight.md` |
 | change how the village looks after dark (windows, lamp halos, stars, moon), or add a house model | `night-look.md` |
 | change the piano scene after the finale, its song or its notes | `night-piano.md` |
@@ -43,8 +46,11 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change how a creature or NPC looks | `npc-look.md`, `npc-repaint-bake.md`, `character-expressions.md` |
 | add a foe, group, fart, item or move in battle | `battle-data.md` |
 | add an item or reward | `quests.md` ("Pickups, counters and rewards"), `lines/menu.cfg` |
+| add or move a searchable bin, or change what is in one | `bins.md` |
 | build or dress a 3D district, houses, props | `scene-builder-3d.md`, `lantern-market-3d.md`, `house-models.md`, `blockout.md` |
 | paint a screen, make Pip hide behind things | `painting-from-blockout.md`, `blockout-to-screen.md`, `screens-layering.md`, `/occlusion` |
+| make a painted 2D screen move with shaders (water, reeds, willows) | `screens-shader-motion.md` |
+| strip signatures, fake sign lettering or people out of new paintings | `strip-painting.md` |
 | add motion to a painting (water, foliage, lanterns) | `motion-overlay.md`, `object-effects.md`, `fluid-sim.md` |
 | flash, pair or tune the cartridge board | `cartridge.md` |
 | make new 3D models, slim one, put them in the town, or add shared animations | `new-models.md` |
@@ -52,6 +58,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | compare voice models or make spoken lines on RunPod | `../../tools/voice_bakeoff/README.md` |
 | build a screen, wire it in, change the flow | `screens-flow.md`, `screens-bulk-wiring.md` |
 | change the renderer, the default look, or a full-screen shader | `renderer.md` |
+| change the graphics quality tiers, or check the laptop spec sheet | `quality-presets.md` |
 | change the ground grass, camera distance or house outline strength | `grass-jam.md` |
 | change how the grass or reeds move for Pip's feet and farts, or make another plant do it | `grass-stir.md` |
 | change the roads, cobbles, square floors or how they meet the grass | `roads.md` |
@@ -60,6 +67,8 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change a district's landmark (washing, brass pipes, lantern tree, maypole, flags), or add one | `landmarks.md` |
 | change the ponds' or the lake's water, the rings Pip leaves in it or the lamps' shine on it, or add a pond | `village-water.md` |
 | change the map, minimap, district fog or the signs at the district gates | `map.md` |
+| plan a region's scenes on the map board | `region-specs.md` |
+| edit the map board's Overworld view or `overworld.json` | `overworld-json.md` (the game doesn't read the file yet) |
 | shorten a loading wait, or make the build smaller | `loading.md` |
 | find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |
 | find out what broke while the user played (errors, crashes, freezes) | `crash-logs.md` |
@@ -72,6 +81,8 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |
 | send Christine new content after she has the game | `updates.md` |
 | use the board, Linear, artifacts | `board-and-tools.md`, `review-pack.md` |
+| switch branches on the Windows PC | `branch-picker.md` |
+| compare a batch of generated style samples | `style-browser.md` (the browser is retired; its gotchas still apply) |
 | change photo mode, Pip's album, his captions or the stats page | `photo-and-stats.md` |
 | sound, stems, music | `music.md`, `stems.md` |
 | crowd or ambient sound that follows the villagers | `crowd-ambience.md` |

@@ -47,4 +47,3 @@ Farts: `damage` (hurts), `stink` (hurts and leaves Stinky), `squeak` (hurts, kno
 
 ## Gotchas
 - JSON has no comments and no trailing commas; a typo makes the loader warn and skip the file, and the test names it.
-- A foe's `look.model` is under `assets/creatures/`, which the export filter excludes today (`export_presets.cfg`); the real game needs that changed before a build shows a foe (THE-149).

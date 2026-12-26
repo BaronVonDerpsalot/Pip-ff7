@@ -952,6 +952,7 @@ func _move(delta: float, input: Dictionary) -> void:
 			_release_cloud()
 			jumped = true
 		if jumped:
+			_fart_player.stream = PipSounds.fart_stream()
 			_fart_player.play()
 
 	var gravity := GRAVITY
