@@ -5,6 +5,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 
 | When you are about to... | Read |
 |---|---|
+| build a whole part of the game (the next region), or work out what comes next in one | `build-a-part.md` |
 | build any feature over one session (minigame, quest, cinematic, NPC, shop) | `staged-build.md` (MVP, user test, polish) |
 | finish anything the user has to see or hear, or read what he made of it | `review-list.md` |
 | touch the title screen, or add a place Pip can save in | `title.md` |
