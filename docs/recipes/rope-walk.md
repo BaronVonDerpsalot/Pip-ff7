@@ -26,7 +26,3 @@ The probe complains when that stops being near Pip's own length (1.04 m).
 ## Check it
 `godot --headless --fixed-fps 60 --path . res://tools/quests/rope_probe.tscn -- --rope` (about a minute). `--walk-only` does the
 clean walk alone; under a display `--shot=<dir>` saves pictures.
-
-## Gotchas
-- 2026-12-23: no sound yet, only the pad's rumble, because sound was another account's job. It wants a creak as it sags, a
-  slither, and a whirr for the winding in.

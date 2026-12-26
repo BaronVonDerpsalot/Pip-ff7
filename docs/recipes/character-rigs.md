@@ -23,7 +23,6 @@ Meshy's rigger expects people. It ties tails to legs or arms, wings to arms and 
   distance along the surface splits it cleanly, and a cut by depth doesn't.
 - **Clothes baked from weights** (`VillagerLook.bake`, the old crowd test only) now count a tail as torso, because it is on the hips.
 - **A `-s` script's poses all come out at rest** unless it waits a frame before `seek`.
-- Not fixed, because no scene uses them: `squirrel_cel` and Fitchwell. Lodgemoor still stretches at the legs.
 - **A bought clip fitted to another body stands too deep or too high** (2026-12-24): `KitCreature._feet_down` shifts the standing and
   dancing ones until the lower foot is where it is at rest. The clip probe still lists the otter and one squirrel: that is the tail.
 - **The heron has his own rig** (2026-12-24): `tools/creatures/rig_heron.py <still.glb> <out.glb>` builds it from Meshy's still model, with
