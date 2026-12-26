@@ -573,7 +573,7 @@ func _build_sound() -> void:
 func _sound(sound: String, volume := 0.0, pitch := 1.0) -> void:
 	var v := _voices[_voice]
 	_voice = (_voice + 1) % _voices.size()
-	v.stream = _sounds[sound]
+	v.stream = PipSounds.fart_stream() if sound == "fart" else _sounds[sound]
 	v.volume_db = volume
 	v.pitch_scale = pitch
 	v.play()

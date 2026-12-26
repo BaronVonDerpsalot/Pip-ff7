@@ -981,6 +981,8 @@ func _play(what: String, db: float, pitch := 1.0) -> void:
 	if _shot_dir != "":
 		return
 	var p: AudioStreamPlayer = _sfx[what]
+	if what == "fart":
+		p.stream = PipSounds.fart_stream()
 	p.volume_db = db
 	p.pitch_scale = pitch
 	p.play()
