@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scratch/react/fart_words.gd" id="1"]
+
+[node name="FartWords" type="Node3D"]
+script = ExtResource("1")

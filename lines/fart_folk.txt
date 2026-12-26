@@ -260,6 +260,119 @@ I've not had one since Tuesday!
 ...He's SMILING.
 
 # Behind a counter, with nowhere to go.
+== sick
+Oh no. Oh n-
+What IS that?
+I don't feel...
+My eyes!
+Not again.
+Is that... HRRK.
+Is it a drain?
+Who did- oh no.
+It's in my MOUTH.
+I can hear it.
+Tell my wife I-
+It's got a taste!
+Open a window! We're outside!
+Oh, that's ripe.
+My knees have gone.
+What did you EAT?
+It's WARM!
+I can see it!
+Who died?
+It's in my hat!
+Run! No, don't run! Don't breathe!
+I've gone deaf!
+My eyebrows!
+It's following me!
+Not in front of the buns!
+That's not air!
+I was EATING!
+Everything's gone green!
+It's got corners!
+Is it raining? What IS that?
+Mother?
+Save the children! Save ME!
+It went up my sleeve!
+Oh, it's a big one.
+I can taste Tuesday!
+Take my hat. I won't need it.
+# And once they have their breath back.
+== after
+I've been meaning to clear my nose out. That's that done.
+I had a cold this morning. I haven't now.
+Was that you, or has somebody opened the pond?
+I saw my whole life go by. There was a lot more soup in it than I remember.
+Would you do that again by my brother's house?
+My flowers were standing up a minute ago.
+Well. I shan't be needing lunch.
+I've smelled worse. No. No, I haven't.
+That one had a middle and an end.
+You want to see somebody about that. Not me. Somebody a long way away.
+My moustache has dropped off. It was a good one, too.
+I'll say this for it. It was generous.
+How does all that fit in something so small?
+I felt that in my knees.
+The baker's going to get the blame for that.
+I've just washed this shirt. I'm going to have to bury it.
+It's still here. It's gone round the corner, and it's come back.
+Beautiful tone. Dreadful smell.
+I'm not angry. I'm just going to stand over there for a year.
+My wife does those. Hers have got more pepper.
+Better out than in, they say. They weren't stood here.
+I thought it was thunder. I'd got my washing half in.
+== after_frog
+I breathe through my skin! ALL of my skin!
+I live in a bog, and I'd like to complain about the smell.
+I had a fly in my mouth. He's asked to leave.
+== after_squirrel
+My tail's gone flat! It's never gone flat!
+I'm going up that tree, and I'm not coming down till spring.
+I've just remembered where I buried those eggs.
+== after_child
+AGAIN! Do it AGAIN!
+Mum! MUM! Come and smell this!
+That was the best thing that's ever happened to me.
+I can do one too. Wait. Wait. ...I need to go home now.
+Can you teach me?
+== after_goose
+I've bitten people for less.
+That's going in the book.
+Honk. For once, I mean it kindly.
+Do it again, and I'll do one back.
+# Named people, by their id in lines/story_3d.txt. The first fart near one of them always gets this.
+== after_her_moistness_bulratha
+That was not a royal noise.
+== after_toad_who_wont
+No. No to that. No to all of that.
+== after_toad_stomper
+No. No to that. No to all of that.
+== after_fennick_glissade
+B flat. And rather late.
+== after_bramwell_nutley
+Officially, that did not happen.
+== after_hazel_pellicott
+That's two pebbles. Three, with the echo.
+== after_pellicott_pond
+That's two pebbles. Three, with the echo.
+== after_ondine_twitch
+"A noise. Then a silence. Then another noise." Minuted.
+== after_mr_teeterlow
+It's got up HERE. How has it got up HERE?
+== after_mistle
+I'm not saying anything. I'm just hovering a bit further away.
+== after_barnaby_soak
+Was that me? I've been in here so long, I can't tell.
+== after_tuppence_whistlewick
+You made me lose count! I was on nine thousand!
+== after_pim_dabble
+Well, now everybody knows where we are.
+== after_organ_steward
+(whispering) At least it was a quiet one. It wasn't? I've gone deaf, then. Lovely.
+== after_dorrit_sump
+I thought that was one of my pipes. I was so proud.
+
+# Behind a stall, as it hits them.
 == shop
 Not near the STOCK!
 That's going on your bill.

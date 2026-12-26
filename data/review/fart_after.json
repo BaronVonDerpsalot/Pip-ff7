@@ -1,0 +1,26 @@
+{
+	"no": 218,
+	"who": "me",
+	"title": "70 more fart reactions",
+	"look": [
+		"Fart near passers-by and wait: once they've been sick, they say what they made of it.",
+		"Then follow the gold mark to Dorrit, the goose by the Organ. She has a line of her own the first time, and so do 13 others."
+	],
+	"card": "THE-330",
+	"added": "2026-12-26",
+	"order": 50,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			212
+		],
+		"people": {
+			"dorrit_sump": "dorrit_met"
+		}
+	}
+}

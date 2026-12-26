@@ -106,9 +106,9 @@ func word(when: String) -> String:
 
 
 ## Says one aloud. How long it is up for, in seconds.
-func _say(body: Node3D, when: String, on_floor := false, size := 1.0) -> float:
+func _say(body: Node3D, when: String, on_floor := false, size := 1.0, most := 3.4) -> float:
 	var line := word(when)
-	var secs := clampf(0.9 + line.length() * 0.045, 1.4, 3.4)
+	var secs := clampf(0.9 + line.length() * 0.045, 1.4, most)
 	_react._label(body, line, secs, size, LABEL_UP if on_floor else 0.0)
 	if not line.begins_with("("):
 		_react._babble.say(_react._voice(body), line)
@@ -490,8 +490,35 @@ func takes_it(n: Dictionary, body: Node3D, no: int, speaks: bool, after: float, 
 		_:
 			var words := ""
 			if speaks:
-				words = word("shop") if n.has("stall") and _react.rng.randf() < 0.7 else _react._one(NpcReact.SICK_WORDS)
-			await _react.be_sick(n, body, turn, words)
+				words = word("shop") if n.has("stall") and _react.rng.randf() < 0.7 else word("sick")
+			await _react.be_sick(n, body, turn, words, speaks)
+
+
+## A named person who hasn't given their own line yet: they are sick and say it, whoever else is nearer, so nobody misses what
+## Bulratha makes of it.
+func own_line_unsaid(n: Dictionary) -> bool:
+	var own := lines("after_" + String(n.get("story", "")))
+	return not own.is_empty() and not _said.has(own[0])
+
+
+## They have finished being sick, and this is what they made of it. How long it is up for, in seconds.
+func breath_back(n: Dictionary, body: Node3D) -> float:
+	return _say(body, after_words(n, body), false, 1.0, 4.4)
+
+
+## Which list that comes from: a named person has their own line, children and geese only sound like themselves, and a frog or a
+## squirrel is one about half the time.
+func after_words(n: Dictionary, body: Node3D) -> String:
+	var own := "after_" + String(n.get("story", ""))
+	if not lines(own).is_empty():
+		return own
+	var kind := NpcReact._kind(body)
+	if n.get("folk", "") == "child" or kind.begins_with("goose"):
+		return "after_goose" if kind.begins_with("goose") else "after_child"
+	for k: String in ["frog", "squirrel"]:
+		if (n.get("folk", "") == k or kind.begins_with(k)) and _react.rng.randf() < 0.5:
+			return "after_" + k
+	return "after"
 
 
 func _alone(n: Dictionary) -> bool:
@@ -502,6 +529,8 @@ func _alone(n: Dictionary) -> bool:
 func _way(n: Dictionary, body: Node3D, size: float) -> String:
 	if force != "":
 		return force
+	if own_line_unsaid(n):
+		return "sick"
 	if not _alone(n) or _react.rng.randf() < 0.45:
 		return "sick"
 	var ways: Array[String] = ["judge", "back", "breath"]
@@ -640,7 +669,7 @@ func _beside(n: Dictionary, body: Node3D) -> Dictionary:
 func _blame(n: Dictionary, body: Node3D, turn: int, other: Dictionary, other_turn: int) -> void:
 	var them := NpcReact.body_of(other) if not other.is_empty() else null
 	if them == null:
-		await _react.be_sick(n, body, turn, _react._one(NpcReact.SICK_WORDS))
+		await _react.be_sick(n, body, turn, word("sick"), true)
 		return
 	_look_at(body, them)
 	_look_at(them, body)
