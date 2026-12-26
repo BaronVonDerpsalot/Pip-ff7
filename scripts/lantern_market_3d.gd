@@ -15,6 +15,7 @@ const CLIMB_TOP := 12.0
 
 func _setup() -> void:
 	layout_path = "res://data/districts/wickwater.json"
+	town_kit = WickwaterKit.new()
 	district_only = "Lantern Market"
 	start_spot = Vector2(0, 80)
 

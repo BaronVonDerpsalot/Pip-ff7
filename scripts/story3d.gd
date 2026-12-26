@@ -59,8 +59,13 @@ func setup(host: Node3D, file := FILE) -> void:
 	_triggers.clear()
 	_carries.clear()
 	_races.clear()
+	var kit: Variant = host.get("town_kit")
+	var town: String = (kit as TownKit).id if kit is TownKit else ""
 	for block: Dictionary in read_blocks(file):
 		var kind: String = block["kind"]
+		# spots on the ground are one town's: a block says `town: <id>`, and without it is Wickwater's
+		if town != "" and kind in ["trigger", "carry", "race"] and String(block.get("town", "wickwater")) != town:
+			continue
 		if kind == "npc":
 			_npcs[block["id"]] = block
 		elif kind == "trigger":

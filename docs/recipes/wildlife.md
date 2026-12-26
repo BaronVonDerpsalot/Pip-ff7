@@ -6,7 +6,7 @@ fireflies from dusk. Scenery only: no words or gags (their wings, plops and croa
 - Code: `scripts/wildlife/small_wildlife.gd` (what they do), `wildlife_meshes.gd` (their shapes, built from triangles, no
   files), and three shaders beside them. Counts and distances are the constants at the top.
 - Where: the four marsh screens (`in_marsh`), the landing and the road to Wickwater (`in_valley`), and the town
-  (`in_wickwater`). Each is one line in that place's `_ready`. A new place answers the questions under "What the place
+  (`in_town`). Each is one line in that place's `_ready`. A new place answers the questions under "What the place
   answers" (where Pip is, what is dry, where birds may land, where the water is).
 - Everything lives within `REACH` of Pip and moves on with him.
 - `TONES` says which lights have wildlife; one not listed (the murk) has none. `EVENING` are the firefly ones.

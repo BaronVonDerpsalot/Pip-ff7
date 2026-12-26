@@ -44,6 +44,7 @@ PROBES = [
     ("market-quests", "res://tools/quests/market_quests_probe.tscn", ["--market-quests"], 60, "the market's side quests"),
     ("openings", WICK, ["--openings"], 55, "the quest givers' opening scenes"),
     ("stage-games", WICK, ["--stage-games"], 55, "the games staged in the town"),
+    ("second-town", "res://tools/town_probe/second_town.tscn", ["--check"], 20, "the builder takes a town that is not Wickwater"),
     ("landmarks", "res://tools/landmark_probe/probe.tscn", [], 50, "each district's landmark"),
     ("save", "res://tools/save_probe/probe.tscn", [], 40, "saving and loading in each kind of place"),
     ("ground", WICK, ["--ground"], 35, "the floor flicker"),

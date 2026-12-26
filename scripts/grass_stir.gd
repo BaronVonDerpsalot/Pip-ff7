@@ -29,7 +29,7 @@ var _was := Vector2.INF
 var _near: Array[ShaderMaterial] = []   ## the plants and the turf the stir reaches now
 
 
-static func in_wickwater(host: Node3D) -> GrassStir:
+static func in_town(host: Node3D) -> GrassStir:
 	var g := GrassStir.new()
 	g.name = "GrassStir"
 	g._host = host

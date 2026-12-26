@@ -41,33 +41,17 @@ const SMALL_M := 2.2
 var _prop_end := 0.0
 const FAR_INK_M := 45.0
 var far_tier := not OS.get_cmdline_user_args().has("--no-fartier")
-const BARKS_PATH := "res://data/lantern_market/barks.json"
-const H := "res://assets/houses/wickwater/"
+## This town's houses, remarks and named places (scripts/towns/town_kit.gd). A scene sets it in `_setup`.
+var town_kit := TownKit.new()
+const H := "res://assets/houses/wickwater/"   # the stilt house and the footings below are facts about these models
 const TT := "res://assets/town3d/"
 const FW := "res://assets/fancy_world/"
-const HOUSES := [H + "single.glb", H + "shop.glb", H + "inn.glb", H + "stilt.glb", TT + "house_a.glb", TT + "house_b.glb", TT + "shop.glb", H + "hut.glb", H + "lily.glb", H + "toad.glb", H + "shed.glb", H + "row.glb"]
-## One big building per plaza, set in the first free slot of its ring of houses, its front toward the middle: [model, width in metres].
-## Named places that get their own house in the first free slot of their ring: [model, width in metres] (THE-190).
-const PINNED := {
-	"RR.e1": [H + "shop.glb", 8.0],    # Corner Store
-	"SB.d1": [H + "inn.glb", 9.0],     # Bathhouse Balcony, the inn by the baths
-	"E": [H + "single.glb", 7.6],      # Stair Alley
-	"OC.h1": [H + "row.glb", 11.5],    # Lantern Avenue
-	"OC.a2": [H + "stilt.glb", 8.0],   # Approach Boardwalk
-	"RR.f2": [H + "stilt.glb", 8.0],   # Far Boardwalk
-	"BG.f2": [H + "stilt.glb", 8.0],   # Lantern Launch
-	"SB.c1": [H + "stilt.glb", 8.0],   # Visitors' Landing
-}
 var landmark_at := {}   # square id -> where its landmark stands (for the house-shots probe)
-const LANDMARKS := {"CH.c": [H + "hall.glb", 17.0], "SB.c": [H + "bath.glb", 15.0], "BG.c": [H + "bandstand.glb", 14.0]}
 ## Free CC0 props (Poly Haven), only placed when `cc0_props` is on (flag `--cc0`, or the scene lantern_market_3d_cc0.tscn). THE-198.
 const PH := "res://assets/props_cc0/polyhaven/"
 const SKINS := ["bulratha", "croaksworth", "spawnbury", "toad_grump"]
 ## The door side of a house model, in degrees added to "face the centre" (checked by screenshot).
 const HOUSE_YAW_OFFSET := 0.0
-## Stall keepers' barks (ids from the Story Room export, see tools/lantern_market/extract_barks.py).
-const STALL_BARKS := ["bark_stall_berries", "bark_stall_carver", "bark_stall_cloth", "bark_stall_pots", "bark_stall_rope"]
-const STREET_CROWD := ["crowd_h1_market_hagglers", "crowd_h1_froglets", "bark_festival_frog", "crowd_h1_sweethearts", "bark_courtyard_gossip_squirrel"]
 ## A raised square stands on a mesa this much wider than its walkable disc; a raised street on a causeway this much
 ## wider each side than the street.
 const Terrain := preload("res://scripts/district_terrain.gd")
@@ -85,8 +69,8 @@ var cc0_props := false
 ## Reed Row's filler houses built from the free Quaternius kit instead of the Meshy houses (flag `--freehouses`, or the
 ## scene wickwater_3d_free_houses.tscn). Only squares and streets whose id starts with one of `free_house_prefixes`. THE-218.
 var free_houses := false
-## Districts rolled out so far, one chunk each (THE-218): Reed Row, then Steam Baths, Bandstand Green, Committee Hall, Organ Courtyard. `--freehouses=RR.,SB.` picks others.
-var free_house_prefixes: Array[String] = ["RR.", "SB.", "BG.", "CH.", "OC."]
+## `--freehouses=RR.,SB.` picks which squares; without it, the kit's `free_house_prefixes`.
+var free_house_prefixes: Array[String] = []
 const KitHouseScript := preload("res://scripts/kit_house.gd")
 ## Christmas fairy lights strung between the lamps, shown only at night (scripts/fairy_lights.gd). `--no-fairy` turns
 ## them off for a run; the debug menu has the rest.
@@ -201,9 +185,12 @@ func _run_flags(_args: PackedStringArray) -> void:
 func _ready() -> void:
 	_boot_t0 = Time.get_ticks_usec()
 	_setup()
+	if free_house_prefixes.is_empty():
+		free_house_prefixes.assign(town_kit.free_house_prefixes)
 	speed_scale = START_SPEED_SCALE
 	_rng.seed = 196
-	_barks = JSON.parse_string(FileAccess.get_file_as_string(BARKS_PATH))
+	if town_kit.barks_path != "":
+		_barks = JSON.parse_string(FileAccess.get_file_as_string(town_kit.barks_path))
 	_talk = StreetTalk.new(_barks)
 	_load_layout()
 	var args := OS.get_cmdline_user_args()
@@ -1508,9 +1495,9 @@ func _inside_other(p: Vector2, own: String, margin: float) -> bool:
 
 func _preload_models() -> void:
 	var paths: Array[String] = []
-	for p in HOUSES:
+	for p in town_kit.houses:
 		paths.append(p)
-	for lm: Array in LANDMARKS.values():
+	for lm: Array in town_kit.landmarks.values():
 		paths.append(lm[0])
 	for p in [T + "stall-red.glb", T + "lantern.glb", T + "tree.glb", T + "tree-high-round.glb", T + "tree-crooked.glb", T + "fence.glb", T + "hedge.glb", T + "stairs-stone.glb",
 			C + "frog/frog_live.glb", C + "squirrel_cel/squirrel_cel_live.glb", C + "goose/goose_live.glb", C + "ox/ox_live.glb", C + "wheelbarrow/wheelbarrow_live.glb",
@@ -2016,18 +2003,18 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 				continue
 			var path: String = _pick_house(rng.randi())
 			var w := rng.randf_range(6.6, 8.6)
-			if ring == "houses" and LANDMARKS.has(id) and not landmark_set:
+			if ring == "houses" and town_kit.landmarks.has(id) and not landmark_set:
 				landmark_set = true
-				path = LANDMARKS[id][0]
-				w = float(LANDMARKS[id][1])
+				path = town_kit.landmarks[id][0]
+				w = float(town_kit.landmarks[id][1])
 				landmark_at[id] = p
-			elif PINNED.has(id) and not pin_set:
+			elif town_kit.pinned.has(id) and not pin_set:
 				pin_set = true
-				path = PINNED[id][0]
-				w = float(PINNED[id][1])
+				path = town_kit.pinned[id][0]
+				w = float(town_kit.pinned[id][1])
 				skip_slot = w > 10.0
-			var kit := free_houses and _is_free_id(id) and not LANDMARKS.has(id)
-			steps.append(func() -> void: _house_glb(path, p, c, w, kit, id))
+			var free := free_houses and _is_free_id(id) and not town_kit.landmarks.has(id)
+			steps.append(func() -> void: _house_glb(path, p, c, w, free, id))
 		# lamps on a ring just inside the houses
 		if sq.get("lamps", true):
 			var lamp_n := maxi(int(TAU * (r + 1.0) / 11.0), 3)
@@ -2052,8 +2039,8 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 					steps.append(func() -> void: _banner(bp, rad_to_deg(-a2) + 90.0))
 			if not sloped and sq.get("bunting", true):
 				steps.append(func() -> void:
-					_bunting_ring(lamp_pts, true, HallBunting.is_his(id))
-					HallBunting.watch(self, id))
+					_bunting_ring(lamp_pts, true, HallBunting.is_his(id, town_kit.bunting_square))
+					HallBunting.watch(self, id, town_kit.bunting_square))
 			if not sloped and _fairy != null:
 				steps.append(func() -> void: _fairy.add_string(self, lamp_pts, FAIRY_HEIGHT, true, _ground_y))
 		_square_theme(steps, def, dirs, rng)
@@ -2117,8 +2104,8 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 			lamp_along += lamp_step
 		if not sloped and not lane:
 			steps.append(func() -> void:
-				_bunting_ring(lamp_pts2, false, HallBunting.is_his(id))
-				HallBunting.watch(self, id))
+				_bunting_ring(lamp_pts2, false, HallBunting.is_his(id, town_kit.bunting_square))
+				HallBunting.watch(self, id, town_kit.bunting_square))
 		if not sloped and _fairy != null:
 			steps.append(func() -> void: _fairy.add_string(self, lamp_pts2, FAIRY_HEIGHT, false, _ground_y))
 		_street_theme(steps, def, dir, perp, len_, rng)
@@ -2302,7 +2289,7 @@ func _winding_steps(steps: Array[Callable], def: Dictionary, rng: RandomNumberGe
 	var walk_n := int(ceilf((from - 6.0) / WIND_WALKER))
 	if walk_n * WIND_WALKER + 6.0 < from + len_:
 		var wp := _wind_point(a, b, ta, tb, (walk_n * WIND_WALKER + 6.0 - from) / len_) + ta.orthogonal() * rng.randf_range(-3.0, 3.0)
-		var bark: String = STREET_CROWD[walk_n % STREET_CROWD.size()]
+		var bark: String = town_kit.crowd_bark(walk_n)
 		steps.append(func() -> void: _stroller(wp, bark, _rng, 1 if walk_n % 4 == 2 else 0, walk_n, "st:" + id))
 	var link: Dictionary = world_map.link_for_street(id) if world_map != null else {}
 	for end: String in ["at_a", "at_b"]:
@@ -2498,10 +2485,10 @@ func _pond(c: Vector2, r: float) -> void:
 	_blockers.append({"c": c, "r": r * 0.9})
 
 
-## One of HOUSES by the district's list (a random int in, so the random stream is the same whatever the look).
+## One of the kit's houses by the district's list (a random int in, so the random stream is the same whatever the look).
 func _pick_house(r: int) -> String:
 	var idx: Array = _look["houses"]
-	return HOUSES[int(idx[r % idx.size()]) % HOUSES.size()]
+	return town_kit.houses[int(idx[r % idx.size()]) % town_kit.houses.size()]
 
 
 func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float, kit := false, sq_id := "") -> void:
@@ -2604,7 +2591,7 @@ func _shopkeeper(path: String, p: Vector2, yaw: float, width: float, out: Vector
 	# the front: just outside the house's blocker box (an axis-aligned square), so a queue stands on open ground
 	var t := (width / 2.0 + 0.7) / maxf(absf(out.x), absf(out.y)) + 0.9
 	var front := p + out * t
-	_chunk_npc_list.append({"pos": pos, "bark": STALL_BARKS[_shop_n % STALL_BARKS.size()], "who": "shopkeeper", "story": "",
+	_chunk_npc_list.append({"pos": pos, "bark": town_kit.stall_bark(_shop_n), "who": "shopkeeper", "story": "",
 			"stand": Vector3(front.x, 0, front.y), "node": keeper, "sq": sq_id, "stall": 100 + _shop_n, "shop": path})
 	_shop_n += 1
 	_dressing_count += 1
@@ -3127,9 +3114,9 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 	var sq_id := String(sq.get("id", ""))
 	var c: Vector2 = def["c"]
 	var r: float = def["r"]
-	var crowd: Array = sq.get("crowd", STREET_CROWD)
+	var crowd: Array = sq.get("crowd", town_kit.street_crowd)
 	if crowd.is_empty():
-		crowd = STREET_CROWD
+		crowd = town_kit.street_crowd
 	var stall_n := int(sq.get("stalls", 0))
 	var stall_r := r - float(sq.get("stall_inset", 5.0))
 	var quests: Dictionary = sq.get("quest_stalls", {})
@@ -3143,7 +3130,7 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 		if blocked:
 			continue
 		var p := c + Vector2(cos(a), sin(a)) * stall_r
-		var bark: String = STALL_BARKS[i % STALL_BARKS.size()]
+		var bark: String = town_kit.stall_bark(i)
 		var q: String = quests.get(str(i), "")
 		var story_id: String = stories.get(str(i), "")
 		var gi: int = i
@@ -3176,7 +3163,7 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 		var a3 := rng.randf() * TAU
 		var rad := rng.randf_range(s_min, maxf(r - s_edge, s_min + 0.5))
 		var p3 := c + Vector2(cos(a3), sin(a3)) * rad
-		var bark2: String = crowd[i % crowd.size()]
+		var bark2: String = "" if crowd.is_empty() else crowd[i % crowd.size()]
 		var kind := 0
 		if i % 5 == 3:
 			kind = 1
@@ -3344,7 +3331,7 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 		"building":
 			# a board block big enough to be a building: the nearest house model, its front toward the way in
 			var w := float(it["w"])
-			var path := H + "inn.glb" if w >= 9.0 else (H + "shop.glb" if w >= 6.0 else H + "single.glb")
+			var path := town_kit.building_houses[2 if w >= 9.0 else (1 if w >= 6.0 else 0)]
 			_piece(path, pos, yaw, w, 0.0, Color(1.0, 0.97, 0.92), 0.04)
 			_blockers.append({"c": p, "hx": w / 2.0 + 0.4, "hz": w / 2.0 + 0.4, "yaw": yaw})
 		"prop":
@@ -3359,8 +3346,8 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			MusicStand.attach(self, pos, yaw)   # Fennick's, for the pot that rings and the carved Mothrag
 			_blockers.append({"c": p, "r": 0.35})
 		"stall":
-			# a stall set down by hand, away from the ring of them: "kind" is its place in STALL_BARKS (the rope seller's, THE-224)
-			_stall_at(p, c, STALL_BARKS[int(it["kind"])], int(it["kind"]), "", String(it.get("story", "")), _square_under(p))
+			# a stall set down by hand, away from the ring of them: "kind" is its place in the kit's `stall_barks` (the rope seller's, THE-224)
+			_stall_at(p, c, town_kit.stall_bark(int(it["kind"])), int(it["kind"]), "", String(it.get("story", "")), _square_under(p))
 			return   # its keeper is the one with the story
 		"tale":   # what her answers to Nanny Thrupp's story leave here (TaleMarks)
 			TaleMarks.attach(self, String(it["what"]), pos, yaw)
@@ -3718,7 +3705,7 @@ func _prop_word(word: String, p: Vector2, c: Vector2, yaw: float, seed_: int) ->
 			else:
 				_piece(gate, pos, yaw, 5.0, 0.0, Color.WHITE, 0.03)
 		"house", "hut", "barn", "shopfront":
-			_house_glb(HOUSES[seed_ % HOUSES.size()], p, c, 6.5, _in_free_district(p))
+			_house_glb(town_kit.houses[seed_ % town_kit.houses.size()], p, c, 6.5, _in_free_district(p))
 		"lamp":
 			_lamp(pos)
 
@@ -3727,12 +3714,12 @@ func _street_theme(steps: Array[Callable], def: Dictionary, dir: Vector2, perp: 
 	var a: Vector2 = def["a"]
 	var st: Dictionary = def["st"]
 	var lane: bool = st.get("lane", false)
-	var crowd: Array = STREET_CROWD
+	var crowd: Array = town_kit.street_crowd
 	var gap := 9.0 if not lane else 30.0
 	var n := int(len_ / gap)
 	for i in n:
 		var p := a + dir * (6.0 + i * gap + rng.randf_range(-2, 2)) + perp * rng.randf_range(-3.0, 3.0)
-		var bark: String = crowd[i % crowd.size()]
+		var bark: String = "" if crowd.is_empty() else crowd[i % crowd.size()]
 		var kind := 1 if i % 4 == 2 else 0
 		var slot_i: int = i
 		var st_id := "st:" + String(st.get("id", ""))   # streets have no square: a routine works around where the villager stands
@@ -3748,7 +3735,7 @@ func _street_theme(steps: Array[Callable], def: Dictionary, dir: Vector2, perp: 
 		# a stall or two on the wider streets
 		if len_ > 40.0:
 			var p3 := a + dir * (len_ * 0.5) + perp * (street_half - 1.6)
-			var b3: String = STALL_BARKS[hash(def["id"]) % STALL_BARKS.size()]
+			var b3: String = town_kit.stall_bark(hash(def["id"]))
 			steps.append(func() -> void: _stall_at(p3, p3 - perp * 6.0, b3, 1))
 	if def["gate"] != "" and st.has("gate"):
 		var g: Vector2 = st["gate"]
@@ -5346,6 +5333,9 @@ func _update_barks() -> void:
 	if denial == "":
 		denial = _react.folk.grudge(best)
 	var said: String = denial if denial != "" else _talk.line_for(best, bark_id if _barks.has(bark_id) else String(best["bark"]))
+	if said == "":   # a town whose kit brings no remarks
+		_bark3d.visible = false
+		return
 	if not _bark3d.visible or _bark3d.text != said:
 		PeachRetort.hear(self, "somebody", said, 0.9)   # heard once, as it comes up
 	_bark3d.text = said

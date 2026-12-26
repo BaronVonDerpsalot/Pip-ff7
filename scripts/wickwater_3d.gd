@@ -1,4 +1,4 @@
-extends "res://scripts/district_3d.gd"
+extends "res://scripts/town_3d.gd"
 ## Wickwater in 3D (THE-178, THE-70): all six districts as one walkable, streaming world, built by the shared builder
 ## from data/districts/wickwater.json (tools/district3d/layout.py, from the map board's Wickwater spec plus
 ## tools/district3d/wickwater_hand.json). The Lantern Market is the hand-laid THE-196 district; the other five are laid
@@ -16,46 +16,39 @@ const SHOT_SPOTS := ["OC.c", "OC.e1", "LM:A", "CH.c", "BG.c", "RR.c", "SB.c", "O
 
 func _setup() -> void:
 	layout_path = "res://data/districts/wickwater.json"
+	town_kit = WickwaterKit.new()
 	open_walk = true
 
 
-## The district, plus the jetty at each lake where a game is played on the water (THE-232).
+## The Organ is roped off before anything is built, so that nothing is put where its rope goes.
 func _ready() -> void:
 	_hush = OrganHush.attach(self)
 	if backdrop:
 		_hush.process_mode = Node.PROCESS_MODE_DISABLED
 	standing_blockers.append(_hush.blocker)
 	super()
-	if not backdrop:
-		clock = ClockStrikes.attach(self)
-		parcel_snail = ParcelSnail.attach(self)
-		goslings = Goslings.attach(self)
-		lamp_flare = LampFlare.attach(self)
-		steam = TownSteam.attach(self)
-		wildlife = SmallWildlife.in_wickwater(self)
-		NightLook.attach(self)
-		TaleSky.attach(self)
-		rain = RainShower.attach(self)
-		lanterns = LakeLanterns.attach(self)
-		rope = RopeWalk.attach(self)
-		VillageWater.attach(self)
-		sounds = PlaceSounds.in_wickwater(self)
-		GrassStir.in_wickwater(self)
-	for spot: Dictionary in MinigameSpots.spots():
-		for lk: Dictionary in lakes:
-			if spot.get("host", "") == "place" and spot.get("lake", "") == lk["id"] and not spot.has("stage"):
-				SkimJetty.build(self, lake_anchor(lk))
+
+
+## What only Wickwater has; the rest of a town's life comes with town_3d.gd.
+func _attach_set_pieces() -> void:
+	clock = ClockStrikes.attach(self)
+	parcel_snail = ParcelSnail.attach(self)
+	goslings = Goslings.attach(self)
+	lamp_flare = LampFlare.attach(self)
+	TaleSky.attach(self)
+	rain = RainShower.attach(self)
+	rope = RopeWalk.attach(self)
+
+
+func _sound_spots() -> Array[Dictionary]:
+	return [{"kind": "organ_asleep", "at": OrganHush.POND, "r": 6.0, "when": OrganHush.up}]
 
 
 var _hush: OrganHush
 var clock: ClockStrikes   ## the Market Square's (THE-308)
 var goslings: Goslings   ## five of them think he's their mum (THE-308)
 var lamp_flare: LampFlare
-var lanterns: LakeLanterns   ## the ones Pip launches on Lantern Lake, and the festival's (THE-319)
 var rain: RainShower   ## one shower, once a game
-var steam: TownSteam   ## the Steam Baths' steam and the chimneys' smoke (THE-317)
-var wildlife: SmallWildlife   ## birds, butterflies, dragonflies, fish rings, fireflies (THE-316)
-var sounds: PlaceSounds   ## the fountain, the reeds, the baths, birds and frogs (THE-312)
 var rope: RopeWalk   ## the rope seller's, with Pip on the other end (THE-224)
 var parcel_snail: ParcelSnail   ## crossing town with a parcel (THE-308)
 
@@ -362,150 +355,6 @@ func _routines_all_probe() -> void:
 	_check(worst < 1500.0, "a frame costs under 1.5 ms with Pip in the busiest squares (%.0f us, headless software; Low and Medium move only four villagers)" % worst)
 	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails.slice(0, 8))])
 	get_tree().quit()
-
-
-## Builds every chunk at once (streaming held still) and waits for them.
-func _build_all(timeout_s := 900.0, with_meadow := false) -> bool:
-	stream_frozen = true
-	for def in _defs():
-		if def["kind"] == "meadow" and not with_meadow:
-			continue
-		var id: String = def["id"]
-		if not _chunks.has(id):
-			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "spots": [], "stats": {}}
-			_queue.append(id)
-	if not _building:
-		_build_next.call_deferred()
-	var ids: Array[String] = []
-	for def in _defs():
-		if def["kind"] == "meadow" and not with_meadow:
-			continue
-		ids.append(String(def["id"]))
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < timeout_s * 1000.0:
-		var all := true
-		for id in ids:
-			if _chunks[id]["state"] != "ready":
-				all = false
-				break
-		if all:
-			return true
-		await get_tree().process_frame
-	return false
-
-
-func _unload_all() -> void:
-	for id: String in _chunks.keys():
-		if _chunks[id]["state"] == "ready":
-			_unload(id)
-	_queue.clear()
-
-
-## The walk area as a grid (0.5 m): open ground minus blockers, flood-filled from `from`.
-## Returns {"origin", "res", "w", "h", "walk" (PackedByteArray: 1 open, 2 reached)}.
-func _flood(from: Vector2) -> Dictionary:
-	var res := 1.0 if open_walk else 0.5
-	var bb := _bounds().grow(12.0)
-	if open_walk:
-		bb = Rect2(boundary_c - Vector2(boundary_r, boundary_r), Vector2(boundary_r, boundary_r) * 2.0)
-	var w := int(ceil(bb.size.x / res))
-	var h := int(ceil(bb.size.y / res))
-	var walk := PackedByteArray()
-	walk.resize(w * h)
-	var o := bb.position
-	if open_walk:
-		# open ground is everywhere inside the boundary circle (cliff-sided mesas only through their own squares and streets)
-		for gy in h:
-			for gx in w:
-				var pc := o + Vector2(gx + 0.5, gy + 0.5) * res
-				if _walkable_ground(pc):
-					walk[gy * w + gx] = 1
-	for def in _defs():
-		if open_walk:
-			break
-		var lo: Vector2
-		var hi: Vector2
-		var pad := 3.0
-		if def["kind"] == "square":
-			var c: Vector2 = def["c"]
-			var rr := float(def["r"]) + pad
-			lo = c - Vector2(rr, rr)
-			hi = c + Vector2(rr, rr)
-		else:
-			var a: Vector2 = def["a"]
-			var b: Vector2 = def["b"]
-			lo = Vector2(minf(a.x, b.x), minf(a.y, b.y)) - Vector2(street_half + pad, street_half + pad)
-			hi = Vector2(maxf(a.x, b.x), maxf(a.y, b.y)) + Vector2(street_half + pad, street_half + pad)
-		for gy in range(maxi(int((lo.y - o.y) / res), 0), mini(int((hi.y - o.y) / res) + 1, h)):
-			for gx in range(maxi(int((lo.x - o.x) / res), 0), mini(int((hi.x - o.x) / res) + 1, w)):
-				var p := o + Vector2(gx + 0.5, gy + 0.5) * res
-				if _def_dist(def, p) < 0.0:
-					walk[gy * w + gx] = 1
-	for bl: Dictionary in _active_blockers:
-		var c2: Vector2 = bl["c"]
-		var ext := float(bl["r"]) if bl.has("r") else maxf(float(bl["hx"]), float(bl["hz"])) * 1.42
-		for gy in range(maxi(int((c2.y - ext - o.y) / res), 0), mini(int((c2.y + ext - o.y) / res) + 1, h)):
-			for gx in range(maxi(int((c2.x - ext - o.x) / res), 0), mini(int((c2.x + ext - o.x) / res) + 1, w)):
-				var p2 := o + Vector2(gx + 0.5, gy + 0.5) * res
-				var inside := false
-				if bl.has("r"):
-					inside = p2.distance_to(c2) < float(bl["r"])
-				else:
-					var local := (p2 - c2).rotated(deg_to_rad(float(bl["yaw"])))
-					inside = absf(local.x) < float(bl["hx"]) and absf(local.y) < float(bl["hz"])
-				if inside:
-					walk[gy * w + gx] = 0
-	# flood from the nearest open cell to `from`
-	var sx := int((from.x - o.x) / res)
-	var sy := int((from.y - o.y) / res)
-	var start := -1
-	for rad in range(0, 40):
-		for dy in range(-rad, rad + 1):
-			for dx in range(-rad, rad + 1):
-				var x := sx + dx
-				var y := sy + dy
-				if start < 0 and x >= 0 and y >= 0 and x < w and y < h and walk[y * w + x] == 1:
-					start = y * w + x
-		if start >= 0:
-			break
-	if start >= 0:
-		var stack := PackedInt32Array([start])
-		walk[start] = 2
-		while not stack.is_empty():
-			var i: int = stack[stack.size() - 1]
-			stack.resize(stack.size() - 1)
-			var x := i % w
-			var y := i / w
-			for n in [i - 1, i + 1, i - w, i + w]:
-				if n < 0 or n >= w * h:
-					continue
-				if (n == i - 1 and x == 0) or (n == i + 1 and x == w - 1):
-					continue
-				if walk[n] == 1:
-					walk[n] = 2
-					stack.push_back(n)
-	return {"origin": o, "res": res, "w": w, "h": h, "walk": walk}
-
-
-## Reached cells and open cells within `rad` of p.
-func _reach(g: Dictionary, p: Vector2, rad: float) -> Vector2i:
-	var o: Vector2 = g["origin"]
-	var res: float = g["res"]
-	var w: int = g["w"]
-	var h: int = g["h"]
-	var walk: PackedByteArray = g["walk"]
-	var reached := 0
-	var open := 0
-	for gy in range(maxi(int((p.y - rad - o.y) / res), 0), mini(int((p.y + rad - o.y) / res) + 1, h)):
-		for gx in range(maxi(int((p.x - rad - o.x) / res), 0), mini(int((p.x + rad - o.x) / res) + 1, w)):
-			if (o + Vector2(gx + 0.5, gy + 0.5) * res).distance_to(p) > rad:
-				continue
-			var v := walk[gy * w + gx]
-			if v >= 1:
-				open += 1
-			if v == 2:
-				reached += 1
-	return Vector2i(reached, open)
 
 
 func _region_probe() -> void:
@@ -952,7 +801,7 @@ func _house_shots() -> void:
 		var c: Vector2 = squares[id]["c"]
 		var r := float(squares[id]["r"])
 		var angs: Array = [0.7, 2.3, 3.9, 5.5]
-		if LANDMARKS.has(id):   # build the square first, so its landmark's spot is known
+		if town_kit.landmarks.has(id):   # build the square first, so its landmark's spot is known
 			_pip.position = Vector3(c.x, _ground_y(c.x, c.y), c.y)
 			_update_stream(true)
 			await _wait_ready(_ids_near(c), 240.0)

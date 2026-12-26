@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/town_probe/second_town.gd" id="1_ww"]
+
+[node name="SecondTown" type="Node3D"]
+script = ExtResource("1_ww")

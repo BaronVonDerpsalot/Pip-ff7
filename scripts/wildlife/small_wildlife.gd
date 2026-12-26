@@ -6,7 +6,7 @@ extends Node3D
 ##
 ## Everything lives within REACH of Pip and moves on as he does. Each kind is one MultiMesh, so one draw call however many there
 ## are, with no lights and no shadows. Off on the Low graphics tier. The places differ only in how they answer the questions
-## below; `in_marsh`, `in_valley` and `in_wickwater` fill them in. How-to: docs/recipes/wildlife.md.
+## below; `in_marsh`, `in_valley` and `in_town` fill them in. How-to: docs/recipes/wildlife.md.
 
 enum { PERCHED, LANDING, AWAY }
 
@@ -139,7 +139,7 @@ func _valley(world: PrologueOverworld) -> void:
 
 
 ## Wickwater. Birds keep to the streets and the edges of the squares, clear of the crowd.
-static func in_wickwater(town: Node3D) -> SmallWildlife:
+static func in_town(town: Node3D) -> SmallWildlife:
 	var w := SmallWildlife.new()
 	w.pip_at = func() -> Vector3: return town._pip.position
 	w.running = func() -> bool: return town._run
