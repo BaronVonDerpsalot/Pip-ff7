@@ -1,0 +1,49 @@
+{
+ "format": 1,
+ "id": "divide",
+ "town": "tidesend",
+ "name": "The Divide",
+ "size": [230, 250],
+ "shapes": [
+  {"id": "bluff", "layer": "high", "name": "The bluff", "h": 5, "smooth": true, "pts": [[134, -20], [132, 24], [146, 54], [186, 76], [250, 82], [250, -20]]},
+  {"id": "harbour", "layer": "water", "name": "The harbour", "smooth": true, "pts": [[98, 216], [92, 186], [80, 162], [58, 140], [44, 108], [46, 68], [62, 48], [82, 52], [92, 80], [112, 102], [138, 126], [148, 164], [140, 194], [140, 216]]},
+  {"id": "sea", "layer": "water", "name": "Open water", "smooth": true, "pts": [[-30, 250], [40, 230], [84, 214], [110, 208], [146, 214], [190, 222], [260, 204], [260, 300], [-30, 300]]},
+  {"id": "mud1", "layer": "mud", "name": "Harbour mud", "smooth": true, "pts": [[82, 184], [78, 160], [60, 138], [46, 106], [48, 70], [64, 50], [76, 58], [74, 92], [88, 124], [108, 150], [106, 186]]},
+  {"id": "mud2", "layer": "mud", "name": "Mudflats", "smooth": true, "pts": [[-20, 250], [40, 230], [90, 214], [96, 226], [50, 246], [10, 262]]},
+  {"id": "mudbank", "layer": "land", "name": "Meeting Mudbank", "smooth": true, "pts": [[92, 128], [104, 125], [109, 134], [101, 142], [91, 138]], "note": "The little mudbank in the middle where the cousins finally stand on the same path. Pip: watches them stand together and argue about who stood there first."},
+  {"id": "s0", "layer": "space", "name": "Landing", "smooth": true, "pts": [[38, 190], [54, 174], [72, 178], [84, 194], [88, 208], [70, 212], [48, 208]], "note": "The big plank landing where the channel splits the town, cousins' bridges left and right, the rope ferry in the middle. Pip: arrives from the causeway and sees a town cut in two by water and by manners."},
+  {"id": "s1", "layer": "space", "name": "Drain Head", "smooth": false, "pts": [[66, 34], [74, 16], [92, 20], [108, 38], [96, 48], [84, 42]]},
+  {"id": "s2", "layer": "space", "name": "Strand Quay", "smooth": true, "pts": [[148, 128], [160, 124], [170, 146], [168, 178], [152, 212], [143, 208], [153, 178], [156, 150]]}
+ ],
+ "ways": [
+  {"id": "creek1", "name": "The drain", "kind": "creek", "w": 8, "tide": "", "houses": 0, "pts": [[68, 56], [56, 28], [52, -10]]},
+  {"id": "creek2", "name": "Back creek", "kind": "creek", "w": 9, "tide": "", "houses": 0, "pts": [[24, 250], [8, 200], [10, 150], [16, 100], [-10, 70]]},
+  {"id": "w0", "name": "Mudflat Causeway", "kind": "street", "w": 7, "tide": "", "houses": 0, "pts": [[0, 244], [22, 230], [46, 200]], "note": "The plank causeway across the mudflats where the overworld road ends and Tidesend begins. Pip: hops off the road onto the planks and smells the bayou."},
+  {"id": "w1", "name": "West Front", "kind": "street", "w": 7, "tide": "", "houses": 0.95, "pts": [[62, 178], [60, 162], [44, 142], [33, 112], [34, 80], [44, 52], [72, 30]]},
+  {"id": "w2", "name": "Tanners' Back", "kind": "street", "w": 4.5, "tide": "", "houses": 0.9, "pts": [[48, 196], [28, 182], [22, 160], [30, 140], [42, 138]]},
+  {"id": "w3", "name": "Croaksworth Bridge", "kind": "bridge", "w": 6, "tide": "", "houses": 0, "pts": [[33, 112], [16, 116], [0, 112]], "note": "The Archduke's grand bridge, newly painted, with a sign that says it is the older one. Pip: crosses to the west bank under the sign's disapproving gaze."},
+  {"id": "w4", "name": "Drain Walk", "kind": "street", "w": 5, "tide": "", "houses": 0, "pts": [[86, 22], [88, 10], [84, 0]], "note": "A narrow plank walk beside the great drain, running north towards the sluices. Pip: follows the thump of the sluice gates."},
+  {"id": "w5", "name": "Under the Bluff", "kind": "street", "w": 7, "tide": "", "houses": 0.95, "pts": [[98, 42], [106, 66], [122, 92], [146, 108], [156, 130]]},
+  {"id": "w6", "name": "Quay Steps", "kind": "street", "w": 6, "tide": "", "houses": 0.75, "pts": [[110, 74], [134, 66], [150, 46], [176, 38], [206, 44], [230, 36]], "note": "Wide wet steps climbing to the quay under the shadow of the bell tower. Pip: climbs the steps and hears the tide bell loom overhead."},
+  {"id": "w7", "name": "Ledge Lane", "kind": "street", "w": 4, "tide": "", "houses": 0.9, "pts": [[180, 38], [196, 62], [192, 88], [172, 98], [146, 108]]},
+  {"id": "w8", "name": "Net Loft Alley", "kind": "street", "w": 4, "tide": "", "houses": 0.95, "pts": [[160, 196], [184, 200], [204, 184], [200, 160]]},
+  {"id": "w9", "name": "Spawnbury Bridge", "kind": "street", "w": 6, "tide": "", "houses": 0.8, "pts": [[168, 150], [190, 158], [212, 160], [230, 154]], "note": "The Duchess's bridge, equally new, equally the older one. Pip: crosses to the east bank, where the bunting is a different colour."},
+  {"id": "w10", "name": "Lace Row", "kind": "street", "w": 4, "tide": "", "houses": 0.95, "pts": [[186, 157], [186, 134], [204, 118], [230, 112]]},
+  {"id": "w11", "name": "Pontoon Walk", "kind": "planks", "w": 5, "tide": "", "houses": 0, "pts": [[148, 208], [156, 224], [146, 238], [150, 250]], "note": "A walk of linked pontoons that runs out to the Floating Market. Pip: feels the planks bob under him with each step."},
+  {"id": "w12", "name": "The Jammed Gate", "kind": "bridge", "w": 6, "tide": "freed", "houses": 0, "pts": [[84, 204], [112, 207], [147, 205]], "note": "The great channel gate, jammed half-shut by the murk, backing the water up on one side and draining it on the other. Pip: cranks the gate and finds Lodgemoor has re-jammed it by morning."},
+  {"id": "w13", "name": "Halfway Path", "kind": "planks", "w": 2.6, "tide": "mid", "houses": 0, "pts": [[44, 140], [72, 132], [100, 134], [126, 124], [146, 110]], "note": "A single plank path between the cousins' houses, walkable only at mid-tide. Pip: holds the level at mid-tide while two stuffy frogs edge towards each other."},
+  {"id": "w14", "name": "Mud Cut", "kind": "mud path", "w": 3.5, "tide": "low", "houses": 0, "pts": [[74, 182], [72, 154], [60, 120], [58, 84], [68, 60], [84, 40]]},
+  {"id": "ferry", "name": "Rope Ferry", "kind": "ferry", "w": 3, "tide": "", "houses": 0, "pts": [[80, 188], [154, 176]], "note": "The flat ferry that hauls itself across the channel on a rope. Pip: rides across and drags a hand in the water."}
+ ],
+ "pins": [
+  {"id": "xCauseway", "kind": "exit", "name": "Road in", "x": 0, "y": 244},
+  {"id": "xReach", "kind": "exit", "name": "Reach", "x": 0, "y": 112},
+  {"id": "xSluice", "kind": "exit", "name": "Sluice Works", "x": 84, "y": 0},
+  {"id": "xQuay", "kind": "exit", "name": "Bell Quay", "x": 230, "y": 36},
+  {"id": "xStrand", "kind": "exit", "name": "Strand", "x": 230, "y": 154},
+  {"id": "xMarket", "kind": "exit", "name": "Market", "x": 150, "y": 250},
+  {"id": "b0", "kind": "building", "name": "Toll hut", "x": 32, "y": 208, "w": 8, "d": 7, "a": -50, "note": "A tiny toll hut where an old heron collects barter for crossing. Pip: pays his toll in lollies and is told which cousin to be nice to first."},
+  {"id": "b1", "kind": "building", "name": "Winch house", "x": 114, "y": 198, "w": 13, "d": 8, "a": 2, "note": "The cramped winch house above the gate, all cranks and levers. Pip: learns the three levers: flood, drain, hold."},
+  {"id": "b2", "kind": "building", "name": "Ferryman's hut", "x": 90, "y": 183, "w": 6, "d": 5, "a": 60, "note": "The ferryman's hut at the rope ferry's landing, selling bait and tide tables. Pip: buys a tide table and learns what the bell tolls mean."}
+ ]
+}

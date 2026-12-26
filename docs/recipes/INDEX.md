@@ -47,6 +47,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | add a foe, group, fart, item or move in battle | `battle-data.md` |
 | add an item or reward | `quests.md` ("Pickups, counters and rewards"), `lines/menu.cfg` |
 | add or move a searchable bin, or change what is in one | `bins.md` |
+| lay out a town or district from above, or read the map the user has drawn | `town-map.md` |
 | start a new town (a region) on the shared builder, or change the builder without changing a town | `town-builder.md`, `scene-builder-3d.md` |
 | build or dress a 3D district, houses, props | `scene-builder-3d.md`, `lantern-market-3d.md`, `house-models.md`, `blockout.md` |
 | paint a screen, make Pip hide behind things | `painting-from-blockout.md`, `blockout-to-screen.md`, `screens-layering.md`, `/occlusion` |

@@ -1,11 +1,11 @@
 # The town map tool: designing towns from above
 
-A design for the user to correct, 2026-12-26 (THE-347). Nothing here is built. It replaces the map board for laying out towns,
+A design for the user to correct, 2026-12-26 (THE-347). The tool is built: `../recipes/town-map.md` (THE-348). The grey test is not (THE-349). It replaces the map board for laying out towns,
 because the board only knows a centre with tails, and `tools/district3d/layout.py` turns every place into a disc with its
 streets spread evenly round it. That is why Wickwater's districts look alike. Wickwater stays as it is, and the old board
 stays untouched as the story notebook.
 
-First use: The Divide, from whichever of the three drafts the user picks. The drafts are `tools/district3d/drafts/divide.py`.
+First use: The Divide, as the Broken Horseshoe (DECISIONS, 2026-12-26). The three drafts are `tools/district3d/drafts/divide.py`.
 
 ## What you do with it
 1. Open it on the PC or the phone and see the draft from above, with the tide switch.
@@ -37,7 +37,7 @@ Written as notes beside the map, never as a block. The numbers are starting gues
 
 ## How it is kept
 A fresh artifact with its own database, one document per district, plus undo and named versions. An agent copies a finished map into
-`tools/district3d/maps/<town>/<district>.json`, which is what the game is built from. The page never writes to the repo.
+`tools/town_map/maps/<district>.json`, which is what the game is built from. The page never writes to the repo.
 
 ## What the town builder needs
 Checked by reading the code, not by trying it.
