@@ -29,8 +29,8 @@ func _ready() -> void:
 	cam.size = SPAN
 	cam.far = 10.0
 	view.add_child(cam)
-	var models: Array = preload("res://scripts/district_3d.gd").HOUSES.duplicate()
-	for l: Array in preload("res://scripts/district_3d.gd").LANDMARKS.values():
+	var models: Array = WickwaterKit.new().houses.duplicate()
+	for l: Array in WickwaterKit.new().landmarks.values():
 		models.append(l[0])
 	for path: String in models:
 		var inst := (load(path) as PackedScene).instantiate() as Node3D

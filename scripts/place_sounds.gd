@@ -66,7 +66,8 @@ var _frog_in := 6.0
 var _owl_in := 25.0
 
 
-static func in_wickwater(town: Node3D) -> PlaceSounds:
+## `more`: the town's own spots, as `spots` takes them.
+static func in_town(town: Node3D, more: Array[Dictionary] = []) -> PlaceSounds:
 	var p := PlaceSounds.new()
 	p.name = "PlaceSounds"
 	p.pip_at = func() -> Vector3: return town._pip.position
@@ -87,7 +88,7 @@ static func in_wickwater(town: Node3D) -> PlaceSounds:
 	for pond: Dictionary in town._terrain.ponds:
 		if not pond.get("lake", false):   # the lake has its own lapping (CrowdAmbience)
 			p.spots.append({"kind": "trickle", "at": pond["c"], "r": float(pond["r"])})
-	p.spots.append({"kind": "organ_asleep", "at": OrganHush.POND, "r": 6.0, "when": OrganHush.up})
+	p.spots.append_array(more)
 	town.add_child(p)
 	p._answer(town.get("wildlife"))
 	return p

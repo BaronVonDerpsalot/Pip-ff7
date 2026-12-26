@@ -4,7 +4,6 @@ extends Node
 ## and then it goes up in a short scene (`bunting_up`, lines/cutscenes.txt). District3D hangs it with the rest and calls `watch`; this only keeps it down, and raises it. An
 ## instance goes in the same chunk as the strings it keeps, and leaves once they are up.
 
-const SQUARE := "CH.c"
 const DROP := 3.2        ## it comes up from the grass
 const RAISE_S := 1.8
 
@@ -18,13 +17,13 @@ static func up() -> bool:
 
 
 ## Whether square or street `id` wears his bunting.
-static func is_his(id: String) -> bool:
-	return id == SQUARE or id.begins_with(SQUARE + "-")
+static func is_his(id: String, square: String) -> bool:
+	return square != "" and (id == square or id.begins_with(square + "-"))
 
 
 ## `id` is the square or street just hung: what `_bunting_ring` added to `host` last is its flags and their line.
-static func watch(host: Node3D, id: String) -> void:
-	if not is_his(id) or up():
+static func watch(host: Node3D, id: String, square: String) -> void:
+	if not is_his(id, square) or up():
 		return
 	var b := HallBunting.new()
 	for i in range(maxi(host.get_child_count() - 2, 0), host.get_child_count()):

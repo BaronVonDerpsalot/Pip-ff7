@@ -1,0 +1,18 @@
+{
+	"_note": "A made-up three-square town, so the builder is proved to work from data that is not Wickwater's (second_town.gd).",
+	"title": "Second town",
+	"region": "Second town",
+	"street_half": 5.0,
+	"start": [0, 8],
+	"districts": [{"name": "Test Quay", "short": "TQ", "origin": [0, 0], "y": 0}],
+	"squares": [
+		{"id": "TQ.a", "name": "Quay Square", "district": "Test Quay", "c": [0, 0], "r": 18, "stalls": 4, "strollers": 4, "place": [{"t": "door", "text": "A locked shed", "at": [-9, -9], "yaw": 45, "interior": ""}]},
+		{"id": "TQ.b", "name": "Net Yard", "district": "Test Quay", "c": [55, 0], "r": 14, "strollers": 3},
+		{"id": "TQ.c", "name": "High Steps", "district": "Test Quay", "c": [0, -60], "r": 12, "y": 2.0}
+	],
+	"streets": [
+		{"id": "TQ.a-b", "district": "Test Quay", "a": "TQ.a", "b": "TQ.b", "ya": 0.0, "yb": 0.0},
+		{"id": "TQ.a-c", "district": "Test Quay", "a": "TQ.a", "b": "TQ.c", "ya": 0.0, "yb": 2.0},
+		{"id": "TQ.b>exit", "district": "Test Quay", "a": "TQ.b", "b": [90, 0], "ya": 0.0, "yb": 0.0, "gate_name": "The way out", "exit_to": "res://scenes/end_card.tscn"}
+	]
+}

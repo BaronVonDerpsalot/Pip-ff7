@@ -56,7 +56,7 @@ says steps can overlap. Anything over one session inside a step is still cut int
 - **Gate:** `spec_check.py` and `game_check.py` pass, and the plan picture from `layout.py --png` looks right to the user.
 
 ### 4. The whole town, grey and walkable
-- Build it with the shared town builder (`scene-builder-3d.md`): a hand file, data and a scene. Never a copy of
+- Build it with the shared town builder (`town-builder.md`): a hand file, data, a kit and a scene. Never a copy of
   `scripts/wickwater_3d.gd`. If the builder can't do something this part needs, add it to the builder.
 - Wire it up now, while it is empty: the road in from the last part and the flag it sets, the way out, saving and loading,
   the map and district names, the debug menu's places, and `release.json`.

@@ -120,6 +120,12 @@ func _tint() -> void:
 	_mat.set_shader_parameter("smoke", light.darkened(0.38).lerp(Color(0.5, 0.5, 0.55), 0.25 * lum))
 
 
+## Whether square `id` is one of the baths (the town kit's `steam_prefix`).
+func _baths(id: String) -> bool:
+	var prefix: String = _host.town_kit.steam_prefix
+	return prefix != "" and id.begins_with(prefix)
+
+
 ## Lists what there is to do for a new list of puffs. The old list stands until the new one is ready.
 func _fill() -> void:
 	_todo.clear()
@@ -132,13 +138,13 @@ func _fill() -> void:
 		if _host._chunks.get(id, {}).get("state", "") != "ready":
 			continue
 		var sq: Dictionary = _host.squares[id]
-		if id.begins_with("SB."):
+		if _baths(id):
 			_todo.append(_vents.bind(sq))
 		if String(sq.get("name", "")) in MISTY:
 			_todo.append(_mist.bind(sq))
 	# the steam over the baths stands whether or not they are loaded, so you can steer by it from across town
 	for id: String in _host.squares:
-		if id.begins_with("SB."):
+		if _baths(id):
 			_todo.append(_over.bind(_host.squares[id]))
 	_todo.reverse()   # worked from the end
 
@@ -196,7 +202,7 @@ func _house(blk: Dictionary) -> void:
 
 func _in_baths(p: Vector2) -> bool:
 	for id: String in _host.squares:
-		if id.begins_with("SB.") and (_host.squares[id]["c"] as Vector2).distance_to(p) < float(_host.squares[id]["r"]) + 16.0:
+		if _baths(id) and (_host.squares[id]["c"] as Vector2).distance_to(p) < float(_host.squares[id]["r"]) + 16.0:
 			return true
 	return false
 
