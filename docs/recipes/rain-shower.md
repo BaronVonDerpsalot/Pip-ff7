@@ -9,5 +9,4 @@ One shower a game in Wickwater, by day, in the chapter `wk_festival_prep`, once 
 - **Check it:** `tools/rain_probe/probe.tscn`; with `--out=` it takes pictures, with draw calls with and without the rain.
 
 ## Gotchas
-- 2026-12-24: `_ground_y` is the land, not the top of the paving. Anything flat on a road or a square needs `RoadGround.LIFT` added, or the stones bury it.
 - 2026-12-24: the tint is a multiply over the picture, so the sun's shadows stay. Changing the light itself would fight the day clock.

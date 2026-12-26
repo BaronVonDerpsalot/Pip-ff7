@@ -38,5 +38,3 @@ stats are still in `tools/devlog_credits/`. The Christmas ending is a different 
 ## Gotchas
 - (2026-12-22) A scene whose script won't parse still opens and runs for ever, showing nothing. Run it once `--headless --quit-after 200`
   and look for `SCRIPT ERROR` before any long capture.
-- (2026-12-22) A cloud clone is shallow, so `git log` shows 50 commits. `git fetch --unshallow --filter=blob:none origin main` gets the
-  whole history in seconds, without the big files.

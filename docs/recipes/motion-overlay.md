@@ -39,7 +39,6 @@ Hide-Pip shapes (`Occ_`) draw the painting, not the overlay, so water behind a s
 Against the painting it stays crisp and fits the ink-and-flat-colour look better than the made-up clip did, but the jets read as light confetti rather than a poured column and the rings are subtle. A hand-drawn or CC0 splash sprite sheet could replace the particles (not tried: the cloud can't reach kenney.nl).
 
 ## Gotchas
-- **A helper function can't see `TEXTURE`** (2026-12-16): in a canvas_item shader pass the sampler in (`cell(TEXTURE, UV, i)`), or it fails with "Unknown identifier".
 - **A `source_color` uniform wants a Color** (2026-12-16): passing a `Vector3` left the rings invisible; pass the `Color`.
 - **The overlay's json wasn't exported** (2026-12-16, fixed 2026-12-17): `export_presets.cfg` only included `assets/voice/*.json`, so a built game couldn't read `fountain.json`. Both presets' `include_filter` now also has `assets/screens/*/overlay/*.json`. Checked with `--export-pack` on both presets: a dummy `probe.json` in a throwaway screen's `overlay/` folder was inside each pck. The test scene's json (not under a screen's `overlay/`) is still left out of a build.
 - **A first import of a repo copy takes about 2 minutes** (2026-12-16): run it in the background, it isn't hung.

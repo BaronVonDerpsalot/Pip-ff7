@@ -61,7 +61,6 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_comp
 
 ## Gotchas
 - 2026-12-24: colours tuned on a cloud still in the Compatibility renderer came out milky in Forward+, which the PC runs: one sums what's on the screen, the other linear light. The film's shaders end in `as_seen` or `as_added` (`film_colour.gdshaderinc`) and get their colours as a Vector3 (`_raw`), so both look the same. A Color is turned linear on its way in, even with no `source_color`. Pip has the same trouble with the lamps near him: the film's own are deeper there (`_on_him`), and his eyes take little of them (`point_share` in `pip_toon.gdshader`), or they go grey.
-- 2026-12-24: Forward+ stills can be taken in the cloud: `apt install mesa-vulkan-drivers`, point `VK_ICD_FILENAMES` at the `lvp` file in `/usr/share/vulkan/icd.d/`, and run with `--rendering-method forward_plus`.
 - 2026-12-24: hiding the villagers once isn't enough in a five-minute song: their routines bring them out of their doors. `_keep_abed` puts them back every frame.
 - 2026-12-24: his shut-eye pose leaves a slit of white from close by. `eyes_shut` 1.2 closes it (the turn goes a little past the blink's).
 - 2026-12-24: the top of his head is 0.66 m over his head bone when he stands 1.03 m tall, so anything put on his head goes higher than it looks.

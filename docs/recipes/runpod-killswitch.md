@@ -34,4 +34,4 @@ The watchdog stops pods on its own without the repo, so from its next install (`
 - **A dropped session leaves the pod billing** (2026-12-09): the painting thread's session died at 22:20 and the pod idled until 01:10, about $2.70 for nothing. That's what the watchdog is for. Until it's installed on the volume, a thread that leaves a pod running should say so on its card.
 - **`rest.runpod.io` is blocked from cloud threads**; use `api.runpod.io` (`/graphql` and `/v2/pods`), which carries the network secret. The pod itself can reach either.
 - **A restarted session kills its paint script, not the pod** (2026-12-17): the pod billed 12 more minutes with nothing running, and left a 0-byte PNG. After any restart, check the pod first, then for empty files.
-- **Read the whole answer to a create call** (2026-12-17): one was cut short before it was parsed, looked like a failure, and the retry made a second pod.
+- **Read the whole answer to a create call** (2026-12-17): one was cut short before it was parsed with `json.loads`, looked like a failure, and the retry made a second pod. Parse the full response, then print what you need.

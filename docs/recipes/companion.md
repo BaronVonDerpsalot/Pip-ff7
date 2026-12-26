@@ -30,7 +30,6 @@ node tools/companion_probe/phone.js http://127.0.0.1:8765 phone.png   # while it
 ```
 
 ## Gotchas
-- 2026-12-25: `(dict["bytes"] as PackedByteArray).append_array(...)` appends to a copy. Take it out, append, put it back.
 - 2026-12-25: a probe left running holds port 8765 and the next run moves to 8766. Under software drawing the game's
   timers run slow, so kill a finished probe by its process.
 - 2026-12-25: from the cloud, `curl` needs `--noproxy '*'` for 127.0.0.1.

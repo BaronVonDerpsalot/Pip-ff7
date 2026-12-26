@@ -46,4 +46,3 @@ each time, so nothing is saved and old saves open with everything they have earn
 ## Gotchas
 - **`flag:` can't read a flag with a colon in its name** (2026-12-23): `flag:beat:x` reads as "flag `beat`, 0 times" and always passes.
   Use `beat:` and `seen:`, which only the glossary knows.
-- **`(d["list"] as PackedStringArray).append(x)` appends to a copy** (2026-12-23): packed arrays inside a dictionary come out by value. Use an Array.

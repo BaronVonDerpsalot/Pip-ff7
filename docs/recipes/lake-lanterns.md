@@ -21,4 +21,3 @@ cost, with `--out=<dir>` for pictures. `stage.tscn` beside it shows the shaders 
 
 ## Gotchas
 - 2026-12-23: a camera-facing glow over water is cut off in a straight line where the card dips under it. Fade the card's foot out.
-- 2026-12-23: Compatibility counts a MultiMesh's triangles once, not once an instance, so its triangle numbers hide the real cost.

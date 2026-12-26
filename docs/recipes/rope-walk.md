@@ -28,7 +28,5 @@ The probe complains when that stops being near Pip's own length (1.04 m).
 clean walk alone; under a display `--shot=<dir>` saves pictures.
 
 ## Gotchas
-- 2026-12-23: paving stones stand about 0.1 m above the ground that Pip and the props stand on (`RoadGround.LIFT`). Anything
-  thin laid on a square (a puddle, a rope) is hidden under them unless it is lifted: `PAVED` here.
 - 2026-12-23: no sound yet, only the pad's rumble, because sound was another account's job. It wants a creak as it sags, a
   slither, and a whirr for the winding in.

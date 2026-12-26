@@ -17,7 +17,3 @@ fireflies from dusk. Scenery only: no words or gags (their wings, plops and croa
 `tools/wildlife_probe/probe.tscn` (how to run it is at the top of `probe.gd`): each place in turn, with `out=<dir>` for
 pictures, close-ups and draw calls with and without. For Forward+ in the cloud use `stage.tscn` beside it: a bare stage in 10
 seconds, where a whole marsh screen took over 9 minutes and hadn't finished.
-
-## Gotchas
-- 2026-12-23: a MultiMesh with custom data but no `use_colors` draws a mesh's own vertex colours black in Compatibility.
-- 2026-12-23: a street's paving is drawn a few centimetres over `_ground_y`, so small feet sink in it (`lift`).

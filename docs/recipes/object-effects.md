@@ -11,5 +11,4 @@ One reusable layer per kind of painted object (all trees, all lanterns...), driv
 ## Gotchas
 - **A layer is a full-screen draw** (2026-12-17): fine for a handful; with many kinds, cut each to its mask's bounding box.
 - **Hide-Pip shapes draw the painting, not the layers**: an effect behind a shape that hides Pip shows through.
-- **A new copy needs an import before running** (2026-12-17): without `--import`, autoload scripts fail to parse (`DebugMenu` not declared) and the scene is blank.
 - **The test scene turns off content scaling** (2026-12-17): the project's stretch settings otherwise shrink the 1344x768 painting.
