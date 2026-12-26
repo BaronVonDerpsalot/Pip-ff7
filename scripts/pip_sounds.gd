@@ -22,8 +22,9 @@ const RUN_DB := 2.0
 
 static var _fart_takes: Array[AudioStream] = []
 static var _base_farts: Array[AudioStream] = []
+static var _rotation: Array[AudioStream] = []   # takes still to be heard this time round
+static var _last_fart: AudioStream
 
-var _farts: Array[AudioStream] = []
 var _steps := {}
 var _half := -1
 
@@ -48,9 +49,17 @@ static func _tune_takes() -> Array[AudioStream]:
 	return _base_farts
 
 
-## One take at random: what every screen and minigame plays for a fart.
+## The next take in rotation: what every screen and minigame plays for a fart. All of them are heard, in a shuffled
+## order, before any comes round again. Ask at the moment of playing; a stream kept in a player never moves on.
 static func fart_stream() -> AudioStream:
-	return fart_takes().pick_random() if not fart_takes().is_empty() else null
+	if _rotation.is_empty():
+		_rotation = fart_takes().duplicate()
+		_rotation.shuffle()
+		# the new round doesn't open on the one that closed the last
+		if _rotation.size() > 1 and _rotation.back() == _last_fart:
+			_rotation.reverse()
+	_last_fart = null if _rotation.is_empty() else _rotation.pop_back()
+	return _last_fart
 
 
 ## For a fart sung to a note: the squeak (else the first) and the pitch that brings it to the repo's long fart's
@@ -63,7 +72,6 @@ static func tuned_fart() -> Array:
 
 
 func _ready() -> void:
-	_farts = fart_takes()
 	for ground: String in GROUNDS:
 		_steps[ground] = _load_steps(GROUNDS[ground]["kinds"])
 
@@ -119,7 +127,7 @@ static func _load(path: String) -> AudioStream:
 
 ## `size` over 1 is a held one: deeper, longer and louder.
 func fart(size := 1.0) -> void:
-	_play(_farts, randf_range(0.88, 1.15) / pow(size, 0.6), 4.0 * (size - 1.0))
+	_play([fart_stream()] as Array[AudioStream], randf_range(0.88, 1.15) / pow(size, 0.6), 4.0 * (size - 1.0))
 
 
 ## Call every physics step: a footfall sounds each half of the walk clip, so it keeps time with his legs.
@@ -141,7 +149,7 @@ func walk_tick(anim: AnimationPlayer, moving: bool, ground := "grass") -> void:
 
 
 func _play(from: Array[AudioStream], pitch: float, db: float) -> void:
-	if from.is_empty():
+	if from.is_empty() or from[0] == null:
 		return
 	var p := AudioStreamPlayer.new()
 	p.stream = from.pick_random()
