@@ -52,11 +52,6 @@ const AT_LAST := [
 	"Hello! I've swallowed something. Hello.", "Yes! Hello! What a set of lungs!", "Hello. I'd like to sit down now."
 ]
 const GASPS := ["Waaah!", "Eek!", "Gaaah!", "Aaagh!"]
-const SICK_WORDS := [
-	"Oh no. Oh n-", "What IS that?", "I don't feel...", "My eyes!", "Not again.", "Is that... HRRK.", "Is it a drain?",
-	"Who did- oh no.", "It's in my MOUTH.", "I can hear it.", "Tell my wife I-", "It's got a taste!",
-	"Open a window! We're outside!", "Oh, that's ripe.", "My knees have gone.", "What did you EAT?"
-]
 
 var folk := FartFolk.new()
 var rng := RandomNumberGenerator.new()
@@ -304,11 +299,12 @@ func fart(at: Vector2, waking: Array[String] = [], size := 1.0) -> void:
 	for i in lot:
 		var one: Array = near[i]
 		var speaks := i == 0 or (i == lot - 1 and lot > 2)   # one or two of them: a whole crowd's words land on top of each other
-		folk.takes_it(one[1], one[2], _fart_no, speaks and (down.is_empty() or i > 0), 0.15 + float(one[0]) * 0.14 + rng.randf_range(0.0, 0.25), size)
+		folk.takes_it(one[1], one[2], _fart_no, (speaks and (down.is_empty() or i > 0)) or folk.own_line_unsaid(one[1]), 0.15 + float(one[0]) * 0.14 + rng.randf_range(0.0, 0.25), size)
 
 
 ## Green, and back up it comes. `words` is what they say first, "" for nothing.
-func be_sick(n: Dictionary, body: Node3D, turn: int, words: String) -> void:
+## `after`: once they have their breath back, they have something to say about it.
+func be_sick(n: Dictionary, body: Node3D, turn: int, words: String, after := false) -> void:
 	sick += 1
 	NpcSick.start(body, _tall(body), not n.has("stall"))   # a keeper is behind a counter
 	if words != "":
@@ -321,6 +317,9 @@ func be_sick(n: Dictionary, body: Node3D, turn: int, words: String) -> void:
 		await _wait(0.6)
 	else:
 		await _wait(SickClip.LENGTH)
+	if after and _still(n, body, turn):
+		_face_pip(body)
+		await _wait(folk.breath_back(n, body))
 	_done(n, body, turn)
 
 

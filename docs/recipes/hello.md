@@ -42,7 +42,8 @@ flat for `LIE_S`. Each fart in that time, even while they are still falling, get
 saved), loses their routine, grumbles as Pip goes by, answers Talk, and has a sign beside them when he comes back. Past `NEVER_MOST` of
 them the first gives in. Keepers and story people say it, sulk for `SULK_S` and get up.
 
-**On their feet**, whoever speaks up is sick about half the time (`_way`). Otherwise they judge it out of ten, send one back, hold their
+**On their feet**, whoever speaks up is sick about half the time (`_way`): a gasp as it hits them (`== sick`), and a longer line once
+they have their breath back (`== after`, or their own: `after_frog`, `after_child`, `after_<npc id>`; `after_words`). Otherwise they judge it out of ten, send one back, hold their
 breath till they're purple, keel over, lose their temper or blame whoever is beside them. A second fart before they've finished being
 sick puts them on the floor, and so does any Mega, all of them at once. If he holds one in near people they see it coming (`dread`), and
 for `GRUDGE_S` after a fart they have something to say about it in place of their usual words. To add a line, add it to the file. To add

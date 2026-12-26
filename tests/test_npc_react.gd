@@ -254,8 +254,30 @@ func test_every_way_of_taking_a_fart_ends_on_their_feet() -> void:
 func test_there_are_words_for_everything() -> void:
 	for when: String in ["down", "lying_1", "lying_2", "never", "sulk_over", "up_after", "hello_floor", "never_idle", "never_hello", "never_farted", "sign",
 			"dread", "dread_floor", "dread_long", "second", "keel", "blown", "judge_sniff", "judge", "judge_big", "back_warn", "back", "back_goose",
-			"breath", "breath_still", "breath_out", "fury", "blame", "blame_deny", "blame_end", "shop", "grudge", "grudge_3"]:
+			"breath", "breath_still", "breath_out", "fury", "sick", "after", "blame", "blame_deny", "blame_end", "shop", "grudge", "grudge_3"]:
 		check(not FartFolk.lines(when).is_empty(), "nothing to say for %s" % when)
+
+
+func test_after_being_sick_they_say_what_they_made_of_it() -> void:
+	_start()
+	var people := FileAccess.get_file_as_string("res://lines/story_3d.txt")
+	for l in FileAccess.get_file_as_string(FartFolk.FILE).split("\n"):
+		if l.begins_with("== after_") and not l.trim_prefix("== after_") in ["frog", "squirrel", "child", "goose"]:
+			check(people.contains("== npc %s\n" % l.trim_prefix("== after_")), "%s: no such person" % l)
+	var n := _place.villager(FROG, Vector3.ZERO)
+	n["folk"] = "child"
+	check(_react.folk.after_words(n, n["node"]) == "after_child", "a child sounds like a grown-up")
+	var goose := _place.villager(GOOSE, Vector3(0, 0, -30))
+	check(_react.folk.after_words(goose, goose["node"]) == "after_goose", "a goose doesn't sound like one")
+	n["story"] = "dorrit_sump"
+	var own: String = FartFolk.lines("after_dorrit_sump")[0]
+	FartFolk._said.erase(own)
+	check(_react.folk._way(n, n["node"], 1.0) == "sick", "the first one isn't sure to get her own line")
+	_react.fart(Vector2(0, 2))
+	check(await _until(func() -> bool: return _react._labels.any(func(l: Label3D) -> bool: return l.visible and l.text == own)), "never said it")
+	check(n.has("reacting"), "off again before she had finished")
+	await _settle(n)
+	await _stop()
 
 
 func test_every_level_has_a_recording() -> void:
