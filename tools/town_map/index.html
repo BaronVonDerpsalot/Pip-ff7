@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Town map</title>
+<meta name="claude:search" content="A top-down editor for a game town district. Drag streets, open spaces, water and mud about in metres, switch the tide, and houses line up along the streets by themselves. Shows how many seconds each walk takes. Undo, saved versions, works by touch or mouse. Level design tool, map maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Overlock:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="town.css"></head><body>
+<header><h1 id="title">Town map</h1><span id="save" role="status">Loading</span>
+<span id="tl">Tide</span><div class="seg" id="tide" role="group" aria-label="Tide"><button data-t="low">Low</button><button data-t="mid">Middle</button><button data-t="high">High</button></div>
+<button id="freed" aria-pressed="false">Gate freed</button></header>
+<div id="stage"><svg id="map" aria-label="The town from above"></svg>
+<div id="tools"><button id="undo">Undo</button><button id="redo">Redo</button><button id="walk" aria-pressed="false">Walk it</button><button id="fit">Fit</button></div><div id="hint" role="status"></div></div>
+<aside id="panel"></aside>
+<script src="geo.js"></script><script src="app.js"></script></body></html>
