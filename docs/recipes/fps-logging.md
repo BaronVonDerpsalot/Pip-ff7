@@ -35,7 +35,6 @@ stretches and a plain-language verdict.
 - 2026-12-22: `scratch/stutter/walk_cost.tscn` runs Pip across Wickwater headless and lists every frame whose scripts ran long: script stalls show in the cloud, though frame rate doesn't.
 - Headless Godot gives zero draw calls and no GPU name, so the probe only proves the file format
   (`godot --headless --path . res://scratch/fps/fps_log_probe.tscn`); real numbers need the user's PC.
-- `-s` SceneTree scripts compile before autoloads exist and fail on `ScreenChanger`; run probes as a scene.
 - The key action is added at run time (`LookTrial.add_key`), not in `project.godot`.
 - `loading` reflects the state at the end of the hitching frame, so it names what was in progress, not proof of cause.
 - 2026-12-22 (THE-266): **headless can rank script costs and count what is drawn, not frame rate.** `scratch/perf/counts.tscn` counts Wickwater's meshes and distinct materials; Forward+ only merges draw calls for the same mesh *and* material, so a `ShaderMaterial.new()` per mesh costs a draw call each. Houses, props, outlines and the box and post meshes share theirs since THE-314 (`_dress_mat`, `_hull_mats`, `_box_meshes` in `market_square_3d.gd`), so **never change a dressed prop's material or a box's mesh in place: duplicate it first**, or every prop like it changes.

@@ -25,5 +25,4 @@ What the Wickwater loop taught: a street with 3.7 m either side of the middle is
 
 ## Gotchas
 - 2026-12-25: boulders and grass on the road are the ground cover, drawn as MultiMeshes only where there is a picture: headless probes never see them. The tiles are kept between visits, so edit a copy.
-- 2026-12-25: turn `disable_3d` on while the town loads under a cover: 10 seconds instead of over a minute in the cloud.
 - 2026-12-25: a minigame that moves its own camera must run before its host (`process_priority = -1`), or the picture is a frame behind the kart.

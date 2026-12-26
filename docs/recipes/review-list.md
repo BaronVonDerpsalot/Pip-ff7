@@ -78,4 +78,4 @@ the real run and save folder back. Settings and key choices are his own througho
 - 2026-12-22: a cloud software renderer takes over a minute to stream Wickwater in, so a screenshot taken sooner
   shows Pip on bare grass.
 - 2026-12-22: check which commit the PC's copy was on (`git log -1` there) before treating a note as current: one batch of
-  notes was about a build several fixes old. A cloud clone is shallow, so `git fetch --deepen=200` first to compare.
+  notes was about a build several fixes old. To compare from the cloud, deepen the shallow clone first (`board-and-tools.md`).

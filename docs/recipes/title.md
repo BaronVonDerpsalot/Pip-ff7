@@ -31,7 +31,7 @@ Saved over 15 minutes ago: asleep. Sooner: he sits up, and nods off after 25 sec
 - `tools/title/shot.gd` takes a picture over any made-up save; its first lines say how. It has its own save folder.
 
 ## Gotchas
-- 2026-12-23: with `Viewport.disable_3d` on and bigger build slices the town is ready much sooner. Turn it back on before
+- 2026-12-23: with `Viewport.disable_3d` on and bigger build slices the town is ready much sooner (10 seconds instead of over a minute in the cloud). Turn it back on before
   leaving the scene, or the next one is black.
 - 2026-12-23: the toon materials take their light from `light_dir`, not from the sun, so Pip was in shade from most sides
   until the title set it over the viewer's shoulder.

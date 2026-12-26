@@ -183,9 +183,6 @@ view). Beside the target the bottom of the screen names it with the Talk button.
 - **What was invisible before the marks** (2026-12-22, THE-236): name labels are off by default (`ViewPrefs`), so a thing that is
   only a `marker` placement (the bunting, the band's reed, string and skin) was a bare gold ring on the ground, the same
   gold as a minigame host's. Give a thing to find a real model as well as a mark.
-- **Never name a static function `reload()` on a script class** (2026-12-10): `QuestLog.reload()` called
-  GDScript's own `Script.reload()`, which reset every static var, so the test file it had just set was lost.
-  It's `reread()` now. Check a static helper's name against Script's and Object's methods.
 - **A new hypnotised villager must be added to `== @villagers` in `lines/quests.txt`**, or `test_quest_log` fails (2026-12-10).
 - **Something Pip wears** (2026-12-24, Tamsin's hat): `scripts/pip_hat.gd` rides his head bone, and `PipFace.wake` / `PipLive3D` put it on
   every 3D Pip, so a new wearable is a model fitted to `pip_live.glb`'s rest pose and an item with `use="hat"`-style toggling.

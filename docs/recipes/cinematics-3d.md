@@ -49,7 +49,6 @@ One short scene per district that Cancel or Menu can skip. Put `moment: yes` on 
 
 ## Gotchas
 - (2026-12-23) After dark Pip is painted in the night's colour (`FairyLights`), so in a lit room he is mauve until `ambient_mix` is 0. `room on` does that.
-- (2026-12-23) `KitForms.baked(root)` frees the root. Freeing it again crashes Godot outright.
 - (2026-12-23) `act=sit` puts the feet at the cast's own height. For a chair, make the sitter big enough for its feet to reach the floor (the toad is `h=1.55` in there), or they stick out through the front of it.
 - (2026-12-23) Pip walking toward the camera needs its yaw to be the way he is heading, and the crowd kept outside the camera's own distance.
 - (2026-12-21) Lanterns catching at `dusk` don't read, the sky is too bright. `bluehour` is the light for lanterns, fireworks and glows.

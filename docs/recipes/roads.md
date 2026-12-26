@@ -21,9 +21,9 @@ and circles are. So they run into each other, round off where they meet, and fra
 - Width of bare earth beside a street: `VERGE`. Colours: `scripts/district_look.gd`.
 
 ## Gotchas
+- **Paving is drawn over the ground** (2026-12-23, 12-24): `_ground_y` is the land, and paving and trodden earth sit `RoadGround.LIFT` (8.5 cm) above it. Stand people and small creatures on `District3D.stand_y(x, z)` (a creature placed by a square gets it through `on_ground`), and add the lift to anything thin laid flat (a puddle, a rope: `PAVED` in the rope walk), or the stones bury it. `tools/stand_probe/probe.tscn -- --squares=A,B` measures soles against the floor, `clips.tscn` every body in every standing clip.
 - 2026-12-23: a road's edge must fade to exactly the land's own grass, or it shows as a slab again. Change the grass in
   `grass_ground` (the include), never in one shader alone, and give a new ground material `_turfed()`.
 - 2026-12-23: reading the land's height for a whole square takes 5 to 28 ms, because each corner is worked out the first
   time it is asked for. `square_steps` spreads that over frames; `slow step in chunk` in the log says when a floor doesn't.
 - 2026-12-23: `dFdx` inside a branch gives sparkles at the branch's edge. Take it once at the top of `fragment` and pass it in.
-- 2026-12-23: a cloud container has memory for one Forward+ picture run at a time. Two at once and one is killed.

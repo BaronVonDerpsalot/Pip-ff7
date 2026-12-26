@@ -18,7 +18,6 @@ Villagers and crowd creatures in Lantern Market and Wickwater stroll near their 
 `godot --headless --path . scenes/lantern_market_3d.tscn -- --wander` (also `wickwater_3d.tscn`): two simulated minutes in every square, checks nobody leaves their radius or enters a blocker, story people keep their talking spot clear, a held conversation freezes everyone, and prints the tick cost. One tick cost 160 to 260 µs in headless software mode in the busiest square (about 1 to 2 % of a 60 fps frame).
 
 ## Gotchas
-- (2026-12-19) A new `class_name` needs a second `--import` before headless runs see it, else the debug menu fails to compile and everything after it errors.
 - (2026-12-22) Villagers' models hold only a walk. `scripts/shared_clips.gd` fits the kit's shared clips (idle, chat, talk, three dances) onto any biped with Meshy's bones, once per model; the rest (goose, ox, snail) stand with a softened walk. Ask for `SharedClips.stand`, `walk`, `freeze` or `dance`, never `anim.play()` or `pause()` on a villager: play carries on with whatever clip was last on.
 - (2026-12-22) Never add a `_rng` call inside `_creature` or anything else that places things: it moves everyone placed after it. Use a hash of the position.
 - (2026-12-22) New dances: Meshy's animation library, 3 credits each on an already rigged task, packed with `tools/meshy_clips.py`. Mixamo wasn't needed.
