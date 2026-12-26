@@ -2,6 +2,8 @@
 
 Turns a region's settled story into a scene plan the user can import into the Map planning board and then correct by hand. First done for Wickwater (THE-139, 2026-12-16); clone it for Tidesend, Tendwell and Lowmere on Sonnet. No painting, no pods.
 
+Where this sits in building a whole region: step 3 of `build-a-part.md`. This page dates from before the move to 3D (2026-12-18). The 3D builder reads the scenes, shots, kinds, props, joins and gates; `artPrompt` and "Cameras" only matter to the parked painting pipeline, so skip them.
+
 ## Inputs
 - `docs/DECISIONS.md`, 2026-12-16 lines: the region's name, districts, centre, signature, canon quests and which district each sits in. They win over anything older.
 - `docs/story/story-all.md`: the region's beats (search the old hub name, e.g. "Hub 2", "stilt village") and its cast under "Characters". `docs/story/world-ideas.md` holds what is not settled; leave that out or mark it in notes as a guess.
