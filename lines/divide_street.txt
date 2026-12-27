@@ -1,0 +1,56 @@
+# What strangers say in The Divide (THE-353). Same format as lines/street_talk.txt, and the same rule: Pip hears ONE of these,
+# with nothing before it, so each says what it's about and makes one joke. NOT WIRED IN YET, and kept apart from
+# street_talk.txt so none of it turns up in Wickwater. Brainstorm wording, not canon.
+# `in:` is a bank, west (the Archduke's, mud) or east (the Duchess's, flooded). `when:` uses divide_bridge, a made-up flag for
+# "the bridge is down"; whoever wires this gives it its real name.
+
+== divide_anytime
+I came out for some bread. That was an hour ago. I've had three conversations, and no bread.
+That heron in the toll hut asked me how my knees were. We were there till dark.
+Mind that step. It isn't there.
+Nothing in this town's straight. My mum hung a picture up level, and we all felt sick.
+There's a squirrel living on our roof. He says that we're living under his floor.
+If you ride the ferry, say hello to the boat. The otter likes it when you do.
+The newt upstairs says it'll rain fish on Thursday. I've bought a bigger hat.
+I sat on a bench to think, and it was somebody's boat. I live in the next town now. I'm just visiting.
+The bell's so loud up there that the bell-ringer thinks my name's "Pardon".
+You smell of adventure. Is it adventure?
+
+== divide_before
+when: !flag:divide_bridge
+There are two queues at the bakery, one for each cousin. It's the same bun. I've had both. Tell nobody.
+My brother lives on the other bank, and we're not speaking. We just wave. We wave quite a lot.
+I've got a flag for each side. I keep the wrong one in my trousers.
+The two cousins had a shouting match across the harbour. The echo won.
+That big gate's stuck halfway. So's my husband. He was on a ladder when the arguing started, and he won't pick a side.
+I only came here on holiday. Somebody's given me a flag, and now I'm in charge of a wall.
+We used to have one big party every summer. Now we have two small ones, and both of them run out of crisps.
+My little one asked me what the cousins are fighting about. I told her to ask her dad. He told her to ask me.
+
+== divide_west
+when: !flag:divide_bridge
+in: west
+On this side we don't say the word "east". The sun comes up over... over where it comes up.
+My boat's sat on the mud. I've put curtains up in it. If it won't go anywhere, it can be a shed.
+The Archduke says that mud's better than water. I've tried swimming in it. I was there for some time.
+I dropped a spoon in the harbour, and I can still see it. I say good morning to it.
+We're not sulking on this bank. We're just all facing the other way.
+
+== divide_east
+when: !flag:divide_bridge
+in: east
+On this side we don't say the word "west". My uncle Wes has had to move out.
+My front step's under water. So's my second step. I've got very good at jumping out of bed.
+The Duchess says that there's no such thing as too much water. She said it from on top of a wardrobe.
+I've got a duck in my kitchen. I didn't let him in. He just carried on swimming.
+I fish out of my bedroom window. It's lovely. I haven't told anybody how lovely it is.
+
+== divide_after
+when: flag:divide_bridge
+I walked over the bridge and back again. I didn't need anything. I just could.
+My brother came over the bridge to see me. We'd got so used to waving that we did it across the table.
+There's one queue at the bakery now. It's twice as long, and everybody's talking. I've never waited so nicely.
+Both cousins say it's their bridge. We all say "yes, dear", and walk over it.
+I've still got my flag. I've made it into a pair of shorts.
+I took the ferry this morning, and I walked home on the bridge. I felt like a duke.
+My boat's floating again! I've got to take the curtains down. I'd just got them how I like them.

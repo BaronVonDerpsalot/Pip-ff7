@@ -1,6 +1,6 @@
 # The Divide: the story on one page
 
-Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page. The rest was agreed on it. No dialogue is written yet. He reads and edits it as a Claude Doc: https://claude.ai/artifact/4U1ZukLnigAiPDj1jBfk1e
+Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page. The rest was agreed on it. The dialogue is in `lines/divide.txt` and `lines/divide_street.txt` (THE-353), not in the game yet. He reads and edits it as a Claude Doc: https://claude.ai/artifact/4U1ZukLnigAiPDj1jBfk1e
 
 **In one line:** two frog cousins won't share the water, so the harbour gate stays shut and the town stays in two halves, until Pip turns the gate into a bridge.
 
@@ -8,16 +8,27 @@ Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page
 - ✓ A crooked horseshoe of plank houses round a harbour. Pip arrives at one tip. The tide is stuck because murk has jammed the gate.
 - ✓ **Archduke Croaksworth** has the west bank, where the boats sit on mud. **Grand Duchess Spawnbury** has the east bank, where the water won't leave. Each says they outrank the other, and that the water is theirs.
 - They greet Pip at the same moment from opposite banks, each to a different town. Pip waves to both, which is his first mistake.
-- **The murk has got into both cousins** (the user's idea), a subtler kind than before. They aren't mindless and their eyes don't swirl, so nobody can tell. It feeds their worst sides, like greed. They used to have a tense sort of agreement about the water, and now neither will hear reason.
-- **A fart only half works on them.** A wisp of purple comes off, and for a few seconds they're nearly nice to each other. Then they pick the argument back up themselves, because the grudge was always theirs.
+- **The murk has got into both cousins** (the user's idea), a subtler kind than before. They aren't mindless and their eyes don't swirl, so nobody in town can tell. It feeds their worst sides, like greed. They used to have a tense sort of agreement about the water, and now neither will hear reason.
+- **A fart only half works on them.** A wisp of purple comes off, and for a few seconds they're nearly nice to each other. Then they pick the argument back up themselves, because the grudge was always theirs, and that lets the murk back in. The first time with each cousin is a short cut scene: the swirl is seen going back in, and their eyes flash purple once, so nobody playing can miss it (the user, 2026-12-27).
 - **The townsfolk aren't infected.** They've caught it from listening. Some are suffering, and some have turned patriotic and started to hate the other side. Mostly it's petty: rival flags, refusing to say the word "east", two queues for one bakery. In one home, it hurts.
+
+## What the cousins and their servants wear
+**The user asked for (2026-12-27):** each cousin has very specific clothes, and their servants wear the same, so you can tell at a glance whose servant is whose.
+
+**Suggested, for the user to change:**
+- **The Archduke: mustard yellow, tall and thin.** A long buttoned coat with a high stiff collar, and a very tall hat. His servants wear the same coat and a slightly shorter hat.
+- **The Duchess: deep blue, low and wide.** A round cape with a big frilly collar, and a blue lampshade for a hat, because the fish has ruined her real ones. Her servants wear lampshades too, so as not to embarrass her.
+- The old story's reed crowns sit on top of the hats. Only the cousins have one.
+- Why these: yellow and blue stay apart in haze and for colour-blind players, purple is kept for the murk, and tall against wide still reads when the colour doesn't. Flags and the racing teams copy them, if racing goes ahead (`tidesend-racing.md`).
+
+No models are paid for yet.
 
 ## The landmark
 **The Jammed Gate**, at the harbour mouth, where the whole horseshoe looks at it: two tall crooked posts, a great wheel, and a gate stuck halfway up. When it's freed it comes down flat and lights up with jar lanterns. ✓ It becomes the bridge between the two tips. ✓ The bell tower stays on the skyline as the whole town's landmark.
 
 ## Who lives here
 **Out and about**
-- **Mr Tolliver**, a heron (✓ a heron runs the toll hut). Tells you which cousin to be nice to first. Both of them pay him, so his answer changes every time. Wants somebody to stop asking.
+- **Mr Tolliver**, a heron (✓ a heron runs the toll hut). Tells you which cousin to be nice to first. Both of them pay him, so his answer changes every time. We watch it happen: a servant from each side comes to his counter with coins. It's done on the quiet, so there's no sign or price list (the user, 2026-12-27). Wants somebody to stop asking.
 - **Dilly Tarrow**, an otter, pulls the rope ferry. Says she wants the gate freed like everybody else, and is quietly afraid a bridge will finish her ferry. Afterwards folk ride it just because it's nice.
 
 **The Leaning Fifteen**, the tenement on the Archduke's bank. It's five floors of five doors. It had three floors when it was named, and nobody will agree to change the sign.

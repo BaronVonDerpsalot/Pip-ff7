@@ -1,0 +1,756 @@
+# Everything the named folk of The Divide say (THE-353), from docs/plans/divide-story.md. Same format as lines/slice.txt.
+# How each one talks: docs/plans/voice-sheet.md, "The Divide". What strangers say in the street: lines/divide_street.txt.
+# NOT WIRED IN YET: nothing in the game reads this file until the town has its people. Brainstorm wording, not canon.
+#
+# Pip can meet anybody in any order, so nobody mentions a thing he may not have seen. The end of a name says when it plays:
+#   dv_<who>         the first talk                      dv_<who>_again   every talk after, until something changes
+#   dv_<who>_1, _2   small talk on later visits, true before and after the bridge (as in lines/chats.txt)
+#   dv_<who>_after   once the bridge is down             anything else says so in a comment above it
+# Three handles: DRAIN (Nettle's washing prop), FLOOD (the Mudge children's rod), HOLD (in the mud). The first two come in either order.
+# "The bridge" is the freed gate, lying flat across the harbour mouth. Racing lines wait for the user's yes on that plan.
+
+# --- Arriving -----------------------------------------------------------------------------------------------------------
+
+== dv_arrive
+# Both cousins at the same moment, from opposite banks.
+Archduke: Welcome to Croaksworth!
+Duchess: Welcome to Spawnbury!
+(Pip waves with both arms, one for each of them.)
+Archduke: He waved at me.
+Duchess: He waved at ME.
+Firefly: He waves at ducks.
+
+== dv_arrive_after
+# Firefly and Pip, once the cousins have stormed off in opposite directions.
+Pip [happy]: It's got TWO names!
+Firefly: It's got one name, and two frogs.
+Pip [surprised]: Why's this half all mud, and that half all water?
+Firefly: That big gate's stuck. The water can't get from one side to the other.
+Pip [happy]: Then we'll unstick it!
+
+# --- Archduke Croaksworth, west bank ---------------------------------------------------------------------------------
+
+== dv_archduke
+Pip [happy]: Hoiiiiiii!
+Archduke: My harbour hasn't got any water in it. It's still the finest harbour in town. Look how much of the bottom you can see!
+Pip [happy]: There's a boot!
+Archduke: That's a HISTORIC boot.
+
+== dv_archduke_again
+Archduke: My cousin across the water says it's all hers. It isn't hers. It's mine. She's only got it on her side to annoy me.
+Pip [happy]: You could share it.
+Archduke: I'd be glad to share it, the moment it's all mine.
+
+== dv_archduke_1
+Archduke: I'm the older cousin, you know. By four minutes.
+Pip [surprised]: What did you do with the four minutes?
+Archduke: I enjoyed the peace.
+
+== dv_archduke_2
+Archduke: This is my walking stick. It's got a silver frog on the end. The frog is me.
+Pip [happy]: He's smiling!
+Archduke: Yes. I had to ask them to make that bit up.
+
+== dv_archduke_3
+Archduke: Would you like to hear all of my titles?
+Pip [happy]: Yes please!
+Archduke: Archduke.
+(Pip waits.)
+Archduke: It's a very big one.
+
+== dv_archduke_4
+Archduke: My portrait's too big for my house. We had to hang it outside, and then we had to put a roof on it. So now it's got a house.
+
+== dv_archduke_fart
+# The cut scene, first time only: a purple swirl is knocked out of him, hangs beside him, and goes back in on the last line.
+(A purple swirl tumbles out of the Archduke and hangs in the air beside him. His face goes soft.)
+Archduke: ...She makes a lovely soup, my cousin. With little dumplings.
+Pip [happy]: You should tell her!
+Archduke: I should. I'll go over there now, and... She never gave me the RECIPE.
+(The swirl turns round. It pours back in, and his eyes flash purple.)
+Archduke: THIEF!
+Pip [surprised]: What was THAT?
+Firefly: Murk. It was inside him, and you knocked it out.
+Pip [worried]: Why did it go back?
+Firefly: He got cross, Pip. It found the door open.
+
+== dv_archduke_fart_again
+# Any later fart at him. The swirl is out and back in within one line each.
+(Out comes the swirl. The Archduke looks across the harbour.)
+Archduke: ...We had a boat when we were small. We called it Boat. She painted the name on.
+(He frowns.)
+Archduke: She spelled it WRONG!
+(Back in it goes.)
+
+== dv_archduke_caught
+# On the way down from Nettle's with the DRAIN handle.
+Archduke: You're working for my cousin!
+Pip [surprised]: I'm working for some washing!
+Archduke: So she's got the washing as well.
+Pip [happy]: This was holding it up. It's a very good stick.
+Archduke: That's not a stick, that's a HANDLE. I hid it up there myself, so that nobody could... It's a stick. Good day.
+
+== dv_archduke_after
+Archduke: That's my bridge. It starts on my side.
+Pip [happy]: It starts on her side too!
+Archduke: No, no. That's where it stops.
+
+# --- Grand Duchess Spawnbury, east bank ------------------------------------------------------------------------------
+
+== dv_duchess
+Pip [happy]: Hoiiiiiii!
+Duchess: There's a fish in my wardrobe, and I swim to breakfast. It's far too much water, and my cousin can't have a CUPFUL.
+Pip [happy]: Is he a nice fish?
+Duchess: He's ruined four hats. We have an understanding.
+
+== dv_duchess_again
+Duchess: My cousin wants my water. He hasn't asked for it. He's just stood over there in the mud, wanting it at me.
+Pip [worried]: He might be thirsty.
+Duchess: Good.
+
+== dv_duchess_1
+Duchess: I had the carpets cleaned. They floated off to be cleaned, and they haven't come back.
+
+== dv_duchess_2
+Pip [happy]: I like your hat!
+Duchess: It's a lampshade. The hats are with the fish.
+(She straightens it.)
+Duchess: But thank you.
+
+== dv_duchess_3
+Duchess: I don't raise my voice. I've never needed to.
+Pip [surprised]: What do you do when you're cross?
+Duchess: I say "I see."
+(Somewhere behind her, a door shuts itself.)
+
+== dv_duchess_4
+Duchess: People think it's easy, being a Grand Duchess. An ordinary Duchess can sit down whenever she likes.
+
+== dv_duchess_fart
+# Her version of the cut scene, first time only.
+(A purple swirl tumbles out of the Duchess and hangs in the air beside her. Her shoulders come down.)
+Duchess: ...He taught me to swim, my cousin. He held my chin up all summer.
+Pip [happy]: That's LOVELY!
+Duchess: It was. I never thanked him. I ought to go and... And then he TOLD everybody.
+(The swirl turns round. It pours back in, and her eyes flash purple.)
+Duchess: TELLTALE!
+Pip [surprised]: What was THAT?
+Firefly: Murk. It was inside her, and you knocked it out.
+Pip [worried]: Why did it go back?
+Firefly: She got cross, Pip. It found the door open.
+
+== dv_fart_second
+# Pip and Firefly, after the fart scene with whichever cousin comes second. It takes the place of the last four lines there.
+Pip [worried]: That's BOTH of them. They've both got it.
+Firefly: It didn't make the quarrel. It just keeps it warm.
+Pip [worried]: Can't I fart it all the way out?
+Firefly: Not that sort, Pip. The two of them have got to stop letting it back in.
+
+== dv_duchess_fart_again
+(Out comes the swirl. The Duchess looks across the harbour.)
+Duchess: ...He used to save me the corner of the cake. Every birthday. The corner's got the most icing.
+(She stops.)
+Duchess: Whose cake WAS it? MINE!
+(Back in it goes.)
+
+== dv_duchess_caught
+# At the bottom of the warren, after the children let go of Pip. He has the FLOOD handle.
+Duchess: You're working for my cousin!
+Pip [happy]: I'm being a fish!
+Duchess: And how much is he paying you to be a fish?
+Pip [surprised]: You can get PAID?
+Duchess: That's a handle in your paw. I had it hidden where nobody would ever... It's a fishing rod. Run along.
+
+== dv_duchess_after
+Duchess: You'll have noticed my new bridge.
+Pip [happy]: He says it's HIS bridge!
+Duchess: He may use the far end.
+
+# --- Mr Tolliver, toll hut ---------------------------------------------------------------------------------------------
+
+== dv_tolliver
+Pip [happy]: Hoiiiiiii!
+Tolliver: Before you ask, I don't know which cousin's right.
+Pip [surprised]: I only said hello!
+Tolliver: You... did, didn't you? You just said hello. Nobody just says hello.
+
+== dv_tolliver_bribe
+# Acted out at the counter, the first time Pip comes near. Each servant wears their cousin's outfit (docs/plans/divide-story.md,
+# "What the cousins and their servants wear"), so you can tell who is paying before anybody speaks. The user's pick, 2026-12-27.
+(A servant dressed just like the Archduke sidles up to the counter. He looks both ways, and puts down a coin.)
+Tolliver: The Archduke's right.
+(The servant nods, and hurries off. A servant dressed just like the Duchess sidles up. She puts down two coins.)
+Tolliver: I've had a think.
+(She nods, and hurries off.)
+Pip [happy]: They dropped their money!
+Firefly: They didn't drop it, Pip.
+
+== dv_tolliver_ask
+# The next talk after the bribe. He gives the pebbles back, so it costs nothing.
+Pip [happy]: What do I get for five pebbles?
+Tolliver: (sighing) Whose side do you want me on?
+Pip [happy]: Can we just look at the water?
+(Tolliver puts his pen down.)
+> Give him five pebbles -> dv_tolliver_quiet
+> Not today -> dv_tolliver_not_today
+
+== dv_tolliver_not_today
+Tolliver: No. No, of course. It was nice to be asked.
+
+== dv_tolliver_quiet
+(Pip counts out five pebbles. Tolliver looks at them for a long time, and pushes them back.)
+(They stand side by side and look at the water. A leaf goes past.)
+Pip [happy]: Good leaf.
+Tolliver: (quietly) That was a VERY good leaf.
+(Nobody says which side it was on.)
+
+== dv_tolliver_quiet_after
+# The standing talk after that.
+Tolliver: I think about that leaf, you know.
+
+== dv_tolliver_again
+Tolliver: Everybody asks me which cousin is right. Yesterday somebody asked me the time. I nearly kissed him.
+
+== dv_tolliver_1
+Tolliver: Ask me about anything else. Ask me about soup.
+Pip [happy]: What's your favourite soup?
+Tolliver: ...Nobody's ever asked. I haven't got one ready.
+
+== dv_tolliver_2
+Pip [happy]: Do you like ducks?
+Tolliver: Sit down. I've got SO much to say about ducks.
+
+== dv_tolliver_3
+Pip [happy]: Which cousin...
+Tolliver: No.
+Pip [happy]: ...has got the best hat?
+Tolliver: Oh, that's good. That's NEARLY a different question.
+
+== dv_tolliver_4
+Tolliver: A bee came in this morning. It didn't mind who owns the water. We had a lovely hour.
+
+== dv_tolliver_5
+Tolliver: I dreamt that I was a door. The cousins took it in turns to slam me.
+Pip [worried]: Are you all right?
+Tolliver: It was quite nice to be shut.
+
+== dv_tolliver_6
+Tolliver: I'm writing a book. It's called "Weather". It's got nobody in it.
+
+== dv_tolliver_after
+Tolliver: There's a bridge now. People come up and ask me if it's a good bridge.
+(His eyes fill up.)
+Tolliver: It's a whole new QUESTION, Pip.
+
+# --- Dilly Tarrow, ferry ------------------------------------------------------------------------------------------------
+
+== dv_dilly
+Dilly: Hop on! It's one rope, one boat and one otter. If any of us stops, we all stop.
+Pip [happy]: Can I pull?
+Dilly: You can hold the end and feel important.
+
+== dv_dilly_again
+Dilly: Everybody wants that gate unstuck. So do I! When it comes down it's flat enough to walk on. People could just... walk over. Whenever they liked. Lovely.
+(She pulls the rope rather hard.)
+
+== dv_dilly_1
+Dilly: Some days I pull the ferry over with nobody on it. I don't want it to feel left out.
+
+== dv_dilly_2
+Dilly: I had a goose on board this morning. She can swim, and she can fly. She said she just fancied sitting down.
+
+== dv_dilly_3
+Pip [happy]: What's the ferry called?
+Dilly: Susan.
+Pip [happy]: Hello, Susan!
+(The ferry creaks.)
+Dilly: She doesn't do that for everybody.
+
+== dv_dilly_4
+Dilly: My gran pulled this rope, and my mum pulled this rope. It's a different rope now. It's the same blisters.
+
+== dv_dilly_5
+Dilly: People tell a ferry all sorts, you know. They get to the middle, where nobody can hear, and out it comes. I know who's got whose ladder.
+
+== dv_dilly_own_up
+# On the ferry, halfway over, once Pip has the DRAIN and FLOOD handles.
+Dilly: You're looking for one more handle, aren't you? Somebody threw it in the harbour.
+Pip [surprised]: WHO?
+Dilly: Somebody with a ferry.
+Pip [happy]: Then we'll ask EVERYBODY with a ferry!
+Dilly: ...It's a short list, Pip.
+(The rope goes slack. The water slaps at the boat.)
+Dilly: If there's a bridge, nobody needs Susan. So I threw it in. I felt better for about as long as the splash.
+Pip [worried]: ...I'd still need Susan.
+(Dilly picks up the rope again.)
+Dilly: It's in the mud on the far side of the winch house. Drain the harbour, and you can walk out and get it. Come on. I'll take you.
+
+== dv_dilly_owned
+# Until Pip has the HOLD handle.
+Dilly: It went in by the winch house. Drain the harbour and walk out over the mud. I'd fetch it myself, but I've got to look at my feet for a bit.
+
+== dv_dilly_after
+Dilly: They've got a bridge, and there's a QUEUE for the ferry! I asked one of them why. He said, "It's nicer."
+(She blows her nose on the rope.)
+Dilly: Did you hear that, Susan? You're NICER.
+
+# --- The Leaning Fifteen: the Sopwells ---------------------------------------------------------------------------------
+
+== dv_fifteen_sign
+# The sign on the tenement. Firefly reads it.
+Firefly: "The Leaning Fifteen."
+(Pip counts the doors. He runs out of fingers, and then he runs out of toes.)
+Pip [surprised]: There's more than fifteen.
+Firefly: There are twenty-five. They built two more floors, and nobody could agree who'd change the sign.
+
+== dv_sopwells
+(There's a chalk line down the middle of the floor. It goes up the wall, and over the clock.)
+Orrin: That's her half of the house. I don't go over there.
+Maudie: And I don't go over there.
+(She passes his tea across the line.)
+Orrin: Ta, love.
+
+== dv_sopwells_again
+Orrin: He's right, the Archduke. I've always said so.
+Maudie: He's always said so since last week. The Duchess is right.
+Orrin: She's got the biscuits on her side. That's how they GET you.
+
+== dv_sopwells_1
+Maudie: What time is it, Orrin?
+Orrin: My half says ten to.
+Maudie: Mine says three.
+Pip [happy]: It's ten to three!
+(They look at him as if he'd done a magic trick.)
+
+== dv_sopwells_2
+Orrin: We've been married forty years.
+Maudie: Thirty-nine.
+Orrin: I'm counting the year I was working up to it.
+
+== dv_sopwells_3
+Pip [happy]: What's for dinner?
+Orrin: Pie.
+Maudie: Pie.
+(They smile at each other. Then they remember, and look at the wall.)
+
+== dv_maudie_alone
+# Maudie, when Orrin has nodded off or gone out. Before the bridge only.
+Maudie: We drew that line to win an argument. Then it got to bedtime, and the bed was on his side.
+Pip [sad]: ...Okay.
+Maudie: I've been in the chair. It's a good chair.
+
+== dv_orrin_alone
+# Orrin, when Maudie is out at the washing. Before the bridge only.
+Orrin: I sleep right on the edge of the bed, you know. In case she wants the rest of it.
+(He looks at the chalk.)
+Orrin: I'd rub it out. I don't know if I'm allowed. It's half hers.
+
+== dv_sopwells_after
+(Orrin's on his knees with a wet cloth. Maudie's on hers, with another one. They've started at opposite ends.)
+Orrin: You've missed a bit.
+Maudie: That's YOUR bit.
+(They meet in the middle. Neither of them gets up.)
+Orrin: ...Hello, love.
+
+== dv_sopwells_after_again
+Maudie: There's a mark on the floor where the line was. It won't come out.
+Orrin: We've put a rug on it.
+Maudie: It's a lovely rug. We both hate it.
+
+# --- Nettle Hobday, washing ----------------------------------------------------------------------------------------------
+
+== dv_nettle
+Nettle: I hung this washing out on Monday. It's wetter than when I washed it. I'm thinking of wringing out the sky.
+Pip [happy]: That's a good stick!
+Nettle: That's my prop. It holds the whole line up. You can have it when this lot's dry.
+(A sock drips on Pip.)
+Nettle: So, never.
+
+== dv_nettle_again
+Nettle: The prop stays until the washing's dry. I'd ask the wind to help, but there hasn't been any. Not so much as a puff.
+(Firefly looks at Pip.)
+
+== dv_nettle_fart
+(Pip farts. The whole line goes stiff as a board, all at once. One sock snaps.)
+Nettle: Lovely. Bone dry.
+(She isn't breathing in.)
+Nettle: Take the prop. Take it quite far away.
+
+== dv_nettle_dry
+# After that, until the bridge is down.
+Nettle: I've ironed one of those shirts four times, and it still flinches.
+
+== dv_nettle_1
+Nettle: I do the washing for the whole building. You learn a lot. There's a gentleman on the fourth floor with nine left socks.
+
+== dv_nettle_2
+Pip [happy]: What's your favourite thing to wash?
+Nettle: Pillowcases. They've never done anything to anybody.
+
+== dv_nettle_3
+Nettle: I found a crab in a pair of long johns this morning. I've pegged him up with the rest. He seems to like the view.
+
+== dv_nettle_4
+Nettle: All I want is one dry day. I wouldn't even waste it. I'd wash the curtains.
+
+== dv_nettle_5
+Nettle: The newt upstairs told me I'd marry a goose. I wasn't having that. Then I met one, and he held the door for me.
+
+== dv_nettle_after
+Nettle: Every line in this building's full, and the tide comes in when that bell rings. It'll have the bottom row first.
+Pip [happy]: I'm quick on stairs!
+Nettle: Lowest first, then work your way up. I'll pay you in socks. They won't match.
+
+== dv_nettle_bell
+# The minigame starts: the bell rings.
+Nettle: That's the bell! It's coming up! Get the socks! Leave the crab, he can swim!
+
+== dv_nettle_won
+Nettle: You got the lot! It's all in, and it's all dry. I don't know what to do with my hands.
+(She gives Pip two socks. One's green. One's enormous.)
+
+== dv_nettle_some
+Nettle: Well, that's most of it. The rest is on its way out to sea. Somebody's going to find a very nice vest.
+
+== dv_nettle_lost
+Nettle: Never mind, dear. It was clean, and now it's extra clean. Shall we have another go when the bell rings?
+
+# --- Reader Plashett, a newt in a bath ----------------------------------------------------------------------------------
+
+== dv_plashett
+(A newt is sitting in a bath, looking very hard at the bubbles.)
+Plashett: The bubbles say high tide at noon!
+Pip [worried]: It's gone noon.
+Plashett: They didn't say WHICH noon.
+
+== dv_plashett_again
+Plashett: I read the tides in the bubbles. I've never been wrong. The tide's been wrong. I've spoken to it.
+
+== dv_plashett_1
+Plashett: This bubble says you'll meet a tall stranger.
+Pip [happy]: How tall?
+(The bubble pops.)
+Plashett: He's cancelled.
+
+== dv_plashett_2
+Pip [happy]: How long have you been in the bath?
+Plashett: What day is it?
+Pip [happy]: I don't know!
+Plashett: Then neither of us can prove anything.
+
+== dv_plashett_3
+(Pip farts. A lot of new bubbles come up at the other end of the bath.)
+Plashett: They're saying something. They're saying... Oh. Oh, that's very rude.
+
+== dv_plashett_4
+Plashett: I foretold rain on Tuesday, and it stayed dry. So I foretold that I'd be wrong, and I WAS. So that's one to me.
+
+== dv_plashett_right
+# The first talk after the tide has turned for the first time.
+Plashett: I said the tide would turn, and it TURNED!
+(He's holding on to both sides of the bath.)
+Plashett: What else have I said? I told a woman downstairs she'd marry a GOOSE!
+
+== dv_plashett_after
+Plashett: I've stopped foretelling things. It's too dangerous. I just say what's already happened. "You came in." You see? Nobody gets hurt.
+
+# --- Captain Oakes, top floor --------------------------------------------------------------------------------------------
+
+== dv_oakes
+(A very old otter sits at the window with a telescope. She doesn't look round.)
+Captain Oakes: That's my boat, down there on the mud. I wave to her every morning. She used to bob.
+(Pip waves too.)
+Captain Oakes: That's it. She'll have seen that.
+
+== dv_oakes_again
+Captain Oakes: My boat's not stuck in that mud. She's waiting. There's a difference. I'd know, I'm doing it as well.
+
+== dv_oakes_1
+Captain Oakes: Five floors up, and I've still got my sea legs. The building leans, and I lean back.
+
+== dv_oakes_2
+Pip [happy]: I'm four thousand years old!
+Captain Oakes: You've kept your ears nice.
+
+== dv_oakes_3
+Captain Oakes: I met a whale once. She looked at me, and I looked at her. Neither of us has ever told anybody.
+Pip [surprised]: You told ME!
+Captain Oakes: She'll have told somebody by now.
+
+== dv_oakes_4
+Captain Oakes: I can see eleven chimneys, two towers and a squirrel from here. The squirrel waves back.
+
+== dv_oakes_floats
+# The first talk once the harbour has flooded and the boat is up.
+(The boat is bobbing. Captain Oakes has the telescope to her eye, and she's holding it very still.)
+Captain Oakes: Somebody else have a look. This telescope's gone all wet.
+(Pip looks. The boat goes up. The boat goes down.)
+Pip [happy]: She's bobbing!
+Captain Oakes: ...She is, isn't she?
+
+== dv_oakes_after
+Captain Oakes: I went down all five flights this morning and sat in her. I didn't go anywhere. We just bobbed.
+
+# --- Pell Rafterly, the roof -------------------------------------------------------------------------------------------
+
+== dv_pell
+Pell: I live on the roof. They shout, "Come down!" I shout, "Come up!" So far it's a draw.
+Pip [happy]: I came up!
+Pell: You DID! That's one to me!
+
+== dv_pell_again
+Pell: You can see both sides from up here. Same washing. Same chimneys. Same bald patch on both frogs.
+
+== dv_pell_1
+Pell: That chimney's crooked, and that one leans. That one's perfectly straight, and I don't trust it.
+
+== dv_pell_2
+Pip [happy]: What do you eat up here?
+Pell: Nuts. Moss. Somebody's pie, off a windowsill. I left them a nut.
+
+== dv_pell_3
+Pell: There's an old otter on the top floor who points her telescope at me and waves. We've never spoken. She's my best friend.
+
+== dv_pell_4
+Pell: I've got the biggest house in town. It's just that everybody else lives inside it.
+
+== dv_pell_after
+Pell: I nearly came down to see the bridge. I got as far as the gutter. Then I thought, no, I can see it better from here.
+
+# --- Cuthbert Lilywhite, sign painter ------------------------------------------------------------------------------------
+
+== dv_cuthbert
+Cuthbert: There's a sign on that bridge that says OLDEST BRIDGE IN TOWN. The other one's got a sign that says OLDER THAN THAT ONE.
+Pip [happy]: Which one's older?
+Cuthbert: I don't know. I painted them both on Wednesday.
+
+== dv_cuthbert_again
+Cuthbert: I'd like to paint one sign that's true. Just the one. I practise at home. I did CHAIR, and I hung it on the chair. I slept so well.
+
+== dv_cuthbert_1
+Cuthbert: The Archduke wants his name painted bigger than hers, and the Duchess wants hers bigger than his. I'm going to need a longer wall.
+
+== dv_cuthbert_2
+Pip [happy]: What does that one say?
+Cuthbert: "Wet Paint."
+(Pip touches it.)
+Cuthbert: It's not. It hasn't been for years. You see what I mean?
+
+== dv_cuthbert_3
+Cuthbert: I once spelled "welcome" with two Ls. Nobody said a word. They were just twice as polite to me.
+
+== dv_cuthbert_4
+Pip [happy]: Can you paint me a sign?
+Cuthbert: What would you like it to say?
+Pip [happy]: PIP!
+Cuthbert: Hold still. If I hang it on you, it's TRUE.
+
+== dv_cuthbert_true_sign
+# The bridge is down. Pip picks the words. Each choice sets which sign goes up.
+Cuthbert: It's a new bridge, so nobody's lied about it yet. I want to do it properly. What should it say?
+> THIS IS A BRIDGE. -> dv_sign_bridge
+> OLDEST BRIDGE IN TOWN (SINCE TODAY). -> dv_sign_oldest
+> PIP DID THIS. SORRY ABOUT THE SMELL. -> dv_sign_smell
+
+== dv_sign_bridge
+Firefly: "This is a bridge."
+(Cuthbert steps back and looks at it. He looks at the bridge. He looks at the sign again.)
+Cuthbert: It IS.
+
+== dv_sign_oldest
+Firefly: "Oldest bridge in town. Since today."
+Cuthbert: They'll both be furious.
+(He's never looked so happy.)
+
+== dv_sign_smell
+Firefly: "Pip did this. Sorry about the smell."
+Pip [happy]: Does it say that? It says THAT?
+Cuthbert: Every word of it's true. I could smell it from the ladder.
+
+== dv_cuthbert_after
+Cuthbert: I go and stand by that sign after dinner. I just read it. Then I go home.
+
+# --- The Mudge children --------------------------------------------------------------------------------------------------
+
+== dv_mudges
+(Nine small frogs are sitting on the stairs, holding one fishing rod.)
+Mudge: We're fishing!
+Another Mudge: We've never caught one!
+Smallest Mudge: I caught a cold.
+
+== dv_mudges_rod
+# Asking for the rod. The FLOOD handle.
+Pip [happy]: Can I have your rod?
+Mudge: Not till we catch something!
+Another Mudge: Something BIG!
+(They all look at the water. Nothing happens in it.)
+Smallest Mudge: Are YOU big?
+
+== dv_mudges_reel
+(Pip takes hold of the hook with both paws. The line goes tight.)
+Mudge: It's a BIG one!
+Another Mudge: It's got EARS!
+Pip [happy]: Hoiiiiiii!
+Smallest Mudge: Mum says we have to put it back.
+
+== dv_mudges_swap
+Mudge: Best fish EVER!
+Another Mudge: You can have the rod. We're retired.
+Smallest Mudge: Bye, fish.
+
+== dv_mudges_again
+Mudge: Look! It's the fish!
+Another Mudge: He's got out!
+Smallest Mudge: He came BACK.
+
+== dv_mudges_1
+Mudge: There's nine of us!
+Another Mudge: There's ten!
+(They all count. It takes a while.)
+Smallest Mudge: One of us is a bucket.
+
+== dv_mudges_2
+Mudge: We had a race down the stairs!
+Another Mudge: I won!
+Smallest Mudge: I fell. I was FASTER.
+
+== dv_mudges_3
+Mudge: Can you do a handstand?
+(Pip does a handstand. Something slips out.)
+Another Mudge: He did it with a NOISE!
+Smallest Mudge: Teach me.
+
+== dv_mudges_after
+Mudge: We're going to fish off the BRIDGE!
+Another Mudge: We need a new rod!
+Smallest Mudge: We need a new fish.
+
+# --- The winch house and the gate ----------------------------------------------------------------------------------------
+
+== dv_winch_empty
+# The first look inside, with no handles.
+(Three levers stick up out of the floor. None of them has got a handle.)
+Firefly: There's a word under each one. "Flood." "Drain." "Hold."
+Pip [happy]: Where did the handles go?
+Firefly: Somebody didn't want these pulled. More than one somebody, I'd say.
+Pip [happy]: So we're looking for three sticks!
+Firefly: We're looking for three things that look like sticks, Pip. In a town made of wood.
+
+== dv_winch_early
+# Pip already has one or two of them when he first looks inside. Plays after the lever words.
+(Pip holds up the stick he's been carrying.)
+Pip [happy]: Like this one?
+Firefly: ...Exactly like that one.
+
+== dv_handle_unknown
+# Pip gets his first handle before he has seen the winch house.
+Pip [happy]: I've got a STICK!
+Firefly: It's got a square end, and it's been oiled. That goes into something.
+Pip [happy]: Everything goes into something!
+
+== dv_winch_waiting
+Firefly: There's still a lever without a handle. We haven't got them all.
+
+== dv_drain
+(The harbour empties with a noise like the biggest bath in the world.)
+Pip [happy]: I pulled the PLUG out!
+
+== dv_hold_found
+# Out on the mud.
+(Pip pulls. The mud pulls back. Then it gives up, with a long wet noise.)
+Pip [surprised]: That wasn't me!
+Firefly: For once.
+
+== dv_flood
+(The water comes in, round the posts and under the boats. All along the mud, things start to creak and lift.)
+Firefly: Look, Pip. Up on the top floor. Somebody's waving.
+
+== dv_gate_murk
+(The water stops exactly where Pip wants it. The gate doesn't move. There's something purple packed into the hinges.)
+Firefly: That's what's been holding it. Not the rust.
+Pip [happy]: I know what to do about THAT!
+Firefly: Everybody stand back, please.
+
+== dv_gate_down
+(The purple comes off the hinges in one long ribbon, and blows away over the sea.)
+(The great wheel turns. The gate comes down, slowly, and lies flat across the harbour mouth.)
+(All along it, one after another, the jar lanterns light up.)
+Pip [surprised]: ...It's a BRIDGE.
+Firefly: I think it always was.
+
+== dv_gate_cousins
+Archduke: MY bridge!
+Duchess: MY bridge!
+(They've each run to the middle to say so. It's the closest they've stood in years.)
+Pip [happy]: You're both ON it!
+(They both look down. They both back away, one step at a time.)
+
+== dv_morning_after
+# The next time Pip comes in after the bridge. The bridge stays down.
+Firefly: The water gate under the bridge has stuck again. Somebody's jammed it in the night.
+Pip [worried]: But I only just UNSTUCK it!
+(A line of wet footprints goes away along the boards. They've got webs between the toes, and a flat tail dragging behind.)
+Firefly: That's a beaver.
+Pip [happy]: You've still got me, though. And I've still got the sticks!
+
+# --- Shut doors ------------------------------------------------------------------------------------------------------------
+# A knock on any door that doesn't open. Each is heard once before any comes round again. True before and after the bridge.
+
+== dv_door_1
+Behind the door: Are you for the Archduke or the Duchess?
+Pip [happy]: Depends...
+Behind the door: On what?
+Pip [happy]: Who's got the most ice cream?
+Behind the door: I don't think they do ice cream.
+Pip [neutral]: Oh. Well then, I'm for them both!
+Behind the door: ...Are you ALLOWED to be for both?
+
+== dv_door_2
+Behind the door: Nobody's in!
+Pip [happy]: Okay! Bye!
+Behind the door: ...That's never worked before.
+
+== dv_door_3
+Behind the door: Is that the soup?
+Pip [happy]: It's Pip!
+Behind the door: What sort of soup is that?
+
+== dv_door_4
+(The door knocks back.)
+(Pip knocks again. The door does a better one.)
+
+== dv_door_5
+Behind the door: Push!
+(Pip pushes.)
+Behind the door: Harder!
+(Pip pushes harder.)
+Behind the door: No, it's still stuck. Thanks for trying. I've been in here since breakfast.
+
+== dv_door_6
+Behind the door: Shh! I've just got the baby off!
+Pip [happy]: (whispering) Sorry!
+(Behind the door, a baby says something that sounds like "Hoi".)
+
+== dv_door_7
+Behind the door: We're having a very quiet argument. Could you come back when it's louder?
+
+== dv_door_8
+Behind the door: Who is it?
+Pip [happy]: PIP!
+Behind the door: Pip who?
+Pip [surprised]: ...I've never needed another bit.
+
+== dv_door_9
+Behind the door: Wrong door! You want next door!
+Behind the next door: No he doesn't!
+
+== dv_door_10
+Behind the door: I can't come out. I've painted the floor, and I started at the wrong end.
+
+== dv_door_11
+Behind the door: If you're selling something, no. If you're giving something away, who is it?
+
+== dv_door_12
+(A very long wait. Slow steps come all the way to the door.)
+Behind the door: ...I've forgotten what I came over here for.
+(Slow steps go all the way back.)
