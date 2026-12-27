@@ -74,7 +74,7 @@ Tidesend is still where racing is what the town is about. Everywhere else, it's 
 6. **Racing doesn't mend the feud.** That belongs to the Halfway Path, where the cousins finally stand on the same plank.
 
 ## For whoever builds the garage
-THE-361. Not in the doc. The design is agreed, but not when to build it.
+THE-361. Not in the doc. The user picked it as the next racing job on 27 Dec, as a first version. One thread, Opus 5.6 at medium. Read `../recipes/kart.md` and `../recipes/staged-build.md` first.
 - **Script-made parts, no credits.** `KartModel._ready` builds the red kart from boxes today. Split it into a body, wheels, exhaust and topper, each a small
   function with a colour, and keep `_melt`, so a built kart costs no more to draw than now. Rivals use the same parts through `data/kart/divide_race.json`.
 - **Handling goes through shares, never the numbers at the top of `KartBody`.** `pace` and `hold` are there already, but `KartRace` sets both back to 1 as
@@ -82,6 +82,8 @@ THE-361. Not in the doc. The design is agreed, but not when to build it.
   on this lap that is about a second and a half a lap. All four shares at 1 must drive exactly as the red kart does.
 - **Prove no kart is best** with the bot: `scratch/kart/race.tscn`, the same `pace` for every build, and compare lap times.
 - Parts he owns and the kart he built go in the run's save, not `user://kart_race.json`.
+- How each part drives (working defaults, matching Tad's lines). Bodies: red is the middle, the bathtub is heavy and shoves, the boat is light and gets
+  shoved. Wheels: plain is the middle, mangle rollers slide, ferry pulleys grip. Exhausts: plain is the middle, the teapot is short and hard, the tuba long and gentle.
 - Every body has the hole in its seat, and the exhaust joins on under it.
 - One screen, worked by up, down, left, right and talk, so the pad, keyboard and phone are equal. No typing, no menus inside menus.
 - First version: the parts The Divide can give, the hangar plain but with room for a small biplane, Tad's lines agreed with the user. Then he tests.
