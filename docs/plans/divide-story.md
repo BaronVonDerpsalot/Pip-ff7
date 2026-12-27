@@ -15,7 +15,7 @@ Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page
 ## What the cousins and their servants wear
 **The user asked for (2026-12-27):** each cousin has very specific clothes, and their servants wear the same, so you can tell at a glance whose servant is whose.
 
-**Suggested, for the user to change:**
+**Settled (the user, 2026-12-27: "Agreed! mustard and deep blue lampshade."):**
 - **The Archduke: mustard yellow, tall and thin.** A long buttoned coat with a high stiff collar, and a very tall hat. His servants wear the same coat and a slightly shorter hat.
 - **The Duchess: deep blue, low and wide.** A round cape with a big frilly collar, and a blue lampshade for a hat, because the fish has ruined her real ones. Her servants wear lampshades too, so as not to embarrass her.
 - The old story's reed crowns sit on top of the hats. Only the cousins have one.
