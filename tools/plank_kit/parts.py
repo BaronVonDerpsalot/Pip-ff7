@@ -17,9 +17,24 @@ SKINS = {
               "deck": ["brown", "tan"], "roof": "tin", "patch": "rust", "cloth_a": "teal", "cloth_b": "cream", "sign": "cream"},
     "brown": {"wall": ["brown"] * 5 + ["tan"], "odd": ["grey2", "red"], "trim": "tan", "door": "mustard", "shutter": "mustard",
               "deck": ["grey", "grey2"], "roof": "mosstin", "patch": "rust", "cloth_a": "mustard", "cloth_b": "cream", "sign": "teal"},
+    "red": {"wall": "red", "odd": ["brown", "coral"], "trim": "cream", "door": "mustard", "shutter": "cream",
+            "deck": ["grey", "tan"], "roof": "tin", "patch": "rust", "cloth_a": "mustard", "cloth_b": "cream", "sign": "cream"},
     "cream": {"wall": "cream", "odd": ["tan", "grey"], "trim": "red", "door": "red", "shutter": "red",
               "deck": ["tan", "brown"], "roof": "tealtin", "patch": "tin", "cloth_a": "coral", "cloth_b": "cream", "sign": "teal"},
 }
+# The game's models leave their colours open: a face says which SLOT of the skin it wears, and plank_houses.gdshader looks it up.
+SLOTS = ["wall0", "wall1", "odd0", "odd1", "trim", "door", "shutter", "deck0", "deck1", "roof", "patch", "cloth_a", "cloth_b", "sign"]
+OPEN = {"wall": ["@wall0"] * 5 + ["@wall1"], "odd": ["@odd0", "@odd1"], "deck": ["@deck0", "@deck1"],
+        **{s: "@" + s for s in SLOTS if s[-1] not in "01"}}
+SKINS["open"] = OPEN
+
+
+def slots(skin):
+    """The picture row for each slot of a skin, in SLOTS' order."""
+    s = {k: v if isinstance(v, list) else [v] for k, v in SKINS[skin].items()}
+    return [s[n[:-1]][0 if n[-1] == "0" else -1] if n[-1] in "01" else s[n][0] for n in SLOTS]
+
+
 WATER, LAND = 1.55, 0.45                          # how high the floor stands over the feet: on stilts, or on short stumps
 
 
@@ -63,11 +78,12 @@ def stilts(k, x0, x1, y0, y1, z):
                 continue                                             # nobody sees the ones in the middle
             top = V((x, y, z - 0.12))
             if not wet:
-                k.tube([(x + k.j(0.05), y + k.j(0.05), -0.15), top], [0.17, 0.14], "grey2", sides=6, caps=False)
+                k.tube([(x + k.j(0.05), y + k.j(0.05), -4.0), top], [0.17, 0.14], "grey2", sides=6, caps=False)     # deep, for a slope
                 continue
             low = V((x + (x - (x0 + x1) / 2) * 0.05 + k.j(0.16), y + k.j(0.16), 0))
             mid = low.lerp(top, 0.5) + V((k.j(0.07), k.j(0.07), 0))
             k.tube([low, mid, top], [0.15, 0.125, 0.13], "tide", sides=6, tide=True, caps=False)
+            k.tube([low - V((0, 0, 2.5)), low], 0.15, "moss", sides=5, caps=False)                                       # on down to the bed
     if wet:
         f = ys[0] - 0.13
         for a, b in zip(xs, xs[1:]):
@@ -183,7 +199,7 @@ def plank_wall(k, h, y, out, gaps=()):
         for lo, hi in runs:
             if hi - lo > 0.05:
                 k.beam((c + k.j(0.015), y, lo), (c + (k.j(0.03) if len(runs) == 1 else 0), y, hi), w - 0.012, 0.07, mat, face=(0, out, 0),
-                       segs=3 if hi - lo > 1 else 1, bow=0.006, skip="b", ends=0.02, up=len(runs) == 1, shade=len(runs) > 1 and lo > z + 1)
+                       segs=3 if hi - lo > 1 else 1, bow=0.006, skip="be", ends=0.02, up=len(runs) == 1, shade=len(runs) > 1 and lo > z + 1)
         x += w
 
 
@@ -201,7 +217,7 @@ def side_wall(k, h, side):
             runs = [(a, b)]
         for p, q in runs:
             k.beam((x, p, z + t / 2 + k.j(0.025)), (x, q, z + t / 2 + k.j(0.025)), t + 0.02, 0.07, mat if len(runs) == 1 else ("odd" if k.r.random() < 0.08 else "wall"),
-                   face=(side, 0, -0.16), segs=2, bow=0.004, skip="b", shade=z + t > top - 0.3)
+                   face=(side, 0, -0.16), segs=2, bow=0.004, skip="be", shade=z + t > top - 0.3)
         z += t - 0.01
 
 
@@ -229,7 +245,7 @@ def roof(k, h, over=0.5, eave=0.42):
         boards = max(1, round(slope.length / 0.65))
         for i in range(boards):
             q = top + slope * ((i + 0.5) / boards)
-            k.beam((q.x, y0 + 0.05 + k.j(0.05), q.z), (q.x, y1 - 0.05 + k.j(0.05), q.z), slope.length / boards, 0.06, "dark", face=-n, segs=3, bow=0.0, skip="s")
+            k.beam((q.x, y0 + 0.05 + k.j(0.05), q.z), (q.x, y1 - 0.05 + k.j(0.05), q.z), slope.length / boards, 0.06, "dark", face=-n, segs=3, bow=0.0, skip="bse")
         for y in (y0, y1):                                           # the boards that close the gable ends
             e = top + V((0, y, -0.03))
             k.beam(e - d * 0.1, e + slope * 1.02 + V((0, 0, k.j(0.05) if outer else 0)), 0.2, 0.07, "trim", face=(0, -1 if y == y0 else 1, 0), segs=2, bow=0.008)

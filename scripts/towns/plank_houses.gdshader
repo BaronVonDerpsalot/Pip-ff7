@@ -1,0 +1,33 @@
+shader_type spatial;
+render_mode specular_disabled;
+// Tidesend's plank kit in the town's toon light (m3d_toon.gdshader is the general one). All the models share one picture, and
+// most faces only name a slot ("wall", "trim", "roof"): `skin` says which strip of the picture that is for this house.
+
+uniform sampler2D picture : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform vec2 skin[14];           // the top and height of each slot's strip, in pixels (parts.SLOTS)
+uniform float tall = 2048.0;     // of the picture
+uniform vec3 tint_shade : source_color = vec3(0.62, 0.58, 0.78);
+uniform float band_mid = 0.08;
+uniform float band_lit = 0.55;
+uniform float lamp_gain = 1.0;
+
+varying flat float tone;
+
+void vertex() {
+	float v = 1.0 - UV.y;
+	if (v > 4.0) {
+		// 8 + 4 a slot + 1 for the wall-board strip or 2 for the shaded one + how far across the strip (kit.py, uv)
+		int slot = clamp(int((v - 8.0) / 4.0), 0, 13);
+		float rest = v - 8.0 - float(slot) * 4.0;
+		float kind = floor(rest);
+		UV.y = (skin[slot].x + kind * 46.0 + 1.0 + fract(rest) * (skin[slot].y - 2.0)) / tall;
+	}
+	vec2 at = MODEL_MATRIX[3].xz;
+	tone = 0.95 + 0.1 * fract(sin(dot(at, vec2(12.99, 78.23))) * 43758.5);   // no two quite alike
+}
+
+void fragment() {
+	ALBEDO = texture(picture, UV).rgb * tone;
+}
+
+#include "res://scripts/toon_light.gdshaderinc"

@@ -438,7 +438,7 @@ def make(name):
         k = Kit(seed, crook, SKINS[skin])
         HOUSE_FNS[name](k, WATER if water else LAND)
         if not water:                                                # what grows round it, along the front and the sides
-            xs, ys = [v.x for v in k.verts if v.z < 0.3], [v.y for v in k.verts if v.z < 0.3]
+            xs, ys = [v.x for v in k.verts if v.z < 0.6], [v.y for v in k.verts if v.z < 0.6]
             x0, x1, y0, y1 = min(xs), max(xs), max(min(ys), -3.0), max(ys)
             garden(k, [(x0 + 0.1, y0 + 0.2), (x1 - 0.1, y0 + 0.2), (x0 + (x1 - x0) * 0.27, y0 + 0.15), (x0, (y0 + y1) / 2), (x1, (y0 + y1) / 2 + 0.5)])
         return k

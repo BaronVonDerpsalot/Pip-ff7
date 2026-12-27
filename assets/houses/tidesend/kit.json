@@ -1,0 +1,37 @@
+{
+	"skins": {
+		"grey": [[0, 46], [138, 46], [552, 46], [414, 46], [276, 46], [552, 46], [552, 46], [414, 46], [276, 46], [1426, 96], [1522, 96], [828, 46], [1242, 46], [828, 46]],
+		"teal": [[552, 46], [552, 46], [0, 46], [1104, 46], [1242, 46], [966, 46], [1242, 46], [0, 46], [138, 46], [1426, 96], [1522, 96], [690, 46], [1242, 46], [690, 46]],
+		"mustard": [[690, 46], [690, 46], [414, 46], [0, 46], [276, 46], [1104, 46], [1104, 46], [138, 46], [276, 46], [1618, 96], [1426, 96], [828, 46], [1242, 46], [966, 46]],
+		"coral": [[828, 46], [828, 46], [414, 46], [966, 46], [1242, 46], [552, 46], [552, 46], [276, 46], [414, 46], [1522, 96], [1426, 96], [552, 46], [1242, 46], [1242, 46]],
+		"brown": [[276, 46], [414, 46], [138, 46], [966, 46], [414, 46], [690, 46], [690, 46], [0, 46], [138, 46], [1714, 96], [1426, 96], [690, 46], [1242, 46], [552, 46]],
+		"red": [[966, 46], [966, 46], [276, 46], [828, 46], [1242, 46], [690, 46], [1242, 46], [0, 46], [414, 46], [1522, 96], [1426, 96], [690, 46], [1242, 46], [1242, 46]],
+		"cream": [[1242, 46], [1242, 46], [414, 46], [0, 46], [966, 46], [966, 46], [966, 46], [414, 46], [276, 46], [1618, 96], [1522, 96], [828, 46], [1242, 46], [552, 46]]
+	},
+	"models": {
+		"shack": {"model": "shack", "water": false, "box": [-2.76, 2.94, -2.11, 3.21], "tall": 4.24, "triangles": 5133},
+		"shack_2": {"model": "shack", "water": false, "box": [-2.81, 2.91, -2.12, 3.23], "tall": 4.24, "triangles": 5079},
+		"two_storey": {"model": "two_storey", "water": false, "box": [-2.67, 2.88, -1.69, 3.16], "tall": 6.52, "triangles": 6916},
+		"two_storey_2": {"model": "two_storey", "water": false, "box": [-2.72, 2.75, -1.7, 3.13], "tall": 6.52, "triangles": 6838},
+		"corner": {"model": "corner", "water": false, "box": [-3.25, 3.69, -2.5, 3.42], "tall": 4.27, "triangles": 7794},
+		"shop": {"model": "shop", "water": false, "box": [-2.82, 3.05, -1.7, 3.19], "tall": 6.26, "triangles": 7391},
+		"shop_2": {"model": "shop", "water": false, "box": [-2.97, 3.09, -1.69, 3.07], "tall": 6.26, "triangles": 7385},
+		"row": {"model": "row", "water": false, "box": [-4.27, 4.49, -1.8, 3.17], "tall": 4.52, "triangles": 7276},
+		"lookout": {"model": "lookout", "water": false, "box": [-2.41, 3.22, -1.69, 2.57], "tall": 8.45, "triangles": 6680},
+		"grand": {"model": "grand", "water": false, "box": [-3.83, 4.74, -2.3, 3.62], "tall": 6.58, "triangles": 9112},
+		"hut": {"model": "hut", "water": false, "box": [-1.87, 1.97, -1.24, 2.48], "tall": 4.08, "triangles": 3213},
+		"hut_2": {"model": "hut", "water": false, "box": [-1.99, 2.06, -1.24, 2.55], "tall": 4.08, "triangles": 3225},
+		"boathouse": {"model": "boathouse", "water": false, "box": [-3.18, 3.08, -2.83, 4.73], "tall": 5.85, "triangles": 7348},
+		"privy": {"model": "privy", "water": false, "box": [-1.2, 1.38, -1.01, 2.05], "tall": 3.65, "triangles": 2220},
+		"hut_water": {"model": "hut", "water": true, "box": [-1.54, 1.64, -1.23, 2.75], "tall": 5.18, "triangles": 3027},
+		"winch_house": {"model": "winch_house", "water": true, "box": [-3.3, 3.38, -1.8, 3.35], "tall": 6.53, "triangles": 5982},
+		"houseboat": {"model": "houseboat", "water": true, "box": [-3.78, 3.77, -1.57, 1.76], "tall": 4.44, "triangles": 4525},
+		"skiff": {"model": "skiff", "prop": true, "box": [-1.98, 2.06, -0.91, 0.92], "tall": 1.76, "triangles": 1296},
+		"ferry": {"model": "ferry", "prop": true, "box": [-2.49, 2.49, -1.69, 1.69], "tall": 1.73, "triangles": 1544},
+		"barrel": {"model": "barrel", "prop": true, "box": [-0.36, 0.43, -0.38, 0.39], "tall": 0.99, "triangles": 746},
+		"crate": {"model": "crate", "prop": true, "box": [-0.47, 0.54, -0.47, 0.55], "tall": 0.95, "triangles": 338},
+		"crab_pot": {"model": "crab_pot", "prop": true, "box": [-0.48, 1.09, -0.41, 0.41], "tall": 0.58, "triangles": 894},
+		"lamp_post": {"model": "lamp_post", "prop": true, "box": [-0.19, 0.94, -0.16, 0.16], "tall": 2.36, "triangles": 572},
+		"signpost": {"model": "signpost", "prop": true, "box": [-0.62, 0.69, -0.09, 0.17], "tall": 2.06, "triangles": 192}
+	}
+}

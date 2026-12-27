@@ -5,13 +5,16 @@ Needs `pip install bpy pillow` (Python 3.13), or run it inside Blender: blender 
   python3 tools/plank_kit/build.py all --out=/tmp/k
   python3 tools/plank_kit/build.py shop --out=/tmp/k --crook=1.6 --seed=4 --skin=teal --on=land --name=shop_teal
   python3 tools/plank_kit/build.py street --out=/tmp/k       every house in the skins and places street.gd shows
+  python3 tools/plank_kit/build.py game                      the ones the game uses, into assets/houses/tidesend/
 
 --crook is how crooked: 0 straight, 1 as designed, 2 about to fall over. --seed deals other planks. For a house, --skin is a set
 of colours from parts.SKINS and --on is water (stilts) or land; for the skiff, --paint is a row of the picture. Recipe: docs/recipes/plank-kit.md."""
-import os, sys
+import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
-import atlas, houses, models
+from mathutils import Vector
+
+import atlas, houses, models, parts
 
 # the street's houses: file name -> model and settings
 STREET = {
@@ -23,6 +26,29 @@ STREET = {
     "s_winch": ("winch_house", dict(skin="grey", seed=14)), "s_boat": ("houseboat", dict(skin="teal", seed=15)),
     "s_boat2": ("houseboat", dict(skin="mustard", seed=16)), "s_shack2": ("shack", dict(skin="coral", seed=17)),
 }
+
+
+# what the game stands in a Tidesend town (scripts/towns/plank_houses.gd reads kit.json): model -> how many deals of the planks.
+# The colours are left open, so any house can wear any skin there.
+GAME = {"shack": 2, "two_storey": 2, "corner": 1, "shop": 2, "row": 1, "lookout": 1, "grand": 1, "hut": 2, "boathouse": 1, "privy": 1}
+GAME_WATER = {"hut": 1, "winch_house": 1, "houseboat": 1}
+GAME_PROPS = ["skiff", "ferry", "barrel", "crate", "crab_pot", "lamp_post", "signpost"]
+HEAD = 2.0                                        # what stands below this is in Pip's way
+
+
+def mesh_of(name, kit, faces, uvs, mat, smooth):
+    used = sorted({i for f in faces for i in f})
+    at = {v: i for i, v in enumerate(used)}
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata([tuple(kit.verts[i]) for i in used], [], [[at[i] for i in f] for f in faces])
+    if uvs:
+        layer = mesh.uv_layers.new(name="UVMap")
+        layer.data.foreach_set("uv", [c for face in uvs for uv in face for c in uv])
+    mesh.polygons.foreach_set("use_smooth", [smooth] * len(faces))
+    if mat:
+        mesh.materials.append(mat)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
 
 
 def export(kit, name, out, picture):
@@ -48,12 +74,78 @@ def export(kit, name, out, picture):
           f"{max(xs) - min(xs):.1f} wide, {max(ys) - min(ys):.1f} deep, {max(zs):.1f} tall")
 
 
+def far_faces(kit):
+    """The faces that count from far off: each board's big outer side, without its edges, its back and the odds and ends."""
+    top = {}
+
+    def root(v):
+        while top.setdefault(v, v) != v:
+            v = top[v]
+        return v
+
+    for f in kit.faces:
+        for v in f[1:]:
+            top[root(v)] = root(f[0])
+    size, way, biggest = [], [], {}
+    for f in kit.faces:
+        p = [kit.verts[i] for i in f]
+        n = sum(((p[i] - p[0]).cross(p[i + 1] - p[0]) for i in range(1, len(p) - 1)), Vector())
+        size.append(n.length / 2)
+        way.append(n.normalized())
+        biggest[root(f[0])] = max(biggest.get(root(f[0]), 0), size[-1])
+    middle = Vector((0, 0, max(v.z for v in kit.verts) * 0.4))
+    keep = []
+    for i, f in enumerate(kit.faces):
+        out = sum((kit.verts[v] for v in f), Vector()) / len(f) - middle
+        if size[i] > 0.006 and size[i] > biggest[root(f[0])] * 0.3 and way[i].dot(out.normalized()) > -0.12:
+            keep.append(i)
+    return keep
+
+
+def export_game(kit, name, out):
+    """Three meshes and no picture: `fill` wears the shared one, `ink` is the outline's twin with its normals smoothed already,
+    and `far` is `fill` for a distance and for the shadow."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    mesh_of("fill", kit, kit.faces, kit.uvs, None, False)
+    far = far_faces(kit)
+    mesh_of("far", kit, [kit.faces[i] for i in far], [kit.uvs[i] for i in far], None, False)
+    mesh_of("ink", kit, [f for i, f in enumerate(kit.faces) if i not in kit.bare], None, None, True)
+    path = os.path.join(out, name + ".glb")
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_animations=False, export_materials="NONE")
+    low = [v for v in kit.verts if -0.2 < v.z < HEAD]
+    tris = sum(len(f) - 2 for f in kit.faces)
+    print(f"KIT {name}: {tris} triangles, {sum(len(kit.faces[i]) - 2 for i in far)} far off, {os.path.getsize(path) // 1024} KB")
+    # Blender's y is minus Godot's z: the front is at +z there
+    return {"box": [round(n, 2) for n in (min(v.x for v in low), max(v.x for v in low), -max(v.y for v in low), -min(v.y for v in low))],
+            "tall": round(max(v.z for v in kit.verts), 2), "triangles": tris}
+
+
+def game(out):
+    os.makedirs(out, exist_ok=True)
+    atlas.paint(os.path.join(out, "plank_kit_base.png"))     # `_base`: model_textures.py then packs it for the graphics card
+    models_, seed = {}, 20
+    for table, water in ((GAME, False), (GAME_WATER, True)):
+        for model, deals in table.items():
+            for i in range(deals):
+                seed += 1
+                name = model + ("_water" if water and model == "hut" else "") + ("" if i == 0 else f"_{i + 1}")
+                models_[name] = {"model": model, "water": water, **export_game(models.MODELS[model](seed=seed, skin="open", water=water), name, out)}
+    for model in GAME_PROPS:
+        models_[model] = {"model": model, "prop": True, **export_game(models.MODELS[model](**({"paint": "@wall0"} if model == "skiff" else {})), model, out)}
+    skins = {s: [list(atlas.ROWS[r]) for r in parts.slots(s)] for s in parts.SKINS if s != "open"}
+    line = lambda d: ",\n".join(f"\t\t{json.dumps(k)}: {json.dumps(v)}" for k, v in d.items())
+    with open(os.path.join(out, "kit.json"), "w") as f:
+        f.write('{\n\t"skins": {\n' + line(skins) + '\n\t},\n\t"models": {\n' + line(models_) + "\n\t}\n}\n")
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     opt = dict(a[2:].split("=", 1) for a in args if a.startswith("--"))
     names = [a for a in args if not a.startswith("--")]
     if not names:
         raise SystemExit(__doc__ + "\n\nModels: " + ", ".join(models.MODELS))
+    if names == ["game"]:
+        return game(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tidesend"))))
     out = os.path.abspath(opt.get("out", "/tmp/plank_kit"))
     os.makedirs(out, exist_ok=True)
     picture = atlas.paint(os.path.join(out, "plank_kit.png"))

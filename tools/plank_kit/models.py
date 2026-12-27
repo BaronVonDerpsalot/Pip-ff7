@@ -3,7 +3,7 @@ import math
 from mathutils import Vector
 from kit import Kit
 from houses import HOUSES
-from parts import fish_sign
+from parts import deck, fish_sign, railing
 
 V = Vector
 
@@ -218,5 +218,22 @@ def jetty(seed=11, crook=1.0, length=4.0):
     return k
 
 
-PROPS = {"skiff": skiff, "barrel": barrel, "crate": crate, "lamp_post": lamp_post, "signpost": signpost, "crab_pot": crab_pot, "jetty": jetty}
+def ferry(seed=12, crook=1.0):
+    """The rope ferry: a raft on barrels, with rails and the winding post. Its deck is at 0.25, its water at about 0.""" 
+    k = Kit(seed, crook, {"deck": ["tan", "brown", "grey"], "trim": "brown"})
+    for y in (-1.15, 1.15):
+        for x in (-1.75, 0.0, 1.75):
+            k.tube([(x - 0.7, y, -0.12), (x - 0.35, y, -0.12), (x + 0.35, y, -0.12), (x + 0.7, y, -0.12)], [0.27, 0.33, 0.33, 0.27], ["red", "brown", "teal"][k.r.randrange(3)], sides=8)
+    deck(k, -2.5, 2.5, -1.6, 1.6, 0.21)
+    for y in (-1.45, 1.45):
+        railing(k, -1.9, 1.9, y, 0.22)
+    k.tube([(0.6, -1.2, 0.2), (0.62, -1.2, 1.7)], [0.11, 0.09], "brown", sides=6)
+    k.tube([(0.45, -1.2, 1.25), (0.8, -1.2, 1.25)], 0.16, "rope", sides=8)
+    k.jar((0.62, -1.42, 1.66), 0.17)
+    k.beam((0.62, -1.15, 1.66), (0.62, -1.5, 1.7), 0.06, 0.06, "trim", face=(0, 0, 1), segs=1)
+    k.coil((-1.4, 0.9, 0.24), 0.24)
+    return k
+
+
+PROPS = {"ferry": ferry, "skiff": skiff, "barrel": barrel, "crate": crate, "lamp_post": lamp_post, "signpost": signpost, "crab_pot": crab_pot, "jetty": jetty}
 MODELS = {**HOUSES, **PROPS}
