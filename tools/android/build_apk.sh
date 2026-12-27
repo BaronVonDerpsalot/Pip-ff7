@@ -10,6 +10,7 @@
 #   tools/android/build_apk.sh --only <scene> <id> <name> <keystore> [out.apk] [extra files ...]
 #                                                                      a small copy that holds one scene and what it needs
 #                                                                      (slim.py), as an app of its own: com.pipster.<id>
+#   --portrait, before --only, holds the phone upright (the app's scene must lay itself out for it)
 #   tools/android/build_apk.sh --patch <base> <out.pck>                what changed since her copy (update.py --android)
 # Her copy also leaves <stamp>.pck, .json and .commit in PIP_ANDROID_BASE (../builds/android-base): updates are made
 # against them, so keep them. docs/recipes/updates.md.
@@ -18,7 +19,8 @@
 # The keystore is user androiddebugkey, password android. Keep using the same file, or the phone refuses to install
 # a new build over the old one, and removing the old one loses her saves.
 set -euo pipefail
-gift="" kart="" only="" base="" keystore="" saves=""
+gift="" kart="" only="" base="" keystore="" saves="" portrait=""
+if [ "${1:-}" = --portrait ]; then portrait=1; shift; fi   # held upright: a 1080x1920 screen that grows with the phone's
 case "${1:-}" in
 --gift)
 	gift=gift
@@ -83,6 +85,11 @@ fi
 if [ -n "$only" ]; then
 	python3 tools/android/add_preset.py only "$app" "$title"
 	sed -i "s#^run/main_scene=.*#run/main_scene=\"$only\"#" project.godot
+	if [ -n "$portrait" ]; then
+		sed -i 's#^window/size/viewport_width=.*#window/size/viewport_width=1080#; s#^window/size/viewport_height=.*#window/size/viewport_height=1920#
+			s#^window/stretch/mode=.*#&\nwindow/stretch/aspect="expand"\nwindow/handheld/orientation=1#' project.godot
+		sed -i 's#^permissions/internet=true#permissions/vibrate=true#' export_presets.cfg
+	fi
 else
 	python3 tools/android/add_preset.py $gift $kart
 fi
