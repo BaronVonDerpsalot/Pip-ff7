@@ -75,6 +75,13 @@ From the creature kit and the sidecars, about three normal foes per area plus ea
 - Hypnotised villagers are freed, not beaten (the lab's "freed" ending): a fart snaps them out, and they thank Pip.
 - Overworld foes match the biome Pip stands in.
 
+### Possibility for The Clog: the many chins (2026-12-27)
+An idea the user wants kept for when the Sluice Works boss is built. It is **not decided**, and nothing is planned or built from it.
+- **The chins are the fight.** Each chin is a flap of sludge that only surfaces at certain water levels, using the fight's rising and falling tide.
+- A fart under a chin ripples all the way up, and the wobble gets worse each time.
+- Every chin that goes lets some of the jammed water through, until the whole lot pops like a plughole.
+- **It has to be menacing first** (the user's "good point", and the 2026-12-18 creature art rule). Chins are funny, so The Clog starts silent and still, only a shape in the dark water. Then it lifts its head, and the chins keep on coming.
+
 ## 5. Encounters
 - **Tails inside regions**: visible foes on the painted screen that Pip walks into, as the spike's blob does; once beaten they stay gone (the sidecar's `when: once`). No random rolls inside regions.
 - **Overworld**: random, off the road only, the rate rising with distance from it (the land's encounter zones, THE-145). Each zone lists its foe groups by biome.
