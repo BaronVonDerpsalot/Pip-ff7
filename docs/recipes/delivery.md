@@ -59,6 +59,7 @@ An APK for a phone or a Fire TV Stick on Fire OS (THE-328): the Prologue and Wic
 - **The Divide with its people** (Pip Divide 9, 2026-12-27) needs these on top of the race's: `'assets/creatures/{frog,frog_granny,teeterlow,mouse_child,squirrel_gent,squirrel_lady,tadpole,firefly_real}/*'`
   (one argument each; `frog/skins/*` too), `'assets/portraits/*' 'assets/voice/*' 'scripts/fluid/*' assets/audio/rooms/knock.ogg`.
 - **The Divide with its garage** (Pip Divide 10, 2026-12-27, about 145 MB): the same extras as Pip Divide 9, nothing more.
+  Several threads make these: look in the project files' `android/` and the memory note for the next free number just before building, and never copy over a file that is there (2026-12-27: one copy replaced another's for a minute).
 - **Gotcha** (2026-12-25): a `.gdignore` in a folder keeps it out of the export even when `include_filter` names it.
 
 ## itch.io
