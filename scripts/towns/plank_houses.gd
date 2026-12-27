@@ -20,6 +20,8 @@ const PROPS: Array[String] = ["barrel", "crate", "crab_pot"]
 var ground: TownGround
 var placed: Array[Dictionary] = []   ## {model, skin, c}
 var _models: Dictionary
+var _folder := KIT
+var _shapes := {}                    ## model to its floors and rails, shared by every copy
 var _skins := {}                     ## name to material
 var _meshes := {}                    ## model to [fill, ink, far]
 var _ink: ShaderMaterial
@@ -28,12 +30,14 @@ var _afloat: Array[Node3D] = []
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(town: TownGround) -> void:
+## `folder`: another set of models, with a kit.json of its own (scripts/towns/tenement_test.gd). The colours stay the kit's.
+func _init(town: TownGround, folder := KIT) -> void:
+	_folder = folder
 	ground = town
 	name = "PlankHouses"
 	_rng.seed = hash(String(town.data["id"]))
 	var kit := JSON.parse_string(FileAccess.get_file_as_string(KIT + "kit.json")) as Dictionary
-	_models = kit["models"]
+	_models = kit["models"] if folder == KIT else (JSON.parse_string(FileAccess.get_file_as_string(folder + "kit.json")) as Dictionary)["models"]
 	var picture := load(KIT + "plank_kit_base.png") as Texture2D
 	for skin: String in kit["skins"]:
 		var m := ShaderMaterial.new()
@@ -145,21 +149,32 @@ func _blocks() -> void:
 			h.merge({"c": c, "w": 1.0, "d": 1.0, "y": best["y"], "h": 2.0, "block": true, "climb": true}, true)
 
 
+## Puts up one climbable block by hand, its floor level with `at`.
+func raise(id: String, skin: String, at: Vector3, turn: float) -> Node3D:
+	var node := _put(id, skin, at, turn, 1.0)
+	_solid(node, id)
+	return node
+
+
 ## The block's own floors, walls, stairs and rails, for him to climb about on.
 func _solid(node: Node3D, id: String) -> void:
-	var scene := (load(KIT + id + ".glb") as PackedScene).instantiate()
+	if not _shapes.has(id):
+		var scene := (load(_folder + id + ".glb") as PackedScene).instantiate()
+		_shapes[id] = {}
+		for part: String in ["floors", "rails"]:
+			var faces := ConcavePolygonShape3D.new()
+			faces.backface_collision = true
+			faces.set_faces((scene.get_node(part) as MeshInstance3D).mesh.get_faces())
+			_shapes[id][part] = faces
+		scene.free()
 	for part: String in ["floors", "rails"]:
 		var body := StaticBody3D.new()
 		body.add_to_group("climb")
 		body.collision_layer = 1 if part == "floors" else TownWalker.RAILS
 		var shape := CollisionShape3D.new()
-		var faces := ConcavePolygonShape3D.new()
-		faces.backface_collision = true
-		faces.set_faces((scene.get_node(part) as MeshInstance3D).mesh.get_faces())
-		shape.shape = faces
+		shape.shape = _shapes[id][part]
 		body.add_child(shape)
 		node.add_child(body)
-	scene.free()
 	var trail: PackedVector3Array = []
 	for p: Array in _models[id]["trail"]:
 		trail.append(node.transform * Vector3(p[0], p[1], p[2]))
@@ -385,7 +400,7 @@ func _put(model: String, skin: String, at: Vector3, turn: float, big: float) -> 
 
 func _made(model: String, skin: String) -> Node3D:
 	if not _meshes.has(model):
-		var scene := (load(KIT + model + ".glb") as PackedScene).instantiate()
+		var scene := (load(_folder + model + ".glb") as PackedScene).instantiate()
 		var set_of: Array[Mesh] = []
 		for part: String in ["fill", "ink", "far"]:
 			set_of.append((scene.get_node(part) as MeshInstance3D).mesh)

@@ -46,7 +46,7 @@ var _said_t := 0.0
 
 
 func _ready() -> void:
-	ground = TownGround.read(MAP)
+	ground = _town()
 	_light()
 	_build()
 	_build_pip()
@@ -62,6 +62,10 @@ func _ready() -> void:
 		if a.begins_with("--shot="):
 			_auto = true
 			_shots.call_deferred(a.trim_prefix("--shot="))
+
+
+func _town() -> TownGround:
+	return TownGround.read(MAP)
 
 
 func _light() -> void:

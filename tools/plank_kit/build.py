@@ -6,6 +6,8 @@ Needs `pip install bpy pillow` (Python 3.13), or run it inside Blender: blender 
   python3 tools/plank_kit/build.py shop --out=/tmp/k --crook=1.6 --seed=4 --skin=teal --on=land --name=shop_teal
   python3 tools/plank_kit/build.py street --out=/tmp/k       every house in the skins and places street.gd shows
   python3 tools/plank_kit/build.py game                      the ones the game uses, into assets/houses/tidesend/
+  python3 tools/plank_kit/build.py tenements                 the tenement in eight sizes, into assets/houses/tenement_test/
+  python3 tools/plank_kit/build.py tenement --out=/tmp/k --floors=5 --doors=10
 
 --crook is how crooked: 0 straight, 1 as designed, 2 about to fall over. --seed deals other planks. For a house, --skin is a set
 of colours from parts.SKINS and --on is water (stilts) or land; for the skiff, --paint is a row of the picture. Recipe: docs/recipes/plank-kit.md."""
@@ -32,6 +34,8 @@ STREET = {
 # The colours are left open, so any house can wear any skin there.
 GAME = {"shack": 2, "two_storey": 2, "corner": 1, "shop": 2, "row": 1, "lookout": 1, "grand": 1, "hut": 2, "boathouse": 1, "privy": 1}
 GAME_BLOCKS = {"tenement": 1, "longhouse": 1, "warren": 1}
+# the tenement test (scenes/grey/tenement_test.tscn), in a folder of its own so no town picks them: (floors, doors)
+TEST = [(3, 5), (5, 5), (3, 10), (5, 3), (2, 10), (5, 10), (4, 7), (7, 4)]
 GAME_WATER = {"hut": 1, "winch_house": 1, "houseboat": 1}
 GAME_PROPS = ["skiff", "ferry", "barrel", "crate", "crab_pot", "lamp_post", "signpost"]
 HEAD = 2.0                                        # what stands below this is in Pip's way
@@ -158,6 +162,19 @@ def game(out):
         f.write('{\n\t"skins": {\n' + line(skins) + '\n\t},\n\t"models": {\n' + line(models_) + "\n\t}\n}\n")
 
 
+def tenements(out):
+    os.makedirs(out, exist_ok=True)
+    found = {}
+    for i, (floors, doors) in enumerate(TEST):
+        name = f"tenement_{floors}x{doors}"
+        kit = models.MODELS["tenement"](seed=60 + i, skin="open", water=False, floors=floors, doors=doors)
+        found[name] = {"model": "tenement", "floors": floors, "doors": doors, **export_game(kit, name, out)}
+        xs = [v.x for v in kit.verts]
+        found[name]["leans"] = [round(min(xs), 2), round(max(xs), 2)]                  # how far its roofs reach out over its neighbours
+    with open(os.path.join(out, "kit.json"), "w") as f:
+        f.write('{\n\t"models": {\n' + ",\n".join(f"\t\t{json.dumps(k)}: {json.dumps(v)}" for k, v in found.items()) + "\n\t}\n}\n")
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     opt = dict(a[2:].split("=", 1) for a in args if a.startswith("--"))
@@ -166,6 +183,8 @@ def main():
         raise SystemExit(__doc__ + "\n\nModels: " + ", ".join(models.MODELS))
     if names == ["game"]:
         return game(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tidesend"))))
+    if names == ["tenements"]:
+        return tenements(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tenement_test"))))
     out = os.path.abspath(opt.get("out", "/tmp/plank_kit"))
     os.makedirs(out, exist_ok=True)
     picture = atlas.paint(os.path.join(out, "plank_kit.png"))
@@ -179,6 +198,7 @@ def main():
         how = {k: t(opt[k]) for k, t in (("seed", int), ("crook", float)) if k in opt}
         if n in houses.HOUSES:
             how.update({"skin": opt.get("skin", "grey"), "water": opt.get("on", "water") == "water"})
+            how.update({q: int(opt[q]) for q in ("floors", "doors") if q in opt})
         elif n == "skiff" and "paint" in opt:
             how["paint"] = opt["paint"]
         export(models.MODELS[n](**how), opt.get("name", n) if len(names) == 1 else n, out, picture)
