@@ -1,0 +1,1023 @@
+class_name DivideQuest
+extends Node3D
+## The Jammed Gate, The Divide's main quest (THE-368, docs/plans/divide-story.md): three handles for the winch house's levers, the harbour drained
+## and flooded, the murk farted off the hinges, and the gate down for good as the bridge. The talks are in lines/divide.txt; which of them somebody
+## says next is divide_folk.gd's, which asks here how far Pip has got. The first two handles come in either order, and before he knows what they are for.
+## Kept in a file of its own while The Divide is only reached from the debug menu, as the race's memory is (KartMemory). It belongs in the save
+## (GameState) once the story gets here.
+
+const STUCK := -0.45                 ## the water while the gate is jammed: the west bank bare mud, the east still under water
+const DECK := Vector3(107.1, 0, 197.0)
+const MUD_SPOT := Vector2(112.6, 190.6)
+const HINGE_REACH := 17.0            ## a fart from the winch house's deck will do
+const LEVERS: Array[Array] = [["flood", "FLOOD", 195.8], ["drain", "DRAIN", 197.1], ["hold", "HOLD", 198.4]]
+const RUST := Color("6b4a35")
+const PROP := Color("8a6a49")
+const ROD := Color("b08d4c")
+const MUDDY := Color("4d3b2a")
+
+static var path := "user://divide_quest.json"
+
+# what has happened, as it is kept
+var has_drain := false               ## Nettle's prop
+var has_flood := false               ## the Mudge children's rod
+var has_hold := false                ## out of the mud
+var owned_up := false                ## Dilly has said where the third one is
+var drained := false
+var flooded := false
+var held := false                    ## the water is where he wants it: only the murk is left
+var done := false                    ## the bridge is down
+var morning := false                 ## the footprints have been seen
+var sign_said := ""                  ## which words Pip gave Cuthbert
+var washed := 0                      ## goes at Get the Washing In
+
+var town: Node3D
+var folk: DivideFolk
+var ground: TownGround
+var game: WashingGame
+var _old := false                    ## the bridge was already down when he came
+var _pivots := {}                    ## lever id -> what turns
+var _sticks := {}                    ## lever id -> its handle, when it has one
+var _in_mud: Node3D
+var _prints: Node3D
+var _strip: Label
+var _fade: ColorRect
+var _sound := AudioStreamPlayer.new()
+var _boat: Node3D                    ## Captain Oakes's
+var _pennant: Node3D
+
+
+func _init(for_town: Node3D, with_folk: DivideFolk) -> void:
+	town = for_town
+	folk = with_folk
+	ground = town.get("ground")
+	name = "DivideQuest"
+
+
+func _ready() -> void:
+	recall()
+	_old = done
+	add_child(_sound)
+	_build_levers()
+	_build_mud_handle()
+	_find_boat()
+	_build_strip()
+	_show()
+
+
+# --- Remembering ------------------------------------------------------------------------------------------------------------------
+
+const KEPT: Array[String] = ["has_drain", "has_flood", "has_hold", "owned_up", "drained", "flooded", "held", "done", "morning", "sign_said", "washed"]
+
+
+func recall() -> void:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) and not bool(town.get("_auto")) else null
+	if raw is Dictionary:
+		for k in KEPT:
+			if (raw as Dictionary).has(k):
+				set(k, type_convert(raw[k], typeof(get(k))))
+		for id: String in raw.get("heard", {}):
+			folk.heard[id] = int(raw["heard"][id])
+		folk._arrived = folk.heard.has("dv_arrive")
+
+
+func keep() -> void:
+	if folk.quick or bool(town.get("_auto")):
+		return
+	var all := {"heard": folk.heard}
+	for k in KEPT:
+		all[k] = get(k)
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(all))
+
+
+## Everything as it was before he ever came.
+func forget() -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+# --- How far he has got -----------------------------------------------------------------------------------------------------------
+
+func handles() -> int:
+	return int(has_drain) + int(has_flood) + int(has_hold)
+
+
+## Dilly has something to say, halfway over.
+func dilly_owes() -> bool:
+	return has_drain and has_flood and not owned_up
+
+
+## Where the quest needs the water, or "" when it doesn't mind (a race may leave it high or low).
+func tide() -> String:
+	if done or not drained:
+		return ""
+	return "high" if flooded else "low"
+
+
+## The gate is jammed, so the middle tide isn't the middle.
+func stuck() -> bool:
+	return not done and not ground.freed
+
+
+## What to do next, for the strip at the top of the screen.
+func next_step() -> String:
+	if done:
+		if sign_said == "":
+			return "Cuthbert wants to paint a true sign for the bridge."
+		return "Nettle's washing is out, and the tide's coming in." if washed == 0 else ""
+	if held:
+		return "Fart on the purple stuff."
+	if flooded:
+		return "Pull the Hold lever."
+	if has_hold:
+		return "Pull the Flood lever at the winch house."
+	if drained:
+		return "Get the last handle out of the mud by the winch house."
+	if owned_up:
+		return "Pull the Drain lever at the winch house."
+	if dilly_owes():
+		return "One handle to go. Take the ferry with Dilly."
+	if folk.heard.has("dv_winch_empty"):
+		return "Find three handles for the winch house. You've got %d." % handles()
+	return "Find out what's jammed the big gate."
+
+
+## Anything to forget?
+func begun() -> bool:
+	return folk.heard.size() > 0
+
+
+## The Archduke has seen him come down with a handle, or the Duchess has, and hasn't said so yet.
+func owes(id: String) -> bool:
+	return not done and not folk.heard.has("dv_%s_caught" % id) and (has_drain if id == "archduke" else has_flood)
+
+
+# --- What stands there ------------------------------------------------------------------------------------------------------------
+
+## Three stubs along the winch house's wall, each with its word over it.
+func _build_levers() -> void:
+	var y := TownGround.LAND + TownGround.LIFT
+	folk._box(Vector3(0.5, 0.16, 4.1), RUST, Vector3(109.1, y + 0.08, 197.1), Vector3.ZERO, self)
+	for l in LEVERS:
+		var pivot := Node3D.new()
+		pivot.position = Vector3(109.05, y + 0.16, l[2])
+		add_child(pivot)
+		folk._pole(0.075, 0.065, 0.34, Color("4a4a50"), Vector3(0, 0.17, 0), Vector3.ZERO, pivot)
+		folk._box(Vector3(0.2, 0.09, 0.2), Color("4a4a50"), Vector3(0, 0.36, 0), Vector3.ZERO, pivot)
+		pivot.rotation.z = 0.32   # leaning out from the wall
+		_pivots[l[0]] = pivot
+		var stick := Node3D.new()
+		stick.position.y = 0.38
+		pivot.add_child(stick)
+		_dress_stick(stick, l[0])
+		_sticks[l[0]] = stick
+		folk._box(Vector3(0.05, 0.34, 1.1), Color("efe2bd"), Vector3(109.42, y + 1.72, l[2]), Vector3.ZERO, self)
+		var word := Label3D.new()
+		word.text = l[1]
+		word.font = UIStyle.menu_font()
+		word.font_size = 60
+		word.pixel_size = 0.0042
+		word.outline_size = 0
+		word.modulate = Color("4a2c22")
+		word.position = Vector3(109.385, y + 1.72, l[2])
+		word.rotation.y = -PI * 0.5
+		add_child(word)
+
+
+## Each handle still looks like what it has been: a washing prop, a fishing rod, something out of the harbour.
+func _dress_stick(stick: Node3D, id: String) -> void:
+	match id:
+		"drain":
+			folk._pole(0.04, 0.05, 1.0, PROP, Vector3(0, 0.5, 0), Vector3.ZERO, stick)
+			for side: float in [-1.0, 1.0]:   # the fork that held the line
+				folk._pole(0.025, 0.02, 0.24, PROP, Vector3(0, 1.08, 0.06 * side), Vector3(0.5 * side, 0, 0), stick)
+		"flood":
+			folk._pole(0.045, 0.02, 1.35, ROD, Vector3(0, 0.67, 0), Vector3.ZERO, stick)
+			folk._pole(0.08, 0.08, 0.08, Color("b8483f"), Vector3(-0.07, 0.3, 0), Vector3(0, 0, PI * 0.5), stick)
+		"hold":
+			folk._pole(0.05, 0.05, 0.95, MUDDY, Vector3(0, 0.47, 0), Vector3.ZERO, stick)
+			folk._pole(0.075, 0.075, 0.1, MUDDY, Vector3(0, 0.95, 0), Vector3.ZERO, stick)
+
+
+func _build_mud_handle() -> void:
+	_in_mud = Node3D.new()
+	_in_mud.position = Vector3(MUD_SPOT.x, ground.height(MUD_SPOT) + 0.12, MUD_SPOT.y)
+	_in_mud.rotation = Vector3(0.35, 0.6, 0.45)
+	add_child(_in_mud)
+	_dress_stick(_in_mud, "hold")
+	var glint := DriftLight.glow(1.1, Color("ffd27a"))   # so that a stick in the mud can be found
+	glint.position.y = 1.0
+	_in_mud.add_child(glint)
+
+
+## The skiff out on the mud that her telescope points at, with a pennant to know it by.
+func _find_boat() -> void:
+	var houses := town.get("_houses") as PlankHouses
+	for b in houses._afloat:
+		if b.get_meta("model") == "skiff" and (_boat == null or b.position.distance_to(Vector3(81, 0, 157)) < _boat.position.distance_to(Vector3(81, 0, 157))):
+			_boat = b
+	houses.wear(_boat, houses._afloat_skins["red"])
+	_pennant = Node3D.new()
+	_boat.add_child(_pennant)
+	folk._pole(0.05, 0.035, 2.6, PROP, Vector3(0, 1.4, 0), Vector3.ZERO, _pennant)
+	var flag := PrismMesh.new()
+	flag.size = Vector3(0.5, 0.9, 0.03)
+	folk._thing(flag, Color("f2ead6"), Vector3(0.48, 2.4, 0), Vector3(0, 0, -PI * 0.5), _pennant)
+	for c in _pennant.get_children():
+		(c as MeshInstance3D).visibility_range_end = 0.0
+
+
+func _build_strip() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 19
+	add_child(layer)
+	_strip = Label.new()
+	UIStyle.menu_font_on(_strip)
+	_strip.position = Vector2(360, 18)
+	_strip.size = Vector2(1200, 50)
+	_strip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_strip.add_theme_font_size_override("font_size", 36)
+	_strip.add_theme_color_override("font_color", Color("ffe3a1"))
+	_strip.add_theme_color_override("font_outline_color", Color(0.12, 0.10, 0.08))
+	_strip.add_theme_constant_override("outline_size", 11)
+	layer.add_child(_strip)
+	var over := CanvasLayer.new()
+	over.layer = 98
+	add_child(over)
+	_fade = ColorRect.new()
+	_fade.color = Color(0.06, 0.05, 0.10, 0.0)
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	over.add_child(_fade)
+
+
+## Puts every prop as the story has it.
+func _show() -> void:
+	for id: String in _sticks:
+		var fitted: bool = {"drain": drained, "flood": flooded, "hold": held}[id]
+		(_sticks[id] as Node3D).visible = fitted
+		(_pivots[id] as Node3D).rotation.z = 1.05 if fitted else 0.32
+	_in_mud.visible = drained and not has_hold
+	folk.washing_is(has_drain)
+	folk.rod_is(has_flood)
+	if _old and _prints == null:
+		_build_prints()
+
+
+func _process(_delta: float) -> void:
+	_strip.text = "" if folk.talking or folk.away or bool(town.get("held")) else next_step()
+	if not folk.away and _boat != null and ground.level > ground.height(Vector2(_boat.position.x, _boat.position.z)) + 0.3:   # she bobs
+		var t := Time.get_ticks_msec() / 1000.0
+		_boat.position.y = ground.level - 0.14 + 0.07 * sin(t * 1.7)
+		_boat.rotation.z = 0.05 * sin(t * 1.3)
+	else:
+		_boat.rotation.z = 0.0
+
+
+# --- What Talk does here -----------------------------------------------------------------------------------------------------------
+
+## "levers", "handle" or "" for nothing of the quest's.
+func near(pip: Vector3) -> String:
+	if _in_mud.visible and Vector2(pip.x, pip.z).distance_to(MUD_SPOT) < 2.6:
+		return "handle"
+	if Vector2(pip.x - 108.3, pip.z - 197.1).length() < 2.7 and pip.y > 1.0:
+		return "levers"
+	return ""
+
+
+func offer(what: String) -> String:
+	if what == "handle":
+		return "pull it out"
+	if done:
+		return "the levers"
+	if not folk.heard.has("dv_winch_empty") or not owned_up or (drained and not has_hold) or held:
+		return "look at the levers"
+	return "pull %s" % ("Drain" if not drained else "Flood" if not flooded else "Hold")
+
+
+func use(what: String) -> void:
+	if folk.talking:
+		return
+	folk.talking = true
+	folk.hush()
+	if what == "handle":
+		await _pull_it_out()
+	else:
+		await _levers()
+	folk.view = []
+	folk.talking = false
+	_show()
+	keep()
+
+
+func _levers() -> void:
+	folk._turn_pip(Vector3(109.0, 1.5, 197.1))
+	if done:
+		await _pick_a_tide()
+		return
+	_look(Vector3(104.4, 3.4, 193.9), Vector3(108.6, 2.0, 197.4))
+	if not folk.heard.has("dv_winch_empty"):
+		await folk.play("dv_winch_empty")
+		if handles() > 0:
+			await folk.play("dv_winch_early")
+		if owned_up:   # he has come with everything he needs
+			await _drain()
+	elif not owned_up or (drained and not has_hold):
+		await folk.play("dv_winch_waiting")
+	elif not drained:
+		await _drain()
+	elif not flooded:
+		await _flood()
+	elif not held:
+		await _hold()
+	else:
+		_look_at_murk()
+		await folk.play("dv_gate_murk")
+
+
+func _pick_a_tide() -> void:
+	_look(Vector3(104.4, 3.4, 193.9), Vector3(108.6, 2.0, 197.4))
+	var to: int = await folk.play("dv_levers")
+	if to < 0 or to > 2:
+		return
+	var id: String = ["flood", "drain", "hold"][to]
+	await _throw(id)
+	town.call("set_tide", ["high", "low", "mid"][to])
+	town.call("say", "")
+	_look(Vector3(103.5, 8.5, 203.0), Vector3(88, -1.0, 160))
+	await _wait(2.6)
+
+
+## The handle goes in, and the lever goes over.
+func _throw(id: String) -> void:
+	var stick: Node3D = _sticks[id]
+	var pivot: Node3D = _pivots[id]
+	stick.visible = true
+	if folk.quick:
+		return
+	pivot.rotation.z = 0.32
+	_play("res://assets/audio/rooms/knock.ogg")
+	await _wait(0.45)
+	var t := pivot.create_tween()
+	t.tween_property(pivot, "rotation:z", 1.05, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	_play("res://assets/audio/rooms/creak.ogg")
+	await _wait(0.75)
+
+
+func _drain() -> void:
+	await _throw("drain")
+	drained = true
+	_look(Vector3(103.5, 8.5, 203.0), Vector3(88, -1.0, 160))
+	_water_goes(0.35, "low", 5.0)
+	_play("res://assets/audio/rooms/bubbles.ogg", 0.55, 4.0)
+	await folk.play("dv_drain")
+
+
+func _pull_it_out() -> void:
+	var at := _in_mud.global_position
+	folk._turn_pip(at)
+	folk.look_between(folk._pip.global_position, at, 1.4)
+	var tug := func(i: int, _t: String) -> void:
+		if i == 0 and not folk.quick:
+			var t := _in_mud.create_tween()
+			for k in 3:
+				t.tween_property(_in_mud, "position:y", at.y + 0.10, 0.25)
+				t.tween_property(_in_mud, "position:y", at.y - 0.02, 0.25)
+			t.tween_callback(_play.bind("res://assets/audio/skim/plop.ogg", 0.6, 4.0))
+			t.tween_property(_in_mud, "position:y", at.y + 1.5, 0.35).set_ease(Tween.EASE_OUT)
+			t.tween_callback(func() -> void: _in_mud.visible = false)
+	await folk.play("dv_hold_found", tug)
+	has_hold = true
+
+
+func _flood() -> void:
+	await _throw("flood")
+	flooded = true
+	_water_goes(-0.6, "high", 7.0)
+	_play("res://assets/audio/rooms/rain.ogg", 0.7, 2.0)
+	var boat := _boat.position
+	_look(boat + Vector3(7.0, 3.2, 7.5), boat + Vector3(0, 0.8, 0))
+	var oakes: Dictionary = folk.who("oakes")
+	var up := func(i: int, _t: String) -> void:
+		if i == 1:
+			oakes["clip"] = "wave"
+			folk._show_clip(oakes, "wave")
+			folk.alone = true
+			folk._close_on(oakes, 1.6)
+	await folk.play("dv_flood", up)
+	folk.alone = false
+	oakes["clip"] = TownFolk.STAND
+
+
+func _hold() -> void:
+	await _throw("hold")
+	held = true
+	_look_at_murk()
+	await folk.play("dv_gate_murk")
+
+
+func _look_at_murk() -> void:
+	var foot: Vector2 = town.get("_hinges")[0]["foot"]
+	_look(Vector3(foot.x - 6.5, 5.6, foot.y - 6.5), Vector3(foot.x + 0.6, 1.6, foot.y))
+
+
+## Near enough to a hinge to blow the murk off it?
+func can_free(pip: Vector3) -> bool:
+	return held and not done and (town.get("_hinges") as Array).any(func(h: Dictionary) -> bool: return (h["foot"] as Vector2).distance_to(Vector2(pip.x, pip.z)) < HINGE_REACH)
+
+
+# --- Down it comes -----------------------------------------------------------------------------------------------------------------
+
+func free_it() -> void:
+	if folk.talking or done:
+		return
+	folk.talking = true
+	folk.hush()
+	_look(Vector3(82.5, 5.6, 213.0), Vector3(95.0, 3.4, 206.5))
+	var act := func(i: int, _t: String) -> void:
+		match i:
+			0: town.call("murk_blows_off", 2.2)
+			1:
+				_look(Vector3(97.0, 9.0, 228.0), Vector3(115.0, 5.0, 205.0))
+				_come_down()
+			2:
+				_come_down()
+				town.call("light_up", 2.4)
+				_look(Vector3(103.0, 4.6, 222.0), Vector3(116.0, 2.4, 205.0))
+	await folk.play("dv_gate_down", act)
+	_come_down()
+	if town.get("_dark"):   # he was quicker than the gate
+		town.call("light_up", 1.0)
+	done = true
+	await _wait(0.2)
+	await _cousins_meet()
+	folk.view = []
+	folk.talking = false
+	_show()
+	keep()
+
+
+func _come_down() -> void:
+	if ground.freed:
+		return
+	town.set("_dark", not folk.quick)
+	town.call("free_gate", true)
+	town.call("say", "")
+	_play("res://assets/audio/rooms/creak.ogg", 0.7, 6.0)
+	if not folk.quick:
+		get_tree().create_timer(1.0).timeout.connect(_play.bind("res://assets/audio/town/whumph.ogg", 0.7, 6.0))
+
+
+## Each of them runs to the middle to say whose it is, and backs away again.
+func _cousins_meet() -> void:
+	var duke: Dictionary = folk.who("archduke")
+	var lady: Dictionary = folk.who("duchess")
+	if folk.quick:
+		await folk.play("dv_gate_cousins")
+		return
+	var ends := {"archduke": [111.0, 116.2], "duchess": [123.5, 118.0]}
+	for n: Dictionary in [duke, lady]:
+		var x: Array = ends[n["id"]]
+		var along := PackedVector3Array()
+		for i in 9:
+			var p := Vector2(lerpf(x[0], x[1], i / 8.0), 206.6)
+			along.append(Vector3(p.x, ground.stand(p, -INF), p.y))
+		n["busy"] = true
+		n["hurry"] = true
+		n.erase("faces")
+		(n["body"] as Node3D).position = along[0]
+		folk.send(n, along, PI * 0.5 if n == duke else -PI * 0.5, "argue", 3.6)
+	var mid := Vector3(117.1, ground.stand(Vector2(117.1, 206.6), -INF) + 0.9, 206.6)
+	_look(mid + Vector3(0.6, 1.0, 5.6), mid)
+	folk.alone = true
+	var back := func(i: int, _t: String) -> void:
+		if i == 2:
+			folk.alone = false
+			folk._close_on({}, 1.2)
+		elif i == 3:
+			folk.alone = true
+			_look(mid + Vector3(0.6, 1.4, 7.2), mid)
+			for n: Dictionary in [duke, lady]:   # facing each other all the way
+				n["pace"] = 0.0
+				n["turn"] = PI * 0.5 if n == duke else -PI * 0.5
+				n["clip"] = "walk"
+				folk._show_clip(n, "walk")
+				var body: Node3D = n["body"]
+				var step := body.create_tween()
+				for k in 5:
+					step.tween_property(body, "position:x", body.position.x - (0.55 if n == duke else -0.55) * (k + 1), 0.32)
+					step.tween_interval(0.22)
+	await folk.play("dv_gate_cousins", back)
+	folk.alone = false
+	await fade(1.0, 0.4)
+	for n: Dictionary in [duke, lady]:
+		_send_home(n)
+	folk.view = []
+	town.call("_follow", 1.0, true)
+	await fade(0.0, 0.5)
+
+
+# --- The morning after ---------------------------------------------------------------------------------------------------------------
+
+## What starts by itself as he walks about. True when something did.
+func watch(pip: Vector3) -> bool:
+	for n: Dictionary in _errands.duplicate():
+		if (n["body"] as Node3D).position.distance_to(pip) > 24.0:
+			if folk.heard.has("dv_%s_caught" % String(n["id"]).trim_suffix("_servant")) or done:
+				_errands.erase(n)
+				_send_home(n)
+	if not _waiting and owes("archduke") and Vector2(pip.x - _stair_foot().x, pip.z - _stair_foot().z).length() < 24.0 and pip.y > 3.0:
+		_lie_in_wait()   # never while he could see them appear
+	if _waiting and owes("archduke") and folk.who("archduke")["pos"].distance_to(pip) < 4.2:
+		folk.talk(folk.who("archduke"))
+		return true
+	if _old and not morning and Vector2(pip.x, pip.z).distance_to(town.get("_hinges")[0]["foot"]) < 11.0:
+		_morning_after()
+		return true
+	return false
+
+
+func _morning_after() -> void:
+	folk.talking = true
+	folk.hush()
+	morning = true
+	var foot: Vector2 = town.get("_hinges")[0]["foot"]
+	_look_at_murk()
+	var act := func(i: int, _t: String) -> void:
+		if i == 2:
+			_look(Vector3(foot.x - 9.0, 4.4, foot.y - 1.5), Vector3(foot.x - 4.0, 1.5, foot.y - 5.5))
+		elif i == 3:
+			folk._close_on({}, 1.2)
+	await folk.play("dv_morning_after", act)
+	folk.view = []
+	folk.talking = false
+	keep()
+
+
+## Wet feet with webs between the toes, and a flat tail dragging behind: from the winch house's walk away over the Landing.
+func _build_prints() -> void:
+	_prints = Node3D.new()
+	add_child(_prints)
+	var img := Image.create_empty(64, 64, false, Image.FORMAT_RGBA8)
+	for y in 64:
+		for x in 64:
+			var q := Vector2(x - 32, y - 44) / 32.0
+			var r := q.length()
+			var a := atan2(q.x, -q.y)
+			var toes := 0.72 + 0.34 * absf(cos(a * 2.5))   # three toes, and the web between them
+			img.set_pixel(x, y, Color(0.10, 0.08, 0.06, 0.78 if (absf(a) < 1.15 and r < toes) or r < 0.26 else 0.0))
+	var foot_paint := _wet(ImageTexture.create_from_image(img))
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.42, 0.42)
+	quad.orientation = PlaneMesh.FACE_Y
+	var trail := QuadMesh.new()
+	trail.size = Vector2(0.24, 0.8)
+	trail.orientation = PlaneMesh.FACE_Y
+	var spots := PackedVector2Array([Vector2(95.5, 203.5), Vector2(91.0, 201.8), Vector2(87.0, 198.6), Vector2(82.0, 194.8), Vector2(76.0, 190.0), Vector2(70.5, 183.0), Vector2(65.0, 176.0)])
+	var curve := Curve2D.new()
+	for p in spots:
+		curve.add_point(p)
+	var s := 0.0
+	var left := true
+	while s < curve.get_baked_length() - 0.6:
+		var p := curve.sample_baked(s)
+		var dir := (curve.sample_baked(s + 0.5) - p).normalized()
+		var side := dir.orthogonal() * (0.24 if left else -0.24)
+		_print(quad, foot_paint, p + side, dir)
+		if left:
+			_print(trail, _wet(null), p - dir * 0.3, dir)
+		left = not left
+		s += 0.55
+
+
+func _wet(picture: Texture2D) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_texture = picture
+	m.albedo_color = Color.WHITE if picture != null else Color(0.10, 0.08, 0.06, 0.35)
+	return m
+
+
+func _print(mesh: Mesh, paint: Material, at: Vector2, dir: Vector2) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = paint
+	mi.position = Vector3(at.x, ground.stand(at, -INF) + 0.035, at.y)
+	mi.rotation.y = atan2(-dir.x, -dir.y)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 45.0
+	_prints.add_child(mi)
+
+
+# --- The first two handles -----------------------------------------------------------------------------------------------------------
+
+var _waiting := false                ## the Archduke is at the foot of the stairs
+var _reel: Tween                     ## Pip on the end of the line
+var _errands: Array[Dictionary] = [] ## cousins away from their stops, who go home once he isn't looking
+
+
+func _stair_foot() -> Vector3:
+	return folk._in("tenement", -2.05, 0.0, 6.2)
+
+
+## One fart on Nettle's floor, and it's the driest washing in town.
+func dry_the_washing(n: Dictionary) -> void:
+	folk.talking = true
+	n["faces"] = folk._pip
+	folk._turn_pip(n["pos"])
+	if not folk.quick:
+		folk.frame_two(n["pos"], n)
+	folk.washing_is(true)
+	folk._prop.visible = true
+	folk.puffed = true
+	_play("res://assets/audio/pokes/slam.ogg", 1.5)
+	await folk.play("dv_nettle_fart", func(i: int, _t: String) -> void:
+		if i == 3:
+			folk._prop.visible = false)
+	folk.puffed = false
+	has_drain = true
+	_got_one()
+	await _wonder()
+	n.erase("faces")
+	folk.view = []
+	folk.talking = false
+	_show()
+	keep()
+
+
+func _got_one() -> void:
+	_play("res://assets/audio/pokes/ting.ogg")
+	town.call("say", "You've got a handle." if not folk.quick else "")
+
+
+## He doesn't know what it's for yet.
+func _wonder() -> void:
+	if not folk.heard.has("dv_winch_empty") and not folk.heard.has("dv_handle_unknown"):
+		folk._close_on({}, 1.2)
+		await folk.play("dv_handle_unknown")
+
+
+func _lie_in_wait() -> void:
+	_waiting = true
+	var foot := _stair_foot()
+	for k: Array in [["archduke", 0.0], ["archduke_servant", 1.6]]:
+		var n: Dictionary = folk.who(k[0])
+		var p := Vector2(foot.x, foot.z) + Vector2(folk._in("tenement", 1, 0, 0).x - folk._in("tenement", 0, 0, 0).x, folk._in("tenement", 1, 0, 0).z - folk._in("tenement", 0, 0, 0).z) * float(k[1])
+		_stand_at(n, p, Vector2(folk._in("tenement", 0, 0, 2).x, folk._in("tenement", 0, 0, 2).z), "talk_hip" if k[0] == "archduke" else TownFolk.STAND)
+
+
+func _stand_at(n: Dictionary, p: Vector2, look: Vector2, clip: String) -> void:
+	n["busy"] = true
+	n["pace"] = 0.0
+	n.erase("then")
+	n["clip"] = clip
+	n["on"] = ""
+	n["turn"] = atan2(look.x - p.x, look.y - p.y)
+	(n["body"] as Node3D).position = Vector3(p.x, ground.stand(p, -INF), p.y)
+	(n["body"] as Node3D).rotation.y = n["turn"]
+	n["pos"] = (n["body"] as Node3D).position
+	if not _errands.has(n):
+		_errands.append(n)
+
+
+func _send_home(n: Dictionary) -> void:
+	var s: Dictionary = n["stops"][n["stop"]]
+	(n["body"] as Node3D).position = s["at"]
+	n["pos"] = s["at"]
+	n["turn"] = s["turn"]
+	n["clip"] = s["clip"]
+	n["on"] = ""
+	n["pace"] = 0.0
+	n["until"] = folk._clock + 20.0
+	for k: String in ["then", "busy", "hurry"]:
+		n.erase(k)
+
+
+## One of them has had their say about the handle, and stands there trying to look as if it was nothing.
+func caught(n: Dictionary) -> void:
+	n["clip"] = "look_about"
+	n["on"] = ""
+	keep()
+
+
+## The nine of them land something BIG. Then the Duchess wants to know who's paying for it.
+func be_a_fish() -> void:
+	var pip: TownWalker = town.get("pip")
+	var rod: Node3D = folk._rod
+	var tip := rod.global_transform * Vector3(0, 1.25, 2.0)
+	var floor_y := ground.stand(Vector2(tip.x, tip.z), -INF)
+	var was := pip.position
+	var hang := Vector3(tip.x, floor_y, tip.z)
+	var anim: AnimationPlayer = town.get("_anim")
+	if not folk.quick:
+		pip.position = hang
+		pip.look.rotation.y = rod.rotation.y + PI * 0.5
+		var out := rod.global_basis.z
+		var side := rod.global_basis.x
+		_look(hang + side * 5.6 + out * 2.2 + Vector3.UP * 1.9, hang - out * 1.2 + Vector3.UP * 1.2)
+		anim.play(PipLoops.WAVE)
+		town.set("_gait", "pip_idle")   # or he would be put back to standing
+		for i in [1, 2]:   # the line is taut now, with him on the end of it
+			(rod.get_child(i) as Node3D).visible = false
+		var taut: MeshInstance3D = folk._box(Vector3(0.012, 1.0, 0.012), DivideFolk.CHALK, Vector3.ZERO)
+		var lift := func(up: float) -> void:
+			rod.rotation.x = -0.62 * up
+			var end := rod.global_transform * Vector3(0, 1.25, 2.0)
+			pip.position = Vector3(end.x, maxf(floor_y, end.y - 1.62), end.z)
+			var paws := pip.position + Vector3.UP * 1.22
+			taut.position = (end + paws) * 0.5
+			taut.scale.y = maxf(0.05, end.y - paws.y)
+		_reel = pip.create_tween()
+		_reel.tween_interval(0.4)
+		_reel.tween_method(lift, 0.0, 0.55, 0.7).set_trans(Tween.TRANS_BACK)
+		_reel.tween_method(lift, 0.55, 0.35, 0.4)
+		_reel.tween_method(lift, 0.35, 1.0, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		for i in 40:
+			_reel.tween_method(lift, 1.0, 0.9, 0.35)
+			_reel.tween_method(lift, 0.9, 1.0, 0.35)
+		pip.set_meta("taut", taut)
+		_play("res://assets/audio/pokes/slide_up.ogg", 0.8)
+	await folk.play("dv_mudges_reel")
+	if not folk.quick:
+		_reel.kill()
+		(pip.get_meta("taut") as Node).queue_free()
+		rod.create_tween().tween_property(rod, "rotation:x", 0.0, 0.35)
+		var down := pip.create_tween()
+		down.tween_property(pip, "position:y", floor_y, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		await down.finished
+		anim.play("pip_idle")
+		pip.put(hang if ground.can_walk(Vector2(hang.x, hang.z)) else was)
+		folk._turn_pip(rod.global_position)
+	await folk.play("dv_mudges_swap", func(i: int, _t: String) -> void:
+		if i == 2:
+			folk.rod_is(true))
+	has_flood = true
+	_got_one()
+	await _wonder()
+	keep()
+	if owes("duchess"):
+		await _duchess_comes()
+
+
+func _duchess_comes() -> void:
+	var lady: Dictionary = folk.who("duchess")
+	if not folk.quick:
+		var here := Vector2(folk._pip.global_position.x, folk._pip.global_position.z)
+		var out: Vector3 = (folk._rod as Node3D).global_basis.z
+		var from := here
+		for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:
+			var way := Vector2(out.x, out.z).rotated(turn)
+			if [2.0, 4.0, 6.0].all(func(d: float) -> bool: return ground.can_walk(here + way * d) and ground.house_at(here + way * d, 0.5) < 0):
+				from = here + way * 6.0
+				break
+		if from != here:
+			_stand_at(lady, from, here, "talk_hip")
+			lady["hurry"] = true
+			var to := here + (from - here).normalized() * 1.7
+			var along := PackedVector3Array()
+			for i in 6:
+				var p := from.lerp(to, i / 5.0)
+				along.append(Vector3(p.x, ground.stand(p, -INF), p.y))
+			folk.send(lady, along, lady["turn"], "argue", 2.4)
+			folk._turn_pip(along[-1])
+			folk.look_between(folk._pip.global_position, along[-1], 1.4)
+			await _wait(1.6)
+	await folk.play("dv_duchess_caught")
+	caught(lady)
+
+
+## Halfway over, the rope goes slack.
+func dilly_owns_up() -> void:
+	folk.talking = true
+	folk.hush()
+	var line: PackedVector2Array = ground.way("ferry")["line"]
+	var pip: TownWalker = town.get("pip")
+	var back := Vector2(pip.position.x, pip.position.z).distance_to(line[-1]) < Vector2(pip.position.x, pip.position.z).distance_to(line[0])
+	folk.view = []
+	await town.call("_board_ferry", back)
+	var boat: Node3D = town.get("_boat")
+	var t := 0.0
+	while t < 0.45 and is_inside_tree():
+		t = 0.45 if folk.quick else t + get_physics_process_delta_time() * 7.0 / line[0].distance_to(line[-1])
+		town.call("_moor", 1.0 - t if back else t)
+		pip.walk(Vector2.ZERO, 0.0, 1.0 / 60.0)
+		await get_tree().physics_frame
+	var dilly: Dictionary = folk.who("dilly")
+	dilly["faces"] = folk._pip
+	folk._turn_pip(dilly["pos"])
+	folk.tick(0.0, town.get("cam"), pip.position)
+	_look(boat.global_transform * Vector3(0.9, 2.0, 5.2), boat.global_transform * Vector3(0.7, 1.0, 0.2))
+	await folk.play("dv_dilly_own_up", func(i: int, _t: String) -> void:
+		dilly["clip"] = TownFolk.STAND if i in [6, 7, 8] or i < 6 else "pull")
+	owned_up = true
+	await fade(1.0, 0.5)
+	dilly.erase("faces")
+	town.set("_berth", 0.0)
+	town.call("_moor", 0.0)
+	town.call("_ferry_moves", false)
+	town.set("_riding", false)
+	town.call("put_pip", Vector2(DECK.x, DECK.z))
+	folk._turn_pip(Vector3(109.0, 0, 197.1))
+	folk.view = []
+	town.call("_follow", 1.0, true)
+	folk.talking = false
+	keep()
+	await fade(0.0, 0.5)
+
+
+## Only while The Divide is a place to test: everything as it was before he came.
+func start_again() -> void:
+	folk.talking = true
+	var i: int = await folk.play("dv_start_again")
+	folk.talking = false
+	if i == 0:
+		forget()
+		get_tree().reload_current_scene()
+
+
+# --- Get the Washing In --------------------------------------------------------------------------------------------------------------
+
+func get_the_washing_in() -> void:
+	if game != null:
+		return
+	await folk.nettle_says("dv_nettle_bell")
+	game = WashingGame.new(town, folk)
+	add_child(game)
+	game.over.connect(func(got: int, of: int) -> void:
+		game.queue_free()
+		game = null
+		if got >= 0:
+			washed += 1
+			keep()
+			folk.nettle_says("dv_nettle_won" if got == of else "dv_nettle_some" if got * 2 >= of else "dv_nettle_lost"))
+
+
+# --- Small things ----------------------------------------------------------------------------------------------------------------------
+
+func _look(eye: Vector3, at: Vector3) -> void:
+	folk.view = [eye, at] as Array[Vector3]
+
+
+func _wait(secs: float) -> void:
+	if not folk.quick:
+		await get_tree().create_timer(secs).timeout
+
+
+func _play(file: String, pitch := 1.0, db := 0.0) -> void:
+	if folk.quick:
+		return
+	_sound.stream = load(file)
+	_sound.pitch_scale = pitch
+	_sound.volume_db = db
+	_sound.play()
+
+
+## The water sets off from `from` or beyond, whatever a race has left it at, so that there is always something to see.
+func _water_goes(from: float, to: String, secs: float) -> void:
+	ground.level = maxf(ground.level, from) if to == "low" else minf(ground.level, from)
+	town.set("tide_time", secs * 0.9 / absf(TownGround.LEVELS[to] - ground.level))
+	town.call("_after_tide")
+	town.call("set_tide", to, folk.quick)
+	town.call("say", "")
+
+
+func fade(to: float, secs: float) -> void:
+	if folk.quick:
+		return
+	var t := create_tween()
+	t.tween_property(_fade, "color:a", to, secs)
+	await t.finished
+
+
+## On race day the barriers are up and nobody is about.
+func race_day(on: bool) -> void:
+	_in_mud.visible = not on and drained and not has_hold
+	if _prints != null:
+		_prints.visible = not on
+
+
+# --- Checking it --------------------------------------------------------------------------------------------------------------------------
+
+## The whole quest in several orders, with races and tides in between, then the washing. `ok`: (good, what).
+func check(ok: Callable) -> void:
+	var orders: Array[Array] = [
+			["look", "drain", "flood", "ferry", "lever", "mud", "lever", "lever", "murk"],                  # as the story tells it
+			["flood", "drain", "ferry", "lever", "lever", "mud", "lever", "lever", "murk"],                          # never looks inside until the end
+			["murk", "mud", "lever", "ferry", "flood", "lever", "look", "drain", "murk", "lever", "ferry", "lever", "mud", "murk", "lever", "lever", "murk"],
+			["drain", "look", "race", "flood", "ferry", "race", "lever", "race", "mud", "race", "lever", "race", "lever", "race", "murk", "race"]]
+	for k in orders.size():
+		_wipe()
+		var lost := PackedStringArray()
+		for what: String in orders[k]:
+			await _do(what)
+			if folk.talking or (next_step() == "" and not done):
+				lost.append(what)
+			if tide() != "" and ground.tide != tide():
+				lost.append("%s left it %s" % [what, ground.tide])
+		ok.call(done and ground.freed and lost.is_empty(), "order %d: the bridge comes down. %s" % [k + 1, ", ".join(lost)])
+		var once: Array[String] = ["dv_nettle_fart", "dv_mudges_reel", "dv_dilly_own_up", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_down", "dv_gate_cousins"]
+		ok.call(once.all(func(id: String) -> bool: return folk.said.count(id) == 1 or (id == "dv_gate_murk" and folk.said.has(id))), "order %d: each scene plays once" % [k + 1])
+		ok.call(folk.said.has("dv_handle_unknown") == (k in [1, 3]), "order %d: a handle he can't place yet is only puzzled over before he has seen the levers" % [k + 1])
+	# what is kept says the same when it is read again
+	path = "user://divide_quest_check.json"
+	var was := {}
+	for k in KEPT:
+		was[k] = get(k)
+	town.set("_auto", false)
+	folk.quick = false
+	keep()
+	_wipe()
+	recall()
+	ok.call(KEPT.all(func(k: String) -> bool: return get(k) == was[k]) and folk.heard.has("dv_gate_down"), "it is all remembered next time")
+	forget()
+	town.set("_auto", true)
+	folk.quick = true
+	# the middle tide, jammed and not
+	_wipe()
+	town.call("set_tide", "mid", true)
+	ok.call(is_equal_approx(ground.level, STUCK), "jammed, the middle tide leaves the west bank mud")
+	var pip: TownWalker = town.get("pip")
+	ok.call(ground.can_walk(Vector2(DECK.x, DECK.z)) and near(Vector3(108.0, 1.45, 197.1)) == "levers", "Pip can stand at the levers")
+	town.call("set_tide", "low", true)
+	ok.call(ground.can_walk(MUD_SPOT), "at low tide he can stand by the handle in the mud")
+	pip.position = Vector3(100, 1.4, 200)
+	# the washing: somebody quick gets it all, somebody idle gets nothing, and both get out
+	for how: String in ["quick", "slow", "idle"]:
+		var g := WashingGame.new(town, folk)
+		add_child(g)
+		var secs := 0.0
+		while not g._done and secs < 200.0:
+			g.play(_bot(g, how), how == "quick", 1.0 / 60.0)
+			secs += 1.0 / 60.0
+		ok.call(g._done and (g.got == 25 if how == "quick" else g.got >= 13 if how == "slow" else g.got <= 3), "the washing, %s: %d in and %d lost after %.0f s" % [how, g.got, g.lost, secs])
+		g.going = false
+		g.put_back()
+		g.queue_free()
+	ok.call(not bool(town.get("held")) and not folk.away and pip.position.distance_to(Vector3(100, 1.4, 200)) < 0.2, "and the town is as it was")
+
+
+## Everything on a floor, then up.
+func _bot(g: WashingGame, how: String) -> Vector2:
+	if how == "idle":
+		return Vector2.ZERO
+	var here := g.washing.filter(func(w: Dictionary) -> bool: return w["floor"] == g.floor_at)
+	if g._climb >= 0.0 or here.is_empty():
+		return Vector2(0, -1)
+	if how == "slow" and fmod(g.clock, 3.0) < 1.1:   # looks round a lot
+		return Vector2.ZERO
+	here.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return absf(a["x"] - g.x) < absf(b["x"] - g.x))
+	return Vector2(signf(float(here[0]["x"]) - g.x), 0)
+
+
+func _wipe() -> void:
+	for k in KEPT:
+		set(k, type_convert(null, typeof(get(k))))
+	sign_said = ""
+	folk.heard.clear()
+	folk.said.clear()
+	folk._turns.clear()
+	_waiting = false
+	ground.freed = false
+	folk.bridge_moved()
+	town.call("set_tide", "mid", true)
+	_show()
+
+
+## As a player would try it, whether or not it is time.
+func _do(what: String) -> void:
+	var pip: TownWalker = town.get("pip")
+	match what:
+		"look", "lever":
+			if near(Vector3(108.0, 1.45, 197.1)) == "levers":
+				await use("levers")
+		"drain":
+			var n: Dictionary = folk.who("nettle")
+			pip.position = n["pos"] + Vector3(0.5, 0, 0)
+			if folk._takes_it_their_own_way(n):
+				await folk._farted_on(n)
+		"flood":
+			for i in 2:   # hello, then the rod
+				await folk.talk(folk.who("mudges"))
+			if not has_flood:
+				await be_a_fish()
+		"ferry":
+			pip.position = Vector3(80, 1.4, 188)
+			if dilly_owes():
+				await dilly_owns_up()
+		"mud":
+			if near(Vector3(MUD_SPOT.x, 0, MUD_SPOT.y)) == "handle":
+				await use("handle")
+		"murk":
+			if can_free(Vector3(92.8, 1.4, 205.2)):
+				await free_it()
+		"race":
+			town.call("race_day", true)
+			ground.freed = true
+			town.call("set_tide", "low", true)
+			town.call("set_tide", "high", true)
+			ground.freed = done
+			town.call("race_day", false)
+			town.call("set_tide", "high" if randf() < 0.5 else "low", true)

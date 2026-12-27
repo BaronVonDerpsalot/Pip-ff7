@@ -1,6 +1,6 @@
 # Everything the named folk of The Divide say (THE-353), from docs/plans/divide-story.md. Same format as lines/slice.txt.
 # How each one talks: docs/plans/voice-sheet.md, "The Divide". What strangers say in the street: lines/divide_street.txt.
-# Played by scripts/towns/divide_folk.gd (docs/recipes/town-folk.md), except the quest talks in its LATER list. Brainstorm wording, not canon.
+# Played by scripts/towns/divide_folk.gd (docs/recipes/town-folk.md); the quest talks (its LATER list) by divide_quest.gd. Brainstorm wording, not canon.
 #
 # Pip can meet anybody in any order, so nobody mentions a thing he may not have seen. The end of a name says when it plays:
 #   dv_<who>         the first talk                      dv_<who>_again   every talk after, until something changes
@@ -684,6 +684,20 @@ Duchess: MY bridge!
 (They've each run to the middle to say so. It's the closest they've stood in years.)
 Pip [happy]: You're both ON it!
 (They both look down. They both back away, one step at a time.)
+
+== dv_levers
+# The levers, any time after the bridge is down: each sets the tide.
+(All three levers have got handles now.)
+> Flood -> 
+> Drain -> 
+> Hold it halfway -> 
+> Leave them alone -> 
+
+== dv_start_again
+# For testing only, at the way in: forgets the quest.
+(Start The Divide again, as if Pip had never been here?)
+> Start again -> 
+> No -> 
 
 == dv_morning_after
 # The next time Pip comes in after the bridge. The bridge stays down.

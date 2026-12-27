@@ -29,6 +29,7 @@ var view: Array[Vector3] = []   ## where the camera stands and what it looks at,
 var to_read: Array[Dictionary] = []   ## signs worth stopping at: {at, talk}
 var alone := false           ## a close picture of somebody: Firefly keeps out of it
 var heard := {}              ## conversation -> times
+var puffed := false          ## the fart a talk is about to tell of has been seen already
 var quick := false           ## for checks: conversations are looked up and counted, not shown
 var said: Array[String] = [] ## what has been played, in order
 var _active_npcs: Array[Dictionary]
@@ -332,6 +333,12 @@ func _strangers(pip: Vector3) -> void:
 	_line.global_position = (best["body"] as Node3D).position + Vector3.UP * (NpcReact._tall(best["body"]) + 0.6)
 
 
+## Whoever was calling out to him stops: a scene is starting.
+func hush() -> void:
+	_quiet()
+	_speaking = {}
+
+
 func _quiet() -> void:
 	_line.visible = false
 	if not _speaking.is_empty():
@@ -453,7 +460,9 @@ func play(id: String, on_line := Callable(), change := Callable()) -> int:
 	var show := func(i: int) -> void:
 		var text := box.text_at(i)
 		if text.begins_with("(Pip farts") or text.contains("Something slips out"):
-			puff()
+			if not puffed:
+				puff()
+			puffed = false
 		if on_line.is_valid():
 			on_line.call(i, text)
 	box.line_shown.connect(show)

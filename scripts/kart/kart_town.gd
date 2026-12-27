@@ -277,7 +277,7 @@ func race(with := {}) -> void:
 		_won = true
 		_fly_flags())
 	MinigameLink.start_here(get_tree(), "kart_divide", _back)
-	_show_leave()
+	_leave = MinigameLink.leave_button(self)
 	_film()
 	cover.queue_free()
 	starting = false
@@ -347,24 +347,6 @@ func _exit_tree() -> void:
 		game.exit()
 		game = null
 		MinigameLink.drop()
-
-
-## A phone has no Esc to hold.
-func _show_leave() -> void:
-	if not OS.has_feature("mobile"):
-		return
-	_leave = CanvasLayer.new()
-	_leave.layer = 111
-	add_child(_leave)
-	var b := Button.new()
-	b.theme = UIStyle.menu_theme()
-	b.text = "Leave"
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 36)
-	b.position = Vector2(885, 24)
-	b.size = Vector2(150, 70)
-	b.pressed.connect(func() -> void: MinigameLink.leave())
-	_leave.add_child(b)
 
 
 # --- Clearing the road ---------------------------------------------------------------------------------------------------------------

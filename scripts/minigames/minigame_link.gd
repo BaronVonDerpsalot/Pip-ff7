@@ -151,6 +151,25 @@ static func leave() -> void:
 		link.queue_free()
 
 
+## A phone has no Esc to hold: a button that leaves, on phones only (null elsewhere).
+static func leave_button(on: Node) -> CanvasLayer:
+	if not OS.has_feature("mobile"):
+		return null
+	var corner := CanvasLayer.new()
+	corner.layer = 111
+	on.add_child(corner)
+	var b := Button.new()
+	b.theme = UIStyle.menu_theme()
+	b.text = "Leave"
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 36)
+	b.position = Vector2(885, 24)
+	b.size = Vector2(150, 70)
+	b.pressed.connect(func() -> void: MinigameLink.leave())
+	corner.add_child(b)
+	return corner
+
+
 ## Called by Screen._arrive: where Pip stood when he left for a minigame, if this is the screen he left, once.
 static func take_return(screen_path: String) -> Dictionary:
 	if _return.get("screen", "") != screen_path:

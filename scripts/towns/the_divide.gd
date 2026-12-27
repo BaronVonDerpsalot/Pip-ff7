@@ -19,6 +19,8 @@ var _unlit: ShaderMaterial
 var folk: DivideFolk                 ## the people (THE-356)
 var _look_in := 0.0                  ## how far the camera has gone over to whoever is talking
 var _look_at := Transform3D.IDENTITY
+var quest: DivideQuest               ## the Jammed Gate (THE-368)
+var _dark := false                   ## the gate is down and its jars aren't lit yet
 var tune: DivideMusic                ## the song the two banks have half each of (THE-365)
 var race: KartTown                   ## the kart race, its starter and the winner's flags (THE-357)
 
@@ -32,8 +34,28 @@ func _ready() -> void:
 		folk = DivideFolk.new(self)
 		folk.played.connect(race.talked)
 		add_child(folk)
+		quest = DivideQuest.new(self, folk)
+		folk.quest = quest
+		add_child(quest)
+		folk.played.connect(func(_id: String) -> void: quest.keep())
+		_as_he_left_it()
 		tune = DivideMusic.new(self)
 		add_child(tune)
+
+
+## The gate and the water as the quest has them, with no words about it.
+func _as_he_left_it() -> void:
+	var words := _said.text
+	if quest.done:
+		ground.freed = true
+		_set_gate(1.0)
+		if quest.sign_said != "":
+			folk._true_sign(quest.sign_said)
+	folk.flooded = folk.flooded or quest.flooded
+	folk.bridge_moved()
+	set_tide(ground.tide, true)
+	say(words)
+	_said_t = 10.0
 
 
 ## Whether its people are out. The crowd test (busy_town_test.gd) brings its own.
@@ -44,27 +66,36 @@ func _peopled() -> bool:
 func _near() -> String:
 	if folk != null and not folk.near(pip.position, true).is_empty():
 		return "folk"
+	if quest != null and quest.near(pip.position) != "":
+		return "quest"
 	if race != null and race.near(Vector2(pip.position.x, pip.position.z)):
 		return "race"
 	if race != null and race.near_garage(pip.position):
 		return "garage"
 	var here := super()
-	if here == "tide" and folk != null:
+	if here in ["tide", "gate"] and folk != null:
 		if not folk.words_near(pip.position).is_empty():
 			return "words"
 		if not folk.door_near(pip.position).is_empty():
 			return "door"
 		if not folk.near(pip.position).is_empty():
 			return "stranger"
+		# the water and the gate are the winch house's business, not a word anywhere's
+		return "again" if quest.begun() and Vector2(pip.position.x, pip.position.z).distance_to(_first_step()) < 4.0 else ""
 	return here
 
 
 func _offer(near: String) -> String:
-	return {"race": "the kart race", "garage": "Tad's garage", "folk": "talk", "stranger": "say hello", "door": "knock", "words": "read"}.get(near, "") if near in ["race", "garage", "folk", "stranger", "door", "words"] else super(near)
+	if near == "quest":
+		return quest.offer(quest.near(pip.position))
+	return {"": "", "again": "start again", "race": "the kart race", "garage": "Tad's garage", "folk": "talk", "stranger": "say hello", "door": "knock", "words": "read"}.get(near, "") if near in ["", "again", "race", "garage", "folk", "stranger", "door", "words"] else super(near)
 
 
 func _use() -> void:
 	match _near():
+		"": pass
+		"quest": quest.use(quest.near(pip.position))
+		"again": quest.start_again()
 		"race": race.ask()
 		"garage": race.open_garage()
 		"folk": folk.talk(folk.near(pip.position, true))
@@ -93,9 +124,29 @@ func _physics_process(delta: float) -> void:
 	if _auto or _riding or held:
 		return
 	if Input.is_action_just_pressed("fart"):
-		folk.let_fart()
+		var frees := quest.can_free(pip.position)
+		await folk.let_fart()
+		if frees and is_inside_tree():
+			quest.free_it()
+	elif not folk.watch(pip.position):
+		quest.watch(pip.position)
+
+
+## The levers have moved it, or a race has: while the quest needs the water somewhere, there it goes.
+func _tide_level() -> float:
+	return DivideQuest.STUCK if ground.tide == "mid" and quest != null and quest.stuck() else super()
+
+
+func _hint_words() -> String:
+	var here := _near()
+	return super() if folk == null or here != "" else TIDE_WORDS[ground.tide]
+
+
+func _ride() -> void:
+	if quest != null and quest.dilly_owes():
+		await quest.dilly_owns_up()
 	else:
-		folk.watch(pip.position)
+		await super()
 
 
 func _process(delta: float) -> void:
@@ -138,13 +189,23 @@ func free_gate(on: bool) -> void:
 
 
 func set_tide(to: String, at_once := false) -> void:
+	if quest != null and not folk.away and quest.tide() != "":
+		to = quest.tide()
 	super(to, at_once)
 	if folk != null and not held:
 		folk.tide_moved()
 
 
-## `--check=folk`: the people. The roads and the rest are grey_town.gd's.
+## `--check=folk`: the people. `--check=quest`: the Jammed Gate, in several orders. The roads and the rest are grey_town.gd's.
 func _check(only := "") -> void:
+	if only == "quest":
+		await _settle()
+		folk.quick = true
+		folk.hurry()
+		await quest.check(_ok)
+		print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
+		get_tree().quit(1 if _bad > 0 else 0)
+		return
 	if only != "folk":
 		await super(only)
 		return
@@ -180,6 +241,7 @@ func _ferry_moves(off: bool) -> void:
 func race_day(on: bool) -> void:
 	if folk != null:
 		folk.race_day(on)
+		quest.race_day(on)
 
 
 func _earth() -> Array[String]:
@@ -382,6 +444,33 @@ func _show_gate() -> void:
 	t.tween_callback(func() -> void: _riding = false)
 
 
+## The murk comes away in one long ribbon and is gone over the sea.
+func murk_blows_off(secs: float) -> void:
+	if _auto:
+		return
+	for i in _murk.get_child_count():
+		var ball := _murk.get_child(i) as Node3D
+		var sea: Vector2 = _hinges[i * 2 / _murk.get_child_count()]["sea"]
+		var t := ball.create_tween()
+		t.tween_interval(secs * 0.5 * (i % 16) / 16.0)
+		t.tween_property(ball, "position", ball.position + Vector3(sea.x * 9.0, 4.0 + 0.8 * sin(i * 1.1), sea.y * 9.0), secs * 0.45).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		t.tween_property(ball, "position", ball.position + Vector3(sea.x * 60.0, 13.0, sea.y * 60.0), secs * 0.6)
+		t.parallel().tween_property(ball, "scale", Vector3.ONE * 0.05, secs * 0.6).set_ease(Tween.EASE_IN)
+
+
+## All along the bridge, one after another, from both ends.
+func light_up(secs: float) -> void:
+	_dark = false
+	_set_gate(_down)
+	if _auto:
+		return
+	for i in _jars.size():
+		if i % 2 == 1:
+			var mm := (_jars[i] as MultiMeshInstance3D).multimesh
+			mm.visible_instance_count = 0
+			create_tween().tween_property(mm, "visible_instance_count", mm.instance_count, secs)
+
+
 ## The gate, from jammed (0) to flat (1), with its ropes, its wheel and its lights.
 func _set_gate(t: float) -> void:
 	_down = t
@@ -395,7 +484,7 @@ func _set_gate(t: float) -> void:
 			var rope: MeshInstance3D = h["ropes"][k]
 			rope.global_transform = Transform3D(Basis.looking_at(tip - arm, Vector3.UP).scaled_local(Vector3(1, 1, arm.distance_to(tip))), (arm + tip) * 0.5)
 	_wheel.rotation.z = -t * 5.0
-	var lit := t > 0.97
+	var lit := t > 0.97 and not _dark
 	for i in _jars.size():
 		if i % 2 == 0:
 			(_jars[i] as MultiMeshInstance3D).material_override = _houses.paint("grey") if lit else _unlit

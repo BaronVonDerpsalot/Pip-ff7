@@ -427,9 +427,13 @@ func _process(delta: float) -> void:
 	_said_t -= delta
 	if _said_t <= 0.0:
 		_said.text = ""
-	_hint.text = "%s    ·    Talk: %s" % [TIDE_WORDS[ground.tide], _offer(_near())]
+	_hint.text = _hint_words()
 	if not _auto:
 		_follow(delta)
+
+
+func _hint_words() -> String:
+	return "%s    ·    Talk: %s" % [TIDE_WORDS[ground.tide], _offer(_near())]
 
 
 ## One step the way `dir` points (x, z), sliding along whatever is in the way.
@@ -485,12 +489,17 @@ func set_tide(to: String, at_once := false) -> void:
 	ground.tide = to
 	say({"low": "The tide goes out. The Mud Cut is firm enough to walk.", "mid": "Middle tide. The Halfway Path floats level.", "high": "The tide comes in."}[to])
 	if at_once:
-		ground.level = TownGround.LEVELS[to]
+		ground.level = _tide_level()
 		_after_tide()
 
 
+## Where the water goes at this tide.
+func _tide_level() -> float:
+	return TownGround.LEVELS[ground.tide]
+
+
 func _tide_tick(delta: float) -> void:
-	var want: float = TownGround.LEVELS[ground.tide]
+	var want := _tide_level()
 	if is_equal_approx(ground.level, want):
 		return
 	ground.level = move_toward(ground.level, want, 0.9 / tide_time * delta)
@@ -501,7 +510,7 @@ func _tide_tick(delta: float) -> void:
 func _after_tide() -> void:
 	_water.position.y = ground.level
 	ground.refit()
-	var still := is_equal_approx(ground.level, TownGround.LEVELS[ground.tide])
+	var still := is_equal_approx(ground.level, _tide_level())
 	var at := Vector2(pip.position.x, pip.position.z) if pip != null else Vector2.INF
 	_refloat += 1
 	for w in ground.ways:
@@ -583,6 +592,35 @@ func _ride() -> void:
 	var b: Vector2 = w["line"][-1]
 	var at := Vector2(pip.position.x, pip.position.z)
 	var back := at.distance_to(b) < at.distance_to(a)
+	await _board_ferry(back)
+	if not is_inside_tree():
+		return
+	var t := 0.0
+	while t < 1.0:   # he only stands there: the boat carries him
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+		t = minf(1.0, t + get_physics_process_delta_time() * 7.0 / a.distance_to(b))
+		_moor(1.0 - t if back else t)
+		pip.walk(Vector2.ZERO, 0.0, get_physics_process_delta_time())
+	_berth = 0.0 if back else 1.0
+	_ferry_moves(false)
+	_carried = Vector2(pip.position.x, pip.position.z).distance_to(Vector2(_boat.position.x, _boat.position.z)) < 1.0
+	_riding = false
+	var end := a if back else b
+	for r in range(0, 30):   # step off onto the nearest firm spot
+		for k in 16:
+			var p := end + Vector2.from_angle(TAU * k / 16.0) * r * 0.5
+			if ground.can_walk(p):
+				put_pip(p)
+				return
+
+
+## The ferry comes to his end if it was left on the other, and he gets on. `back`: from the far end.
+func _board_ferry(back: bool) -> void:
+	var w := ground.way("ferry")
+	var a: Vector2 = w["line"][0]
+	var b: Vector2 = w["line"][-1]
 	_riding = true
 	_anim.play("pip_idle")
 	_gait = "pip_idle"
@@ -600,25 +638,6 @@ func _ride() -> void:
 	await get_tree().physics_frame
 	pip.put(_boat.position + Vector3(0, 0.3, 0))
 	pip.walk(Vector2.ZERO, 0.0, 1.0 / 60.0)
-	var t := 0.0
-	while t < 1.0:   # he only stands there: the boat carries him
-		await get_tree().physics_frame
-		if not is_inside_tree():
-			return
-		t = minf(1.0, t + get_physics_process_delta_time() * 7.0 / a.distance_to(b))
-		_moor(1.0 - t if back else t)
-		pip.walk(Vector2.ZERO, 0.0, get_physics_process_delta_time())
-	_berth = 1.0 - here
-	_ferry_moves(false)
-	_carried = Vector2(pip.position.x, pip.position.z).distance_to(Vector2(_boat.position.x, _boat.position.z)) < 1.0
-	_riding = false
-	var end := a if back else b
-	for r in range(0, 30):   # step off onto the nearest firm spot
-		for k in 16:
-			var p := end + Vector2.from_angle(TAU * k / 16.0) * r * 0.5
-			if ground.can_walk(p):
-				put_pip(p)
-				return
 
 
 func _behind(yaw: float) -> Vector3:
@@ -849,8 +868,9 @@ func _check_rest() -> void:
 	_ok(_carried, "the ferry carries him while he stands on it")
 	_ok(ground.can_walk(over) and over.distance_to(ferry[-1]) < 8.0, "the ferry lands him on the far side")
 	put_pip(_freed_way()["line"][0])
-	_use()
-	_ok(ground.freed, "talking by the gate frees it")
+	if _near() == "gate":   # a town with a quest frees it another way
+		_use()
+		_ok(ground.freed, "talking by the gate frees it")
 	var yaw_was := _yaw
 	var drag := InputEventScreenDrag.new()
 	drag.position = Vector2(1300, 400)
