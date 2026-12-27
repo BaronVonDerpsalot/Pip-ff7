@@ -8,19 +8,21 @@ signal over(got: int, of: int)       ## `got` is -1 when he left before the end
 const BLOCK := "tenement"
 const FLOORS := 5
 const PER_FLOOR := 5
-const RUN := 4.6                     ## metres a second
-const PUSH := 9.5                    ## with a fart behind him
+const RUN := 3.3                     ## metres a second
+const PUSH := 7.5                    ## with a fart behind him
 const PUSH_TIME := 0.55
 const REST := 2.2                    ## seconds before the next push
 const REACH := 0.55
-const TAKEN_AT: Array[float] = [9.5, 18.0, 26.0, 34.0, 42.0]   ## seconds until the water has each floor's washing
+const TAKEN_AT: Array[float] = [7.5, 13.5, 19.5, 25.5, 31.5]   ## seconds until the water has each floor's washing
 const EASY := 1.4                    ## times as long, in easy mode
 const LEFT_END: Array[float] = [-1.9, -3.9, -3.9, -2.4, -2.8]  ## a bath on the fourth floor and a telescope on the fifth
-const HANGS := 1.55                  ## the line, over the boards
-const CLOTHS: Array[Color] = [Color("b8483f"), Color("f2ead6"), Color("4f7f8c"), Color("d9a02b"), Color("8a5a86"), Color("f2ead6"), Color("6f8f4a")]
+const HANGS := 1.95                  ## the line, over the boards
+const OUT := 0.85                    ## and outside the rail, in the sun
+const ROOM := 12.5                   ## metres from the building to the camera
+const CLOTHS: Array[Color] = [Color("e8402f"), Color("fffaf0"), Color("ffc42e"), Color("fffaf0"), Color("3fa9d6"), Color("ff8fb0"), Color("fffaf0")]
 
 var town: Node3D
-var folk: Node3D
+var folk: DivideFolk
 var got := 0
 var lost := 0
 var clock := 0.0
@@ -44,11 +46,14 @@ var _fov_was := 46.0
 var _count: Label
 var _sound := AudioStreamPlayer.new()
 var _bell := AudioStreamPlayer.new()
+var _eye_y := -1.0
+var _firefly: Node3D
+var _sea := MeshInstance3D.new()    ## the town's own water has a hole in it wherever there is land
 var _leave: CanvasLayer
 var _done := false
 
 
-func _init(for_town: Node3D, with_folk: Node3D) -> void:
+func _init(for_town: Node3D, with_folk: DivideFolk) -> void:
 	town = for_town
 	folk = with_folk
 	name = "WashingGame"
@@ -64,6 +69,7 @@ func _ready() -> void:
 	_pip_was = (town.get("pip") as TownWalker).position
 	_fov_was = (town.get("cam") as Camera3D).fov
 	_hang_it_up()
+	_let_the_sea_in()
 	for a: AudioStreamPlayer in [_sound, _bell]:
 		add_child(a)
 	_bell.stream = preload("res://assets/audio/places/tide_bell.ogg")
@@ -111,14 +117,14 @@ func _hang_it_up() -> void:
 	for f in FLOORS:
 		var left := LEFT_END[f] + 0.5
 		var right: float = decks[f][0].x - 1.2
-		var mid := _spot(f, (left + right) * 0.5) + Vector3(0, HANGS, -0.42)
+		var mid := _spot(f, (left + right) * 0.5) + Vector3(0, HANGS + 0.02, OUT)
 		var rope: Node3D = folk._box(Vector3(right - left + 0.8, 0.03, 0.03), Color("cbb58c"), _node.global_transform * mid, Vector3(0, _node.global_rotation.y, 0), self)
 		rope.set("visibility_range_end", 0.0)
 		for i in PER_FLOOR:
 			var at := lerpf(left, right, i / float(PER_FLOOR - 1))
 			var hook := Node3D.new()
 			add_child(hook)
-			hook.global_transform = _node.global_transform * Transform3D(Basis.IDENTITY, _spot(f, at) + Vector3(0, HANGS, -0.38))
+			hook.global_transform = _node.global_transform * Transform3D(Basis.IDENTITY, _spot(f, at) + Vector3(0, HANGS, OUT))
 			_cloth(hook, f * PER_FLOOR + i)
 			washing.append({"floor": f, "x": at, "node": hook})
 
@@ -134,6 +140,37 @@ func _cloth(hook: Node3D, i: int) -> void:
 	for k in bits.size():
 		var bit: MeshInstance3D = folk._box(bits[k][0], colour.darkened(0.18) if i % 3 == 1 and k == 1 else colour, bits[k][1], Vector3.ZERO, hook)
 		bit.visibility_range_end = 0.0
+		var bright := StandardMaterial3D.new()   # this side of the building is in the shade all morning, and these are what he's after
+		bright.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bright.albedo_color = (bit.material_override as ShaderMaterial).get_shader_parameter("base_colour")
+		bright.next_pass = bit.material_override.next_pass
+		bit.material_override = bright
+
+
+func _let_the_sea_in() -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(260, 260)
+	_sea.mesh = plane
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = """shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+varying vec3 world;
+void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	float a = sin(world.x * 1.9 + TIME * 1.1 + sin(world.z * 3.1 - TIME * 0.7) * 1.4);
+	float b = sin(world.z * 5.2 - TIME * 0.9 + sin(world.x * 0.7 + TIME * 0.5) * 1.6);
+	float crest = smoothstep(1.55, 1.75, a + b);
+	ALBEDO = mix(vec3(0.20, 0.33, 0.31), vec3(0.80, 0.85, 0.72), crest * 0.45);
+	ALPHA = 0.84;
+}
+"""
+	_sea.material_override = m
+	_sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_sea)
+	_firefly = DriftLight.glow(3.0, Color("ffcf70"))   # flying beside him, so that he can be found in all that wood
+	add_child(_firefly)
+	_sea.position = _node.global_transform * Vector3(0, water(), 0)
 
 
 func _build_words() -> void:
@@ -164,7 +201,7 @@ func water() -> float:
 	var from := -0.4
 	var began := 0.0
 	for f in FLOORS:
-		var to: float = decks[f][0].y + 0.75
+		var to: float = maxf(decks[f][0].y, decks[f][1].y) + 0.75
 		if t < TAKEN_AT[f]:
 			return lerpf(from, to, (t - began) / (TAKEN_AT[f] - began))
 		from = to
@@ -278,7 +315,7 @@ func _tide_takes() -> void:
 			washing.erase(w)
 			lost += 1
 			gone = true
-			_fly_off(w["node"], Vector3(-1.5 + 0.8 * (lost % 5), -0.6, 5.0), 2.4)
+			_fly_off(w["node"], Vector3(-1.5 + 0.8 * (lost % 5), 0.2, 6.0), 2.4)
 	if gone:
 		_play("res://assets/audio/skim/plop.ogg", 0.6)
 	if _at().y + 0.45 < y and floor_at < FLOORS - 1:   # up he goes with it
@@ -317,6 +354,7 @@ func _show(delta: float) -> void:
 	var went := Vector2(to.x - pip.position.x, to.z - pip.position.z)
 	var moving := went.length() > 0.004
 	pip.position = to
+	_firefly.position = to + _node.global_basis * Vector3(-0.5, 1.25, -0.35)
 	_look.position.y = 0.0
 	if moving:
 		_look.rotation.y = lerp_angle(_look.rotation.y, atan2(went.x, went.y), minf(1.0, delta * 16.0))
@@ -330,7 +368,7 @@ func _show(delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	for w in washing:
 		(w["node"] as Node3D).rotation.x = 0.10 * sin(t * 2.0 + float(w["x"]))
-	(town.get("_water") as Node3D).position.y = (_node.global_transform * Vector3(0, water(), 0)).y
+	_sea.position.y = (_node.global_transform * Vector3(0, water(), 0)).y + 0.05 * sin(t * 2.2)
 	_frame()
 
 
@@ -338,8 +376,10 @@ func _show(delta: float) -> void:
 func _frame() -> void:
 	var cam: Camera3D = town.get("cam")
 	cam.fov = 46.0
-	var at := _node.global_transform * Vector3(1.9, 5.6, 2.3)
-	cam.global_transform = Transform3D(Basis.IDENTITY, _node.global_transform * Vector3(1.9, 7.4, 19.5)).looking_at(at, Vector3.UP)
+	var want := clampf(_at().y + 1.3, 3.2, 8.6)
+	_eye_y = want if _eye_y < 0.0 else lerpf(_eye_y, want, 0.05)
+	var at := _node.global_transform * Vector3(2.0, _eye_y, 2.3)
+	cam.global_transform = Transform3D(Basis.IDENTITY, _node.global_transform * Vector3(2.0, _eye_y + 0.9, 2.3 + ROOM)).looking_at(at, Vector3.UP)
 
 
 # --- The end of it -----------------------------------------------------------------------------------------------------------------------

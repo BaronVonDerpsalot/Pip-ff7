@@ -32,7 +32,7 @@ var sign_said := ""                  ## which words Pip gave Cuthbert
 var washed := 0                      ## goes at Get the Washing In
 
 var town: Node3D
-var folk: Node3D                     ## DivideFolk
+var folk: DivideFolk
 var ground: TownGround
 var game: WashingGame
 var _old := false                    ## the bridge was already down when he came
@@ -47,7 +47,7 @@ var _boat: Node3D                    ## Captain Oakes's
 var _pennant: Node3D
 
 
-func _init(for_town: Node3D, with_folk: Node3D) -> void:
+func _init(for_town: Node3D, with_folk: DivideFolk) -> void:
 	town = for_town
 	folk = with_folk
 	ground = town.get("ground")
@@ -238,7 +238,7 @@ func _build_strip() -> void:
 	_strip.position = Vector2(360, 18)
 	_strip.size = Vector2(1200, 50)
 	_strip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_strip.add_theme_font_size_override("font_size", 32)
+	_strip.add_theme_font_size_override("font_size", 36)
 	_strip.add_theme_color_override("font_color", Color("ffe3a1"))
 	_strip.add_theme_color_override("font_outline_color", Color(0.12, 0.10, 0.08))
 	_strip.add_theme_constant_override("outline_size", 11)
@@ -322,6 +322,8 @@ func _levers() -> void:
 		await folk.play("dv_winch_empty")
 		if handles() > 0:
 			await folk.play("dv_winch_early")
+		if owned_up:   # he has come with everything he needs
+			await _drain()
 	elif not owned_up or (drained and not has_hold):
 		await folk.play("dv_winch_waiting")
 	elif not drained:
@@ -433,11 +435,12 @@ func free_it() -> void:
 		return
 	folk.talking = true
 	folk.hush()
-	_look(Vector3(97.0, 9.0, 228.0), Vector3(115.0, 5.0, 205.0))
+	_look(Vector3(82.5, 5.6, 213.0), Vector3(95.0, 3.4, 206.5))
 	var act := func(i: int, _t: String) -> void:
 		match i:
 			0: town.call("murk_blows_off", 2.2)
 			1:
+				_look(Vector3(97.0, 9.0, 228.0), Vector3(115.0, 5.0, 205.0))
 				_come_down()
 			2:
 				_come_down()
@@ -474,7 +477,7 @@ func _cousins_meet() -> void:
 	if folk.quick:
 		await folk.play("dv_gate_cousins")
 		return
-	var ends := {"archduke": [103.0, 116.2], "duchess": [132.5, 118.0]}
+	var ends := {"archduke": [111.0, 116.2], "duchess": [123.5, 118.0]}
 	for n: Dictionary in [duke, lady]:
 		var x: Array = ends[n["id"]]
 		var along := PackedVector3Array()
@@ -612,6 +615,7 @@ func _print(mesh: Mesh, paint: Material, at: Vector2, dir: Vector2) -> void:
 # --- The first two handles -----------------------------------------------------------------------------------------------------------
 
 var _waiting := false                ## the Archduke is at the foot of the stairs
+var _reel: Tween                     ## Pip on the end of the line
 var _errands: Array[Dictionary] = [] ## cousins away from their stops, who go home once he isn't looking
 
 
@@ -703,10 +707,10 @@ func caught(n: Dictionary) -> void:
 func be_a_fish() -> void:
 	var pip: TownWalker = town.get("pip")
 	var rod: Node3D = folk._rod
-	var line := rod.global_transform * Vector3(0, 0, 2.03)
-	var floor_y := ground.stand(Vector2(line.x, line.z), -INF)
+	var tip := rod.global_transform * Vector3(0, 1.25, 2.0)
+	var floor_y := ground.stand(Vector2(tip.x, tip.z), -INF)
 	var was := pip.position
-	var hang := Vector3(line.x, floor_y, line.z)
+	var hang := Vector3(tip.x, floor_y, tip.z)
 	var anim: AnimationPlayer = town.get("_anim")
 	if not folk.quick:
 		pip.position = hang
@@ -716,18 +720,31 @@ func be_a_fish() -> void:
 		_look(hang + side * 5.6 + out * 2.2 + Vector3.UP * 1.9, hang - out * 1.2 + Vector3.UP * 1.2)
 		anim.play(PipLoops.WAVE)
 		town.set("_gait", "pip_idle")   # or he would be put back to standing
-		var t := pip.create_tween()
-		t.tween_interval(0.5)
-		t.tween_property(pip, "position:y", floor_y + 0.5, 0.7).set_trans(Tween.TRANS_BACK)
-		t.tween_property(pip, "position:y", floor_y + 0.25, 0.4)
-		t.tween_property(pip, "position:y", floor_y + 1.15, 0.8).set_trans(Tween.TRANS_BACK)
-		var bend := rod.create_tween().set_loops(8)
-		bend.tween_property(rod, "rotation:x", 0.10, 0.25)
-		bend.tween_property(rod, "rotation:x", -0.06, 0.25)
+		for i in [1, 2]:   # the line is taut now, with him on the end of it
+			(rod.get_child(i) as Node3D).visible = false
+		var taut: MeshInstance3D = folk._box(Vector3(0.012, 1.0, 0.012), DivideFolk.CHALK, Vector3.ZERO)
+		var lift := func(up: float) -> void:
+			rod.rotation.x = -0.62 * up
+			var end := rod.global_transform * Vector3(0, 1.25, 2.0)
+			pip.position = Vector3(end.x, maxf(floor_y, end.y - 1.62), end.z)
+			var paws := pip.position + Vector3.UP * 1.22
+			taut.position = (end + paws) * 0.5
+			taut.scale.y = maxf(0.05, end.y - paws.y)
+		_reel = pip.create_tween()
+		_reel.tween_interval(0.4)
+		_reel.tween_method(lift, 0.0, 0.55, 0.7).set_trans(Tween.TRANS_BACK)
+		_reel.tween_method(lift, 0.55, 0.35, 0.4)
+		_reel.tween_method(lift, 0.35, 1.0, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		for i in 40:
+			_reel.tween_method(lift, 1.0, 0.9, 0.35)
+			_reel.tween_method(lift, 0.9, 1.0, 0.35)
+		pip.set_meta("taut", taut)
 		_play("res://assets/audio/pokes/slide_up.ogg", 0.8)
 	await folk.play("dv_mudges_reel")
 	if not folk.quick:
-		rod.rotation.x = 0.0
+		_reel.kill()
+		(pip.get_meta("taut") as Node).queue_free()
+		rod.create_tween().tween_property(rod, "rotation:x", 0.0, 0.35)
 		var down := pip.create_tween()
 		down.tween_property(pip, "position:y", floor_y, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 		await down.finished
@@ -888,7 +905,7 @@ func race_day(on: bool) -> void:
 func check(ok: Callable) -> void:
 	var orders: Array[Array] = [
 			["look", "drain", "flood", "ferry", "lever", "mud", "lever", "lever", "murk"],                  # as the story tells it
-			["flood", "drain", "ferry", "lever", "mud", "lever", "lever", "murk"],                          # never looks inside until the end
+			["flood", "drain", "ferry", "lever", "lever", "mud", "lever", "lever", "murk"],                          # never looks inside until the end
 			["murk", "mud", "lever", "ferry", "flood", "lever", "look", "drain", "murk", "lever", "ferry", "lever", "mud", "murk", "lever", "lever", "murk"],
 			["drain", "look", "race", "flood", "ferry", "race", "lever", "race", "mud", "race", "lever", "race", "lever", "race", "murk", "race"]]
 	for k in orders.size():
@@ -903,7 +920,7 @@ func check(ok: Callable) -> void:
 		ok.call(done and ground.freed and lost.is_empty(), "order %d: the bridge comes down. %s" % [k + 1, ", ".join(lost)])
 		var once: Array[String] = ["dv_nettle_fart", "dv_mudges_reel", "dv_dilly_own_up", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_down", "dv_gate_cousins"]
 		ok.call(once.all(func(id: String) -> bool: return folk.said.count(id) == 1 or (id == "dv_gate_murk" and folk.said.has(id))), "order %d: each scene plays once" % [k + 1])
-		ok.call(folk.said.has("dv_handle_unknown") == (k in [1, 2, 3]), "order %d: a handle he can't place yet is only puzzled over before he has seen the levers" % [k + 1])
+		ok.call(folk.said.has("dv_handle_unknown") == (k in [1, 3]), "order %d: a handle he can't place yet is only puzzled over before he has seen the levers" % [k + 1])
 	# what is kept says the same when it is read again
 	path = "user://divide_quest_check.json"
 	var was := {}

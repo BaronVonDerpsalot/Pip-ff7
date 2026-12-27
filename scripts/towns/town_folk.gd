@@ -333,6 +333,12 @@ func _strangers(pip: Vector3) -> void:
 	_line.global_position = (best["body"] as Node3D).position + Vector3.UP * (NpcReact._tall(best["body"]) + 0.6)
 
 
+## Whoever was calling out to him stops: a scene is starting.
+func hush() -> void:
+	_quiet()
+	_speaking = {}
+
+
 func _quiet() -> void:
 	_line.visible = false
 	if not _speaking.is_empty():

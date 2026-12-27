@@ -1,6 +1,6 @@
 # Everything the named folk of The Divide say (THE-353), from docs/plans/divide-story.md. Same format as lines/slice.txt.
 # How each one talks: docs/plans/voice-sheet.md, "The Divide". What strangers say in the street: lines/divide_street.txt.
-# Played by scripts/towns/divide_folk.gd (docs/recipes/town-folk.md), except the quest talks in its LATER list. Brainstorm wording, not canon.
+# Played by scripts/towns/divide_folk.gd (docs/recipes/town-folk.md); the quest talks (its LATER list) by divide_quest.gd. Brainstorm wording, not canon.
 #
 # Pip can meet anybody in any order, so nobody mentions a thing he may not have seen. The end of a name says when it plays:
 #   dv_<who>         the first talk                      dv_<who>_again   every talk after, until something changes
