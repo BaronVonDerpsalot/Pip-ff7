@@ -1,0 +1,464 @@
+class_name TownGround
+extends RefCounted
+## The ground of a town drawn on the map tool (docs/recipes/town-map.md): land, water of any shape, mud, hills, and ways and
+## open spaces of any shape on top. One place answers how high the ground is and where Pip may walk, at any tide.
+## Reads data/town_maps/<id>.json, which tools/town_map/bake.js writes. Metres; x east, z south, as on the map.
+
+const LAND := 1.4            ## how high the town stands over the middle tide
+const LEVELS := {"low": -0.9, "mid": 0.0, "high": 0.75}
+const BED := -2.6
+const MUD := -0.35           ## bare at low tide, under water at the others
+const BANK := 0.7            ## how steeply the shore drops, metres a metre
+const HILL_RUN := 18.0       ## a hill takes this many metres to reach its height
+const MARGIN := 28           ## land drawn beyond the map's edge
+const FLOAT := 0.3           ## a floating path rides this far over the water
+const RAMP := 6.0            ## and takes this long to come up to the land at each end
+const OUT := 24.0            ## a road out is drawn this far past the map's edge
+const LIFT := 0.06           ## paving stands this far proud of the ground
+const WET := 0.6             ## Pip may stand this far over the shoreline
+
+var data: Dictionary
+var size: Vector2
+var tide := "mid"
+var freed := false           ## the Jammed Gate, down and walkable
+var level := 0.0             ## where the water is now; moves between LEVELS
+var ways: Array[Dictionary] = []
+var spaces: Array[Dictionary] = []
+var pins: Array[Dictionary] = []
+var houses: Array[Dictionary] = []   ## {c, w, d, a, h, name}
+var _nx := 0
+var _nz := 0
+var _height := PackedFloat32Array()
+var _water := PackedFloat32Array()   ## metres inside the water; negative on land
+var _isle := PackedFloat32Array()
+var _bins := {}
+
+
+static func read(id: String) -> TownGround:
+	var g := TownGround.new()
+	g._take(JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/%s.json" % id)) as Dictionary)
+	return g
+
+
+func _take(d: Dictionary) -> void:
+	data = d
+	size = Vector2(d["size"][0], d["size"][1])
+	_nx = int(size.x) + MARGIN * 2 + 1
+	_nz = int(size.y) + MARGIN * 2 + 1
+	_water = _blank()
+	_isle = _blank()
+	var mud := _blank()
+	var high := {}
+	for s: Dictionary in d["shapes"]:
+		var line := _points(s["line"])
+		match String(s["layer"]):
+			"water": _stamp(_water, line, 0.0, 8.0)
+			"mud": _stamp(mud, line, 0.0, 4.0)
+			"land": _stamp(_isle, line, 0.0, 4.0)
+			"high":
+				var f := _blank()
+				_stamp(f, line, 0.0, HILL_RUN + 2.0)
+				high[float(s["h"])] = f if not high.has(float(s["h"])) else _most(high[float(s["h"])], f)
+			"space": spaces.append({"id": s["id"], "name": s["name"], "line": line, "box": _box(line, 0.5)})
+	for w: Dictionary in d["ways"]:
+		var line := _points(w["line"])
+		if w["kind"] == "creek":
+			_stamp(_water, line, float(w["w"]) * 0.5, 8.0)
+			continue
+		for p: Dictionary in d["pins"]:   # the roads out run on past the edge, for looks: Pip stops at the map's edge
+			if p["kind"] == "exit":
+				var e := Vector2(p["x"], p["y"])
+				if line[0].distance_to(e) < 3.0:
+					line.insert(0, line[0] + (line[0] - line[1]).normalized() * OUT)
+				elif line[-1].distance_to(e) < 3.0:
+					line.append(line[-1] + (line[-1] - line[-2]).normalized() * OUT)
+		var at := PackedFloat32Array([0.0])
+		for i in range(1, line.size()):
+			at.append(at[i - 1] + line[i].distance_to(line[i - 1]))
+		ways.append({"id": w["id"], "name": w["name"], "kind": w["kind"], "w": float(w["w"]), "open": w["open"], "line": line, "at": at,
+				"box": _box(line, float(w["w"]) * 0.5 + 0.5)})
+	_height.resize(_nx * _nz)
+	for i in _height.size():
+		var y := LAND
+		for h: float in high:
+			y = maxf(y, LAND + h * smoothstep(0.0, HILL_RUN, (high[h] as PackedFloat32Array)[i]))
+		var wet := _water[i]
+		if wet > 0.0:
+			y = maxf(y - wet * BANK, lerpf(BED, MUD, smoothstep(-1.0, 1.5, mud[i])))
+			y = maxf(y, minf(0.95, 0.95 + (_isle[i] - 1.0) * 0.5))
+		else:   # low hills all round, so the land doesn't stop at the map's edge
+			var x := float(i % _nx) - MARGIN
+			var z := float(i / _nx) - MARGIN
+			var out := maxf(maxf(-x, x - size.x), maxf(-z, z - size.y)) - 4.0
+			if out > 0.0:
+				y += pow(out, 1.3) * 0.1 * smoothstep(0.0, 6.0, -wet)
+		_height[i] = y
+	for p: Dictionary in d["pins"]:
+		pins.append(p)
+		if p["kind"] == "building":
+			_add_house(Vector2(p["x"], p["y"]), float(p["w"]), float(p["d"]), deg_to_rad(float(p["a"])), 5.0, String(p["name"]))
+	for h: Array in d["houses"]:
+		_add_house(Vector2(h[0], h[1]), float(h[2]), float(h[3]), float(h[4]), 3.6 + fposmod(float(h[0]) * 1.7 + float(h[1]) * 2.3, 2.6), "")
+	refit()
+
+
+func _add_house(c: Vector2, w: float, d: float, a: float, h: float, named: String) -> void:
+	houses.append({"c": c, "w": w, "d": d, "a": a, "h": h, "name": named, "y": maxf(height(c), LAND if water_at(c) > 0.0 else -99.0)})
+	var r := Vector2(w, d).length() * 0.5 + 1.0
+	for x in range(floori((c.x - r) / 8.0), floori((c.x + r) / 8.0) + 1):
+		for z in range(floori((c.y - r) / 8.0), floori((c.y + r) / 8.0) + 1):
+			var k := Vector2i(x, z)
+			if not _bins.has(k):
+				_bins[k] = PackedInt32Array()
+			var l: PackedInt32Array = _bins[k]
+			l.append(houses.size() - 1)
+			_bins[k] = l
+
+
+# --- Shapes on a 1 m grid: how far inside each spot is ---------------------------------------------------------------
+
+func _blank() -> PackedFloat32Array:
+	var a := PackedFloat32Array()
+	a.resize(_nx * _nz)
+	a.fill(-99.0)
+	return a
+
+
+func _most(a: PackedFloat32Array, b: PackedFloat32Array) -> PackedFloat32Array:
+	for i in a.size():
+		a[i] = maxf(a[i], b[i])
+	return a
+
+
+## Adds a closed shape (half 0) or a line `half` to each side, exact within `band` metres of its edge.
+func _stamp(into: PackedFloat32Array, line: PackedVector2Array, half: float, band: float) -> void:
+	var closed := half <= 0.0
+	var near := PackedFloat32Array()
+	near.resize(into.size())
+	near.fill(band)
+	var n := line.size()
+	for i in (n if closed else n - 1):
+		var a := line[i]
+		var b := line[(i + 1) % n]
+		var reach := band + half
+		for z in range(maxi(0, floori(minf(a.y, b.y) - reach) + MARGIN), mini(_nz, ceili(maxf(a.y, b.y) + reach) + MARGIN + 1)):
+			for x in range(maxi(0, floori(minf(a.x, b.x) - reach) + MARGIN), mini(_nx, ceili(maxf(a.x, b.x) + reach) + MARGIN + 1)):
+				var p := Vector2(x - MARGIN, z - MARGIN)
+				var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) - half
+				if d < near[z * _nx + x]:
+					near[z * _nx + x] = d
+	for z in _nz:
+		var cuts := PackedFloat32Array()
+		if closed:
+			var y := float(z - MARGIN)
+			for i in n:
+				var a := line[i]
+				var b := line[(i + 1) % n]
+				if (a.y > y) != (b.y > y):
+					cuts.append(a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y))
+			cuts.sort()
+		var k := 0
+		for x in _nx:
+			while k < cuts.size() and cuts[k] < x - MARGIN:
+				k += 1
+			var d := near[z * _nx + x]
+			var inside := d if closed and k % 2 == 1 else -d
+			if inside > into[z * _nx + x]:
+				into[z * _nx + x] = inside
+
+
+func _points(a: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for q: Array in a:
+		out.append(Vector2(q[0], q[1]))
+	return out
+
+
+func _box(line: PackedVector2Array, grow: float) -> Rect2:
+	var r := Rect2(line[0], Vector2.ZERO)
+	for q in line:
+		r = r.expand(q)
+	return r.grow(grow)
+
+
+func _read(a: PackedFloat32Array, p: Vector2) -> float:
+	var x := clampf(p.x + MARGIN, 0.0, _nx - 1.001)
+	var z := clampf(p.y + MARGIN, 0.0, _nz - 1.001)
+	var i := int(z) * _nx + int(x)
+	var fx := x - int(x)
+	var fz := z - int(z)
+	# the same two triangles as the drawn ground, so nothing sinks or floats
+	if fx + fz <= 1.0:
+		return a[i] + (a[i + 1] - a[i]) * fx + (a[i + _nx] - a[i]) * fz
+	return a[i + _nx + 1] + (a[i + _nx] - a[i + _nx + 1]) * (1.0 - fx) + (a[i + 1] - a[i + _nx + 1]) * (1.0 - fz)
+
+
+# --- What stands where ----------------------------------------------------------------------------------------------------
+
+## The bare ground.
+func height(p: Vector2) -> float:
+	return _read(_height, p)
+
+
+## Metres inside the water's edge; negative on land.
+func water_at(p: Vector2) -> float:
+	return _read(_water, p) if _read(_isle, p) < 0.0 else -1.0
+
+
+func is_open(w: Dictionary) -> bool:
+	return w["kind"] != "ferry" and (w["open"] == "" or w["open"] == tide or (w["open"] == "freed" and freed))
+
+
+## Works out how high each way runs. Call again when the water has moved: the floating ones go with it.
+func refit() -> void:
+	for w in ways:
+		w["y"] = _profile(w)
+
+
+func _profile(w: Dictionary) -> PackedFloat32Array:
+	var line: PackedVector2Array = w["line"]
+	var at: PackedFloat32Array = w["at"]
+	var y := PackedFloat32Array()
+	y.resize(line.size())
+	var dry := PackedInt32Array()
+	for i in line.size():
+		if space_at(line[i]) >= 0:
+			y[i] = maxf(LAND, height(line[i]))
+			dry.append(i)
+		elif water_at(line[i]) <= 0.0:
+			y[i] = height(line[i])
+			dry.append(i)
+	for i in line.size():
+		if dry.has(i):
+			continue
+		var before := -1
+		var after := -1
+		for k in dry:
+			if k < i:
+				before = k
+			elif after < 0:
+				after = k
+		var ya := y[before] if before >= 0 else (y[after] if after >= 0 else LAND)
+		var yb := y[after] if after >= 0 else ya
+		var from := at[i] - at[before] if before >= 0 else 999.0
+		var to := at[after] - at[i] if after >= 0 else 999.0
+		if w["kind"] == "planks" or w["kind"] == "mud path":
+			var rest := height(line[i])
+			if w["kind"] == "planks":
+				# a path that is only open at one tide is tied down at it; the others ride up and down
+				var ride := minf(level, LEVELS[w["open"]]) if LEVELS.has(w["open"]) else level
+				rest = maxf(rest, ride + FLOAT)
+			y[i] = lerpf(ya, rest, smoothstep(0.0, RAMP, from)) if from < to else lerpf(yb, rest, smoothstep(0.0, RAMP, to))
+		else:
+			var t := from / (from + to) if before >= 0 and after >= 0 else 0.5
+			y[i] = lerpf(ya, yb, t) + (0.7 * sin(PI * t) if w["kind"] == "bridge" and before >= 0 and after >= 0 else 0.0)
+	return y
+
+
+## The open space at p, or -1.
+func space_at(p: Vector2) -> int:
+	for i in spaces.size():
+		if (spaces[i]["box"] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, spaces[i]["line"]):
+			return i
+	return -1
+
+
+## How high a way's deck is at p, or -INF off it.
+func deck(w: Dictionary, p: Vector2, spare := 0.0) -> float:
+	if not (w["box"] as Rect2).has_point(p):
+		return -INF
+	var line: PackedVector2Array = w["line"]
+	var best := float(w["w"]) * 0.5 - spare
+	var y := -INF
+	for i in line.size() - 1:
+		var q := Geometry2D.get_closest_point_to_segment(p, line[i], line[i + 1])
+		var d := p.distance_to(q)
+		if d <= best:
+			best = d
+			y = lerpf(w["y"][i], w["y"][i + 1], line[i].distance_to(q) / maxf(line[i].distance_to(line[i + 1]), 0.001))
+	return y
+
+
+## Where Pip's feet go at p.
+func stand(p: Vector2) -> float:
+	var y := height(p)
+	if space_at(p) >= 0:
+		y = maxf(y, LAND + LIFT + 0.08)
+	for w in ways:
+		if is_open(w):
+			y = maxf(y, deck(w, p) + LIFT)
+	return y
+
+
+## May Pip stand here now? Anywhere on land, and over water only on a way or a space.
+func can_walk(p: Vector2) -> bool:
+	if p.x < 0.3 or p.y < 0.3 or p.x > size.x - 0.3 or p.y > size.y - 0.3 or house_at(p, 0.35) >= 0:
+		return false
+	if water_at(p) < WET or space_at(p) >= 0:
+		return true
+	for w in ways:
+		if is_open(w) and deck(w, p, 0.15) > -INF:
+			return true
+	return false
+
+
+func house_at(p: Vector2, grow := 0.0) -> int:
+	for i: int in _bins.get(Vector2i(floori(p.x / 8.0), floori(p.y / 8.0)), PackedInt32Array()):
+		var h := houses[i]
+		var q := (p - (h["c"] as Vector2)).rotated(-float(h["a"]))
+		if absf(q.x) < float(h["w"]) * 0.5 + grow and absf(q.y) < float(h["d"]) * 0.5 + grow:
+			return i
+	return -1
+
+
+func pin(id: String) -> Vector2:
+	for p in pins:
+		if p["id"] == id:
+			return Vector2(p["x"], p["y"])
+	return Vector2.ZERO
+
+
+func way(id_or_name: String) -> Dictionary:
+	for w in ways:
+		if w["id"] == id_or_name or w["name"] == id_or_name:
+			return w
+	return {}
+
+
+# --- Drawing it, plain --------------------------------------------------------------------------------------------------------
+
+func ground_mesh() -> ArrayMesh:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var c := PackedColorArray()
+	var idx := PackedInt32Array()
+	v.resize(_nx * _nz)
+	n.resize(_nx * _nz)
+	c.resize(_nx * _nz)
+	for z in _nz:
+		for x in _nx:
+			var i := z * _nx + x
+			var y := _height[i]
+			v[i] = Vector3(x - MARGIN, y, z - MARGIN)
+			n[i] = Vector3(_height[z * _nx + maxi(x - 1, 0)] - _height[z * _nx + mini(x + 1, _nx - 1)], 2.0,
+					_height[maxi(z - 1, 0) * _nx + x] - _height[mini(z + 1, _nz - 1) * _nx + x]).normalized()
+			c[i] = Color(0.42, 0.37, 0.31) if y < 0.55 else (Color(0.55, 0.52, 0.44) if y < 1.15 else Color(0.49, 0.52, 0.47).lerp(Color(0.60, 0.61, 0.53), clampf((y - LAND) / 5.0, 0.0, 1.0)))
+	idx.resize((_nx - 1) * (_nz - 1) * 6)
+	var k := 0
+	for z in _nz - 1:
+		for x in _nx - 1:
+			var i := z * _nx + x
+			for j: int in [i, i + 1, i + _nx, i + 1, i + _nx + 1, i + _nx]:
+				idx[k] = j
+				k += 1
+	return _mesh(v, n, c, idx)
+
+
+func _mesh(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, idx: PackedInt32Array) -> ArrayMesh:
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = n
+	a[Mesh.ARRAY_COLOR] = c
+	a[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return m
+
+
+## A way as a strip that follows the ground, with sides where it stands clear of it.
+func way_mesh(w: Dictionary, colour: Color) -> ArrayMesh:
+	var over := LIFT + 0.004 * ways.find(w)   # each a hair above the last, so two that cross don't flicker
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var line: PackedVector2Array = w["line"]
+	var half := float(w["w"]) * 0.5
+	var rows: Array[PackedVector3Array] = []
+	for i in line.size():
+		var dir := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
+		var side := Vector2(-dir.y, dir.x)
+		if i > 0:   # short steps, so the strip hugs a slope
+			var prev := line[i - 1]
+			var pd := (line[i] - line[maxi(i - 2, 0)]).normalized()
+			var ps := Vector2(-pd.y, pd.x)
+			var steps := maxi(1, ceili(prev.distance_to(line[i])))
+			for k in range(1, steps):
+				var t := float(k) / steps
+				rows.append(_row(prev.lerp(line[i], t), ps.lerp(side, t).normalized(), half, lerpf(w["y"][i - 1], w["y"][i], t), over))
+		rows.append(_row(line[i], side, half, w["y"][i], over))
+	for r in rows.size() - 1:
+		var a := rows[r]
+		var b := rows[r + 1]
+		for k in a.size() - 1:
+			_quad(st, a[k], a[k + 1], b[k + 1], b[k], colour)
+		var down := Vector3.DOWN * (0.35 if w["kind"] != "street" else 0.8)
+		_quad(st, a[0] + down, a[0], b[0], b[0] + down, colour.darkened(0.35))
+		_quad(st, a[-1], a[-1] + down, b[-1] + down, b[-1], colour.darkened(0.35))
+	st.generate_normals()   # the material draws both sides, so whichever way round a face is, it is lit
+	return st.commit()
+
+
+func _row(p: Vector2, side: Vector2, half: float, y: float, over: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var n := maxi(2, ceili(half * 2.0))
+	for k in n + 1:
+		var q := p + side * lerpf(-half, half, float(k) / n)
+		out.append(Vector3(q.x, maxf(y, height(q)) + over, q.y))
+	return out
+
+
+func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, colour: Color) -> void:
+	st.set_smooth_group(-1)
+	for q: Vector3 in [a, b, c, a, c, d]:
+		st.set_color(colour)
+		st.add_vertex(q)
+
+
+## An open space: paving at the town's height, walled down into whatever is below.
+func space_mesh(s: Dictionary, colour: Color) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var line: PackedVector2Array = s["line"]
+	var y := LAND + LIFT + 0.08
+	for i in Geometry2D.triangulate_polygon(line):
+		st.set_smooth_group(-1)
+		st.set_color(colour)
+		st.add_vertex(Vector3(line[i].x, y, line[i].y))
+	for i in line.size():
+		var a := line[i]
+		var b := line[(i + 1) % line.size()]
+		for flip in 2:
+			var p := a if flip == 0 else b
+			var q := b if flip == 0 else a
+			_quad(st, Vector3(p.x, y, p.y), Vector3(q.x, y, q.y), Vector3(q.x, BED, q.y), Vector3(p.x, BED, p.y), colour.darkened(0.35))
+	st.generate_normals()   # the material draws both sides, so whichever way round a face is, it is lit
+	return st.commit()
+
+
+## Every house as a box with a pitched roof, in one mesh.
+func houses_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for h in houses:
+		var c: Vector2 = h["c"]
+		var y: float = h["y"]
+		var hw := float(h["w"]) * 0.5
+		var hd := float(h["d"]) * 0.5
+		var top := y + float(h["h"])
+		var named: bool = h["name"] != ""
+		var wall := Color(0.58, 0.40, 0.35) if named else Color(0.70, 0.69, 0.67).darkened(fposmod(c.x * 0.37, 0.12))
+		var roof := wall.darkened(0.3)
+		var at := func(i: float, j: float, yy: float) -> Vector3:
+			var q := c + Vector2(i, j).rotated(float(h["a"]))
+			return Vector3(q.x, yy, q.y)
+		var foot := y - 2.5
+		for e: Array in [[-hw, -hd, hw, -hd], [hw, -hd, hw, hd], [hw, hd, -hw, hd], [-hw, hd, -hw, -hd]]:
+			_quad(st, at.call(e[0], e[1], top), at.call(e[2], e[3], top), at.call(e[2], e[3], foot), at.call(e[0], e[1], foot), wall)
+		var o := 0.5
+		var ridge := top + hd * 0.9
+		_quad(st, at.call(-hw - o, 0.0, ridge), at.call(hw + o, 0.0, ridge), at.call(hw + o, -hd - o, top - 0.3), at.call(-hw - o, -hd - o, top - 0.3), roof)
+		_quad(st, at.call(hw + o, 0.0, ridge), at.call(-hw - o, 0.0, ridge), at.call(-hw - o, hd + o, top - 0.3), at.call(hw + o, hd + o, top - 0.3), roof)
+		for s: float in [-1.0, 1.0]:
+			_quad(st, at.call(hw * s, 0.0, ridge - 0.3), at.call(hw * s, hd * s, top), at.call(hw * s, 0.0, top), at.call(hw * s, -hd * s, top), wall)
+	st.generate_normals()   # the material draws both sides, so whichever way round a face is, it is lit
+	return st.commit()

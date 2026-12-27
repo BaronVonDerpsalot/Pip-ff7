@@ -1,6 +1,6 @@
 # The town map tool: designing towns from above
 
-A design for the user to correct, 2026-12-26 (THE-347). The tool is built: `../recipes/town-map.md` (THE-348). The grey test is not (THE-349). It replaces the map board for laying out towns,
+A design for the user to correct, 2026-12-26 (THE-347). The tool is built: `../recipes/town-map.md` (THE-348). So is the grey test (THE-349), as a scene of its own rather than inside the town builder: same recipe. It replaces the map board for laying out towns,
 because the board only knows a centre with tails, and `tools/district3d/layout.py` turns every place into a disc with its
 streets spread evenly round it. That is why Wickwater's districts look alike. Wickwater stays as it is, and the old board
 stays untouched as the story notebook.

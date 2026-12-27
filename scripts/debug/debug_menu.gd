@@ -463,6 +463,7 @@ func _game_rows() -> Array[Dictionary]:
 			rows.append(_jump(path.get_file().get_basename().capitalize(), path, false))
 	rows.append(_header("Being tried out"))
 	rows.append(_jump("Kart test drive", "res://scenes/kart/kart_test.tscn", false))
+	rows.append(_jump("The Divide, plain grey", "res://scenes/grey/the_divide.tscn", false))
 	return rows
 
 
