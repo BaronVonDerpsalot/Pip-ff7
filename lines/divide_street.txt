@@ -1,8 +1,8 @@
 # What strangers say in The Divide (THE-353). Same format as lines/street_talk.txt, and the same rule: Pip hears ONE of these,
-# with nothing before it, so each says what it's about and makes one joke. NOT WIRED IN YET, and kept apart from
+# with nothing before it, so each says what it's about and makes one joke. Kept apart from
 # street_talk.txt so none of it turns up in Wickwater. Brainstorm wording, not canon.
-# `in:` is a bank, west (the Archduke's, mud) or east (the Duchess's, flooded). `when:` uses divide_bridge, a made-up flag for
-# "the bridge is down"; whoever wires this gives it its real name.
+# `in:` is a bank, west (the Archduke's, mud) or east (the Duchess's, flooded). `when:` uses divide_bridge, the flag for
+# "the bridge is down" (DivideFolk.BRIDGE).
 
 == divide_anytime
 I came out for some bread. That was an hour ago. I've had three conversations, and no bread.

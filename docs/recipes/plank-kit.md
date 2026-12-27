@@ -44,6 +44,7 @@ The user, on the first version: "not particularly Ghibli...y". What brought it n
 places a house by hand: redraw the map, bake it, and it fills itself.
 - **The files:** `python3 tools/plank_kit/build.py game` writes `assets/houses/tidesend/` (the models, the one picture, and `kit.json`, whose `rows` say where each strip of the picture lies).
   Then import, `python3 tools/art/model_textures.py`, import again.
+- **Front doors:** `kit.json`'s `fronts` says where each model's doors are, so Pip can knock (`town-folk.md`). `game` writes them; `build.py doors` writes only those.
 - **Colours are chosen in the game.** A face names a slot (wall, trim, roof), and `plank_houses.gdshader` looks up which strip of the
   picture that is for the skin. A new skin in `parts.SKINS` costs no new model.
 - **A plot gets** the model that fills it best at 0.93 to 1.3 of its size, not one a neighbour has, with its front to the nearest street and

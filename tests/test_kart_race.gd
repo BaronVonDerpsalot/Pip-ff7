@@ -42,6 +42,8 @@ func test_the_race_in_the_divide() -> void:
 	await host.race({"plan": "low", "autopilot": true, "auto_who": {"pace": 1.0, "cut": "always", "effort": 1.0, "drifts": true}})
 	var game := host.game
 	check(game != null and game.racers.size() == 4, "no race")
+	var folk: DivideFolk = town.folk
+	check(folk.away and not folk.is_visible_in_tree(), "somebody is out on race day")
 	if game != null:
 		game.set_process(false)
 		for plan: String in ["low", "high", "turn"]:
@@ -55,6 +57,7 @@ func test_the_race_in_the_divide() -> void:
 		MinigameLink.leave()
 	check(host.game == null and not town.held and town.pip.visible, "the town wasn't given back")
 	check(Vector2(town.pip.position.x - stood.x, town.pip.position.z - stood.z).length() < 0.5, "Pip isn't where he was")
+	check(not folk.away and folk.is_visible_in_tree() and not town.ground.freed, "the people or the gate aren't as they were")
 	check(host._hidden.is_empty() and host._combed.is_empty(), "something is still put away")
 	town.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(KartMemory.path))

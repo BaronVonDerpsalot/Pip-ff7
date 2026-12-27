@@ -1,0 +1,849 @@
+class_name DivideFolk
+extends TownFolk
+## Who lives in The Divide (docs/plans/divide-story.md) and what they are up to: where each stands, what they say when, the props they need,
+## and four little scenes: both cousins greeting Pip, Tolliver's two bribes, and the purple swirl coming out of each cousin and going back in.
+## The Jammed Gate quest, its scenes and the washing minigame aren't here: their talks in lines/divide.txt wait for that job.
+
+const LINES := "res://lines/divide.txt"
+const STREET := "res://lines/divide_street.txt"
+const STRANGERS := 30
+const BRIDGE := "divide_bridge"          ## the flag for "the gate is down"
+const ARRIVE := Vector2(24, 226)         ## on the causeway, where the cousins see him
+const MIDDLE := 104.0                    ## west of this is the Archduke's
+const PURPLE := Color(0.50, 0.12, 0.78)
+const WOOD := Color("7d6248")
+const CHALK := Color("f6f4ec")
+const LOOKS_HERE: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2, 0.0], ["otter", "", 1.2, 0.0], ["frog", "toad_grump", 1.05, 0.0], ["frog_granny", "", 1.0, 0.0],
+		["newt", "", 1.1, 0.0], ["frog_slim", "", 1.25, 0.08], ["frog", "", 1.15, 0.12], ["hedgehog", "", 1.0, 0.0], ["squirrel_lady", "", 1.15, 0.0], ["frog_slim", "", 1.05, 0.9],
+		["squirrel_gent", "", 1.2, 0.0], ["frog_granny", "", 0.95, 0.1]]
+
+var turned := false                      ## the tide has turned since he came
+var flooded := false
+var _blocks := {}                        ## block model -> {node, trail}
+var _arrived := false
+var _bribe_ready := INF
+var _swirl: MeshInstance3D
+var _flash := OmniLight3D.new()
+var _flare: MeshInstance3D
+var _sign: Node3D
+var _shades := {}
+var _counter := Vector3.ZERO
+var _counter_way := Vector3.ZERO
+
+
+func _init(for_town: Node3D) -> void:
+	super(for_town)
+	lines = LINES
+	looks = LOOKS_HERE
+	_sets = StreetTalk.read(STREET)
+
+
+func _ready() -> void:
+	super()
+	for p in (town.get("_houses") as PlankHouses).placed:
+		if p.has("node"):
+			_blocks[p["model"]] = {"node": p["node"]}
+	for c in (town.get("_houses") as PlankHouses).climbs:
+		_blocks[c["model"]]["trail"] = c["trail"]
+	_make_swirl()
+	bridge_moved()
+	_cousins()
+	_landing()
+	_fifteen()
+	_far_bank()
+	var long_ones := (town.get("_houses") as PlankHouses).climbs.filter(func(c: Dictionary) -> bool: return c["model"] == "longhouse")
+	add_upstairs(long_ones, 2)
+	add(STRANGERS)
+
+
+## The gate has come down, or jammed again: the town talks about something else.
+func bridge_moved() -> void:
+	GameState.set_flag(BRIDGE, ground.freed)
+	for n in folk:
+		n.erase("saying")
+
+
+func tide_moved() -> void:
+	turned = true
+	flooded = flooded or ground.tide == "high"
+
+
+func side_of(n: Dictionary) -> String:
+	return n.get("side", "west" if (n["pos"] as Vector3).x < MIDDLE else "east")
+
+
+func door_talk() -> String:
+	return "dv_door_"
+
+
+# --- Finding places -----------------------------------------------------------------------------------------------------------------
+
+func _on(at: Vector2) -> Vector3:
+	return Vector3(at.x, ground.stand(at, -INF), at.y)
+
+
+static func _towards(from: Vector2, to: Vector2) -> float:
+	return atan2(to.x - from.x, to.y - from.y)
+
+
+## A stop on the ground: where, what they look at, what they do there and for how long.
+func _stop(at: Vector2, look: Vector2, clip := STAND, secs := 25.0) -> Dictionary:
+	return {"at": _on(at), "turn": _towards(at, look), "clip": clip, "secs": secs}
+
+
+func _in(block: String, x: float, y: float, z: float) -> Vector3:
+	return (_blocks[block]["node"] as Node3D).global_transform * Vector3(x, y, z)
+
+
+## A stop on a block's walkway, in the block's own metres. `turn` 0 looks out from the wall.
+func _up(block: String, x: float, y: float, z: float, turn := 0.0, clip := STAND, secs := 30.0) -> Dictionary:
+	return {"at": _in(block, x, y, z), "turn": (_blocks[block]["node"] as Node3D).rotation.y + turn, "clip": clip, "secs": secs}
+
+
+## Along the block's own stairs from one spot to another.
+func _by_stairs(block: String, from: Vector3, to: Vector3) -> PackedVector3Array:
+	var trail: PackedVector3Array = _blocks[block]["trail"]
+	var ends: Array = []
+	for p: Vector3 in [from, to]:
+		var on: Array[int] = []
+		for i in trail.size() - 1:
+			if Geometry3D.get_closest_point_to_segment(p, trail[i], trail[i + 1]).distance_to(p) < 0.9:
+				on.append(i)
+		ends.append(on)
+	var best := Vector2i(-1, -1)
+	for a: int in ends[0]:
+		for b: int in ends[1]:
+			if best.x < 0 or absi(a - b) < absi(best.x - best.y):
+				best = Vector2i(a, b)
+	var path := PackedVector3Array([from])
+	if best.x >= 0:
+		path.append(Geometry3D.get_closest_point_to_segment(from, trail[best.x], trail[best.x + 1]))
+		var i := best.x
+		while i != best.y:
+			path.append(trail[i + 1] if best.y > best.x else trail[i])
+			i += signi(best.y - best.x)
+		path.append(Geometry3D.get_closest_point_to_segment(to, trail[best.y], trail[best.y + 1]))
+	path.append(to)
+	return path
+
+
+# --- Things made by script ----------------------------------------------------------------------------------------------------------
+
+func _shade(colour: Color) -> ShaderMaterial:
+	if not _shades.has(colour):
+		var m := ShaderMaterial.new()
+		m.shader = KitCreature.TOON
+		m.set_shader_parameter("use_texture", false)
+		m.set_shader_parameter("base_colour", colour)
+		var line := ShaderMaterial.new()
+		line.shader = KitCreature.HULL
+		line.set_shader_parameter("thickness", 0.014)
+		m.next_pass = line
+		_shades[colour] = m
+	return _shades[colour]
+
+
+func _thing(mesh: Mesh, colour: Color, at: Vector3, turn := Vector3.ZERO, parent: Node3D = self) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = _shade(colour)
+	mi.position = at
+	mi.rotation = turn
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 60.0
+	parent.add_child(mi)
+	return mi
+
+
+func _box(dims: Vector3, colour: Color, at: Vector3, turn := Vector3.ZERO, parent: Node3D = self) -> MeshInstance3D:
+	var b := BoxMesh.new()
+	b.size = dims
+	return _thing(b, colour, at, turn, parent)
+
+
+func _pole(r: float, r2: float, tall: float, colour: Color, at: Vector3, turn := Vector3.ZERO, parent: Node3D = self) -> MeshInstance3D:
+	var c := CylinderMesh.new()
+	c.bottom_radius = r
+	c.top_radius = r2
+	c.height = tall
+	c.radial_segments = 10
+	c.rings = 1
+	return _thing(c, colour, at, turn, parent)
+
+
+## A board on two legs with words on it, looking `turn`.
+func _board(words: String, at: Vector3, turn: float, wide := 1.7) -> Node3D:
+	var s := Node3D.new()
+	s.position = at
+	s.rotation.y = turn
+	add_child(s)
+	for x: float in [-0.36, 0.36]:
+		_box(Vector3(0.09, 1.5, 0.09), WOOD, Vector3(x * wide, 0.75, 0), Vector3.ZERO, s)
+	_box(Vector3(wide, 0.78, 0.07), Color("efe2bd"), Vector3(0, 1.45, 0.05), Vector3(0, 0, 0.03), s)
+	var l := Label3D.new()
+	l.text = words
+	l.font = UIStyle.menu_font()
+	l.font_size = 44
+	l.pixel_size = 0.0036
+	l.width = wide / 0.0036 * 0.9
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.line_spacing = -8.0
+	l.outline_size = 0
+	l.modulate = Color("4a2c22")
+	l.position = Vector3(0, 1.45, 0.095)
+	l.rotation.z = 0.03
+	s.add_child(l)
+	return s
+
+
+# --- The cousins ---------------------------------------------------------------------------------------------------------------------
+
+const DUKE := {"creature": "frog", "skin": "croaksworth", "height": 1.55, "width": 0.72, "outfit": "archduke", "eyes": true}
+const DUKES_MAN := {"creature": "frog", "height": 1.3, "width": 0.76, "outfit": "archduke_servant", "named": false}
+const DUCHESS := {"creature": "frog", "skin": "spawnbury", "height": 1.08, "width": 1.25, "outfit": "duchess", "eyes": true}
+const DUCHESSS_MAID := {"creature": "frog", "skin": "bulratha", "height": 0.95, "width": 1.15, "outfit": "duchess_servant", "named": false}
+const TOLLIVER := {"creature": "teeterlow", "height": 1.55, "tint": Color(0.82, 0.9, 1.0)}
+const DILLY := {"creature": "otter", "height": 1.15, "outfit": "cap"}
+const NETTLE := {"creature": "mouse_child", "height": 0.92, "bright": 1.05, "tint": Color(1.0, 0.76, 0.56), "outfit": "vole"}
+const ORRIN := {"creature": "frog", "skin": "toad_grump", "height": 1.0, "width": 1.1, "outfit": "cap"}
+const MAUDIE := {"creature": "frog", "skin": "toad_grump", "height": 0.94, "width": 1.0, "hue": 0.03, "bright": 1.2, "outfit": "straw"}
+const PLASHETT := {"creature": "newt", "height": 1.0, "outfit": "beret"}
+const OAKES := {"creature": "otter", "height": 1.02, "bright": 1.25, "rich": 0.45, "outfit": "captain"}
+const PELL := {"creature": "squirrel_gent", "height": 0.95}
+const CUTHBERT := {"creature": "frog_slim", "height": 1.12, "hue": 0.93, "outfit": "beret"}
+
+func _cousins() -> void:
+	var over := Vector2(150, 190)
+	person("archduke", DUKE, [_stop(Vector2(70, 204), ARRIVE, "talk_hip", 40.0), _stop(Vector2(76, 194), over, "argue", 30.0), _stop(Vector2(62, 188), over, STAND, 30.0)])
+	person("archduke_servant", DUKES_MAN, [_stop(Vector2(72.6, 203.4), Vector2(66, 206), STAND, 42.0), _stop(Vector2(74, 197), Vector2(76, 194), STAND, 30.0), _stop(Vector2(60.5, 190), Vector2(62, 188), STAND, 30.0)])["side"] = "west"
+	var west := Vector2(80, 190)
+	person("duchess", DUCHESS, [_stop(Vector2(151, 200), Vector2(100, 215), "talk_hip", 40.0), _stop(Vector2(151, 188), west, "argue", 30.0), _stop(Vector2(153, 174), west, STAND, 30.0)])
+	person("duchess_servant", DUCHESSS_MAID, [_stop(Vector2(153, 201.5), Vector2(151, 200), STAND, 42.0), _stop(Vector2(153, 190), Vector2(151, 188), STAND, 30.0), _stop(Vector2(155, 175.5), Vector2(153, 174), STAND, 30.0)])["side"] = "east"
+
+
+func _landing() -> void:
+	# the toll hut's counter, in front of its door
+	var hut := {}
+	for d in (town.get("_houses") as PlankHouses).doors:
+		if hut.is_empty() or (d["at"] as Vector3).distance_to(Vector3(32, 1.4, 208)) < (hut["at"] as Vector3).distance_to(Vector3(32, 1.4, 208)):
+			hut = d
+	var out: Vector2 = hut["out"]
+	var door := Vector2(hut["at"].x, hut["at"].z)
+	var turn := atan2(out.x, out.y)
+	var desk := door + out * 3.3
+	_counter = _on(desk)
+	_counter_way = Vector3(out.x, 0, out.y)
+	var c := Node3D.new()
+	c.position = _counter
+	c.rotation.y = turn
+	add_child(c)
+	_box(Vector3(2.0, 0.1, 0.62), Color("9a7650"), Vector3(0, 0.78, 0), Vector3.ZERO, c)
+	_box(Vector3(1.8, 0.74, 0.44), WOOD, Vector3(0, 0.37, 0), Vector3.ZERO, c)
+	_box(Vector3(0.4, 0.05, 0.3), CHALK, Vector3(-0.45, 0.85, 0.02), Vector3(0, 0.2, 0), c)   # his book, "Weather"
+	_pole(0.07, 0.06, 0.12, Color("394a6b"), Vector3(-0.1, 0.89, -0.1), Vector3.ZERO, c)
+	person("tolliver", TOLLIVER, [_stop(door + out * 2.35, desk + out, STAND)])["reach"] = 1.0
+	var side := out.orthogonal()
+	person("bribe_west", DUKES_MAN, [_stop(desk + side * 5.0 + out * 1.0, desk, STAND)])["side"] = "west"
+	person("bribe_east", DUCHESSS_MAID, [_stop(desk - side * 5.0 + out * 1.4, desk, STAND)])["side"] = "east"
+	# the ferry
+	var line: PackedVector2Array = ground.way("ferry")["line"]
+	person("dilly", DILLY, [_ferry_stop(line[0], line[-1])])
+
+
+## Dilly pulls the rope: she is aboard while it moves, and then on whichever bank it stopped at.
+func ferry_moves(off: bool, boat: Node3D, berth: float) -> void:
+	var n := who("dilly")
+	n["aboard"] = boat if off else null
+	if off:
+		n["clip"] = "pull"
+		return
+	n["clip"] = STAND
+	var line: PackedVector2Array = ground.way("ferry")["line"]
+	var s := _ferry_stop(line[0], line[-1]) if berth < 0.5 else _ferry_stop(line[-1], line[0])
+	n["stops"] = [s] as Array[Dictionary]
+	n["turn"] = s["turn"]
+	(n["body"] as Node3D).position = s["at"]
+	n["pos"] = s["at"]
+	n["until"] = INF
+
+
+func tick(delta: float, cam: Camera3D, pip: Vector3) -> void:
+	super(delta, cam, pip)
+	var n := who("dilly")
+	if n.get("aboard") != null and not away:
+		var boat: Node3D = n["aboard"]
+		(n["body"] as Node3D).position = boat.global_transform * Vector3(1.5, 0.27, 0.55)
+		n["pos"] = (n["body"] as Node3D).position
+		n["turn"] = boat.global_rotation.y + PI * 0.5
+
+
+func _ferry_stop(end: Vector2, far: Vector2) -> Dictionary:
+	var at := end
+	for r in 14:
+		for k in 16:
+			var p := end + Vector2.from_angle(TAU * k / 16.0) * r * 0.5
+			if ground.can_walk(p) and ground.house_at(p, 0.6) < 0 and ground.water_at(p) < -0.3:
+				return _stop(p, p * 2.0 - far, STAND)
+	return _stop(at, far)
+
+
+# --- The Leaning Fifteen --------------------------------------------------------------------------------------------------------------
+
+func _fifteen() -> void:
+	const T := "tenement"
+	var node: Node3D = _blocks[T]["node"]
+	# Nettle and the washing, one floor up
+	person("nettle", NETTLE,
+			[_up(T, -1.35, 2.67, 2.25, -1.4, "pick_high", 26.0), _up(T, -3.0, 2.68, 2.35, 2.9, "scratch", 14.0)])
+	var rope := Vector3(-3.24, 4.05, 2.02)
+	_box(Vector3(1.7, 0.03, 0.03), Color("cbb58c"), rope, Vector3.ZERO, node)
+	var cloths: Array[Color] = [Color("b8483f"), Color("f2ead6"), Color("4f7f8c"), Color("d9a02b"), Color("f2ead6")]
+	for i in cloths.size():
+		var long := 0.5 if i % 2 == 0 else 0.34
+		_box(Vector3(0.26, long, 0.03), cloths[i], rope + Vector3(-0.68 + i * 0.34, -long * 0.5, 0.0), Vector3(0.06, 0, 0.04 * (i % 3 - 1)), node)
+	_pole(0.03, 0.04, 1.75, WOOD, Vector3(-3.05, 3.52, 2.2), Vector3(-0.12, 0, 0.05), node)
+	# the Sopwells, and the chalk line between them: over the boards, up the wall and across the clock
+	const LINE := -2.45
+	person("orrin", ORRIN,
+			[_up(T, LINE - 0.75, 4.88, 2.3, 0.35, STAND, 70.0), _up(T, LINE - 0.95, 4.88, 2.35, 0.1, "headache", 30.0)])
+	var home := _up(T, LINE + 0.75, 4.88, 2.25, -0.35, "talk", 70.0)
+	var out_at := _up(T, -0.4, 2.67, 2.3, -1.5, "talk", 45.0)
+	out_at["path"] = _by_stairs(T, home["at"], out_at["at"])
+	home["path"] = _by_stairs(T, out_at["at"], home["at"])
+	person("maudie", MAUDIE, [home, out_at])
+	_box(Vector3(0.07, 0.02, 1.25), CHALK, Vector3(LINE, 4.90, 2.46), Vector3(0, 0.05, 0), node)
+	_box(Vector3(0.07, 1.9, 0.02), CHALK, Vector3(LINE, 5.83, 1.9), Vector3(0, 0, 0.02), node)
+	_pole(0.24, 0.24, 0.07, CHALK, Vector3(LINE, 6.25, 1.94), Vector3(PI * 0.5, 0, 0), node)
+	_box(Vector3(0.05, 0.5, 0.02), Color("a9a596"), Vector3(LINE, 6.25, 1.99), Vector3.ZERO, node)
+	_box(Vector3(0.03, 0.17, 0.02), Color("2b2622"), Vector3(LINE - 0.05, 6.3, 2.0), Vector3(0, 0, 0.7), node)
+	_box(Vector3(0.03, 0.12, 0.02), Color("2b2622"), Vector3(LINE + 0.05, 6.24, 2.0), Vector3(0, 0, -1.4), node)
+	# Reader Plashett, in the bath
+	var bath := Vector3(-3.55, 7.12, 2.45)
+	person("plashett", PLASHETT, [_up(T, bath.x, bath.y + 0.05, bath.z - 0.05, 1.2, "sit_floor")])["reach"] = 0.4
+	for r: Array in [[0.62, 0.0, 0.5, Color("b9c3c4")], [0.66, 0.5, 0.06, Color("8f9a9c")]]:
+		var tub := _pole(float(r[0]) - 0.06, r[0], r[2], r[3], bath + Vector3(0, float(r[1]) + float(r[2]) * 0.5, 0), Vector3.ZERO, node)
+		(tub.mesh as CylinderMesh).cap_top = false
+		(tub.mesh as CylinderMesh).cap_bottom = float(r[1]) == 0.0
+		tub.scale = Vector3(1.0, 1.0, 0.72)
+		var inside := (_shade(r[3]) as ShaderMaterial).duplicate() as ShaderMaterial
+		tub.material_override = inside
+	var suds := _pole(0.58, 0.58, 0.02, Color("cfe6e8"), bath + Vector3(0, 0.40, 0), Vector3.ZERO, node)
+	suds.scale = Vector3(1.0, 1.0, 0.72)
+	for i in 14:
+		var ball := SphereMesh.new()
+		ball.radius = 0.05 + 0.03 * (i % 3)
+		ball.height = ball.radius * 2.0
+		ball.radial_segments = 8
+		ball.rings = 4
+		var a := i * 2.4
+		_thing(ball, Color("f4fbfb"), bath + Vector3(sin(a) * 0.45, 0.43, cos(a) * 0.3), Vector3.ZERO, node)
+	# Captain Oakes and her telescope, at the end of the top floor
+	person("oakes", OAKES, [_up(T, -3.75, 9.32, 2.3, 0.5, STAND)])
+	var foot := Vector3(-3.45, 9.32, 2.86)
+	for k in 3:
+		_pole(0.025, 0.02, 1.0, WOOD, foot + Vector3(sin(TAU * k / 3.0) * 0.14, 0.45, cos(TAU * k / 3.0) * 0.14), Vector3(-cos(TAU * k / 3.0) * 0.28, 0, sin(TAU * k / 3.0) * 0.28), node)
+	_pole(0.055, 0.08, 0.75, Color("c79a3f"), foot + Vector3(0, 1.0, 0.0), Vector3(PI * 0.5 + 0.18, 0.4, 0), node)
+	# Pell, over the edge of the roof
+	var pell := person("pell", PELL, [_up(T, -0.6, 11.35, 2.75, 0.0, "sit_talk")])
+	pell["over"] = 3.0
+	pell["reach"] = 0.6
+	var name_board := _in(T, -3.6, 0.0, 5.0)
+	name_board.y = ground.stand(Vector2(name_board.x, name_board.z), -INF)
+	_board("THE LEANING FIFTEEN", name_board, node.rotation.y, 1.9)
+	to_read.append({"at": name_board, "talk": "dv_fifteen_sign"})
+
+
+# --- The Duchess's bank ---------------------------------------------------------------------------------------------------------------
+
+func _far_bank() -> void:
+	var at := Vector2(173, 148.7)
+	person("cuthbert", CUTHBERT, [_stop(at, at + Vector2(0.3, -1.6), "pick_high", 20.0), _stop(at + Vector2(-2.6, 0.2), at + Vector2(-3, 6), "look_about", 14.0)])
+	var spot := at + Vector2(0.3, -1.5)
+	_board("OLDER THAN THAT ONE", _on(spot), _towards(spot, at + Vector2(0, 3)), 1.9)
+	var west := Vector2(35.4, 107.6)
+	_board("OLDEST BRIDGE IN TOWN", _on(west), _towards(west, west + Vector2(2, 3)), 1.9)
+	var wet := at + Vector2(-6.0, -2.2)
+	_board("WET PAINT", _on(wet), _towards(wet, wet + Vector2(0.5, 3)), 1.2)
+	_pole(0.15, 0.17, 0.28, Color("7d8a8c"), _on(at + Vector2(0.4, 0.9)) + Vector3.UP * 0.14)
+	_pole(0.14, 0.14, 0.02, Color("4a2c22"), _on(at + Vector2(0.4, 0.9)) + Vector3.UP * 0.28)
+	# nine small frogs and a bucket on the warren's steps
+	const W := "warren"
+	var first := true
+	for i in 9:
+		var z := 5.4 - (i / 2) * 0.42       # two by two up the steps, with room to pass between them, and the last one at the top
+		var x := (-0.62 if i % 2 == 0 else 0.62) + 0.06 * sin(i * 3.0)
+		var spot3 := _in(W, x, clampf(0.45 * (5.55 - z) / 1.45, 0.05, 0.47), z)
+		var small := {"creature": "tadpole" if i == 8 else "frog", "height": 0.42 + 0.05 * (i % 4), "hue": [0.9, 0.95, 0.0, 0.86, 0.03][i % 5]}
+		var n := person("mudges" if first else "mudge_%d" % i, small, [{"at": spot3, "turn": (_blocks[W]["node"] as Node3D).rotation.y + 0.25 * sin(i * 2.0), "clip": ["sit", "sit_talk", "sit_clap", "sit"][i % 4]}])
+		n["mudge"] = true
+		n["small"] = true
+		n["reach"] = 0.4
+		first = false
+	var pail := _in(W, -1.35, 0.0, 5.5)
+	pail.y = ground.stand(Vector2(pail.x, pail.z), -INF)
+	_pole(0.15, 0.2, 0.34, Color("8f9a9c"), pail + Vector3.UP * 0.17)
+	var rod := Node3D.new()   # in the first one's hands, its line hanging in front of them all
+	rod.position = _in(W, -0.62, 0.0, 5.6)
+	rod.position.y = pail.y + 0.3
+	rod.rotation.y = (_blocks[W]["node"] as Node3D).rotation.y
+	add_child(rod)
+	_pole(0.03, 0.012, 2.4, WOOD, Vector3(0, 0.62, 1.0), Vector3(1.02, 0, 0), rod)
+	_box(Vector3(0.012, 1.3, 0.012), CHALK, Vector3(0, 0.62, 2.03), Vector3.ZERO, rod)
+	_pole(0.05, 0.05, 0.1, Color("b8483f"), Vector3(0, 0.12, 2.03), Vector3.ZERO, rod)
+
+
+# --- Who says what ---------------------------------------------------------------------------------------------------------------------
+
+func next_for(n: Dictionary) -> String:
+	var id: String = n["id"]
+	var over := ground.freed
+	var after := func(who_: String) -> String: return "dv_%s_after" % who_ if over else ""
+	if n.has("mudge"):
+		if over:
+			return next_talk("dv_mudges", "dv_mudges_after")
+		if not heard.has("dv_mudges"):
+			return "dv_mudges"
+		return ["dv_mudges_1", "dv_mudges_2", "dv_mudges_3", "dv_mudges"][_round("mudges", 4)]
+	match id:
+		"tolliver":
+			if not heard.has("dv_tolliver"):
+				return "dv_tolliver"
+			if over and not heard.has("dv_tolliver_after"):
+				return "dv_tolliver_after"
+			if heard.has("dv_tolliver_bribe") and not heard.has("dv_tolliver_quiet") and _round("ask", 3) == 0:
+				return "dv_tolliver_ask"
+			if heard.has("dv_tolliver_quiet") and not heard.has("dv_tolliver_quiet_after"):
+				return "dv_tolliver_quiet_after"
+		"orrin", "maudie":
+			var other := "maudie" if id == "orrin" else "orrin"
+			if (who(other)["pos"] as Vector3).distance_to(n["pos"]) < 3.0:
+				if over and heard.has("dv_sopwells_after"):
+					return next_talk("dv_sopwells", "dv_sopwells_after_again")
+				return next_talk("dv_sopwells", after.call("sopwells"))
+			if not over:
+				return "dv_%s_alone" % id
+			return "dv_sopwells_after_again"
+		"plashett":
+			if heard.has("dv_plashett") and turned and not heard.has("dv_plashett_right"):
+				return "dv_plashett_right"
+		"oakes":
+			if heard.has("dv_oakes") and flooded and ground.tide == "high" and not heard.has("dv_oakes_floats"):
+				return "dv_oakes_floats"
+		"cuthbert":
+			if over and heard.has("dv_cuthbert") and _sign == null:
+				return "dv_cuthbert_true_sign"
+			if over and _sign == null:
+				return "dv_cuthbert"
+	return next_talk("dv_" + id, after.call(id))
+
+
+func _round(what: String, of: int) -> int:
+	_turns[what] = int(_turns.get(what, -1)) + 1
+	return int(_turns[what]) % of
+
+
+func _talk(n: Dictionary) -> void:
+	var id := next_for(n)
+	if n["id"] == "tolliver" and heard.has("dv_tolliver") and not heard.has("dv_tolliver_bribe"):
+		await bribe()
+		return
+	var i := -1
+	match n["id"]:
+		"dilly":
+			var ferry: Array[bool] = [false]
+			var offer := func(box: DialogueBox) -> void:
+				var last: Dictionary = box._lines[-1]
+				if (last["choices"] as Array).is_empty():
+					ferry[0] = true
+					last["choices"] = [{"text": "Ride across", "goto": "", "canon": ""}, {"text": "Stay here", "goto": "", "canon": ""}]
+			i = await play(id, Callable(), offer)
+			if ferry[0] and i == 0:
+				(func() -> void: town.call("_ride")).call_deferred()
+			return
+		"cuthbert":
+			await play(id)
+			if id == "dv_cuthbert_true_sign":
+				_true_sign()
+			return
+	await play(id)
+	if n["id"] == "tolliver" and heard.has("dv_tolliver") and is_inf(_bribe_ready):
+		_bribe_ready = _clock + 20.0
+
+
+## Whichever words he picked go up at the Duchess's end of the bridge, where Cuthbert can see them.
+func _true_sign() -> void:
+	var words := "THIS IS A BRIDGE."
+	if said[-1] == "dv_sign_oldest":
+		words = "OLDEST BRIDGE IN TOWN (SINCE TODAY)."
+	elif said[-1] == "dv_sign_smell":
+		words = "PIP DID THIS. SORRY ABOUT THE SMELL."
+	var line: PackedVector2Array = town.call("_freed_way")["line"]
+	var end := line[-1] + (line[-1] - line[-2]).normalized() * 1.0 + Vector2(0, -6.4)
+	_sign = _board(words, _on(end), _towards(end, end + Vector2(3, 1.5)), 2.2)
+
+
+# --- The scenes ------------------------------------------------------------------------------------------------------------------------
+
+## What happens by itself as he walks about. False when nothing did.
+func watch(pip: Vector3) -> bool:
+	if talking or away or quick:
+		return false
+	var at := Vector2(pip.x, pip.z)
+	if not _arrived and at.distance_to(ARRIVE) < 13.0:
+		arrive()
+		return true
+	if _arrived and not heard.has("dv_tolliver_bribe") and _clock > minf(_bribe_ready, 45.0) and at.distance_to(Vector2(_counter.x, _counter.z)) < 9.0:
+		talking = true
+		_finish(bribe)
+		return true
+	return false
+
+
+func _finish(scene: Callable) -> void:
+	await scene.call()
+	view = []
+	talking = false
+
+
+## Both cousins at once, from opposite banks.
+func arrive() -> void:
+	_arrived = true
+	talking = true
+	var duke := who("archduke")
+	var lady := who("duchess")
+	for n in [duke, lady]:
+		n["faces"] = _pip
+		_show_clip(n, "wave")
+	var shout := func(i: int, _t: String) -> void:
+		if i == 0 or i == 3:
+			_close_on(duke)
+		elif i == 1 or i == 4:
+			_close_on(lady)
+		else:
+			_close_on({}, 1.2)
+			if i == 2 and not quick:
+				(town.get("_anim") as AnimationPlayer).play(PipLoops.WAVE)
+	await play("dv_arrive", shout)
+	town.set("_gait", "")   # and back to standing
+	for n in [duke, lady, who("archduke_servant"), who("duchess_servant")]:   # and off they storm
+		n.erase("faces")
+		n["until"] = 0.0
+		_go_on(n)
+	var storm := func(i: int, _t: String) -> void:
+		if i == 0:
+			_close_on(duke, 1.7, true)
+		elif i == 1:
+			_close_on(lady, 1.7, true)
+		else:
+			_close_on({}, 1.2)
+	await play("dv_arrive_after", storm)
+	view = []
+	talking = false
+
+
+## The camera in front of somebody ({}: Pip), `room` times as far as it needs; from behind for somebody leaving.
+func _close_on(n: Dictionary, room := 1.0, behind := false, up := 0.42) -> void:
+	alone = not n.is_empty()
+	var at: Vector3 = n["pos"] if not n.is_empty() else _pip.global_position
+	var tall := NpcReact._tall(n["body"]) * 1.35 if not n.is_empty() else 1.2
+	var face: float = (n["body"] as Node3D).rotation.y if not n.is_empty() else _pip.rotation.y
+	if n.has("faces"):
+		face = atan2(_pip.global_position.x - at.x, _pip.global_position.z - at.z)
+	if behind:
+		face += PI
+	var mid := at + Vector3.UP * tall * up
+	for others: bool in [true, false]:
+		for turn: float in [0.55, -0.55, 0.8, -0.8, 0.35, -0.35, 1.1, -1.1, 0.0]:
+			var eye := mid + Vector3(sin(face + turn), 0.12, cos(face + turn)) * (1.6 + tall * 1.5) * room
+			if _sees(mid + Vector3.UP * 0.3, eye, others):
+				view = [eye, mid]
+				return
+
+
+## A servant from each side comes to the counter in turn, looks both ways and pays.
+func bribe() -> void:
+	var one := who("bribe_west")
+	var two := who("bribe_east")
+	var pay := _counter + _counter_way * 0.95
+	var back_one: Vector3 = one["stops"][0]["at"]
+	var back_two: Vector3 = two["stops"][0]["at"]
+	var facing := atan2(-_counter_way.x, -_counter_way.z)
+	for n in [one, two]:
+		n["busy"] = true
+		n["hurry"] = true
+	var coin := func(k: int) -> void:
+		_pole(0.07, 0.07, 0.03, Color("e6bd4a"), _counter + Vector3.UP * (0.85 + 0.03 * k) + _counter_way * 0.12 + _counter_way.cross(Vector3.UP) * (0.3 + 0.1 * k))
+	var beat := func(i: int, _t: String) -> void:
+		match i:
+			0:
+				send(one, _line_to(one, pay), facing, "look_about")
+				if not quick:
+					get_tree().create_timer(2.6).timeout.connect(coin.bind(0))
+			2:
+				send(one, _line_to(one, back_one), one["stops"][0]["turn"], STAND, 1.6)
+				send(two, _line_to(two, pay), facing, "look_about")
+				if not quick:
+					for k in 2:
+						get_tree().create_timer(3.0 + 0.5 * k).timeout.connect(coin.bind(1 + k))
+			4:
+				send(two, _line_to(two, back_two), two["stops"][0]["turn"], STAND, 1.6)
+			5:
+				_turn_pip(_counter)
+	if not quick:
+		var side := _counter_way.cross(Vector3.UP)
+		for s: float in [1.0, -1.0]:
+			var eye := _counter + _counter_way * 3.6 + side * 3.4 * s + Vector3.UP * 2.0
+			if _sees(_counter + Vector3.UP * 1.2, eye):
+				view = [eye, _counter + Vector3.UP * 0.75 + _counter_way * 0.4]
+				break
+	await play("dv_tolliver_bribe", beat)
+	for n in [one, two]:
+		n.erase("busy")
+		n.erase("hurry")
+
+
+func _line_to(n: Dictionary, to: Vector3) -> PackedVector3Array:
+	return PackedVector3Array([(n["body"] as Node3D).position, to])
+
+
+func _takes_it_their_own_way(n: Dictionary) -> bool:
+	return n["id"] in ["archduke", "duchess"]
+
+
+## A fart at a cousin knocks the murk out of them, and in it goes again.
+func _farted_on(n: Dictionary) -> void:
+	if talking or n.is_empty():
+		return
+	var id: String = n["id"]
+	var other := "duchess" if id == "archduke" else "archduke"
+	var first := not heard.has("dv_%s_fart" % id)
+	var second := first and heard.has("dv_%s_fart" % other)
+	talking = true
+	n["faces"] = _pip
+	_turn_pip(n["pos"])
+	_close_on(n, 1.15)
+	var act := func(_i: int, text: String) -> void:
+		if text.contains("swirl tumbles out") or text.begins_with("(Out comes the swirl"):
+			_swirl_out(n)
+		elif text.contains("The swirl turns round") or text.begins_with("(Back in it goes"):
+			if first:
+				_close_on(n, 0.62, false, 0.5)
+			_swirl_in(n)
+		elif text.begins_with("What was THAT") or text.begins_with("That's BOTH"):
+			alone = false
+			frame_two(n["pos"], n)
+	if second:
+		heard["dv_fart_second"] = 1
+		said.append("dv_fart_second")
+	var swap := func(box: DialogueBox) -> void:
+		if second:   # the last four lines are for the first time he sees it
+			box._lines.resize(box._lines.size() - 4)
+			box.add_lines(DialogueBox.load_conversation("dv_fart_second", LINES))
+	await play("dv_%s_fart" % id if first else "dv_%s_fart_again" % id, act, swap)
+	_swirl.visible = false
+	alone = false
+	n.erase("faces")
+	view = []
+	talking = false
+
+
+func _make_swirl() -> void:
+	_swirl = MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * 1.15
+	_swirl.mesh = quad
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = """shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
+uniform vec4 ink : source_color = vec4(0.5, 0.12, 0.78, 1.0);
+void vertex() {   // it always looks at the camera
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0, 0, 0), vec4(0, length(MODEL_MATRIX[1].xyz), 0, 0), vec4(0, 0, 1, 0), vec4(0, 0, 0, 1));
+}
+void fragment() {
+	vec2 q = (UV - 0.5) * 2.0;
+	float r = length(q);
+	float a = atan(q.y, q.x);
+	float edge = 0.86 + 0.09 * sin(a * 5.0 + TIME * 3.0);
+	float arm = 0.5 + 0.5 * cos(a * 2.0 + r * 11.0 - TIME * 7.0);
+	ALBEDO = mix(ink.rgb * 0.45, ink.rgb * 1.5 + 0.12, smoothstep(0.35, 0.65, arm));
+	ALPHA = (1.0 - smoothstep(edge - 0.12, edge, r)) * mix(0.72, 1.0, arm);
+}
+"""
+	m.set_shader_parameter("ink", PURPLE)
+	_swirl.material_override = m
+	_swirl.visible = false
+	add_child(_swirl)
+	_flash.light_color = PURPLE.lightened(0.2)
+	_flash.omni_range = 3.5
+	_flash.light_energy = 0.0
+	_flash.visible = false
+	add_child(_flash)
+	_flare = DriftLight.glow(1.5, PURPLE)
+	_flare.visible = false
+	add_child(_flare)
+
+
+func _head(n: Dictionary) -> Vector3:
+	return (n["body"] as Node3D).position + Vector3.UP * NpcReact._tall(n["body"]) * 0.82
+
+
+func _swirl_out(n: Dictionary) -> void:
+	if quick:
+		return
+	var beside := _head(n) + ((view[0] - view[1]).cross(Vector3.UP).normalized() * -0.85 if view.size() == 2 else Vector3.RIGHT)
+	_swirl.position = _head(n)
+	_swirl.scale = Vector3.ONE * 0.15
+	_swirl.visible = true
+	var t := _swirl.create_tween().set_parallel()
+	t.tween_property(_swirl, "position", beside, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(_swirl, "scale", Vector3.ONE, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	n["clip"] = STAND
+	(n["body"] as KitCreature).play_clip("hit")
+	get_tree().create_timer(1.0).timeout.connect(func() -> void: (n["body"] as KitCreature).play_clip("talk"))
+
+
+## Back in at the eyes, which flash purple.
+func _swirl_in(n: Dictionary) -> void:
+	if quick:
+		return
+	var body := n["body"] as KitCreature
+	var t := _swirl.create_tween()
+	t.tween_interval(0.25)
+	t.tween_property(_swirl, "position", _head(n), 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(_swirl, "scale", Vector3.ONE * 0.12, 0.7).set_ease(Tween.EASE_IN)
+	t.tween_callback(func() -> void:
+		_swirl.visible = false
+		body.show_swirl(true)
+		_flash.position = _head(n) + (view[0] - view[1]).normalized() * 0.8 if view.size() == 2 else _head(n)
+		_flash.visible = true
+		_flare.position = _head(n) + ((view[0] - view[1]).normalized() * 0.5 if view.size() == 2 else Vector3.ZERO)
+		_flare.scale = Vector3.ONE
+		_flare.visible = true
+		_flash.light_energy = 5.0
+		body.play_clip("argue"))
+	t.tween_property(_flash, "light_energy", 0.0, 1.5)
+	t.parallel().tween_property(_flare, "scale", Vector3.ONE * 0.02, 0.6).set_ease(Tween.EASE_IN)
+	t.tween_callback(func() -> void:
+		_flash.visible = false
+		_flare.visible = false
+		body.show_swirl(false))
+
+
+# --- Checking it --------------------------------------------------------------------------------------------------------------------
+
+## Talks that belong to the quest and its minigame, which aren't built: nothing here may play them.
+const LATER: Array[String] = ["dv_archduke_caught", "dv_duchess_caught", "dv_dilly_own_up", "dv_dilly_owned", "dv_nettle_fart", "dv_nettle_dry", "dv_nettle_bell", "dv_nettle_won",
+		"dv_nettle_some", "dv_nettle_lost", "dv_mudges_rod", "dv_mudges_reel", "dv_mudges_swap", "dv_mudges_again", "dv_winch_empty", "dv_winch_early", "dv_handle_unknown",
+		"dv_winch_waiting", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_down", "dv_gate_cousins", "dv_morning_after"]
+
+## `ok`: (good, what). `reached`: every spot Pip can walk to, on a 1 m grid.
+func check(ok: Callable, reached: Dictionary) -> void:
+	hurry()
+	quick = true
+	var named := folk.filter(func(n: Dictionary) -> bool: return n.get("named", false))
+	var out := PackedStringArray()
+	for n: Dictionary in named:
+		for s: Dictionary in n["stops"]:
+			var at: Vector3 = s["at"]
+			var near_enough := false
+			for b: String in _blocks:
+				for p in _blocks[b]["trail"].size() - 1:
+					var q := Geometry3D.get_closest_point_to_segment(at, _blocks[b]["trail"][p], _blocks[b]["trail"][p + 1])
+					near_enough = near_enough or (Vector2(q.x - at.x, q.z - at.z).length() < TALK - 0.6 + float(n.get("reach", 0.0)) and absf(q.y - at.y) < float(n.get("over", SAME_FLOOR)))
+			for x in range(-2, 3):
+				for z in range(-2, 3):
+					var c := Vector3i(roundi(at.x) + x, roundi(at.z) + z, 0)
+					near_enough = near_enough or (reached.has(c) and Vector2(c.x - at.x, c.y - at.z).length() < TALK - 0.3 and absf(ground.stand(Vector2(c.x, c.y), -INF) - at.y) < SAME_FLOOR)
+			if not near_enough:
+				out.append("%s at %s" % [n["id"], at.round()])
+			if at.y < TownGround.LAND + 0.4 and (ground.house_at(Vector2(at.x, at.z)) >= 0 and not n.has("mudge") and not n["id"] in ["tolliver"] or ground.water_at(Vector2(at.x, at.z)) > 0.3):
+				out.append("%s stands in a wall or in water at %s" % [n["id"], at.round()])
+	ok.call(out.is_empty(), "Pip can walk up to all %d with a name, at every stop. %s" % [named.size(), ", ".join(out)])
+	# a morning of coming and going
+	var cam: Camera3D = town.get("cam")
+	var t0 := Time.get_ticks_usec()
+	var been := {}
+	for i in 60 * 30:
+		tick(0.1, cam, Vector3(-50, 0, -50))
+		for n: Dictionary in named:
+			if float(n["pace"]) == 0.0 and (n["body"] as Node3D).position.distance_to(n["stops"][n["stop"]]["at"]) < 0.05:
+				been[[n["id"], n["stop"]]] = true
+			if (n["stops"] as Array).all(func(s: Dictionary) -> bool: return s["at"].y > TownGround.LAND + 1.0) and (n["body"] as Node3D).position.y < TownGround.LAND + 1.0:
+				out.append(n["id"])
+	print("INFO %d people cost %.2f ms a frame here" % [folk.size(), (Time.get_ticks_usec() - t0) / 1800000.0])
+	var stops := 0
+	for n: Dictionary in named:
+		stops += (n["stops"] as Array).size()
+	ok.call(out.is_empty(), "nobody who lives upstairs falls off. %s" % ", ".join(out.slice(0, 4)))
+	ok.call(been.size() == stops, "in three minutes everybody gets to all their stops: %d of %d" % [been.size(), stops])
+	var lost := PackedStringArray()
+	for n in folk:
+		var p: Vector3 = (n["body"] as Node3D).position
+		var up := p.y > TownGround.LAND + 1.0 or _blocks.values().any(func(b: Dictionary) -> bool: return (b["node"] as Node3D).position.distance_to(p) < 12.0)
+		if not up and (absf(p.y - ground.stand(Vector2(p.x, p.z), -INF)) > 0.35 or (ground.house_at(Vector2(p.x, p.z)) >= 0 and n.get("id", "") != "tolliver")):
+			lost.append(str(p.round()))
+	ok.call(lost.is_empty(), "and nobody is in a wall or off the ground. %s" % ", ".join(lost))
+	# talk to everybody, in any order, with the tide and the gate going up and down meanwhile
+	var rng := RandomNumberGenerator.new()
+	var wrong := PackedStringArray()
+	for round_ in 6:
+		rng.seed = 356 + round_
+		heard.clear()
+		said.clear()
+		_turns.clear()
+		turned = false
+		flooded = false
+		_bribe_ready = INF
+		if _sign != null:
+			_sign.free()
+			_sign = null
+		ground.freed = round_ == 5
+		bridge_moved()
+		for k in 260:
+			if k == 130:
+				ground.freed = not ground.freed
+				bridge_moved()
+			if k % 40 == 39:   # the Sopwells come and go
+				for i in 700:
+					tick(0.1, cam, Vector3(-50, 0, -50))
+			if k % 60 == 59:
+				ground.tide = ["low", "mid", "high"][rng.randi() % 3]
+				tide_moved()
+			var n: Dictionary = named[rng.randi() % named.size()]
+			var count := said.size()
+			await talk(n)
+			if said.size() == count or talking:
+				wrong.append("%s says nothing" % n["id"])
+			if rng.randf() < 0.05:
+				await _farted_on(who(["archduke", "duchess"][rng.randi() % 2]))
+			for id in said.slice(count):
+				if not has(id) or LATER.has(id) or (id.contains("_after") and not id.contains("quiet") and not ground.freed):
+					wrong.append(id)
+				_ever[id] = true
+	ok.call(wrong.is_empty(), "1,560 talks in any order, and each time somebody has something fitting to say. %s" % ", ".join(wrong.slice(0, 8)))
+	for i in 24:
+		_ever[next_door()] = true
+	await read_out(words_near(to_read[0]["at"]))
+	_ever[said[-1]] = true
+	var never := PackedStringArray()
+	for id: String in _has:
+		if not _ever.has(id) and not LATER.has(id) and not id in ["dv_arrive", "dv_arrive_after", "dv_tolliver_not_today", "dv_sign_oldest", "dv_sign_smell"]:
+			never.append(id)
+	ok.call(never.is_empty(), "every line that can play here does. Never heard: %s" % ", ".join(never))
+	# strangers
+	var mine := {}
+	for n in folk:
+		if not n.get("named", false):
+			n["saying"] = stranger_line(n)
+			mine[n["saying"]] = true
+			if n["saying"] == "":
+				wrong.append("stranger")
+	ok.call(mine.size() > 20 and not mine.has(""), "the strangers have %d different things to say" % mine.size())
+	var doors := (town.get("_houses") as PlankHouses).doors
+	ok.call(doors.size() > 60, "%d front doors to knock on" % doors.size())
+	quick = false
+
+
+var _ever := {}

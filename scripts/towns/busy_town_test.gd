@@ -27,6 +27,10 @@ func _ready() -> void:
 	crowd.add(FOLK - crowd._due.size())
 
 
+func _peopled() -> bool:
+	return false
+
+
 func _house_rules() -> Dictionary:
 	return super().merged({"folder": MORE, "models": TALLER, "blocks": BLOCKS, "apart": 20.0}, true)
 

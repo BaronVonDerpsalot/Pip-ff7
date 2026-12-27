@@ -395,16 +395,19 @@ def awning(k, h, x, w=1.5, out=0.95, posts=True):
 
 
 def door(k, h, x, w=0.85, tall=1.62, mat="door"):
-    y, z, t = h["front"] - 0.05, h["deck"] + 0.04, k.j(0.05)
+    y, z, t, boards = h["front"] - 0.05, h["deck"] + 0.04, k.j(0.05), k.mark()
     for i in range(4):
         c = x - w / 2 + w * (i + 0.5) / 4
         k.beam((c, y - 0.02, z), (c + t, y - 0.02, z + tall + k.j(0.04)), w / 4 - 0.01, 0.06, mat, skip="b", bow=0.003)
+    boards = range(boards, k.mark())
     for q in (0.3, 1.25):
         k.beam((x - w * 0.46, y - 0.07, z + q), (x + w * 0.46, y - 0.07, z + q + k.j(0.06)), 0.13, 0.04, mat, segs=1)
     for sx in (-1, 1):
         k.beam((x + sx * (w / 2 + 0.05), y - 0.05, z - 0.03), (x + sx * (w / 2 + 0.05) + t, y - 0.05, z + tall + 0.05), 0.13, 0.1, "trim", bow=0.01)
     k.beam((x - w / 2 - 0.2, y - 0.07, z + tall + 0.1 + k.j(0.05)), (x + w / 2 + 0.2, y - 0.07, z + tall + 0.1 + k.j(0.05)), 0.16, 0.12, "trim")
+    knob = k.mark()
     k.tube([(x + w * 0.3, y - 0.07, z + 0.78), (x + w * 0.3, y - 0.15, z + 0.78)], 0.045, "iron", sides=6)
+    k.doors.append((boards, range(knob, k.mark())))
 
 
 def window(k, c, out, w=0.72, tall=0.62, shutters=2, box=False):

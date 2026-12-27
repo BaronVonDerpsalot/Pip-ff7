@@ -6,14 +6,18 @@ Needs `pip install bpy pillow` (Python 3.13), or run it inside Blender: blender 
   python3 tools/plank_kit/build.py shop --out=/tmp/k --crook=1.6 --seed=4 --skin=teal --on=land --name=shop_teal
   python3 tools/plank_kit/build.py street --out=/tmp/k       every house in the skins and places street.gd shows
   python3 tools/plank_kit/build.py game                      the ones the game uses, into assets/houses/tidesend/
+  python3 tools/plank_kit/build.py doors                     only where the game models' front doors are, into kit.json (needs no bpy)
   python3 tools/plank_kit/build.py tenements                 the tenement in eight sizes, into assets/houses/tenement_test/
   python3 tools/plank_kit/build.py tenement --out=/tmp/k --floors=5 --doors=10
 
 --crook is how crooked: 0 straight, 1 as designed, 2 about to fall over. --seed deals other planks. For a house, --skin is a set
 of colours from parts.SKINS and --on is water (stilts) or land; for the skiff, --paint is a row of the picture. Recipe: docs/recipes/plank-kit.md."""
-import json, os, sys
+import json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bpy
+try:
+    import bpy
+except ImportError:
+    bpy = None                                     # only `doors` can do without it
 from mathutils import Vector
 
 import atlas, houses, models, parts, waterside
@@ -56,6 +60,20 @@ def mesh_of(name, kit, faces, uvs, mat, smooth):
         mesh.materials.append(mat)
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(obj)
+
+
+def doors_of(kit):
+    """Every front door as [x, y, z, the way it faces in radians], in the game's axes: the middle of its foot. Before take_solid."""
+    out = []
+    for boards, knob in kit.doors:
+        p = [kit.verts[i] for i in boards]
+        q = [kit.verts[i] for i in knob]
+        way = sum(q[len(q) // 2:], Vector()) / (len(q) - len(q) // 2) - sum(q[:len(q) // 2], Vector()) / (len(q) // 2)
+        foot = min(v.z for v in p)
+        low = [v for v in p if v.z < foot + 0.3]
+        mid = sum(low, Vector()) / len(low)
+        out.append([round(mid.x, 2), round(foot, 2), round(-mid.y, 2), round(math.atan2(way.x, -way.y), 2)])
+    return out
 
 
 def take_solid(kit):
@@ -126,6 +144,7 @@ def far_faces(kit):
 def export_game(kit, name, out):
     """Three meshes and no picture: `fill` wears the shared one, `ink` is the outline's twin with its normals smoothed already,
     and `far` is `fill` for a distance and for the shadow."""
+    doors = doors_of(kit)
     solid, trail = take_solid(kit)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     for part, faces in solid.items():                                # what he stands on and bumps into
@@ -143,19 +162,45 @@ def export_game(kit, name, out):
     print(f"KIT {name}: {tris} triangles, {sum(len(kit.faces[i]) - 2 for i in far)} far off, {os.path.getsize(path) // 1024} KB")
     # Blender's y is minus Godot's z: the front is at +z there
     return {"box": [round(n, 2) for n in (min(v.x for v in low), max(v.x for v in low), -max(v.y for v in low), -min(v.y for v in low))],
-            "tall": round(max(v.z for v in kit.verts), 2), "triangles": tris, **({"trail": trail} if trail else {})}
+            "tall": round(max(v.z for v in kit.verts), 2), "triangles": tris, **({"fronts": doors} if doors else {}), **({"trail": trail} if trail else {})}
 
 
-def game(out):
-    os.makedirs(out, exist_ok=True)
-    atlas.paint(os.path.join(out, "plank_kit_base.png"))     # `_base`: model_textures.py then packs it for the graphics card
-    models_, seed = {}, 20
+def game_houses():
+    """The town's houses, one after another: name, model, whether it stands in water, and the thing itself."""
+    seed = 20
     for table, water in ((GAME, False), (GAME_WATER, True), (GAME_BLOCKS, False)):
         for model, deals in table.items():
             for i in range(deals):
                 seed += 1
                 name = model + ("_water" if water and model == "hut" else "") + ("" if i == 0 else f"_{i + 1}")
-                models_[name] = {"model": model, "water": water, **({"block": True} if model in GAME_BLOCKS else {}), **export_game(models.MODELS[model](seed=seed, skin="open", water=water, **TALL.get(model, {})), name, out)}
+                yield name, model, water, models.MODELS[model](seed=seed, skin="open", water=water, **TALL.get(model, {}))
+
+
+def doors(out):
+    """Writes where the front doors are into a kit.json that is there already, without making any model again."""
+    path = os.path.join(out, "kit.json")
+    text = open(path).read()
+    for name, _, _, kit in game_houses():
+        found = doors_of(kit)
+        _, trail = take_solid(kit)
+        old = json.loads(text)["models"][name]
+        if old.get("trail", []) != trail or old["triangles"] != sum(len(f) - 2 for f in kit.faces):
+            raise SystemExit(f"{name} has changed since it was exported: run `game` instead")
+        if found:
+            was = {k: v for k, v in old.items() if k != "trail"}
+            line = json.dumps({**{k: v for k, v in was.items() if k != "fronts"}, "fronts": found, **({"trail": trail} if trail else {})})
+            text = text.replace(f'{json.dumps(name)}: {json.dumps(old)}', f'{json.dumps(name)}: {line}')
+        print(f"DOORS {name}: {len(found)}")
+    with open(path, "w") as f:
+        f.write(text)
+
+
+def game(out):
+    os.makedirs(out, exist_ok=True)
+    atlas.paint(os.path.join(out, "plank_kit_base.png"))     # `_base`: model_textures.py then packs it for the graphics card
+    models_ = {}
+    for name, model, water, kit in game_houses():
+        models_[name] = {"model": model, "water": water, **({"block": True} if model in GAME_BLOCKS else {}), **export_game(kit, name, out)}
     for model in GAME_PROPS:
         models_[model] = {"model": model, "prop": True, **export_game(models.MODELS[model](**({"paint": "@wall0"} if model == "skiff" else {})), model, out)}
     for model in waterside.WATERSIDE:
@@ -189,6 +234,8 @@ def main():
         raise SystemExit(__doc__ + "\n\nModels: " + ", ".join(models.MODELS))
     if names == ["game"]:
         return game(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tidesend"))))
+    if names == ["doors"]:
+        return doors(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tidesend"))))
     if names == ["tenements"]:
         return tenements(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tenement_test"))))
     out = os.path.abspath(opt.get("out", "/tmp/plank_kit"))

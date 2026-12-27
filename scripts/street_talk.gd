@@ -37,24 +37,30 @@ func _init(barks: Dictionary) -> void:
 
 
 static func sets() -> Array[Dictionary]:
-	if not _sets.is_empty():
-		return _sets
-	for raw in FileAccess.get_file_as_string(FILE).split("\n"):
+	if _sets.is_empty():
+		_sets = read(FILE)
+	return _sets
+
+
+## The sets of any file written this way: {id, when, who, in, lines}.
+static func read(file: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for raw in FileAccess.get_file_as_string(file).split("\n"):
 		var line := raw.strip_edges()
 		if line.is_empty() or line.begins_with("#"):
 			continue
 		if line.begins_with("== "):
-			_sets.append({"id": line.trim_prefix("== "), "when": [] as Array[String], "who": "any", "in": "", "lines": [] as Array[String]})
+			out.append({"id": line.trim_prefix("== "), "when": [] as Array[String], "who": "any", "in": "", "lines": [] as Array[String]})
 		elif line.begins_with("when: "):
 			for check in line.trim_prefix("when: ").split("+", false):
-				(_sets[-1]["when"] as Array[String]).append(check.strip_edges())
+				(out[-1]["when"] as Array[String]).append(check.strip_edges())
 		elif line.begins_with("who: "):
-			_sets[-1]["who"] = line.trim_prefix("who: ")
+			out[-1]["who"] = line.trim_prefix("who: ")
 		elif line.begins_with("in: "):
-			_sets[-1]["in"] = line.trim_prefix("in: ")
+			out[-1]["in"] = line.trim_prefix("in: ")
 		else:
-			(_sets[-1]["lines"] as Array[String]).append(line)
-	return _sets
+			(out[-1]["lines"] as Array[String]).append(line)
+	return out
 
 
 ## Game time in ms, so a probe that runs faster than the clock hears what a player would.

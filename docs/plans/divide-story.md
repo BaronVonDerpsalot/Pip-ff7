@@ -1,6 +1,6 @@
 # The Divide: the story on one page
 
-Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page. The rest was agreed on it. The dialogue is in `lines/divide.txt` and `lines/divide_street.txt` (THE-353), not in the game yet. He reads and edits it as a Claude Doc: https://claude.ai/artifact/4U1ZukLnigAiPDj1jBfk1e
+Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page. The rest was agreed on it. The dialogue is in `lines/divide.txt` and `lines/divide_street.txt` (THE-353), in the game since THE-356 except the quest. He reads and edits it as a Claude Doc: https://claude.ai/artifact/4U1ZukLnigAiPDj1jBfk1e
 
 **In one line:** two frog cousins won't share the water, so the harbour gate stays shut and the town stays in two halves, until Pip turns the gate into a bridge.
 

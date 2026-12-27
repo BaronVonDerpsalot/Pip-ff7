@@ -90,6 +90,7 @@ static func pace(clip: String, speed: float) -> float:
 ## His dance: DANCE_BEATS beats of the music, a half second to a beat as it is made. Four steps side to side with his arms going
 ## over, two beats of twisting, and a jump right round to land with his arms up.
 const DANCE := &"pip_dance"
+const WAVE := &"pip_wave"      ## both arms up, waving at two people at once
 const DANCE_BEATS := 8
 const DANCE_SAMPLES := 80
 
@@ -150,6 +151,7 @@ static func _make() -> AnimationLibrary:
 	for clip: String in GAITS:
 		lib.add_animation(clip, _bake(sk, stand, root, LENGTH, SAMPLES, _step_pose.bind(GAITS[clip], clip == "pip_creep")))
 	lib.add_animation(DANCE, _bake(sk, stand, root, DANCE_BEATS * 0.5, DANCE_SAMPLES, _dance_pose))
+	lib.add_animation(WAVE, _bake(sk, stand, root, 0.9, 18, _wave_pose))
 	lib.add_animation(&"pip_idle", _bake(sk, stand, root, IDLE_LENGTH, IDLE_SAMPLES, _idle_pose))
 	model.free()
 	return lib
@@ -217,6 +219,21 @@ static func _idle_pose(sk: Skeleton3D, u: float) -> void:
 		turn(sk, "upper_arm" + String(side[0]), Vector3.BACK, float(side[1]) * (-5.0 + 3.0 * late))
 		turn(sk, "forearm" + String(side[0]), Vector3.RIGHT, -9.0 - 2.0 * late)
 		turn(sk, "ear_1" + String(side[0]), Vector3.BACK, float(side[1]) * (-1.0 + 2.0 * late))
+
+
+## Both arms high and waving, up on his toes with it.
+static func _wave_pose(sk: Skeleton3D, u: float) -> void:
+	var swing := sin(u * TAU)
+	var bounce := 0.5 - 0.5 * cos(u * TAU * 2.0)
+	_idle_pose(sk, u)
+	turn(sk, "chest", Vector3.RIGHT, -7.0)
+	turn(sk, "chest", Vector3.BACK, 5.0 * swing)
+	turn(sk, "head", Vector3.BACK, -6.0 * swing)
+	for side: Array in [[".L", 1.0], [".R", -1.0]]:
+		turn(sk, "upper_arm" + String(side[0]), Vector3.BACK, float(side[1]) * 80.0 + 14.0 * swing)
+		turn(sk, "forearm" + String(side[0]), Vector3.BACK, float(side[1]) * 34.0 + 26.0 * sin((u - 0.1) * TAU))
+		turn(sk, "ear_1" + String(side[0]), Vector3.BACK, float(side[1]) * 9.0 * bounce)
+	_swell(sk, "spine", Vector3(1.0 - 0.02 * bounce, 1.0 + 0.035 * bounce, 1.0 - 0.02 * bounce))
 
 
 ## One moment of his dance, `u` through its DANCE_BEATS beats. A beat is where he is lowest: he drops onto it.
