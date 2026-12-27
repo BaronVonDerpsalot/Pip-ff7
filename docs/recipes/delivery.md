@@ -51,6 +51,8 @@ An APK for a phone or a Fire TV Stick on Fire OS (THE-328): the Prologue and Wic
 - **Updates:** build again and install over the top; saves stay. It must be signed with the same keystore, or the old app has to be removed first, which loses the saves. Her copy's keystore is `android/christine.keystore` in the hsm project's files. Keep a copy on the PC; never commit it. Her copy also updates itself over the internet (`updates.md`, "Her phone"); a new APK is needed only for what a patch can't change.
 - A cloud thread has a JDK. Get `platform-tools` and `build-tools;35.0.1` with `sdkmanager` (the command-line tools zip from dl.google.com), and `android_*` from the export templates.
 - About 470 MB.
+- **One scene as a small app** (2026-12-27): `build_apk.sh --only <scene> <id> <name> <keystore> <out.apk> [extra files]`. The Divide is about 85 MB and takes about a minute:
+  `--only res://scenes/grey/the_divide.tscn pipdivide "Pip: The Divide" <keystore> <out.apk> 'data/town_maps/*' 'lines/*' 'assets/houses/tidesend/*'`. `tools/android/slim.py` works out what the scene needs; name anything it opens by a built-up path as an extra. It also leaves a `.pck`: put it beside a copy of the `linux_debug.x86_64` template with the same name, and run that with the scene's own `-- --check` to prove nothing is missing. Parse errors before the import step are only the first run without a class list.
 - **Gotcha** (2026-12-25): a `.gdignore` in a folder keeps it out of the export even when `include_filter` names it.
 
 ## itch.io

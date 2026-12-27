@@ -7,6 +7,9 @@
 #                                                                      and the saves in <save dir> come with it
 #   tools/android/build_apk.sh --kart <keystore> [out.apk]             a debug copy that opens on the kart test drive,
 #                                                                      with its own name, so it sits beside the others
+#   tools/android/build_apk.sh --only <scene> <id> <name> <keystore> [out.apk] [extra files ...]
+#                                                                      a small copy that holds one scene and what it needs
+#                                                                      (slim.py), as an app of its own: com.pipster.<id>
 #   tools/android/build_apk.sh --patch <base> <out.pck>                what changed since her copy (update.py --android)
 # Her copy also leaves <stamp>.pck, .json and .commit in PIP_ANDROID_BASE (../builds/android-base): updates are made
 # against them, so keep them. docs/recipes/updates.md.
@@ -15,7 +18,7 @@
 # The keystore is user androiddebugkey, password android. Keep using the same file, or the phone refuses to install
 # a new build over the old one, and removing the old one loses her saves.
 set -euo pipefail
-gift="" kart="" base="" keystore="" saves=""
+gift="" kart="" only="" base="" keystore="" saves=""
 case "${1:-}" in
 --gift)
 	gift=gift
@@ -30,6 +33,13 @@ case "${1:-}" in
 	[ -f "$base.pck" ] || { echo "no kept build $base.pck"; exit 1; }
 	[ ! -d "$base.saves" ] || saves="$base.saves"
 	;;
+--only)
+	only="$2" app="$3" title="$4"
+	keystore="$(realpath "$5")"
+	out="$(realpath -m "${6:-../builds/android/$3.apk}")"
+	shift "$(($# < 6 ? $# : 6))"
+	extra=("$@")
+	;;
 --kart)
 	kart=kart
 	shift
@@ -38,7 +48,7 @@ case "${1:-}" in
 *) keystore="$(realpath "$1")" ;;
 esac
 cd "$(dirname "$0")/../.."
-[ -n "$base" ] || out="$(realpath -m "${2:-../builds/android/pip-ff7-test.apk}")"
+[ -n "$base$only" ] || out="$(realpath -m "${2:-../builds/android/pip-ff7-test.apk}")"
 export PIP_ANDROID_BASE="$(realpath -m "${PIP_ANDROID_BASE:-../builds/android-base}")"
 commit="$(git rev-parse HEAD)"
 GODOT="${GODOT:-godot}"
@@ -47,7 +57,13 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$(dirname "$out")"
 
 # The whole folder but .git, import cache and the textures the import writes beside models included.
-tar --exclude=./.git -cf - . | tar -xf - -C "$work"
+if [ -n "$only" ]; then
+	python3 tools/android/slim.py "$only" "${extra[@]}" > "$work/files"
+	tar -cf - -T "$work/files" project.godot export_presets.cfg release.json tools/android tools/build | tar -xf - -C "$work"
+	rm "$work/files"
+else
+	tar --exclude=./.git -cf - . | tar -xf - -C "$work"
+fi
 cd "$work"
 python3 tools/build/set_regions.py
 rm -f update_base.json
@@ -64,7 +80,12 @@ if [ -n "$saves" ]; then
 	cp tools/android/seed_save.gd scripts/
 fi
 "$GODOT" --headless --path . --script tools/android/set_etc2.gd
-python3 tools/android/add_preset.py $gift $kart
+if [ -n "$only" ]; then
+	python3 tools/android/add_preset.py only "$app" "$title"
+	sed -i "s#^run/main_scene=.*#run/main_scene=\"$only\"#" project.godot
+else
+	python3 tools/android/add_preset.py $gift $kart
+fi
 [ -z "$kart" ] || sed -i 's#^run/main_scene=.*#run/main_scene="res://scenes/kart/kart_test.tscn"#' project.godot   # the throwaway copy's
 
 if [ -n "$base" ]; then
@@ -92,6 +113,7 @@ done
 export=--export-debug
 [ -z "$gift" ] || export=--export-release
 "$GODOT" --headless --path . "$export" "Android" "$out"
+[ -z "$only" ] || "$GODOT" --headless --path . --export-pack "Android" "${out%.apk}.pck"   # to run it on a PC and see nothing is missing
 test -s "$out"
 ls -la "$out"
 
