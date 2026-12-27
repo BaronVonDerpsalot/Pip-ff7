@@ -1,5 +1,7 @@
 """What was really heard in film.gd's recording: fits the six cut stems to the film's sound, second by second.
-    python3 check.py /tmp/divide.avi /tmp/divide_shares.csv local_music/tracks/divide"""
+    python3 check.py /tmp/divide.avi /tmp/divide_shares.csv local_music/tracks/divide
+The film drifts from the clock by a few samples in a minute and a half, so the high layers (guitar, other) read low towards
+the end. The six were still locked to each other there: every one had the same lag when matched one at a time."""
 import csv, subprocess, sys
 import numpy as np
 S = ["drums", "bass", "guitar", "piano", "other", "vocals"]; R = 11025
