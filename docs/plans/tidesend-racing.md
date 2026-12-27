@@ -24,13 +24,24 @@ Proposed 2026-12-27 for the user to correct. That racing is part of Tidesend is 
 - Pip picks a team each time, and the other cousin is insulted until the next one.
 - **Every race uses the tide.** The big one, the Tide Cup, crosses several districts near the end of the region. The drowned streets are a short cut until the bell rings on the last lap and the water comes back.
 
+## What would make it amazing
+The driving already feels great on the phone. These are what a whole race needs on top:
+- **Rivals you know.** They're the cousins' servants, each with their own way of driving and their own mistakes. They shout at each other more than at you.
+- **It stays close.** The pack never gets so far away that the last bend doesn't matter.
+- **The track changes while you're on it.** The harbour floor is a short cut while the tide is out. On the last lap the bell rings and the water comes in.
+- **One big moment every lap.** On The Divide it's a leap off the bluff.
+- **Drifting pays.** It already fills Pip's fart boost, so the brave line through a bend is the fast one.
+- **A reason to go again.** You race a ghost of your own best lap.
+
+The test is simple: does Christine ask for another go before anyone offers her one?
+
 ## Where I'd push back
-1. **Drive the test first.** The kart test drive has been ready since 25 December, and nobody has noted how it feels, or how it copes with the delay on the TV. If it isn't fun there, the town can still be mad about racing, but the races should be few.
-2. **Four races, not eight.** Every district can hold a lap. I'd race in The Divide, once on each cousin's home ground, and then the Cup. Each track needs several rounds of driving to get right.
+1. **Try it on the TV next.** The test drive was amazing on the phone. Casting to the TV adds a delay nobody has measured yet, and that decides how forgiving the steering has to be.
+2. **One race first.** Build one full race on The Divide's lap and judge that before making another track. If it's amazing, every district can earn one. If it's only good, four are plenty: The Divide, one on each cousin's home ground, and the Cup.
 3. **The story never waits on winning.** Christine wanders off the main path, and some people hate racing games. Win, lose or skip, the story carries on.
 4. **Keep it Tidesend's.** Later regions can have the shape, and perhaps one race. If every region is about racing, none of them is.
 5. **Racing doesn't mend the feud.** That belongs to the Halfway Path, where the cousins finally stand on the same plank.
-6. **The Divide's race comes after the district is finished.** Get the Washing In stays its minigame. The first version gets the track, the colours and the talk.
+6. **The washing stays.** Get the Washing In is still The Divide's own minigame. The race comes on top of it, not instead.
 
 ## Can The Divide be raced?
 Very nearly. There's a 621 m lap, about 37 seconds at full speed: up the west bank, round the top, over the bluff, down to the quay and home across the gate. The gate needs to be 10 m wide instead of 6. The streets can stay as narrow as they look, because there's already room between the houses.
