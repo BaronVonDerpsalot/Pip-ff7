@@ -7,6 +7,7 @@ import sys
 import time
 from pathlib import Path
 
+now = time.gmtime()
 path = Path("export_presets.cfg")
 text = path.read_text(encoding="utf-8")
 blocks = re.split(r"(?=^\[preset\.\d+\]$)", text, flags=re.M)
@@ -47,8 +48,14 @@ architectures/armeabi-v7a=true
 architectures/arm64-v8a=true
 package/unique_name="com.pipster.{app}"
 package/name="{title}"
-version/code={time.strftime("%y%m%d%H", time.gmtime())}
-version/name="{time.strftime("%Y-%m-%d", time.gmtime())}"
+version/code={int(time.time() // 60)}
+version/name="{time.strftime("%Y-%m-%d %H:%M", now)}"
 permissions/internet=true
 screen/immersive_mode=true
 """, encoding="utf-8")
+if only:   # the scene can say on screen which build it is
+    project = Path("project.godot")
+    settings = project.read_text(encoding="utf-8")
+    label = f'config/version="{title}, built {now.tm_mday} {time.strftime("%B %H:%M", now)}"'
+    settings = re.sub(r"^config/version=.*\n", "", settings, flags=re.M)
+    project.write_text(re.sub(r"^(config/name=.*)$", lambda m: m.group(1) + "\n" + label, settings, count=1, flags=re.M), encoding="utf-8")
