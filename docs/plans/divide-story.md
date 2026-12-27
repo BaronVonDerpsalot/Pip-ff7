@@ -1,6 +1,6 @@
 # The Divide: the story on one page
 
-Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page. **New** was added after his yes and still needs his look. No dialogue is written yet. He reads and edits it as a Claude Doc: https://claude.ai/artifact/4U1ZukLnigAiPDj1jBfk1e
+Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page. The rest was agreed on it. No dialogue is written yet. He reads and edits it as a Claude Doc: https://claude.ai/artifact/4U1ZukLnigAiPDj1jBfk1e
 
 **In one line:** two frog cousins won't share the water, so the harbour gate stays shut and the town stays in two halves, until Pip turns the gate into a bridge.
 
@@ -20,7 +20,7 @@ Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page
 - **Mr Tolliver**, a heron (✓ a heron runs the toll hut). Tells you which cousin to be nice to first. Both of them pay him, so his answer changes every time. Wants somebody to stop asking.
 - **Dilly Tarrow**, an otter, pulls the rope ferry. Says she wants the gate freed like everybody else, and is quietly afraid a bridge will finish her ferry. Afterwards folk ride it just because it's nice.
 
-**The Leaning Fifteen**, the tenement on the Archduke's bank. It's five floors of five doors. **New:** it had three floors when it was named, and nobody will agree to change the sign.
+**The Leaning Fifteen**, the tenement on the Archduke's bank. It's five floors of five doors. It had three floors when it was named, and nobody will agree to change the sign.
 - **Orrin and Maudie Sopwell**, toads. He's for the Archduke, she's for the Duchess, so there's a chalk line down the middle of their home. They still pass the teapot over it. They drew it last week, and neither knows how to rub it out. *Go in.*
 - **Nettle Hobday**, a water vole, does the whole building's washing. Wants one dry day.
 - **Reader Plashett**, a newt who foretells the tides from bubbles, lately the ones in his bath. Never once been right, never once admitted it. Then the tide turns when he says so, and it frightens the life out of him. *Go in.*
@@ -34,7 +34,7 @@ Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page
 Every other door answers a knock, but stays shut.
 
 ## The quest: the Jammed Gate
-✓ The winch house has three levers: flood, drain and hold. Here, all three handles are missing. Each cousin had one hidden so the other couldn't touch the water. **New:** how Pip gets each one.
+✓ The winch house has three levers: flood, drain and hold. Here, all three handles are missing. Each cousin had one hidden so the other couldn't touch the water.
 1. **Drain** is propping up Nettle's washing line. She can't spare it until the washing's dry, and nothing dries in this mist. Pip farts, and the whole line dries in one go. Nobody mentions the smell. On the way down the Archduke catches him with the handle and accuses him of working for the Duchess.
 2. **Flood** is the Mudge children's fishing rod. They won't swap it until they've caught something. Nothing's biting, so Pip takes hold of the hook himself and they reel him up all four floors of the warren. Biggest fish they've ever seen. The Duchess is waiting at the bottom, and accuses him of working for the Archduke.
 3. **Hold** is in the harbour mud, and Dilly knows exactly where, because she's the one who threw it in. She owns up halfway across on the ferry, and takes him to the winch house anyway. He drains the water and walks out over the mud to get it.
