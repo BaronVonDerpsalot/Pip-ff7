@@ -41,6 +41,7 @@ func test_the_race_in_the_divide() -> void:
 		town.race.memory.side = side
 		await town.race.race()
 		var four: Array = town.race.game.racers.map(func(r: KartRace.Racer) -> String: return r.side)
+		check(town.race.game._talk.text.contains("wrong hat"), "Morris didn't explain himself")
 		check(four.count("archduke") == 2 and four.count("duchess") == 2 and four[0] == side, "sides for %s: %s" % [side, four])
 		MinigameLink.leave()
 	var stood: Vector3 = town.pip.position
@@ -63,6 +64,7 @@ func test_the_race_in_the_divide() -> void:
 		check(host._flags != null, "no flags for the winner")
 		MinigameLink.leave()
 	check(host.game == null and not town.held and town.pip.visible, "the town wasn't given back")
+	check(town.ground.tide == ("high" if host.memory.flags == "archduke" else "low"), "the winners don't have their tide")
 	check(Vector2(town.pip.position.x - stood.x, town.pip.position.z - stood.z).length() < 0.5, "Pip isn't where he was")
 	check(not folk.away and folk.is_visible_in_tree() and not town.ground.freed, "the people or the gate aren't as they were")
 	check(host._hidden.is_empty() and host._combed.is_empty(), "something is still put away")

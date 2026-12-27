@@ -11,6 +11,7 @@ const WIDE := 1.25           ## two karts nearer than this are touching
 const HARD := 1.6            ## metres a second into each other that counts as a hit
 const WASH := 1.7            ## seconds to be carried back to the road
 const DEEP := 0.34           ## metres of water over the short cut that floats a kart
+const SWAP_WORDS := 5.6      ## seconds of the long line on the grid
 const QUIET := 3.2           ## seconds between one remark and the next
 
 class Racer:
@@ -174,7 +175,7 @@ func begin() -> void:
 		if r.driver != null:
 			r.driver.grudge = mini(int(memory.hits.get(r.id, 0)), 3) if r.side != racers[0].side else 0
 			if r.who.get("side", "") == "other":
-				r.model.change_hat(cast["sides"][racers[0].side]["hat"], 1.3)
+				r.model.change_hat(cast["sides"][racers[0].side]["hat"], 2.6)
 			r.driver.aim = r.body.u
 			r.driver.slipping = 0.0
 		_show(r, 0.0)
@@ -183,15 +184,29 @@ func begin() -> void:
 	_cam_yaw = body.heading
 	_places()
 	_film(0.0)
+	_first_words()
+
+
+## On the grid: whoever changes sides explains himself when Pip has, or else somebody with a score to settle, or anybody.
+func _first_words() -> void:
+	var me := racers[0]
+	if memory.told != me.side:
+		for r: Racer in racers.slice(1):
+			if r.who["lines"].has("swaps"):
+				_quiet = SWAP_WORDS
+				var words := String(r.who["lines"]["swaps"]).format({"his": cast["sides"][me.side]["name"], "theirs": cast["sides"][r.side]["name"]})
+				_note("%s: %s" % [r.called, words], r.colour.lightened(0.45))
+				_talk_left = SWAP_WORDS
+				return
 	var sorest: Racer = null
 	for r: Racer in racers.slice(1):
 		if r.driver.grudge > 0 and (sorest == null or r.driver.grudge > sorest.driver.grudge):
 			sorest = r
 	if sorest != null:
 		_remark(sorest, "grudge", true)
-	else:
-		var against := racers.filter(func(r: Racer) -> bool: return r.side != racers[0].side)
-		_remark(against[_rng.randi() % against.size()], "grid", true)
+		return
+	var any: Racer = racers[1 + _rng.randi() % (racers.size() - 1)]
+	_remark(any, "mate_grid" if any.side == me.side else "grid", true)
 
 
 func _process(delta: float) -> void:
@@ -435,10 +450,11 @@ func _hit(a: Racer, b: Racer, a_did: bool, hard: float) -> void:
 		_hits[b.id] = int(_hits.get(b.id, 0)) + 1
 		if b.side != a.side:
 			b.driver.grudge = mini(b.driver.grudge + 1, 3)
-		_remark(b, "hit")
+		_remark(b, "hit" if b.side != a.side else "mate_hit")
 	else:
 		b.driver.grudge = maxi(b.driver.grudge - 1, 0)   # that's one back
-		_remark(b, "hits")
+		if b.side != a.side:
+			_remark(b, "hits")
 
 
 # --- The held drift -------------------------------------------------------------------------------------------------------------
@@ -488,7 +504,7 @@ func _places() -> void:
 		if r != me and me.place > 0 and r.place > 0 and state == State.RACE and time > 5.0 and absf(r.gone - me.gone) < 6.0:
 			var was_ahead := r.place < me.place
 			var is_ahead := i < by.find(me)
-			if was_ahead != is_ahead:
+			if was_ahead != is_ahead and (is_ahead or r.side != me.side):
 				_remark(r, "passes" if is_ahead else "passed")
 	for i in by.size():
 		by[i].place = i + 1
@@ -532,6 +548,7 @@ func _finish() -> void:
 	_talk_left = 0.0
 	memory.champion = "pip" if me.place == 1 else order[0].id
 	memory.flags = (racers.filter(func(r: Racer) -> bool: return r.place == 1)[0] as Racer).side
+	memory.told = me.side   # here, since the grid is laid out twice before the first race
 	memory.races += 1
 	memory.wins += 1 if me.place == 1 else 0
 	memory.hits = _hits.duplicate()
@@ -550,11 +567,11 @@ func _finish() -> void:
 	by.sort_custom(func(a: Racer, b: Racer) -> bool: return a.place < b.place)
 	for r: Racer in by:
 		rows.append("%s  %s%s" % [BarrowRace.ordinal(r.place), r.called, "   " + clock(r.ended) if r.ended > 0.0 else ""])
-	_card_body.text = "%s\n\nBest lap %s%s\n%s" % ["\n".join(rows), clock(quick), ", your quickest yet" if record else "", frame_words(frames, draws)]
-	_card_body.add_theme_font_size_override("font_size", 34)
+	_card_body.text = "%s\n%s\n\nBest lap %s%s\n%s" % ["\n".join(rows), cast["sides"][memory.flags]["wins"], clock(quick), ", your quickest yet" if record else "", frame_words(frames, draws)]
+	_card_body.add_theme_font_size_override("font_size", 30)
 	var winner: Racer = by[0]
 	if winner != me:
-		_note("%s: %s" % [winner.called, winner.who["lines"]["wins"]], winner.colour.lightened(0.45))
+		_note("%s: %s" % [winner.called, winner.who["lines"]["wins" if winner.side != me.side else "mate_wins"]], winner.colour.lightened(0.45))
 		_talk.position.y = 860.0   # under the card
 		_talk_left = 8.0
 

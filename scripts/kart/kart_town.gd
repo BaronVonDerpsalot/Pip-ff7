@@ -31,6 +31,8 @@ var _flags: MultiMeshInstance3D
 var _pip_was := Vector3.ZERO
 var _fov_was := 46.0
 var _freed_was := false
+var _tide_was := "mid"
+var _won := false            ## this race was finished, so the winner sets the tide
 
 
 func _ready() -> void:
@@ -43,6 +45,14 @@ func _ready() -> void:
 	_hut = KartHut.new(town, garage(course_id))
 	add_child(_hut)
 	_fly_flags()
+	if resting() != "":
+		town.call("set_tide", resting(), true)
+		town.call("say", "")
+
+
+## The water stays where the last winners like it until the next race, unless Pip turns it himself. Nobody has won: "".
+func resting() -> String:
+	return _cast["sides"][memory.flags]["tide"] if _cast["sides"].has(memory.flags) else ""
 
 
 ## Where the garage stands in this town: {name, at, face}, from its race file.
@@ -125,9 +135,9 @@ func ask() -> void:
 	town.set("held", true)
 	var say: Dictionary = _cast["say"]
 	var words: String = say["ask"]
-	if memory.champion == "pip":
+	if memory.flags != "" and memory.flags == memory.side:
 		words = say["ask_champion"]
-	elif memory.champion != "":
+	elif memory.flags != "":
 		words = say["ask_lost"]
 	_ask = CanvasLayer.new()
 	_ask.layer = 60
@@ -238,6 +248,8 @@ func race(with := {}) -> void:
 	_fov_was = cam.fov
 	pip.visible = false
 	_freed_was = ground.freed
+	_tide_was = ground.tide
+	_won = false
 	ground.freed = true
 	if town.has_method("_set_gate"):
 		town.call("_set_gate", 1.0)
@@ -261,7 +273,9 @@ func race(with := {}) -> void:
 		game.set(k, with[k])
 	add_child(game)
 	game.enter(self, Transform3D.IDENTITY)
-	game.finished_race.connect(_fly_flags)
+	game.finished_race.connect(func() -> void:
+		_won = true
+		_fly_flags())
 	MinigameLink.start_here(get_tree(), "kart_divide", _back)
 	_show_leave()
 	_film()
@@ -320,7 +334,7 @@ func _back() -> void:
 		town.call("_set_gate", 1.0 if _freed_was else 0.0)
 	if town.has_method("race_day"):
 		town.call("race_day", false)
-	town.call("set_tide", "mid", true)
+	town.call("set_tide", resting() if _won else _tide_was, true)
 	(town.get("cam") as Camera3D).fov = _fov_was
 	town.call("put_pip", Vector2(_pip_was.x, _pip_was.z))
 	town.set("held", false)
