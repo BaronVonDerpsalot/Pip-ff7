@@ -2,7 +2,7 @@ class_name DivideFolk
 extends TownFolk
 ## Who lives in The Divide (docs/plans/divide-story.md) and what they are up to: where each stands, what they say when, the props they need,
 ## and four little scenes: both cousins greeting Pip, Tolliver's two bribes, and the purple swirl coming out of each cousin and going back in.
-## The Jammed Gate quest, its scenes and the washing minigame aren't here: their talks in lines/divide.txt wait for that job.
+## How far Pip has got with the Jammed Gate, its levers and its other scenes are DivideQuest's; here is what each of them says and does about it.
 
 const LINES := "res://lines/divide.txt"
 const STREET := "res://lines/divide_street.txt"
@@ -17,6 +17,7 @@ const LOOKS_HERE: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2,
 		["newt", "", 1.1, 0.0], ["frog_slim", "", 1.25, 0.08], ["frog", "", 1.15, 0.12], ["hedgehog", "", 1.0, 0.0], ["squirrel_lady", "", 1.15, 0.0], ["frog_slim", "", 1.05, 0.9],
 		["squirrel_gent", "", 1.2, 0.0], ["frog_granny", "", 0.95, 0.1]]
 
+var quest: DivideQuest                   ## set by the town
 var turned := false                      ## the tide has turned since he came
 var flooded := false
 var _blocks := {}                        ## block model -> {node, trail}
@@ -27,6 +28,9 @@ var _flash := OmniLight3D.new()
 var _flare: MeshInstance3D
 var _sign: Node3D
 var _shades := {}
+var _prop: Node3D
+var _washing: Array[Node3D] = []
+var _rod: Node3D
 var _counter := Vector3.ZERO
 var _counter_way := Vector3.ZERO
 
@@ -297,11 +301,16 @@ func _fifteen() -> void:
 			[_up(T, -1.35, 2.67, 2.25, -1.4, "pick_high", 26.0), _up(T, -3.0, 2.68, 2.35, 2.9, "scratch", 14.0)])
 	var rope := Vector3(-3.24, 4.05, 2.02)
 	_box(Vector3(1.7, 0.03, 0.03), Color("cbb58c"), rope, Vector3.ZERO, node)
+	_prop = _pole(0.03, 0.04, 1.75, WOOD, Vector3(-3.05, 3.52, 2.2), Vector3(-0.12, 0, 0.05), node)
 	var cloths: Array[Color] = [Color("b8483f"), Color("f2ead6"), Color("4f7f8c"), Color("d9a02b"), Color("f2ead6")]
 	for i in cloths.size():
 		var long := 0.5 if i % 2 == 0 else 0.34
-		_box(Vector3(0.26, long, 0.03), cloths[i], rope + Vector3(-0.68 + i * 0.34, -long * 0.5, 0.0), Vector3(0.06, 0, 0.04 * (i % 3 - 1)), node)
-	_pole(0.03, 0.04, 1.75, WOOD, Vector3(-3.05, 3.52, 2.2), Vector3(-0.12, 0, 0.05), node)
+		var peg := Node3D.new()
+		peg.position = rope + Vector3(-0.68 + i * 0.34, 0, 0)
+		node.add_child(peg)
+		_box(Vector3(0.26, long, 0.03), cloths[i], Vector3(0, -long * 0.5, 0), Vector3.ZERO, peg)
+		_washing.append(peg)
+	washing_is(false)
 	# the Sopwells, and the chalk line between them: over the boards, up the wall and across the clock
 	const LINE := -2.45
 	person("orrin", ORRIN,
@@ -382,14 +391,25 @@ func _far_bank() -> void:
 	var pail := _in(W, -1.35, 0.0, 5.5)
 	pail.y = ground.stand(Vector2(pail.x, pail.z), -INF)
 	_pole(0.15, 0.2, 0.34, Color("8f9a9c"), pail + Vector3.UP * 0.17)
-	var rod := Node3D.new()   # in the first one's hands, its line hanging in front of them all
-	rod.position = _in(W, -0.62, 0.0, 5.6)
-	rod.position.y = pail.y + 0.3
-	rod.rotation.y = (_blocks[W]["node"] as Node3D).rotation.y
-	add_child(rod)
-	_pole(0.03, 0.012, 2.4, WOOD, Vector3(0, 0.62, 1.0), Vector3(1.02, 0, 0), rod)
-	_box(Vector3(0.012, 1.3, 0.012), CHALK, Vector3(0, 0.62, 2.03), Vector3.ZERO, rod)
-	_pole(0.05, 0.05, 0.1, Color("b8483f"), Vector3(0, 0.12, 2.03), Vector3.ZERO, rod)
+	_rod = Node3D.new()   # in the first one's hands, its line hanging in front of them all
+	_rod.position = _in(W, -0.62, 0.0, 5.6)
+	_rod.position.y = pail.y + 0.3
+	_rod.rotation.y = (_blocks[W]["node"] as Node3D).rotation.y
+	add_child(_rod)
+	_pole(0.03, 0.012, 2.4, WOOD, Vector3(0, 0.62, 1.0), Vector3(1.02, 0, 0), _rod)
+	_box(Vector3(0.012, 1.3, 0.012), CHALK, Vector3(0, 0.62, 2.03), Vector3.ZERO, _rod)
+	_pole(0.05, 0.05, 0.1, Color("b8483f"), Vector3(0, 0.12, 2.03), Vector3.ZERO, _rod)
+
+
+## Dripping, or dried stiff and holding itself up, with no prop.
+func washing_is(dry: bool) -> void:
+	_prop.visible = not dry
+	for i in _washing.size():
+		_washing[i].rotation = Vector3(-1.25 if dry else 0.06, 0, 0.0 if dry else 0.04 * (i % 3 - 1))
+
+
+func rod_is(taken: bool) -> void:
+	_rod.visible = not taken
 
 
 # --- Who says what ---------------------------------------------------------------------------------------------------------------------
@@ -401,9 +421,20 @@ func next_for(n: Dictionary) -> String:
 	if n.has("mudge"):
 		if over:
 			return next_talk("dv_mudges", "dv_mudges_after")
+		if quest != null and quest.has_flood:
+			if not heard.has("dv_mudges_again"):
+				return "dv_mudges_again"
+			return ["dv_mudges_1", "dv_mudges_2", "dv_mudges_3", "dv_mudges_again"][_round("mudges", 4)]
 		if not heard.has("dv_mudges"):
 			return "dv_mudges"
-		return ["dv_mudges_1", "dv_mudges_2", "dv_mudges_3", "dv_mudges"][_round("mudges", 4)]
+		return ["dv_mudges_rod", "dv_mudges_1", "dv_mudges_rod", "dv_mudges_2", "dv_mudges_rod", "dv_mudges_3"][_round("mudges", 6)]
+	if quest != null and not over:
+		if id in ["archduke", "duchess"] and quest.owes(id):
+			return "dv_%s_caught" % id
+		if id == "nettle" and quest.has_drain:
+			return "dv_nettle_dry"
+		if id == "dilly" and quest.owned_up and not quest.has_hold:
+			return "dv_dilly_owned"
 	match id:
 		"tolliver":
 			if not heard.has("dv_tolliver"):
@@ -427,7 +458,7 @@ func next_for(n: Dictionary) -> String:
 			if heard.has("dv_plashett") and turned and not heard.has("dv_plashett_right"):
 				return "dv_plashett_right"
 		"oakes":
-			if heard.has("dv_oakes") and flooded and ground.tide == "high" and not heard.has("dv_oakes_floats"):
+			if (heard.has("dv_oakes") or (quest != null and quest.flooded)) and flooded and ground.tide == "high" and not heard.has("dv_oakes_floats"):
 				return "dv_oakes_floats"
 		"cuthbert":
 			if over and heard.has("dv_cuthbert") and _sign == null:
@@ -448,18 +479,25 @@ func _talk(n: Dictionary) -> void:
 		await bribe()
 		return
 	var i := -1
+	if id == "dv_mudges_rod":
+		if await _asks(id, "Grab the hook", "Not today") and quest != null:
+			await quest.be_a_fish()
+		return
 	match n["id"]:
 		"dilly":
-			var ferry: Array[bool] = [false]
-			var offer := func(box: DialogueBox) -> void:
-				var last: Dictionary = box._lines[-1]
-				if (last["choices"] as Array).is_empty():
-					ferry[0] = true
-					last["choices"] = [{"text": "Ride across", "goto": "", "canon": ""}, {"text": "Stay here", "goto": "", "canon": ""}]
-			i = await play(id, Callable(), offer)
-			if ferry[0] and i == 0:
+			if await _asks(id, "Ride across", "Stay here"):
 				(func() -> void: town.call("_ride")).call_deferred()
 			return
+		"nettle":
+			if ground.freed and quest != null:
+				if await _asks(id, "Get the washing in", "Not now"):
+					quest.get_the_washing_in.call_deferred()
+				return
+		"archduke", "duchess":
+			if quest != null and id.ends_with("_caught"):
+				await play(id)
+				quest.caught(n)
+				return
 		"cuthbert":
 			await play(id)
 			if id == "dv_cuthbert_true_sign":
@@ -470,12 +508,44 @@ func _talk(n: Dictionary) -> void:
 		_bribe_ready = _clock + 20.0
 
 
+## Plays a talk with a choice on its last line. True for the first of the two.
+func _asks(id: String, yes: String, no: String) -> bool:
+	var asked: Array[bool] = [false]
+	var i := await play(id, Callable(), func(box: DialogueBox) -> void:
+		var last: Dictionary = box._lines[-1]
+		if (last["choices"] as Array).is_empty():
+			asked[0] = true
+			last["choices"] = [{"text": yes, "goto": "", "canon": ""}, {"text": no, "goto": "", "canon": ""}])
+	return asked[0] and i == 0
+
+
+## Nettle has something to say about how it went.
+func nettle_says(id: String) -> void:
+	if talking:
+		return
+	talking = true
+	var n := who("nettle")
+	_turn_pip(n["pos"])
+	n["faces"] = _pip
+	if not quick:
+		frame_two(n["pos"], n)
+	await play(id)
+	n.erase("faces")
+	view = []
+	talking = false
+
+
 ## Whichever words he picked go up at the Duchess's end of the bridge, where Cuthbert can see them.
-func _true_sign() -> void:
+func _true_sign(picked := "") -> void:
+	if picked == "":
+		picked = said[-1]
+		if quest != null:
+			quest.sign_said = picked
+			quest.keep()
 	var words := "THIS IS A BRIDGE."
-	if said[-1] == "dv_sign_oldest":
+	if picked == "dv_sign_oldest":
 		words = "OLDEST BRIDGE IN TOWN (SINCE TODAY)."
-	elif said[-1] == "dv_sign_smell":
+	elif picked == "dv_sign_smell":
 		words = "PIP DID THIS. SORRY ABOUT THE SMELL."
 	var line: PackedVector2Array = town.call("_freed_way")["line"]
 	var end := line[-1] + (line[-1] - line[-2]).normalized() * 1.0 + Vector2(0, -6.4)
@@ -607,6 +677,8 @@ func _line_to(n: Dictionary, to: Vector3) -> PackedVector3Array:
 
 
 func _takes_it_their_own_way(n: Dictionary) -> bool:
+	if n["id"] == "nettle":
+		return quest != null and not quest.has_drain and not ground.freed and absf((n["pos"] as Vector3).y - _pip.global_position.y) < SAME_FLOOR
 	return n["id"] in ["archduke", "duchess"]
 
 
@@ -615,6 +687,9 @@ func _farted_on(n: Dictionary) -> void:
 	if talking or n.is_empty():
 		return
 	var id: String = n["id"]
+	if id == "nettle":
+		await quest.dry_the_washing(n)
+		return
 	var other := "duchess" if id == "archduke" else "archduke"
 	var first := not heard.has("dv_%s_fart" % id)
 	var second := first and heard.has("dv_%s_fart" % other)
@@ -733,9 +808,9 @@ func _swirl_in(n: Dictionary) -> void:
 
 # --- Checking it --------------------------------------------------------------------------------------------------------------------
 
-## Talks that belong to the quest and its minigame, which aren't built: nothing here may play them.
+## Talks that belong to the quest and its minigame (DivideQuest): just talking to people never plays them.
 const LATER: Array[String] = ["dv_archduke_caught", "dv_duchess_caught", "dv_dilly_own_up", "dv_dilly_owned", "dv_nettle_fart", "dv_nettle_dry", "dv_nettle_bell", "dv_nettle_won",
-		"dv_nettle_some", "dv_nettle_lost", "dv_mudges_rod", "dv_mudges_reel", "dv_mudges_swap", "dv_mudges_again", "dv_winch_empty", "dv_winch_early", "dv_handle_unknown",
+		"dv_nettle_some", "dv_nettle_lost", "dv_levers", "dv_start_again", "dv_mudges_reel", "dv_mudges_swap", "dv_mudges_again", "dv_winch_empty", "dv_winch_early", "dv_handle_unknown",
 		"dv_winch_waiting", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_down", "dv_gate_cousins", "dv_morning_after"]
 
 ## `ok`: (good, what). `reached`: every spot Pip can walk to, on a 1 m grid.

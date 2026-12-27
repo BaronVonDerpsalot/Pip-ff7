@@ -685,6 +685,20 @@ Duchess: MY bridge!
 Pip [happy]: You're both ON it!
 (They both look down. They both back away, one step at a time.)
 
+== dv_levers
+# The levers, any time after the bridge is down: each sets the tide.
+(All three levers have got handles now.)
+> Flood -> 
+> Drain -> 
+> Hold it halfway -> 
+> Leave them alone -> 
+
+== dv_start_again
+# For testing only, at the way in: forgets the quest.
+(Start The Divide again, as if Pip had never been here?)
+> Start again -> 
+> No -> 
+
 == dv_morning_after
 # The next time Pip comes in after the bridge. The bridge stays down.
 Firefly: The water gate under the bridge has stuck again. Somebody's jammed it in the night.

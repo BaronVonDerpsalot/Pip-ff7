@@ -1,0 +1,378 @@
+class_name WashingGame
+extends Node3D
+## Get the Washing In (THE-368): a washing line on every floor of the Leaning Fifteen, one stair, and the tide coming up from the bottom. Pip runs along
+## to grab what hangs there, and a fart gives him a push. Played on the building itself, from the side, with the street cleared (DivideQuest owns it).
+
+signal over(got: int, of: int)       ## `got` is -1 when he left before the end
+
+const BLOCK := "tenement"
+const FLOORS := 5
+const PER_FLOOR := 5
+const RUN := 4.6                     ## metres a second
+const PUSH := 9.5                    ## with a fart behind him
+const PUSH_TIME := 0.55
+const REST := 2.2                    ## seconds before the next push
+const REACH := 0.55
+const TAKEN_AT: Array[float] = [9.5, 18.0, 26.0, 34.0, 42.0]   ## seconds until the water has each floor's washing
+const EASY := 1.4                    ## times as long, in easy mode
+const LEFT_END: Array[float] = [-1.9, -3.9, -3.9, -2.4, -2.8]  ## a bath on the fourth floor and a telescope on the fifth
+const HANGS := 1.55                  ## the line, over the boards
+const CLOTHS: Array[Color] = [Color("b8483f"), Color("f2ead6"), Color("4f7f8c"), Color("d9a02b"), Color("8a5a86"), Color("f2ead6"), Color("6f8f4a")]
+
+var town: Node3D
+var folk: Node3D
+var got := 0
+var lost := 0
+var clock := 0.0
+var going := false
+var floor_at := 0
+var x := 0.0
+var push := 0.0
+var rest := 0.0
+var decks: Array[Array] = []         ## [the end by the stair, the far end] of each floor, in the building's own metres
+var stairs: Array[PackedVector3Array] = []   ## from each floor to the next
+var washing: Array[Dictionary] = []  ## {floor, x, node}
+var _climb := -1.0                   ## metres along a stair, -1 on a deck
+var _stair := 0
+var _up := true
+var _node: Node3D
+var _look: Node3D
+var _anim: AnimationPlayer
+var _gait := ""
+var _pip_was := Vector3.ZERO
+var _fov_was := 46.0
+var _count: Label
+var _sound := AudioStreamPlayer.new()
+var _bell := AudioStreamPlayer.new()
+var _leave: CanvasLayer
+var _done := false
+
+
+func _init(for_town: Node3D, with_folk: Node3D) -> void:
+	town = for_town
+	folk = with_folk
+	name = "WashingGame"
+	process_priority = 5   # after the town
+
+
+func _ready() -> void:
+	_node = folk._blocks[BLOCK]["node"]
+	var home := _node.global_transform.affine_inverse()
+	_read_the_building(folk._blocks[BLOCK]["trail"], home)
+	_look = (town.get("pip") as TownWalker).look
+	_anim = town.get("_anim")
+	_pip_was = (town.get("pip") as TownWalker).position
+	_fov_was = (town.get("cam") as Camera3D).fov
+	_hang_it_up()
+	for a: AudioStreamPlayer in [_sound, _bell]:
+		add_child(a)
+	_bell.stream = preload("res://assets/audio/places/tide_bell.ogg")
+	x = decks[0][1].x + 1.0
+	town.set("held", true)
+	town.call("race_day", true)
+	town.call("say", "")
+	_build_words()
+	if not folk.quick:
+		MinigameLink.start_here(get_tree(), "divide_washing", _left)
+		_leave = MinigameLink.leave_button(self)
+		_bell.play()
+		_frame()
+	going = true
+
+
+## The decks and the stair, out of the building's own climbing trail.
+func _read_the_building(trail: PackedVector3Array, home: Transform3D) -> void:
+	var climb := PackedVector3Array()
+	for i in trail.size():
+		var p := home * trail[i]
+		if i > 0:
+			var q := home * trail[i - 1]
+			if absf(p.x - q.x) > 5.0:   # along a deck
+				if p.x < q.x and i > 3:   # out from the stair's head
+					climb.append(q)
+					stairs.append(climb)
+					decks.append([q, p])
+					climb = PackedVector3Array()
+				elif decks.is_empty():
+					decks.append([p, q])
+			if decks.size() == FLOORS:
+				return
+		if not decks.is_empty() and p.x > 4.0:
+			climb.append(p)
+
+
+func _spot(f: int, at_x: float) -> Vector3:
+	var a: Vector3 = decks[f][0]
+	var b: Vector3 = decks[f][1]
+	return a.lerp(b, inverse_lerp(a.x, b.x, at_x))
+
+
+func _hang_it_up() -> void:
+	for f in FLOORS:
+		var left := LEFT_END[f] + 0.5
+		var right: float = decks[f][0].x - 1.2
+		var mid := _spot(f, (left + right) * 0.5) + Vector3(0, HANGS, -0.42)
+		var rope: Node3D = folk._box(Vector3(right - left + 0.8, 0.03, 0.03), Color("cbb58c"), _node.global_transform * mid, Vector3(0, _node.global_rotation.y, 0), self)
+		rope.set("visibility_range_end", 0.0)
+		for i in PER_FLOOR:
+			var at := lerpf(left, right, i / float(PER_FLOOR - 1))
+			var hook := Node3D.new()
+			add_child(hook)
+			hook.global_transform = _node.global_transform * Transform3D(Basis.IDENTITY, _spot(f, at) + Vector3(0, HANGS, -0.38))
+			_cloth(hook, f * PER_FLOOR + i)
+			washing.append({"floor": f, "x": at, "node": hook})
+
+
+## Shirts, towels and odd socks.
+func _cloth(hook: Node3D, i: int) -> void:
+	var colour := CLOTHS[i % CLOTHS.size()]
+	var bits: Array[Array] = []
+	match i % 3:
+		0: bits = [[Vector3(0.46, 0.62, 0.05), Vector3(0, -0.33, 0)], [Vector3(0.86, 0.2, 0.05), Vector3(0, -0.14, 0)]]
+		1: bits = [[Vector3(0.62, 0.72, 0.04), Vector3(0, -0.37, 0)], [Vector3(0.63, 0.09, 0.05), Vector3(0, -0.6, 0)]]
+		2: bits = [[Vector3(0.16, 0.5, 0.05), Vector3(-0.16, -0.26, 0)], [Vector3(0.28, 0.14, 0.05), Vector3(-0.1, -0.46, 0)], [Vector3(0.16, 0.5, 0.05), Vector3(0.18, -0.26, 0)], [Vector3(0.28, 0.14, 0.05), Vector3(0.24, -0.46, 0)]]
+	for k in bits.size():
+		var bit: MeshInstance3D = folk._box(bits[k][0], colour.darkened(0.18) if i % 3 == 1 and k == 1 else colour, bits[k][1], Vector3.ZERO, hook)
+		bit.visibility_range_end = 0.0
+
+
+func _build_words() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 30
+	add_child(layer)
+	_count = town.call("_words", layer, 46, Rect2(1380, 30, 500, 70))
+	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var how: Label = town.call("_words", layer, 36, Rect2(260, 900, 1400, 110))
+	how.text = "Run along to grab the washing. Up and down take the stairs. Fart for a push."
+	var t := how.create_tween()
+	t.tween_interval(6.0)
+	t.tween_property(how, "modulate:a", 0.0, 0.8)
+	_tell()
+
+
+func _tell() -> void:
+	_count.text = "%d of %d in" % [got, washing.size() + got + lost]
+
+
+func slack() -> float:
+	return EASY if MinigameAssist.easy() else 1.0
+
+
+## How high the water is, in the building's own metres: at each floor's washing when its time is up.
+func water() -> float:
+	var t := clock / slack()
+	var from := -0.4
+	var began := 0.0
+	for f in FLOORS:
+		var to: float = decks[f][0].y + 0.75
+		if t < TAKEN_AT[f]:
+			return lerpf(from, to, (t - began) / (TAKEN_AT[f] - began))
+		from = to
+		began = TAKEN_AT[f]
+	return from
+
+
+func _physics_process(delta: float) -> void:
+	if not going or folk.quick:
+		return
+	var stick := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	play(stick, Input.is_action_just_pressed("fart"), delta)
+	_show(delta)
+	if _done:
+		_finish()
+
+
+## One step of the game itself. `stick`: right and down are positive.
+func play(stick: Vector2, fart: bool, delta: float) -> void:
+	if _done:
+		return
+	clock += delta
+	push = maxf(0.0, push - delta)
+	rest = maxf(0.0, rest - delta)
+	if fart and rest <= 0.0:
+		push = PUSH_TIME
+		rest = REST
+		if not folk.quick:
+			folk.puff(0.7)
+	var speed := PUSH if push > 0.0 else RUN
+	if _climb >= 0.0:
+		_on_the_stair(stick, speed * delta)
+	else:
+		_on_a_deck(stick, speed * delta)
+	_grab()
+	_tide_takes()
+
+
+func _on_a_deck(stick: Vector2, step: float) -> void:
+	var by_stair: bool = x > decks[floor_at][0].x - 1.6
+	if absf(stick.y) > 0.5 and absf(stick.y) >= absf(stick.x):
+		var up := stick.y < 0.0
+		if (up and floor_at == FLOORS - 1) or (not up and floor_at == 0):
+			return
+		if not by_stair or x < decks[floor_at][0].x - 0.05:   # along to the stair first
+			x = minf(x + step, decks[floor_at][0].x)
+			return
+		_take(up)
+		return
+	if absf(stick.x) > 0.2:
+		x = clampf(x + signf(stick.x) * step, LEFT_END[floor_at], decks[floor_at][0].x)
+
+
+func _take(up: bool) -> void:
+	_up = up
+	_stair = floor_at if up else floor_at - 1
+	_climb = 0.0 if up else _long(stairs[_stair])
+
+
+static func _long(path: PackedVector3Array) -> float:
+	var all := 0.0
+	for i in range(1, path.size()):
+		all += path[i].distance_to(path[i - 1])
+	return all
+
+
+## He keeps going the way he set off, unless he is told to turn round.
+func _on_the_stair(stick: Vector2, step: float) -> void:
+	if absf(stick.y) > 0.5:
+		_up = stick.y < 0.0
+	_climb += step * 1.15 * (1.0 if _up else -1.0)
+	var long := _long(stairs[_stair])
+	if _climb >= long or _climb <= 0.0:
+		floor_at = _stair + 1 if _climb >= long else _stair
+		_climb = -1.0
+		x = decks[floor_at][0].x
+
+
+func _at() -> Vector3:
+	if _climb < 0.0:
+		return _spot(floor_at, x)
+	var left := _climb
+	var path := stairs[_stair]
+	for i in range(1, path.size()):
+		var d := path[i].distance_to(path[i - 1])
+		if left <= d:
+			return path[i - 1].lerp(path[i], left / maxf(d, 0.001))
+		left -= d
+	return path[-1]
+
+
+func _grab() -> void:
+	if _climb >= 0.0:
+		return
+	for w: Dictionary in washing.duplicate():
+		if w["floor"] == floor_at and absf(float(w["x"]) - x) < REACH:
+			washing.erase(w)
+			got += 1
+			_tell()
+			_play("res://assets/audio/pokes/pop.ogg", 0.8 + 0.03 * got)
+			_fly_off(w["node"], Vector3(0, 0.5, 0.5), 0.25)
+	if washing.is_empty():
+		_done = true
+
+
+func _tide_takes() -> void:
+	var y := water()
+	var gone := false
+	for w: Dictionary in washing.duplicate():
+		if y >= _spot(w["floor"], w["x"]).y + 0.74:
+			washing.erase(w)
+			lost += 1
+			gone = true
+			_fly_off(w["node"], Vector3(-1.5 + 0.8 * (lost % 5), -0.6, 5.0), 2.4)
+	if gone:
+		_play("res://assets/audio/skim/plop.ogg", 0.6)
+	if _at().y + 0.45 < y and floor_at < FLOORS - 1:   # up he goes with it
+		if _climb < 0.0:
+			_play("res://assets/audio/skim/skip_1.ogg", 0.8)
+			x = decks[floor_at][0].x
+			_take(true)
+		_up = true
+	if washing.is_empty():
+		_done = true
+
+
+func _fly_off(node: Node3D, by: Vector3, secs: float) -> void:
+	if folk.quick:
+		node.queue_free()
+		return
+	var t := node.create_tween().set_parallel()
+	t.tween_property(node, "position", node.position + _node.global_basis * by, secs)
+	t.tween_property(node, "scale", Vector3.ONE * 0.05, secs).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.chain().tween_callback(node.queue_free)
+
+
+func _play(file: String, pitch := 1.0) -> void:
+	if folk.quick:
+		return
+	_sound.stream = load(file)
+	_sound.pitch_scale = pitch
+	_sound.play()
+
+
+# --- What it looks like -----------------------------------------------------------------------------------------------------------------
+
+func _show(delta: float) -> void:
+	var pip: TownWalker = town.get("pip")
+	var to := _node.global_transform * _at()
+	var went := Vector2(to.x - pip.position.x, to.z - pip.position.z)
+	var moving := went.length() > 0.004
+	pip.position = to
+	_look.position.y = 0.0
+	if moving:
+		_look.rotation.y = lerp_angle(_look.rotation.y, atan2(went.x, went.y), minf(1.0, delta * 16.0))
+	else:
+		_look.rotation.y = lerp_angle(_look.rotation.y, _node.global_rotation.y, minf(1.0, delta * 8.0))
+	var gait: Array = PipLoops.gait((PUSH if push > 0.0 else RUN) / KartPip.SIZE, true) if moving else ["pip_idle", 1.0]
+	if gait[0] != _gait:
+		_gait = gait[0]
+		_anim.play(_gait)
+	_anim.speed_scale = gait[1]
+	var t := Time.get_ticks_msec() / 1000.0
+	for w in washing:
+		(w["node"] as Node3D).rotation.x = 0.10 * sin(t * 2.0 + float(w["x"]))
+	(town.get("_water") as Node3D).position.y = (_node.global_transform * Vector3(0, water(), 0)).y
+	_frame()
+
+
+## The whole front of the building, square on.
+func _frame() -> void:
+	var cam: Camera3D = town.get("cam")
+	cam.fov = 46.0
+	var at := _node.global_transform * Vector3(1.9, 5.6, 2.3)
+	cam.global_transform = Transform3D(Basis.IDENTITY, _node.global_transform * Vector3(1.9, 7.4, 19.5)).looking_at(at, Vector3.UP)
+
+
+# --- The end of it -----------------------------------------------------------------------------------------------------------------------
+
+func _finish() -> void:
+	going = false
+	_anim.play("pip_idle")
+	var of := got + lost
+	MinigameLink.went("great" if got == of else "won" if got * 2 >= of else "low", got)
+	await get_tree().create_timer(1.1).timeout
+	if is_inside_tree():
+		MinigameLink.leave()
+
+
+func _left() -> void:
+	var finished := _done
+	_done = true
+	going = false
+	put_back()
+	over.emit(got if finished else -1, got + lost)
+
+
+## The street and the water as they were.
+func put_back() -> void:
+	(town.get("cam") as Camera3D).fov = _fov_was
+	town.call("race_day", false)
+	town.call("_after_tide")
+	(town.get("pip") as TownWalker).put(_pip_was + Vector3.UP * 0.05)
+	town.set("_gait", "")
+	town.set("held", false)
+	town.call("_follow", 1.0, true)
+
+
+func _exit_tree() -> void:
+	if going:
+		MinigameLink.drop()
