@@ -4,7 +4,7 @@ Brainstorm of 2026-12-17, a proposal for the user to correct. Nothing here is de
 
 ## Settled ground
 - Painted regions joined by a 3D overworld, FF7-style; side quests dotted around it; story points at chokepoints or near a region (DECISIONS 2026-12-11).
-- The eleven chokepoints are canon for M8: A1 to A4 (Wickwater to Tidesend: the map reveal, the turning signpost, the wrong lights, first sight of the stilts), B1 to B4 (Tidesend to Tendwell: the far sluice, mud to grass, the sliding terraces, the grey tunnel), C1 to C3 (Tendwell to Lowmere: the road down, the swirl meadow, he's waiting). Text: `docs/story/returns/story-return-ho-20261208-1352-d3bcf0-overworld-route.json`.
+- The eleven chokepoints are canon for M8: A1 to A4 (Wickwater to Tidesend: the map reveal, the turning signpost, the wrong lights, first sight of the stilts), B1 to B4 (Tidesend to Tendwell: the far sluice, mud to grass, the sliding terraces, the grey tunnel), C1 to C3 (Tendwell to Lowmere: the road down, the swirl meadow, he's waiting). Text: `docs/story/returns/story-return-ho-20261208-1352-d3bcf0-overworld-route.json`. Since 2026-12-27 Pip leaves the far sluice (B1) in Tad's plane and lands at mud to grass (B2); B3 and B4 are still walked (`pilot-mentor.md`).
 - No random fights inside regions; random encounters belong to the overworld (2026-12-16). Firefly is with Pip on the overworld and lights dark places with Godot lights.
 - Each region has two roads to the overworld; first arrival is always by the main road; after the region's boss either road works, or a popup asks (2026-12-16, THE-141).
 - Each region has its own default light: Wickwater golden late afternoon, Tidesend hazy morning, Tendwell high-summer noon, Lowmere overcast (2026-12-17).

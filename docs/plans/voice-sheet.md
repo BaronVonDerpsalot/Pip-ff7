@@ -142,6 +142,13 @@ Nobody here explains the feud. They complain about one small thing it has done t
 - **Cuthbert Lilywhite** (frog): soft and guilty, and exact about dates, because the dates give him away.
 - **The Mudge children** (small frogs): all at once, three words each. The smallest speaks last and ends it.
 
+## Tad Fairweather (Tidesend)
+Agreed by the user on 2026-12-27 (`pilot-mentor.md`, with sample lines).
+- **Who:** Thaddeus Fairweather, a rooster who can't fly, raised by frogs, with a biplane. Pip's mentor.
+- **How he talks:** an American Southern gentleman. Warm, unhurried, courtly, with small jokes at his own expense. Drops his g's.
+- **Tics:** "How are you doin' this fine mornin'?" at any hour. Pip is always "Young Master Pip"; everybody else is Mister or Miss.
+- **Never:** "I say, I say", "boy" or "son"; loud; talks over anybody; takes a side in the feud. Asked about Lowmere, he changes the subject.
+
 ## Running gags: how often
 A gag lands when the player half expects it, and wears out when it's every talk. Proposed cadence:
 - "Hoiiiiiii!" / "HELLO!?!": on first meeting a named character, not on later talks (DECISIONS 2026-12-20). The
