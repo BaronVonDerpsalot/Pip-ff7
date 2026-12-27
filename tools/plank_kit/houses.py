@@ -489,62 +489,68 @@ def props_up(k, x0, x1, y, low, high, n):
             k.beam((x, y, high - 0.55), (x + 0.42, y, high - 0.16), 0.08, 0.07, "trim", segs=1)
 
 
-def tenement(k, z):
-    """Fifteen front doors: three floors of five, a walkway to each, and a stair wound round a mast at the end."""
+def tenement(k, z, floors=3, doors=5):
+    """Fifteen front doors: three floors of five, a walkway to each, and a stair wound round a mast at the end.
+    Or any other number: two floors and three doors is the least."""
     k.thrift = k.climb = True
-    step, n, d, tall = 2.05, 5, 1.55, 2.2
+    step, n, d, tall, top = 2.05, doors, 1.55, 2.2, floors - 1
     half = step * n / 2
     end = half + 2.9
+    s = n / 5                                                        # what is spread along the roof was set out for five doors
     stilts(k, -half - .25, end, -d - 1.6, d + .2, z)
     deck(k, -half - .25, end, -d - 1.6, d + .2, z)
     ladder(k, -step, -d - 1.65, z)
     skirt(k, -half - .25, end, -d - 1.6, d + .2, z)
     start = k.mark()
     xs = [-half + step * (i + 0.5) for i in range(n)]
-    for f in range(3):
-        base, last = z + tall * f, f == 2
-        other_wall(k, f == 1)
+    for f in range(floors):
+        base, last = z + tall * f, f == top
+        other_wall(k, f % 2 == 1)
 
         def fill(h, base=base, f=f, last=last):                      # in the wing's own frame: its front is the end of the block
             window(k, (0.1, h["front"] - 0.03, base + 1.1), (0, -1, 0), shutters=f % 3)
-            if f != 1:
+            if f % 2 == 0:
                 window(k, (-0.1, h["back"] + 0.03, base + 1.1), (0, 1, 0), w=0.6, shutters=0)
             for i in range(f % 2, n, 2):
                 window(k, (h["w"] + 0.03, -half + step * (i + 0.5), base + 1.1), (1, 0, 0), w=0.6, shutters=(i + f) % 3)
             if last:
-                roof_moss(k, h, -0.8, 2.6, 0.5)
-                roof_moss(k, h, 0.9, -1.8, 0.45)
-                moss_along(k, h, -1, (-3.9, 0.7, 3.2), 0.6)
-        wing(k, d + 0.05 * f, half + 0.04 * f, base, gable(d + 0.05 * f, 2.1, 2.1, 3.3, 0.1) if last else flat(d + 0.05 * f, tall - 0.04), turn=90, at=((0, 0.28, -0.12)[f] * k.crook, 0), top=last, fill=fill, sag=0.6)
+                roof_moss(k, h, -0.8, 2.6 * s, 0.5)
+                roof_moss(k, h, 0.9, -1.8 * s, 0.45)
+                moss_along(k, h, -1, (-3.9 * s, 0.7 * s, 3.2 * s), 0.6)
+        wing(k, d + 0.05 * f, half + 0.04 * f, base, gable(d + 0.05 * f, 2.1, 2.1, 3.3, 0.1) if last else flat(d + 0.05 * f, tall - 0.04), turn=90, at=((0, 0.28, -0.12, 0.2, -0.2)[f % 5] * k.crook, 0), top=last, fill=fill, sag=0.6)
         homes(k, d + 0.05 * f, base, xs, f, step)
         if f:
             gallery(k, -half - 0.1, half + 0.45, d, base, ends=(-half - 0.02,))
-            props_up(k, -half + 0.05, half + 0.3, -d - 1.27, base - tall, base, 5)
-    flue = {"prof": [(-99, z + tall * 2 + 2.6), (99, z + tall * 2 + 2.6)]}
-    for x in (-3.2, 0.6, 3.6):
-        stovepipe(k, flue, x, 0.55)
+            props_up(k, -half + 0.05, half + 0.3, -d - 1.27, base - tall, base, max(3, n))
+    flue = {"prof": [(-99, z + tall * top + 2.6), (99, z + tall * top + 2.6)]}
+    for x in (-3.2, 0.6, 3.6) if n < 8 else (-3.2, -1.7, 0.6, 2.3, 3.6):
+        stovepipe(k, flue, x * s, 0.55)
     mast = (half + 1.62, -d - 0.62, 0)
-    spiral(k, mast, z, z + tall * 2, turns=2, foot=-4.0 if z < 1 else -1.0)
-    for f in (1, 2):
-        landing(k, mast, z + tall * f, before=(half, -d + 0.02), after=(half + 0.37, -d - 1.26), top=f == 2)
+    spiral(k, mast, z, z + tall * top, turns=top, foot=-4.0 if z < 1 else -1.0)
+    for f in range(1, floors):
+        landing(k, mast, z + tall * f, before=(half, -d + 0.02), after=(half + 0.37, -d - 1.26), top=f == top)
     y = -d - 0.66
     k.walk((-step, -d - 3.4, 0), (-step, -d - 1.95, z), (-step, -d - 0.95, z), (half + 0.1, y, z))
-    for f in (0, 1):
+    for f in range(top):
         spiral_walk(k, mast, z + tall * f, z + tall * (f + 1))
         k.walk((half + 0.1, y, z + tall * (f + 1)), (-half + 0.4, y, z + tall * (f + 1)), (half + 0.1, y, z + tall * (f + 1)))
-    for f in (1, 0):
+    for f in reversed(range(top)):
         spiral_walk(k, mast, z + tall * f, z + tall * (f + 1), down=True)
         k.walk((half + 0.1, y, z + tall * f))
     washing(k, (-half + 0.6, -d - 1.33, z + tall + 0.7), (-half + 2.6, -d - 1.33, z + tall + 0.72))
-    washing(k, (1.0, -d - 1.33, z + tall * 2 + 0.7), (3.0, -d - 1.33, z + tall * 2 + 0.72))
-    
+    for f in range(2, floors):
+        x = 1.0 if f % 2 == 0 else -half + 0.6
+        washing(k, (x, -d - 1.33, z + tall * f + 0.7), (x + 2.0, -d - 1.33, z + tall * f + 0.72))
+
     def attic(h):
         window(k, (0, h["front"] - 0.03, h["deck"] + 1.45), (0, -1, 0), w=0.7, box=True)
         lamp(k, h, -1, 0.35)
-    wing(k, 0.8, 1.0, z + tall * 2 + 1.7, gable(0.8, 1.75, 1.75, 2.45, 0.05), at=(-1.4, -0.75), fill=attic, over=0.35, eave=0.3)     # and somebody in the roof
-    lean(k, start, z, 7.7, by=0.72)
-    railing(k, -half - 0.15, -step - 0.7, -d - 1.5, z)
-    post_rack(k, (half - 0.55, -d - 1.35, z), 5, 3)
+    for x in (-1.4,) if n < 8 else (-5.6, 3.2):                      # and somebody in the roof
+        wing(k, 0.8, 1.0, z + tall * top + 1.7, gable(0.8, 1.75, 1.75, 2.45, 0.05), at=(x, -0.75), fill=attic, over=0.35, eave=0.3)
+    lean(k, start, z, tall * floors + 1.1, by=0.72 / max(1.0, s) ** 0.5)
+    if n > 3:
+        railing(k, -half - 0.15, -step - 0.7, -d - 1.5, z)
+    post_rack(k, (half + 0.2 - n * 0.15, -d - 1.35, z), n, floors)
 
 
 def longhouse(k, z):
@@ -677,9 +683,9 @@ HOUSE_FNS = {f.__name__: f for f in (shack, two_storey, corner, shop, row, boath
 
 
 def make(name):
-    def build(seed=3, crook=1.0, skin="grey", water=True):
+    def build(seed=3, crook=1.0, skin="grey", water=True, **size):   # size: a tenement's floors and doors
         k = Kit(seed, crook, SKINS[skin])
-        HOUSE_FNS[name](k, WATER if water else LAND)
+        HOUSE_FNS[name](k, WATER if water else LAND, **size)
         if not water:                                                # what grows round it, along the front and the sides
             feet = [v for v in k.drawn()[1] if v.z < 0.6]
             xs, ys = [v.x for v in feet], [v.y for v in feet]

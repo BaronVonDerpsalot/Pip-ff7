@@ -56,7 +56,7 @@ func walk(dir: Vector2, speed: float, delta: float) -> void:
 		var want := dir.normalized() * speed
 		for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.35, -1.35]:   # along the water's edge rather than stopping dead
 			var way := want.rotated(turn) * cos(turn)
-			if _open(position + Vector3(way.x, 0, way.y) * delta):
+			if _open(position + Vector3(way.x, 0, way.y) * delta, way.length() * delta):
 				go = way
 				break
 	if go != Vector2.ZERO:
@@ -64,7 +64,7 @@ func walk(dir: Vector2, speed: float, delta: float) -> void:
 		velocity = Vector3(go.x, 0.0, go.y)
 		move_and_slide()
 		position.y = from.y
-		if not _open(position):   # a wall turned him somewhere he may not stand
+		if not _open(position, from.distance_to(position)):   # a wall turned him somewhere he may not stand
 			position = from
 	var hit := _floor(position)
 	var gap: float = position.y - (hit["position"] as Vector3).y if not hit.is_empty() else INF
@@ -88,11 +88,12 @@ func _floor(at: Vector3) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(_ray)
 
 
-func _open(at: Vector3) -> bool:
+## May he stand there, `went` metres on? A steep bit he hardly rises over is only a seam between two boards.
+func _open(at: Vector3, went: float) -> bool:
 	var hit := _floor(at)
 	if hit.is_empty():
 		return false
 	var spot: Vector3 = hit["position"]
-	if absf((hit["normal"] as Vector3).y) < STEEP and spot.y > at.y + 0.02:
+	if absf((hit["normal"] as Vector3).y) < STEEP and spot.y > at.y + maxf(0.02, went * 0.6):
 		return false
 	return not may_stand.is_valid() or bool(may_stand.call(spot, hit["collider"]))

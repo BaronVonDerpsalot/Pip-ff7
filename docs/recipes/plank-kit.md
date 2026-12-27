@@ -60,6 +60,9 @@ places a house by hand: redraw the map, bake it, and it fills itself.
 - **Boats** moor themselves 3.6 to 7 m off the bank, clear of the paths, and ride the tide. Lamps stand round the squares.
 - **Three meshes a model:** `fill` and `ink` within 45 m, and `far`, only each board's big outer face, beyond that and for every shadow.
   With the ground left out of the shadows, that took the harbour views from 1.1 to 1.6 million triangles a frame to about 0.3 million.
+- **The tenement comes in any size:** `build.py tenement --floors=5 --doors=10`. `build.py tenements` writes the eight sizes of the tenement test
+  (F1, Fights and minigames), in a folder of their own so no town picks them. It fills a field row by row, shows frame rate, triangles, draw
+  calls and video memory, and "Find the limit" adds rows until the picture gets slow. `-- --check` climbs every size.
 - **The light has to add up to one** (sun 0.62, ambient 0.44, linear). At 0.9 with the filmic curve the paint washed out to white.
 
 ## Gotchas
@@ -68,4 +71,7 @@ places a house by hand: redraw the map, bake it, and it fills itself.
   out of short boards, which cut them by a sixth.
 - **Bend last.** Build straight, then `lean()`, so doors and windows stay on their walls. The dark box behind the planks is cut into
   rows for this: as one flat piece it poked out through the boards of a tall leaning wall.
+- **A tall one leans out over its neighbour** (seven floors: a metre). Space them by the roofs, not only by the foot.
+- **Pip stuck on a flat landing** (2026-12-27): his floor ray hit a steep sliver between two boards, 2 cm up. `TownWalker` now minds a steep bit
+  only if he would really rise on it.
 - Not tried: soft shapes, creatures, anything with a face.

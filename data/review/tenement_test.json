@@ -1,0 +1,17 @@
+{
+	"no": 222,
+	"who": "me",
+	"title": "The tenement test: how many triangles can we play with?",
+	"look": [
+		"Press Find the limit and wait about a minute. Read out the two lines it ends on: smooth up to, and playable up to.",
+		"Press Far detail so it says full, and find the limit again: how much worse is it?",
+		"Run down the alleys and climb the seven-storey block. Which sizes would you like to see in a real town?"
+	],
+	"pr": 778,
+	"card": "THE-350",
+	"added": "2026-12-27",
+	"order": 25,
+	"jump": {
+		"scene": "res://scenes/grey/tenement_test.tscn"
+	}
+}
