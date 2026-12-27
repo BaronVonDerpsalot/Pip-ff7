@@ -9,7 +9,12 @@ const CREAM := Color(0.95, 0.88, 0.72)
 const DARK := Color(0.16, 0.15, 0.17)
 const WHEEL := 0.2
 
-var pip := KartPip.new()
+## Set before it is in the tree: the kart's colour, and who drives it. {} is Pip; otherwise {creature, skin, height, hue}.
+var colour := RED
+var driver := {}
+var pip: KartPip
+var rider: KitCreature
+var _whirl := 0.0
 var _body := Node3D.new()     # leans; the wheels and shadow don't
 var _front: Array[Node3D] = []
 var _drums: Array[MeshInstance3D] = []
@@ -23,16 +28,16 @@ var _t := 0.0
 
 func _ready() -> void:
 	add_child(_body)
-	_box(_body, Vector3(0.62, 0.12, 1.35), Vector3(0, 0.2, 0.05), RED)
-	_box(_body, Vector3(0.5, 0.16, 0.42), Vector3(0, 0.32, 0.6), RED)
+	_box(_body, Vector3(0.62, 0.12, 1.35), Vector3(0, 0.2, 0.05), colour)
+	_box(_body, Vector3(0.5, 0.16, 0.42), Vector3(0, 0.32, 0.6), colour)
 	_box(_body, Vector3(0.56, 0.05, 0.5), Vector3(0, 0.42, 0.62), CREAM)
 	_box(_body, Vector3(0.96, 0.1, 0.12), Vector3(0, 0.2, 0.86), CREAM)
-	_box(_body, Vector3(0.96, 0.1, 0.12), Vector3(0, 0.22, -0.72), CREAM)
+	_box(_body, Vector3(0.96, 0.1, 0.12), Vector3(0, 0.22, -0.72), CREAM if driver.is_empty() else colour)
 	for side: float in [-1.0, 1.0]:
 		_box(_body, Vector3(0.1, 0.16, 0.7), Vector3(side * 0.38, 0.24, 0.0), CREAM)
 	_box(_body, Vector3(0.5, 0.5, 0.1), Vector3(0, 0.5, -0.38), DARK)
 	# the engine is a keg, which is where a fart would go
-	var keg := _drum(_body, 0.17, 0.42, Vector3(0, 0.42, -0.58), CREAM)
+	var keg := _drum(_body, 0.17, 0.42, Vector3(0, 0.42, -0.58), CREAM if driver.is_empty() else colour)
 	keg.rotation.z = PI / 2.0
 	var column := _drum(_body, 0.02, 0.36, Vector3(0, 0.52, 0.42), DARK)
 	column.rotation.x = -0.95
@@ -56,11 +61,25 @@ func _ready() -> void:
 		var drum := _drum(hub, WHEEL, 0.2, Vector3.ZERO, DARK)
 		drum.rotation.z = PI / 2.0
 		_box(drum, Vector3(0.09, 0.21, 0.09), Vector3.ZERO, CREAM)
+		_melt(drum)
 		_drums.append(drum)
 		if at.z > 0.0:
 			_front.append(hub)
-	pip.position = Vector3(0, 0.3, -0.12)
-	_body.add_child(pip)
+	_melt(_body)
+	if driver.is_empty():
+		pip = KartPip.new()
+		pip.position = Vector3(0, 0.3, -0.12)
+		_body.add_child(pip)
+	else:
+		rider = KitCreature.new()
+		rider.creature = driver["creature"]
+		rider.skin = driver.get("skin", "")
+		rider.height = driver.get("height", 1.0)
+		rider.hue_turn = driver.get("hue", 0.0)
+		rider.action = "sit"
+		rider.walking = true
+		rider.position = Vector3(0, driver.get("seat", 0.3), driver.get("back", -0.12))
+		_body.add_child(rider)
 	_shadow = MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1.7, 2.2)
@@ -68,6 +87,37 @@ func _ready() -> void:
 	_shadow.material_override = _blob()
 	_shadow.position.y = 0.04
 	add_child(_shadow)
+
+
+## Every plain piece straight under `parent`, and `parent` itself if it is one, made into one mesh that keeps their
+## colours: four karts in boxes were 300 draw calls.
+static func _melt(parent: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pieces: Array[MeshInstance3D] = []
+	for c in parent.get_children():
+		if c is MeshInstance3D:
+			pieces.append(c)
+	if parent is MeshInstance3D:
+		pieces.append(parent)
+	for mi in pieces:
+		var at := mi.transform if mi != parent else Transform3D.IDENTITY
+		var a := mi.mesh.surface_get_arrays(0)
+		st.set_color((mi.material_override as StandardMaterial3D).albedo_color)
+		for i: int in a[Mesh.ARRAY_INDEX]:
+			st.set_normal((at.basis * (a[Mesh.ARRAY_NORMAL][i] as Vector3)).normalized())
+			st.add_vertex(at * (a[Mesh.ARRAY_VERTEX][i] as Vector3))
+		if mi != parent:
+			mi.free()
+	var whole := parent as MeshInstance3D
+	if whole == null:
+		whole = MeshInstance3D.new()
+		parent.add_child(whole)
+	whole.mesh = st.commit()
+	var m := paint(Color.WHITE)
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	whole.material_override = m
 
 
 static func paint(colour: Color) -> StandardMaterial3D:
@@ -127,7 +177,8 @@ func follow(body: KartBody, steer: float, floor_y: float, tilt: float, delta: fl
 	_t += delta
 	position = Vector3(body.pos.x, body.y, body.pos.y)
 	rotation = Vector3.ZERO
-	rotate_object_local(Vector3.UP, body.heading)
+	_whirl = TAU * 2.0 * ease(body.spinning / KartBody.SPIN_SECONDS, 1.6) if body.spinning > 0.0 else 0.0
+	rotate_object_local(Vector3.UP, body.heading + _whirl)
 	rotate_object_local(Vector3.RIGHT, -tilt)
 	_lean = lerpf(_lean, -steer * clampf(absf(body.speed) / KartBody.TOP, 0.0, 1.0) * (0.16 if body.drift != 0 else 0.07), 1.0 - exp(-9.0 * delta))
 	_squash = maxf(_squash - delta * 4.0, 0.0)
@@ -141,4 +192,7 @@ func follow(body: KartBody, steer: float, floor_y: float, tilt: float, delta: fl
 		f.rotation.y = lerp_angle(f.rotation.y, -steer * 0.5 if body.drift == 0 else body.drift * 0.35, 1.0 - exp(-14.0 * delta))
 	_wheel.rotation.z = steer * 0.9
 	_shadow.position.y = floor_y - body.y + 0.04
-	pip.sit(delta, steer, body)
+	if pip != null:
+		pip.sit(delta, steer, body)
+	elif rider != null:
+		rider.rotation.z = _lean * 1.4

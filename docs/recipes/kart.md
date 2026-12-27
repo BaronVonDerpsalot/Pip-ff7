@@ -1,4 +1,4 @@
-# Recipe: the kart test drive
+# Recipe: karts (the test drive, and the race in The Divide)
 
 One kart, three laps, against the clock (THE-336). It answers whether the driving is fun and whether the frame rate holds on the PC and the phone, before Tidesend's circuit is drawn. The plan it belongs to: `docs/plans/kart-racing.md`.
 
@@ -20,9 +20,29 @@ F1, Fights and minigames, "Kart test drive" (or run `scenes/kart/kart_test.tscn`
 3. `res://scratch/kart/shot.tscn -- <dir> <id>` drives it by bot and takes ten pictures.
 What the Wickwater loop taught: a street with 3.7 m either side of the middle is just wide enough for one kart at speed, and too tight for four. Bends under 6 m in radius need the brake.
 
+## The race in The Divide (THE-357)
+F1, Fights and minigames, "The Divide", then talk to the starter with the chequered flag on the Landing. Three laps, three rivals, about a
+minute and a half. When the first kart starts lap three the bell rings, the tide comes in over the short cut, and it is boarded up once it
+is under water. Whoever is still on it is washed back to the road, losing seconds but no laps.
+- `data/kart/divide_race.json`: who races, what they say, how each drives, and how long the tide takes. **The names, colours and lines are
+  stand-ins until the user agrees who races.** Changing them here is all it takes.
+- `data/kart/divide.json`: the lap, and its `cut`. Traced, not drawn by hand: after a new map bake run `scratch/kart/town_plots.tscn` (lists what is
+  solid) and then `python3 scratch/kart/trace_divide.py <plots.json> <picture.png>`.
+- `kart_race.gd` (KartRace, on top of KartGame) is the race; `kart_driver.gd` how a rival thinks, working the same pedals as Pip;
+  `kart_town.gd` the starter, the choice, race day and the winner's flags; `kart_memory.gd` the grudges, in `user://kart_race.json` until the race joins the story and the save.
+- The held drift is `KartBody.trick`, off in the test drive and switchable on the starter's card. The original numbers are untouched.
+- Another town: its two data files, and a KartTown made in its `_ready` as `the_divide.gd` does.
+
+Check it: `only=kart` (two tests race it at every tide). For numbers, `res://scratch/kart/race.tscn -- plan=turn cut=always pace=0.92 n=4` prints
+laps, bumps and places; with xvfb and `shot=<dir> at=30,120` it takes pictures. `pace` is how well the bot drives: 1.0 wins, 0.88 to 0.92 comes 1st to 4th.
+
 ## The phone copy
 `tools/android/build_apk.sh --kart <keystore> [out.apk]` opens straight on the front page and installs as its own app, "Pip kart test", beside the game (`delivery.md`, "Android build").
 
 ## Gotchas
 - 2026-12-25: boulders and grass on the road are the ground cover, drawn as MultiMeshes only where there is a picture: headless probes never see them. The tiles are kept between visits, so edit a copy.
 - 2026-12-25: a minigame that moves its own camera must run before its host (`process_priority = -1`), or the picture is a frame behind the kart.
+- 2026-12-27: a box kart is 25 meshes, so four of them were 300 draw calls. `KartModel._melt` makes the plain pieces one coloured mesh.
+- 2026-12-27: grass grows as Pip nears it, too slowly for a kart: KartTown grows the whole lap behind a cover first. A picture is the only check, since headless grows none.
+- 2026-12-27: over-smoothing a traced loop shrinks it off its streets. Round the corners once, then only pull it back towards the street.
+- 2026-12-27: two roads that touch (a short cut's mouth) need `KartCourse.spot()` to look past the end of the lane, or karts hit a wall that isn't there.
