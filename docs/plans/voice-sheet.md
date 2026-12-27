@@ -143,7 +143,7 @@ Nobody here explains the feud. They complain about one small thing it has done t
 - **The Mudge children** (small frogs): all at once, three words each. The smallest speaks last and ends it.
 
 ## Tad Fairweather (Tidesend)
-Agreed by the user on 2026-12-27 (`pilot-mentor.md`, with sample lines).
+Agreed by the user on 2026-12-27 (`pilot-mentor.md`). His lines: `lines/tad.txt`.
 - **Who:** Thaddeus Fairweather, a rooster who can't fly, raised by frogs, with a biplane. Pip's mentor.
 - **How he talks:** an American Southern gentleman. Warm, unhurried, courtly, with small jokes at his own expense. Drops his g's.
 - **Tics:** "How are you doin' this fine mornin'?" at any hour. Pip is always "Young Master Pip"; everybody else is Mister or Miss.
