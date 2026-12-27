@@ -9,7 +9,7 @@ later town can use. Wickwater's villagers are a different system (`npc-routines.
 - `divide_folk.gd`: who, where, which talk next (`next_for`), props, and four scenes (`arrive`, `bribe`, and a swirl for each cousin).
 - `kit_outfit.gd`: clothes (`npc-look.md`, "Clothes made by script").
 - Talk: `lines/divide.txt` (named), `lines/divide_street.txt` (strangers, by bank and by whether the bridge is down).
-  Quest talks wait in `LATER` until the Jammed Gate quest plays them; take each id out of that list as it's wired in.
+  Talks in `LATER` are played only by the quest (`divide-quest.md`).
 
 ## A new town
 1. Extend `TownFolk`. In it, call `person(id, who, stops)` for each named person. A stop is a place, a way to face, a clip and how long.

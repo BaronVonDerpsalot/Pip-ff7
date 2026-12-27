@@ -321,7 +321,7 @@ func _colour(c: Vector2) -> String:
 func _off_street(p: Vector2) -> float:
 	var best := INF
 	for w in ground.ways:
-		if (w["box"] as Rect2).grow(minf(best, 1e5)).has_point(p):   # else it is no nearer than what we have
+		if _near_box(w["box"], best).has_point(p):   # else it is no nearer than what we have
 			best = minf(best, _off(w["line"], p, false) - float(w["w"]) * 0.5)
 	for s in ground.spaces:
 		best = minf(best, _off(s["line"], p, true))
@@ -391,7 +391,7 @@ func _on_path(p: Vector2, spare: float, among: Array[Dictionary]) -> bool:
 func _off_paths(p: Vector2) -> float:
 	var best := INF
 	for w in ground.ways:
-		if not (w["box"] as Rect2).grow(minf(best, 1e5)).has_point(p):   # no nearer than what we have
+		if not _near_box(w["box"], best).has_point(p):   # no nearer than what we have
 			continue
 		best = minf(best, _off(w["line"], p, false) - float(w["w"]) * 0.5)
 	return best
@@ -492,3 +492,8 @@ func _part(whole: Node3D, model: String, which: int, mat: Material) -> MeshInsta
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	whole.add_child(mi)
 	return mi
+
+
+## A way's box, grown by what we have so far. That is negative on a path, and a short path's box can't shrink past nothing.
+func _near_box(box: Rect2, by: float) -> Rect2:
+	return box.grow(maxf(minf(by, 1e5), -minf(box.size.x, box.size.y) * 0.5))
