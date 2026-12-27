@@ -98,4 +98,4 @@ phone copies are with him; and he wants another go. Ask which device he raced on
 still unmeasured, and easy mode's steering help depends on it.
 
 ## Open for the user
-- The Tide Cup idea and its route: right, or somewhere else? The brief above settles real streets, barricades and track first; the tide and the place are only proposals.
+- The Tide Cup's route: right, or somewhere else? The Cup itself is agreed (DECISIONS, 2026-12-27): `tidesend-racing.md`.
