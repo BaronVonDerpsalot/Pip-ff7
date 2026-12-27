@@ -90,6 +90,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | compare a batch of generated style samples | `style-browser.md` (the browser is retired; its gotchas still apply) |
 | change photo mode, Pip's album, his captions or the stats page | `photo-and-stats.md` |
 | sound, stems, music | `music.md`, `stems.md` |
+| make music react to the game, or pick which tracks are worth using as stems | `../plans/stems.md` |
 | crowd or ambient sound that follows the villagers | `crowd-ambience.md` |
 | the sound of a place (fountain, steam, reeds, birds, night), or footsteps by ground | `place-sounds.md` |
 | a timed course, race or tiptoe | planned: `docs/plans/recipe-candidates.md` (row 1) |
