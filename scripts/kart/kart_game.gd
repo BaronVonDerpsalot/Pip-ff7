@@ -47,6 +47,7 @@ var _go_after := 0
 var _touch := false
 var _touch_names := {}
 
+var _stage: KartSet
 var _hud: Control
 var _hud_lap: Label
 var _hud_time: Label
@@ -69,6 +70,7 @@ func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	super(p_host, p_anchor)
 	process_priority = -1   # moved before the host asks where the camera goes
 	course = KartCourse.read(course_id)
+	_lay()
 	body.course = course
 	body.ground = ground
 	body.bumped.connect(_bumped)
@@ -76,6 +78,7 @@ func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	var stage := KartSet.new()
 	add_child(stage)
 	stage.build(course, ground)
+	_stage = stage
 	add_child(kart)
 	_build_puffs()
 	_build_hud()
@@ -83,6 +86,11 @@ func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	_touch = OS.has_feature("mobile") and Input.get_connected_joypads().is_empty()
 	_name_touch(true)
 	begin()
+
+
+## For a race that takes its ground from the town before anything stands on it.
+func _lay() -> void:
+	pass
 
 
 func drives_pip() -> bool:
@@ -165,6 +173,9 @@ func _process(delta: float) -> void:
 
 
 func _floor(at: Vector2) -> float:
+	if body.course.laid:
+		var here := body.course.locate(at, body.s)
+		return body.course.surface(here.x, here.y)
 	if ground.is_valid():
 		return float(ground.call(at.x, at.y))
 	return course.height(course.locate(at, body.s).x)
@@ -205,16 +216,16 @@ func _countdown(delta: float) -> void:
 
 
 func _race(dt: float, hands: Dictionary) -> void:
-	var before := body.s
+	var before := body.course.round_at(body.s)
 	body.step(dt, hands["go"], hands["brake"], _steer, hands["drift"])
 	time += dt
 	lap_time += dt
-	_gone += wrapf(body.s - before, -course.length * 0.5, course.length * 0.5)
+	_gone += wrapf(body.course.round_at(body.s) - before, -course.length * 0.5, course.length * 0.5)
 	_say_left -= dt
 	if _say_left <= 0.0 and _wrong <= WRONG_WAY_AFTER:
 		_hud_big.text = ""
-	var facing := body.forward().dot(course.tangent(body.s))
-	_wrong = _wrong + dt if facing < -0.3 and body.speed > 1.0 else 0.0
+	var facing := body.forward().dot(body.course.tangent(body.s))
+	_wrong = _wrong + dt if facing < -0.3 and body.speed > 1.0 and body.spinning <= 0.0 else 0.0
 	if _wrong > WRONG_WAY_AFTER:
 		_hud_big.text = "Wrong way"
 	if _gone >= course.length * lap:
@@ -242,6 +253,11 @@ func _fart() -> void:
 		if body.boost <= 0.0:
 			_sound(_tone(120.0, 0.12), -10.0)
 		return
+	_parp()
+
+
+## The sound, the shake and the green cloud of any boost.
+func _parp() -> void:
 	var stream := PipSounds.fart_stream()
 	if stream != null:
 		_sound(stream, -3.0, randf_range(0.92, 1.1))

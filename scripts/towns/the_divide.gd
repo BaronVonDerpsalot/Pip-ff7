@@ -16,6 +16,29 @@ var _wheel: Node3D
 var _jars: Array[Node3D] = []
 var _murk: Node3D
 var _unlit: ShaderMaterial
+var race: KartTown                   ## the kart race, its starter and the winner's flags (THE-357)
+
+
+func _ready() -> void:
+	super()
+	race = KartTown.new()
+	race.town = self
+	add_child(race)
+
+
+func _near() -> String:
+	return "race" if race != null and race.near(Vector2(pip.position.x, pip.position.z)) else super()
+
+
+func _offer(near: String) -> String:
+	return "the kart race" if near == "race" else super(near)
+
+
+func _use() -> void:
+	if _near() == "race":
+		race.ask()
+	else:
+		super()
 
 
 func _earth() -> Array[String]:

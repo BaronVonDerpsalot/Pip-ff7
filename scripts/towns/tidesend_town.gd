@@ -112,6 +112,11 @@ func _dress_way(mi: MeshInstance3D, w: Dictionary) -> void:
 		"planks":
 			mi.mesh = _boards.boards(w)
 			mi.material_override = PlankWays.floating_paint(_houses.paint("grey"))
+		"mud path":   # a duckboard down the middle, so that it still looks like mud
+			var narrow := w.duplicate()
+			narrow["w"] = minf(float(w["w"]) * 0.5, 2.4)
+			mi.mesh = _boards.boards(narrow)
+			mi.material_override = _houses.paint("grey")
 		_:
 			mi.mesh = _boards.boards(w)
 			mi.material_override = _houses.paint("grey")

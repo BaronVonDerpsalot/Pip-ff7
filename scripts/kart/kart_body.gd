@@ -28,7 +28,17 @@ const BOOST_SECONDS := 1.15
 const GRAVITY := 22.0
 const SIDE := 0.62          ## from the middle of the kart to the barrier
 
+## The drift trick (THE-357), only while `trick` is on: let go of a drift and it farts by itself, longer for a longer
+## drift, but hold on past SPIN_AT and the kart spins. Off, none of this runs and the kart drives as it did.
+const CHARGED: Array[float] = [0.6, 1.25]        ## seconds of drift for a small push and a big one
+const CHARGE_BOOST: Array[float] = [0.5, 1.05]   ## seconds of boost each gives
+const SPIN_AT := 2.1
+const SPIN_SECONDS := 1.0
+const SHOVE_FADE := 5.0
+
 signal bumped(hard: float)
+signal let_go(level: int)   ## a drift ended with a push: 1 small, 2 big
+signal spun
 signal landed(fall: float)
 
 var course: KartCourse
@@ -46,6 +56,13 @@ var s := 0.0
 var u := 0.0
 var airborne := false
 var bumps := 0
+var trick := false
+var charge := 0.0           ## seconds this drift has been held
+var spinning := 0.0         ## seconds of a spin left
+var shove := Vector2.ZERO   ## metres a second sideways from being hit by another kart
+## What the road and the driver do to it: a share of the top speed and of the grip. 1 for Pip on a dry road.
+var pace := 1.0
+var hold := 1.0
 var _fall := 0.0
 var _last_y := 0.0
 
@@ -60,6 +77,9 @@ func place(at_s: float, at_u := 0.0) -> void:
 	drift = 0
 	boost = 0.0
 	airborne = false
+	charge = 0.0
+	spinning = 0.0
+	shove = Vector2.ZERO
 	_fall = 0.0
 	s = fposmod(at_s, course.length)
 	u = at_u
@@ -68,6 +88,8 @@ func place(at_s: float, at_u := 0.0) -> void:
 
 
 func _ground() -> float:
+	if course.laid:
+		return course.surface(s, u)
 	return float(ground.call(pos.x, pos.y)) if ground.is_valid() else course.height(s)
 
 
@@ -86,6 +108,14 @@ func fart() -> bool:
 
 ## `go` and `brake` are 0 to 1, `steer` -1 (left) to 1 (right).
 func step(delta: float, go: float, brake: float, steer: float, wants_drift: bool) -> void:
+	if spinning > 0.0:
+		spinning = maxf(spinning - delta, 0.0)
+		go = 0.0
+		brake = 0.0
+		steer = 0.0
+		wants_drift = false
+		speed = move_toward(speed, 3.0, 13.0 * delta)
+	var was := drift
 	boost = maxf(boost - delta, 0.0)
 	tank = minf(tank + TANK_TRICKLE * delta, 1.0)
 	_push(delta, go, brake)
@@ -93,6 +123,8 @@ func step(delta: float, go: float, brake: float, steer: float, wants_drift: bool
 		drift = 0
 	elif drift == 0 and speed > DRIFT_FROM and absf(steer) > 0.35:
 		drift = int(signf(steer))
+	if trick:
+		_trick(delta, was, wants_drift)
 	var rate := 0.0
 	if drift != 0:
 		# leaning into it tightens the drift and leaning out opens it, but it never comes straight
@@ -105,28 +137,69 @@ func step(delta: float, go: float, brake: float, steer: float, wants_drift: bool
 	if airborne:
 		rate *= 0.4
 	heading = wrapf(heading - rate * delta, -PI, PI)
-	var grip := 0.0 if airborne else GRIP if drift == 0 else GRIP_DRIFT
+	var grip := 0.0 if airborne else (GRIP if drift == 0 else GRIP_DRIFT) * hold
 	slide = lerp_angle(slide, heading, 1.0 - exp(-grip * delta))
 	pos += Vector2(sin(slide), cos(slide)) * speed * delta
-	var here := course.locate(pos, s)
-	s = here.x
-	u = here.y
+	if shove != Vector2.ZERO:
+		pos += shove * delta
+		shove = shove.move_toward(Vector2.ZERO, (SHOVE_FADE + shove.length() * 3.0) * delta)
+	find()
 	_walls()
 	_heights(delta)
+
+
+## Where it is on the lap, or on the short cut if it has just driven through the mouth of one.
+func find() -> void:
+	var here := course.locate(pos, s)
+	if course.cut != null or course.main != null:
+		var lane := course.lane_for(pos, here.y, here.x)
+		if lane != course:
+			course = lane
+			here = course.locate(pos)
+	s = here.x
+	u = here.y
+
+
+func _trick(delta: float, was: int, wants_drift: bool) -> void:
+	if drift != 0:
+		charge = charge + delta if was == drift else 0.0
+		if charge > SPIN_AT:
+			spin()
+		return
+	if was != 0 and not wants_drift and charge_level() > 0:
+		var level := charge_level()
+		boost = maxf(boost, CHARGE_BOOST[level - 1])
+		let_go.emit(level)
+	charge = 0.0
+
+
+## 0, 1 or 2: the push it would get for letting go now.
+func charge_level() -> int:
+	return 0 if charge < CHARGED[0] else 1 if charge < CHARGED[1] else 2
+
+
+func spin() -> void:
+	drift = 0
+	charge = 0.0
+	boost = 0.0
+	spinning = SPIN_SECONDS
+	slide = heading
+	spun.emit()
 
 
 func _push(delta: float, go: float, brake: float) -> void:
 	if airborne:
 		return
-	var top := TOP_BOOST if boost > 0.0 else TOP
+	var most := TOP * pace
+	var top := TOP_BOOST if boost > 0.0 else most
 	if brake > 0.1:
 		speed = move_toward(speed, -TOP_BACK * brake, (BRAKE if speed > 0.0 else PUSH * 0.6) * brake * delta)
 	elif boost > 0.0:
 		speed = move_toward(speed, top, PUSH_BOOST * delta)
 	elif speed > top:
 		speed = move_toward(speed, top, COAST * delta)
-	elif go > 0.05 and speed < TOP * go:
-		speed = minf(speed + PUSH * go * (1.12 - speed / TOP) * delta, TOP * go)
+	elif go > 0.05 and speed < most * go:
+		speed = minf(speed + PUSH * go * (1.12 - speed / most) * delta, most * go)
 	else:
 		speed = move_toward(speed, 0.0, COAST * delta)
 
@@ -171,7 +244,7 @@ func _heights(delta: float) -> void:
 			airborne = false
 			landed.emit(-_fall)
 			_fall = 0.0
-	elif ground.is_valid():
+	elif ground.is_valid() or course.laid:
 		y = lerpf(y, floor_y, 1.0 - exp(-14.0 * delta))   # the town's ground has steps and kerbs in it
 	else:
 		var rise := (y - _last_y) / maxf(delta, 0.001)
@@ -188,7 +261,7 @@ func _heights(delta: float) -> void:
 ## Returns {go, brake, steer, drift}.
 func bot() -> Dictionary:
 	var ahead := 4.5 + speed * 0.32
-	var to := course.point(s + ahead) - pos
+	var to := course.spot(s + ahead) - pos
 	var off := wrapf(atan2(to.x, to.y) - heading, -PI, PI)
 	var steer := clampf(-off * 3.2, -1.0, 1.0)
 	var bend := course.bend_ahead(s, 5.0 + speed * 0.55)

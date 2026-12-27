@@ -1,0 +1,18 @@
+{
+	"no": 225,
+	"who": "me",
+	"title": "The kart race in The Divide",
+	"look": [
+		"Talk to the hedgehog with the chequered flag on the Landing and race. When it's over, do you want another go?",
+		"Hold a drift and let go for a push. Hold it too long and you spin. Then turn the held drift off and race again: which is more fun?",
+		"Take the short cut across the mud on the first two laps, then listen for the bell on the last. Is the tide fair?",
+		"Bump somebody hard, then race again. Do they feel like people with a grudge? Are they too easy, too hard, or do they seem to cheat?"
+	],
+	"pr": 793,
+	"card": "THE-357",
+	"added": "2026-12-27",
+	"order": 24,
+	"jump": {
+		"scene": "res://scenes/grey/the_divide.tscn"
+	}
+}

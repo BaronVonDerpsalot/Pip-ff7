@@ -1,0 +1,543 @@
+class_name KartRace
+extends KartGame
+## A whole race (THE-357): the test drive's three laps with three rivals on the road, a short cut over the harbour floor,
+## and the tide coming in over it when the first kart starts the last lap. Who races and what they say is
+## data/kart/<course>_race.json; how a rival thinks is KartDriver; what they remember is KartMemory. The driving is still
+## KartBody's, untouched, apart from the held drift (`trick`), which is a switch. The host (KartTown) lends the town.
+
+const GRID := 3.4            ## metres between one kart on the grid and the next
+const HOLD_BACK := 2.4       ## seconds on the grid before the lights, for somebody to say something
+const WIDE := 1.25           ## two karts nearer than this are touching
+const HARD := 1.6            ## metres a second into each other that counts as a hit
+const WASH := 1.7            ## seconds to be carried back to the road
+const DEEP := 0.34           ## metres of water over the short cut that floats a kart
+const QUIET := 3.2           ## seconds between one remark and the next
+
+class Racer:
+	var id := ""
+	var called := ""
+	var colour := Color.WHITE
+	var who := {}
+	var body: KartBody
+	var model: KartModel
+	var driver: KartDriver    ## nobody, for the player
+	var gone := 0.0           ## metres round since the lights
+	var ended := 0.0          ## the time it finished in
+	var washing := 0.0
+	var from := Vector3.ZERO
+	var to_s := 0.0
+	var sore := 0.0           ## seconds until another hit counts
+	var engine: AudioStreamPlayer3D
+	var place := 0
+
+## Set before `enter`.
+var town_ground := Callable()       ## (x, z) -> height, with the tide out and the gate down
+var tide := Callable()              ## (delta) -> how high the water is now
+var turn_tide := Callable()         ## (to, at once): "low" or "high"
+var cut_paint: Material
+var plan := "turn"                  ## "low" and "high" keep the tide where it is, for tests
+var auto_who := {}                  ## how the autopilot drives, for tests
+var memory: KartMemory
+
+signal finished_race       ## the card is up and somebody has won
+var cast := {}
+var racers: Array[Racer] = []       ## Pip first
+var level := -0.9
+var rung := false                   ## the bell has gone
+var washed := 0                     ## how often anybody has been, this race
+var order: Array[Racer] = []
+var _rng := RandomNumberGenerator.new()
+var _quiet := 0.0
+var _hits := {}
+var _tide_due := 0.0
+var _place_label: Label
+var _talk: Label
+var _talk_left := 0.0
+var _charge_fill: ColorRect
+var _charge_was := 0
+
+
+func _lay() -> void:
+	cast = JSON.parse_string(FileAccess.get_file_as_string(KartCourse.FOLDER + course_id + "_race.json"))
+	if memory == null:
+		memory = KartMemory.recall()
+	course.lay(town_ground)
+	course.cut.lay(town_ground)
+
+
+func enter(p_host: Node, p_anchor: Transform3D) -> void:
+	_rng.randomize()
+	var pip := Racer.new()
+	pip.id = "pip"
+	pip.called = "Pip"
+	pip.colour = Color(String("cc3329"))
+	pip.body = body
+	pip.model = kart
+	racers.append(pip)
+	super(p_host, p_anchor)
+
+
+func _add_rivals() -> void:
+	for who: Dictionary in cast["rivals"]:
+		var r := Racer.new()
+		r.id = who["id"]
+		r.called = who["name"]
+		r.colour = Color(String(who["colour"]))
+		r.who = who
+		r.body = KartBody.new()
+		r.body.trick = who.get("drifts", false)
+		r.model = KartModel.new()
+		r.model.colour = r.colour
+		r.model.driver = who
+		add_child(r.model)
+		r.driver = KartDriver.new(r.body, who, _rng.randi())
+		r.body.bumped.connect(r.model.thump)
+		r.engine = AudioStreamPlayer3D.new()
+		r.engine.stream = _engine.stream
+		r.engine.bus = _engine.bus
+		r.engine.unit_size = 5.0
+		r.engine.max_distance = 38.0
+		r.engine.volume_db = -9.0
+		r.model.add_child(r.engine)
+		r.engine.play(_rng.randf() * 0.4)
+		racers.append(r)
+
+
+func begin() -> void:
+	if racers.size() == 1:
+		_add_rivals()
+		_stage.cut_floor(cut_paint)
+		body.let_go.connect(_let_go)
+		body.spun.connect(_spun)
+		_build_more_hud()
+	super()
+	rung = false
+	washed = 0
+	_hits = {}
+	_quiet = 0.0
+	order.clear()
+	_talk.position.y = 312.0
+	body.trick = memory.trick and not MinigameAssist.easy()
+	turn_tide.call("high" if plan == "high" else "low", true)
+	level = tide.call(0.0)
+	_mouth()
+	# Pip starts at the back: there is somebody to catch from the first bend
+	for i in racers.size():
+		var r := racers[(i + 1) % racers.size()]
+		var back := 2.5 + GRID * i
+		r.body.course = course
+		r.body.place(course.start - back, 1.7 if i % 2 == 0 else -1.7)
+		r.body.tank = 0.5
+		r.gone = -back
+		r.ended = 0.0
+		r.washing = 0.0
+		r.sore = 0.0
+		if r.driver != null:
+			r.driver.grudge = mini(int(memory.hits.get(r.id, 0)), 3)
+			r.driver.aim = r.body.u
+			r.driver.slipping = 0.0
+		_show(r, 0.0)
+	_gone = racers[0].gone
+	_count = COUNT_SECONDS + HOLD_BACK
+	_cam_yaw = body.heading
+	_places()
+	_film(0.0)
+	var sorest: Racer = null
+	for r: Racer in racers.slice(1):
+		if r.driver.grudge > 0 and (sorest == null or r.driver.grudge > sorest.driver.grudge):
+			sorest = r
+	if sorest != null:
+		_remark(sorest, "grudge", true)
+	else:
+		_remark(racers[1 + _rng.randi() % (racers.size() - 1)], "grid", true)
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if state == State.DONE:
+		var left := minf(delta, 0.25)
+		while left > 0.0:
+			var dt := minf(left, 1.0 / 60.0)
+			_others(dt)
+			left -= dt
+	for r: Racer in racers.slice(1):
+		_show(r, delta)
+	if racers[0].washing > 0.0:
+		_carry(racers[0])
+	for r: Racer in racers.slice(1):
+		r.engine.pitch_scale = 0.55 + absf(r.body.speed) / KartBody.TOP * 1.05
+	_talk_left -= delta
+	_talk.modulate.a = clampf(_talk_left * 3.0, 0.0, 1.0)
+
+
+func _hands() -> Dictionary:
+	if autopilot:
+		var me := racers[0]
+		if me.driver == null:
+			me.driver = KartDriver.new(body, auto_who, 5)
+		me.driver.takes_cut = auto_who.get("cut", "never") == "always"
+		return me.driver.think(1.0 / 60.0, _seen_by(me), 0.0)
+	var h := super()
+	if MinigameAssist.easy() and state == State.RACE:   # a hand on the wheel, towards the road
+		h["steer"] = clampf(lerpf(float(h["steer"]), float(body.bot()["steer"]), 0.4), -1.0, 1.0)
+	return h
+
+
+func _race(dt: float, hands: Dictionary) -> void:
+	var me := racers[0]
+	_wet(me)
+	if me.washing > 0.0:
+		_wash(me, dt)
+		time += dt
+		lap_time += dt
+		_say_left -= dt
+		if _say_left <= 0.0:
+			_hud_big.text = ""
+	else:
+		super(dt, hands)
+		if state != State.RACE:
+			return   # that was the line
+	me.gone = _gone
+	_others(dt)
+	if state != State.RACE:
+		return
+	_charge()
+	_places()
+
+
+## Everybody but Pip, then who has run into whom, then the water.
+func _others(dt: float) -> void:
+	_quiet -= dt
+	var easy := MinigameAssist.easy()
+	var best_gone := racers[0].gone
+	for r: Racer in racers.slice(1):
+		r.sore -= dt
+		_wet(r)
+		if r.washing > 0.0:
+			_wash(r, dt)
+			continue
+		var lead := r.gone - racers[0].gone
+		r.driver.takes_cut = _would_cut(r, lead)
+		var h := r.driver.think(dt, _seen_by(r), lead)
+		if r.driver.just_slipped and absf(lead) < 30.0:
+			_remark(r, "slips")
+		r.driver.steer = move_toward(r.driver.steer, h["steer"], dt * 7.0)
+		if h["fart"]:
+			r.body.fart()
+		r.body.pace *= r.driver.pace(lead, easy) if r.ended <= 0.0 else 0.6
+		var before := r.body.course.round_at(r.body.s)
+		r.body.step(dt, h["go"], h["brake"], r.driver.steer, h["drift"])
+		r.gone += wrapf(r.body.course.round_at(r.body.s) - before, -course.length * 0.5, course.length * 0.5)
+		if r.ended <= 0.0 and r.gone >= course.length * course.laps:
+			r.ended = time
+			order.append(r)
+		best_gone = maxf(best_gone, r.gone)
+	_bangs()
+	if plan == "turn" and not rung and state == State.RACE and best_gone >= course.length * (course.laps - 1):
+		_ring()
+	_tide_due += dt
+	if _tide_due >= 1.0 / 30.0:
+		level = tide.call(_tide_due)
+		_tide_due = 0.0
+		_mouth()
+
+
+func _seen_by(r: Racer) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for o in racers:
+		if o != r and o.washing <= 0.0:
+			var gap := wrapf(o.body.course.round_at(o.body.s) - r.body.course.round_at(r.body.s), -course.length * 0.5, course.length * 0.5)
+			if absf(gap) < 14.0:
+				out.append({"body": o.body, "ahead": gap, "pip": o == racers[0]})
+	return out
+
+
+func _would_cut(r: Racer, lead: float) -> bool:
+	match String(r.who.get("cut", "never")):
+		"always": return true
+		"behind": return lead < -4.0 and not rung
+	return false
+
+
+# --- The tide ---------------------------------------------------------------------------------------------------------------
+
+func _ring() -> void:
+	rung = true
+	turn_tide.call("high", false)
+	_say("The bell!")
+	_note(String(cast["say"]["bell"]).trim_prefix("The bell! "), Color("ffe9b0"))
+
+
+## The short cut is boarded up once the water is over it. Whoever is already on it may still make it.
+func _mouth() -> void:
+	var lane := course.cut
+	var now := level < lane.surface(lane.length * 0.55, 0.0) + 0.05
+	if now != lane.open or _stage._shut.visible == now:
+		lane.open = now
+		_stage.shut_cut(not now)
+
+
+func _depth(r: Racer) -> float:
+	if r.body.course.main == null:
+		return -1.0
+	return level - r.body.course.surface(r.body.s, r.body.u)
+
+
+## What the floor under it does to a kart, and the water taking it.
+func _wet(r: Racer) -> void:
+	r.body.pace = 1.0
+	r.body.hold = 1.0
+	if r.washing > 0.0 or r.body.course.main == null:
+		return
+	if r.body.course.surface(r.body.s, r.body.u) < TownGround.LAND - 0.7:
+		r.body.pace = float(cast["mud"]["pace"])
+		r.body.hold = float(cast["mud"]["hold"])
+	var deep := _depth(r)
+	if deep > 0.0:
+		r.body.pace *= lerpf(1.0, 0.72, clampf(deep / DEEP, 0.0, 1.0))
+	if deep > DEEP:
+		washed += 1
+		r.washing = WASH
+		r.from = Vector3(r.body.pos.x, r.body.y, r.body.pos.y)
+		r.to_s = r.body.course.main_s(r.body.s)
+		if r == racers[0]:
+			_say("Washed out!")
+			_sound(_loop_noise(), -8.0, 0.8)
+			Feel.rumble(&"hurt")
+		else:
+			_remark(r, "wet")
+
+
+## Carried over the water to the road beside where it was, and set down going the right way.
+func _wash(r: Racer, dt: float) -> void:
+	r.washing -= dt
+	if r.washing > 0.0:
+		return
+	r.washing = 0.0
+	r.body.course = course
+	r.body.place(r.to_s, 0.0)
+	r.body.speed = 7.0
+	var at := r.body.course.from_start(r.to_s)
+	var laps_done := floorf((r.gone + course.length * 0.5 - at) / course.length)
+	r.gone = laps_done * course.length + at
+	if r == racers[0]:
+		_gone = r.gone
+	else:
+		r.driver.aim = 0.0
+
+
+func _carry(r: Racer) -> void:
+	var k := 1.0 - r.washing / WASH
+	var to := course.point(r.to_s)
+	var at := r.from.lerp(Vector3(to.x, course.surface(r.to_s, 0.0), to.y), smoothstep(0.1, 1.0, k))
+	at.y = maxf(maxf(at.y, level + 0.05), lerpf(level, at.y, k)) + sin(k * PI) * 1.1
+	r.model.position = at
+	r.model.rotation = Vector3(sin(k * 14.0) * 0.2, k * TAU, cos(k * 11.0) * 0.2)
+	if r == racers[0]:
+		body.pos = Vector2(at.x, at.z)   # the camera goes with him
+		body.y = at.y
+
+
+# --- Bumping ------------------------------------------------------------------------------------------------------------------
+
+func _bangs() -> void:
+	for i in racers.size():
+		for j in range(i + 1, racers.size()):
+			var a := racers[i]
+			var b := racers[j]
+			if a.washing > 0.0 or b.washing > 0.0:
+				continue
+			var apart := b.body.pos - a.body.pos
+			var d := apart.length()
+			if d > WIDE or d < 0.001 or absf(a.body.y - b.body.y) > 1.0:
+				continue
+			var way := apart / d
+			var va := Vector2(sin(a.body.slide), cos(a.body.slide)) * a.body.speed + a.body.shove
+			var vb := Vector2(sin(b.body.slide), cos(b.body.slide)) * b.body.speed + b.body.shove
+			var into := va.dot(way)
+			var back := -vb.dot(way)
+			var hard := into + back
+			a.body.pos -= way * (WIDE - d) * 0.5
+			b.body.pos += way * (WIDE - d) * 0.5
+			if hard > 0.0:
+				# sideways it pushes them apart; along the road the one behind gives some of its speed to the one in front
+				_knock(a.body, -way, hard)
+				_knock(b.body, way, hard)
+			a.body.find()
+			b.body.find()
+			if hard > HARD and maxf(a.sore, b.sore) <= 0.0:
+				_hit(a, b, into >= back, clampf(hard / 6.0, 0.15, 1.0))
+
+
+func _knock(k: KartBody, way: Vector2, hard: float) -> void:
+	var fore := Vector2(sin(k.slide), cos(k.slide))
+	var along := way.dot(fore)
+	k.speed += along * hard * 0.45
+	k.shove += (way - fore * along) * minf(hard, 6.0) * 0.75
+	k.shove = k.shove.limit_length(5.0)
+
+
+func _hit(a: Racer, b: Racer, a_did: bool, hard: float) -> void:
+	a.sore = 1.2
+	b.sore = 1.2
+	a.model.thump(hard)
+	b.model.thump(hard)
+	if a != racers[0]:
+		return
+	_shake = maxf(_shake, hard * 0.18)
+	_sound(_tone(120.0, 0.14), linear_to_db(hard) - 4.0)
+	Feel.rumble(&"hit", clampf(hard + 0.2, 0.3, 1.0))
+	if a_did:
+		_hits[b.id] = int(_hits.get(b.id, 0)) + 1
+		b.driver.grudge = mini(b.driver.grudge + 1, 3)
+		_remark(b, "hit")
+	else:
+		b.driver.grudge = maxi(b.driver.grudge - 1, 0)   # that's one back
+		_remark(b, "hits")
+
+
+# --- The held drift -------------------------------------------------------------------------------------------------------------
+
+func _charge() -> void:
+	var now := body.charge_level() if body.trick and body.drift != 0 else 0
+	if now > _charge_was:
+		_sound(_tone(520.0 if now == 1 else 780.0, 0.16), -12.0)
+		Feel.rumble(&"tick")
+	_charge_was = now
+	var near := body.charge > KartBody.SPIN_AT - 0.5
+	var colour: Color = [Color(0.93, 0.9, 0.84, 0.6), Color(1.0, 0.8, 0.2, 0.8), Color(0.45, 0.85, 0.25, 0.9)][now]
+	if near:
+		colour = Color(1.0, 0.25, 0.15, 0.9)
+	for p in _smoke:
+		((p.mesh as SphereMesh).material as StandardMaterial3D).albedo_color = colour
+	_scrub.pitch_scale = 1.0 + body.charge * 0.45
+	_charge_fill.size.x = 396.0 * clampf(body.charge / KartBody.SPIN_AT, 0.0, 1.0) if body.drift != 0 and body.trick else 0.0
+	_charge_fill.color = Color(colour, 1.0)
+	if near and body.drift != 0:
+		_shake = maxf(_shake, 0.03)
+
+
+func _let_go(push: int) -> void:
+	_parp()
+	if push == 2:
+		_say("Big one!")
+
+
+func _spun() -> void:
+	_say("Too long!")
+	_sound(_tone(200.0, 0.5), -8.0)
+	Feel.rumble(&"hurt")
+
+
+# --- Who is where, and what they say ----------------------------------------------------------------------------------------------
+
+func _places() -> void:
+	var by := racers.duplicate()
+	by.sort_custom(func(a: Racer, b: Racer) -> bool:
+		if (a.ended > 0.0) != (b.ended > 0.0):
+			return a.ended > 0.0
+		return a.ended < b.ended if a.ended > 0.0 else a.gone > b.gone)
+	var me := racers[0]
+	for i in by.size():
+		var r: Racer = by[i]
+		if r != me and me.place > 0 and r.place > 0 and state == State.RACE and time > 5.0 and absf(r.gone - me.gone) < 6.0:
+			var was_ahead := r.place < me.place
+			var is_ahead := i < by.find(me)
+			if was_ahead != is_ahead:
+				_remark(r, "passes" if is_ahead else "passed")
+	for i in by.size():
+		by[i].place = i + 1
+	_place_label.text = BarrowRace.ordinal(me.place)
+
+
+func _remark(r: Racer, what: String, at_once := false) -> void:
+	if _quiet > 0.0 and not at_once:
+		return
+	_quiet = QUIET + 1.4
+	_note("%s: %s" % [r.called, r.who["lines"][what]], r.colour.lightened(0.45))
+
+
+func _note(words: String, colour: Color) -> void:
+	_talk.text = words
+	_talk.add_theme_color_override("font_color", colour)
+	_talk_left = QUIET
+
+
+func _show(r: Racer, delta: float) -> void:
+	if r.washing > 0.0:
+		_carry(r)
+		return
+	var b := r.body
+	var tilt := atan2(_under(b, 0.7) - _under(b, -0.7), 1.4)
+	r.model.follow(b, r.driver.steer if r.driver != null else _steer, _under(b, 0.0), tilt, delta)
+
+
+func _under(b: KartBody, ahead: float) -> float:
+	var here := b.course.locate(b.pos + b.forward() * ahead, b.s)
+	return b.course.surface(here.x, here.y)
+
+
+func _finish() -> void:
+	var me := racers[0]
+	me.ended = time
+	me.gone = _gone
+	_places()
+	super()
+	_place_label.text = ""
+	_talk_left = 0.0
+	memory.champion = "pip" if me.place == 1 else order[0].id
+	memory.races += 1
+	memory.wins += 1 if me.place == 1 else 0
+	memory.hits = _hits.duplicate()
+	var quick: float = lap_times.min()
+	var record := memory.best_lap <= 0.0 or quick < memory.best_lap
+	if record:
+		memory.best_lap = quick
+	memory.keep()
+	finished_race.emit()
+	_card_title.text = "You won!" if me.place == 1 else "You came %s" % BarrowRace.ordinal(me.place)
+	var rows := PackedStringArray()
+	var by := racers.duplicate()
+	by.sort_custom(func(a: Racer, b: Racer) -> bool: return a.place < b.place)
+	for r: Racer in by:
+		rows.append("%s  %s%s" % [BarrowRace.ordinal(r.place), r.called, "   " + clock(r.ended) if r.ended > 0.0 else ""])
+	_card_body.text = "%s\n\nBest lap %s%s\n%s" % ["\n".join(rows), clock(quick), ", your quickest yet" if record else "", frame_words(frames, draws)]
+	_card_body.add_theme_font_size_override("font_size", 34)
+	var winner: Racer = by[0]
+	if winner != me:
+		_note("%s: %s" % [winner.called, winner.who["lines"]["wins"]], winner.colour.lightened(0.45))
+		_talk.position.y = 860.0   # under the card
+		_talk_left = 8.0
+
+
+func exit() -> Dictionary:
+	if course != null and course.cut != null:
+		course.cut.main = null   # they hold each other
+	return super()
+
+
+func _build_more_hud() -> void:
+	_place_label = _label(_hud, 110, Rect2(80, 110, 400, 140), HORIZONTAL_ALIGNMENT_LEFT)
+	_talk = _label(_hud.get_parent() as Control if _hud.get_parent() is Control else _hud, 42, Rect2(260, 312, 1400, 110))
+	if _talk.get_parent() == _hud:   # it is still wanted beside the card at the end
+		_talk.reparent(_hud.get_parent(), false)
+	_charge_fill = ColorRect.new()
+	_charge_fill.position = Vector2(762, 950)
+	_charge_fill.size = Vector2(0, 14)
+	_hud.add_child(_charge_fill)
+
+
+func _keys() -> void:
+	super()
+	if not (memory.trick and not MinigameAssist.easy()):
+		return
+	_hud_keys.text += "\nLet go of a drift for a push: longer is stronger, too long and you spin."
+
+
+func _loop_noise() -> AudioStreamWAV:
+	var wave := PackedFloat32Array()
+	var last := 0.0
+	for i in 15000:
+		last = lerpf(last, _rng.randf_range(-1.0, 1.0), 0.18)
+		wave.append(last * (1.0 - i / 15000.0) * 1.6)
+	return _wav(wave)

@@ -1,0 +1,60 @@
+{
+	"_note": "Everything about the race in The Divide that isn't driving (THE-357). Names, looks, colours and lines are STAND-INS until the user has agreed who races: change them here and nothing else needs touching. A rival's numbers: pace (share of Pip's top speed), blocks and shoves (0 to 1), slips (how often it makes its mistake, 1 is usual), slip (spin, wide or gawp), cut (always, behind or never), drifts (uses the held drift).",
+	"tide_seconds": 23,
+	"mud": {"pace": 0.87, "hold": 0.6},
+	"host": {"name": "The race starter", "creature": "hedgehog", "height": 1.05, "at": [64.5, 197.5], "face": [80, 197]},
+	"pip_colour": "cc3329",
+	"say": {
+		"ask": "Three laps round the harbour, against three other karts. Do you want to race?",
+		"ask_champion": "The flags are still yours. The other three want another go at winning them.",
+		"ask_lost": "Those are the winner's flags up there. Do you want another go at them?",
+		"bell": "The bell! The tide's coming in!"
+	},
+	"rivals": [
+		{
+			"id": "orange", "name": "The orange otter", "colour": "e8862e", "creature": "otter", "height": 1.25,
+			"pace": 0.985, "blocks": 0.9, "shoves": 0.5, "slips": 1.0, "slip": "wide", "cut": "behind", "drifts": false,
+			"lines": {
+				"grid": "I'm going to drive right in front of you. All day.",
+				"grudge": "You knocked me about last race. I counted.",
+				"hit": "Oi! I'm driving here!",
+				"hits": "That was the front of my kart. Did you like it?",
+				"passes": "Beep beep!",
+				"passed": "That gap was CLOSED!",
+				"slips": "I meant to hit that wall.",
+				"wet": "There's a fish in my kart!",
+				"wins": "I won! I'm putting my flags up everywhere."
+			}
+		},
+		{
+			"id": "teal", "name": "The teal frog", "colour": "2f9c95", "creature": "frog_slim", "height": 1.25,
+			"pace": 1.0, "blocks": 0.1, "shoves": 0.25, "slips": 1.25, "slip": "spin", "cut": "always", "drifts": true,
+			"lines": {
+				"grid": "Watch me on the corners. Everybody watches me on the corners.",
+				"grudge": "You bumped me last race, in front of people.",
+				"hit": "My paintwork!",
+				"hits": "Sorry! I was looking at myself in the water.",
+				"passes": "Did you see that? Tell people you saw that.",
+				"passed": "I let you do that.",
+				"slips": "That was a twirl. I do twirls.",
+				"wet": "I can swim! The kart can't!",
+				"wins": "First! Somebody paint a picture of me."
+			}
+		},
+		{
+			"id": "pink", "name": "The pink newt", "colour": "d9738f", "creature": "newt", "height": 1.25,
+			"pace": 0.975, "blocks": 0.25, "shoves": 0.05, "slips": 0.7, "slip": "gawp", "cut": "never", "drifts": false,
+			"lines": {
+				"grid": "I've never crashed. I've never come higher than third, either.",
+				"grudge": "You bumped me last race. I've been practising bumping you back.",
+				"hit": "Please don't do that.",
+				"hits": "I bumped somebody! I've never bumped anybody!",
+				"passes": "Excuse me. Coming through. Thank you.",
+				"passed": "After you.",
+				"slips": "Ooh, a heron.",
+				"wet": "I only looked at the water!",
+				"wins": "I won? Are you sure? Can you check?"
+			}
+		}
+	]
+}

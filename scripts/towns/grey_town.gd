@@ -36,6 +36,8 @@ var _pitch := deg_to_rad(PITCH)
 var _dist := 17.0
 var _focus := Vector3.INF
 var _run := true
+var held := false            ## a game has the camera, Pip and the tide (KartTown): the town only stands there
+var tide_time := TIDE_TIME
 var _riding := false
 var _carried := false        ## the last ferry kept him aboard, for --check
 var _going := 1              ## which way the tide is turning
@@ -403,6 +405,8 @@ func say(text: String) -> void:
 # --- Playing it --------------------------------------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	if held:
+		return
 	_tide_tick(delta)
 	if _auto or _riding:
 		return
@@ -415,10 +419,14 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if held:
+		_hint.text = ""
+		_said.text = ""
+		return
 	_said_t -= delta
 	if _said_t <= 0.0:
 		_said.text = ""
-	_hint.text = "%s    ·    Talk: %s" % [TIDE_WORDS[ground.tide], {"gate": "jam the gate" if ground.freed else "free the gate", "ferry": "ride the ferry", "tide": "turn the tide"}[_near()]]
+	_hint.text = "%s    ·    Talk: %s" % [TIDE_WORDS[ground.tide], _offer(_near())]
 	if not _auto:
 		_follow(delta)
 
@@ -439,6 +447,10 @@ func step(dir: Vector2, delta: float) -> void:
 	for p in ground.pins:
 		if p["kind"] == "exit" and moving and at.distance_to(Vector2(p["x"], p["y"])) < 2.5:
 			say("The way out." if p["id"] == ground.data["start"] else "%s isn't built yet." % p["name"])
+
+
+func _offer(near: String) -> String:
+	return {"gate": "jam the gate" if ground.freed else "free the gate", "ferry": "ride the ferry", "tide": "turn the tide"}[near]
 
 
 func _near() -> String:
@@ -480,7 +492,7 @@ func _tide_tick(delta: float) -> void:
 	var want: float = TownGround.LEVELS[ground.tide]
 	if is_equal_approx(ground.level, want):
 		return
-	ground.level = move_toward(ground.level, want, 0.9 / TIDE_TIME * delta)
+	ground.level = move_toward(ground.level, want, 0.9 / tide_time * delta)
 	_after_tide()
 
 
@@ -524,7 +536,7 @@ func _shape_of(node: MeshInstance3D) -> CollisionShape3D:
 
 
 func _ashore() -> void:
-	if pip == null or _riding or (pip.under != null and pip.under.is_in_group("climb")):
+	if pip == null or held or _riding or (pip.under != null and pip.under.is_in_group("climb")):
 		return
 	var at := Vector2(pip.position.x, pip.position.z)
 	if ground.can_walk(at) if pip.under != _land else ground.firm(at):

@@ -48,6 +48,7 @@ Look at these yourself, since the tool can't: a slope where it climbs, never rea
 over; nothing solid in the 10 m that can't be hidden.
 
 The Divide on 2026-12-27: 621 m by West Front, Under the Bluff, Quay Steps, Ledge Lane and the freed Jammed Gate. It passes since the gate went from 6 m to 10 m wide.
+`maps/divide_try.json` also widens the Mud Cut from 3.5 to 5 m, as the race's short cut. His own drawing is untouched. At 6 m and over the bake drops houses beside it.
 
 ## Change the page
 Run the test, then publish the five files to the same slug, keeping the paths. Never write `maps/divide` in the database: it is his.

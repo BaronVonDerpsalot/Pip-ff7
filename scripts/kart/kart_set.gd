@@ -9,7 +9,11 @@ const CREAM := Color(0.97, 0.93, 0.82)
 const BOARD := 1.0            ## metres of barrier to a stripe
 const TALL := 0.62
 
+const SHUT := Color(0.16, 0.42, 0.55)
+
 var course: KartCourse
+var _shut: MultiMeshInstance3D
+var _sign: Node3D
 ## (x, z) -> height, for the town; unset, the course's own.
 var ground := Callable()
 
@@ -26,34 +30,95 @@ func build(p_course: KartCourse, p_ground: Callable) -> void:
 
 
 func floor_at(at: Vector2, s: float) -> float:
+	if course.laid:
+		return course.surface(s, (at - course.point(s)).dot(course.right(s)))
 	return float(ground.call(at.x, at.y)) if ground.is_valid() else course.height(s)
 
 
 func _barriers() -> void:
-	var stands: Array[Transform3D] = []
-	var colours := PackedColorArray()
-	for side: float in [-1.0, 1.0]:
-		var line := PackedVector3Array()
-		var last := Vector2(INF, INF)
-		for i in course.points.size():
-			var s := i * course.length / course.points.size()
-			var at := course.point(s) + course.right(s) * side * (course.half_width(s) + 0.08)
-			if last.x < INF and at.distance_to(last) < BOARD * 0.92:
-				continue   # the inside of a bend is shorter
-			line.append(Vector3(at.x, floor_at(at, s), at.y))
-			last = at
-		for i in line.size():
-			var a := line[i]
-			var b := line[(i + 1) % line.size()]
-			var along := b - a
-			if along.length() < 0.05:
-				continue
-			var turn := Basis.looking_at(along.normalized(), Vector3.UP)
-			stands.append(Transform3D(turn.scaled_local(Vector3(1, 1, along.length() + 0.04)), (a + b) * 0.5 + Vector3(0, TALL * 0.5, 0)))
-			colours.append(RED if i % 2 == 0 else CREAM)
+	var shut: Array[Transform3D] = []
+	var shut_colours := PackedColorArray()
+	for lane: KartCourse in ([course] if course.cut == null else [course, course.cut]):
+		var other := lane.cut if lane.main == null else lane.main
+		var stands: Array[Transform3D] = []
+		var colours := PackedColorArray()
+		for side: float in [-1.0, 1.0]:
+			var line := PackedVector3Array()
+			var last := Vector2(INF, INF)
+			for i in lane.points.size():
+				var s := i * lane.length / lane.points.size()
+				var at := lane.point(s) + lane.right(s) * side * (lane.half_width(s) + 0.08)
+				if last.x < INF and at.distance_to(last) < BOARD * 0.92:
+					continue   # the inside of a bend is shorter
+				line.append(Vector3(at.x, lane.surface(s, side * lane.half_width(s)) if lane.laid else floor_at(at, s), at.y))
+				last = at
+			for i in (line.size() if lane.main == null else line.size() - 1):
+				var a := line[i]
+				var b := line[(i + 1) % line.size()]
+				var along := b - a
+				if along.length() < 0.05:
+					continue
+				var turn := Basis.looking_at(along.normalized(), Vector3.UP)
+				var board := Transform3D(turn.scaled_local(Vector3(1, 1, along.length() + 0.04)), (a + b) * 0.5 + Vector3(0, TALL * 0.5, 0))
+				if other != null and other.holds(Vector2(board.origin.x, board.origin.z)):
+					if lane.main == null:   # the mouth of the short cut: boarded up only while it is shut
+						shut.append(board)
+						shut_colours.append(SHUT if i % 2 == 0 else CREAM)
+					continue
+				stands.append(board)
+				colours.append(RED if i % 2 == 0 else CREAM)
+		_many(_board(), stands, colours, "Barriers")
+	if not shut.is_empty():
+		_shut = _many(_board(), shut, shut_colours, "Shut")
+		_shut.visible = false
+
+
+func _board() -> BoxMesh:
 	var box := BoxMesh.new()
 	box.size = Vector3(0.14, TALL, 1.0)
-	_many(box, stands, colours, "Barriers")
+	return box
+
+
+## Boards the short cut up, or opens it.
+func shut_cut(on: bool) -> void:
+	if _shut != null:
+		_shut.visible = on
+	if _sign != null:
+		_sign.visible = not on
+
+
+## The short cut's floor, wherever it stands clear of the ground, in the town's own paint. A sign says where it starts.
+func cut_floor(paint: Material) -> void:
+	var lane := course.cut
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := KartCourse.ACROSS
+	for i in lane.points.size() - 1:
+		for a in n - 1:
+			for k: Vector2i in [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 0)]:
+				var s := (i + k.x) * lane.length / (lane.points.size() - 1)
+				var u := lerpf(-1.0, 1.0, float(a + k.y) / (n - 1)) * lane.half_width(s)
+				var at := lane.point(s) + lane.right(s) * u
+				st.set_uv(Vector2(-4.0, 0.0))   # nowhere near a lane, as tidesend_ground.gdshader counts it
+				st.add_vertex(Vector3(at.x, lane.surface(s, u) + 0.05, at.y))
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.name = "CutFloor"
+	mi.mesh = st.commit()
+	mi.material_override = paint
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	_sign = Node3D.new()
+	add_child(_sign)
+	var s := lane.length * 0.16
+	var t := lane.tangent(s)
+	var mid := lane.point(s)
+	_sign.transform = Transform3D(Basis.looking_at(Vector3(t.x, 0, t.y), Vector3.UP), Vector3(mid.x, lane.surface(s, 0.0), mid.y))
+	var w := lane.half_width(s) + 0.3
+	for side: float in [-1.0, 1.0]:
+		_block(_sign, Vector3(0.18, 3.7, 0.18), Vector3(side * w, 1.7, 0), CREAM)
+	_block(_sign, Vector3(w * 2.0, 0.7, 0.1), Vector3(0, 3.3, 0), SHUT)
+	_words(_sign, "SHORT CUT", Vector3(0, 3.3, 0.07))
 
 
 ## A chevron board on the outside of anything tight, pointing the way round.
@@ -118,15 +183,7 @@ func _gantry() -> void:
 	for side: float in [-1.0, 1.0]:
 		_block(holder, Vector3(0.22, 4.4, 0.22), Vector3(side * w, 2.0, 0), CREAM)
 	_block(holder, Vector3(w * 2.0 + 0.2, 0.8, 0.12), Vector3(0, 3.9, 0), RED)
-	var words := Label3D.new()
-	words.text = course.title.to_upper()
-	words.font = UIStyle.menu_font()
-	words.font_size = 96
-	words.pixel_size = 0.0055
-	words.modulate = CREAM
-	words.outline_size = 0
-	words.position = Vector3(0, 3.9, 0.08)
-	holder.add_child(words)
+	_words(holder, course.title.to_upper(), Vector3(0, 3.9, 0.08))
 	var squares: Array[Transform3D] = []
 	var colours := PackedColorArray()
 	var size := 0.5
@@ -141,6 +198,18 @@ func _gantry() -> void:
 	var tile := BoxMesh.new()
 	tile.size = Vector3(size, 0.03, size)
 	_many(tile, squares, colours, "Line")
+
+
+func _words(parent: Node3D, text: String, at: Vector3) -> void:
+	var words := Label3D.new()
+	words.text = text
+	words.font = UIStyle.menu_font()
+	words.font_size = 96
+	words.pixel_size = 0.0055
+	words.modulate = CREAM
+	words.outline_size = 0
+	words.position = at
+	parent.add_child(words)
 
 
 ## The grey-box lap's road, with a wall down from each edge so the hill isn't hollow.
@@ -229,7 +298,7 @@ static func _coloured() -> StandardMaterial3D:
 	return m
 
 
-func _many(mesh: Mesh, stands: Array[Transform3D], colours: PackedColorArray, called: String) -> void:
+func _many(mesh: Mesh, stands: Array[Transform3D], colours: PackedColorArray, called: String) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -243,3 +312,4 @@ func _many(mesh: Mesh, stands: Array[Transform3D], colours: PackedColorArray, ca
 	mmi.multimesh = mm
 	mmi.material_override = _coloured()
 	add_child(mmi)
+	return mmi
