@@ -51,9 +51,11 @@ says steps can overlap. Anything over one session inside a step is still cut int
 ### 3. The map, on paper
 - First, anything whose shape decides the ground: for Tidesend, the kart lap (`../plans/kart-racing.md`, "The track comes
   before the town") and the tide. Drive or walk it in grey boxes until it is fun, then fit the town round it.
+- Every district's shape holds a lap, whether or not it will ever have a race (`town-map.md`, "Every district holds a lap"). Firm for
+  Tidesend, the default for later parts.
 - Then the districts and scenes (`region-specs.md`). All four regions already have a spec and a game-data file in
   `tools/map_board/specs/`, written before 3D: correct them against step 2, don't start again.
-- **Gate:** `spec_check.py` and `game_check.py` pass, and the plan picture from `layout.py --png` looks right to the user.
+- **Gate:** `spec_check.py` and `game_check.py` pass, `tools/town_map/lap.py` passes for each district drawn on the town map, and the plan picture from `layout.py --png` looks right to the user.
 
 ### 4. The whole town, grey and walkable
 - Build it with the shared town builder (`town-builder.md`): a hand file, data, a kit and a scene. Never a copy of

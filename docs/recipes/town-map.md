@@ -9,6 +9,7 @@ The page: https://claude.ai/artifact/AwpyhEqTX3pBkYW3pxb9rG (wgv's artifact). So
 | `maps/<district>.json` | The first draft, in metres: `shapes` (water, mud, land, high, space), `ways` (a line with a width, a kind and when it is open), `pins` (exits, buildings) |
 | `geo.js` | Curves, houses, walks, warnings. No page in it, so other tools can use it |
 | `app.js`, `town.css`, `index.html` | Drawing, dragging, the panel, undo, saving |
+| `lap.py` | Says whether a baked district can be raced round ("Every district holds a lap", below) |
 | `test.js` | `NODE_PATH=$(npm root -g) node tools/town_map/test.js [shots dir]`, must say PASS all (about 15 s) |
 
 ## Read what the user has drawn
@@ -28,6 +29,24 @@ anything. `versions/` holds the copies he kept by name. `maps/divide.json` stays
 `scripts/towns/town_ground.gd` answers how high the ground is and where Pip may walk, for any drawn shape and any tide; `scripts/towns/grey_town.gd`
 is the scene. It is separate from the town builder (`town-builder.md`) on purpose, so nothing in Wickwater changed. The builder takes `TownGround` over
 once he likes the layout.
+
+## Every district holds a lap
+The user's rule (DECISIONS, 2026-12-27): any district's shape must be easy to turn into a racetrack. Firm for Tidesend, the default
+for later parts, and Wickwater stays as it is. It is about the shape: it doesn't mean every district gets a race.
+
+After a bake: `python3 tools/town_map/lap.py data/town_maps/<id>.json [picture.png]` finds the best lap and says PASS, or FAIL and
+where. `--all` lists the others, `--test` checks the tool. The numbers are at its top, start from `../plans/kart-racing.md`, and are working
+defaults until somebody has raced on them:
+- **One closed loop of 500 to 700 m** of streets and bridges. It may need a quest finished first (a gate freed), never a tide, a ferry or a mud path.
+- **10 m clear** between house fronts, or house and water. The street drawn on it can be narrower: things that can be hidden on race
+  day may stand in the outer strip. Pinches may add up to 20 m, never under 6 m. A bridge counts at its own width.
+- **One bend tighter than 6 m** at most.
+- **Side streets meet it at a mouth**, so a barricade can close each. The tool counts them.
+
+Look at these yourself, since the tool can't: a slope where it climbs, never real steps; about 3 m clear under anything that crosses
+over; nothing solid in the 10 m that can't be hidden.
+
+The Divide on 2026-12-27: 621 m by West Front, Under the Bluff, Quay Steps, Ledge Lane and the freed Jammed Gate. Only the gate fails, at 6 m wide.
 
 ## Change the page
 Run the test, then publish the five files to the same slug, keeping the paths. Never write `maps/divide` in the database: it is his.
