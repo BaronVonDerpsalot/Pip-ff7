@@ -61,7 +61,7 @@ Driving, then boats, then flying. He counts them himself ("lesson one") whicheve
 ## The goodbye
 - **The whole town mends the plane,** in the same garage where Pip built his kart. Nettle patches it with odd socks. The Archduke gives a flag for one wing and the Duchess gives one for the other, and nobody tells either of them.
 - **Pip makes the runway.** He drains the far channel, and its flat bed is long enough to take off from. The cousins argue about which of them opened it. (That argument at the far sluice is already in the road plan.)
-- He gives Pip his flight jacket and the map, with the corner unfolded, and tells him the truth about it.
+- He gives Pip his flight jacket and the map, with the corner unfolded, and tells him the truth about it. He gives him the garage key as well, so Pip can still build and race whenever he comes back.
 - **Pip flies out himself,** with Firefly, and nobody in the back seat telling him what to do. It's the first time every lesson counts.
 - They come down in the first hedge past the mud. The plane stays in it, so the rest of the road to Tendwell is still walked, and she can't fly over the rest of the game.
 
@@ -107,7 +107,7 @@ It's always "this fine mornin'", whatever time it is. That greeting is the one P
 ## For whoever builds it
 - Nothing here is approved to build, model or pay for. In The Divide he'd need one character model, a plane and a babble voice.
 - Moment 1 adds to `dv_arrive` in `lines/divide.txt`, which is agreed: get a yes on the change first.
-- The garage itself (parts, how a kart is built) is designed on the racing page, `tidesend-racing.md`. This page only says whose it is and why.
+- The garage itself (parts, how a kart is built) is designed on the racing page, `tidesend-racing.md`. This page only says whose it is and why. That page has him lend Pip a red kart and explain each part in his own words, so those lines are his to be written.
 - The gala line (DECISIONS, 2026-12-16) becomes family gossip about somebody Pip already knows, not news about a stranger.
 - Existing plans this would change: `main-quest-chain.md` (the road to Tendwell opens with a flight), `district-cinematics.md` 9 and 10, the overworld's far sluice and "mud to grass" beats (`ow_b1`, `ow_b2`), and the biplane row in `story-plants-payoffs.md`. None is edited until the user says yes.
 - Story notes behind it (`../story/story-all.md`): `household_pip`, `joke_hoiiii_hello`, `the_departure_game_and_the_pilot_voiced_flying_tutorial`, `le_sky_pilot`, `firefly`, `old_mole`. Cards: THE-123, THE-136, THE-263. Racing: `tidesend-racing.md`.
