@@ -1,0 +1,170 @@
+# Everything Tad Fairweather says in The Divide (THE-360), from docs/plans/pilot-mentor.md. Same format as lines/slice.txt.
+# How he talks: docs/plans/voice-sheet.md, "Tad Fairweather". The user said yes to all of these on 2026-12-27.
+# NOT WIRED IN YET: he has no model, plane or voice, and nothing in the game reads this file. Brainstorm wording, not canon.
+#
+# Pip can meet him in any order, so every talk stands alone. The end of a name says when it plays, as in lines/divide.txt:
+#   dv_tad           the first talk                      dv_tad_1, _2     small talk on later visits, true before and after the bridge
+#   dv_tad_after     once the bridge is down             anything else says so in a comment above it
+
+# --- Meeting him --------------------------------------------------------------------------------------------------------
+
+== dv_tad
+Tad: Well, hi there! How are you doin' this fine mornin'?
+Tad: Thaddeus Fairweather. Tad, to anybody I like. And who might you be?
+Pip [happy]: I'm PIP!
+Tad: Then welcome to the mudflats, Young Master Pip. Mind the mud. And the flats.
+
+== dv_tad_evening
+# Any later visit, only when it's evening or night in the game.
+Tad: Well, hi there! How are you doin' this fine mornin'?
+Pip [surprised]: It's nearly bedtime!
+Tad: Then it's a fine mornin' somewhere, and I'll fly over and check.
+
+== dv_tad_firefly
+# Straight after dv_tad, or on the next visit.
+Tad: Miss Firefly, I've got three lamps on this plane, and you've put every one of 'em to shame.
+Firefly: ...He can stay.
+
+# --- Small talk ---------------------------------------------------------------------------------------------------------
+
+== dv_tad_1
+Pip [happy]: Are you a chicken?
+Tad: I am.
+Pip [happy]: Can chickens fly?
+Tad: No, sir. That's why I had to build a plane.
+
+== dv_tad_2
+Pip [happy]: What's she called?
+(Pip pats the plane.)
+Tad: The Second Opinion. Everybody told me I'd never fly. So I got one.
+
+== dv_tad_3
+Tad: A frog found me when I was an egg. She raised me up with her tadpoles and named me Tad. I believe she was hopin'.
+
+== dv_tad_4
+Pip [happy]: Can you swim?
+Tad: Not a stroke. My whole family's frogs. Bath night was a worry to everybody.
+
+== dv_tad_5
+Tad: I can only land while the tide's out. I was late home once. I had to go round and round until the sea went away.
+
+== dv_tad_6
+Tad: My cousins both ask me whose half looks bigger from up there. I tell 'em the truth. From up there, it's one town.
+
+== dv_tad_7
+Pip [happy]: Whose side are you on?
+Tad: The top side.
+
+# --- The murk, and his map ----------------------------------------------------------------------------------------------
+# What's under the fold is Lowmere. He turned back there, and nobody in The Divide finds that out.
+
+== dv_tad_murk
+Tad: There's somethin' purple in this water. You can't see it from the bank, but I can see it from the air. There's more of it every week.
+Pip [worried]: Did you tell anybody?
+Tad: I told everybody. They said it was a lovely colour.
+
+== dv_tad_map
+# Pip looks at the map on the wall. One corner is folded under, where the player can see it.
+Pip [surprised]: This corner of your map's folded over!
+Tad: So it is. Do you care for lemonade?
+
+== dv_tad_map_again
+Pip [surprised]: What's under the fold?
+Tad: Somewhere I didn't stay long.
+(He pours a lemonade. It's already full.)
+
+# --- The driving lesson. He offers, and never makes her take it ---------------------------------------------------------
+
+== dv_tad_lesson
+Tad: Care for a drivin' lesson? There's only one rule, and I'll say it 'til you're sick of it.
+> Yes please! -> dv_tad_lesson_rule
+> Not today -> dv_tad_lesson_no
+
+== dv_tad_lesson_rule
+Tad: Don't look at the wall, Young Master Pip. You'll go wherever you're lookin'. Look where you'd like to be.
+
+== dv_tad_lesson_no
+Tad: Then we'll sit here and watch the mud. It's good mud.
+
+== dv_tad_lesson_crash
+# The first crash.
+Tad: That was a mighty fine stop. Next time we'll do it on purpose.
+
+== dv_tad_lesson_crash_again
+# The second crash.
+Tad: Now that wall had it comin'.
+
+== dv_tad_lesson_fart
+# The first fart boost.
+Tad: Well now. I've paid good money for engines worse than that.
+
+== dv_tad_lesson_end
+Tad: I've got nothin' left to teach you about goin' forwards.
+
+# --- Once the bridge is down --------------------------------------------------------------------------------------------
+
+== dv_tad_after
+Tad: I saw that bridge come down from the air. Folks walked on from both ends and stopped in the middle to argue. I'd call that progress.
+
+# --- The garage (THE-361): its design is agreed, when to build it isn't. Parts: docs/plans/tidesend-racing.md, "The garage" -----
+
+== dv_tad_garage
+Tad: Nobody would sell a chicken a plane, so I built mine out of bits. These are the bits left over. What are we buildin'?
+
+== dv_tad_seat
+# The first time Pip builds a kart. The hole in the seat, and Tad being too polite to explain it, are the user's.
+Pip [surprised]: There's a HOLE in the seat!
+Tad: There is. Yes. That would be for the... ventilation.
+Pip [happy]: What's ventilation?
+Tad: Young Master Pip, I have noticed you have a... a gift. A powerful gift. And it did seem a shame to let it go to waste.
+Tad: So I took the liberty of... Miss Firefly, would you care to help me out?
+Firefly: No. You're doing very well.
+Tad: It's a sort of a... if a fella were to be sittin' down, and he were to feel a certain...
+(Pip farts. The engine roars into life.)
+Tad: ...Better out than in.
+Pip [happy]: It runs on FARTS!
+Tad: I'd have got there.
+
+== dv_tad_seat_again
+Tad: We have discussed the ventilation.
+
+# One for each part, when Pip picks it. The screen shows no numbers, so each line has to be true of how the part drives.
+
+== dv_tad_body_red
+Tad: She does everythin' well and nothin' silly. If you ever get in a muddle, come on back to her.
+
+== dv_tad_body_bathtub
+Tad: Heavy as a piano. You won't get shoved about in that. You'll be the one doin' the shovin'.
+
+== dv_tad_body_boat
+Tad: Light as a biscuit. She'll nip through any gap you like, but don't go pickin' a fight in her.
+
+== dv_tad_wheels_plain
+Tad: Round. I've tried the other kinds.
+
+== dv_tad_wheels_mangle
+Tad: They'll slide you round a corner like butter off a hot plate.
+
+== dv_tad_wheels_pulleys
+Tad: There's a groove in 'em, so they hang on to the road. You'll turn when you ask to, and not before.
+
+== dv_tad_exhaust_plain
+Tad: In one end and out the other. I'll say no more than that.
+
+== dv_tad_exhaust_teapot
+Tad: Short spout, big puff. Hold on to your ears.
+
+== dv_tad_exhaust_tuba
+Tad: It's a long way round a tuba. You'll get a gentle push, but it'll go on for the whole tune.
+
+== dv_tad_top_rod
+Tad: There's a boot on the end. I did offer to take it off, and they told me that's the best bit.
+
+== dv_tad_top_bell
+Tad: It dings whenever you hit somethin'. I'd like to hear a nice quiet lap, but I don't expect to.
+
+== dv_tad_top_hat
+Tad: It jumps up when you hurry. A gentleman always raises his hat when he's passin' somebody.
+
+== dv_tad_top_lampshade
+Tad: It lights up when you go round a corner sideways. I can't tell you why. I only put the screws in.

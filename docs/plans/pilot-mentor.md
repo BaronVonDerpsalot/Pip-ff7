@@ -98,6 +98,7 @@ It's always "this fine mornin'", whatever time it is. That greeting is the one P
 4. **He never races, and never picks a team.** He'd win, and then he'd be in the feud. He teaches, and he cheers for everybody.
 
 ## For whoever builds it
+- His lines for The Divide are agreed and written: `lines/tad.txt`. Where they differ from the samples above, that file wins.
 - Nothing here is approved to build, model or pay for. In The Divide he'd need one character model, a plane and a babble voice.
 - Moment 1 adds to `dv_arrive` in `lines/divide.txt`, which is agreed: get a yes on the change first.
 - The garage itself (parts, how a kart is built) is designed on the racing page, `tidesend-racing.md`. This page only says whose it is and why. That page has him lend Pip a red kart and explain each part in his own words, so those lines are his to be written.
