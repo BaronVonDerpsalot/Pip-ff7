@@ -5,13 +5,13 @@
 	"host": {"name": "The race starter", "creature": "hedgehog", "height": 1.05, "at": [64.5, 197.5], "face": [80, 197]},
 	"pip_colour": "cc3329",
 	"sides": {
-		"archduke": {"button": "Race for the Archduke", "colour": "d9a520", "hat": "tall"},
-		"duchess": {"button": "Race for the Duchess", "colour": "24479c", "hat": "lampshade"}
+		"archduke": {"name": "the Archduke", "tide": "high", "wins": "The Archduke's side wins, so the harbour stays high.", "button": "Race for the Archduke", "colour": "d9a520", "hat": "tall"},
+		"duchess": {"name": "the Duchess", "tide": "low", "wins": "The Duchess's side wins, so the harbour stays low.", "button": "Race for the Duchess", "colour": "24479c", "hat": "lampshade"}
 	},
 	"say": {
-		"ask": "Three laps round the harbour, against three other karts. Do you want to race?",
-		"ask_champion": "The flags are still yours. The other three want another go at winning them.",
-		"ask_lost": "Those are the winner's flags up there. Do you want another go at them?",
+		"ask": "Two against two, three laps round the harbour. Who do you want to race for, the Archduke or the Duchess?",
+		"ask_champion": "Your side won last time, so those are your flags. Who are you racing for today?",
+		"ask_lost": "Those are the other side's flags. Do you want to race again and take them down?",
 		"bell": "The bell! The tide's coming in!"
 	},
 	"rivals": [
@@ -27,7 +27,10 @@
 				"passed": "That gap was CLOSED!",
 				"slips": "I meant to hit that wall.",
 				"wet": "There's a fish in my kart!",
-				"wins": "I won! I'm putting my flags up everywhere."
+				"wins": "I won! I'm putting my flags up everywhere.",
+				"mate_grid": "We're on the same side! I'll get in everybody else's way.",
+				"mate_hit": "Oi! I'm on YOUR side!",
+				"mate_wins": "I won! That means we BOTH won!"
 			}
 		},
 		{
@@ -42,13 +45,17 @@
 				"passed": "I let you do that.",
 				"slips": "That was a twirl. I do twirls.",
 				"wet": "I can swim! The kart can't!",
-				"wins": "First! Somebody paint a picture of me."
+				"wins": "First! Somebody paint a picture of me.",
+				"mate_grid": "You're on my side. Look your best, people are watching.",
+				"mate_hit": "We're on the same side! Bump the yellow ones!",
+				"mate_wins": "I won it for our side! You helped a bit."
 			}
 		},
 		{
 			"id": "morris", "name": "Morris Dabney", "side": "other", "creature": "newt", "height": 1.25,
 			"pace": 0.975, "blocks": 0.25, "shoves": 0.05, "slips": 0.7, "slip": "gawp", "cut": "never", "drifts": false,
 			"lines": {
+				"swaps": "You picked {his}, so I'm driving for {theirs}. Hold on, I've got the wrong hat on.",
 				"grid": "I've never crashed. I've never come higher than third, either.",
 				"grudge": "You bumped me last race. I've been practising bumping you back.",
 				"hit": "Please don't do that.",

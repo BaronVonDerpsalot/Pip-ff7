@@ -26,7 +26,8 @@ minute and a half. When the first kart starts lap three the bell rings, the tide
 is under water. Whoever is still on it is washed back to the road, losing seconds but no laps.
 - `data/kart/divide_race.json`: who races, for which side, what they say, how each drives, and how long the tide takes. Agreed in
   `../plans/tidesend-racing.md`; new or changed lines go to the user first. Two against two: Pip picks a side on the starter's card, Morris (`side: other`)
-  takes the one he turned down, and nobody blocks or leans on their own side. The winning side's colours fly along the harbour.
+  takes the one he turned down, and nobody blocks or leans on their own side. The winning side's colours fly along the harbour, and the water
+  rests at its height (`tide` under `sides`), also after a restart, until the next race. Leaving a race early changes nothing.
 - `data/kart/divide.json`: the lap, and its `cut`. Traced, not drawn by hand: after a new map bake run `scratch/kart/town_plots.tscn` (lists what is
   solid) and then `python3 scratch/kart/trace_divide.py <plots.json> <picture.png>`.
 - `kart_race.gd` (KartRace, on top of KartGame) is the race; `kart_driver.gd` how a rival thinks, working the same pedals as Pip;
