@@ -596,11 +596,13 @@ func space_mesh(s: Dictionary, colour: Color) -> ArrayMesh:
 	return st.commit()
 
 
-## Every house as a box with a pitched roof, in one mesh.
+## Every house as a box with a pitched roof, in one mesh. One he can climb brings its own floors and walls.
 func houses_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for h in houses:
+		if h.has("climb"):
+			continue
 		var c: Vector2 = h["c"]
 		var y: float = h["y"]
 		var hw := float(h["w"]) * 0.5

@@ -52,7 +52,21 @@ def mesh_of(name, kit, faces, uvs, mat, smooth):
     bpy.context.scene.collection.objects.link(obj)
 
 
+def take_solid(kit):
+    """Takes the unseen faces out of the kit: what is left is only what is drawn. Gives them back as {name: faces of corners}, and the trail."""
+    found = {name: [[tuple(kit.verts[v]) for v in kit.faces[i]] for i in sorted(which)] for name, which in (("floors", kit.floors), ("rails", kit.rails)) if which}
+    trail = [[round(kit.verts[i].x, 2), round(kit.verts[i].z, 2), round(-kit.verts[i].y, 2)] for i in kit.trail]
+    keep, _ = kit.drawn()
+    used = sorted({v for i in keep for v in kit.faces[i]})
+    at = {v: i for i, v in enumerate(used)}
+    kit.bare = {n for n, i in enumerate(keep) if i in kit.bare}
+    kit.faces, kit.uvs = [tuple(at[v] for v in kit.faces[i]) for i in keep], [kit.uvs[i] for i in keep]
+    kit.verts, kit.floors, kit.rails = [kit.verts[v] for v in used], set(), set()
+    return found, trail
+
+
 def export(kit, name, out, picture):
+    take_solid(kit)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata([tuple(v) for v in kit.verts], [], kit.faces)
@@ -106,7 +120,12 @@ def far_faces(kit):
 def export_game(kit, name, out):
     """Three meshes and no picture: `fill` wears the shared one, `ink` is the outline's twin with its normals smoothed already,
     and `far` is `fill` for a distance and for the shadow."""
+    solid, trail = take_solid(kit)
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    for part, faces in solid.items():                                # what he stands on and bumps into
+        mesh = bpy.data.meshes.new(part)
+        mesh.from_pydata([p for f in faces for p in f], [], [range(sum(map(len, faces[:i])), sum(map(len, faces[:i + 1]))) for i in range(len(faces))])
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new(part, mesh))
     mesh_of("fill", kit, kit.faces, kit.uvs, None, False)
     far = far_faces(kit)
     mesh_of("far", kit, [kit.faces[i] for i in far], [kit.uvs[i] for i in far], None, False)
@@ -118,7 +137,7 @@ def export_game(kit, name, out):
     print(f"KIT {name}: {tris} triangles, {sum(len(kit.faces[i]) - 2 for i in far)} far off, {os.path.getsize(path) // 1024} KB")
     # Blender's y is minus Godot's z: the front is at +z there
     return {"box": [round(n, 2) for n in (min(v.x for v in low), max(v.x for v in low), -max(v.y for v in low), -min(v.y for v in low))],
-            "tall": round(max(v.z for v in kit.verts), 2), "triangles": tris}
+            "tall": round(max(v.z for v in kit.verts), 2), "triangles": tris, **({"trail": trail} if trail else {})}
 
 
 def game(out):
