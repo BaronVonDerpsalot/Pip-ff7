@@ -1,6 +1,6 @@
 # Kart racing on a real circuit in Tidesend: can it be done, and how
 
-Planned 2026-12-25. Only what has a line in `docs/DECISIONS.md` is decided. Built so far: the test drive and the race in The Divide (`../recipes/kart.md`), waiting for the user's verdict. The user's question: "kart racing. A real circuit in a real part of the next region. Can it be done?"
+Planned 2026-12-25. Only what has a line in `docs/DECISIONS.md` is decided. Built so far: the test drive and the race in The Divide (`../recipes/kart.md`). The user, on 2026-12-27 after trying it on the PC: "Ha! AMAZING!" Still to hear: the phone's frame rate, and the delay when cast to a TV. The user's question: "kart racing. A real circuit in a real part of the next region. Can it be done?"
 
 **Answer: yes.** We already have most of the parts. Two things decide whether it is good: that part of Tidesend is laid out as a racetrack first and a town second, and the steering has to survive the delay of casting a phone to a TV.
 
