@@ -1,6 +1,6 @@
 # Racing in Tidesend, on one page
 
-Proposed 2026-12-27 for the user to correct. Agreed so far: racing is part of Tidesend; whoever wins the Tide Cup decides the tide; the cousins' outfits; karts that look like karts; and every district can earn a track, now that the race in The Divide (THE-357) is built and he calls it amazing. **New** marks what he hasn't seen yet. He reads and edits it as a Claude Doc: https://claude.ai/artifact/3darAbH8sjz7ocDqDqGjuH (THE-355)
+Proposed 2026-12-27 for the user to correct. Agreed so far: racing is part of Tidesend; whoever wins the Tide Cup decides the tide; the cousins' outfits; karts that look like karts; every district can earn a track, now that the race in The Divide (THE-357) is built and he calls it amazing; and the garage and the three racers, which he read and annotated on 27 Dec. **New** marks what he hasn't seen yet. He reads and edits it as a Claude Doc: https://claude.ai/artifact/3darAbH8sjz7ocDqDqGjuH (THE-355)
 
 **In one line:** the cousins are fighting over who comes first, so the town settles it the only sensible way, with a race.
 
@@ -14,15 +14,16 @@ Proposed 2026-12-27 for the user to correct. Agreed so far: racing is part of Ti
 ## What they race
 **Karts that look like karts, and Pip builds his own.** The boat on wheels isn't lost. It's one of the bodies you can win.
 
-## The garage (new)
-It's in the rooster's hangar, the upturned boat he lives in just outside The Divide (`pilot-mentor.md`): half biplane, half pile of spare parts.
+## The garage
+It's Tad Fairweather's, in the upturned boat he lives in just outside The Divide (`pilot-mentor.md`): half biplane, half pile of spare parts.
 
 - **You pick four things:** a body, wheels, an exhaust, and one silly thing for the top. Then a colour. The kart turns round in front of you with Pip sat in it.
-- **The exhaust is where the fart comes out,** so every one sounds different.
+- **The exhaust is where the fart comes out,** so every one sounds different. There's a hole in the seat, so Pip can feed the engine.
+- **Tad has to explain the hole.** He's noticed what Pip can do, and he's built something for it. But he's far too much of a gentleman to say what it's for, and he ties himself in knots trying. Then Pip farts, and Tad says something like "better out than in".
 - **Most parts come from people Pip has helped.** Some are won from rivals. So Christine fills the garage by talking to everybody, which she does anyway, even if she never wins a race.
-- **Parts only nudge the driving.** The body changes how hard you shove, the wheels how much you slide, and the exhaust whether a boost is short and hard or long and gentle. The silly thing does nothing at all.
+- **Parts only nudge the driving.** The body changes how hard you shove, the wheels how much you slide, and the exhaust whether a boost is short and hard or long and gentle. The silly thing never touches the driving, but each one has its own gimmick to see or hear.
 - **The red kart you've been driving stays exactly as it is.** It's the middle of everything, and you can always go back to it.
-- **No bars or numbers.** The rooster tells you what a part does, in his own words.
+- **No bars or numbers.** Tad tells you what a part does, in his own words.
 
 | Part | To start with | From people in The Divide | Won |
 | --- | --- | --- | --- |
@@ -31,7 +32,9 @@ It's in the rooster's hangar, the upturned boat he lives in just outside The Div
 | Exhaust | A plain pipe | The Sopwells' second teapot. Each thought they were hiding it from the other | Isolde's tuba |
 | Silly thing | | The Mudge children's fishing rod, or Captain Oakes's ship's bell | Bartle's tall hat, or Isolde's lampshade |
 
-## Who races (new)
+The gimmicks (new): an old boot swings about on the end of the rod, the bell dings at every bump, the hat pops up on a boost, and the lampshade lights up in a drift.
+
+## Who races
 It's two against two, and Pip makes up the numbers. These are the three you've already raced, with names and sides. Their karts are built from the same parts: tall and mustard for the Archduke, low and blue for the Duchess.
 
 | Racer | Side | How they drive |
@@ -53,16 +56,25 @@ It's two against two, and Pip makes up the numbers. These are the three you've a
 - **A few people, not everybody.** Mr Tolliver is the race steward, and a servant from each side quietly slips him a coin before the start. The Mudge children race a crate. Nettle can't stand any of it, because of the mud on her washing.
 - **Each district has a job.** The Archduke's yard is in Croaksworth's Reach and the Duchess's is on Spawnbury's Strand. The bell on Bell Tower Quay starts every race.
 
+## Racing that lasts (new)
+The user, on this page: "I'm not sure if I want racing to be a novelty. We're big mario kart players in the house, so if done right, this could be a thoroughly enjoyed feature." So racing goes on past Tidesend. These are suggestions for how:
+- **Two of you on one screen.** This is the one I'd most like to try. It needs two pads, and two views cost more to draw than one, so it's a PC and TV thing first. The phone may not manage it.
+- **Race whenever you like.** A Race choice on the title screen, with every track and kart part you've found, and no story in the way.
+- **Every region has tracks, and its own twist.** Tidesend has the tide. Tendwell's short cuts could grow while you race, and Lowmere's could only show in lamplight. Wickwater already has a lap from the test drive.
+- **The garage comes too.** Tad gives Pip the key, so the karts carry on.
+
+Tidesend is still where racing is what the town is about. Everywhere else, it's something people love doing.
+
 ## Where I'd push back
 1. **Start the garage small.** The 13 parts in the table already make 108 different karts, before colours. Add more once you've played with it.
 2. **No best kart.** Any kart should be able to win, and losing never costs you a part. Otherwise she'll build the fast one instead of the funny one.
 3. **Try it on the TV.** Casting adds a delay nobody has measured yet, and that decides how forgiving the steering has to be.
 4. **The story never waits on winning.** Christine wanders off the main path, and some people hate racing games. Win, lose or skip, the story carries on.
-5. **Keep it Tidesend's.** Later regions can have the shape, and perhaps one race. If every region is about racing, none of them is.
+5. **Fewer tracks, better tracks.** Four you know by heart beat twelve you've driven once. Each one gets the tuning The Divide's had before the next is started.
 6. **Racing doesn't mend the feud.** That belongs to the Halfway Path, where the cousins finally stand on the same plank.
 
 ## For whoever builds the garage
-THE-361. Not in the doc, and not started: it waits for the user's yes.
+THE-361. Not in the doc. The design is agreed, but not when to build it.
 - **Script-made parts, no credits.** `KartModel._ready` builds the red kart from boxes today. Split it into a body, wheels, exhaust and topper, each a small
   function with a colour, and keep `_melt`, so a built kart costs no more to draw than now. Rivals use the same parts through `data/kart/divide_race.json`.
 - **Handling goes through shares, never the numbers at the top of `KartBody`.** `pace` and `hold` are there already, but `KartRace` sets both back to 1 as
@@ -70,5 +82,6 @@ THE-361. Not in the doc, and not started: it waits for the user's yes.
   on this lap that is about a second and a half a lap. All four shares at 1 must drive exactly as the red kart does.
 - **Prove no kart is best** with the bot: `scratch/kart/race.tscn`, the same `pace` for every build, and compare lap times.
 - Parts he owns and the kart he built go in the run's save, not `user://kart_race.json`.
+- Every body has the hole in its seat, and the exhaust joins on under it.
 - One screen, worked by up, down, left, right and talk, so the pad, keyboard and phone are equal. No typing, no menus inside menus.
-- First version: the parts The Divide can give, the hangar plain but with room for a small biplane, the rooster's lines agreed with the user. Then he tests.
+- First version: the parts The Divide can give, the hangar plain but with room for a small biplane, Tad's lines agreed with the user. Then he tests.
