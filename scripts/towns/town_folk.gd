@@ -478,11 +478,12 @@ func look_between(a: Vector3, b: Vector3, tall: float) -> void:
 	if across.dot(Vector2(cam.position.x - mid.x, cam.position.z - mid.z)) < 0.0:
 		across = -across
 	var far := 2.6 + way.length() * 0.7 + tall * 1.35
-	for others: bool in [true, false]:   # past everybody, if there is such a place; else over their heads
+	var faces: Array[Vector3] = [a + Vector3.UP * 0.7, b + Vector3.UP * tall * 0.75]
+	for go: Array in [[1.0, true], [0.72, true], [1.0, false], [0.72, false], [0.5, false]]:   # past everybody, closer if need be; else over their heads
 		for turn: float in [0.35, -0.35, 0.0, 0.8, -0.8, 1.2, -1.2, PI, PI - 0.6, PI + 0.6]:
 			var out := across.rotated(turn)
-			var eye := mid + Vector3(out.x, 0.24 if a.y < TownGround.LAND + 1.0 else 0.34, out.y) * far   # upstairs, over the rail
-			if _sees(mid + Vector3.UP * 0.3, eye, others):
+			var eye := mid + Vector3(out.x, 0.24 if a.y < TownGround.LAND + 1.0 else 0.34, out.y) * far * float(go[0])   # upstairs, over the rail
+			if _sees(mid + Vector3.UP * 0.3, eye, go[1]) and faces.all(func(p: Vector3) -> bool: return _sees(p, eye, false)):
 				view = [eye, mid]
 				return
 	view = []

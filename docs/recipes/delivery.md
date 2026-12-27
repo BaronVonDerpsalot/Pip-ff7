@@ -57,7 +57,7 @@ An APK for a phone or a Fire TV Stick on Fire OS (THE-328): the Prologue and Wic
   assets/audio/skim/plop.ogg 'data/kart/*' 'assets/creatures/{hedgehog,otter,frog_slim,newt}/*'` (one argument each) `'assets/creatures/_clips/*' assets/pip/fart.wav 'assets/audio/pip/*' assets/ui/ui_theme.tres data/minigames/spots.json`.
   Before sending it, run the `.pck` left beside it with the editor binary from an empty folder (`--main-pack <pck> --script <probe.gd>`): that is how the missing menu theme showed.
 - **The Divide with its people** (Pip Divide 9, 2026-12-27) needs these on top of the race's: `'assets/creatures/{frog,frog_granny,teeterlow,mouse_child,squirrel_gent,squirrel_lady,tadpole,firefly_real}/*'`
-  (one argument each; `frog/skins/*` too), `'assets/portraits/*' 'assets/voice/*' assets/audio/rooms/knock.ogg`.
+  (one argument each; `frog/skins/*` too), `'assets/portraits/*' 'assets/voice/*' 'scripts/fluid/*' assets/audio/rooms/knock.ogg`.
 - **Gotcha** (2026-12-25): a `.gdignore` in a folder keeps it out of the export even when `include_filter` names it.
 
 ## itch.io

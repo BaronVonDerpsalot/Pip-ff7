@@ -761,6 +761,28 @@ func check(ok: Callable, reached: Dictionary) -> void:
 			if at.y < TownGround.LAND + 0.4 and (ground.house_at(Vector2(at.x, at.z)) >= 0 and not n.has("mudge") and not n["id"] in ["tolliver"] or ground.water_at(Vector2(at.x, at.z)) > 0.3):
 				out.append("%s stands in a wall or in water at %s" % [n["id"], at.round()])
 	ok.call(out.is_empty(), "Pip can walk up to all %d with a name, at every stop. %s" % [named.size(), ", ".join(out)])
+	# the talk camera, with Pip coming up from any side
+	await get_tree().physics_frame
+	var stood := _pip.position
+	var tries := 0
+	var blind := {}
+	for n: Dictionary in named:
+		for s: Dictionary in n["stops"]:
+			var at: Vector3 = s["at"]
+			if at.y > TownGround.LAND + 1.0 or n["id"] == "tolliver":
+				continue   # upstairs and at the counter there is one way to stand
+			for i in 8:
+				var by := Vector2(at.x, at.z) + Vector2.from_angle(i * TAU / 8.0) * 1.6
+				if ground.house_at(by) >= 0 or ground.water_at(by) > 0.2 or absf(ground.stand(by, -INF) - at.y) > 0.5:
+					continue
+				_pip.position = Vector3(by.x, ground.stand(by, -INF), by.y)
+				tries += 1
+				frame_two(at, n)
+				if view.is_empty():
+					blind[n["id"]] = int(blind.get(n["id"], 0)) + 1
+	_pip.position = stood
+	view = []
+	ok.call(tries > 100 and blind.is_empty(), "the camera finds a clear view of every talk, from every side: %d tried. Blocked: %s" % [tries, blind])
 	# a morning of coming and going
 	var cam: Camera3D = town.get("cam")
 	var t0 := Time.get_ticks_usec()
