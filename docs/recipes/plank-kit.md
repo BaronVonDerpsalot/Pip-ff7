@@ -9,6 +9,8 @@ Tidesend's plank houses, boats and dock props, written as Blender scripts instea
 - `python3 tools/plank_kit/build.py shop --out=/tmp/k --crook=1.6 --seed=4 --skin=teal --on=land --name=shop_teal`
 
 Houses: `shack two_storey corner shop row lookout grand privy hut boathouse winch_house houseboat`.
+Big shared blocks: `tenement` (three floors of five doors, a spiral stair at the end), `longhouse` (eight doors under a barn roof, the
+spiral out in front), `warren` (four floors, the stair winding round the outside).
 Props: `skiff ferry barrel crate lamp_post signpost crab_pot jetty`.
 
 | Setting | Does |
@@ -39,13 +41,15 @@ The user, on the first version: "not particularly Ghibli...y". What brought it n
 ## In a town
 `scripts/towns/plank_houses.gd` stands them in any town drawn on the map tool (`town-map.md`); The Divide is the first. Nobody
 places a house by hand: redraw the map, bake it, and it fills itself.
-- **The files:** `python3 tools/plank_kit/build.py game` writes `assets/houses/tidesend/` (24 models, the one picture, `kit.json`).
+- **The files:** `python3 tools/plank_kit/build.py game` writes `assets/houses/tidesend/` (27 models, the one picture, `kit.json`).
   Then import, `python3 tools/art/model_textures.py`, import again.
 - **Colours are chosen in the game.** A face names a slot (wall, trim, roof), and `plank_houses.gdshader` looks up which strip of the
   picture that is for the skin. A new skin in `parts.SKINS` costs no new model.
 - **A plot gets** the model that fills it best at 0.93 to 1.3 of its size, not one a neighbour has, with its front to the nearest street and
   its floor level with the ground at the door. `FEW` caps the showy ones. The plot is then cut down to what stands there, and
   that plain box is what Pip bumps into. Never give the models themselves collision.
+- **Blocks** (`GAME_BLOCKS`) go in before the houses, up to `BLOCKS` a town and `APART` metres from each other, wherever 11 to 15 m of flat
+  street front is free. The plots one covers become part of it. Nobody can climb them: they bump like any house.
 - **Boats** moor themselves 3.6 to 7 m off the bank, clear of the paths, and ride the tide. Lamps stand round the squares.
 - **Three meshes a model:** `fill` and `ink` within 45 m, and `far`, only each board's big outer face, beyond that and for every shadow.
   With the ground left out of the shadows, that took the harbour views from 1.1 to 1.6 million triangles a frame to about 0.3 million.
@@ -53,6 +57,8 @@ places a house by hand: redraw the map, bake it, and it fills itself.
 
 ## Gotchas
 - **Budgets:** houses are 2,200 to 7,800 triangles and the grand house 9,100, against 8,000 for a house and 12,000 for a landmark.
+  The big blocks are 11,000 to 15,700, over the landmark budget: four stand in a town, and `far` is a third of that. `k.thrift` takes the bend
+  out of short boards, which cut them by a sixth.
 - **Bend last.** Build straight, then `lean()`, so doors and windows stay on their walls. The dark box behind the planks is cut into
   rows for this: as one flat piece it poked out through the boards of a tall leaning wall.
 - Not tried: soft shapes, creatures, anything with a face.

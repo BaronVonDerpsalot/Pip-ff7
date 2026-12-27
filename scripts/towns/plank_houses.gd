@@ -13,6 +13,8 @@ const INK := 0.028
 const NEAR := 45.0            ## further off than this: no ink, and the plainer model
 ## At most this many of a kind in one town. The others may turn up as often as they like.
 const FEW := {"grand": 3, "lookout": 4, "boathouse": 5, "hut": 5}
+const BLOCKS := 4             ## big shared blocks in one town, at most
+const APART := 34.0           ## metres between two of them
 const PROPS: Array[String] = ["barrel", "crate", "crab_pot"]
 
 var ground: TownGround
@@ -44,8 +46,10 @@ func _init(town: TownGround) -> void:
 	_ink = ShaderMaterial.new()
 	_ink.shader = HULL
 	_ink.set_shader_parameter("width", INK)
+	_blocks()
 	for h in ground.houses:
-		_house(h)
+		if not h.has("block"):
+			_house(h)
 	_boats()
 	_lamps()
 	tide_moved()
@@ -98,6 +102,110 @@ func _house(h: Dictionary) -> void:
 	h["h"] = maxf(2.5, float(_models[model]["tall"]) * s - (1.55 * s if wet else 0.0) - bd * s * 0.45)
 
 
+## The long shared blocks go in first, along a street wherever one fits. The plots it covers become part of it.
+func _blocks() -> void:
+	var kinds: Array[String] = []
+	for id: String in _models:
+		if _models[id].has("block"):
+			kinds.append(id)
+	if kinds.is_empty():
+		return
+	var plots := ground.houses.size()
+	var at: Array[Vector2] = []
+	for n in BLOCKS:
+		var id := kinds[n % kinds.size()]
+		var best := {}
+		for i in plots:
+			var site := _site(ground.houses[i], id, plots)
+			if site.is_empty() or at.any(func(q: Vector2) -> bool: return q.distance_to(site["c"]) < APART):
+				continue
+			if best.is_empty() or float(site["cost"]) < float(best["cost"]):
+				best = site
+		if best.is_empty():
+			continue
+		var c: Vector2 = best["c"]
+		at.append(c)
+		var m: Dictionary = _models[id]
+		var out: Vector2 = best["out"]
+		var along := Vector2(out.y, -out.x)
+		var feet := c - along * (float(m["box"][0]) + float(m["box"][1])) * 0.5 - out * (float(m["box"][2]) + float(m["box"][3])) * 0.5
+		var turn := PI * 0.5 - out.angle()
+		var skin := _colour(c)
+		_put(id, skin, Vector3(feet.x, best["y"], feet.y), turn, 1.0)
+		placed.append({"model": id, "skin": skin, "c": c})
+		ground._add_house(c, best["w"], best["d"], -turn, float(m["tall"]) - 1.6, "")
+		var whole: Dictionary = ground.houses[-1]
+		whole["y"] = best["y"]
+		whole["block"] = true
+		for i: int in best["covers"]:                         # a plot is never taken off the list: others are found by number
+			var h := ground.houses[i]
+			h.merge({"c": c, "w": 1.0, "d": 1.0, "y": best["y"], "h": 2.0, "block": true}, true)
+
+
+## Where a block could stand by this plot: {} if it can't. Its cost is the houses it covers and the slope it stands on.
+func _site(h: Dictionary, id: String, plots: int) -> Dictionary:
+	if h["name"] != "" or h.has("block"):
+		return {}
+	var box: Array = _models[id]["box"]
+	var w := float(box[1]) - float(box[0])
+	var d := float(box[3]) - float(box[2])
+	var out := Vector2.DOWN.rotated(h["a"])
+	if _off_street(h["c"] - out * float(h["d"]) * 0.5) < _off_street(h["c"] + out * float(h["d"]) * 0.5):
+		out = -out
+	var along := Vector2(out.y, -out.x)
+	var best := {}
+	for slide in range(-4, 5):
+		for back: float in [0.0, 0.8, 1.6]:
+			var front: Vector2 = h["c"] + out * (float(h["d"]) * 0.5 - back) + along * slide * 1.5
+			var c := front - out * d * 0.5
+			var y := -99.0
+			for i in 5:
+				y = maxf(y, ground.height(front - out * 0.3 + along * w * (i * 0.24 - 0.48)))
+			var fits := true
+			var slope := 0.0
+			for i in 9:
+				for k in 5:
+					var p := c + along * w * (i / 8.0 - 0.5) + out * d * (k / 4.0 - 0.5)
+					var g := ground.height(p)
+					slope = maxf(slope, absf(g - y))
+					if g < TownGround.LAND - 0.3 or g > y + 0.7 or g < y - 3.0 or ground.space_at(p) >= 0 or _off_paths(p) < 0.35:
+						fits = false
+						break
+				if not fits:
+					break
+			if not fits:
+				continue
+			var covers: Array[int] = []
+			for i in plots:
+				var o := ground.houses[i]
+				if _apart(c, out, w, d, o):
+					continue
+				if o["name"] != "" or o.has("block"):
+					fits = false
+					break
+				covers.append(i)
+			if not fits:
+				continue
+			var cost := covers.size() + slope * 0.5 + back * 0.3 + absf(slide) * 0.05
+			if best.is_empty() or cost < float(best["cost"]):
+				best = {"c": c, "out": out, "w": w, "d": d, "y": y, "covers": covers, "cost": cost}
+	return best
+
+
+## Is there a gap between a block here and that plot?
+func _apart(c: Vector2, out: Vector2, w: float, d: float, h: Dictionary) -> bool:
+	var along := Vector2(out.y, -out.x)
+	var u := Vector2.RIGHT.rotated(h["a"])
+	var v := Vector2.DOWN.rotated(h["a"])
+	var to: Vector2 = h["c"] - c
+	for axis: Vector2 in [along, out, u, v]:
+		var mine := absf(axis.dot(along)) * w * 0.5 + absf(axis.dot(out)) * d * 0.5
+		var other := absf(axis.dot(u)) * float(h["w"]) * 0.5 + absf(axis.dot(v)) * float(h["d"]) * 0.5
+		if absf(axis.dot(to)) > mine + other + 0.6:
+			return true
+	return false
+
+
 ## The model for a plot: one that fills it, isn't next door already, and hasn't been used too often.
 func _pick(h: Dictionary, wet: bool) -> String:
 	var named := String(h["name"]).to_lower()
@@ -110,7 +218,7 @@ func _pick(h: Dictionary, wet: bool) -> String:
 	for id: String in _models:
 		var m: Dictionary = _models[id]
 		var kind: String = m["model"]
-		if m.has("prop") or bool(m["water"]) or kind == "privy":
+		if m.has("prop") or m.has("block") or bool(m["water"]) or kind == "privy":
 			continue
 		var bw := float(m["box"][1]) - float(m["box"][0])
 		var bd := float(m["box"][3]) - float(m["box"][2])

@@ -1,0 +1,17 @@
+{
+	"no": 221,
+	"who": "me",
+	"title": "The big shared blocks in The Divide",
+	"look": [
+		"Four long blocks stand among the houses. Find one with a spiral stair, and one with the stair winding round the outside.",
+		"Are they big enough, crooked enough and lived-in enough? They are to look at: Pip can't climb them yet.",
+		"Say if one blocks a view or crowds a street."
+	],
+	"pr": 0,
+	"card": "THE-350",
+	"added": "2026-12-27",
+	"order": 24,
+	"jump": {
+		"scene": "res://scenes/grey/the_divide.tscn"
+	}
+}
