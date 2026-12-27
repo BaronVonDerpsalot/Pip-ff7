@@ -10,7 +10,7 @@ Off by default; Debug menu (F1, or L3 + R3 on the pad) > **Playtest helper**.
   warning (an `OS.add_logger` Logger).
 - **Mark**: K, or RB on the pad. Drops a numbered, timestamped marker with a state snapshot and a 1280x720
   screenshot. The user says what is wrong in chat at that time. RB is skipped while the debug menu is open (it is
-  the menu's x10 modifier).
+  the menu's x10 modifier). While somebody is talking, or just after, the same press is a note on that line instead (`dialogue-notes.md`).
 - **Report**: P, or Debug menu > Write playtest report, or on quit, or turning the helper off. It is also saved
   every few seconds after a change. Written to `user://playtest/<start>/report.md` with the screenshots beside it,
   a copy in `Documents/PipPlaytest/<start>/`, and the text goes on the clipboard (P / the menu button). The

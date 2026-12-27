@@ -36,6 +36,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | put a joke or a memory on a wall as graffiti | `graffiti.md` |
 | add to or change the lore glossary in the pause menu | `glossary.md` |
 | write barks, signs, lore books, filler text | `world-filler.md` |
+| go through the notes the user took on lines while playing, or change how they take them | `dialogue-notes.md` |
 | add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md`, `minigames-3d.md` (3D contract, arena host) |
 | change the zorbing hill, its ball or Pip's outfit in it | `zorbing.md` |
 | add a question whose answer becomes canon, use an answer in a line, or read what she picked | `canon-questions.md` |
