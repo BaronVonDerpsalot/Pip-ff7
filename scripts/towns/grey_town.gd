@@ -4,6 +4,7 @@ extends Node3D
 ##   Talk by the winch house or either end of the gate: free it, or jam it again. Talk at the ferry: ride across.
 ##   Talk anywhere else: turn the tide.
 ##   godot --headless --path . res://scenes/grey/the_divide.tscn -- --check       walks every road at every tide, PASS or FAIL
+##   ... -- --check=low,mid   or   high,freed   or   rest                          part of it, to run side by side
 ##   ... -- --shot=<dir>                                                          pictures (needs a display)
 
 const MAP := "divide"
@@ -16,20 +17,23 @@ const TIDE_TIME := 4.0       ## seconds for the water to move from one tide to t
 const REACH := 5.0
 
 var ground: TownGround
-var pip: Node3D
+var pip: TownWalker
 var cam: Camera3D
 var _anim: AnimationPlayer
 var _gait := ""
 var _water: MeshInstance3D
 var _way_nodes := {}
+var _land: StaticBody3D      ## the bare ground, where the water's rule holds
+var _eye := PhysicsShapeQueryParameters3D.new()
 var _gate: Node3D
-var _boat: MeshInstance3D
+var _boat: AnimatableBody3D
 var _yaw := 0.0
 var _pitch := deg_to_rad(PITCH)
 var _dist := 17.0
 var _focus := Vector3.INF
 var _run := true
 var _riding := false
+var _carried := false        ## the last ferry kept him aboard, for --check
 var _going := 1              ## which way the tide is turning
 var _auto := false
 var _hint: Label
@@ -44,10 +48,10 @@ func _ready() -> void:
 	_build_pip()
 	_build_words()
 	var args := OS.get_cmdline_user_args()
-	if args.has("--check"):
-		_auto = true
-		_check.call_deferred()
 	for a in args:
+		if a == "--check" or a.begins_with("--check="):
+			_auto = true
+			_check.call_deferred(a.trim_prefix("--check").trim_prefix("="))
 		if a.begins_with("--shot="):
 			_auto = true
 			_shots.call_deferred(a.trim_prefix("--shot="))
@@ -112,16 +116,55 @@ func _show_mesh(mesh: Mesh, at: Node = self) -> MeshInstance3D:
 	return mi
 
 
+## Gives a drawn mesh the same shape to walk on and bump into.
+func _solid(mi: MeshInstance3D) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = _faces(mi.mesh)
+	body.add_child(shape)
+	mi.add_child(body)
+	return body
+
+
+func _faces(mesh: Mesh) -> ConcavePolygonShape3D:
+	var s := ConcavePolygonShape3D.new()
+	s.backface_collision = true
+	s.set_faces(mesh.get_faces())
+	return s
+
+
+## Nobody walks off the map.
+func _edges() -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = TownWalker.EDGE
+	add_child(body)
+	for e: Array in [[Vector3.RIGHT, 0.0], [Vector3.LEFT, -ground.size.x], [Vector3.BACK, 0.0], [Vector3.FORWARD, -ground.size.y]]:
+		var shape := CollisionShape3D.new()
+		var plane := WorldBoundaryShape3D.new()
+		plane.plane = Plane(e[0], e[1])
+		shape.shape = plane
+		body.add_child(shape)
+
+
 func _build() -> void:
-	_show_mesh(ground.ground_mesh())
-	_show_mesh(ground.houses_mesh())
+	_land = _solid(_show_mesh(ground.ground_mesh()))
+	_solid(_show_mesh(ground.houses_mesh()))
+	_edges()
 	for s in ground.spaces:
-		_show_mesh(ground.space_mesh(s, Color(0.69, 0.67, 0.62)))
+		_solid(_show_mesh(ground.space_mesh(s, Color(0.69, 0.67, 0.62))))
 	for w in ground.ways:
 		if w["kind"] == "ferry":
-			_boat = _box(Vector3(5.0, 0.5, 3.2), Color(0.58, 0.40, 0.35), self)
+			_boat = AnimatableBody3D.new()
+			_boat.sync_to_physics = false
+			add_child(_boat)
+			_box(Vector3(5.0, 0.5, 3.2), Color(0.58, 0.40, 0.35), _boat)
+			var hull := CollisionShape3D.new()
+			hull.shape = BoxShape3D.new()
+			(hull.shape as BoxShape3D).size = Vector3(5.0, 0.5, 3.2)
+			_boat.add_child(hull)
 			continue
 		_way_nodes[w["id"]] = _show_mesh(ground.way_mesh(w, _way_colour(w)))
+		_solid(_way_nodes[w["id"]])
 	_water = MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1600, 1600)
@@ -215,11 +258,15 @@ func _freed_way() -> Dictionary:
 
 
 func _build_pip() -> void:
-	pip = Node3D.new()
+	pip = TownWalker.new()
+	pip.may_stand = func(spot: Vector3, on: CollisionObject3D) -> bool: return on != _land or ground.firm(Vector2(spot.x, spot.z))
 	add_child(pip)
-	pip.scale = Vector3.ONE * KartPip.SIZE
+	pip.look.scale = Vector3.ONE * KartPip.SIZE
+	_eye.shape = SphereShape3D.new()
+	(_eye.shape as SphereShape3D).radius = 0.25
+	_eye.collision_mask = 1   # it may look in from past the map's edge
 	var model := PipLive3D.MODEL.instantiate() as Node3D
-	pip.add_child(model)
+	pip.look.add_child(model)
 	model.position.y = -0.12   # his soles are that far over his model's own floor
 	var dresser := PipLive3D.new()
 	dresser._dress(model)
@@ -244,14 +291,15 @@ func _first_step() -> Vector2:
 		var line: PackedVector2Array = w["line"]
 		if line.size() > 4 and line[1].distance_to(from) < 4.0:   # line[0] is past the map's edge
 			var dir := line[4] - line[2]
-			pip.rotation.y = atan2(dir.x, dir.y)
-			_yaw = pip.rotation.y + PI
+			pip.look.rotation.y = atan2(dir.x, dir.y)
+			_yaw = pip.look.rotation.y + PI
 			return line[2]
 	return from + (ground.size * 0.5 - from).normalized() * 4.0
 
 
-func put_pip(at: Vector2) -> void:
-	pip.position = Vector3(at.x, ground.stand(at), at.y)
+## `from`: how high he was, for a spot with one path over another. The top one, if left out.
+func put_pip(at: Vector2, from := INF) -> void:
+	pip.put(Vector3(at.x, ground.stand(at, from), at.y))
 	_focus = Vector3.INF
 
 
@@ -309,21 +357,11 @@ func _process(delta: float) -> void:
 ## One step the way `dir` points (x, z), sliding along whatever is in the way.
 func step(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.15
+	var speed := (RUN if _run else WALK) if moving else 0.0
+	pip.walk(dir, speed, delta)
 	var at := Vector2(pip.position.x, pip.position.z)
-	var speed := 0.0
 	if moving:
-		speed = RUN if _run else WALK
-		var move := dir.normalized() * speed * delta
-		if _may(at, at + move):
-			at += move
-		else:
-			for turn: float in [0.5, -0.5, 1.0, -1.0, 1.35, -1.35]:
-				var slide := move.rotated(turn) * cos(turn)
-				if _may(at, at + slide):
-					at += slide
-					break
-		pip.rotation.y = lerp_angle(pip.rotation.y, atan2(dir.x, dir.y), minf(1.0, delta * 12.0))
-	pip.position = Vector3(at.x, lerpf(pip.position.y, ground.stand(at), minf(1.0, delta * 14.0)), at.y)
+		pip.look.rotation.y = lerp_angle(pip.look.rotation.y, atan2(dir.x, dir.y), minf(1.0, delta * 12.0))
 	var gait: Array = PipLoops.gait(speed / KartPip.SIZE, _run) if moving else ["pip_idle", 1.0]
 	if gait[0] != _gait:
 		_gait = gait[0]
@@ -332,11 +370,6 @@ func step(dir: Vector2, delta: float) -> void:
 	for p in ground.pins:
 		if p["kind"] == "exit" and moving and at.distance_to(Vector2(p["x"], p["y"])) < 2.5:
 			say("The way out." if p["id"] == ground.data["start"] else "%s isn't built yet." % p["name"])
-
-
-## A step he may take: onto open ground, and not up or down a wall.
-func _may(from: Vector2, to: Vector2) -> bool:
-	return ground.can_walk(to) and absf(ground.stand(to) - ground.stand(from)) < 0.35 + from.distance_to(to) * 1.6
 
 
 func _near() -> String:
@@ -392,7 +425,9 @@ func _after_tide() -> void:
 			continue
 		if w["kind"] == "planks":
 			node.mesh = ground.way_mesh(w, _way_colour(w))
+			_shape_of(node).shape = _faces(node.mesh)
 		node.visible = ground.is_open(w) or w["kind"] == "planks"
+		_shape_of(node).disabled = not ground.is_open(w)
 	if _gate != null:
 		_gate.visible = not ground.freed
 	if _boat != null and not _riding:
@@ -400,11 +435,15 @@ func _after_tide() -> void:
 	_ashore()
 
 
+func _shape_of(node: MeshInstance3D) -> CollisionShape3D:
+	return node.get_child(0).get_child(0) as CollisionShape3D
+
+
 func _ashore() -> void:
 	if pip == null or _riding:
 		return
 	var at := Vector2(pip.position.x, pip.position.z)
-	if ground.can_walk(at):
+	if ground.can_walk(at) if pip.under != _land else ground.firm(at):
 		return
 	for r in range(1, 160):   # the nearest firm spot
 		for k in 24:
@@ -425,8 +464,13 @@ func _moor(t: float) -> void:
 	var w := ground.way("ferry")
 	var a: Vector2 = w["line"][0]
 	var b: Vector2 = w["line"][-1]
-	# it stops short of the walls at each end
-	var p := (a.lerp(b, 0.12)).lerp(a.lerp(b, 0.88), t)
+	var near := 0.0   # it stops where its own length still floats
+	while near < 0.45 and ground.water_at(a.lerp(b, near)) < 4.0:
+		near += 0.01
+	var far := 1.0
+	while far > 0.55 and ground.water_at(a.lerp(b, far)) < 4.0:
+		far -= 0.01
+	var p := a.lerp(b, lerpf(near, far, t))
 	_boat.position = Vector3(p.x, ground.level + 0.15, p.y)
 	_boat.rotation.y = -(b - a).angle()
 
@@ -440,13 +484,19 @@ func _ride() -> void:
 	_riding = true
 	_anim.play("pip_idle")
 	_gait = "pip_idle"
-	var tw := create_tween()
-	tw.tween_method(func(t: float) -> void:
+	_moor(1.0 if back else 0.0)
+	await get_tree().physics_frame
+	pip.put(_boat.position + Vector3(0, 0.3, 0))
+	pip.walk(Vector2.ZERO, 0.0, 1.0 / 60.0)
+	var t := 0.0
+	while t < 1.0:   # he only stands there: the boat carries him
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+		t = minf(1.0, t + get_physics_process_delta_time() * 7.0 / a.distance_to(b))
 		_moor(1.0 - t if back else t)
-		pip.position = _boat.position + Vector3(0, 0.25, 0), 0.0, 1.0, a.distance_to(b) / 7.0)
-	await tw.finished
-	if not is_inside_tree():
-		return
+		pip.walk(Vector2.ZERO, 0.0, get_physics_process_delta_time())
+	_carried = Vector2(pip.position.x, pip.position.z).distance_to(Vector2(_boat.position.x, _boat.position.z)) < 1.0
 	_riding = false
 	var end := a if back else b
 	for r in range(0, 30):   # step off onto the nearest firm spot
@@ -465,14 +515,9 @@ func _follow(delta: float, now := false) -> void:
 	_focus = want if _focus == Vector3.INF or now else _focus.lerp(want, minf(1.0, delta * 7.0))
 	var unit := Vector3(sin(_yaw) * cos(_pitch), sin(_pitch), cos(_yaw) * cos(_pitch))
 	var far := ViewPrefs.camera_distance()
-	var t := 1.0
-	while t < far:   # never inside a house or a bank
-		var q := _focus + unit * t
-		var h := ground.house_at(Vector2(q.x, q.z), 0.5)
-		if (h >= 0 and q.y < float(ground.houses[h]["y"]) + float(ground.houses[h]["h"]) + 2.0) or q.y < ground.height(Vector2(q.x, q.z)) + 0.4:
-			far = maxf(t - 0.5, 1.6)
-			break
-		t += 0.5
+	_eye.transform = Transform3D(Basis.IDENTITY, _focus)   # it stops at the first solid thing behind him: a house, a bank, a bridge
+	_eye.motion = unit * far
+	far = maxf(1.6, far * get_world_3d().direct_space_state.cast_motion(_eye)[0])
 	_dist = far if now else lerpf(_dist, far, minf(1.0, delta * 8.0))
 	cam.position = _focus + unit * _dist
 	cam.position.y = maxf(cam.position.y, maxf(ground.height(Vector2(cam.position.x, cam.position.z)), ground.level) + 0.6)
@@ -497,94 +542,163 @@ func _ok(good: bool, what: String) -> void:
 		_bad += 1
 
 
-## Metres from `from` to everywhere, over what `_may` allows on a 1 m grid, and the spot each was reached from.
+## Metres from `from` to everywhere by the plan, on a 1 m grid, and the spot each was reached from. A spot with one path over
+## another counts twice: z is 1 for the upper one.
 func _flood(from: Vector2) -> Dictionary:
-	var start := Vector2i(from.round())
+	var start := Vector3i(roundi(from.x), roundi(from.y), 0)
 	var dist := {start: 0.0}
+	var high := {start: ground.stand(from, -INF)}
 	var back := {}
 	var buckets: Array = [[start]]
 	var b := 0
 	while b < buckets.size():
 		var k := 0
-		while buckets[b] != null and k < (buckets[b] as Array).size():
-			var c: Vector2i = buckets[b][k]
+		while k < (buckets[b] as Array).size():
+			var c: Vector3i = buckets[b][k]
 			k += 1
 			if int(float(dist[c]) * 2.0) < b:
 				continue
 			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
-				var n := c + d
 				var nd := float(dist[c]) + Vector2(d).length()
-				if nd >= float(dist.get(n, INF)) or not _reaches(Vector2(c), Vector2(n)):
+				var to := Vector2(c.x + d.x, c.y + d.y)
+				if nd >= float(dist.get(Vector3i(c.x + d.x, c.y + d.y, 0), INF)) and nd >= float(dist.get(Vector3i(c.x + d.x, c.y + d.y, 1), INF)):
+					continue
+				var y := _reaches(Vector2(c.x, c.y), high[c], to)
+				if is_nan(y):
+					continue
+				var n := Vector3i(c.x + d.x, c.y + d.y, 1 if y > ground.stand(to, -INF) + 1.0 else 0)
+				if nd >= float(dist.get(n, INF)):
 					continue
 				dist[n] = nd
+				high[n] = y
 				back[n] = c
 				var i := int(nd * 2.0)
 				while buckets.size() <= i:
 					buckets.append([])
 				(buckets[i] as Array).append(n)
 		b += 1
-	return {"dist": dist, "back": back}
+	return {"dist": dist, "back": back, "high": high}
 
 
-## As `_may`, in the short steps he really takes.
-func _reaches(a: Vector2, b: Vector2) -> bool:
+## The height he arrives at walking straight from a (at height y) to b in short steps, or NAN if he can't.
+func _reaches(a: Vector2, y: float, b: Vector2) -> float:
 	for i in 6:
-		if not _may(a.lerp(b, i / 6.0), a.lerp(b, (i + 1) / 6.0)):
-			return false
-	return true
+		var p := a.lerp(b, (i + 1) / 6.0)
+		if not ground.can_walk(p, y):
+			return NAN
+		var to := ground.stand(p, y)
+		if absf(to - y) > 0.35 + a.distance_to(b) / 6.0 * 1.6:
+			return NAN
+		y = to
+	return y
 
 
-func _close_to(f: Dictionary, p: Vector2) -> Vector2i:
-	var best := Vector2i(-1, -1)
+func _close_to(f: Dictionary, p: Vector2) -> Vector3i:
+	var best := Vector3i(-1, -1, 0)
 	for x in range(-3, 4):
 		for z in range(-3, 4):
-			var c := Vector2i(p.round()) + Vector2i(x, z)
-			if (f["dist"] as Dictionary).has(c) and (best.x < 0 or Vector2(c).distance_to(p) < Vector2(best).distance_to(p)):
+			var c := Vector3i(roundi(p.x) + x, roundi(p.y) + z, 0)
+			if (f["dist"] as Dictionary).has(c) and (best.x < 0 or Vector2(c.x, c.y).distance_to(p) < Vector2(best.x, best.y).distance_to(p)):
 				best = c
 	return best
 
 
-func _check() -> void:
+## The physics world has taken in whatever moved.
+func _settle() -> void:
+	RenderingServer.render_loop_enabled = false   # nothing to look at meanwhile
+	for i in 3:
+		await get_tree().physics_frame
+	RenderingServer.render_loop_enabled = true
+
+
+## Runs him along a line of spots with real physics. Returns the seconds, or -1 if he gets stuck.
+func _run_along(path: PackedVector2Array) -> float:
+	var i := 0
+	var t := 0.0
+	var limit := 5.0
+	for k in range(1, path.size()):
+		limit += path[k].distance_to(path[k - 1]) / RUN * 1.5
+	while i < path.size() and t < limit:
+		var here := Vector2(pip.position.x, pip.position.z)
+		while i < path.size() and here.distance_to(path[i]) < 0.6:
+			i += 1
+		if i < path.size():
+			var t0 := Time.get_ticks_usec()
+			pip.walk(path[i] - here, RUN, 1.0 / 60.0)
+			_walk_us += Time.get_ticks_usec() - t0
+			_walk_n += 1
+		t += 1.0 / 60.0
+	if i < path.size():
+		print("  stuck at %.1f, %.1f, height %.1f, before %s" % [pip.position.x, pip.position.z, pip.position.y, path[i]])
+		return -1.0
+	return t
+
+
+var _walk_us := 0
+var _walk_n := 0
+
+
+func _check(only := "") -> void:
 	var from := _first_step()
+	await _settle()
 	for state: Array in [["low", "low", false], ["mid", "mid", false], ["high", "high", false], ["freed", "high", true]]:
+		if only != "" and not only.split(",").has(state[0]):
+			continue
 		ground.freed = state[2]
 		set_tide(state[1], true)
+		await _settle()
 		var f := _flood(from)
 		var want: Dictionary = ground.data["walks"][state[0]]
 		var line := PackedStringArray()
+		var ran := PackedStringArray()
 		var all := true
+		var got_there := true
 		for id: String in want:
 			var c := _close_to(f, ground.pin(id))
 			var got: float = f["dist"].get(c, -1.0)
 			all = all and got > 0.0 and got < float(want[id]) * 1.1 + 6.0
 			line.append("%s %d s (map %d s)" % [id.trim_prefix("x"), roundi(got / RUN), roundi(float(want[id]) / RUN)])
+			# then really run it
+			var path := PackedVector2Array()
+			while f["back"].has(c):
+				path.append(Vector2(c.x, c.y))
+				c = f["back"][c]
+			path.reverse()
+			put_pip(from)
+			var t := _run_along(path)
+			got_there = got_there and t > 0.0 and path.size() > 0 and t < got / RUN * 1.15 + 2.0
+			ran.append("%s %.0f s" % [id.trim_prefix("x"), t])
 		_ok(all, "%s: every road is reached, no slower than on the map: %s" % [state[0], ", ".join(line)])
+		_ok(got_there, "%s: Pip runs them all without snagging: %s" % [state[0], ", ".join(ran)])
 		if state[0] == "high":
 			var harbour := 0
-			for c: Vector2i in f["dist"]:
-				if ground.water_at(Vector2(c)) > 2.0 and ground.space_at(Vector2(c)) < 0:
+			for c: Vector3i in f["dist"]:
+				var p := Vector2(c.x, c.y)
+				if ground.water_at(p) > 2.0 and ground.space_at(p) < 0:
 					var on := false
 					for w in ground.ways:
-						on = on or (ground.is_open(w) and ground.deck(w, Vector2(c)) > -INF)
+						on = on or (ground.is_open(w) and ground.deck(w, p) > -INF)
 					harbour += 0 if on else 1
 			_ok(harbour == 0, "nobody walks on water: %d spots" % harbour)
-		# then really walk the one to the Strand, step by step
-		var path: Array[Vector2] = []
-		var at := _close_to(f, ground.pin("xStrand"))
-		while f["back"].has(at):
-			path.push_front(Vector2(at))
-			at = f["back"][at]
-		put_pip(from)
-		var i := 0
-		var t := 0.0
-		while i < path.size() and t < 200.0:
-			var here := Vector2(pip.position.x, pip.position.z)
-			while i < path.size() and here.distance_to(path[i]) < 0.6:
-				i += 1
-			if i < path.size():
-				step((path[mini(i, path.size() - 1)] - here).normalized(), 1.0 / 60.0)
-			t += 1.0 / 60.0
-		_ok(i >= path.size() and path.size() > 0, "%s: Pip walks to the Strand in %.0f s%s" % [state[0], t, "" if i >= path.size() else ", stuck at %.1f, %.1f before %s" % [pip.position.x, pip.position.z, path[i]]])
+			# push at the harbour from every side, as a player would
+			var wet := 0
+			for k in 40:
+				put_pip(ground.way("West Front")["line"][4 + k])
+				var out := (Vector2(100, 150) - Vector2(pip.position.x, pip.position.z)).normalized()
+				for i in 300:
+					pip.walk(out, RUN, 1.0 / 60.0)
+				wet += 1 if pip.under == _land and not ground.firm(Vector2(pip.position.x, pip.position.z)) else 0
+			_ok(wet == 0, "running at the harbour never gets his feet wet: %d of 40" % wet)
+	if only == "" or only.split(",").has("rest"):
+		await _check_rest()
+	if _walk_n > 0:
+		print("walking costs %.3f ms a frame (%d steps)" % [_walk_us / 1000.0 / _walk_n, _walk_n])
+	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
+	get_tree().quit(1 if _bad > 0 else 0)
+
+
+func _check_rest() -> void:
+	await _check_levels()
 	# caught out on the Halfway Path when the tide turns
 	ground.freed = false
 	set_tide("mid", true)
@@ -597,6 +711,7 @@ func _check() -> void:
 	put_pip(ferry[0])
 	await _ride()
 	var over := Vector2(pip.position.x, pip.position.z)
+	_ok(_carried, "the ferry carries him while he stands on it")
 	_ok(ground.can_walk(over) and over.distance_to(ferry[-1]) < 8.0, "the ferry lands him on the far side")
 	put_pip(_freed_way()["line"][0])
 	_use()
@@ -605,8 +720,56 @@ func _check() -> void:
 	for i in 20:
 		_after_tide()
 	print("a moving tide costs %.1f ms a frame" % ((Time.get_ticks_usec() - t0) / 20000.0))
-	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
-	get_tree().quit(1 if _bad > 0 else 0)
+
+
+## Over and under each raised path, then a tower of a hundred floors.
+func _check_levels() -> void:
+	for w in ground.ways:
+		if float(w["up"]) <= 0.0:
+			continue
+		var line: PackedVector2Array = w["line"]
+		put_pip(line[0])
+		var t := _run_along(line)
+		_ok(t > 0.0 and pip.position.distance_to(Vector3(line[-1].x, w["y"][-1], line[-1].y)) < 1.5, "%s: he runs over it in %.0f s" % [w["name"], t])
+		var under := 0
+		for other in ground.ways:
+			if other == w or not ground.is_open(other):
+				continue
+			var ol: PackedVector2Array = other["line"]
+			for i in range(3, ol.size() - 3):
+				var top := ground.deck(w, ol[i])
+				if top - ground.stand(ol[i], -INF) < 2.0:
+					continue
+				put_pip(ol[i - 3], ground.stand(ol[i - 3], -INF))
+				var went := _run_along(ol.slice(i - 3, i + 4))
+				if went > 0.0 and pip.position.y < top - 1.5:
+					under += 1
+				else:
+					_ok(false, "%s: under it on %s" % [w["name"], other["name"]])
+		_ok(under > 0, "%s: he runs under it, too (%d spots)" % [w["name"], under])
+	var tower := StaticBody3D.new()
+	add_child(tower)
+	tower.position = Vector3(ground.size.x * 0.5, 200, ground.size.y * 0.5)
+	for i in 100:
+		var floor_i := CollisionShape3D.new()
+		floor_i.shape = BoxShape3D.new()
+		(floor_i.shape as BoxShape3D).size = Vector3(20, 0.2, 20)
+		floor_i.position.y = i * 2.5
+		tower.add_child(floor_i)
+	await _settle()
+	var right := 0
+	var us := 0
+	for i in 100:
+		var y := tower.position.y + i * 2.5 + 0.1
+		pip.put(Vector3(tower.position.x - 5, y, tower.position.z))
+		var t0 := Time.get_ticks_usec()
+		for k in 60:
+			pip.walk(Vector2.RIGHT, RUN, 1.0 / 60.0)
+		us += Time.get_ticks_usec() - t0
+		right += 1 if absf(pip.position.y - y) < 0.02 and pip.position.x > tower.position.x + 1.5 else 0
+	_ok(right == 100, "a hundred floors, one over another: he keeps to his own on %d, at %.3f ms a frame" % [right, us / 6000.0 / 1000.0])
+	tower.queue_free()
+	await _settle()
 
 
 func _shots(dir: String) -> void:
@@ -614,15 +777,16 @@ func _shots(dir: String) -> void:
 	var landing := Vector2(74, 192)
 	var views := [["arrive", _first_step(), INF, "mid", false], ["landing_low", landing, -0.45, "low", false], ["landing_mid", landing, -0.45, "mid", false],
 			["landing_high", landing, -0.45, "high", false], ["gate_shut", Vector2(82, 203), -1.6, "mid", false], ["gate_freed", Vector2(82, 203), -1.6, "mid", true],
-			["halfway", Vector2(58, 136), -1.5, "mid", false], ["bluff", Vector2(150, 46), 2.4, "mid", false], ["street", Vector2(37, 125), 0.25, "mid", false]]
+			["halfway", Vector2(58, 136), -1.5, "mid", false], ["over", Vector2(185, 84), 0.45, "mid", false], ["under", Vector2(184, 93.8), 1.2, "mid", false, 0.0], ["street", Vector2(37, 125), 0.25, "mid", false]]
 	for v: Array in views:
 		ground.freed = v[4]
 		set_tide(v[3], true)
 		_said.text = ""
-		put_pip(v[1])
+		put_pip(v[1], v[5] if v.size() > 5 else INF)
 		if v[2] != INF:
 			_yaw = v[2]
-			pip.rotation.y = _yaw + PI
+			pip.look.rotation.y = _yaw + PI
+		await _settle()
 		_follow(1.0, true)
 		await _snap(dir, v[0])
 		_hint.visible = false   # on the first one only

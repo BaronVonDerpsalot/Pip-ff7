@@ -96,10 +96,11 @@ const Geo = (() => {
     return out;
   }
 
-  const ground = (m, tide, freed) => bitmap(m, 1, g => {
+  /** What is walkable, flat. A raised way passes over the rest, so it is a link between its two ends instead. */
+  const ground = (m, tide, freed) => Object.assign(bitmap(m, 1, g => {
     for (const s of m.shapes) if (s.layer === 'space') fill(g, s);
-    for (const w of m.ways) if (open(w, tide, freed)) stroke(g, w, w.w);
-  });
+    for (const w of m.ways) if (open(w, tide, freed) && !w.up) stroke(g, w, w.w);
+  }), { over: m.ways.filter(w => w.up && open(w, tide, freed)).map(line) });
 
   /** Every walk from one spot, over what is walkable: distances and the way back. */
   function walks(b, from) {
@@ -111,9 +112,11 @@ const Geo = (() => {
     // buckets a tenth of a metre wide: quicker than a heap, and near enough for seconds
     const B = [];
     const put = (i, d) => { const k = d * 10 | 0; (B[k] || (B[k] = [])).push(i); };
+    const links = (b.over || []).flatMap(l => { const p = near(l[0]), q = near(l[l.length - 1]), n = length(l); return p < 0 || q < 0 ? [] : [[p, q, n, l], [q, p, n, l.slice().reverse()]]; });
     if (s >= 0) { D[s] = 0; put(s, 0); }
     for (let k = 0; k < B.length; k++) for (let q = 0; B[k] && q < B[k].length; q++) {
       const i = B[k][q]; if ((D[i] * 10 | 0) < k) continue;
+      for (const [p, j, n] of links) if (p === i && D[i] + n < D[j] - 1e-4) { D[j] = D[i] + n; prev[j] = i; put(j, D[j]); }
       const x = i % w, y = i / w | 0;
       for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) {
         const X = x + dx, Y = y + dy; if ((!dx && !dy) || X < 0 || Y < 0 || X >= w || Y >= h) continue;
@@ -124,10 +127,17 @@ const Geo = (() => {
     const clear = (p, q) => { const n = Math.ceil(dist(p, q) * 2); for (let i = 1; i < n; i++) { const t = i / n; if (!a[Math.round(p[1] + (q[1] - p[1]) * t) * w + Math.round(p[0] + (q[0] - p[0]) * t)]) return false; } return true; };
     return { to(p) { // the walk to p, with the grid's corners pulled straight; null if there is none
       let i = near(p); if (s < 0 || i < 0 || D[i] === Infinity) return null;
-      const c = []; for (; i >= 0; i = prev[i]) c.push([i % w, i / w | 0]);
-      const o = [c[0]]; let u = 0;
-      while (u < c.length - 1) { let v = u + 1; for (let st = 32; st; st >>= 1) while (v + st < c.length && clear(c[u], c[v + st])) v += st; o.push(c[v]); u = v; }
-      o.reverse(); return { pts: o, m: length(o), s: length(o) / RUN };
+      const o = [], pull = c => { // a stretch on the flat
+        o.push(c[0]); let u = 0;
+        while (u < c.length - 1) { let v = u + 1; for (let st = 32; st; st >>= 1) while (v + st < c.length && clear(c[u], c[v + st])) v += st; o.push(c[v]); u = v; }
+      };
+      let c = [];
+      for (; i >= 0; i = prev[i]) {
+        c.push([i % w, i / w | 0]);
+        const k = links.find(k => k[1] === i && k[0] === prev[i] && Math.abs(D[i] - D[k[0]] - k[2]) < .01);
+        if (k) { pull(c); o.push(...k[3].slice().reverse()); c = []; }
+      }
+      pull(c); o.reverse(); return { pts: o, m: length(o), s: length(o) / RUN };
     } };
   }
 

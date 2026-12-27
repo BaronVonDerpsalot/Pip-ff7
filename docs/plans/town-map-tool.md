@@ -70,3 +70,8 @@ Steps 2 and 3 have his waiver of the polish cap (DECISIONS, 2026-12-26). Step 4 
 | Bell Tower Quay and Floating Market | The kart lap first, then the town round it |
 | Cypress Banks | Switchbacks up a slope, round the trunks |
 | Sunken Quarter | An old street grid with pieces missing |
+
+## Physics for part 2 (2026-12-27, proposed)
+The user asked whether physics would future-proof us, if it isn't too costly. Tried in the grey Divide: it isn't (`recipes/town-map.md`, "Solid ground"),
+and it gives bridges, tunnels and stacked paths. Proposal: Tidesend's towns use `TownWalker`; Wickwater keeps its own walking. Villagers still follow the plan.
+Decided only when he has walked it and said so.
