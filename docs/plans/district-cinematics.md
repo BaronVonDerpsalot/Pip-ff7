@@ -62,7 +62,7 @@ Morning mist lifts off a town with two waterlines: on one bank the front doors a
 At the Archduke's gala the band stops for a breather, and music from the other party drifts over the water. Croaksworth, alone on the polished floor, starts to dance to it, and he's good. He turns, finds every guest watching, and announces that he was demonstrating how badly it's done over there.
 - **Who:** Croaksworth, his guests, Pip in a borrowed collar.
 - **Sets up:** the thought that they miss each other, which neither ever says. They still never make up.
-- **Beat:** the first half of the Court Gala.
+- **Beat:** the first half of the Court Gala. Its games and their order: `gala-day.md`.
 
 ### 9. Spawnbury's Strand: the cousin with the biplane
 The cousins are fighting over who gives the last toast when somebody mentions the cousin in the South, and both go quiet together. It's the only subject they agree on: he isn't talked about. Then one of them, unable to resist, tells Pip about the biplane, and Pip looks up at the empty sky and keeps looking after everyone has gone back to arguing.

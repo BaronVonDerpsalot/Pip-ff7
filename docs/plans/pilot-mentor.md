@@ -102,6 +102,7 @@ It's always "this fine mornin'", whatever time it is. That greeting is the one P
 - Nothing here is approved to build, model or pay for. In The Divide he'd need one character model, a plane and a babble voice.
 - Moment 1 adds to `dv_arrive` in `lines/divide.txt`, which is agreed: get a yes on the change first.
 - The garage itself (parts, how a kart is built) is designed on the racing page, `tidesend-racing.md`. This page only says whose it is and why. That page has him lend Pip a red kart and explain each part in his own words, so those lines are his to be written.
+- The Gala ends with Tad and Pip toasting marshmallows at sundown, the last quiet moment before the wing (pencilled in 2026-12-27): `gala-day.md`.
 - The gala line (DECISIONS, 2026-12-16) becomes family gossip about somebody Pip already knows, not news about a stranger.
 - Existing plans this changes: `main-quest-chain.md` (the road to Tendwell opens with a flight), `district-cinematics.md` 9 and 10, the overworld's far sluice and "mud to grass" beats (`ow_b1`, `ow_b2`), and the biplane row in `story-plants-payoffs.md`. Each now points here. The Story Room still needs a return file for him (`../story/RETURN.md`).
 - Story notes behind it (`../story/story-all.md`): `household_pip`, `joke_hoiiii_hello`, `the_departure_game_and_the_pilot_voiced_flying_tutorial`, `le_sky_pilot`, `firefly`, `old_mole`. Cards: THE-123, THE-136, THE-263. Racing: `tidesend-racing.md`.
