@@ -31,6 +31,8 @@ Why the Tidesend finale matters twice: the murk jammed the sluices, which is why
 
 Why Pip does each quest, in one line, for the quest cards: Wickwater, because the road is dark until the Organ keeps time. Tidesend, because the water on the road is jammed and a swirl-eyed keeper re-jams it. Tendwell, because the only way down is through the garden wall and the lid is on it. Underneath all three, the letter: the way on is downhill, and he was told not to go alone.
 
+**Added 2026-12-27:** Pip leaves Tidesend by air. Tad Fairweather, the rooster pilot, breaks his wing saving him from the Clog's wave, so Pip flies out of the far sluice himself, comes down where the mud turns to grass, and walks the rest of the road to Tendwell. Tad comes back in phase 2 at Lowmere (`pilot-mentor.md`).
+
 ## 3. The boss blocks the road, and the world keeps showing him
 The general is not met until Lowmere, but the player sees him earlier, so the end is always there:
 - **Glimpse, after each region finale** (a short staged shot, not a fight): the smoke drawn out of the region in one long thread, then the same thread over the next region, thicker. After Tendwell it leads straight to the rim. These ride the existing chokepoint beats (`ow_a1`, `ow_b2`, `hub_4_the_road_down`).

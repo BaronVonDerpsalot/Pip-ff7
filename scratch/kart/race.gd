@@ -1,6 +1,6 @@
 extends Node
 ## Runs whole races in The Divide by bot, as fast as it can, and says how they went:
-##   godot --headless --path . res://scratch/kart/race.tscn -- [plan=turn|low|high] [cut=always|never] [n=3] [trick=0|1] [pace=1.0] [easy]
+##   godot --headless --path . res://scratch/kart/race.tscn -- [plan=turn|low|high] [cut=always|never] [n=3] [trick=0|1] [pace=1.0] [side=duchess] [easy]
 ## Under xvfb-run, `shot=<dir>` takes pictures on the way round the first race instead, `at=` picking metres round.
 
 const DT := 1.0 / 60.0
@@ -16,8 +16,10 @@ func _ready() -> void:
 	town = (load("res://scenes/grey/the_divide.tscn") as PackedScene).instantiate()
 	add_child(town)
 	town.race.memory.trick = opt["trick"] == "1"
+	town.race.memory.side = opt.get("side", "archduke")
 	if opt.has("champion"):
 		town.race.memory.champion = opt["champion"]
+		town.race.memory.flags = opt["side"]
 		town.race._fly_flags()
 	await town.race.race({"plan": opt["plan"], "autopilot": true, "auto_who": {"pace": 1.0, "cut": opt["cut"], "effort": float(opt["pace"]), "drifts": opt["trick"] == "1"}})
 	var game: KartRace = town.race.game

@@ -1,6 +1,6 @@
 # Racing in Tidesend, on one page
 
-Proposed 2026-12-27 for the user to correct. Agreed so far: racing is part of Tidesend, and one full race in The Divide is built and judged before any other track (THE-357). The rest, below, is not agreed yet. He reads and edits it as a Claude Doc: https://claude.ai/artifact/3darAbH8sjz7ocDqDqGjuH (THE-355)
+Proposed 2026-12-27 for the user to correct. Agreed so far: racing is part of Tidesend; whoever wins the Tide Cup decides the tide; the cousins' outfits; karts that look like karts; every district can earn a track, now that the race in The Divide (THE-357) is built and he calls it amazing; and the garage and the three racers, which he read and annotated on 27 Dec. **New** marks what he hasn't seen yet. He reads and edits it as a Claude Doc: https://claude.ai/artifact/3darAbH8sjz7ocDqDqGjuH (THE-355)
 
 **In one line:** the cousins are fighting over who comes first, so the town settles it the only sensible way, with a race.
 
@@ -12,36 +12,76 @@ Proposed 2026-12-27 for the user to correct. Agreed so far: racing is part of Ti
 - The Cup is a teacup. One cousin has the cup, the other has the saucer, and each says theirs is the trophy.
 
 ## What they race
-**Boats with wheels on.** When the tide goes out, Tidesend bolts wheels to its boats and carries on. It makes the karts look like nobody else's. If boat racing (THE-351) ever happens, it's the same teams with the wheels off.
+**Karts that look like karts, and Pip builds his own.** The boat on wheels isn't lost. It's one of the bodies you can win.
+
+## The garage
+It's Tad Fairweather's, in the upturned boat he lives in just outside The Divide (`pilot-mentor.md`): half biplane, half pile of spare parts.
+
+- **You pick four things:** a body, wheels, an exhaust, and one silly thing for the top. Then a colour. The kart turns round in front of you with Pip sat in it.
+- **The exhaust is where the fart comes out,** so every one sounds different. There's a hole in the seat, so Pip can feed the engine.
+- **Tad has to explain the hole.** He's noticed what Pip can do, and he's built something for it. But he's far too much of a gentleman to say what it's for, and he ties himself in knots trying. Then Pip farts, and Tad says something like "better out than in".
+- **Most parts come from people Pip has helped.** Some are won from rivals. So Christine fills the garage by talking to everybody, which she does anyway, even if she never wins a race.
+- **Parts only nudge the driving.** The body changes how hard you shove, the wheels how much you slide, and the exhaust whether a boost is short and hard or long and gentle. The silly thing never touches the driving, but each one has its own gimmick to see or hear.
+- **The red kart you've been driving stays exactly as it is.** It's the middle of everything, and you can always go back to it.
+- **No bars or numbers.** Tad tells you what a part does, in his own words.
+
+| Part | To start with | From people in The Divide | Won |
+| --- | --- | --- | --- |
+| Body | The red kart | Reader Plashett's bathtub. The tide came when he said it would, and he's gone off baths | The boat on wheels |
+| Wheels | Plain ones | Nettle's mangle rollers, or Dilly's spare ferry pulleys | |
+| Exhaust | A plain pipe | The Sopwells' second teapot. Each thought they were hiding it from the other | Isolde's tuba |
+| Silly thing | | The Mudge children's fishing rod, or Captain Oakes's ship's bell | Bartle's tall hat, or Isolde's lampshade |
+
+The gimmicks (new): an old boot swings about on the end of the rod, the bell dings at every bump, the hat pops up on a boost, and the lampshade lights up in a drift.
+
+## Who races
+It's two against two, and Pip makes up the numbers. These are the three you've already raced, with names and sides. Their karts are built from the same parts: tall and mustard for the Archduke, low and blue for the Duchess.
+
+| Racer | Side | How they drive |
+| --- | --- | --- |
+| **Bartle Grubb**, an otter | The Archduke's | Right in front of you, on purpose |
+| **Isolde Flick**, a frog | The Duchess's | Beautifully, until she thinks somebody's watching |
+| **Morris Dabney**, a newt | Whichever side Pip turned down | Politely. He owns a tall hat and a lampshade, and changes on the start line |
+
+## The races
+- Pip picks a side each time, and the other cousin is insulted until the next one.
+- **The winner decides the tide.** Until the next race, the harbour rests where the winning side likes it (new): high for the Archduke, so his boats float, or low for the Duchess, so her wardrobe dries out. Pip's levers can still change it.
+- **Every district can earn a track,** each with its own reason to race: a delivery, a chase, a duel, a relay.
+- **The Tide Cup is the big one.** It crosses several districts near the end of the region. The drowned streets are a short cut until the bell rings on the last lap and the water comes back.
+- Still to come in The Divide: a leap off the bluff, and a ghost of your best lap to race.
 
 ## How it shows when nobody is racing
-- **Two teams, two colours,** taken from the cousins' own clothes. Their servants dress to match, and so do the drivers, the karts and the flags. One look tells you whose side anything is on.
+- **Two teams, two colours:** mustard yellow and deep blue, on the servants, the drivers, the karts and the flags. One look tells you whose side anything is on.
 - **The track is part of the street:** painted posts on the bends, rope bumpers on the corners, old skid marks, lap times chalked on walls.
 - **A few people, not everybody.** Mr Tolliver is the race steward, and a servant from each side quietly slips him a coin before the start. The Mudge children race a crate. Nettle can't stand any of it, because of the mud on her washing.
 - **Each district has a job.** The Archduke's yard is in Croaksworth's Reach and the Duchess's is on Spawnbury's Strand. The bell on Bell Tower Quay starts every race.
 
-## The races
-- Pip picks a team each time, and the other cousin is insulted until the next one.
-- **Every race uses the tide.** The big one, the Tide Cup, crosses several districts near the end of the region. The drowned streets are a short cut until the bell rings on the last lap and the water comes back.
+## Racing that lasts (new)
+The user, on this page: "I'm not sure if I want racing to be a novelty. We're big mario kart players in the house, so if done right, this could be a thoroughly enjoyed feature." So racing goes on past Tidesend. These are suggestions for how:
+- **Two of you on one screen.** This is the one I'd most like to try. It needs two pads, and two views cost more to draw than one, so it's a PC and TV thing first. The phone may not manage it.
+- **Race whenever you like.** A Race choice on the title screen, with every track and kart part you've found, and no story in the way.
+- **Every region has tracks, and its own twist.** Tidesend has the tide. Tendwell's short cuts could grow while you race, and Lowmere's could only show in lamplight. Wickwater already has a lap from the test drive.
+- **The garage comes too.** Tad gives Pip the key, so the karts carry on.
 
-## What would make it amazing
-The driving already feels great on the phone. These are what a whole race needs on top:
-- **Rivals you know.** They're the cousins' servants, each with their own way of driving and their own mistakes. They shout at each other more than at you.
-- **It stays close.** The pack never gets so far away that the last bend doesn't matter.
-- **The track changes while you're on it.** The harbour floor is a short cut while the tide is out. On the last lap the bell rings and the water comes in.
-- **One big moment every lap.** On The Divide it's a leap off the bluff.
-- **Drifting pays.** It already fills Pip's fart boost, so the brave line through a bend is the fast one.
-- **A reason to go again.** You race a ghost of your own best lap.
-
-The test is simple: does Christine ask for another go before anyone offers her one?
+Tidesend is still where racing is what the town is about. Everywhere else, it's something people love doing.
 
 ## Where I'd push back
-1. **Try it on the TV next.** The test drive was amazing on the phone. Casting to the TV adds a delay nobody has measured yet, and that decides how forgiving the steering has to be.
-2. **One race first (agreed).** Build one full race on The Divide's lap and judge that before making another track. If it's amazing, every district can earn one. If it's only good, four are plenty: The Divide, one on each cousin's home ground, and the Cup.
-3. **The story never waits on winning.** Christine wanders off the main path, and some people hate racing games. Win, lose or skip, the story carries on.
-4. **Keep it Tidesend's.** Later regions can have the shape, and perhaps one race. If every region is about racing, none of them is.
-5. **Racing doesn't mend the feud.** That belongs to the Halfway Path, where the cousins finally stand on the same plank.
-6. **The washing stays.** Get the Washing In is still The Divide's own minigame. The race comes on top of it, not instead.
+1. **Start the garage small.** The 13 parts in the table already make 108 different karts, before colours. Add more once you've played with it.
+2. **No best kart.** Any kart should be able to win, and losing never costs you a part. Otherwise she'll build the fast one instead of the funny one.
+3. **Try it on the TV.** Casting adds a delay nobody has measured yet, and that decides how forgiving the steering has to be.
+4. **The story never waits on winning.** Christine wanders off the main path, and some people hate racing games. Win, lose or skip, the story carries on.
+5. **Fewer tracks, better tracks.** Four you know by heart beat twelve you've driven once. Each one gets the tuning The Divide's had before the next is started.
+6. **Racing doesn't mend the feud.** That belongs to the Halfway Path, where the cousins finally stand on the same plank.
 
-## Can The Divide be raced?
-Very nearly. There's a 621 m lap, about 37 seconds at full speed: up the west bank, round the top, over the bluff, down to the quay and home across the gate. The gate needs to be 10 m wide instead of 6. The streets can stay as narrow as they look, because there's already room between the houses.
+## For whoever builds the garage
+THE-361. Not in the doc. The design is agreed, but not when to build it.
+- **Script-made parts, no credits.** `KartModel._ready` builds the red kart from boxes today. Split it into a body, wheels, exhaust and topper, each a small
+  function with a colour, and keep `_melt`, so a built kart costs no more to draw than now. Rivals use the same parts through `data/kart/divide_race.json`.
+- **Handling goes through shares, never the numbers at the top of `KartBody`.** `pace` and `hold` are there already, but `KartRace` sets both back to 1 as
+  it runs, so a kart's own share has to be multiplied in after that. Boost length and shove need a share each. Start within 4% either way: at 17 m/s
+  on this lap that is about a second and a half a lap. All four shares at 1 must drive exactly as the red kart does.
+- **Prove no kart is best** with the bot: `scratch/kart/race.tscn`, the same `pace` for every build, and compare lap times.
+- Parts he owns and the kart he built go in the run's save, not `user://kart_race.json`.
+- Every body has the hole in its seat, and the exhaust joins on under it.
+- One screen, worked by up, down, left, right and talk, so the pad, keyboard and phone are equal. No typing, no menus inside menus.
+- First version: the parts The Divide can give, the hangar plain but with room for a small biplane, Tad's lines agreed with the user. Then he tests.

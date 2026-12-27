@@ -98,44 +98,52 @@ func ask() -> void:
 	add_child(_ask)
 	var plate := ColorRect.new()
 	plate.color = Color(0.07, 0.06, 0.12, 0.82)
-	plate.position = Vector2(410, 170)
-	plate.size = Vector2(1100, 740)
+	plate.position = Vector2(410, 130)
+	plate.size = Vector2(1100, 820)
 	_ask.add_child(plate)
-	_label(_ask, String(_cast["host"]["name"]), 40, Rect2(460, 195, 1000, 55), Color(1.0, 0.83, 0.45))
-	_label(_ask, words, 40, Rect2(460, 255, 1000, 115), Color(1.0, 0.97, 0.9))
+	_label(_ask, String(_cast["host"]["name"]), 40, Rect2(460, 150, 1000, 55), Color(1.0, 0.83, 0.45))
+	_label(_ask, words, 40, Rect2(460, 210, 1000, 115), Color(1.0, 0.97, 0.9))
 	var rows: Array[Button] = []
-	for i in 4:
+	for i in 5:
 		var b := Button.new()
 		b.theme = UIStyle.menu_theme()
 		b.add_theme_font_size_override("font_size", 38)
-		b.position = Vector2(510, 390 + i * 125)
-		b.size = Vector2(900, 108)
+		b.position = Vector2(510, 340 + i * 118)
+		b.size = Vector2(900, 104)
 		_ask.add_child(b)
 		rows.append(b)
-	rows[0].text = "Race!"
-	rows[0].pressed.connect(func() -> void:
-		_close()
-		race())
+	var sides: Dictionary = _cast["sides"]
+	for i in sides.size():   # two sides: the first two buttons
+		var side: String = sides.keys()[i]
+		var colour := Color(String(sides[side]["colour"]))
+		rows[i].text = sides[side]["button"]
+		for look: String in ["font_color", "font_focus_color", "font_hover_color"]:
+			rows[i].add_theme_color_override(look, colour.lightened(0.55))
+		rows[i].pressed.connect(func() -> void:
+			memory.side = side
+			memory.keep()
+			_close()
+			race())
 	var name_them := func() -> void:
-		rows[1].text = "Held drift: %s\n%s" % ["On" if memory.trick else "Off",
+		rows[2].text = "Held drift: %s\n%s" % ["On" if memory.trick else "Off",
 				"let go for a push, hold too long and you spin" if memory.trick else "drives like the test drive"]
-		rows[2].text = "Easy mode: %s\n%s" % ["On" if MinigameAssist.easy() else "Off", "slower rivals, a hand on the wheel, no spins"]
+		rows[3].text = "Easy mode: %s\n%s" % ["On" if MinigameAssist.easy() else "Off", "slower rivals, a hand on the wheel, no spins"]
 	name_them.call()
-	rows[1].pressed.connect(func() -> void:
+	rows[2].pressed.connect(func() -> void:
 		memory.trick = not memory.trick
 		memory.keep()
 		name_them.call())
-	rows[2].pressed.connect(func() -> void:
+	rows[3].pressed.connect(func() -> void:
 		MinigameAssist.set_easy(not MinigameAssist.easy(), get_tree())
 		name_them.call())
-	rows[3].text = "Not now"
-	rows[3].pressed.connect(func() -> void:
+	rows[4].text = "Not now"
+	rows[4].pressed.connect(func() -> void:
 		_close()
 		town.set("held", false))
 	for i in rows.size():
 		rows[i].focus_neighbor_bottom = rows[(i + 1) % rows.size()].get_path()
 		rows[i].focus_neighbor_top = rows[(i + rows.size() - 1) % rows.size()].get_path()
-	rows[0].grab_focus.call_deferred()
+	rows[maxi(sides.keys().find(memory.side), 0)].grab_focus.call_deferred()
 
 
 func _close() -> void:
@@ -381,7 +389,7 @@ func _comb() -> void:
 
 # --- What winning changes ---------------------------------------------------------------------------------------------------------------
 
-## A flag every few metres along the harbour front, in the colour of whoever won last. None before the first race.
+## A flag every few metres along the harbour front, in the colours of the side that won last. None before the first race.
 func _fly_flags() -> void:
 	if _flags != null:
 		_flags.queue_free()
@@ -389,9 +397,8 @@ func _fly_flags() -> void:
 	if memory.champion == "":
 		return
 	var colour := Color(String(_cast["pip_colour"]))
-	for r: Dictionary in _cast["rivals"]:
-		if r["id"] == memory.champion:
-			colour = Color(String(r["colour"]))
+	if _cast["sides"].has(memory.flags):
+		colour = Color(String(_cast["sides"][memory.flags]["colour"]))
 	var ground: TownGround = town.get("ground")
 	var at: Array[Transform3D] = []
 	var s := 0.0

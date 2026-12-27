@@ -24,8 +24,9 @@ What the Wickwater loop taught: a street with 3.7 m either side of the middle is
 F1, Fights and minigames, "The Divide", then talk to the starter with the chequered flag on the Landing. Three laps, three rivals, about a
 minute and a half. When the first kart starts lap three the bell rings, the tide comes in over the short cut, and it is boarded up once it
 is under water. Whoever is still on it is washed back to the road, losing seconds but no laps.
-- `data/kart/divide_race.json`: who races, what they say, how each drives, and how long the tide takes. **The names, colours and lines are
-  stand-ins until the user agrees who races.** Changing them here is all it takes.
+- `data/kart/divide_race.json`: who races, for which side, what they say, how each drives, and how long the tide takes. Agreed in
+  `../plans/tidesend-racing.md`; new or changed lines go to the user first. Two against two: Pip picks a side on the starter's card, Morris (`side: other`)
+  takes the one he turned down, and nobody blocks or leans on their own side. The winning side's colours fly along the harbour.
 - `data/kart/divide.json`: the lap, and its `cut`. Traced, not drawn by hand: after a new map bake run `scratch/kart/town_plots.tscn` (lists what is
   solid) and then `python3 scratch/kart/trace_divide.py <plots.json> <picture.png>`.
 - `kart_race.gd` (KartRace, on top of KartGame) is the race; `kart_driver.gd` how a rival thinks, working the same pedals as Pip;
@@ -46,3 +47,4 @@ laps, bumps and places; with xvfb and `shot=<dir> at=30,120` it takes pictures. 
 - 2026-12-27: grass grows as Pip nears it, too slowly for a kart: KartTown grows the whole lap behind a cover first. A picture is the only check, since headless grows none.
 - 2026-12-27: over-smoothing a traced loop shrinks it off its streets. Round the corners once, then only pull it back towards the street.
 - 2026-12-27: two roads that touch (a short cut's mouth) need `KartCourse.spot()` to look past the end of the lane, or karts hit a wall that isn't there.
+- 2026-12-27: `KartGame.enter` calls `begin()` itself, so anything a race needs at the start is set in `_lay`, not after `super(...)`.
