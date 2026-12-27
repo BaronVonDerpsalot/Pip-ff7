@@ -185,7 +185,7 @@ func suits(n: Dictionary, body: Node3D) -> Array[String]:
 ## Says it and shows it. How long it takes, in seconds.
 func _say_hello(n: Dictionary, level: int) -> float:
 	var pip: Node3D = _host.get("_pip")
-	var to: Vector3 = n["pos"] - pip.position
+	var to: Vector3 = n["pos"] - pip.global_position
 	pip.rotation.y = atan2(to.x, to.z)
 	var said := PipVoice.hello(self, level, suits(n, body_of(n)))
 	n["greeted_before"] = true
@@ -414,7 +414,7 @@ func _voice(body: Node3D) -> String:
 
 func _face_pip(body: Node3D) -> void:
 	var pip: Node3D = _host.get("_pip")
-	var to := pip.position - body.position
+	var to := pip.global_position - body.position
 	var yaw := body.rotation.y + angle_difference(body.rotation.y, atan2(to.x, to.z))
 	body.create_tween().tween_property(body, "rotation:y", yaw, 0.18)
 

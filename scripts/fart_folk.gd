@@ -373,7 +373,7 @@ func _process(delta: float) -> void:
 	var pip: Node3D = _host.get("_pip")
 	if pip == null:
 		return
-	var at := Vector2(pip.position.x, pip.position.z)
+	var at := Vector2(pip.global_position.x, pip.global_position.z)
 	for n: Dictionary in _host.get("_active_npcs"):
 		if n.has("fled") or not stays_down(n) or not is_instance_valid(n["node"]):
 			continue

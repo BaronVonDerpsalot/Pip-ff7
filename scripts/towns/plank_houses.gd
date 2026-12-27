@@ -31,6 +31,7 @@ var _afloat_skins := {}
 var _meshes := {}                    ## model to [fill, ink, far]
 var _ink: ShaderMaterial
 var climbs: Array[Dictionary] = []   ## {model, trail}: a walk up every stair and along every walkway, and back down
+var doors: Array[Dictionary] = []    ## every front door in the kit: {at: its sill, out: the way it looks, house: the node it is on}
 var _afloat: Array[Node3D] = []
 var _rng := RandomNumberGenerator.new()
 
@@ -448,6 +449,13 @@ func _put(model: String, skin: String, at: Vector3, turn: float, big: float) -> 
 	n.scale = Vector3.ONE * big
 	n.set_meta("model", model)
 	add_child(n)
+	var m: Dictionary = _models[model]
+	var fronts: Array = m.get("fronts", [])
+	if model == "grand":   # its double doors, in the middle of the front
+		fronts = [[(float(m["box"][0]) + float(m["box"][1])) * 0.5, 0.5, float(m["box"][3]) - 0.9, 0.0]]
+	for d: Array in fronts:
+		var way := turn + float(d[3])
+		doors.append({"at": n.transform * Vector3(d[0], d[1], d[2]), "out": Vector2(sin(way), cos(way)), "house": n})
 	return n
 
 

@@ -18,6 +18,7 @@ class Kit:
 
         self.climb = False                   # a building Pip can climb: decks, stairs, rails and walls also make plain faces to walk on
         self.floors, self.rails = set(), set()                       # those faces, never drawn; the camera looks through `rails`
+        self.doors = []                      # front doors, as [the corners of their boards, the corners of the knob], in places in `verts`
         self.trail = []                      # a walk over all of it, as places in `verts`, so it bends with the rest
 
     # --- what is solid

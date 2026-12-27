@@ -28,6 +28,7 @@ var _leave: CanvasLayer
 var _flags: MultiMeshInstance3D
 var _pip_was := Vector3.ZERO
 var _fov_was := 46.0
+var _freed_was := false
 
 
 func _ready() -> void:
@@ -196,9 +197,12 @@ func race(with := {}) -> void:
 	_pip_was = pip.position
 	_fov_was = cam.fov
 	pip.visible = false
+	_freed_was = ground.freed
 	ground.freed = true
 	if town.has_method("_set_gate"):
 		town.call("_set_gate", 1.0)
+	if town.has_method("race_day"):
+		town.call("race_day", true)
 	town.call("set_tide", "low", true)
 	_mark_bare()
 	_clear_road()
@@ -271,6 +275,11 @@ func _back() -> void:
 	var pip: Node3D = town.get("pip")
 	pip.visible = true
 	town.set("tide_time", town.get("TIDE_TIME"))
+	(town.get("ground") as TownGround).freed = _freed_was   # the gate goes back to how he left it
+	if town.has_method("_set_gate"):
+		town.call("_set_gate", 1.0 if _freed_was else 0.0)
+	if town.has_method("race_day"):
+		town.call("race_day", false)
 	town.call("set_tide", "mid", true)
 	(town.get("cam") as Camera3D).fov = _fov_was
 	town.call("put_pip", Vector2(_pip_was.x, _pip_was.z))

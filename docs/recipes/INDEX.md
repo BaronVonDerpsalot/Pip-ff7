@@ -57,6 +57,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | flash, pair or tune the cartridge board | `cartridge.md` |
 | make new 3D models, slim one, put them in the town, or add shared animations | `new-models.md` |
 | give a Tidesend district its look (ground, water, trees, washing, lanterns, haze, landmark) | `tidesend-look.md` |
+| put people in a Tidesend town: who stands where, talk, strangers, shut doors | `town-folk.md` |
 | make a Tidesend house, boat or dock prop out of planks and tin, by script, with no credits | `plank-kit.md` |
 | use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |
 | compare voice models or make spoken lines on RunPod | `../../tools/voice_bakeoff/README.md` |

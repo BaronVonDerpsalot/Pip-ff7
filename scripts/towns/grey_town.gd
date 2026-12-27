@@ -39,6 +39,7 @@ var _run := true
 var held := false            ## a game has the camera, Pip and the tide (KartTown): the town only stands there
 var tide_time := TIDE_TIME
 var _riding := false
+var _berth := 0.0            ## which end of its line the ferry waits at
 var _carried := false        ## the last ferry kept him aboard, for --check
 var _going := 1              ## which way the tide is turning
 var _auto := false
@@ -517,7 +518,7 @@ func _after_tide() -> void:
 	_show_gate()
 	_houses.tide_moved()
 	if _boat != null and not _riding:
-		_moor(0.0)
+		_moor(_berth)
 	_ashore()
 
 
@@ -571,6 +572,11 @@ func _moor(t: float) -> void:
 	_boat.rotation.y = -(b - a).angle()
 
 
+## The ferry sets off with him aboard, or has arrived.
+func _ferry_moves(_off: bool) -> void:
+	pass
+
+
 func _ride() -> void:
 	var w := ground.way("ferry")
 	var a: Vector2 = w["line"][0]
@@ -580,7 +586,17 @@ func _ride() -> void:
 	_riding = true
 	_anim.play("pip_idle")
 	_gait = "pip_idle"
-	_moor(1.0 if back else 0.0)
+	var here := 1.0 if back else 0.0
+	if _berth != here and not _auto:
+		say("The ferry comes over to fetch him.")
+	while _berth != here:   # it was left on the other side
+		_berth = here if _auto else move_toward(_berth, here, get_physics_process_delta_time() * 12.0 / a.distance_to(b))
+		_moor(_berth)
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+	_ferry_moves(true)
+	_moor(here)
 	await get_tree().physics_frame
 	pip.put(_boat.position + Vector3(0, 0.3, 0))
 	pip.walk(Vector2.ZERO, 0.0, 1.0 / 60.0)
@@ -592,6 +608,8 @@ func _ride() -> void:
 		t = minf(1.0, t + get_physics_process_delta_time() * 7.0 / a.distance_to(b))
 		_moor(1.0 - t if back else t)
 		pip.walk(Vector2.ZERO, 0.0, get_physics_process_delta_time())
+	_berth = 1.0 - here
+	_ferry_moves(false)
 	_carried = Vector2(pip.position.x, pip.position.z).distance_to(Vector2(_boat.position.x, _boat.position.z)) < 1.0
 	_riding = false
 	var end := a if back else b

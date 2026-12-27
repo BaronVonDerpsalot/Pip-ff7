@@ -16,6 +16,9 @@ var _wheel: Node3D
 var _jars: Array[Node3D] = []
 var _murk: Node3D
 var _unlit: ShaderMaterial
+var folk: DivideFolk                 ## the people (THE-356)
+var _look_in := 0.0                  ## how far the camera has gone over to whoever is talking
+var _look_at := Transform3D.IDENTITY
 var race: KartTown                   ## the kart race, its starter and the winner's flags (THE-357)
 
 
@@ -24,21 +27,152 @@ func _ready() -> void:
 	race = KartTown.new()
 	race.town = self
 	add_child(race)
+	if _peopled():
+		folk = DivideFolk.new(self)
+		add_child(folk)
+
+
+## Whether its people are out. The crowd test (busy_town_test.gd) brings its own.
+func _peopled() -> bool:
+	return true
 
 
 func _near() -> String:
-	return "race" if race != null and race.near(Vector2(pip.position.x, pip.position.z)) else super()
+	if folk != null and not folk.near(pip.position, true).is_empty():
+		return "folk"
+	if race != null and race.near(Vector2(pip.position.x, pip.position.z)):
+		return "race"
+	var here := super()
+	if here == "tide" and folk != null:
+		if not folk.words_near(pip.position).is_empty():
+			return "words"
+		if not folk.door_near(pip.position).is_empty():
+			return "door"
+		if not folk.near(pip.position).is_empty():
+			return "stranger"
+	return here
 
 
 func _offer(near: String) -> String:
-	return "the kart race" if near == "race" else super(near)
+	return {"race": "the kart race", "folk": "talk", "stranger": "say hello", "door": "knock", "words": "read"}.get(near, "") if near in ["race", "folk", "stranger", "door", "words"] else super(near)
 
 
 func _use() -> void:
-	if _near() == "race":
-		race.ask()
+	match _near():
+		"race": race.ask()
+		"folk": folk.talk(folk.near(pip.position, true))
+		"stranger": folk.talk(folk.near(pip.position))
+		"words": folk.read_out(folk.words_near(pip.position))
+		"door": folk.knock(folk.door_near(pip.position))
+		_: super()
+
+
+func step(dir: Vector2, delta: float) -> void:
+	super(folk.round_them(dir, pip.position) if folk != null else dir, delta)
+
+
+func _physics_process(delta: float) -> void:
+	if folk == null or held:
+		super(delta)
+		return
+	if folk.talking or folk._farting:   # he stands still, and the water doesn't
+		if folk.talking and _gait != "pip_idle":
+			_gait = "pip_idle"
+			_anim.speed_scale = 1.0
+			_anim.play("pip_idle")
+		_tide_tick(delta)
+		return
+	super(delta)
+	if _auto or _riding or held:
+		return
+	if Input.is_action_just_pressed("fart"):
+		folk.let_fart()
 	else:
-		super()
+		folk.watch(pip.position)
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if folk == null:
+		return
+	folk.tick(delta, cam, pip.position)
+	if folk.talking:
+		_hint.text = ""
+	elif not held:
+		_hint.text += "    ·    Fart"
+
+
+## While somebody talks the camera goes to them, and comes back after.
+func _follow(delta: float, now := false) -> void:
+	super(delta, now)
+	if folk == null:
+		return
+	if folk.view.size() == 2:
+		var want := Transform3D(Basis.IDENTITY, folk.view[0]).looking_at(folk.view[1], Vector3.UP)
+		if _look_in > 0.99 and _look_at.origin.distance_to(want.origin) > 12.0:   # too far to fly: a cut
+			_look_at = want
+		_look_at = want if _look_in <= 0.0 else _look_at.interpolate_with(want, minf(1.0, delta * 5.0))
+	_look_in = move_toward(_look_in, 1.0 if folk.view.size() == 2 and not now else 0.0, delta * 2.2)
+	if now:
+		_look_in = 0.0
+	if _look_in > 0.0:
+		if folk.view.size() == 2 and _look_at.origin.distance_to(cam.position) > 25.0:
+			_look_in = 1.0
+		elif folk.view.is_empty() and _look_at.origin.distance_to(cam.position) > 25.0:
+			_look_in = 0.0
+			return
+		cam.transform = cam.transform.interpolate_with(_look_at, smoothstep(0.0, 1.0, _look_in))
+
+
+func free_gate(on: bool) -> void:
+	super(on)
+	if folk != null:
+		folk.bridge_moved()
+
+
+func set_tide(to: String, at_once := false) -> void:
+	super(to, at_once)
+	if folk != null and not held:
+		folk.tide_moved()
+
+
+## `--check=folk`: the people. The roads and the rest are grey_town.gd's.
+func _check(only := "") -> void:
+	if only != "folk":
+		await super(only)
+		return
+	await _settle()
+	ground.freed = false
+	set_tide("mid", true)
+	await _settle()
+	folk.quick = true
+	await folk.check(_ok, _flood(_first_step())["dist"])
+	# the race clears the streets, and they come back
+	ground.freed = false
+	bridge_was(false)
+	race_day(true)
+	_ok(folk.folk.all(func(n: Dictionary) -> bool: return not (n["body"] as Node3D).is_visible_in_tree()) and folk.near(folk.who("tolliver")["pos"]).is_empty()
+			and folk.door_near(_houses.doors[0]["at"] + Vector3(_houses.doors[0]["out"].x, 0, _houses.doors[0]["out"].y)).is_empty(), "on race day nobody is out, and no door answers")
+	race_day(false)
+	folk.tick(0.1, cam, pip.position)
+	_ok(folk.who("tolliver")["body"].get_parent().visible, "and afterwards they are back")
+	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
+	get_tree().quit(1 if _bad > 0 else 0)
+
+
+func bridge_was(on: bool) -> void:
+	ground.freed = on
+	folk.bridge_moved()
+
+
+func _ferry_moves(off: bool) -> void:
+	if folk != null:
+		folk.ferry_moves(off, _boat, _berth)
+
+
+func race_day(on: bool) -> void:
+	if folk != null:
+		folk.race_day(on)
 
 
 func _earth() -> Array[String]:

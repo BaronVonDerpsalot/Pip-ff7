@@ -21,6 +21,7 @@ var folk: Array[Dictionary] = []   ## {body, path, at, way, pace, since, clip, i
 var _due: Array[Callable] = []     ## bodies still to be made, one a frame
 var _rng := RandomNumberGenerator.new()
 var _n := 0
+var looks: Array = LOOKS
 
 
 func _init(town: TownGround) -> void:
@@ -139,7 +140,7 @@ func _walk(path: PackedVector3Array) -> void:
 
 
 func _make(path: PackedVector3Array, turn: float, clip: String, pace: float) -> void:
-	var look: Array = LOOKS[_n % LOOKS.size()]
+	var look: Array = looks[_n % looks.size()]
 	_n += 1
 	var start := _rng.randf()
 	_due.append(func() -> void:
@@ -157,7 +158,7 @@ func _make(path: PackedVector3Array, turn: float, clip: String, pace: float) -> 
 		add_child(body)
 		body.set_process(false)   # stepped from here, as often as it can be seen
 		body._process(start * 4.0)
-		folk.append({"body": body, "path": path, "at": start * (path.size() - 1), "way": 1.0, "pace": pace, "since": 0.0, "clip": clip, "inked": true}))
+		folk.append({"body": body, "path": path, "at": start * (path.size() - 1), "way": 1.0, "pace": pace, "since": 0.0, "clip": clip, "on": clip, "turn": turn, "inked": true, "pos": path[0]}))
 
 
 ## Moves everybody. `pip`: where he stands.
@@ -169,15 +170,16 @@ func tick(delta: float, cam: Camera3D, pip: Vector3) -> void:
 		var f := folk[i]
 		var body: KitCreature = f["body"]
 		var off := body.position.distance_to(cam.position)
-		var waits := false
 		if float(f["pace"]) > 0.0:
-			waits = body.position.distance_to(pip) < MANNERS
+			var waits := _waits(f, pip)
 			if not waits:
 				_step(f, delta)
+			_show_clip(f, "idle" if waits else String(f["clip"]))
+		f["pos"] = body.position
 		body.visible = off < SEEN
 		f["since"] = float(f["since"]) + delta
 		var every := 1 if off < 14.0 else (2 if off < 28.0 else 4)
-		if waits or not body.visible or (frame + i) % every != 0 or not cam.is_position_in_frustum(body.position + Vector3.UP * 0.6):
+		if not body.visible or (frame + i) % every != 0 or not cam.is_position_in_frustum(body.position + Vector3.UP * 0.6):
 			continue
 		body._process(minf(f["since"], 0.2))
 		f["since"] = 0.0
@@ -187,6 +189,16 @@ func tick(delta: float, cam: Camera3D, pip: Vector3) -> void:
 				if not m.has_meta(&"ink"):
 					m.set_meta(&"ink", m.next_pass)
 				m.next_pass = m.get_meta(&"ink") if f["inked"] else null
+
+
+func _waits(f: Dictionary, pip: Vector3) -> bool:
+	return (f["body"] as Node3D).position.distance_to(pip) < MANNERS
+
+
+func _show_clip(f: Dictionary, clip: String) -> void:
+	if f["on"] != clip:
+		f["on"] = clip
+		(f["body"] as KitCreature).play_clip(clip, float(f["pace"]) / WALK if clip == "walk" else 1.0)
 
 
 ## Along the path and back, for ever.

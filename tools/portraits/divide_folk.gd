@@ -1,0 +1,54 @@
+extends Node3D
+## The faces of The Divide's people in the talk window, taken from their own bodies in the game (THE-356). Run by hand after changing how one looks:
+##   xvfb-run -a godot --path . --rendering-method gl_compatibility tools/portraits/divide_folk.tscn     writes assets/portraits/<who>.png
+## name: [who (as DivideFolk.person), how far up the picture's middle is (of their height), how much of their height it shows, turned by]
+const FACES := {
+	"archduke": [DivideFolk.DUKE, 0.96, 0.62, 0.4],
+	"duchess": [DivideFolk.DUCHESS, 0.93, 0.85, -0.35],
+	"tolliver": [DivideFolk.TOLLIVER, 0.84, 0.46, 0.35],
+	"dilly": [DivideFolk.DILLY, 0.87, 0.5, 0.35],
+	"orrin": [DivideFolk.ORRIN, 0.86, 0.62, 0.4],
+	"maudie": [DivideFolk.MAUDIE, 0.86, 0.66, -0.4],
+	"nettle": [DivideFolk.NETTLE, 0.74, 0.7, 0.3],
+	"plashett": [DivideFolk.PLASHETT, 0.86, 0.5, 0.5],
+	"captain_oakes": [DivideFolk.OAKES, 0.9, 0.5, -0.4],
+	"pell": [DivideFolk.PELL, 0.82, 0.55, 0.4],
+	"cuthbert": [DivideFolk.CUTHBERT, 0.9, 0.52, -0.35],
+	"mudge": [{"creature": "frog", "hue": 0.9}, 0.8, 0.7, 0.3],
+	"another_mudge": [{"creature": "frog", "hue": 0.97}, 0.8, 0.7, -0.4],
+	"smallest_mudge": [{"creature": "tadpole"}, 0.6, 1.1, 0.3],
+}
+
+
+func _ready() -> void:
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = Color("cfe0d8")
+	add_child(env)
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	add_child(cam)
+	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	get_window().size = Vector2i(400, 400)
+	for id: String in FACES:
+		var f: Array = FACES[id]
+		var body := DivideFolk.body_for(f[0])
+		body.action = "idle"
+		body.rotation.y = f[3]
+		add_child(body)
+		DivideFolk.dress(body, f[0])
+		body.set_process(false)
+		body._process(0.4)
+		var tall := body.height
+		var skel := body._skeleton
+		var head := skel.find_bone("Head") if skel != null else -1
+		var mid := (skel.global_transform * skel.get_bone_global_pose(head)).origin if head >= 0 else Vector3.ZERO
+		cam.size = tall * float(f[2])
+		cam.position = Vector3(mid.x, tall * float(f[1]), 6)
+		for i in 4:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("res://assets/portraits/%s.png" % id)
+		body.free()
+	get_tree().quit()
