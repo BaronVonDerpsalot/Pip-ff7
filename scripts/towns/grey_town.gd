@@ -832,6 +832,34 @@ func _check_climbs() -> void:
 			t += leg
 			top = maxf(top, pip.position.y)
 		_ok(t > 0.0, "%s: he climbs to the top floor, %.1f m up, and comes down again in %.0f s" % [c["model"], top - trail[0].y, t])
+		_check_falls(c["model"], trail)
+
+
+## He is pushed every way from every place on a block's stairs and walkways: he may never drop off one.
+func _check_falls(model: String, trail: PackedVector3Array) -> void:
+	var holes := {}
+	var starts := trail.duplicate()
+	for i in range(1, trail.size()):
+		if trail[i].distance_to(trail[i - 1]) > 1.0:
+			for f: float in [0.25, 0.5, 0.75]:
+				starts.append(trail[i - 1].lerp(trail[i], f))
+	for at in starts:
+		if at.y < trail[0].y + 1.0:
+			continue
+		for k in 16:
+			pip.put(at + Vector3.UP * 0.1)
+			var from := Vector3.INF
+			for n in 80:
+				pip.walk(Vector2.from_angle(TAU * k / 16.0), RUN, 1.0 / 60.0)
+				if pip.under != null:
+					from = pip.position
+				elif from != Vector3.INF and from.y - pip.position.y > 0.7:
+					var spot := (_houses.global_transform.affine_inverse() * from).snapped(Vector3.ONE * 0.5)
+					if not holes.has(spot):
+						holes[spot] = true
+						print("  %s: he falls off at %s, going %d of 16" % [model, from, k])
+					break
+	_ok(holes.is_empty(), "%s: no way to fall off it (%d found)" % [model, holes.size()])
 
 
 ## Over and under each raised path, then a tower of a hundred floors.

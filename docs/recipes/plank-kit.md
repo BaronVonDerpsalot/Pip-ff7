@@ -54,6 +54,8 @@ places a house by hand: redraw the map, bake it, and it fills itself.
   (`floors` and `rails` in the .glb), which bend with the house. Draw a `skirt` round the ground deck so he can step up, and lay a
   `k.walk(...)` trail over every floor: `--check=rest` sends Pip along it, up and down.
 - **Stairs need room:** he is 0.66 m wide. A flight takes 1.15 m, a spiral 1.2 m from mast to rail, a walkway 1.35 m, and 2.1 m a floor.
+- **Join every rail.** Where a spiral meets a walkway use `landing()`: the user slipped through the corner at the top and fell to the street.
+  `--check=rest` now also pushes him off every place on a block, sixteen ways, and names each spot he drops from.
 - **`rails` sit on their own layer** (`TownWalker.RAILS`): solid to him, seen through by the camera.
 - **Boats** moor themselves 3.6 to 7 m off the bank, clear of the paths, and ride the tide. Lamps stand round the squares.
 - **Three meshes a model:** `fill` and `ink` within 45 m, and `far`, only each board's big outer face, beyond that and for every shadow.
