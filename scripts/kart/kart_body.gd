@@ -63,6 +63,14 @@ var shove := Vector2.ZERO   ## metres a second sideways from being hit by anothe
 ## What the road and the driver do to it: a share of the top speed and of the grip. 1 for Pip on a dry road.
 var pace := 1.0
 var hold := 1.0
+## What it is built from does to it (KartParts.fit), as shares of the red kart's numbers. All 1, it is the red kart exactly.
+var own_pace := 1.0
+var own_grip := 1.0
+var own_turn := 1.0
+var own_push := 1.0
+var weight := 1.0           ## against another kart: KartRace._bangs
+var boost_long := 1.0
+var boost_hard := 1.0       ## how much faster than TOP a boost goes, and how hard it gets there
 var _fall := 0.0
 var _last_y := 0.0
 
@@ -102,7 +110,7 @@ func fart() -> bool:
 	if tank < BOOST_COST or boost > 0.25:
 		return false
 	tank -= BOOST_COST
-	boost = BOOST_SECONDS
+	boost = BOOST_SECONDS * boost_long
 	return true
 
 
@@ -134,10 +142,11 @@ func step(delta: float, go: float, brake: float, steer: float, wants_drift: bool
 	else:
 		# it can't turn on the spot, and is a little calmer flat out
 		rate = steer * TURN * smoothstep(0.0, 5.0, absf(speed)) * lerpf(1.25, 1.0, clampf(speed / TOP, 0.0, 1.0)) * signf(speed)
+	rate *= own_turn
 	if airborne:
 		rate *= 0.4
 	heading = wrapf(heading - rate * delta, -PI, PI)
-	var grip := 0.0 if airborne else (GRIP if drift == 0 else GRIP_DRIFT) * hold
+	var grip := 0.0 if airborne else (GRIP if drift == 0 else GRIP_DRIFT) * hold * own_grip
 	slide = lerp_angle(slide, heading, 1.0 - exp(-grip * delta))
 	pos += Vector2(sin(slide), cos(slide)) * speed * delta
 	if shove != Vector2.ZERO:
@@ -168,7 +177,7 @@ func _trick(delta: float, was: int, wants_drift: bool) -> void:
 		return
 	if was != 0 and not wants_drift and charge_level() > 0:
 		var level := charge_level()
-		boost = maxf(boost, CHARGE_BOOST[level - 1])
+		boost = maxf(boost, CHARGE_BOOST[level - 1] * boost_long)
 		let_go.emit(level)
 	charge = 0.0
 
@@ -190,16 +199,16 @@ func spin() -> void:
 func _push(delta: float, go: float, brake: float) -> void:
 	if airborne:
 		return
-	var most := TOP * pace
-	var top := TOP_BOOST if boost > 0.0 else most
+	var most := TOP * pace * own_pace
+	var top := TOP + (TOP_BOOST - TOP) * boost_hard if boost > 0.0 else most
 	if brake > 0.1:
 		speed = move_toward(speed, -TOP_BACK * brake, (BRAKE if speed > 0.0 else PUSH * 0.6) * brake * delta)
 	elif boost > 0.0:
-		speed = move_toward(speed, top, PUSH_BOOST * delta)
+		speed = move_toward(speed, top, PUSH_BOOST * boost_hard * delta)
 	elif speed > top:
 		speed = move_toward(speed, top, COAST * delta)
 	elif go > 0.05 and speed < most * go:
-		speed = minf(speed + PUSH * go * (1.12 - speed / most) * delta, most * go)
+		speed = minf(speed + PUSH * own_push * go * (1.12 - speed / most) * delta, most * go)
 	else:
 		speed = move_toward(speed, 0.0, COAST * delta)
 

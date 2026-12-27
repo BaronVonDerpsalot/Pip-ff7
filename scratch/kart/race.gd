@@ -1,6 +1,6 @@
 extends Node
 ## Runs whole races in The Divide by bot, as fast as it can, and says how they went:
-##   godot --headless --path . res://scratch/kart/race.tscn -- [plan=turn|low|high] [cut=always|never] [n=3] [trick=0|1] [pace=1.0] [side=duchess] [easy]
+##   godot --headless --path . res://scratch/kart/race.tscn -- [plan=turn|low|high] [cut=always|never] [n=3] [trick=0|1] [pace=1.0] [side=duchess] [build=bathtub,mangle,teapot,rod,teal]
 ## Under xvfb-run, `shot=<dir>` takes pictures on the way round the first race instead, `at=` picking metres round.
 
 const DT := 1.0 / 60.0
@@ -21,7 +21,10 @@ func _ready() -> void:
 		town.race.memory.champion = opt["champion"]
 		town.race.memory.flags = opt["side"]
 		town.race._fly_flags()
-	await town.race.race({"plan": opt["plan"], "autopilot": true, "auto_who": {"pace": 1.0, "cut": opt["cut"], "effort": float(opt["pace"]), "drifts": opt["trick"] == "1"}})
+	var build := {}
+	for i in String(opt.get("build", "")).split(",", false).size():
+		build[["body", "wheels", "exhaust", "top", "colour"][i]] = String(opt["build"]).split(",")[i]
+	await town.race.race({"build": KartParts.RED.merged(build, true) if not build.is_empty() else {}, "plan": opt["plan"], "autopilot": true, "auto_who": {"pace": 1.0, "cut": opt["cut"], "effort": float(opt["pace"]), "drifts": opt["trick"] == "1"}})
 	var game: KartRace = town.race.game
 	print("lap %.0f m, cut %.0f m from %.0f for %.0f; put away %d, pulled %d" % [game.course.length, game.course.cut.length, game.course.cut.leaves, game.course.cut.spans, town.race.put_away, town.race.pulled])
 	if opt.has("shot"):

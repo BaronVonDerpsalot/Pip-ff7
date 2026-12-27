@@ -15,6 +15,7 @@ var course_id := "divide"
 var game: KartRace
 var memory: KartMemory
 var course: KartCourse
+var building: KartGarage     ## open, or null
 var starting := false
 var put_away := 0
 var pulled := 0
@@ -23,6 +24,7 @@ var _at := Vector2.ZERO
 var _bare := {}              ## Vector2i, half a metre each -> true inside the barriers
 var _hidden: Array[Node3D] = []
 var _combed := {}            ## MultiMeshInstance3D -> the multimesh it had
+var _hut: KartHut
 var _ask: CanvasLayer
 var _leave: CanvasLayer
 var _flags: MultiMeshInstance3D
@@ -38,7 +40,41 @@ func _ready() -> void:
 	course = KartCourse.read(course_id)
 	_cast = JSON.parse_string(FileAccess.get_file_as_string(KartCourse.FOLDER + course_id + "_race.json"))
 	_stand_starter()
+	_hut = KartHut.new(town, garage(course_id))
+	add_child(_hut)
 	_fly_flags()
+
+
+## Where the garage stands in this town: {name, at, face}, from its race file.
+static func garage(id: String) -> Dictionary:
+	return (JSON.parse_string(FileAccess.get_file_as_string(KartCourse.FOLDER + id + "_race.json")) as Dictionary).get("garage", {})
+
+
+func near_garage(at: Vector3) -> bool:
+	return _hut.near(at)
+
+
+## Somebody has said something: it may be the time they give Pip a part (KartParts).
+func talked(_id: String) -> void:
+	var got := KartParts.from_talk((town.get("folk") as TownFolk).heard)
+	if not got.is_empty():
+		town.call("say", "For the garage: %s" % KartParts.names(got))
+
+
+## Into the garage, and back to where he was: `then` is what happens after.
+func open_garage(then := Callable()) -> void:
+	if building != null or starting or game != null:
+		return
+	town.set("held", true)
+	building = KartGarage.new()
+	add_child(building)
+	building.closed.connect(func() -> void:
+		building.queue_free()
+		building = null
+		if then.is_valid():
+			then.call()
+		else:
+			town.set("held", false))
 
 
 func near(at: Vector2) -> bool:
@@ -84,7 +120,7 @@ func _block(parent: Node3D, size: Vector3, at: Vector3, colour: Color) -> void:
 
 
 func ask() -> void:
-	if _ask != null or starting or game != null:
+	if _ask != null or building != null or starting or game != null:
 		return
 	town.set("held", true)
 	var say: Dictionary = _cast["say"]
@@ -104,12 +140,12 @@ func ask() -> void:
 	_label(_ask, String(_cast["host"]["name"]), 40, Rect2(460, 150, 1000, 55), Color(1.0, 0.83, 0.45))
 	_label(_ask, words, 40, Rect2(460, 210, 1000, 115), Color(1.0, 0.97, 0.9))
 	var rows: Array[Button] = []
-	for i in 5:
+	for i in 6:
 		var b := Button.new()
 		b.theme = UIStyle.menu_theme()
-		b.add_theme_font_size_override("font_size", 38)
-		b.position = Vector2(510, 340 + i * 118)
-		b.size = Vector2(900, 104)
+		b.add_theme_font_size_override("font_size", 34)
+		b.position = Vector2(510, 330 + i * 102)
+		b.size = Vector2(900, 92)
 		_ask.add_child(b)
 		rows.append(b)
 	var sides: Dictionary = _cast["sides"]
@@ -136,8 +172,12 @@ func ask() -> void:
 	rows[3].pressed.connect(func() -> void:
 		MinigameAssist.set_easy(not MinigameAssist.easy(), get_tree())
 		name_them.call())
-	rows[4].text = "Not now"
+	rows[4].text = "Tad's garage"
 	rows[4].pressed.connect(func() -> void:
+		_close()
+		open_garage(ask))
+	rows[5].text = "Not now"
+	rows[5].pressed.connect(func() -> void:
 		_close()
 		town.set("held", false))
 	for i in rows.size():

@@ -5,6 +5,8 @@ extends TownCrowd
 ## there and what they are doing, and picks what each says next (divide_folk.gd). TownCrowd does the walking and keeps it cheap.
 ## Nothing here is saved: a town is a debug scene until the story reaches it.
 
+signal played(id: String)    ## a conversation is over
+
 const TALK := 2.6            ## metres: near enough to talk to
 const KNOCK := 1.7
 const EARSHOT := 3.4         ## a stranger's line shows from here
@@ -434,6 +436,7 @@ func play(id: String, on_line := Callable(), change := Callable()) -> int:
 				if c["goto"] != "":
 					await play(c["goto"])
 					return 0
+		played.emit(id)
 		return -1
 	var box := DialogueBox.open(get_tree(), id, false, lines)
 	if box == null:
@@ -455,6 +458,7 @@ func play(id: String, on_line := Callable(), change := Callable()) -> int:
 	box.line_shown.connect(show)
 	show.call(0)
 	await box.finished
+	played.emit(id)
 	return picked[0]
 
 

@@ -1,6 +1,7 @@
 # Everything Tad Fairweather says in The Divide (THE-360), from docs/plans/pilot-mentor.md. Same format as lines/slice.txt.
 # How he talks: docs/plans/voice-sheet.md, "Tad Fairweather". The user said yes to all of these on 2026-12-27.
-# NOT WIRED IN YET: he has no model, plane or voice, and nothing in the game reads this file. Brainstorm wording, not canon.
+# Played so far, by scripts/kart/kart_garage.gd (THE-361): dv_tad and everything under "The garage". The rest waits for his model,
+# plane and voice (THE-362): in the garage he is a pair of feet under the plane. Brainstorm wording, not canon.
 #
 # Pip can meet him in any order, so every talk stands alone. The end of a name says when it plays, as in lines/divide.txt:
 #   dv_tad           the first talk                      dv_tad_1, _2     small talk on later visits, true before and after the bridge
@@ -106,7 +107,7 @@ Tad: I've got nothin' left to teach you about goin' forwards.
 == dv_tad_after
 Tad: I saw that bridge come down from the air. Folks walked on from both ends and stopped in the middle to argue. I'd call that progress.
 
-# --- The garage (THE-361): its design is agreed, when to build it isn't. Parts: docs/plans/tidesend-racing.md, "The garage" -----
+# --- The garage (THE-361). Parts: docs/plans/tidesend-racing.md, "The garage" -----
 
 == dv_tad_garage
 Tad: Nobody would sell a chicken a plane, so I built mine out of bits. These are the bits left over. What are we buildin'?
