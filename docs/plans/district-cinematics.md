@@ -68,13 +68,13 @@ At the Archduke's gala the band stops for a breather, and music from the other p
 The cousins are fighting over who gives the last toast when somebody mentions the cousin in the South, and both go quiet together. It's the only subject they agree on: he isn't talked about. Then one of them, unable to resist, tells Pip about the biplane, and Pip looks up at the empty sky and keeps looking after everyone has gone back to arguing.
 - **Who:** Spawnbury, Croaksworth, Pip, Firefly.
 - **Sets up:** the sky pilot idea (THE-123).
-- **Beat:** the end of the Court Gala. That a cousin mentions the biplane is decided (DECISIONS, 2026-12-16). Which cousin tells him is open.
+- **Beat:** the end of the Court Gala. That a cousin mentions the biplane is decided (DECISIONS, 2026-12-16). Which cousin tells him is open. **Changed 2026-12-27:** the cousin is Tad Fairweather, whom Pip already knows, so this becomes family gossip about a friend (`pilot-mentor.md`).
 
 ### 10. Sluice Works: the water evens out
 The Clog bursts, the main gate groans up, and we follow the first wave out through the town. On one side it lifts boats off the mud, on the other it slides back out of people's windows, until the two waterlines meet at the same painted mark. Old Lodgemoor checks it with a very small ruler, nods, and writes it down.
 - **Who:** Bartholomew Lodgemoor, Pip, Firefly, both banks of townsfolk.
 - **Sets up:** water running down to Lowmere again, which is how the barge and Lodgemoor get there. A last scrap of purple goes the same way.
-- **Beat:** straight after The Clog. It opens the road to Tendwell (`tidesend_done`).
+- **Beat:** straight after The Clog. It opens the road to Tendwell (`tidesend_done`). **Changed 2026-12-27:** the same wave takes Pip, and Tad breaks his wing getting him out (`pilot-mentor.md`).
 
 ### 11. Bell Tower Quay: nobody asked
 With the last stilt-licker gone, the crooked houses straighten one after another, and inside each one the crockery slides back along the shelf. The owners, who have leaned one way for months, now all lean the other. Nobody says thank you, because nobody asked, but as Pip walks off every window on the quay opens a crack and someone very quietly cheers.
