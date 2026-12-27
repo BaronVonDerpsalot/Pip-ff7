@@ -15,6 +15,8 @@ const FLOAT := 0.3           ## a floating path rides this far over the water
 const RAMP := 6.0            ## and takes this long to come up to the land at each end
 const OUT := 24.0            ## a road out is drawn this far past the map's edge
 const LIFT := 0.06           ## paving stands this far proud of the ground
+const END := 3.0             ## and none for this far at each end, to walk on from the side
+const RAIL := 0.7            ## a raised path has rails this high
 const WET := 0.6             ## Pip may stand this far over the shoreline
 
 var data: Dictionary
@@ -75,7 +77,7 @@ func _take(d: Dictionary) -> void:
 		var at := PackedFloat32Array([0.0])
 		for i in range(1, line.size()):
 			at.append(at[i - 1] + line[i].distance_to(line[i - 1]))
-		ways.append({"id": w["id"], "name": w["name"], "kind": w["kind"], "w": float(w["w"]), "open": w["open"], "line": line, "at": at,
+		ways.append({"id": w["id"], "name": w["name"], "kind": w["kind"], "w": float(w["w"]), "open": w["open"], "up": float(w.get("up", 0.0)), "line": line, "at": at,
 				"box": _box(line, float(w["w"]) * 0.5 + 0.5)})
 	_height.resize(_nx * _nz)
 	for i in _height.size():
@@ -212,7 +214,58 @@ func is_open(w: Dictionary) -> bool:
 ## Works out how high each way runs. Call again when the water has moved: the floating ones go with it.
 func refit() -> void:
 	for w in ways:
-		w["y"] = _profile(w)
+		w["y"] = _profile(w) if float(w["up"]) <= 0.0 else _raised(w)
+		if float(w["up"]) > 0.0 and not w.has("posts"):
+			w["posts"] = _posts(w)
+
+
+## A path that passes over others: straight from the ground at one end to the ground at the other, lifted `up` metres between.
+func _raised(w: Dictionary) -> PackedFloat32Array:
+	var line: PackedVector2Array = w["line"]
+	var at: PackedFloat32Array = w["at"]
+	var y := PackedFloat32Array()
+	for i in line.size():
+		var t := at[i] / at[-1]
+		y.append(lerpf(maxf(height(line[0]), LAND), maxf(height(line[-1]), LAND), t) + float(w["up"]) * smoothstep(0.0, 0.35, minf(t, 1.0 - t)))
+	return y
+
+
+## Posts in pairs under a raised path, wherever it is high enough and they stand clear of the ways below.
+func _posts(w: Dictionary) -> PackedVector2Array:
+	var line: PackedVector2Array = w["line"]
+	var at: PackedFloat32Array = w["at"]
+	var out := PackedVector2Array()
+	var next := 6.0
+	for i in range(1, line.size() - 1):
+		if at[i] < next:
+			continue
+		next = at[i] + 7.0
+		var dir := (line[i + 1] - line[i - 1]).normalized()
+		for side: float in [-0.5, 0.5]:
+			var foot := line[i] + dir.orthogonal() * float(w["w"]) * side
+			var clear: bool = w["y"][i] - height(foot) > 1.2 and space_at(foot) < 0
+			for other in ways:
+				clear = clear and (other == w or deck(other, foot, -0.8) == -INF)
+			if clear:
+				out.append(foot)
+	return out
+
+
+## Would he bump into a raised path here, at height `from`: its rails, its posts, or his head on its underside?
+func _bumps(w: Dictionary, p: Vector2, from: float) -> bool:
+	var half := float(w["w"]) * 0.5
+	var y := deck(w, p, -TownWalker.WIDE)
+	if y == -INF:
+		return false
+	for q: Vector2 in w["posts"]:
+		if from < y and p.distance_to(q) < TownWalker.WIDE + 0.25:
+			return true
+	if from > y + RAIL or from + TownWalker.TALL < y - 0.4:
+		return false
+	if from + TownWalker.STEP < y:
+		return true
+	var line: PackedVector2Array = w["line"]
+	return deck(w, p, TownWalker.WIDE) == -INF and p.distance_to(line[0]) > END + half and p.distance_to(line[-1]) > END + half
 
 
 func _profile(w: Dictionary) -> PackedFloat32Array:
@@ -279,27 +332,40 @@ func deck(w: Dictionary, p: Vector2, spare := 0.0) -> float:
 	return y
 
 
-## Where Pip's feet go at p.
-func stand(p: Vector2) -> float:
+## Where Pip's feet go at p, when they were at height `from`: a raised path well over them is a roof, not a floor.
+func stand(p: Vector2, from := INF) -> float:
 	var y := height(p)
 	if space_at(p) >= 0:
 		y = maxf(y, LAND + LIFT + 0.08)
 	for w in ways:
 		if is_open(w):
-			y = maxf(y, deck(w, p) + LIFT)
+			var d := deck(w, p) + LIFT
+			if float(w["up"]) <= 0.0 or d <= from + TownWalker.STEP:
+				y = maxf(y, d)
 	return y
 
 
 ## May Pip stand here now? Anywhere on land, and over water only on a way or a space.
-func can_walk(p: Vector2) -> bool:
+func can_walk(p: Vector2, from := INF) -> bool:
 	if p.x < 0.3 or p.y < 0.3 or p.x > size.x - 0.3 or p.y > size.y - 0.3 or house_at(p, 0.35) >= 0:
 		return false
+	if from < INF:
+		for w in ways:
+			if float(w["up"]) > 0.0 and is_open(w) and _bumps(w, p, from):
+				return false
 	if water_at(p) < WET or space_at(p) >= 0:
 		return true
 	for w in ways:
-		if is_open(w) and deck(w, p, 0.15) > -INF:
-			return true
+		if is_open(w):
+			var d := deck(w, p, 0.15)
+			if d > -INF and (float(w["up"]) <= 0.0 or d <= from + TownWalker.STEP):
+				return true
 	return false
+
+
+## May he stand on the bare ground here? Not in the water, nor out on the mud at low tide, which is too soft off the path.
+func firm(p: Vector2) -> bool:
+	return water_at(p) < WET
 
 
 func house_at(p: Vector2, grow := 0.0) -> int:
@@ -394,8 +460,35 @@ func way_mesh(w: Dictionary, colour: Color) -> ArrayMesh:
 		var down := Vector3.DOWN * (0.35 if w["kind"] != "street" else 0.8)
 		_quad(st, a[0] + down, a[0], b[0], b[0] + down, colour.darkened(0.35))
 		_quad(st, a[-1], a[-1] + down, b[-1] + down, b[-1], colour.darkened(0.35))
+	if float(w["up"]) > 0.0:
+		_raise(st, w, rows, colour)
 	st.generate_normals()   # the material draws both sides, so whichever way round a face is, it is lit
 	return st.commit()
+
+
+## What a raised path needs: an underside, rails, and posts wherever they don't block the way below.
+func _raise(st: SurfaceTool, w: Dictionary, rows: Array[PackedVector3Array], colour: Color) -> void:
+	var dark := colour.darkened(0.12)
+	var down := Vector3.DOWN * 0.35
+	var up := Vector3.UP * RAIL
+	for r in rows.size() - 1:
+		var a := rows[r]
+		var b := rows[r + 1]
+		_quad(st, a[0] + down, a[-1] + down, b[-1] + down, b[0] + down, dark)
+		var line: PackedVector2Array = w["line"]
+		var mid := Vector2(a[0].x + a[-1].x, a[0].z + a[-1].z) * 0.5
+		var bare := END + float(w["w"]) * 0.5 + 0.6
+		if mid.distance_to(line[0]) < bare or mid.distance_to(line[-1]) < bare:
+			continue
+		for k: int in [0, -1]:
+			_quad(st, a[k], a[k] + up, b[k] + up, b[k], dark)
+	for foot: Vector2 in w["posts"]:
+		var top := deck(w, foot, -0.1) - 0.05
+		var base := height(foot) - 0.5
+		for s in 4:
+			var p := Vector2(0.2, 0.2).rotated(TAU * s / 4.0) + foot
+			var q := Vector2(0.2, 0.2).rotated(TAU * (s + 1) / 4.0) + foot
+			_quad(st, Vector3(p.x, top, p.y), Vector3(q.x, top, q.y), Vector3(q.x, base, q.y), Vector3(p.x, base, p.y), dark)
 
 
 func _row(p: Vector2, side: Vector2, half: float, y: float, over: float) -> PackedVector3Array:

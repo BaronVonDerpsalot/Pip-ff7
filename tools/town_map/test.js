@@ -35,6 +35,12 @@ window.claude={use:async()=>({doc:p=>({get:async()=>sn(p),set:async v=>{if(windo
   const l0 = (await way('w1')).length; const c = await p.evaluate(() => Geo.line(townMap.map.ways.find(w => w.id === 'w1'))[20]); await pull(c, [c[0] + 3, c[1]]); ok((await way('w1')).length === l0 + 1, 'dragging a small dot adds a bend'); await p.click('[data-do=cut]'); ok((await way('w1')).length === l0, 'Remove dot takes it out');
   await p.click('[data-do=done]'); await tap(60, 194); ok(await p.evaluate(() => townMap.sel) === 's0', 'tapping the Landing picks it'); await pull([60, 194], [66, 194]); ok(Math.abs((await way('w0')).pop()[0] - 52) < .6, 'moving the Landing takes the causeway along'); await p.click('[data-do=done]');
   await p.click('[data-do=add]'); await p.click('[data-k=street]'); ok(await p.evaluate(() => townMap.map.ways.some(w => w.name === 'New street')), 'Add makes a street');
+  // a raised path is a way over, not a crossing: it joins only at its ends
+  const over = await p.evaluate(() => { const m = { size: [60, 60], shapes: [], pins: [], ways: [{ kind: 'street', w: 4, pts: [[5, 30], [55, 30]] }, { kind: 'street', w: 4, pts: [[30, 5], [30, 55]], up: 3 }] };
+    const go = (a, b) => { const r = Geo.walks(Geo.ground(m, 'mid', false), a).to(b); return r && Math.round(r.m); }; const cross = go([10, 30], [30, 8]);
+    m.ways.push({ kind: 'street', w: 4, pts: [[5, 30], [5, 5], [30, 5]] }, { kind: 'street', w: 4, pts: [[30, 55], [50, 55]] }); return [cross, go([10, 30], [48, 55])]; });
+  ok(over[0] === null && over[1] > 110 && over[1] < 135, 'a raised path is joined at its ends only: ' + over);
+  await p.evaluate(() => { const e = document.getElementById('f-up'); e.value = 3; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }); ok(await p.evaluate(() => townMap.map.ways.find(w => w.name === 'New street').up) === 3, 'a street can be raised'); if (out) await p.screenshot({ path: out + '/raised.png' });
   await p.waitForTimeout(1100); ok(await p.textContent('#save') === 'Saved', 'it saves by itself');
   const saved = await p.evaluate(() => JSON.stringify(townMap.map)); await p.reload(); await p.waitForFunction(() => document.getElementById('save').textContent === 'Saved'); ok(await p.evaluate(() => JSON.stringify(townMap.map)) === saved, 'a reload brings it back');
   // a failed save is kept on the device and goes up later

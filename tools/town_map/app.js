@@ -25,7 +25,7 @@ function draw() {
   const P = Geo.path, S = l => m.shapes.filter(s => s.layer === l);
   const mud = { low: '#a58a62', mid: '#8f9378', high: '#7d8f7c' }[tide];
   const shown = w => Geo.open(w, tide, freed), ghost = w => Geo.walkway(w) && !shown(w);
-  const ways = m.ways.filter(shown), col = w => w.kind === 'mud path' ? '#c9a873' : w.tide === 'freed' ? '#e9a58f' : 'var(--plank)';
+  const seen = m.ways.filter(shown), ways = seen.filter(w => !w.up), raised = seen.filter(w => w.up), col = w => w.kind === 'mud path' ? '#c9a873' : w.tide === 'freed' ? '#e9a58f' : 'var(--plank)';
   const L = (o, w, c, x = '') => `<path d="${P(o)}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`;
   const [W, H] = m.size.map(N);
   let s = `<defs><clipPath id="c"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#c)" stroke-linecap="round" stroke-linejoin="round"><rect width="${W}" height="${H}" fill="var(--land)" data-bg="1"/>`;
@@ -41,6 +41,8 @@ function draw() {
   // outlines first, then fills, so everything that touches reads as one piece of ground
   s += ways.map(w => L(w, w.w + 1.4, 'var(--edge)')).join('') + sp.map(o => `<path d="${P(o)}" fill="none" stroke="var(--edge)" stroke-width="1.4"/>`).join('');
   s += ways.map(w => L(w, w.w, col(w))).join('') + sp.map(o => `<path d="${P(o)}" fill="var(--plank)"/>`).join('');
+  // a raised way goes over the others, with its shadow under it
+  s += raised.map(w => L(w, w.w + .6, '#2b2113', `opacity=".4" transform="translate(${N(w.up) * .5} ${N(w.up) * .8})" stroke-linecap="butt"`) + L(w, w.w + 1.4, 'var(--edge)') + L(w, w.w, col(w))).join('');
   s += m.ways.filter(ghost).map(w => L(w, .8, 'var(--edge)', 'stroke-dasharray="2 2.5"')).join('');
   s += m.ways.filter(w => w.kind === 'ferry').map(w => { const l = Geo.line(w), c = l[l.length >> 1]; return L(w, .9, 'var(--map)', 'stroke-dasharray="3 2.5"') + `<rect x="${c[0] - 4}" y="${c[1] - 2.5}" width="8" height="5" fill="var(--plank)" stroke="var(--edge)" stroke-width=".7"/>`; }).join('');
   s += `<path d="${HP}" fill="var(--roof)" stroke="#4a2d18" stroke-width=".6" pointer-events="none"/>`;
@@ -114,6 +116,7 @@ function side() {
     else h += `<div class="row">${o.kind === 'exit' ? '' : '<button data-do="del">Delete</button>'}<button data-do="done">Done</button></div>`;
     if (o.note) h += `<p>${E(o.note)}</p>`;
     if (way) h += slide('f-w', 'Width', N(o.w), 2, 20, .5, ' m');
+    if (way && ['street', 'bridge'].includes(o.kind)) h += slide('f-up', 'Raised over what it crosses', N(o.up ?? 0), 0, 8, .5, ' m');
     if (way && o.kind !== 'creek' && o.kind !== 'ferry' || o.layer === 'space') h += slide('f-houses', 'Houses along it', Math.round((o.houses ?? (o.layer ? .5 : 0)) * 100), 0, 100, 5, '%');
     if (o.kind === 'building') h += slide('f-w', 'Width', N(o.w), 4, 30, .5, ' m') + slide('f-d', 'Depth', N(o.d), 4, 30, .5, ' m') + slide('f-a', 'Turn', N(o.a), -90, 90, 5, '°');
     if (o.layer === 'high') h += slide('f-h', 'Height', N(o.h ?? 4), 1, 12, .5, ' m');
