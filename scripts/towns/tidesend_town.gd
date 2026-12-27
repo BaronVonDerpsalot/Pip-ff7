@@ -1,0 +1,203 @@
+extends "res://scripts/towns/grey_town.gd"
+## The Tidesend look for any district drawn on the map tool (THE-354, docs/recipes/tidesend-look.md): a hazy warm morning, still tea-brown water,
+## lanes of trodden shell through olive grass, squares and bridges of real boards, tide marks, moss, washing, jar lanterns and water sounds.
+## The walking, the tide and the ferry are grey_town.gd's. A district is a script that extends this one (the_divide.gd) and says which streets
+## a race would use, which bank a big block stands on, and what its landmark is.
+
+const GROUND := preload("res://scripts/towns/tidesend_ground.gdshader")
+const WATER := preload("res://scripts/towns/tidesend_water.gdshader")
+const SKY := preload("res://scripts/towns/tidesend_sky.gdshader")
+const PAINT := preload("res://assets/houses/tidesend/ground_paint_base.png")
+const HAZE := Color("ede3c4")
+const SUN := Vector3(-34, -42, 0)
+const TIDE_MARK := 0.84              ## a hand over the high tide: wood below it is stained
+
+var dressing: TownDressing
+var grass: TownGrass
+var sounds: PlaceSounds
+var _paint_ground: ShaderMaterial
+var _boards: PlankWays
+
+
+## What PlankHouses is told: {"homes": {model: Rect2}, "blocks", "folder", "models", "apart"}.
+func _house_rules() -> Dictionary:
+	return {}
+
+
+## What TownDressing is told: {"lap", "keep", "broad"}.
+func _dressing_rules() -> Dictionary:
+	return {}
+
+
+## Squares of trodden earth, by name. The others are decked with boards.
+func _earth() -> Array[String]:
+	return []
+
+
+func _town() -> TownGround:
+	var g := super()
+	g.earth = _earth()
+	return g
+
+
+func _ready() -> void:
+	super()
+	grass = TownGrass.new(ground)
+	add_child(grass)
+	grass.tick(Vector2(pip.position.x, pip.position.z), 250000)
+	_build_sounds()
+
+
+func _light() -> void:
+	super()
+	var sun := get_child(0) as DirectionalLight3D
+	sun.rotation_degrees = SUN
+	sun.light_color = Color("ffe6bb")
+	sun.light_energy = 0.6
+	var env := (get_child(1) as WorldEnvironment).environment
+	var dome := ShaderMaterial.new()
+	dome.shader = SKY
+	dome.set_shader_parameter("sky_paint", PAINT)
+	dome.set_shader_parameter("sun_way", sun.basis.z)
+	env.sky = Sky.new()
+	env.sky.sky_material = dome
+	env.sky.radiance_size = Sky.RADIANCE_SIZE_32
+	env.background_mode = Environment.BG_SKY
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.ambient_light_color = Color("e6e4f0")
+	env.ambient_light_energy = 0.42
+	env.fog_light_color = HAZE
+	env.fog_density = 0.0038
+	env.fog_sky_affect = 0.0
+
+
+func _stand_houses() -> PlankHouses:
+	var kit := PlankHouses.new(ground, PlankHouses.KIT, {"tide_mark": TIDE_MARK}.merged(_house_rules()))
+	_boards = PlankWays.new(ground, kit.rows)
+	dressing = TownDressing.new(ground, kit, _dressing_rules())
+	add_child(dressing)
+	return kit
+
+
+# --- The ground and what lies on it -----------------------------------------------------------------------------------------------------
+
+func _dress_land(mi: MeshInstance3D) -> void:
+	_paint_ground = ShaderMaterial.new()
+	_paint_ground.shader = GROUND
+	_paint_ground.set_shader_parameter("paint", PAINT)
+	mi.mesh = ground.painted_ground()
+	mi.material_override = _paint_ground
+
+
+func _dress_space(mi: MeshInstance3D, s: Dictionary) -> void:
+	if _earth().has(String(s["name"])):
+		mi.mesh = ground.painted(mi.mesh)
+		mi.material_override = _paint_ground
+		return
+	# the plain square stays, a finger lower and dark, as what shows between the boards
+	mi.mesh = ground.space_mesh(s, Color(0.17, 0.13, 0.10))
+	mi.position.y = -0.03
+	(mi.get_child(0) as Node3D).position.y = 0.03
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var box: Rect2 = s["box"]
+	_wood(self, _boards.deck(s, 0.09 if box.size.x > box.size.y else PI * 0.5 + 0.09))
+
+
+func _dress_way(mi: MeshInstance3D, w: Dictionary) -> void:
+	match String(w["kind"]):
+		"street":
+			mi.mesh = ground.painted(mi.mesh)
+			mi.material_override = _paint_ground
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		"planks":
+			mi.mesh = _boards.boards(w)
+			mi.material_override = PlankWays.floating_paint(_houses.paint("grey"))
+		_:
+			mi.mesh = _boards.boards(w)
+			mi.material_override = _houses.paint("grey")
+			if w["kind"] == "bridge" and w["open"] == "":
+				_wood(mi, _boards.rails(w, 2.4, float(w["up"]) > 0.0), true)
+
+
+func _wood(at: Node, mesh: Mesh, shade := false) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = _houses.paint("grey")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	at.add_child(mi)
+	return mi
+
+
+func _build_water() -> void:
+	_water = MeshInstance3D.new()
+	_water.mesh = ground.water_mesh()
+	var m := ShaderMaterial.new()
+	m.shader = WATER
+	m.set_shader_parameter("sky_paint", PAINT)
+	m.set_shader_parameter("sun_way", (get_child(0) as DirectionalLight3D).basis.z)
+	_water.material_override = m
+	_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_water)
+
+
+## The tide bell, past the Bell Quay road: the whole of Tidesend steers by it.
+func _build_tower() -> void:
+	var quay := ground.pin("xQuay")
+	if quay == Vector2.ZERO:
+		return
+	var at := quay + Vector2(26, -6)
+	_houses.stand("bell_tower", "grey", Vector3(at.x, ground.height(at), at.y), 0.5, 1.2)
+
+
+func _build_signs() -> void:
+	pass   # TownDressing's: posts at the roads out, and names you read from near by
+
+
+func _after_tide() -> void:
+	super()
+	_paint_ground.set_shader_parameter("level", ground.level)
+	dressing.tide_moved()
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	dressing.tick(clampf(_dist - 1.2, 4.0, 14.0))
+	if grass != null:
+		grass.tick(Vector2(pip.position.x, pip.position.z))
+
+
+# --- Sounds -----------------------------------------------------------------------------------------------------------------------------------
+
+func _build_sounds() -> void:
+	sounds = PlaceSounds.in_tidesend(self, _sound_spots())
+	sounds.pip_at = func() -> Vector3: return pip.position
+
+
+## Water that laps at every bank, reeds, creeks that trickle, and wood that creaks where it floats.
+func _sound_spots() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for z in range(6, int(ground.size.y), 14):
+		for x in range(6, int(ground.size.x), 14):
+			var p := Vector2(x, z)
+			var wet := ground.water_at(p)
+			if wet > 1.0:
+				out.append({"kind": "lapping", "at": p, "r": 7.0})
+			if absf(wet) < 1.5 and (x + z) % 4 == 0:
+				out.append({"kind": "reeds", "at": p, "r": 2.0})
+	for w: Dictionary in ground.data["ways"]:
+		if w["kind"] == "creek":
+			for i in range(0, (w["line"] as Array).size(), 4):
+				out.append({"kind": "trickle", "at": Vector2(w["line"][i][0], w["line"][i][1]), "r": 4.0})
+	for w in ground.ways:
+		if w["kind"] in ["planks", "ferry"]:
+			for i in range(0, (w["line"] as PackedVector2Array).size(), 4):
+				out.append({"kind": "creaks", "at": w["line"][i], "r": 3.0})
+	return out
+
+
+## The bell calls each turn of the tide.
+func set_tide(to: String, at_once := false) -> void:
+	super(to, at_once)
+	if sounds != null and not at_once:
+		var from := ground.pin("xQuay") if ground.pin("xQuay") != Vector2.ZERO else ground.size * 0.5
+		sounds.call_out("tide_bell", Vector3(from.x, 30.0, from.y), -9.0)

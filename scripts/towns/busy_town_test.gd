@@ -1,4 +1,4 @@
-extends "res://scripts/towns/grey_town.gd"
+extends "res://scripts/towns/the_divide.gd"
 ## The Divide on the day the gate comes down, to see what a full town costs (THE-350): the real map, eight shared blocks, the whole town out
 ## of doors, and grass and reeds. Debug only: F1, Fights and minigames, "The Divide, busy". Talk works as in the plain one. Nobody has lines.
 ##   godot --headless --path . res://scenes/grey/busy_town_test.tscn -- --check    PASS or FAIL
@@ -13,7 +13,6 @@ const MOST := 600
 const GRASS := {"Grass: normal": 3.0, "Grass: thick": 7.0, "Grass: none": 0.0}
 
 var crowd: TownCrowd
-var grass: TownGrass
 var panel: StressPanel
 var _grass_button: Button
 
@@ -26,13 +25,10 @@ func _ready() -> void:
 	add_child(crowd)
 	crowd.add_upstairs(_houses.climbs, UPSTAIRS)
 	crowd.add(FOLK - crowd._due.size())
-	grass = TownGrass.new(ground)
-	add_child(grass)
-	grass.tick(Vector2(pip.position.x, pip.position.z), 400000)
 
 
-func _stand_houses() -> PlankHouses:
-	return PlankHouses.new(ground, PlankHouses.KIT, {"folder": MORE, "models": TALLER, "blocks": BLOCKS, "apart": 20.0})
+func _house_rules() -> Dictionary:
+	return super().merged({"folder": MORE, "models": TALLER, "blocks": BLOCKS, "apart": 20.0}, true)
 
 
 func _build_words() -> void:
@@ -64,10 +60,9 @@ func next_grass() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if grass == null:
+	if crowd == null:
 		return
 	crowd.tick(delta, cam, pip.position)
-	grass.tick(Vector2(pip.position.x, pip.position.z))
 
 
 ## Pip stands where he is and looks where he looks, and more and more people come.

@@ -19,11 +19,15 @@ const PROPS: Array[String] = ["barrel", "crate", "crab_pot"]
 
 var ground: TownGround
 var placed: Array[Dictionary] = []   ## {model, skin, c}
+var rows: Dictionary                 ## the picture's strips by name: [top, height] in pixels
+var homes := {}                      ## model to the Rect2 of the town it must stand in, for a block the story gives an address
+var tide_mark := -99.0               ## wood that stands lower than this is stained by the tide
 var _models: Dictionary
 var _folder := KIT
 var _more: Dictionary                ## see _init
 var _shapes := {}                    ## model to its floors and rails, shared by every copy
 var _skins := {}                     ## name to material
+var _afloat_skins := {}
 var _meshes := {}                    ## model to [fill, ink, far]
 var _ink: ShaderMaterial
 var climbs: Array[Dictionary] = []   ## {model, trail}: a walk up every stair and along every walkway, and back down
@@ -40,6 +44,9 @@ func _init(town: TownGround, folder := KIT, more := {}) -> void:
 	name = "PlankHouses"
 	_rng.seed = hash(String(town.data["id"]))
 	var kit := JSON.parse_string(FileAccess.get_file_as_string(KIT + "kit.json")) as Dictionary
+	rows = kit["rows"]
+	homes = more.get("homes", {})
+	tide_mark = more.get("tide_mark", tide_mark)
 	_models = kit["models"] if folder == KIT else (JSON.parse_string(FileAccess.get_file_as_string(folder + "kit.json")) as Dictionary)["models"]
 	if more.has("models"):
 		var others := (JSON.parse_string(FileAccess.get_file_as_string(String(more["folder"]) + "kit.json")) as Dictionary)["models"] as Dictionary
@@ -54,6 +61,8 @@ func _init(town: TownGround, folder := KIT, more := {}) -> void:
 			strips.append(Vector2(s[0], s[1]))
 		m.set_shader_parameter("picture", picture)
 		m.set_shader_parameter("skin", strips)
+		_afloat_skins[skin] = m.duplicate()              # a boat rides over its own tide mark
+		m.set_shader_parameter("tide_mark", tide_mark)
 		_skins[skin] = m
 	_ink = ShaderMaterial.new()
 	_ink.shader = HULL
@@ -129,6 +138,8 @@ func _blocks() -> void:
 		var id := kinds[n % kinds.size()]
 		var best := {}
 		for i in plots:
+			if homes.has(id) and not (homes[id] as Rect2).has_point(ground.houses[i]["c"]):
+				continue
 			var site := _site(ground.houses[i], id, plots, float(best.get("cost", INF)))
 			if site.is_empty() or at.any(func(q: Vector2) -> bool: return q.distance_to(site["c"]) < apart):
 				continue
@@ -146,7 +157,7 @@ func _blocks() -> void:
 		var skin := _colour(c)
 		var node := _put(id, skin, Vector3(feet.x, best["y"], feet.y), turn, 1.0)
 		_solid(node, id)
-		placed.append({"model": id, "skin": skin, "c": c})
+		placed.append({"model": id, "skin": skin, "c": c, "node": node})
 		ground._add_house(c, best["w"], best["d"], -turn, float(m["tall"]) - 1.6, "")
 		var whole: Dictionary = ground.houses[-1]
 		whole["y"] = best["y"]
@@ -343,6 +354,7 @@ func _boats() -> void:
 			var shore := Vector2(ground.water_at(p + Vector2.RIGHT) - ground.water_at(p + Vector2.LEFT), ground.water_at(p + Vector2.DOWN) - ground.water_at(p + Vector2.UP))
 			var boat := _put("houseboat" if home else "skiff", _colour(p), Vector3(p.x, 0, p.y), -shore.angle() + PI * 0.5 + _rng.randf_range(-0.25, 0.25), 1.0 if home else 1.15)
 			boat.set_meta("draught", 0.35 if home else 0.14)
+			wear(boat, _afloat_skins[_skin_of(boat)])
 			_afloat.append(boat)
 
 
@@ -392,7 +404,39 @@ func tide_moved() -> void:
 
 ## The rope ferry's raft, to hang on the body that moves. Its deck is 0.25 over its middle.
 func ferry() -> Node3D:
-	return _made("ferry", "grey")
+	var raft := _made("ferry", "grey")
+	wear(raft, _afloat_skins["grey"])
+	return raft
+
+
+func _skin_of(node: Node3D) -> String:
+	return _skins.find_key((node.get_child(0) as MeshInstance3D).material_override)
+
+
+# --- For whoever dresses the town (tidesend_town.gd) -------------------------------------------------------------------------------
+
+## The paint of a skin, for anything made of the kit's boards.
+func paint(skin := "grey") -> ShaderMaterial:
+	return _skins[skin]
+
+
+## One mesh of a model: 0 as seen near, 1 its ink line, 2 the plain one for far off.
+func mesh(model: String, part := 0) -> Mesh:
+	_made(model, "grey").free()
+	return (_meshes[model] as Array[Mesh])[part]
+
+
+## Stands any model of the kit somewhere.
+func stand(model: String, skin: String, at: Vector3, turn := 0.0, big := 1.0) -> Node3D:
+	return _put(model, skin, at, turn, big)
+
+
+## Paints a model stood here with something else than its skin, and its ink with `line`.
+func wear(node: Node3D, coat: Material, line: Material = null) -> void:
+	for i: int in [0, 2, 3]:
+		(node.get_child(i) as MeshInstance3D).material_override = coat
+	if line != null:
+		(node.get_child(1) as MeshInstance3D).material_override = line
 
 
 # --- Models ----------------------------------------------------------------------------------------------------------------------
@@ -402,6 +446,7 @@ func _put(model: String, skin: String, at: Vector3, turn: float, big: float) -> 
 	n.position = at
 	n.rotation.y = turn
 	n.scale = Vector3.ONE * big
+	n.set_meta("model", model)
 	add_child(n)
 	return n
 

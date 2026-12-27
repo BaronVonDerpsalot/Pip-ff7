@@ -1,6 +1,6 @@
 extends Node3D
 ## A town from the map tool in plain grey, to walk round before anything is dressed (THE-349). Debug only: F1, Fights and
-## minigames, "The Divide, plain grey". Nothing in the story leads here and nothing is saved.
+## minigames, "The Divide", dressed by tidesend_town.gd. Nothing in the story leads here and nothing is saved.
 ##   Talk by the winch house or either end of the gate: free it, or jam it again. Talk at the ferry: ride across.
 ##   Talk anywhere else: turn the tide.
 ##   godot --headless --path . res://scenes/grey/the_divide.tscn -- --check       walks every road at every tide, PASS or FAIL
@@ -168,8 +168,22 @@ func _edges() -> void:
 		body.add_child(shape)
 
 
+## What a town with a look of its own does to each piece once it is solid (tidesend_town.gd). Plain grey leaves them as they are.
+func _dress_land(_mi: MeshInstance3D) -> void:
+	pass
+
+
+func _dress_space(_mi: MeshInstance3D, _s: Dictionary) -> void:
+	pass
+
+
+func _dress_way(_mi: MeshInstance3D, _w: Dictionary) -> void:
+	pass
+
+
 func _build() -> void:
 	_land = _solid(_show_mesh(ground.ground_mesh()))
+	_dress_land(_land.get_parent())
 	(_land.get_parent() as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_houses = _stand_houses()
 	add_child(_houses)
@@ -178,7 +192,9 @@ func _build() -> void:
 	_solid(boxes)
 	_edges()
 	for s in ground.spaces:
-		_solid(_show_mesh(ground.space_mesh(s, Color(0.69, 0.67, 0.62))))
+		var square := _show_mesh(ground.space_mesh(s, Color(0.69, 0.67, 0.62)))
+		_solid(square)
+		_dress_space(square, s)
 	for w in ground.ways:
 		if w["kind"] == "ferry":
 			_boat = AnimatableBody3D.new()
@@ -201,6 +217,15 @@ func _build() -> void:
 		else:
 			_way_nodes[w["id"]] = _show_mesh(ground.way_mesh(w, _way_colour(w)))
 		_solid(_way_nodes[w["id"]])
+		_dress_way(_way_nodes[w["id"]], w)
+	_build_water()
+	_build_gate()
+	_build_tower()
+	_build_signs()
+	_after_tide()
+
+
+func _build_water() -> void:
 	_water = MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1600, 1600)
@@ -212,14 +237,19 @@ func _build() -> void:
 	_water.material_override = wet
 	_water.position = Vector3(ground.size.x * 0.5, ground.level, ground.size.y * 0.5)
 	add_child(_water)
-	_build_gate()
-	# the tide bell stands past the Bell Quay road: something tall to steer by from the first step
+
+
+## The tide bell stands past the Bell Quay road: something tall to steer by from the first step.
+func _build_tower() -> void:
 	var quay := ground.pin("xQuay")
 	var foot := ground.height(quay + Vector2(26, -6))
 	var tower := _box(Vector3(8, 46, 8), Color(0.58, 0.40, 0.35), self)
 	tower.position = Vector3(quay.x + 26, foot + 21, quay.y - 6)
 	var cap := _box(Vector3(11, 5, 11), Color(0.5, 0.28, 0.22), self)
 	cap.position = tower.position + Vector3(0, 25, 0)
+
+
+func _build_signs() -> void:
 	for p in ground.pins:
 		if p["kind"] == "exit" and p["id"] != ground.data["start"]:   # the way in would hang in front of his first view
 			_sign("To " + String(p["name"]), Vector2(p["x"], p["y"]), 4.6)
@@ -230,7 +260,6 @@ func _build() -> void:
 		for q: Vector2 in s["line"]:
 			mid += q
 		_sign(String(s["name"]), mid / (s["line"] as PackedVector2Array).size(), 6.0)
-	_after_tide()
 
 
 func _stand_houses() -> PlankHouses:
@@ -467,19 +496,27 @@ func _after_tide() -> void:
 		if node == null:
 			continue
 		if w["kind"] == "planks":
-			(node.material_override as ShaderMaterial).set_shader_parameter("tide", Vector2(
-					clampf(ground.level / TownGround.LEVELS["low"], 0.0, 1.0), clampf(ground.level / TownGround.LEVELS["high"], 0.0, 1.0)))
+			(node.material_override as ShaderMaterial).set_shader_parameter("tide", _tides())
 			# what he stands on follows in small steps he can't see, and only under him: the rest waits for the water to stop
 			if still or (_refloat % 6 == 0 and (w["box"] as Rect2).grow(2.0).has_point(at)):
 				(_shape_of(node).shape as ConcavePolygonShape3D).set_faces(ground.floating_faces(_floats[w["id"]]))
 		node.visible = ground.is_open(w) or w["kind"] == "planks"
 		_shape_of(node).disabled = not ground.is_open(w)
-	if _gate != null:
-		_gate.visible = not ground.freed
+	_show_gate()
 	_houses.tide_moved()
 	if _boat != null and not _riding:
 		_moor(0.0)
 	_ashore()
+
+
+## How much of the low and of the high tide there is now, as a floating path's material wants it.
+func _tides() -> Vector2:
+	return Vector2(clampf(ground.level / TownGround.LEVELS["low"], 0.0, 1.0), clampf(ground.level / TownGround.LEVELS["high"], 0.0, 1.0))
+
+
+func _show_gate() -> void:
+	if _gate != null:
+		_gate.visible = not ground.freed
 
 
 func _shape_of(node: MeshInstance3D) -> CollisionShape3D:

@@ -4,6 +4,7 @@ from mathutils import Vector
 from kit import Kit
 from houses import HOUSES
 from parts import deck, fish_sign, railing
+from waterside import WATERSIDE
 
 V = Vector
 
@@ -236,4 +237,4 @@ def ferry(seed=12, crook=1.0):
 
 
 PROPS = {"ferry": ferry, "skiff": skiff, "barrel": barrel, "crate": crate, "lamp_post": lamp_post, "signpost": signpost, "crab_pot": crab_pot, "jetty": jetty}
-MODELS = {**HOUSES, **PROPS}
+MODELS = {**HOUSES, **PROPS, **WATERSIDE}

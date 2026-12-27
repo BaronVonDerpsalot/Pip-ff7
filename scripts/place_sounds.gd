@@ -17,8 +17,12 @@ const LOOPS := {
 	"kitchen": {"db": -6.0, "near": 1.0, "far": 17.0},
 	"organ_asleep": {"db": -5.0, "near": 1.0, "far": 30.0},
 	"bluebells": {"db": -6.0, "near": 0.0, "far": 26.0},
+	"lapping": {"file": "res://assets/audio/ambience/lake_lapping.ogg", "db": -9.0, "near": 0.0, "far": 20.0},
+	"creaks": {"db": -10.0, "near": 0.0, "far": 17.0},
 	"wind": {"db": -14.0},
 }
+## Heard only in Tidesend. A town loads the loops its spots name, and the wind.
+const TIDESEND: Array[String] = ["lapping", "creaks"]
 ## Wickwater's squares by what is heard there.
 const TOWN := {
 	"fountain": ["Market Square"],
@@ -54,6 +58,7 @@ var windy: Callable             ## (Vector3) -> float: 0 sheltered to 1
 var frogs := true               ## single croaks from the water
 var spots: Array[Dictionary] = []   ## {"kind", "at": Vector2, "r"}, and maybe "when": Callable () -> bool
 
+var only: Array[String] = []    ## the loops it has; empty for all but Tidesend's own
 var levels := {}                ## loop -> 0..1, what each is heading for (the probe reads it)
 var calls := 0                  ## single calls so far, for the probe
 var _players := {}
@@ -117,6 +122,21 @@ static func in_prologue(world: Node, wildlife: SmallWildlife) -> PlaceSounds:
 	return p
 
 
+## A Tidesend district (tidesend_town.gd): still water that laps, reeds, creeks and floating wood, and frogs about their morning.
+static func in_tidesend(town: Node3D, where: Array[Dictionary]) -> PlaceSounds:
+	var p := PlaceSounds.new()
+	p.name = "PlaceSounds"
+	p.light = func() -> String: return "morning"
+	p.duck = func() -> float: return TALK_DB if DialogueBox.is_open(town.get_tree()) else 0.0
+	p.pip_at = func() -> Vector3: return Vector3.ZERO
+	p.green = func(_at: Vector2) -> bool: return true
+	p.windy = func(_at: Vector3) -> float: return 0.25
+	p.spots = where
+	p.only = ["lapping", "creaks", "reeds", "trickle", "wind"]
+	town.add_child(p)
+	return p
+
+
 ## Birds that take off are heard going, and a fish that jumps goes in with a plop.
 func _answer(wildlife: SmallWildlife) -> void:
 	if wildlife == null:
@@ -127,13 +147,15 @@ func _answer(wildlife: SmallWildlife) -> void:
 
 func _ready() -> void:
 	for kind: String in LOOPS:
-		var stream := load(DIR + kind + ".ogg") as AudioStreamOggVorbis
+		levels[kind] = 0.0
+		if TIDESEND.has(kind) if only.is_empty() else not only.has(kind):
+			continue
+		var stream := load(LOOPS[kind].get("file", DIR + kind + ".ogg")) as AudioStreamOggVorbis
 		stream.loop = true
 		var p := _player(kind)
 		p.stream = stream
 		p.volume_db = OFF_DB
 		_players[kind] = p
-		levels[kind] = 0.0
 	for i in CALLS:
 		_calls.append(_player("Call%d" % i))
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Makes the place sounds (scripts/place_sounds.gd) that no recording does better, from nothing but noise and sines, so no credit is
-owed: the wind, the Bog Organ asleep, the marsh frogs, the light in the bluebells and the pot that rings. The rest are recordings, cut by make_ambience.py.
+owed: the wind, the Bog Organ asleep, the marsh frogs, the light in the bluebells, the pot that rings, and Tidesend's creaking wood and tide bell. The rest are recordings, cut by make_ambience.py.
     python3 tools/audio/make_place_sounds.py [assets/audio]          needs numpy and ffmpeg
 """
 import subprocess
@@ -131,8 +131,34 @@ def pot(ringing):
     return x * np.minimum(1.0, t / 0.002) * np.minimum(1.0, (t[-1] - t) / 0.05)
 
 
+def tide_bell():
+    """The tide bell across the water (THE-354): one slow toll of a big cracked bronze bell, dull with distance, and a second behind it."""
+    x = np.zeros(int(SR * 9.0))
+    t = np.arange(len(x)) / SR
+    for start, loud in ((0.0, 1.0), (2.9, 0.75)):
+        u = np.maximum(t - start, 0.0)
+        toll = sum(a * np.sin(2 * np.pi * 146.8 * r * u + r) * np.exp(-u / d) for r, a, d in (
+            (0.5, 0.8, 3.4), (0.503, 0.35, 3.0), (1.0, 0.9, 2.2), (1.19, 0.55, 1.6), (1.5, 0.3, 1.1), (2.0, 0.45, 0.9), (2.51, 0.16, 0.5), (2.66, 0.14, 0.4), (3.01, 0.1, 0.25)))
+        x += loud * toll * (u > 0) * np.minimum(1.0, u / 0.004)
+    return x * np.minimum(1.0, (t[-1] - t) / 0.8)
+
+
+def creaks():
+    """Floating wood and wet rope: slow groans, each a train of little slips, with quiet between them."""
+    x = np.zeros(int(SR * 19))
+    for at in (0.8, 3.9, 5.1, 8.7, 11.2, 14.6, 16.4):
+        long = rng.uniform(0.5, 1.3)
+        t = times(long)
+        rate = np.cumsum(rng.uniform(26, 44) * (1 + 0.5 * np.sin(np.pi * t / long) + 0.05 * rng.normal())) / SR
+        slip = np.exp(-(rate % 1.0) * 9.0)
+        body = sum(a * np.sin(2 * np.pi * f * t + 3 * np.sin(2 * np.pi * 1.1 * t)) for f, a in ((rng.uniform(230, 330), 1.0), (rng.uniform(480, 640), 0.6), (rng.uniform(900, 1200), 0.25)))
+        add(x, at, body * slip * np.sin(np.pi * t / long) ** 1.5 * rng.uniform(0.4, 1.0))
+    return x + band(19, 120, 500, 0.6) * 0.012
+
+
 if __name__ == "__main__":
-    for name, make, rms in (("wind", wind, -24), ("organ_asleep", organ, -20), ("marsh_frogs", frogs, -20), ("bluebells", bluebells, -22)):
+    for name, make, rms in (("wind", wind, -24), ("organ_asleep", organ, -20), ("marsh_frogs", frogs, -20), ("bluebells", bluebells, -22), ("creaks", creaks, -27)):
         save("places/%s.ogg" % name, make(), rms)
     save("places/pot_rings.ogg", pot(True), peak=-4.0)
     save("places/pot_thup.ogg", pot(False), peak=-6.0)
+    save("places/tide_bell.ogg", tide_bell(), peak=-4.0)
