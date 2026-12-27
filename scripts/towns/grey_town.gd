@@ -534,6 +534,10 @@ func _follow(delta: float, now := false) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenDrag:   # on a phone, a finger anywhere but the stick looks round
+		var drag := event as InputEventScreenDrag
+		_yaw = wrapf(_yaw - drag.relative.x * 0.005, -PI, PI)
+		_pitch = clampf(_pitch + drag.relative.y * 0.003, deg_to_rad(12.0), deg_to_rad(65.0))
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_RIGHT:
 		var mm := event as InputEventMouseMotion
 		_yaw = wrapf(_yaw - mm.relative.x * 0.006, -PI, PI)
@@ -725,6 +729,14 @@ func _check_rest() -> void:
 	put_pip(_freed_way()["line"][0])
 	_use()
 	_ok(ground.freed, "talking by the gate frees it")
+	var yaw_was := _yaw
+	var drag := InputEventScreenDrag.new()
+	drag.position = Vector2(1300, 400)
+	drag.relative = Vector2(80, 0)
+	Input.parse_input_event(drag)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_ok(not is_equal_approx(yaw_was, _yaw), "a finger dragged across the picture looks round")
 	var t0 := Time.get_ticks_usec()
 	for i in 20:
 		_after_tide()
