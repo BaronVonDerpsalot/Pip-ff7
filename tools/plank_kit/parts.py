@@ -94,6 +94,7 @@ def stilts(k, x0, x1, y0, y1, z):
 
 def deck(k, x0, x1, y0, y1, z):
     """Boards that run out to a ragged front edge."""
+    k.solid_floor(x0, x1, y0, y1, z + 0.035)
     n = max(2, round((y1 - y0) / 2.0) + 1)
     for i in range(n):
         y = y0 + 0.25 + (y1 - y0 - 0.5) * i / (n - 1)
@@ -128,6 +129,10 @@ def stairs(k, a, b, wide=0.8):
     """An outside stair from a up to b, along x."""
     a, b = V(a), V(b)
     n = max(3, round((b.z - a.z) / 0.28))
+    side = V((0, wide / 2, 0.05))
+    out = V((0, -wide / 2, 0.05))
+    k.solid([a + side, b + side, b + out, a + out], True)
+    k.solid([a + out, b + out, b + out + V((0, 0, 0.8)), a + out + V((0, 0, 0.8))], True)
     for y in (-wide / 2, wide / 2):
         k.beam(a + V((0, y, 0)), b + V((0, y, 0)), 0.2, 0.07, "trim", bow=0.006)
         if y < 0:
@@ -140,7 +145,7 @@ def stairs(k, a, b, wide=0.8):
         k.beam(p - V((0, wide / 2 + 0.05, 0)), p + V((0, wide / 2 + 0.05, 0)), 0.27, 0.05, "deck", face=(0, 0, 1), segs=1)
 
 
-def spiral(k, c, z0, z1, r=0.95, turns=1, way=math.pi, hood=True, foot=None):
+def spiral(k, c, z0, z1, r=1.2, turns=1, way=math.pi, hood=True, foot=None):
     """A stair wound round a mast from z0 to z1. `way` is the side it steps off at, in radians; a whole number of turns a floor
     brings every floor off at that same side. `foot` is how low the mast goes."""
     c = V(c)
@@ -151,18 +156,36 @@ def spiral(k, c, z0, z1, r=0.95, turns=1, way=math.pi, hood=True, foot=None):
     b = 0.08 * k.crook
     k.tube([(c.x, c.y, low), (c.x + b, c.y, z0 + (z1 - z0) * 0.5), (c.x - b * 0.4, c.y + b * 0.5, top)], [0.15, 0.125, 0.1], "trim", sides=7)
     half = 0.5 / n * 0.96
+    q = math.tau / 6
+    for i in range(6):                                               # the mast, the treads as one slope, and the outer rail
+        a, b2 = [(c.x + math.cos(q * j) * 0.13, c.y + math.sin(q * j) * 0.13) for j in (i, i + 1)]
+        k.solid_wall(a, b2, z0, z1 + 1.0, True)
+    m = round(turns * 14)
+    for i in range(m):
+        f, g = i / m, (i + 1) / m
+        k.solid([at(f, 0.1, 0.05), at(f, r + 0.05, 0.05), at(g, r + 0.05, 0.05), at(g, 0.1, 0.05)], True)
+        if 0.12 < (f * turns) % 1.0 and (g * turns) % 1.0 > 0.12 and (g * turns) % 1.0 < 0.88:      # open where it meets a floor
+            k.solid([at(f, r), at(g, r), at(g, r, 0.85), at(f, r, 0.85)], True)
     for i in range(1, n + 1):
         f = i / n
         k.poly([at(f - half, 0.08), at(f - half, r + k.j(0.04)), at(f + half, r + k.j(0.04)), at(f + half, 0.08)], "deck", thick=0.08, towards=(0, 0, 1), edge="deck")
-        if i % 2 and i < n:                                          # not the step you leave by
+        if i % 2 and 0.1 < (f * turns) % 1.0 < 0.9:                  # not the steps you leave by
             k.beam(at(f, r - 0.05), at(f, r - 0.02, 0.78), 0.07, 0.07, "trim", segs=1)
-    m = round(turns * 9)
-    k.tube([at(1.2 / n + (1 - 2.4 / n) * i / m, r - 0.02, 0.8 + k.j(0.025)) for i in range(m + 1)], 0.05, "deck", sides=4)
+    for t in range(turns):                                           # the rail stops at every floor
+        k.tube([at((t + 0.12 + 0.76 * i / 8) / turns, r - 0.02, 0.8 + k.j(0.025)) for i in range(9)], 0.05, "deck", sides=4)
     if hood:
         k.tube([(c.x, c.y, top - 0.3), (c.x + b, c.y, top + 0.12), (c.x + b * 2, c.y, top + 0.85)], [r + 0.3, r * 0.55, 0.04], "roof", sides=9, cap="dark")
         for i in range(3):
             a = way + 0.9 + math.tau * i / 3
             k.beam((c.x, c.y, top - 0.75), (c.x + math.cos(a) * r, c.y + math.sin(a) * r, top - 0.2), 0.07, 0.07, "trim", segs=1)
+
+
+def spiral_walk(k, c, z0, z1, r=1.2, way=math.pi, down=False):
+    """The way up one turn of a spiral, for the trail."""
+    for i in range(1, 16):
+        f = (16 - i) / 16 if down else i / 16
+        a = way + math.tau * f
+        k.walk((c[0] + math.cos(a) * r * 0.6, c[1] + math.sin(a) * r * 0.6, z0 + (z1 - z0) * f))
 
 
 def number(k, c, n):
@@ -178,6 +201,7 @@ def post_rack(k, c, cols, rows):
     """Everybody's letters, in one place, on two sticks."""
     x, y, z = c
     w = cols * 0.3
+    k.solid_wall((x - w / 2, y - 0.1), (x + w / 2, y - 0.1), z, z + 1.3, True)
     for sx in (-1, 1):
         k.beam((x + sx * w / 2, y, z), (x + sx * w / 2 + k.j(0.06), y, z + 0.75 + rows * 0.24), 0.08, 0.08, "trim", segs=1)
     for i in range(cols):
@@ -420,12 +444,20 @@ def stovepipe(k, h, x, y):
 
 
 def railing(k, x0, x1, y, z):
+    k.solid_wall((x0, y), (x1, y), z, z + 0.8, True)
     n = max(2, round((x1 - x0) / 0.8) + 1)
     for i in range(n):
         x = x0 + (x1 - x0) * i / (n - 1)
         k.beam((x, y, z - 0.1), (x + k.j(0.07), y + k.j(0.05), z + 0.78 + k.j(0.05)), 0.1, 0.1, "trim", bow=0.01)
     k.beam((x0 - 0.12, y - 0.02, z + 0.72 + k.j(0.06)), (x1 + 0.12, y - 0.02, z + 0.72 + k.j(0.06)), 0.11, 0.08, "deck", segs=3, bow=0.018)
     k.beam((x0 - 0.05, y - 0.05, z + 0.4 + k.j(0.06)), (x1 + 0.05, y - 0.05, z + 0.4 + k.j(0.06)), 0.09, 0.05, "deck", segs=2, bow=0.018)
+
+
+def rail_end(k, x, y0, y1, z):
+    """The same rail across the end of a walkway."""
+    start = k.mark()
+    railing(k, y0, y1, 0.0, z)
+    k.bend(start, lambda p: (x - p.y, p.x, p.z))
 
 
 def net(k, a, b, drop, strands=6):
@@ -553,6 +585,10 @@ def wing(k, w, d, z, prof, at=(0, 0), turn=0, gaps=(), fill=None, top=True, over
     side_wall(k, h, -1)
     side_wall(k, h, 1)
     corners(k, h)
+    lid = min(q[1] for q in h["prof"])
+    for a, b in (((-w, -d), (w, -d)), ((w, -d), (w, d)), ((w, d), (-w, d)), ((-w, d), (-w, -d))):
+        k.solid_wall(a, b, z, lid)
+    k.solid_floor(-w, w, -d, d, lid)
     if top:
         roof(k, h, over, eave)
     if fill:

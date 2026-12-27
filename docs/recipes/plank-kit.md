@@ -49,7 +49,12 @@ places a house by hand: redraw the map, bake it, and it fills itself.
   its floor level with the ground at the door. `FEW` caps the showy ones. The plot is then cut down to what stands there, and
   that plain box is what Pip bumps into. Never give the models themselves collision.
 - **Blocks** (`GAME_BLOCKS`) go in before the houses, up to `BLOCKS` a town and `APART` metres from each other, wherever 11 to 15 m of flat
-  street front is free. The plots one covers become part of it. Nobody can climb them: they bump like any house.
+  street front is free. The plots one covers become part of it. He can climb them all.
+- **Climbable** is `k.climb = True` in a house's function. Decks, walls, rails, stairs and spirals then make plain unseen faces as well
+  (`floors` and `rails` in the .glb), which bend with the house. Draw a `skirt` round the ground deck so he can step up, and lay a
+  `k.walk(...)` trail over every floor: `--check=rest` sends Pip along it, up and down.
+- **Stairs need room:** he is 0.66 m wide. A flight takes 1.15 m, a spiral 1.2 m from mast to rail, a walkway 1.35 m, and 2.1 m a floor.
+- **`rails` sit on their own layer** (`TownWalker.RAILS`): solid to him, seen through by the camera.
 - **Boats** moor themselves 3.6 to 7 m off the bank, clear of the paths, and ride the tide. Lamps stand round the squares.
 - **Three meshes a model:** `fill` and `ink` within 45 m, and `far`, only each board's big outer face, beyond that and for every shadow.
   With the ground left out of the shadows, that took the harbour views from 1.1 to 1.6 million triangles a frame to about 0.3 million.

@@ -5,6 +5,7 @@ extends CharacterBody3D
 ## middle finds the floor, so kerbs, steps and seams never catch him. Used by scripts/towns/grey_town.gd (THE-349).
 
 const EDGE := 2              ## the layer of walls only he feels, such as the map's edge
+const RAILS := 4             ## the layer of stairs and handrails: solid to him, but the camera looks through
 const STEP := 0.45           ## he walks straight up or down this much
 const STEEP := 0.62          ## the least a floor's normal may point up: about 52 degrees
 const GRAVITY := 20.0
@@ -23,7 +24,7 @@ var _ray := PhysicsRayQueryParameters3D.new()
 func _init() -> void:
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	collision_layer = 0
-	collision_mask = 1 | EDGE
+	collision_mask = 1 | EDGE | RAILS
 	var shape := CapsuleShape3D.new()
 	shape.radius = WIDE
 	shape.height = TALL - STEP
@@ -33,7 +34,7 @@ func _init() -> void:
 	add_child(hit)
 	look = Node3D.new()
 	add_child(look)
-	_ray.collision_mask = 1
+	_ray.collision_mask = 1 | RAILS
 
 
 func put(at: Vector3) -> void:

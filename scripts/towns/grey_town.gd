@@ -8,6 +8,7 @@ extends Node3D
 ##   ... -- --shot=<dir>                                                          pictures (needs a display)
 
 const MAP := "divide"
+const ROOM := 2.4            ## metres the camera wants behind him before it swings aside
 const RUN := 6.9             ## as in Wickwater
 const WALK := 3.45
 const PITCH := 18.0
@@ -449,7 +450,7 @@ func _shape_of(node: MeshInstance3D) -> CollisionShape3D:
 
 
 func _ashore() -> void:
-	if pip == null or _riding:
+	if pip == null or _riding or (pip.under != null and pip.under.is_in_group("climb")):
 		return
 	var at := Vector2(pip.position.x, pip.position.z)
 	if ground.can_walk(at) if pip.under != _land else ground.firm(at):
@@ -516,17 +517,33 @@ func _ride() -> void:
 				return
 
 
+func _behind(yaw: float) -> Vector3:
+	return Vector3(sin(yaw) * cos(_pitch), sin(_pitch), cos(yaw) * cos(_pitch))
+
+
+## How far back the camera can go that way before the first solid thing: a house, a bank, a bridge.
+func _clear(yaw: float) -> float:
+	var far := ViewPrefs.camera_distance()
+	_eye.motion = _behind(yaw) * far
+	return far * get_world_3d().direct_space_state.cast_motion(_eye)[0]
+
+
 func _follow(delta: float, now := false) -> void:
 	var stick := Vector2.ZERO if _auto else Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	_yaw = wrapf(_yaw - stick.x * 2.2 * delta, -PI, PI)
 	_pitch = clampf(_pitch + stick.y * 0.9 * delta, deg_to_rad(12.0), deg_to_rad(65.0))
 	var want := pip.position + Vector3(0, 1.0, 0)
 	_focus = want if _focus == Vector3.INF or now else _focus.lerp(want, minf(1.0, delta * 7.0))
-	var unit := Vector3(sin(_yaw) * cos(_pitch), sin(_pitch), cos(_yaw) * cos(_pitch))
-	var far := ViewPrefs.camera_distance()
-	_eye.transform = Transform3D(Basis.IDENTITY, _focus)   # it stops at the first solid thing behind him: a house, a bank, a bridge
-	_eye.motion = unit * far
-	far = maxf(1.6, far * get_world_3d().direct_space_state.cast_motion(_eye)[0])
+	_eye.transform = Transform3D(Basis.IDENTITY, _focus)
+	var far := _clear(_yaw)
+	if far < ROOM and stick == Vector2.ZERO:   # his back is to a wall: swing round to the nearest side with room, not into it
+		for turn: float in [0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4, 1.9, -1.9]:
+			if _clear(_yaw + turn) >= ROOM:
+				_yaw = wrapf(_yaw + (turn if now else signf(turn) * minf(absf(turn), 2.4 * delta)), -PI, PI)
+				far = _clear(_yaw)
+				break
+	far = maxf(1.6, far)
+	var unit := _behind(_yaw)
 	_dist = far if now else lerpf(_dist, far, minf(1.0, delta * 8.0))
 	cam.position = _focus + unit * _dist
 	cam.position.y = maxf(cam.position.y, maxf(ground.height(Vector2(cam.position.x, cam.position.z)), ground.level) + 0.6)
@@ -625,7 +642,7 @@ func _settle() -> void:
 
 
 ## Runs him along a line of spots with real physics. Returns the seconds, or -1 if he gets stuck.
-func _run_along(path: PackedVector2Array) -> float:
+func _run_along(path: PackedVector2Array, near := 0.6) -> float:
 	var i := 0
 	var t := 0.0
 	var limit := 5.0
@@ -633,7 +650,7 @@ func _run_along(path: PackedVector2Array) -> float:
 		limit += path[k].distance_to(path[k - 1]) / RUN * 1.5
 	while i < path.size() and t < limit:
 		var here := Vector2(pip.position.x, pip.position.z)
-		while i < path.size() and here.distance_to(path[i]) < 0.6:
+		while i < path.size() and here.distance_to(path[i]) < near:
 			i += 1
 		if i < path.size():
 			var t0 := Time.get_ticks_usec()
@@ -712,6 +729,7 @@ func _check(only := "") -> void:
 
 func _check_rest() -> void:
 	await _check_levels()
+	_check_climbs()
 	# caught out on the Halfway Path when the tide turns
 	ground.freed = false
 	set_tide("mid", true)
@@ -741,6 +759,24 @@ func _check_rest() -> void:
 	for i in 20:
 		_after_tide()
 	print("a moving tide costs %.1f ms a frame" % ((Time.get_ticks_usec() - t0) / 20000.0))
+
+
+## Up every stair of every shared block, along every walkway, and back down to the street.
+func _check_climbs() -> void:
+	for c in _houses.climbs:
+		var trail: PackedVector3Array = c["trail"]
+		put_pip(Vector2(trail[0].x, trail[0].z), trail[0].y + 1.0)
+		var top := -INF
+		var t := 0.0
+		for i in range(1, trail.size()):
+			var leg := _run_along(PackedVector2Array([Vector2(trail[i].x, trail[i].z)]), 0.25)
+			if leg < 0.0 or absf(pip.position.y - trail[i].y) > 0.6:
+				print("  off the trail at point %d of %d: he is %.1f up, and it is %.1f" % [i, trail.size(), pip.position.y, trail[i].y])
+				t = -1.0
+				break
+			t += leg
+			top = maxf(top, pip.position.y)
+		_ok(t > 0.0, "%s: he climbs to the top floor, %.1f m up, and comes down again in %.0f s" % [c["model"], top - trail[0].y, t])
 
 
 ## Over and under each raised path, then a tower of a hundred floors.

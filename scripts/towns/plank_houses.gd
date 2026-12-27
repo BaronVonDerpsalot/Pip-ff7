@@ -23,6 +23,7 @@ var _models: Dictionary
 var _skins := {}                     ## name to material
 var _meshes := {}                    ## model to [fill, ink, far]
 var _ink: ShaderMaterial
+var climbs: Array[Dictionary] = []   ## {model, trail}: a walk up every stair and along every walkway, and back down
 var _afloat: Array[Node3D] = []
 var _rng := RandomNumberGenerator.new()
 
@@ -131,15 +132,38 @@ func _blocks() -> void:
 		var feet := c - along * (float(m["box"][0]) + float(m["box"][1])) * 0.5 - out * (float(m["box"][2]) + float(m["box"][3])) * 0.5
 		var turn := PI * 0.5 - out.angle()
 		var skin := _colour(c)
-		_put(id, skin, Vector3(feet.x, best["y"], feet.y), turn, 1.0)
+		var node := _put(id, skin, Vector3(feet.x, best["y"], feet.y), turn, 1.0)
+		_solid(node, id)
 		placed.append({"model": id, "skin": skin, "c": c})
 		ground._add_house(c, best["w"], best["d"], -turn, float(m["tall"]) - 1.6, "")
 		var whole: Dictionary = ground.houses[-1]
 		whole["y"] = best["y"]
 		whole["block"] = true
+		whole["climb"] = true
 		for i: int in best["covers"]:                         # a plot is never taken off the list: others are found by number
 			var h := ground.houses[i]
-			h.merge({"c": c, "w": 1.0, "d": 1.0, "y": best["y"], "h": 2.0, "block": true}, true)
+			h.merge({"c": c, "w": 1.0, "d": 1.0, "y": best["y"], "h": 2.0, "block": true, "climb": true}, true)
+
+
+## The block's own floors, walls, stairs and rails, for him to climb about on.
+func _solid(node: Node3D, id: String) -> void:
+	var scene := (load(KIT + id + ".glb") as PackedScene).instantiate()
+	for part: String in ["floors", "rails"]:
+		var body := StaticBody3D.new()
+		body.add_to_group("climb")
+		body.collision_layer = 1 if part == "floors" else TownWalker.RAILS
+		var shape := CollisionShape3D.new()
+		var faces := ConcavePolygonShape3D.new()
+		faces.backface_collision = true
+		faces.set_faces((scene.get_node(part) as MeshInstance3D).mesh.get_faces())
+		shape.shape = faces
+		body.add_child(shape)
+		node.add_child(body)
+	scene.free()
+	var trail: PackedVector3Array = []
+	for p: Array in _models[id]["trail"]:
+		trail.append(node.transform * Vector3(p[0], p[1], p[2]))
+	climbs.append({"model": id, "trail": trail})
 
 
 ## Where a block could stand by this plot: {} if it can't. Its cost is the houses it covers and the slope it stands on.

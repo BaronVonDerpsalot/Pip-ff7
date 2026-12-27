@@ -16,6 +16,40 @@ class Kit:
         self.verts, self.faces, self.uvs = [], [], []
         self.bare = set()                    # faces with no ink line: leaves, which are drawn from both sides
 
+        self.climb = False                   # a building Pip can climb: decks, stairs, rails and walls also make plain faces to walk on
+        self.floors, self.rails = set(), set()                       # those faces, never drawn; the camera looks through `rails`
+        self.trail = []                      # a walk over all of it, as places in `verts`, so it bends with the rest
+
+    # --- what is solid
+    def solid(self, points, rail=False):
+        if self.climb:
+            base = self.mark()
+            self.verts += [V(p) for p in points]
+            (self.rails if rail else self.floors).add(len(self.faces))
+            self.quad(range(base, base + len(points)), [(0.5, 0.5)] * len(points))
+
+    def solid_floor(self, x0, x1, y0, y1, z):
+        n = max(1, round((x1 - x0) / 1.5))
+        for i in range(n):
+            a, b = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
+            self.solid([(a, y0, z), (b, y0, z), (b, y1, z), (a, y1, z)])
+
+    def solid_wall(self, a, b, z0, z1, rail=False):
+        n = max(1, round(math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5))
+        for i in range(n):
+            p, q = [(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f) for f in (i / n, (i + 1) / n)]
+            self.solid([(*p, z0), (*q, z0), (*q, z1), (*p, z1)], rail)
+
+    def walk(self, *points):
+        for p in points:
+            self.trail.append(self.mark())
+            self.verts.append(V(p))
+
+    def drawn(self):
+        """The faces to draw, and the corners they use."""
+        faces = [i for i in range(len(self.faces)) if i not in self.floors and i not in self.rails]
+        return faces, [self.verts[v] for v in sorted({v for i in faces for v in self.faces[i]})]
+
     # --- small helpers
     def j(self, amount):
         """A random nudge either way, scaled by the crookedness."""
