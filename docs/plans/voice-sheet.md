@@ -126,6 +126,22 @@ wanted. Squirrels are never dangerous (canon). All three babble as squirrel.
 - Never speaks. Its voice is the music: a breath in, the courtyard holds still, a breath out, the tune goes on.
   When it's swirl-eyed, the tune is wrong; the score carries that, not words.
 
+## The Divide (Tidesend)
+Drafted 2026-12-27 for THE-353 from `divide-story.md`; brainstorm until the user says yes to the first lines (`divide-lines.md`).
+Nobody here explains the feud. They complain about one small thing it has done to their day. Any line may be the first one Pip hears.
+- **Archduke Croaksworth** (frog, west bank): a host showing off a ruin. Boasts about whatever has gone wrong. Hurt pride, never menace.
+- **Grand Duchess Spawnbury** (frog, east bank): brisk, icy, practical. Admits she has far too much of a thing, and won't part with a drop.
+  Not Bulratha: no titles for Pip, no affairs of state. For both cousins, a fart brings out one true, fond memory, and then they find the insult in it.
+- **Mr Tolliver** (heron): tired and civil. Short answers that change without a blink. Not Teeterlow: he's bored, never nervous.
+- **Dilly Tarrow** (otter): chatty and warm, and a bit too bright about the bridge. Talks about the ferry as if it had feelings. They're hers.
+- **Orrin and Maudie Sopwell** (toads): bicker in matching sentences, with "love" on the end by habit. Alone, each goes quiet and plain.
+- **Nettle Hobday** (water vole): dry about being wet. Never stops working to talk. Too polite to mention a smell.
+- **Reader Plashett** (newt): announces things. When wrong, corrects the question and never himself. When right, terrified.
+- **Captain Oakes** (very old otter): few words, long looks. Says "she" and means the boat. Never sorry for herself.
+- **Pell Rafterly** (squirrel): cheerful, smug, always calling down. He thinks everyone else is the one who's stuck.
+- **Cuthbert Lilywhite** (frog): soft and guilty, and exact about dates, because the dates give him away.
+- **The Mudge children** (small frogs): all at once, three words each. The smallest speaks last and ends it.
+
 ## Running gags: how often
 A gag lands when the player half expects it, and wears out when it's every talk. Proposed cadence:
 - "Hoiiiiiii!" / "HELLO!?!": on first meeting a named character, not on later talks (DECISIONS 2026-12-20). The
