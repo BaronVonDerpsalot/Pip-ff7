@@ -211,9 +211,46 @@ func is_open(w: Dictionary) -> bool:
 	return w["kind"] != "ferry" and (w["open"] == "" or w["open"] == tide or (w["open"] == "freed" and freed))
 
 
-## Works out how high each way runs. Call again when the water has moved: the floating ones go with it.
+## Call when the water has moved: the floating ways go with it. Each was worked out once at every tide, and between two
+## tides it is a blend, because working one out afresh every frame stopped a phone dead.
 func refit() -> void:
+	if not _fitted:
+		_fit()
 	for w in ways:
+		if w["kind"] != "planks":
+			continue
+		var y: PackedFloat32Array = w["y"]
+		var at := _between()
+		var a: PackedFloat32Array = w["ys"][at.x]
+		var b: PackedFloat32Array = w["ys"][at.x + 1]
+		for i in y.size():
+			y[i] = lerpf(a[i], b[i], at.y)
+		w["y"] = y
+
+
+var _fitted := false
+
+
+## Which two tides the water is between (0 for low and middle, 1 for middle and high), and how far along.
+func _between() -> Vector2:
+	if level <= LEVELS["mid"]:
+		return Vector2(0, clampf(inverse_lerp(LEVELS["low"], LEVELS["mid"], level), 0.0, 1.0))
+	return Vector2(1, clampf(inverse_lerp(LEVELS["mid"], LEVELS["high"], level), 0.0, 1.0))
+
+
+## Works out how high every way runs, the floating ones at all three tides.
+func _fit() -> void:
+	_fitted = true
+	for w in ways:
+		if w["kind"] == "planks":
+			var now := level
+			w["ys"] = []
+			for l: float in LEVELS.values():
+				level = l
+				(w["ys"] as Array).append(_profile(w))
+			level = now
+			w["y"] = (w["ys"][1] as PackedFloat32Array).duplicate()
+			continue
 		w["y"] = _profile(w) if float(w["up"]) <= 0.0 else _raised(w)
 		if float(w["up"]) > 0.0 and not w.has("posts"):
 			w["posts"] = _posts(w)
@@ -430,6 +467,37 @@ func _mesh(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, id
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	return m
+
+
+## A floating way that never has to be built again: it stands at the middle tide, and each corner's UV says how far it is
+## from there at low tide and at high. The material moves it (grey_town.gd). `faces` gets its corners at the three tides.
+func floating_mesh(w: Dictionary, colour: Color, faces: Array) -> ArrayMesh:
+	var now: PackedFloat32Array = w["y"]
+	var made: Array[Array] = []
+	for y: PackedFloat32Array in w["ys"]:
+		w["y"] = y
+		made.append(way_mesh(w, colour).surface_get_arrays(0))
+	w["y"] = now
+	for a in made:
+		faces.append(a[Mesh.ARRAY_VERTEX])
+	var uv := PackedVector2Array()
+	for i in (faces[1] as PackedVector3Array).size():
+		uv.append(Vector2(faces[0][i].y - faces[1][i].y, faces[2][i].y - faces[1][i].y))
+	made[1][Mesh.ARRAY_TEX_UV] = uv
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, made[1])
+	return mesh
+
+
+## The corners from floating_mesh, where they are now.
+func floating_faces(faces: Array) -> PackedVector3Array:
+	var at := _between()
+	var a: PackedVector3Array = faces[int(at.x)]
+	var b: PackedVector3Array = faces[int(at.x) + 1]
+	var out := a.duplicate()
+	for i in out.size():
+		out[i] = a[i].lerp(b[i], at.y)
+	return out
 
 
 ## A way as a strip that follows the ground, with sides where it stands clear of it.

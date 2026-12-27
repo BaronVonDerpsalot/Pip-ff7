@@ -43,6 +43,7 @@ it has a collision shape (`_solid` in `grey_town.gd`). It costs about 0.02 ms a 
 - Whatever he stands on carries him if it moves (the ferry).
 
 ## Gotchas
+- Never rebuild a mesh while something moves: remaking the floating paths each frame cost 7 ms on a PC and stopped the phone dead (2026-12-27). A floating path is built once, holds its three tides in its UVs, and the material slides it between them (`floating_mesh`). `--check=rest` fails if a moving tide costs over 1 ms.
 - After moving or adding a solid thing, wait two physics frames before testing against it.
 - The invisible walls at the map's edge sit on their own layer (`TownWalker.EDGE`), or the camera stops at them.
 - Walks are measured over the drawn paths only, cutting corners as Pip would, so they come out shorter than the drafts' figures. In the game he may also cross grass.

@@ -117,7 +117,7 @@ func _blocks() -> void:
 		var id := kinds[n % kinds.size()]
 		var best := {}
 		for i in plots:
-			var site := _site(ground.houses[i], id, plots)
+			var site := _site(ground.houses[i], id, plots, float(best.get("cost", INF)))
 			if site.is_empty() or at.any(func(q: Vector2) -> bool: return q.distance_to(site["c"]) < APART):
 				continue
 			if best.is_empty() or float(site["cost"]) < float(best["cost"]):
@@ -167,7 +167,8 @@ func _solid(node: Node3D, id: String) -> void:
 
 
 ## Where a block could stand by this plot: {} if it can't. Its cost is the houses it covers and the slope it stands on.
-func _site(h: Dictionary, id: String, plots: int) -> Dictionary:
+## Only a site cheaper than `beat` is of use, so the slow look at the ground comes last.
+func _site(h: Dictionary, id: String, plots: int, beat: float) -> Dictionary:
 	if h["name"] != "" or h.has("block"):
 		return {}
 	var box: Array = _models[id]["box"]
@@ -177,28 +178,14 @@ func _site(h: Dictionary, id: String, plots: int) -> Dictionary:
 	if _off_street(h["c"] - out * float(h["d"]) * 0.5) < _off_street(h["c"] + out * float(h["d"]) * 0.5):
 		out = -out
 	var along := Vector2(out.y, -out.x)
+	var reach := Rect2(h["c"], Vector2.ZERO).grow(Vector2(w, d).length() + 12.0)
+	var by := ground.ways.filter(func(o: Dictionary) -> bool: return (o["box"] as Rect2).intersects(reach))
 	var best := {}
 	for slide in range(-4, 5):
 		for back: float in [0.0, 0.8, 1.6]:
 			var front: Vector2 = h["c"] + out * (float(h["d"]) * 0.5 - back) + along * slide * 1.5
 			var c := front - out * d * 0.5
-			var y := -99.0
-			for i in 5:
-				y = maxf(y, ground.height(front - out * 0.3 + along * w * (i * 0.24 - 0.48)))
 			var fits := true
-			var slope := 0.0
-			for i in 9:
-				for k in 5:
-					var p := c + along * w * (i / 8.0 - 0.5) + out * d * (k / 4.0 - 0.5)
-					var g := ground.height(p)
-					slope = maxf(slope, absf(g - y))
-					if g < TownGround.LAND - 0.3 or g > y + 0.7 or g < y - 3.0 or ground.space_at(p) >= 0 or _off_paths(p) < 0.35:
-						fits = false
-						break
-				if not fits:
-					break
-			if not fits:
-				continue
 			var covers: Array[int] = []
 			for i in plots:
 				var o := ground.houses[i]
@@ -208,6 +195,22 @@ func _site(h: Dictionary, id: String, plots: int) -> Dictionary:
 					fits = false
 					break
 				covers.append(i)
+			if not fits or covers.size() + back * 0.3 + absf(slide) * 0.05 >= minf(beat, float(best.get("cost", INF))):
+				continue
+			var y := -99.0
+			for i in 5:
+				y = maxf(y, ground.height(front - out * 0.3 + along * w * (i * 0.24 - 0.48)))
+			var slope := 0.0
+			for i in 9:
+				for k in 5:
+					var p := c + along * w * (i / 8.0 - 0.5) + out * d * (k / 4.0 - 0.5)
+					var g := ground.height(p)
+					slope = maxf(slope, absf(g - y))
+					if g < TownGround.LAND - 0.3 or g > y + 0.7 or g < y - 3.0 or _on_path(p, 0.35, by) or ground.space_at(p) >= 0:
+						fits = false
+						break
+				if not fits:
+					break
 			if not fits:
 				continue
 			var cost := covers.size() + slope * 0.5 + back * 0.3 + absf(slide) * 0.05
@@ -222,6 +225,8 @@ func _apart(c: Vector2, out: Vector2, w: float, d: float, h: Dictionary) -> bool
 	var u := Vector2.RIGHT.rotated(h["a"])
 	var v := Vector2.DOWN.rotated(h["a"])
 	var to: Vector2 = h["c"] - c
+	if to.length() > (w + d + float(h["w"]) + float(h["d"])) * 0.5 + 0.9:
+		return true
 	for axis: Vector2 in [along, out, u, v]:
 		var mine := absf(axis.dot(along)) * w * 0.5 + absf(axis.dot(out)) * d * 0.5
 		var other := absf(axis.dot(u)) * float(h["w"]) * 0.5 + absf(axis.dot(v)) * float(h["d"]) * 0.5
@@ -281,7 +286,8 @@ func _colour(c: Vector2) -> String:
 func _off_street(p: Vector2) -> float:
 	var best := INF
 	for w in ground.ways:
-		best = minf(best, _off(w["line"], p, false) - float(w["w"]) * 0.5)
+		if (w["box"] as Rect2).grow(minf(best, 1e5)).has_point(p):   # else it is no nearer than what we have
+			best = minf(best, _off(w["line"], p, false) - float(w["w"]) * 0.5)
 	for s in ground.spaces:
 		best = minf(best, _off(s["line"], p, true))
 	return best
@@ -338,9 +344,19 @@ func _lamps() -> void:
 				ground._add_house(p, 0.3, 0.3, 0.0, 2.2, "")
 
 
+## Is p on a path, or within `spare` of one? Far quicker than _off_paths, which measures every bend of every street.
+func _on_path(p: Vector2, spare: float, among: Array[Dictionary]) -> bool:
+	for w in among:
+		if ground.deck(w, p, -spare) > -INF:
+			return true
+	return false
+
+
 func _off_paths(p: Vector2) -> float:
 	var best := INF
 	for w in ground.ways:
+		if not (w["box"] as Rect2).grow(minf(best, 1e5)).has_point(p):   # no nearer than what we have
+			continue
 		best = minf(best, _off(w["line"], p, false) - float(w["w"]) * 0.5)
 	return best
 

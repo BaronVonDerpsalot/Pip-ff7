@@ -24,6 +24,8 @@ var _anim: AnimationPlayer
 var _gait := ""
 var _water: MeshInstance3D
 var _way_nodes := {}
+var _floats := {}            ## way id -> its corners at the three tides
+var _refloat := 0            ## frames since the floating paths' solid shapes last moved
 var _land: StaticBody3D      ## the bare ground, where the water's rule holds
 var _eye := PhysicsShapeQueryParameters3D.new()
 var _gate: Node3D
@@ -49,6 +51,9 @@ func _ready() -> void:
 	_build()
 	_build_pip()
 	_build_words()
+	if OS.has_feature("template") and ProjectSettings.get_setting("application/config/version", "") != "":
+		say(ProjectSettings.get_setting("application/config/version"))   # which build this is, on a phone
+		_said_t = 10.0
 	var args := OS.get_cmdline_user_args()
 	for a in args:
 		if a == "--check" or a.begins_with("--check="):
@@ -112,6 +117,15 @@ void fragment() {
 var _grey: ShaderMaterial
 
 
+## The same for what floats: moved by the tide from its UVs (TownGround.floating_mesh). Kept apart, because a shader that moves
+## corners makes everything wearing it cast both faces into the shadow map, and the streets came out striped.
+func _floating() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = _plain().shader.code.replace("void vertex() {", "uniform vec2 tide = vec2(0.0);   // how much of the low and of the high tide\nvoid vertex() {\n\tVERTEX.y += dot(UV, tide);")
+	return m
+
+
 func _show_mesh(mesh: Mesh, at: Node = self) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
@@ -172,7 +186,16 @@ func _build() -> void:
 			(hull.shape as BoxShape3D).size = Vector3(5.0, 0.5, 3.2)
 			_boat.add_child(hull)
 			continue
-		_way_nodes[w["id"]] = _show_mesh(ground.way_mesh(w, _way_colour(w)))
+		if w["kind"] == "planks":
+			var faces := []
+			var mi := _show_mesh(ground.floating_mesh(w, _way_colour(w), faces))
+			mi.material_override = _floating()
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # its own shadow would stripe it
+			mi.extra_cull_margin = 2.0
+			_floats[w["id"]] = faces
+			_way_nodes[w["id"]] = mi
+		else:
+			_way_nodes[w["id"]] = _show_mesh(ground.way_mesh(w, _way_colour(w)))
 		_solid(_way_nodes[w["id"]])
 	_water = MeshInstance3D.new()
 	var plane := PlaneMesh.new()
@@ -428,13 +451,19 @@ func _tide_tick(delta: float) -> void:
 func _after_tide() -> void:
 	_water.position.y = ground.level
 	ground.refit()
+	var still := is_equal_approx(ground.level, TownGround.LEVELS[ground.tide])
+	var at := Vector2(pip.position.x, pip.position.z) if pip != null else Vector2.INF
+	_refloat += 1
 	for w in ground.ways:
 		var node: MeshInstance3D = _way_nodes.get(w["id"])
 		if node == null:
 			continue
 		if w["kind"] == "planks":
-			node.mesh = ground.way_mesh(w, _way_colour(w))
-			_shape_of(node).shape = _faces(node.mesh)
+			(node.material_override as ShaderMaterial).set_shader_parameter("tide", Vector2(
+					clampf(ground.level / TownGround.LEVELS["low"], 0.0, 1.0), clampf(ground.level / TownGround.LEVELS["high"], 0.0, 1.0)))
+			# what he stands on follows in small steps he can't see, and only under him: the rest waits for the water to stop
+			if still or (_refloat % 6 == 0 and (w["box"] as Rect2).grow(2.0).has_point(at)):
+				(_shape_of(node).shape as ConcavePolygonShape3D).set_faces(ground.floating_faces(_floats[w["id"]]))
 		node.visible = ground.is_open(w) or w["kind"] == "planks"
 		_shape_of(node).disabled = not ground.is_open(w)
 	if _gate != null:
@@ -755,10 +784,34 @@ func _check_rest() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_ok(not is_equal_approx(yaw_was, _yaw), "a finger dragged across the picture looks round")
-	var t0 := Time.get_ticks_usec()
-	for i in 20:
-		_after_tide()
-	print("a moving tide costs %.1f ms a frame" % ((Time.get_ticks_usec() - t0) / 20000.0))
+	# out on Pontoon Walk with the tide moving: it carries him, and no frame is slow
+	ground.freed = false
+	set_tide("low", true)
+	await _settle()
+	var walk := ground.way("Pontoon Walk")
+	var mid: Vector2 = walk["line"][(walk["line"] as PackedVector2Array).size() / 2]
+	put_pip(mid)
+	pip.walk(Vector2.ZERO, 0.0, 1.0 / 60.0)
+	var low := pip.position.y
+	set_tide("high")
+	var worst := 0
+	var all := 0
+	var n := 0
+	var off := 0.0
+	while not is_equal_approx(ground.level, TownGround.LEVELS["high"]):
+		await get_tree().physics_frame
+		var t0 := Time.get_ticks_usec()
+		_tide_tick(1.0 / 60.0)
+		var us := Time.get_ticks_usec() - t0
+		worst = maxi(worst, us)
+		all += us
+		n += 1
+		pip.walk(Vector2.ZERO, 0.0, 1.0 / 60.0)
+		off = maxf(off, absf(pip.position.y - ground.stand(mid)))
+	await _settle()
+	pip.walk(Vector2.ZERO, 0.0, 1.0 / 60.0)
+	_ok(pip.position.y > low + 0.8 and off < 0.12, "a floating path lifts him with the tide: up %.2f m, never more than %.2f m out" % [pip.position.y - low, off])
+	_ok(all / float(n) < 1000.0, "a moving tide costs %.2f ms a frame, %.2f at worst" % [all / 1000.0 / n, worst / 1000.0])
 
 
 ## Up every stair of every shared block, along every walkway, and back down to the street.
