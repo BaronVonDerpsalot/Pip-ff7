@@ -59,6 +59,9 @@ An APK for a phone or a Fire TV Stick on Fire OS (THE-328): the Prologue and Wic
 - **The Divide with its people** (Pip Divide 9, 2026-12-27) needs these on top of the race's: `'assets/creatures/{frog,frog_granny,teeterlow,mouse_child,squirrel_gent,squirrel_lady,tadpole,firefly_real}/*'`
   (one argument each; `frog/skins/*` too), `'assets/portraits/*' 'assets/voice/*' 'scripts/fluid/*' assets/audio/rooms/knock.ogg`.
 - **The Divide with its garage** (Pip Divide 10, 2026-12-27, about 145 MB): the same extras as Pip Divide 9, nothing more.
+- **The Divide with its quest and its song** (Pip Divide 12, 2026-12-27): on top of those, `'assets/audio/rooms/*' 'assets/audio/pokes/*' assets/audio/skim/skip_1.ogg assets/audio/town/whumph.ogg
+  assets/music/screen_music.json 'local_music/tracks/divide/*' 'local_music/sfx/*'`. The song and private sounds are copied into `local_music/` first (`music.md`). The Android templates come out of the same
+  export templates `.tpz` (`android_debug.apk`, `linux_debug.x86_64`), which `cloud_setup.sh --templates` leaves out.
   Several threads make these: look in the project files' `android/` and the memory note for the next free number just before building, and never copy over a file that is there (2026-12-27: one copy replaced another's for a minute).
 - **Gotcha** (2026-12-25): a `.gdignore` in a folder keeps it out of the export even when `include_filter` names it.
 

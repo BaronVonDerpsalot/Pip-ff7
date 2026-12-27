@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 tracked = [Path(p) for p in subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT, capture_output=True,
                                            text=True, check=True).stdout.splitlines() if (ROOT / p).is_file()]
+tracked += [p.relative_to(ROOT) for p in (ROOT / "local_music").rglob("*") if p.is_file()]   # private, so git doesn't list it: name it as an extra
 scripts = {p: (ROOT / p).read_text(encoding="utf-8", errors="ignore") for p in tracked if p.suffix == ".gd" and p.parts[0] == "scripts"}
 classes = {m.group(1): p for p, t in scripts.items() if (m := re.search(r"^class_name (\w+)", t, re.M))}
 uids = {}
