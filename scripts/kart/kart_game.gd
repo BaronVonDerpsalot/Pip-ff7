@@ -80,6 +80,7 @@ func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	stage.build(course, ground)
 	_stage = stage
 	add_child(kart)
+	kart.rang.connect(func(hard: float) -> void: _sound(kart.bell, linear_to_db(clampf(hard, 0.2, 1.0)) - 7.0, randf_range(0.97, 1.03)))
 	_build_puffs()
 	_build_hud()
 	_build_sounds()
@@ -260,7 +261,9 @@ func _fart() -> void:
 func _parp() -> void:
 	var stream := PipSounds.fart_stream()
 	if stream != null:
-		_sound(stream, -3.0, randf_range(0.92, 1.1))
+		_sound(stream, -3.0, randf_range(0.92, 1.1) * float(kart.voice["pitch"]))
+	if kart.voice["wave"] != null:
+		_sound(kart.voice["wave"], -9.0)
 	Feel.rumble(&"fart")
 	_cloud.restart()
 	_cloud.emitting = true
@@ -374,7 +377,7 @@ func _build_puffs() -> void:
 		_smoke.append(p)
 
 
-func _puff(colour: Color, amount: int, life: float, size: float) -> CPUParticles3D:
+static func _puff(colour: Color, amount: int, life: float, size: float) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	var ball := SphereMesh.new()
 	ball.radius = size

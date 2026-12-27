@@ -37,6 +37,21 @@ is under water. Whoever is still on it is washed back to the road, losing second
 Check it: `only=kart` (two tests race it at every tide). For numbers, `res://scratch/kart/race.tscn -- plan=turn cut=always pace=0.92 n=4` prints
 laps, bumps and places; with xvfb and `shot=<dir> at=30,120` it takes pictures. `pace` is how well the bot drives: 1.0 wins, 0.88 to 0.92 comes 1st to 4th.
 
+## The garage (THE-361)
+Tad's upturned boat on the mudflats, on the right as you walk into The Divide; also "Tad's garage" on the race starter's card. The design is
+`../plans/tidesend-racing.md`, "The garage".
+- `data/kart/parts.json`: every part, how Pip comes by it (`from`), what it does to the driving (`drive`) and which of Tad's lines goes with it. The colours too.
+- `kart_parts.gd` (KartParts): what he owns and the kart he built, as flags in GameState (`kart_part_<id>`, `kart_build`), so they are in the save.
+- `kart_model.gd` builds a kart from parts, each a small function of boxes, drums and lofted skins. `kart_garage.gd` is the screen, a world of its own in a
+  SubViewport, so any scene can add one and wait for `closed`. `kart_hut.gd` is the outside.
+- `KartBody`'s own shares (`own_pace`, `own_grip`, `own_turn`, `own_push`, `weight`, `boost_long`, `boost_hard`) are apart from `pace` and `hold`, which
+  the race resets as it runs. All at 1 is the red kart exactly.
+- A new part: a row in parts.json, a function in KartModel, a line of Tad's the user has agreed. Then the checks below.
+- Parts come from talking twice to whoever has one, for now. When a helping quest is built (Nettle's washing, the Mudges' rod), give the part there instead.
+
+Check it: `only=garage`, and `res://scratch/kart/builds.tscn -- all` for the lap time of all 27 karts, which should stay within half a second of each other.
+Pictures: `builds.tscn -- out.jpg` (five karts), `garage.tscn -- <dir>` (outside, inside and the talk about the seat), `race.tscn ... build=bathtub,mangle,teapot,hat,teal`.
+
 ## The phone copy
 `tools/android/build_apk.sh --kart <keystore> [out.apk]` opens straight on the front page and installs as its own app, "Pip kart test", beside the game (`delivery.md`, "Android build").
 
@@ -47,4 +62,6 @@ laps, bumps and places; with xvfb and `shot=<dir> at=30,120` it takes pictures. 
 - 2026-12-27: grass grows as Pip nears it, too slowly for a kart: KartTown grows the whole lap behind a cover first. A picture is the only check, since headless grows none.
 - 2026-12-27: over-smoothing a traced loop shrinks it off its streets. Round the corners once, then only pull it back towards the street.
 - 2026-12-27: two roads that touch (a short cut's mouth) need `KartCourse.spot()` to look past the end of the lane, or karts hit a wall that isn't there.
+- 2026-12-27: a rival's build must leave `colour` out, or its kart turns red and nobody can tell the sides apart. Only a picture of a race shows it.
+- 2026-12-27: `_melt` can't take a mesh it has already melted (no index), so hang everything on a node before its one `_melt`.
 - 2026-12-27: `KartGame.enter` calls `begin()` itself, so anything a race needs at the start is set in `_lay`, not after `super(...)`.

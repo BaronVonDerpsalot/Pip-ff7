@@ -1,0 +1,31 @@
+{
+	"no": 227,
+	"who": "me",
+	"title": "Tad's kart garage",
+	"look": [
+		"Walk up the causeway: the garage is the upturned boat on your right. Does it read as a boat turned upside down?",
+		"Go in and try every part. Which ones make you laugh, and which would you drop?",
+		"Press the fart button, or keep a kart, to hear Tad explain the hole in the seat. Does the scene land?",
+		"Race the bathtub with mangle rollers, then the boat with pulleys. Can you feel the difference, and is either one no fun?",
+		"Watch the silly thing on the back while you race: the boot swings, the bell dings, the hat jumps, the lampshade lights up."
+	],
+	"pr": 0,
+	"card": "THE-361",
+	"added": "2026-12-27",
+	"order": 25,
+	"jump": {
+		"scene": "res://scenes/grey/the_divide.tscn",
+		"flags": {
+			"kart_part_bathtub": true,
+			"kart_part_boat": true,
+			"kart_part_mangle": true,
+			"kart_part_pulleys": true,
+			"kart_part_teapot": true,
+			"kart_part_tuba": true,
+			"kart_part_rod": true,
+			"kart_part_bell": true,
+			"kart_part_hat": true,
+			"kart_part_lampshade": true
+		}
+	}
+}

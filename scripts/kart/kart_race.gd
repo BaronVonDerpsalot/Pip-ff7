@@ -39,6 +39,7 @@ var cut_paint: Material
 var plan := "turn"                  ## "low" and "high" keep the tide where it is, for tests
 var auto_who := {}                  ## how the autopilot drives, for tests
 var memory: KartMemory
+var build := {}                     ## the kart Pip drives (KartParts); {} is the one he last built
 
 signal finished_race       ## the card is up and somebody has won
 var cast := {}
@@ -53,6 +54,7 @@ var _hits := {}
 var _tide_due := 0.0
 var _place_label: Label
 var _talk: Label
+var _won_label: Label         ## what he has won for the garage
 var _talk_left := 0.0
 var _charge_fill: ColorRect
 var _charge_was := 0
@@ -62,6 +64,10 @@ func _lay() -> void:
 	cast = JSON.parse_string(FileAccess.get_file_as_string(KartCourse.FOLDER + course_id + "_race.json"))
 	if memory == null:
 		memory = KartMemory.recall()
+	if build.is_empty():
+		build = KartParts.build()
+	kart.build = build
+	KartParts.fit(body, build)
 	racers[0].colour = Color(String(cast["pip_colour"]))
 	racers[0].side = memory.side if cast["sides"].has(memory.side) else String(cast["sides"].keys()[0])
 	course.lay(town_ground)
@@ -108,6 +114,8 @@ func _add_rivals() -> void:
 		r.model.colour = r.colour
 		r.model.driver = who
 		r.model.hat = cast["sides"][r.side]["hat"]
+		r.model.build = _parts_of(who)
+		KartParts.fit(r.body, r.model.build)
 		add_child(r.model)
 		r.model.fly(r.colour)
 		r.driver = KartDriver.new(r.body, who, _rng.randi())
@@ -121,6 +129,17 @@ func _add_rivals() -> void:
 		r.model.add_child(r.engine)
 		r.engine.play(_rng.randf() * 0.4)
 		racers.append(r)
+
+
+## What a rival's kart is built from: the red kart's parts but for its own ("kart"), until Pip has won them. No colour: that is its side's.
+func _parts_of(who: Dictionary) -> Dictionary:
+	var out := KartParts.RED.duplicate()
+	out.erase("colour")
+	var own: Dictionary = who.get("kart", {})
+	for kind: String in own:
+		if not KartParts.owns(KartParts.part(kind, own[kind])):
+			out[kind] = own[kind]
+	return out
 
 
 func begin() -> void:
@@ -380,23 +399,25 @@ func _bangs() -> void:
 			var into := va.dot(way)
 			var back := -vb.dot(way)
 			var hard := into + back
-			a.body.pos -= way * (WIDE - d) * 0.5
-			b.body.pos += way * (WIDE - d) * 0.5
+			# the heavier one is moved less: a half each when they weigh the same
+			var gives := b.body.weight / (a.body.weight + b.body.weight)
+			a.body.pos -= way * (WIDE - d) * gives
+			b.body.pos += way * (WIDE - d) * (1.0 - gives)
 			if hard > 0.0:
 				# sideways it pushes them apart; along the road the one behind gives some of its speed to the one in front
-				_knock(a.body, -way, hard)
-				_knock(b.body, way, hard)
+				_knock(a.body, -way, hard, 2.0 * gives)
+				_knock(b.body, way, hard, 2.0 * (1.0 - gives))
 			a.body.find()
 			b.body.find()
 			if hard > HARD and maxf(a.sore, b.sore) <= 0.0:
 				_hit(a, b, into >= back, clampf(hard / 6.0, 0.15, 1.0))
 
 
-func _knock(k: KartBody, way: Vector2, hard: float) -> void:
+func _knock(k: KartBody, way: Vector2, hard: float, share: float) -> void:
 	var fore := Vector2(sin(k.slide), cos(k.slide))
 	var along := way.dot(fore)
-	k.speed += along * hard * 0.45
-	k.shove += (way - fore * along) * minf(hard, 6.0) * 0.75
+	k.speed += along * hard * 0.45 * share
+	k.shove += (way - fore * along) * minf(hard, 6.0) * 0.75 * share
 	k.shove = k.shove.limit_length(5.0)
 
 
@@ -519,6 +540,9 @@ func _finish() -> void:
 	if record:
 		memory.best_lap = quick
 	memory.keep()
+	var beaten := racers.slice(1).filter(func(r: Racer) -> bool: return r.place > me.place).map(func(r: Racer) -> String: return r.id)
+	var won := KartParts.from_race(me.place == 1, beaten)
+	_won_label.text = "For the garage: %s" % KartParts.names(won) if not won.is_empty() else ""
 	finished_race.emit()
 	_card_title.text = "You won!" if me.place == 1 else "You came %s" % BarrowRace.ordinal(me.place)
 	var rows := PackedStringArray()
@@ -546,6 +570,8 @@ func _build_more_hud() -> void:
 	_talk = _label(_hud.get_parent() as Control if _hud.get_parent() is Control else _hud, 42, Rect2(260, 312, 1400, 110))
 	if _talk.get_parent() == _hud:   # it is still wanted beside the card at the end
 		_talk.reparent(_hud.get_parent(), false)
+	_won_label = _label(_card, 44, Rect2(260, 120, 1400, 70))
+	_won_label.add_theme_color_override("font_color", Color(1.0, 0.83, 0.45))
 	_charge_fill = ColorRect.new()
 	_charge_fill.position = Vector2(762, 950)
 	_charge_fill.size = Vector2(0, 14)

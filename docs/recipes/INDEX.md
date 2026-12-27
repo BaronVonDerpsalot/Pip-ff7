@@ -93,7 +93,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | crowd or ambient sound that follows the villagers | `crowd-ambience.md` |
 | the sound of a place (fountain, steam, reeds, birds, night), or footsteps by ground | `place-sounds.md` |
 | a timed course, race or tiptoe | planned: `docs/plans/recipe-candidates.md` (row 1) |
-| kart racing, or laying out Tidesend (its racetrack comes first) | `kart.md` (the test drive and the race in The Divide), `town-map.md` ("Every district holds a lap"), then the plans: `docs/plans/kart-racing.md`, `docs/plans/tidesend-racing.md` |
+| kart racing, or laying out Tidesend (its racetrack comes first) | `kart.md` (the test drive, the race in The Divide, and the garage and its parts), `town-map.md` ("Every district holds a lap"), then the plans: `docs/plans/kart-racing.md`, `docs/plans/tidesend-racing.md` |
 | a shop | planned, design call first: `docs/plans/recipe-candidates.md` |
 
 Add a row when you add a recipe. `/pickup` and `docs/handover/TEMPLATE.md` point here.

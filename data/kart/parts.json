@@ -1,0 +1,43 @@
+{
+	"_note": "The kart garage's parts (THE-361), agreed in docs/plans/tidesend-racing.md, 'The garage'. The first of each kind is the red kart's own and Pip always has it. `from`: how Pip comes by it, for now: `talk` is how a conversation's name in lines/divide.txt begins and `times` how many of those he has had; `beat` is finishing ahead of that rival, `win` is winning. `drive` is a share of the red kart's number, 1 where it isn't given: pace (top speed), grip, turn, push (off the line), weight (against another kart), long and hard (a boost). No part may be the best: check with scratch/kart/builds.tscn. `say` is Tad's line in lines/tad.txt, which has to stay true of how it drives.",
+	"kinds": [
+		{"id": "body", "name": "Body", "parts": [
+			{"id": "red", "name": "The red kart", "say": "dv_tad_body_red"},
+			{"id": "bathtub", "name": "The bathtub", "say": "dv_tad_body_bathtub", "got": "Reader Plashett's bathtub", "from": {"talk": "dv_plashett_right", "times": 1},
+				"drive": {"weight": 1.7, "push": 0.9, "pace": 1.005}},
+			{"id": "boat", "name": "The boat on wheels", "say": "dv_tad_body_boat", "got": "the boat on wheels", "from": {"win": true},
+				"drive": {"weight": 0.6, "push": 1.12, "turn": 1.04, "pace": 0.998}}
+		]},
+		{"id": "wheels", "name": "Wheels", "parts": [
+			{"id": "plain", "name": "Plain wheels", "say": "dv_tad_wheels_plain"},
+			{"id": "mangle", "name": "Mangle rollers", "say": "dv_tad_wheels_mangle", "got": "Nettle's mangle rollers", "from": {"talk": "dv_nettle", "times": 2},
+				"drive": {"grip": 0.68, "pace": 1.01}},
+			{"id": "pulleys", "name": "Ferry pulleys", "say": "dv_tad_wheels_pulleys", "got": "Dilly's spare ferry pulleys", "from": {"talk": "dv_dilly", "times": 2},
+				"drive": {"grip": 1.22, "pace": 1.0}}
+		]},
+		{"id": "exhaust", "name": "Exhaust", "parts": [
+			{"id": "plain", "name": "A plain pipe", "say": "dv_tad_exhaust_plain"},
+			{"id": "teapot", "name": "The second teapot", "say": "dv_tad_exhaust_teapot", "got": "the Sopwells' second teapot", "from": {"talk": "dv_sopwells", "times": 2},
+				"drive": {"long": 0.62, "hard": 1.3}},
+			{"id": "tuba", "name": "The tuba", "say": "dv_tad_exhaust_tuba", "got": "Isolde's tuba", "from": {"beat": "isolde"},
+				"drive": {"long": 1.6, "hard": 0.76}}
+		]},
+		{"id": "top", "name": "Silly thing", "parts": [
+			{"id": "none", "name": "Nothing yet", "say": ""},
+			{"id": "rod", "name": "The fishing rod", "say": "dv_tad_top_rod", "got": "the Mudge children's fishing rod", "from": {"talk": "dv_mudges", "times": 2}},
+			{"id": "bell", "name": "The ship's bell", "say": "dv_tad_top_bell", "got": "Captain Oakes's ship's bell", "from": {"talk": "dv_oakes", "times": 2}},
+			{"id": "hat", "name": "The tall hat", "say": "dv_tad_top_hat", "got": "Bartle's tall hat", "from": {"beat": "bartle"}},
+			{"id": "lampshade", "name": "The lampshade", "say": "dv_tad_top_lampshade", "got": "Isolde's lampshade", "from": {"beat": "isolde", "after": "tuba"}}
+		]}
+	],
+	"colours": [
+		{"id": "red", "name": "Red", "colour": "cc3329"},
+		{"id": "orange", "name": "Orange", "colour": "e07a2c"},
+		{"id": "pink", "name": "Pink", "colour": "e58fa6"},
+		{"id": "green", "name": "Leaf green", "colour": "5f9a45"},
+		{"id": "teal", "name": "Teal", "colour": "2f8f8a"},
+		{"id": "sky", "name": "Sky blue", "colour": "8cc6dd"},
+		{"id": "white", "name": "White", "colour": "ece6d8"},
+		{"id": "soot", "name": "Soot black", "colour": "3a3a42"}
+	]
+}

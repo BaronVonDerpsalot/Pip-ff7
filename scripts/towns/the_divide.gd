@@ -29,6 +29,7 @@ func _ready() -> void:
 	add_child(race)
 	if _peopled():
 		folk = DivideFolk.new(self)
+		folk.played.connect(race.talked)
 		add_child(folk)
 
 
@@ -42,6 +43,8 @@ func _near() -> String:
 		return "folk"
 	if race != null and race.near(Vector2(pip.position.x, pip.position.z)):
 		return "race"
+	if race != null and race.near_garage(pip.position):
+		return "garage"
 	var here := super()
 	if here == "tide" and folk != null:
 		if not folk.words_near(pip.position).is_empty():
@@ -54,12 +57,13 @@ func _near() -> String:
 
 
 func _offer(near: String) -> String:
-	return {"race": "the kart race", "folk": "talk", "stranger": "say hello", "door": "knock", "words": "read"}.get(near, "") if near in ["race", "folk", "stranger", "door", "words"] else super(near)
+	return {"race": "the kart race", "garage": "Tad's garage", "folk": "talk", "stranger": "say hello", "door": "knock", "words": "read"}.get(near, "") if near in ["race", "garage", "folk", "stranger", "door", "words"] else super(near)
 
 
 func _use() -> void:
 	match _near():
 		"race": race.ask()
+		"garage": race.open_garage()
 		"folk": folk.talk(folk.near(pip.position, true))
 		"stranger": folk.talk(folk.near(pip.position))
 		"words": folk.read_out(folk.words_near(pip.position))
@@ -198,6 +202,7 @@ func _stand_houses() -> PlankHouses:
 	var kit := super()
 	for h in _hinges:
 		ground._add_house(h["post"], 1.9, 1.9, 0.0, 9.0, "")
+	KartHut.plot(ground, KartTown.garage("divide"))
 	return kit
 
 

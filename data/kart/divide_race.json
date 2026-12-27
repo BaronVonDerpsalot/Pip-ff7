@@ -1,8 +1,9 @@
 {
-	"_note": "Everything about the race in The Divide that isn't driving (THE-357). The three racers and the two sides are agreed (docs/plans/tidesend-racing.md); new or changed lines go to the user first. side: archduke, duchess, or other (whichever Pip turned down). A rival's numbers: pace (share of Pip's top speed), blocks and shoves (0 to 1), slips (how often it makes its mistake, 1 is usual), slip (spin, wide or gawp), cut (always, behind or never), drifts (uses the held drift).",
+	"_note": "Everything about the race in The Divide that isn't driving (THE-357). The three racers and the two sides are agreed (docs/plans/tidesend-racing.md); new or changed lines go to the user first. side: archduke, duchess, or other (whichever Pip turned down). A rival's numbers: pace (share of Pip's top speed), blocks and shoves (0 to 1), slips (how often it makes its mistake, 1 is usual), slip (spin, wide or gawp), cut (always, behind or never), drifts (uses the held drift), kart (parts of its own from parts.json, until Pip has won them).",
 	"tide_seconds": 23,
 	"mud": {"pace": 0.87, "hold": 0.6},
 	"host": {"name": "The race starter", "creature": "hedgehog", "height": 1.05, "at": [64.5, 197.5], "face": [80, 197]},
+	"garage": {"name": "TAD'S GARAGE", "at": [42, 226.5], "face": [24, 224]},
 	"pip_colour": "cc3329",
 	"sides": {
 		"archduke": {"button": "Race for the Archduke", "colour": "d9a520", "hat": "tall"},
@@ -32,7 +33,7 @@
 		},
 		{
 			"id": "isolde", "name": "Isolde Flick", "side": "duchess", "creature": "frog_slim", "height": 1.25,
-			"pace": 1.0, "blocks": 0.1, "shoves": 0.25, "slips": 1.25, "slip": "spin", "cut": "always", "drifts": true,
+			"pace": 1.0, "blocks": 0.1, "shoves": 0.25, "slips": 1.25, "slip": "spin", "cut": "always", "drifts": true, "kart": {"exhaust": "tuba"},
 			"lines": {
 				"grid": "Watch me on the corners. Everybody watches me on the corners.",
 				"grudge": "You bumped me last race, in front of people.",
