@@ -1,8 +1,8 @@
 # Pip's pilot: the mentor on one page
 
-Read and answered by the user on 2026-12-27. **✓** is what he has said yes to in words. He read the rest and asked for no changes. He reads and edits it as a Claude Doc: https://claude.ai/artifact/VMTRZccGW48eaSGbHhMHGA (THE-360)
+Read and answered by the user on 2026-12-27. **✓** is what he has said yes to in words. He read the rest and asked for no changes. **New** is what was added that evening, after he asked for more of Tad, and he hasn't answered it yet. He reads and edits it as a Claude Doc: https://claude.ai/artifact/VMTRZccGW48eaSGbHhMHGA (THE-360)
 
-**In one line:** a rooster who was told he'd never fly takes Pip under his wing, teaches him everything he knows, and then has to send him off alone.
+**In one line:** a rooster who was told he'd never fly takes Pip under his wing, gives him the first bed that was ever his, and then has to send him off alone.
 
 ## Who he is
 - ✓ A Southern gentleman in a proper 1920s or 30s pilot's outfit, with a biplane. Purely good, very capable, and far too interested in flying to care about the cousins' feud.
@@ -17,6 +17,8 @@ Read and answered by the user on 2026-12-27. **✓** is what he has said yes to 
 ## What he is to Pip
 - **The first grown-up to look after Pip since Old Mole.** The five friends did it in the Mouldworks, and four of them are behind that gate. Firefly is with him, but she's his equal, not somebody he can lean on.
 - ✓ **He calls him "Young Master Pip"**, and never once calls him little.
+- ✓ **His boat is home.** Pip comes back to Tad after every main quest, for supper, a daft story and bed.
+- **New: Pip is good for Tad too.** Tad's family love him, but nobody has ever wanted to know how the plane works. Pip asks him about everything. Being needed is what gets Tad back to Lowmere in the end.
 - **He teaches one thing, over and over:** *look where you want to go, not at what you're scared of.* It really is how you take a corner, row past a post and land a plane.
 - ✓ **He's where "sky pilot" comes from.** The story notes save Pip's American pilot voice, his Southern gentleman act and those two words until a game has a plane in it. Now one does, so Pip gets all three from him, and the flight jacket too. Pip tries the voice once, at the goodbye, badly. The rest of it is saved.
 
@@ -25,22 +27,59 @@ Read and answered by the user on 2026-12-27. **✓** is what he has said yes to 
 - **He can see the murk, but he can't shift it.** Only Pip can do that, which is why he isn't the hero.
 - ✓ **His soft spot: he followed it once, got as far as Lowmere, and turned back.** He was frightened, and he's never told anyone. The map in his hut has one corner folded under. Ask about it and he offers you lemonade.
 
-## The four moments nobody can miss
-Christine wanders, so everything else about him is extra. These four sit on the main path, and they work even if she has never stopped to talk to him.
-1. **Arriving.** While both cousins are welcoming Pip, a red plane comes over very low and the pilot tips his wings to Pip, not to them.
-2. **The Sluice Works.** Before Pip wakes Lodgemoor, he lands to say what he's seen from above: the purple is thickest under the main gate. If they've never met, they meet here.
-3. **The Clog.** He breaks his wing.
-4. **The goodbye.**
+## The seven days
+✓ The user wants him in it more often: "I want Christine to feel him, and to love him." ✓ Tidesend is split into days by its main quests, and the story decides how many each day gets: one each at first, two or three in the middle, Gala Day to itself, and one big thing on the last day, with no supper after it.
+
+**New: which quests go where.** Everything in this table is on the main path, and works even if she has never stopped to talk to him.
+
+| Day | Main quests | Where Tad comes in | That night |
+| --- | --- | --- | --- |
+| 1. Arriving | The jammed gate | Flies over and tips his wings at Pip. Later he lands on the drained harbour, and asks where Pip has been laying his head. | Pip is given a bed, and lies down on the floor next to it. |
+| 2. The bed | The beached barge | At home, with the plane in bits | Supper, a story, and Pip tries the bed. |
+| 3. Splashing about | The drowned huts, and Pip's first race | Builds the kart with him, and cheers for everybody | Pip tells the story this time. It's about the race, and it gets bigger as it goes. |
+| 4. Up in the air | The stilt-lickers, and waking Lodgemoor | Flies Pip to the Sluice Works, and lets him hold the stick | An ordinary one. Nothing happens, and it's lovely. |
+| 5. Gala Day | The Court Gala | On the mud, halfway between the two parties | Marshmallows outside the boat. He nearly tells Pip about the folded corner. |
+| 6. The Clog | The Clog | Breaks his wing | Tad is in Pip's bed, with his feet sticking out of the end. Pip is on the floor next to him. "You've got a bed." / "You're IN it." |
+| 7. The goodbye | Mending the plane, and making the runway | Sends him off | No supper, and nobody to go home to. Firefly pulls the flight jacket over Pip, and doesn't say a word. |
+
+**Why it should work.** Nobody loves a character for his speeches. They love the one who's there every evening with a lamp on. Five good nights is enough to get used to it, and then the last two take it away.
+
+### How a day works
+- ✓ **A day ends when Pip goes home to bed, never on a clock.** Finishing the day's main quests makes home available, and she goes when she's ready.
+- **New: the lamp in Tad's window tells her.** The light moves on a little with each quest, the way it already does in Wickwater, and after the last one it's evening and the lamp is lit.
+- **New: the next main quest opens in the morning,** so she can't miss a night by accident.
+- **New: two quests on one day can be done in either order.** The halfway path, the Floating Market, the Sunken Quarter, Cypress Banks and any more races fit on any day.
+- **New: each night is about a minute,** and Pip can come back and rest his eyes at any other time.
+
+### Two things this changes
+- **New: the drowned huts, the stilt-lickers and one race become main quests.** They were extras. The huts and the stilt-lickers both teach draining, which the Clog needs. The race counts whether she wins or loses.
+- **New: the Sluice Works has to wait for Day 4.** The wet beaver prints point there on the morning of Day 2, and Christine will want to follow them. So the road there is under water, and the only way in is by plane.
+
+## The bed
+✓ The user's idea: Tad gives Pip the first proper bed he's ever slept in. Since the Mouldworks he's been sleeping on the floor, outside.
+
+**The first night.** ✓ Pip doesn't know what to do with it, so he curls up on the floor beside it. Tad doesn't say a word. He just puts the blanket over him.
+
+**The second night.** ✓ Pip tries the bed. **New:** he sits on the very edge and asks what time the bell is. In the Mouldworks a bell got everybody up while it was still dark, and there's no bell outside, which is why he likes it there. Tad says there isn't one. "You get up when you're done."
+
+The rest is **new**:
+- **How it starts:** on the drained harbour, Pip says he sleeps on the floor, and that it's a good floor, because you can't fall off it. Tad gets out a tape measure. He says it's for a shelf.
+- **How Pip ends up there:** the bridge is down, and both cousins want him to stay on their bank. Picking one would be picking a side, so he lies down on the boards in the middle. Tad comes along and asks if he'd like to see the shelf.
+- **What it is:** a small bed on a wing from the first plane Tad ever built, which never flew. There's a real shelf beside it, with a cushion, for Firefly.
+- **Pip still never sleeps.** He rests his eyes, in a bed, with the leaf up. In the morning Tad asks how he slept, and Pip is quite offended.
+- **It stays his.** It's still made up for him after the goodbye.
+
+**It has to be the first bed that's his, not the first bed he's been in.** In Wickwater he can bounce on the enormous bed in the Visitor's Room until he hits the ceiling, and Christine may well remember doing it. He's also rested his eyes in Pellicott's crate, and the first game ends with him under a borrowed blanket. All of those belonged to somebody else, which makes this one better.
 
 ## Where else he turns up
-One short scene each, in any order. None of them mentions another.
+These are extras for whoever wanders, and nothing depends on them. One short scene each, in any order. None of them mentions another.
 
 | Place | What he's up to |
 | --- | --- |
-| The Divide | At home in the garage. Helps Pip build a kart, and offers a driving lesson. |
+| The Divide | At home in the garage. Helps Pip build a kart, and offers a driving lesson. Something under a sheet in the corner is "a shelf". |
 | Croaksworth's Reach | Has landed on the Archduke's hedge, and is paying for it by listening to all his titles. |
 | Spawnbury's Strand | Bringing back the Duchess's lampshade. His propeller blew it off. |
-| The Court Gala | The only guest both cousins invited. He stands on the mud exactly halfway between the parties. |
+| The Court Gala | The only guest both cousins invited. He stands on the mud exactly halfway between the parties, and he's there all day before the marshmallows. |
 | Floating Market | Landed on it by mistake. Then it moved. He can't swim, so he's shopping until it moves back. |
 | Bell Tower Quay | Sets his watch by the tide bell. A good place for the rowing lesson. |
 | Sunken Quarter | Won't come down the steps. Goes quiet if anybody says "Lowmere". |
@@ -49,8 +88,8 @@ One short scene each, in any order. None of them mentions another.
 ## The lessons
 Driving, then boats, then flying. He counts them himself ("lesson one") whichever she finds first.
 - **Driving** is the only one that has a game behind it today. It fits before the race in The Divide, and he never makes her take it.
-- **Boats and flying are ideas only.** If neither is ever built, he still works: one driving lesson, a ride in the back seat, and the flight out as a scene.
-- **The flying lesson has one trick.** At the end he mentions that he let go of the stick ages ago.
+- **New: the flying lesson is on the main path,** on Day 4. The goodbye only works if Pip has sat in that plane before. It's a scene with one thing to do in it, not a game. From up there Pip sees for himself that the purple all runs one way.
+- **Boats are an idea only.** If the rowing lesson is never built, he still works.
 
 ## The wing
 **The user's idea:** he breaks it trying to save Pip. ✓ It happens at the Clog.
@@ -59,6 +98,7 @@ Driving, then boats, then flying. He counts them himself ("lesson one") whicheve
 - **Why he can't follow:** he can't hold the stick with a broken wing. The back seat is gone, and what's left of the plane will lift one small person. The wave has washed out the road, and he can't swim. He says he'll be right behind them. Firefly looks at the wing, and doesn't say anything.
 
 ## The goodbye
+- **New: the garage key is also the key to his bed.** "It'll be made up."
 - **The whole town mends the plane,** in the same garage where Pip built his kart. Nettle patches it with odd socks. The Archduke gives a flag for one wing and the Duchess gives one for the other, and nobody tells either of them.
 - **Pip makes the runway.** He drains the far channel, and its flat bed is long enough to take off from. The cousins argue about which of them opened it. (That argument at the far sluice is already in the road plan.)
 - He gives Pip his flight jacket and the map, with the corner unfolded, and tells him the truth about it. He gives him the garage key as well, so Pip can still build and race whenever he comes back.
@@ -67,6 +107,7 @@ Driving, then boats, then flying. He counts them himself ("lesson one") whicheve
 
 ## After that
 - **He comes back at Lowmere.** When the general has put out all the lamps with his fog and everybody Pip helped turns up, there's an engine overhead. He has walked to Tendwell, dug the plane out of the hedge and flown to the one place he swore he'd never go. His propeller blows the fog off the lamps. That's all he does. The fight is still Pip's.
+- **New: that night there are no beds.** Everybody's on the floor, outside. Pip has saved Tad a place on it. "It's a good floor. You can't fall off it."
 - **The credits already have the last beat:** Pip in a biplane and a flight jacket, saying "see you soon, sky pilot". Now we'll know where he got all of it.
 
 ## His name
@@ -91,16 +132,23 @@ It's always "this fine mornin'", whatever time it is. That greeting is the one P
 - **After the Clog:** Pip: "You got hurt because of me." / "No, sir. I looked where I wanted to be, and it was right there next to you."
 - **The goodbye:** "Anybody can fly a plane. A sky pilot's the one you look up for, when you need somebody to come." / Pip: "...I've got one of those. She's in my dreams." / "Then you go find her, Young Master Pip."
 
-## ✓ What to be careful of
+## What to be careful of
+✓ The user agreed to the first two and the last one.
+
 1. **The wing is the second time a friend gets hurt for Pip.** Firefly was whipped for him. It only works if the story knows that, so Firefly is the one who sits with him afterwards. It also has to happen however well Christine fights, so it's never her fault.
 2. **Keep the flying small.** The story notes save a flying game for later, where Pip teaches the player in the user's own voice. One lesson and one flight here sets that up. A whole flying game here would spend it.
-3. **He can't be on every adventure.** Firefly is Pip's partner. He turns up, says something worth hearing, and flies off.
-4. **He never races, and never picks a team.** He'd win, and then he'd be in the feud. He teaches, and he cheers for everybody.
+3. **New, and it replaces "he can't be on every adventure": he's there before and after, never in the middle.** He can bring Pip to the trouble and he can have supper on when it's over. He never solves it for him, or Pip stops being the hero. The Clog is the one time he steps into the middle, and that's why it costs him.
+4. **New: Firefly mustn't lose her place.** She's been beside Pip since the Mouldworks. She's in every one of the seven days, she gets her own shelf, and on the last night she's the one with the blanket.
+5. **New: Pip never sleeps, not even here.** (DECISIONS, 2026-12-23.)
+6. **He never races, and never picks a team.** He'd win, and then he'd be in the feud. He teaches, and he cheers for everybody.
 
 ## For whoever builds it
 - His lines for The Divide are agreed and written: `lines/tad.txt`. Where they differ from the samples above, that file wins.
 - Nothing here is approved to build, model or pay for. In The Divide he'd need one character model, a plane and a babble voice.
-- Moment 1 adds to `dv_arrive` in `lines/divide.txt`, which is agreed: get a yes on the change first.
+- Day 1 belongs to the Jammed Gate quest (`scripts/towns/divide_quest.gd`): the flypast adds to `dv_arrive`, the landing comes after `dv_drain`, and the bed comes after `dv_gate_cousins` and before `dv_morning_after`. Those are agreed scenes, so get a yes on the lines first.
+- Every night needs to see his face and the inside of the boat. In the garage today he is only a pair of feet.
+- The day moving on by quests is built for Wickwater (DECISIONS, 2026-12-23, THE-289).
+- Pip at rest: `../recipes/pip-loops.md`, and `rest on` in a cutscene. Never asleep (DECISIONS, 2026-12-23).
 - The garage itself (parts, how a kart is built) is designed on the racing page, `tidesend-racing.md`. This page only says whose it is and why. That page has him lend Pip a red kart and explain each part in his own words, so those lines are his to be written.
 - The Gala ends with Tad and Pip toasting marshmallows at sundown, the last quiet moment before the wing (pencilled in 2026-12-27): `gala-day.md`.
 - The gala line (DECISIONS, 2026-12-16) becomes family gossip about somebody Pip already knows, not news about a stranger.
