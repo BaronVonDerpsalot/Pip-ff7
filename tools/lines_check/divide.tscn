@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/lines_check/divide.gd" id="1"]
+
+[node name="DivideLines" type="Node"]
+script = ExtResource("1")
