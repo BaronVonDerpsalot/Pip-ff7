@@ -1,6 +1,6 @@
 # Racing in Tidesend, on one page
 
-Proposed 2026-12-27 for the user to correct. That racing is part of Tidesend is his decision; how it shows, below, is not agreed yet. He reads and edits it as a Claude Doc: https://claude.ai/artifact/3darAbH8sjz7ocDqDqGjuH (THE-355)
+Proposed 2026-12-27 for the user to correct. Agreed so far: racing is part of Tidesend, and one full race in The Divide is built and judged before any other track (THE-357). The rest, below, is not agreed yet. He reads and edits it as a Claude Doc: https://claude.ai/artifact/3darAbH8sjz7ocDqDqGjuH (THE-355)
 
 **In one line:** the cousins are fighting over who comes first, so the town settles it the only sensible way, with a race.
 
@@ -37,7 +37,7 @@ The test is simple: does Christine ask for another go before anyone offers her o
 
 ## Where I'd push back
 1. **Try it on the TV next.** The test drive was amazing on the phone. Casting to the TV adds a delay nobody has measured yet, and that decides how forgiving the steering has to be.
-2. **One race first.** Build one full race on The Divide's lap and judge that before making another track. If it's amazing, every district can earn one. If it's only good, four are plenty: The Divide, one on each cousin's home ground, and the Cup.
+2. **One race first (agreed).** Build one full race on The Divide's lap and judge that before making another track. If it's amazing, every district can earn one. If it's only good, four are plenty: The Divide, one on each cousin's home ground, and the Cup.
 3. **The story never waits on winning.** Christine wanders off the main path, and some people hate racing games. Win, lose or skip, the story carries on.
 4. **Keep it Tidesend's.** Later regions can have the shape, and perhaps one race. If every region is about racing, none of them is.
 5. **Racing doesn't mend the feud.** That belongs to the Halfway Path, where the cousins finally stand on the same plank.

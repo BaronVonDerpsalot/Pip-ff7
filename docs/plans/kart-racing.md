@@ -1,6 +1,6 @@
 # Kart racing on a real circuit in Tidesend: can it be done, and how
 
-Planning only, 2026-12-25. A proposal for the user to correct: nothing here is decided until it has a line in `docs/DECISIONS.md`, and nothing is built. The user's question: "kart racing. A real circuit in a real part of the next region. Can it be done?"
+Planned 2026-12-25. Only what has a line in `docs/DECISIONS.md` is decided. Built so far: the test drive. Next: the race in The Divide, from the build brief below. The user's question: "kart racing. A real circuit in a real part of the next region. Can it be done?"
 
 **Answer: yes.** We already have most of the parts. Two things decide whether it is good: that part of Tidesend is laid out as a racetrack first and a town second, and the steering has to survive the delay of casting a phone to a TV.
 
@@ -51,11 +51,51 @@ The twist comes from Tidesend's own canon (DECISIONS 2026-12-16), where the bell
 ## Order of work
 1. **Test drive, before any of Tidesend is drawn.** A plain kart with Pip in it and no rivals, on two tracks: a first grey-box draft of the lap, for the feel, and a 237 m loop of real streets round Market Square, Dumpling Quarter and Awning Maze in Wickwater, for speed among real houses. Reached from the debug menu only. It comes as a PC copy and an Android copy, with the frame rate written to a log. This answers risks 1 to 3 and tells us the road width and corner sizes the lap needs. One thread, Opus 5.6 at medium. No Meshy or RunPod: a kart made of boxes stands in. Built 25 Dec: `docs/recipes/kart.md`. **The user's verdict, 2026-12-27:** "I tried karting on mobile, and it was amazing." Which lap, which phone and what frame rate aren't noted, and casting to the TV is untried.
 2. **Design the lap with the user, before that part of Tidesend is laid out.** The lap is a short list of numbers (bends, widths, hills), as zorbing's hill is, so a change is quick to drive again. It is driven in grey boxes until the user says it plays beautifully. Then the rest of the area is planned round it, and its shape is fixed.
-3. **The race (MVP), once those streets stand in 3D:** three laps, three rivals, boost, the tide turning, easy mode, skip. One or two threads.
+3. **The race, once those streets stand in 3D.** The first is The Divide's: the build brief below.
 4. **Polish**, after the user has played it (`docs/recipes/staged-build.md`): proper karts, a kart per character, crowd, music, time trial with a ghost of her best lap. Karts from Meshy cost about 15 credits each at the last measured price, so about 60 for four. That needs the user's yes.
 
 Done looks like: the user drives three laps from a talk with the host, on the PC and on the phone, at a steady 30 fps or better on the phone, and wants another go.
 
+## Build brief: the race in The Divide
+THE-357. One thread, Opus 5.6 at medium. **Don't start until The Divide's scenery is on main.** Read `../recipes/kart.md`, `../recipes/town-map.md` and
+`../recipes/staged-build.md` first. No paid models: box karts, and the villagers there already are.
+
+**The user said yes to (2026-12-27):** one full race on The Divide's lap, tuned until he doesn't want to put it down, before any other track.
+If it gets there, there is no limit on tracks. The plan he said yes to names five things:
+- **Rivals with grudges.** They block, boast, make mistakes, and remember what you did to them last race.
+- **A track that changes mid-race.** The bell rings, the tide comes in, and the short cut becomes harbour.
+- **One trick, easy to learn and hard to master.** A fart boost out of a drift: hold it longer for more, too long and you spin.
+- **A different reason to race each time** (a delivery, a chase, a duel, a relay). That is for the tracks after this one.
+- **It matters.** Winning changes the town: flags, gossip, who is smug at the bakery.
+
+**Suggested, not agreed** (`tidesend-racing.md`, still with him): the Tide Cup and its backstory, boats on wheels, the cousins' servants as the
+rivals, Tolliver as steward, a leap off the bluff, a ghost of your best lap. Build so these can change: names, colours and lines in data. Check
+that page and `DECISIONS.md` for his answer before writing any line.
+
+**What is there already**
+- The driving: `scripts/kart/kart_body.gd`. **He called it amazing, so don't change its numbers.** The spin and the longer boost are new: put them
+  behind a switch, and let him feel both.
+- The lap: 621 m, only once the gate is freed. `tools/town_map/lap.py` finds it, and `best(map)[0]["ring"]` in it is the line, a point every 2 m, to
+  start `data/kart/divide.json` from. Run the checker again first: the scenery may have moved things.
+- The race rules, and rivals that keep a pace along a line: `scripts/barrow_race.gd`. Laps, countdown, card and touch buttons: `kart_game.gd`.
+- `kart_place.gd` clears the streets, but it was written for Wickwater's builder. The Divide runs on `scripts/towns/` (`TownGround.height`,
+  `set_tide`, `free_gate`), so expect to write its host.
+
+**What is new, hardest first**
+1. Rivals that overtake, block and make mistakes, and stay close without looking as if they cheat. By sums along the line, no physics.
+2. A short cut. `KartCourse` knows one line, so it needs a branch that still counts how far round everyone is. The Mud Cut as drawn is 152 m
+   against the West Front's 172, and 3.5 m wide: too narrow, and hardly worth taking. Agree a better line with whoever owns the map.
+3. The tide coming in during a race, with nobody trapped: whoever is on the harbour floor when it turns is washed back to the road.
+
+**Order**
+1. The lap with nobody on it, driven by the bot, then by him. Move bends now, while it is cheap.
+2. Three rivals. Then the tide and the short cut. Then the spin.
+3. A host to talk to, easy mode, and a skip. Win, lose or skip, the story carries on (suggested).
+4. One thing in the town that changes when he wins. The rest of "it matters" goes in the polish issue, which this thread must make.
+
+**Done when:** a bot finishes three laps against the rivals at both tides without getting stuck; it holds 30 fps or better on the phone; the PC and
+phone copies are with him; and he wants another go. Ask which device he raced on, and whether he has tried it cast to the TV: that delay is
+still unmeasured, and easy mode's steering help depends on it.
+
 ## Open for the user
-- Build one full race on The Divide's lap first (621 m, `../recipes/town-map.md`), and judge it before any other track? Proposed 2026-12-27, no answer yet. The user is open to more tracks only if karting is amazing.
 - The Tide Cup idea and its route: right, or somewhere else? The brief above settles real streets, barricades and track first; the tide and the place are only proposals.
