@@ -217,19 +217,9 @@ func _sample(passed: float) -> void:
 		pos = Vector3(flat.position.x / 100.0, 0.0, flat.position.y / 100.0)
 
 	var room: Variant = scene.call("room_in") if scene.has_method("room_in") else null
-	var place := _words(id.trim_suffix("_3d"))
 	var hud: Variant = scene.get("_map_hud")
-	if hud != null and pip != null:
-		var data: WorldMapData = hud.data
-		var at := Vector2(pos.x, pos.z)
-		var district := String(data.district(data.district_at(at)).get("name", ""))
-		var square := data.place_name_at(at)
-		place = district if district != "" else "Open country"
-		if square != "" and square != district:
-			place += ", " + square
+	var place := place_of(scene)
 	var inside: bool = scene.get("_interior_open") == true
-	if inside and scene.get("_room") != null and scene.get("_room").room != null:
-		place = "Inside " + _words(((scene.get("_room").room as Node).get_script() as Script).resource_path.get_file().get_basename())
 
 	var moved := 0.0
 	if pos != Vector3.INF and _last_pos != Vector3.INF:
@@ -303,6 +293,26 @@ func _sample(passed: float) -> void:
 		"quests": quests, "offered": missed, "talk": _talk, "pos": _round(pos), "scene": id,
 		"played": _span(GameState.play_seconds()), "fps": Engine.get_frames_per_second(),
 	}
+
+
+## Where Pip is, in words: the district and square, the room, or the scene's own name.
+static func place_of(scene: Node) -> String:
+	if scene == null:
+		return ""
+	var place := _words(scene.scene_file_path.get_file().get_basename().trim_suffix("_3d"))
+	var hud: Variant = scene.get("_map_hud")
+	var pip := scene.get("_pip") as Node3D
+	if hud != null and pip != null:
+		var data: WorldMapData = hud.data
+		var at := Vector2(pip.position.x, pip.position.z)
+		var district := String(data.district(data.district_at(at)).get("name", ""))
+		var square := data.place_name_at(at)
+		place = district if district != "" else "Open country"
+		if square != "" and square != district:
+			place += ", " + square
+	if scene.get("_interior_open") == true and scene.get("_room") != null and scene.get("_room").room != null:
+		place = "Inside " + _words(((scene.get("_room").room as Node).get_script() as Script).resource_path.get_file().get_basename())
+	return place
 
 
 func _on_quest_started(quest: String) -> void:

@@ -40,6 +40,7 @@ func _ready() -> void:
 		DebugMenu.add_key()
 		ReviewList.install.call_deferred(get_tree())
 		Companion.install(self)
+		DialogueNotes.install(self)
 	_veil = ColorRect.new()
 	_veil.color = Color(0, 0, 0, 0)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE

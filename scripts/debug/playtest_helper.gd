@@ -136,9 +136,11 @@ func _build_ui() -> void:
 # --- Input ---
 
 func _input(event: InputEvent) -> void:
-	if event.is_echo():
-		return
+	if event.is_echo() or DialogueNotes.is_open():
+		return  # typing a note on a line mustn't mark, write the report or hide the note
 	if event.is_action_pressed(KEY_ACTION_MARK):
+		if DialogueNotes.takes(event):
+			return  # somebody was just talking: it is a note on that line (DialogueNotes)
 		# RB is the debug menu's x10 modifier while it is open; a key press still marks.
 		if DebugMenu.is_open() and event is InputEventJoypadButton:
 			return
@@ -312,7 +314,7 @@ func _woken_count() -> int:
 func _overlay_lines() -> Array[String]:
 	var scene := get_tree().current_scene
 	var lines: Array[String] = []
-	lines.append("PLAYTEST  %s   K mark · P report · H note" % _clock_text(_now()))
+	lines.append("PLAYTEST  %s   K / RB mark (note a line, after talk) · P report · H note" % _clock_text(_now()))
 	lines.append("%s" % _screen_name())
 	if scene:
 		lines.append(scene.scene_file_path.trim_prefix("res://"))
