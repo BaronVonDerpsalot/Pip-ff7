@@ -11,6 +11,7 @@ METRES = 4.0                       # how much plank one full row of the picture 
 
 class Kit:
     def __init__(self, seed=1, crook=1.0, skin=None):
+        self.thrift = False                                          # a big block: its boards bend less, and it costs about a sixth less
         self.r, self.crook, self.skin = random.Random(seed), crook, skin or {}
         self.verts, self.faces, self.uvs = [], [], []
         self.bare = set()                    # faces with no ink line: leaves, which are drawn from both sides
@@ -58,6 +59,8 @@ class Kit:
         tide = tide or up
         d = p1 - p0
         length = d.length
+        if self.thrift:
+            segs = min(segs, 1 if length < 3.5 else 2)
         d.normalize()
         n = V(face)
         n = (n - d * n.dot(d)).normalized()
@@ -152,7 +155,7 @@ class Kit:
                     m = "dark" if flip else mat
                     self.quad(idx, [self.uv(m, u0 + L * at[q][0] / segs, at[q][1] / cols) for q in idx])
 
-    def poly(self, points, mat, thick=0.0, towards=(0, -1, 0)):
+    def poly(self, points, mat, thick=0.0, towards=(0, -1, 0), edge="dark"):
         """A flat shape (a sign, a fish, a pane) facing `towards`, with a back and an edge if it is thick."""
         points, mat, t = [V(p) for p in points], self.row(mat), V(towards).normalized()
         area = V((0, 0, 0))
@@ -173,7 +176,7 @@ class Kit:
         if thick:
             self.verts += [p - t * thick for p in points]
             self.quad([base + n + i for i in reversed(range(n))], list(reversed(q)))
-            e = self.uv("dark", 0.3, 0.5)
+            e = self.uv(self.row(edge), 0.3, 0.5)
             for i in range(n):
                 m = (i + 1) % n
                 self.quad((base + m, base + i, base + n + i, base + n + m), [e] * 4)

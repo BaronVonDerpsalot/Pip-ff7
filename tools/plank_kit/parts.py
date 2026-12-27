@@ -140,6 +140,54 @@ def stairs(k, a, b, wide=0.8):
         k.beam(p - V((0, wide / 2 + 0.05, 0)), p + V((0, wide / 2 + 0.05, 0)), 0.27, 0.05, "deck", face=(0, 0, 1), segs=1)
 
 
+def spiral(k, c, z0, z1, r=0.95, turns=1, way=math.pi, hood=True, foot=None):
+    """A stair wound round a mast from z0 to z1. `way` is the side it steps off at, in radians; a whole number of turns a floor
+    brings every floor off at that same side. `foot` is how low the mast goes."""
+    c = V(c)
+    n = round((z1 - z0) / 0.25)
+    at = lambda f, q, up=0.0: V((c.x + math.cos(way + math.tau * turns * (f - 1)) * q, c.y + math.sin(way + math.tau * turns * (f - 1)) * q, z0 + (z1 - z0) * f + up))
+    top = z1 + (2.15 if hood else 1.0)
+    low = z0 - 0.1 if foot is None else foot
+    b = 0.08 * k.crook
+    k.tube([(c.x, c.y, low), (c.x + b, c.y, z0 + (z1 - z0) * 0.5), (c.x - b * 0.4, c.y + b * 0.5, top)], [0.15, 0.125, 0.1], "trim", sides=7)
+    half = 0.5 / n * 0.96
+    for i in range(1, n + 1):
+        f = i / n
+        k.poly([at(f - half, 0.08), at(f - half, r + k.j(0.04)), at(f + half, r + k.j(0.04)), at(f + half, 0.08)], "deck", thick=0.08, towards=(0, 0, 1), edge="deck")
+        if i % 2 and i < n:                                          # not the step you leave by
+            k.beam(at(f, r - 0.05), at(f, r - 0.02, 0.78), 0.07, 0.07, "trim", segs=1)
+    m = round(turns * 9)
+    k.tube([at(1.2 / n + (1 - 2.4 / n) * i / m, r - 0.02, 0.8 + k.j(0.025)) for i in range(m + 1)], 0.05, "deck", sides=4)
+    if hood:
+        k.tube([(c.x, c.y, top - 0.3), (c.x + b, c.y, top + 0.12), (c.x + b * 2, c.y, top + 0.85)], [r + 0.3, r * 0.55, 0.04], "roof", sides=9, cap="dark")
+        for i in range(3):
+            a = way + 0.9 + math.tau * i / 3
+            k.beam((c.x, c.y, top - 0.75), (c.x + math.cos(a) * r, c.y + math.sin(a) * r, top - 0.2), 0.07, 0.07, "trim", segs=1)
+
+
+def number(k, c, n):
+    """The address, for a postman who can only count: a plate with that many strokes on it."""
+    x, y, z = c
+    k.beam((x - 0.16, y - 0.05, z), (x + 0.16, y - 0.05, z + k.j(0.04)), 0.2, 0.03, "cream_dot", segs=1, skip="b")
+    for i in range(n):
+        q = x + (i - (n - 1) / 2) * 0.055
+        k.poly([(q - 0.012, y - 0.075, z - 0.06), (q + 0.012, y - 0.075, z - 0.06), (q + 0.02, y - 0.075, z + 0.06), (q - 0.004, y - 0.075, z + 0.06)], "ink", towards=(0, -1, 0))
+
+
+def post_rack(k, c, cols, rows):
+    """Everybody's letters, in one place, on two sticks."""
+    x, y, z = c
+    w = cols * 0.3
+    for sx in (-1, 1):
+        k.beam((x + sx * w / 2, y, z), (x + sx * w / 2 + k.j(0.06), y, z + 0.75 + rows * 0.24), 0.08, 0.08, "trim", segs=1)
+    for i in range(cols):
+        for j in range(rows):
+            u, v = x - w / 2 + (i + 0.5) * 0.3, z + 0.72 + j * 0.24
+            k.beam((u - 0.13, y - 0.04, v), (u + 0.13, y - 0.04, v + k.j(0.02)), 0.21, 0.22, k.r.choice(["teal", "coral", "mustard", "cream", "green"]), segs=1, skip="b")
+            k.poly([(u - 0.08, y - 0.16, v + 0.02), (u + 0.08, y - 0.16, v + 0.02), (u + 0.08, y - 0.16, v + 0.05), (u - 0.08, y - 0.16, v + 0.05)], "ink", towards=(0, -1, 0))
+    k.sheet((x - w / 2 - 0.12, y + 0.16, z + 0.72 + rows * 0.24 + 0.06), V((0, -0.46, -0.1)), V((w + 0.24, 0, k.j(0.05))), "roof")
+
+
 # --- Walls. A gap is an opening in a front wall: (x0, x1, z0, z1), z up from the floor
 
 def shell(k, h, gaps=()):

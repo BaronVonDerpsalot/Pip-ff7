@@ -1,5 +1,6 @@
 """Tidesend's houses, each a page of parts from parts.py in another order. `water` stands one on stilts, else it sits on land.
 Metres; the front faces -y (+z in Godot)."""
+import math
 from mathutils import Vector
 from kit import Kit
 from parts import *
@@ -430,7 +431,207 @@ def privy(k, z):
     k.beam((-0.75, -1.1, z), (-0.75, -1.1, z + 1.32), 0.08, 0.08, "trim", bow=0.03)
 
 
-HOUSE_FNS = {f.__name__: f for f in (shack, two_storey, corner, shop, row, boathouse, lookout, hut, winch_house, grand, houseboat, privy)}
+# --- Big shared blocks: several front doors to a floor
+
+FRONT_DOORS = ("teal", "coral", "mustard", "green", "red", "cream", "brown")
+
+
+def homes(k, d, z, xs, first, step, skip=()):
+    """A floor of front doors along the wall at y = -d: each a door, its number, a window, and somebody's idea of cheerful."""
+    face = {"w": 99, "front": -d - 0.02, "back": d, "deck": z, "prof": flat(99, z + 2.1)}
+    for i, x in enumerate(xs):
+        if i in skip:
+            continue
+        side = 1 if (i + first) % 3 else -1                          # some are the other way round
+        door(k, face, x - side * step * 0.24, w=0.78, tall=1.55, mat=FRONT_DOORS[(i * 3 + first * 2 + k.r.randrange(2)) % 7])
+        number(k, (x - side * step * 0.24, -d - 0.1, z + 1.9), i + 1)
+        window(k, (x + side * step * 0.26, -d - 0.05, z + 1.12), (0, -1, 0), w=0.58, tall=0.58, shutters=(i + first) % 2, box=(i * 2 + first) % 5 == 0)
+
+
+def other_wall(k, on):
+    """From here on the walls wear the skin's odd colour: a floor somebody added later, with what paint they had."""
+    k.skin = {"own": k.skin["wall"], **k.skin}
+    k.skin["wall"] = k.skin["odd"][0] if on else k.skin["own"]
+
+
+def gallery(k, x0, x1, d, z, out=1.15, gap=None):
+    """A shared walkway along the front, with a way through the rail where the stair arrives."""
+    deck(k, x0, x1, -d - out, -d + 0.05, z)
+    y = -d - out + 0.09
+    if gap is None:
+        railing(k, x0 + 0.08, x1 - 0.08, y, z)
+    else:
+        for a, b in ((x0 + 0.08, gap[0]), (gap[1], x1 - 0.08)):
+            if b - a > 0.4:
+                railing(k, a, b, y, z)
+
+
+def props_up(k, x0, x1, y, low, high, n):
+    for i in range(n):
+        x = x0 + (x1 - x0) * i / (n - 1)
+        k.beam((x + k.j(0.07), y, low), (x + k.j(0.07), y, high - 0.1), 0.13, 0.13, "trim", bow=0.02)
+        if 0 < i < n - 1:
+            k.beam((x, y, high - 0.55), (x + 0.42, y, high - 0.16), 0.08, 0.07, "trim", segs=1)
+
+
+def tenement(k, z):
+    """Fifteen front doors: three floors of five, a walkway to each, and a stair wound round a mast at the end."""
+    k.thrift = True
+    step, n, d, tall = 2.05, 5, 1.55, 2.2
+    half = step * n / 2
+    end = half + 2.35
+    stilts(k, -half - .25, end, -d - 1.35, d + .2, z)
+    deck(k, -half - .25, end, -d - 1.35, d + .2, z)
+    ladder(k, -step, -d - 1.4, z)
+    start = k.mark()
+    xs = [-half + step * (i + 0.5) for i in range(n)]
+    for f in range(3):
+        base, last = z + tall * f, f == 2
+        other_wall(k, f == 1)
+
+        def fill(h, base=base, f=f, last=last):                      # in the wing's own frame: its front is the end of the block
+            window(k, (0.1, h["front"] - 0.03, base + 1.1), (0, -1, 0), shutters=f % 3)
+            if f != 1:
+                window(k, (-0.1, h["back"] + 0.03, base + 1.1), (0, 1, 0), w=0.6, shutters=0)
+            for i in range(f % 2, n, 2):
+                window(k, (h["w"] + 0.03, -half + step * (i + 0.5), base + 1.1), (1, 0, 0), w=0.6, shutters=(i + f) % 3)
+            if last:
+                roof_moss(k, h, -0.8, 2.6, 0.5)
+                roof_moss(k, h, 0.9, -1.8, 0.45)
+                moss_along(k, h, -1, (-3.9, 0.7, 3.2), 0.6)
+        wing(k, d + 0.05 * f, half + 0.04 * f, base, gable(d + 0.05 * f, 2.1, 2.1, 3.3, 0.1) if last else flat(d + 0.05 * f, tall - 0.04), turn=90, at=((0, 0.28, -0.12)[f] * k.crook, 0), top=last, fill=fill, sag=0.6)
+        homes(k, d + 0.05 * f, base, xs, f, step)
+        if f:
+            gallery(k, -half - 0.1, half + 0.45, d, base)
+            props_up(k, -half + 0.05, half + 0.3, -d - 1.03, base - tall, base, 5)
+    flue = {"prof": [(-99, z + tall * 2 + 2.6), (99, z + tall * 2 + 2.6)]}
+    for x in (-3.2, 0.6, 3.6):
+        stovepipe(k, flue, x, 0.55)
+    spiral(k, (half + 1.35, -d - 0.45, 0), z, z + tall * 2, turns=2, foot=-4.0 if z < 1 else -1.0)
+    washing(k, (-half + 0.6, -d - 1.2, z + tall + 0.7), (-half + 2.6, -d - 1.2, z + tall + 0.72))
+    washing(k, (1.0, -d - 1.2, z + tall * 2 + 0.7), (3.0, -d - 1.2, z + tall * 2 + 0.72))
+    
+    def attic(h):
+        window(k, (0, h["front"] - 0.03, h["deck"] + 1.45), (0, -1, 0), w=0.7, box=True)
+        lamp(k, h, -1, 0.35)
+    wing(k, 0.8, 1.0, z + tall * 2 + 1.7, gable(0.8, 1.75, 1.75, 2.45, 0.05), at=(-1.4, -0.75), fill=attic, over=0.35, eave=0.3)     # and somebody in the roof
+    lean(k, start, z, 7.7, by=0.72)
+    railing(k, -half - 0.15, -step - 0.7, -d - 1.25, z)
+    post_rack(k, (half - 0.55, -d - 1.05, z), 5, 3)
+
+
+def longhouse(k, z):
+    """Eight front doors under one great barn roof, and the stair out in the middle where everybody can see who comes home."""
+    k.thrift = True
+    step, n, d, tall = 2.2, 4, 1.7, 2.25
+    half, out = step * n / 2, 1.1
+    mast = -d - out - 0.95
+    stilts(k, -half - .3, half + .3, mast - 0.75, d + .2, z)
+    deck(k, -half - .3, half + .3, mast - 0.75, d + .2, z)
+    ladder(k, -1.75, mast - 0.8, z)
+    start = k.mark()
+    xs = [-half + step * (i + 0.5) for i in range(n)]
+    for f in range(2):
+        base = z + tall * f
+
+        def fill(h, base=base, f=f):
+            window(k, (0, h["front"] - 0.03, base + 1.1), (0, -1, 0), shutters=2 - f, box=not f)
+            window(k, (0, h["back"] + 0.03, base + 1.1), (0, 1, 0), shutters=f)
+            for i in range(n):
+                if (i + f) % 2:
+                    window(k, (h["w"] + 0.03, -half + step * (i + 0.5), base + 1.1), (1, 0, 0), w=0.65, shutters=1)
+            if f:
+                for y, q in ((h["front"] - 0.03, -1), (h["back"] + 0.03, 1)):
+                    porthole(k, (0, y, base + 2.75), (0, q, 0), 0.3)
+                roof_moss(k, h, -0.9, -1.7, 0.55)
+                roof_moss(k, h, 1.0, 2.4, 0.5)
+                moss_along(k, h, -1, (-3.4, -1.0, 2.6), 0.6)
+        wing(k, d + 0.06 * f, half + 0.05 * f, base, barn(d + 0.06, 2.1, 3.95) if f else flat(d, tall - 0.04), turn=90, top=bool(f), fill=fill, sag=0.7)
+        homes(k, d + 0.06 * f, base, xs, f + 1, step)
+    up = z + tall
+    gallery(k, -half - 0.1, half + 0.1, d, up, out, gap=(-0.5, 0.5))
+    props_up(k, -half + 0.05, half - 0.05, -d - out + 0.12, z, up, 6)
+    spiral(k, (0, mast, 0), z, up, turns=1, way=math.pi / 2, foot=-4.0 if z < 1 else -1.0)
+    flue = {"prof": [(-99, up + 3.3), (99, up + 3.3)]}
+    for x in (-2.6, 1.7):
+        stovepipe(k, flue, x, 0.5)
+    fish_vane(k, (3.9, 0, up + 3.95))
+    washing(k, (1.2, -d - out + 0.02, up + 0.72), (3.4, -d - out + 0.02, up + 0.74))
+    lean(k, start, z, 6.2, side=-1, by=0.8)
+    post_rack(k, (2.6, mast - 0.3, z), 4, 2)
+    railing(k, 1.2, half + 0.15, mast - 0.66, z)
+
+
+def flight(k, x, y0, y1, z0, z1, side):
+    """A stair up an end wall, from y0 to y1, standing out at `side`."""
+    start = k.mark()
+    stairs(k, (0, 0, z0), (abs(y1 - y0), 0, z1), 0.85)
+    m = 1 if y1 > y0 else -1                                         # turned so its rail is on the outside
+    k.bend(start, lambda p: (x + side * -p.y, y0 + m * p.x, p.z))
+
+
+def warren(k, z):
+    """Four floors, and the stair goes round and round the outside of the house to reach them."""
+    k.thrift = True
+    step, n, d, tall = 2.1, 4, 2.15, 2.15
+    half, out = step * n / 2, 1.1
+    wide = half + 1.15
+    stilts(k, -wide, wide, -d - 1.3, d + 1.2, z)
+    deck(k, -wide, wide, -d - 1.3, d + 1.2, z)
+    ladder(k, 0.0, -d - 1.35, z)
+    start = k.mark()
+    xs = [-half + step * (i + 0.5) for i in range(n)]
+    for f in range(4):
+        base, last = z + tall * f, f == 3
+        w = d + 0.04 * f
+        other_wall(k, f == 1)
+
+        def fill(h, base=base, f=f, last=last):
+            for y in (-1.0, 1.0):
+                if f % 2:
+                    window(k, (y, h["front"] - 0.03, base + 1.15), (0, -1, 0), w=0.6, shutters=1)
+                    window(k, (y, h["back"] + 0.03, base + 1.15), (0, 1, 0), w=0.6, shutters=1)
+            for i in range(f % 2, n, 2):
+                window(k, (h["w"] + 0.03, -half + step * (i + 0.5), base + 1.1), (1, 0, 0), w=0.65, shutters=f % 3)
+            if last:
+                roof_moss(k, h, -1.2, 1.6, 0.55)
+                roof_moss(k, h, 1.1, -1.5, 0.5)
+                moss_along(k, h, -1, (-2.8, 1.9), 0.6)
+        wing(k, w, half + 0.03 * f, base, gable(w, 2.0, 2.0, 3.5, -0.15) if last else flat(w, tall - 0.04), turn=90, at=((0, -0.22, 0.2, -0.05)[f] * k.crook, 0), top=last, fill=fill, sag=0.7)
+        if f == 2:                                                   # its doors are round the back: windows here
+            for i, x in enumerate(xs):
+                window(k, (x, -w - 0.05, base + 1.1), (0, -1, 0), w=0.8, shutters=2 - i % 3, box=i in (1, 2))
+        else:
+            homes(k, w, base, xs, f, step)
+    for f, back in ((1, False), (2, True), (3, False)):              # landings: front, back, front
+        base = z + tall * f
+        mark = k.mark()
+        gallery(k, -wide, wide, d, base, out)
+        props_up(k, -half + 0.05, half - 0.05, -d - out + 0.12, base - (tall if f == 1 or back else tall * 2), base, 4)
+        if back:
+            for x in (-1.6, 1.4):
+                door(k, {"front": -d - 0.12, "deck": base}, x, mat="mustard" if x < 0 else "teal")
+            k.bend(mark, lambda p: (-p.x, -p.y, p.z))
+    e = half + 0.62
+    flight(k, -e, d + 0.3, -d - 0.05, z, z + tall, -1)
+    flight(k, e, -d - 0.05, d + 0.1, z + tall, z + tall * 2, 1)
+    flight(k, -e, d + 0.1, -d - 0.05, z + tall * 2, z + tall * 3, -1)
+    flue = {"prof": [(-99, z + tall * 3 + 2.7), (99, z + tall * 3 + 2.7)]}
+    for x in (-2.4, 2.9):
+        stovepipe(k, flue, x, 0.6)
+    fish_vane(k, (-3.6, 0, z + tall * 3 + 3.45))
+    washing(k, (-2.8, -d - out + 0.02, z + tall + 0.72), (-0.8, -d - out + 0.02, z + tall + 0.74))
+    tank = V((1.2, -0.3, z + tall * 3 + 3.2))                       # rain, for whoever is up first
+    for x, y in ((-0.5, -0.4), (0.5, -0.4), (0.5, 0.4), (-0.5, 0.4)):
+        k.beam(tank + V((x, y, -0.8)), tank + V((x * 0.9, y * 0.9, 0.35)), 0.1, 0.1, "trim", segs=1)
+    k.tube([tank + V((0, 0, 0.35)), tank + V((0.03, 0, 0.8)), tank + V((0.06, 0, 1.35))], [0.68, 0.74, 0.66], "deck", sides=10)
+    k.tube([tank + V((0.06, 0, 1.33)), tank + V((0.1, 0, 1.85))], [0.82, 0.05], "roof", sides=10)
+    lean(k, start, z, 9.9, side=1, by=0.62)
+    post_rack(k, (half - 0.7, -d - 1.1, z), 4, 4)
+    railing(k, -wide + 0.1, -0.8, -d - 1.2, z)
+
+
+HOUSE_FNS = {f.__name__: f for f in (shack, two_storey, corner, shop, row, boathouse, lookout, hut, winch_house, grand, houseboat, privy, tenement, longhouse, warren)}
 
 
 def make(name):

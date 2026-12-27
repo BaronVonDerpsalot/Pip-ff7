@@ -31,6 +31,7 @@ STREET = {
 # what the game stands in a Tidesend town (scripts/towns/plank_houses.gd reads kit.json): model -> how many deals of the planks.
 # The colours are left open, so any house can wear any skin there.
 GAME = {"shack": 2, "two_storey": 2, "corner": 1, "shop": 2, "row": 1, "lookout": 1, "grand": 1, "hut": 2, "boathouse": 1, "privy": 1}
+GAME_BLOCKS = {"tenement": 1, "longhouse": 1, "warren": 1}
 GAME_WATER = {"hut": 1, "winch_house": 1, "houseboat": 1}
 GAME_PROPS = ["skiff", "ferry", "barrel", "crate", "crab_pot", "lamp_post", "signpost"]
 HEAD = 2.0                                        # what stands below this is in Pip's way
@@ -124,12 +125,12 @@ def game(out):
     os.makedirs(out, exist_ok=True)
     atlas.paint(os.path.join(out, "plank_kit_base.png"))     # `_base`: model_textures.py then packs it for the graphics card
     models_, seed = {}, 20
-    for table, water in ((GAME, False), (GAME_WATER, True)):
+    for table, water in ((GAME, False), (GAME_WATER, True), (GAME_BLOCKS, False)):
         for model, deals in table.items():
             for i in range(deals):
                 seed += 1
                 name = model + ("_water" if water and model == "hut" else "") + ("" if i == 0 else f"_{i + 1}")
-                models_[name] = {"model": model, "water": water, **export_game(models.MODELS[model](seed=seed, skin="open", water=water), name, out)}
+                models_[name] = {"model": model, "water": water, **({"block": True} if model in GAME_BLOCKS else {}), **export_game(models.MODELS[model](seed=seed, skin="open", water=water), name, out)}
     for model in GAME_PROPS:
         models_[model] = {"model": model, "prop": True, **export_game(models.MODELS[model](**({"paint": "@wall0"} if model == "skiff" else {})), model, out)}
     skins = {s: [list(atlas.ROWS[r]) for r in parts.slots(s)] for s in parts.SKINS if s != "open"}
