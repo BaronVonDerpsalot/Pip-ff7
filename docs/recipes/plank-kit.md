@@ -63,6 +63,9 @@ places a house by hand: redraw the map, bake it, and it fills itself.
 - **The tenement comes in any size:** `build.py tenement --floors=5 --doors=10`. `build.py tenements` writes the eight sizes of the tenement test
   (F1, Fights and minigames), in a folder of their own so no town picks them. It fills a field row by row, shows frame rate, triangles, draw
   calls and video memory, and "Find the limit" adds rows until the picture gets slow. `-- --check` climbs every size.
+- **What a phone takes** (the user's Poco M8, 2026-12-27, Compatibility, a full field of 125 blocks seen over the roofs): 1.39 million triangles
+  a frame at a locked 60, and 5.8 million (`far` switched off) at a steady 40. Video memory 109 MB with all eight sizes loaded. Nobody else was in
+  the scene, so keep a town's view near 1.5 million until one with villagers and water has been measured.
 - **The light has to add up to one** (sun 0.62, ambient 0.44, linear). At 0.9 with the filmic curve the paint washed out to white.
 
 ## Gotchas
