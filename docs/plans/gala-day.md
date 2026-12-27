@@ -17,5 +17,5 @@ Pencilled in by the user on 2026-12-27 (a yes to the shape and the order). A pla
 
 ## To settle before anyone builds it
 - **One gala or two.** The Gala is two rival parties on the same night, and Pip must turn up to both (DECISIONS, 2026-12-16). Which game is at whose party isn't decided.
-- **Time of day.** The marshmallows are at sundown, but the parties are at night. Either the games start in the afternoon, or the marshmallows come between the games and the dancing.
+- **Time of day.** (Proposed 2026-12-27: the games run through the afternoon, and the marshmallows are that night's ending at Tad's: `pilot-mentor.md`, "The seven days".) The marshmallows are at sundown, but the parties are at night. Either the games start in the afternoon, or the marshmallows come between the games and the dancing.
 - **The Archduke dancing to her band** (`district-cinematics.md`, 8) needs a place in the order.
