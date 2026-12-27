@@ -15,7 +15,7 @@ Proposed 2026-12-27 for the user to correct. Agreed so far: racing is part of Ti
 **Karts that look like karts, and Pip builds his own.** The boat on wheels isn't lost. It's one of the bodies you can win.
 
 ## The garage (new)
-It's in the rooster's hangar: half biplane, half pile of spare parts.
+It's in the rooster's hangar, the upturned boat he lives in just outside The Divide (`pilot-mentor.md`): half biplane, half pile of spare parts.
 
 - **You pick four things:** a body, wheels, an exhaust, and one silly thing for the top. Then a colour. The kart turns round in front of you with Pip sat in it.
 - **The exhaust is where the fart comes out,** so every one sounds different.
@@ -71,4 +71,4 @@ THE-361. Not in the doc, and not started: it waits for the user's yes.
 - **Prove no kart is best** with the bot: `scratch/kart/race.tscn`, the same `pace` for every build, and compare lap times.
 - Parts he owns and the kart he built go in the run's save, not `user://kart_race.json`.
 - One screen, worked by up, down, left, right and talk, so the pad, keyboard and phone are equal. No typing, no menus inside menus.
-- First version: the parts The Divide can give, the hangar as a plain shed, the rooster's lines agreed with the user. Then he tests.
+- First version: the parts The Divide can give, the hangar plain but with room for a small biplane, the rooster's lines agreed with the user. Then he tests.
