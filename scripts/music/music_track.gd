@@ -12,6 +12,9 @@ extends RefCounted
 ##   first_beat      seconds into the files where beat 0 (a downbeat) falls; 0 when the loop starts on one
 ##   fade_beats      how long a mood change crossfades, in beats, unless the caller says otherwise
 ##   stems           { name: file } relative to the folder, all the same length, all looping
+##   parts           optional: { job: [stems] }, what each stem is for, so Music.shape() can say "drop the beat" on any
+##                   track. The usual jobs are beat, low, body and tune; a track may have more (The Divide's two banks).
+##   back_in         optional: the order the stems come back in after Music.stop_band(); their own order without it
 ##   moods           an ordered list, calm to intense: { name, mix: { stem: gain 0..1 } }; stems a mood
 ##                   leaves out are silent in it. The order is the intensity ladder that Music.drive() blends
 ##                   along (0 = the first mood), so the conventional set is explore, tension, battle.
@@ -31,6 +34,10 @@ var fade_beats := 2.0
 ## Stem names in a fixed order: stream index i in Music's AudioStreamSynchronized is stems[i].
 var stems: Array[String] = []
 var stem_files: Array[String] = []
+## job -> the indexes of the stems that do it
+var parts := {}
+## The stems' indexes in the order they come back in (Music.stop_band).
+var back_in: Array[int] = []
 ## Mood names, calm to intense, and each one's gain per stem (same order as `stems`).
 var moods: Array[String] = []
 var mixes: Array[PackedFloat32Array] = []
@@ -71,6 +78,13 @@ func _read(d: Dictionary, path: String) -> void:
 		stem_files.append(folder.path_join(str(stem_dict[stem])))
 	if stems.is_empty():
 		errors.append("%s: no stems" % path)
+	var jobs: Dictionary = d.get("parts", {})
+	for job: String in jobs:
+		parts[job] = _indexes(jobs[job], "part " + job, path)
+	back_in = _indexes(d.get("back_in", []), "back_in", path)
+	for i in stems.size():
+		if not i in back_in:
+			back_in.append(i)
 	for m: Variant in d.get("moods", []):
 		var mood := m as Dictionary
 		var mix := PackedFloat32Array()
@@ -100,6 +114,31 @@ func _read(d: Dictionary, path: String) -> void:
 			"volume_db": float(info.get("volume_db", 0.0)),
 			"duck_db": float(info.get("duck_db", 0.0)),
 		}
+
+
+func _indexes(named: Array, what: String, path: String) -> Array[int]:
+	var out: Array[int] = []
+	for stem: Variant in named:
+		var i := stems.find(str(stem))
+		if i < 0:
+			errors.append("%s: %s has unknown stem %s" % [path, what, stem])
+		else:
+			out.append(i)
+	return out
+
+
+## Each stem's share under `gains`, by stem name, by job or "*" for all of them. They multiply; a name this track
+## doesn't have is passed over, so one shape works on every track.
+func shares(gains: Dictionary) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(stems.size())
+	out.fill(1.0)
+	for who: String in gains:
+		var which: Array = range(stems.size()) if who == "*" else parts.get(who, [stems.find(who)])
+		for i: int in which:
+			if i >= 0:
+				out[i] *= maxf(float(gains[who]), 0.0)
+	return out
 
 
 func seconds_per_beat() -> float:

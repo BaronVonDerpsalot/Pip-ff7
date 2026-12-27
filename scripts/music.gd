@@ -12,6 +12,10 @@ extends Node
 ##                            This is how MoleMusic tightens the marsh as Pip nears the mole.
 ##   play_stinger("danger")   a one-shot timed to the music: its hit lands on the next beat or bar (its
 ##                            pickup, if any, starts that much earlier), and the music ducks under it.
+##   shape("talk", {"beat": 0.1})   call every frame while something holds true: it turns some of the layers down (and
+##                            can muffle them) from the next beat, by job and not by file name. Any number of these
+##                            multiply together, and each lets go by itself once it stops being called.
+##   stop_band()              everybody stops dead, then comes back one at a time, on the beat.
 ##
 ## Time comes from BeatClock (the rhythm games' clock) following the music's own player, so scheduling is
 ## against the audio actually being mixed, not the frame clock. One Music lives under the tree's root, so it
@@ -43,6 +47,11 @@ const POOL_REST_S := Vector2(18.0, 32.0)
 const HUSH_SPEED := 14.0
 ## How fast the music ducks under a stinger and comes back, in dB per second.
 const DUCK_SPEED := 60.0
+
+## A muffle opens and shuts between its own cutoff and this, which is as good as open.
+const OPEN_HZ := 20000.0
+## How long the band takes to stop, and a player to come back in: short, but no click.
+const STOP_S := 0.05
 
 ## Print what the engine schedules and when it fires, with the music time (for checking by ear or log).
 static var log_events := true
@@ -102,6 +111,12 @@ var resting := false
 var _hush_to := 0.0
 var _hush_db := 0.0
 var _hush_frame := -10
+## The shapes holding now (see shape()): name -> {gains, muffle, to, now, speed, hz, hz_to, hz_speed, at, fade, frame}.
+var _shapes := {}
+## stop_band(): the music time each stem comes back in at, in the track's stem order. Empty: nobody has stopped.
+var _back_at := PackedFloat64Array()
+var _stopped_at := 0.0
+var _low_pass: AudioEffectLowPassFilter
 
 static var _instance: Music
 
@@ -187,6 +202,18 @@ func play_pool(paths: Array, odd := "", fade := 5.0) -> void:
 	_pool_play(_pool_odd if _pool_odd != "" else _pool.pick_random(), fade)
 
 
+## Something is about to happen that needs the music there: a pool's rest ends now, and the turn starts over.
+func wake_pool(fade := 0.4) -> void:
+	if _pool.is_empty() or _in_order:
+		return
+	if resting:
+		var slow := _pool_fade
+		_pool_fade = fade
+		_next_in_pool()
+		_pool_fade = slow
+	_pool_left = _turn_length(0.0)
+
+
 ## Plays `paths` in the order given, each once through, the next crossfading in over the end of the last, and
 ## round again. If one of them is already playing it carries on from there. Tracks not on this machine are left
 ## out; false when none of them is here.
@@ -253,6 +280,123 @@ func hush(db: float) -> void:
 	_hush_frame = Engine.get_process_frames()
 
 
+## Holds a named shape on the band. Call it every frame while whatever it stands for is true; stop calling and it lets
+## go. `gains` says how much of each part to keep, by stem or by the jobs the track gives its stems (`parts` in
+## track.json), "*" for everybody; what it leaves out is left alone, and several shapes multiply. A change starts on
+## the next `on` and takes `fade_beats`. `muffle` is a low-pass in Hz (0 for none): the lowest one asked for wins.
+func shape(called: String, gains: Dictionary, on := "beat", fade_beats := 1.0, muffle := 0.0) -> void:
+	if track == null:
+		return
+	var s: Dictionary = _shapes.get(called, {})
+	if s.is_empty():
+		var open := PackedFloat32Array()
+		open.resize(track.stems.size())
+		open.fill(1.0)
+		s = {"gains": {}, "muffle": 0.0, "to": open, "now": open.duplicate(), "speed": open.duplicate(), "hz": OPEN_HZ, "hz_to": OPEN_HZ, "hz_speed": 0.0, "at": -1.0}
+		_shapes[called] = s
+	s["frame"] = Engine.get_process_frames()
+	s["fade"] = maxf(fade_beats * track.seconds_per_beat(), STOP_S)
+	if s["gains"] != gains or s["muffle"] != muffle:
+		_reshape(s, gains, muffle, on)
+
+
+func _reshape(s: Dictionary, gains: Dictionary, muffle: float, on: String) -> void:
+	s["gains"] = gains.duplicate()
+	s["muffle"] = muffle
+	if float(s["at"]) < 0.0:   # one already waiting for its beat only changes what it will do there
+		s["at"] = music_time() if on == "now" else track.next_boundary(music_time(), on, LEAD)
+
+
+func _step_shapes(now: float, delta: float) -> void:
+	for called: String in _shapes.keys():
+		var s: Dictionary = _shapes[called]
+		var held := get_tree().paused or Engine.get_process_frames() - int(s["frame"]) <= 2   # a paused game can't ask
+		if not held and (not (s["gains"] as Dictionary).is_empty() or s["muffle"] > 0.0):
+			_reshape(s, {}, 0.0, "now" if float(s["fade"]) <= STOP_S else "beat")
+		if float(s["at"]) >= 0.0 and now >= float(s["at"]):
+			s["at"] = -1.0
+			s["to"] = track.shares(s["gains"])
+			s["hz_to"] = s["muffle"] if s["muffle"] > 0.0 else OPEN_HZ
+			for i in track.stems.size():
+				s["speed"][i] = absf(s["to"][i] - s["now"][i]) / float(s["fade"])
+			s["hz_speed"] = absf(log(float(s["hz_to"]) / float(s["hz"]))) / float(s["fade"])
+		var there: bool = s["hz"] == s["hz_to"]
+		for i in track.stems.size():
+			s["now"][i] = move_toward(s["now"][i], s["to"][i], s["speed"][i] * delta)
+			there = there and s["now"][i] == s["to"][i]
+		if s["hz"] != s["hz_to"]:
+			var left := move_toward(log(float(s["hz"])), log(float(s["hz_to"])), float(s["hz_speed"]) * delta)
+			s["hz"] = s["hz_to"] if is_equal_approx(left, log(float(s["hz_to"]))) else exp(left)
+		if there and not held and float(s["at"]) < 0.0:
+			_shapes.erase(called)
+	_muffle()
+
+
+func _muffle() -> void:
+	var hz := OPEN_HZ
+	for s: Dictionary in _shapes.values():
+		hz = minf(hz, s["hz"])
+	if _low_pass == null and hz >= OPEN_HZ:
+		return
+	var at := AudioServer.get_bus_index(GameSettings.bus("Music"))
+	if _low_pass == null:
+		_low_pass = AudioEffectLowPassFilter.new()
+		_low_pass.db = AudioEffectFilter.FILTER_12DB
+		AudioServer.add_bus_effect(at, _low_pass)
+	_low_pass.cutoff_hz = hz
+	for i in AudioServer.get_bus_effect_count(at):
+		if AudioServer.get_bus_effect(at, i) == _low_pass:
+			AudioServer.set_bus_effect_enabled(at, i, hz < OPEN_HZ)
+
+
+func _exit_tree() -> void:
+	var at := AudioServer.get_bus_index("Music")
+	for i in range(AudioServer.get_bus_effect_count(at) - 1 if at >= 0 else -1, -1, -1):
+		if AudioServer.get_bus_effect(at, i) == _low_pass:
+			AudioServer.remove_bus_effect(at, i)
+	_low_pass = null
+
+
+## Everybody stops dead, at once. Those who were playing come back one at a time, `every` beats apart after `rest` beats
+## of nothing, in the order of the track's `back_in`. The music itself runs on underneath, so they are still in time.
+func stop_band(rest := 3.0, every := 2.0) -> void:
+	if track == null or band_stopped():
+		return
+	var now := music_time()
+	var beat_s := track.seconds_per_beat()
+	var first := ceilf(now / beat_s + rest) * beat_s
+	var shares := _shares()
+	_back_at.resize(track.stems.size())
+	_back_at.fill(first)
+	_stopped_at = now
+	var turn := 0
+	for i in track.back_in:
+		if shares[i] > 0.05:
+			_back_at[i] = first + turn * every * beat_s
+			turn += 1
+	_log("the band stops; back from %s, %d players" % [_where(first), turn])
+
+
+func band_stopped() -> bool:
+	return not _back_at.is_empty()
+
+
+func _step_stopped(now: float) -> void:
+	for t in _back_at:
+		if now < t + STOP_S:
+			return
+	_back_at.clear()
+
+
+## Each stem's share now: the mood's mix, and every shape on top of it.
+func _shares() -> PackedFloat32Array:
+	var gains := track.gains_at(level)
+	for s: Dictionary in _shapes.values():
+		for i in gains.size():
+			gains[i] *= s["now"][i]
+	return gains
+
+
 ## Fades the music out to silence over `fade` seconds and leaves it so until the next track starts (a screen
 ## that wants no music, ScreenMusic "none"). Asking again while it is already silent does nothing.
 func silence(fade := 1.5) -> void:
@@ -310,6 +454,8 @@ func _start(next: MusicTrack, fade: float) -> void:
 	_mood_len = 0.0
 	_pending_mood = {}
 	_pending_stingers.clear()
+	_shapes.clear()   # whoever holds one asks again next frame
+	_back_at.clear()
 	level = start_mood
 	_easing_home = false
 	_last_beat = -1
@@ -479,6 +625,8 @@ func _process(delta: float) -> void:
 	_step_duck(now, delta)
 	_hush_db = move_toward(_hush_db, _hush_to if Engine.get_process_frames() - _hush_frame <= 2 else 0.0,
 			HUSH_SPEED * delta)
+	_step_shapes(now, delta)
+	_step_stopped(now)
 	_apply()
 	var master := volume_db + _duck_db + _fade_db + _hush_db
 	if _layers.is_empty():
@@ -554,8 +702,11 @@ func _step_duck(now: float, delta: float) -> void:
 
 ## Each stem's share at the current level.
 func _apply() -> void:
-	var gains := track.gains_at(level)
+	var gains := _shares()
 	for i in gains.size():
+		if band_stopped():
+			var now := music_time()
+			gains[i] *= maxf(clampf(1.0 - (now - _stopped_at) / STOP_S, 0.0, 1.0), clampf((now - _back_at[i]) / STOP_S, 0.0, 1.0))
 		var db := linear_to_db(gains[i]) if gains[i] > 0.0001 else SILENT_DB
 		if _layers.is_empty():
 			_stream.set_sync_stream_volume(i, db)

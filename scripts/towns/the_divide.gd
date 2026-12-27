@@ -19,6 +19,7 @@ var _unlit: ShaderMaterial
 var folk: DivideFolk                 ## the people (THE-356)
 var _look_in := 0.0                  ## how far the camera has gone over to whoever is talking
 var _look_at := Transform3D.IDENTITY
+var tune: DivideMusic                ## the song the two banks have half each of (THE-365)
 var race: KartTown                   ## the kart race, its starter and the winner's flags (THE-357)
 
 
@@ -31,6 +32,8 @@ func _ready() -> void:
 		folk = DivideFolk.new(self)
 		folk.played.connect(race.talked)
 		add_child(folk)
+		tune = DivideMusic.new(self)
+		add_child(tune)
 
 
 ## Whether its people are out. The crowd test (busy_town_test.gd) brings its own.
