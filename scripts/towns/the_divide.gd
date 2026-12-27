@@ -21,6 +21,7 @@ var _look_in := 0.0                  ## how far the camera has gone over to whoe
 var _look_at := Transform3D.IDENTITY
 var quest: DivideQuest               ## the Jammed Gate (THE-368)
 var _dark := false                   ## the gate is down and its jars aren't lit yet
+var tune: DivideMusic                ## the song the two banks have half each of (THE-365)
 var race: KartTown                   ## the kart race, its starter and the winner's flags (THE-357)
 
 
@@ -38,6 +39,8 @@ func _ready() -> void:
 		add_child(quest)
 		folk.played.connect(func(_id: String) -> void: quest.keep())
 		_as_he_left_it()
+		tune = DivideMusic.new(self)
+		add_child(tune)
 
 
 ## The gate and the water as the quest has them, with no words about it.

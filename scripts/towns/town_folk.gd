@@ -6,6 +6,7 @@ extends TownCrowd
 ## Nothing here is saved: a town is a debug scene until the story reaches it.
 
 signal played(id: String)    ## a conversation is over
+signal farted(at: Vector2, near: int)   ## he let one go himself, with `near` of them close enough to be sick
 
 const TALK := 2.6            ## metres: near enough to talk to
 const KNOCK := 1.7
@@ -461,6 +462,8 @@ func play(id: String, on_line := Callable(), change := Callable()) -> int:
 	box.line_shown.connect(show)
 	show.call(0)
 	await box.finished
+	for i in 2:   # the press that shut the box mustn't start the next talk as well
+		await get_tree().physics_frame
 	played.emit(id)
 	return picked[0]
 
@@ -613,6 +616,7 @@ func let_fart() -> void:
 	for n in folk:
 		if n.has("story") and not n.has("reacting") and _takes_it_their_own_way(n) and Vector2(n["pos"].x, n["pos"].z).distance_to(at) < NpcReact.SICK_RANGE:
 			spared.append(n["story"])
+	farted.emit(at, folk.filter(func(n: Dictionary) -> bool: return Vector2(n["pos"].x, n["pos"].z).distance_to(at) < NpcReact.SICK_RANGE).size())
 	if spared.is_empty():   # a scene is starting: nobody else is sick all over it
 		react.fart(at)
 	if not quick:

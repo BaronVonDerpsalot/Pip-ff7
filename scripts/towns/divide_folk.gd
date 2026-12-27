@@ -4,6 +4,8 @@ extends TownFolk
 ## and four little scenes: both cousins greeting Pip, Tolliver's two bribes, and the purple swirl coming out of each cousin and going back in.
 ## How far Pip has got with the Jammed Gate, its levers and its other scenes are DivideQuest's; here is what each of them says and does about it.
 
+signal swirled(out: bool)                ## a cousin's swirl has come out of them, or gone back in
+
 const LINES := "res://lines/divide.txt"
 const STREET := "res://lines/divide_street.txt"
 const STRANGERS := 30
@@ -767,6 +769,7 @@ func _head(n: Dictionary) -> Vector3:
 func _swirl_out(n: Dictionary) -> void:
 	if quick:
 		return
+	swirled.emit(true)
 	var beside := _head(n) + ((view[0] - view[1]).cross(Vector3.UP).normalized() * -0.85 if view.size() == 2 else Vector3.RIGHT)
 	_swirl.position = _head(n)
 	_swirl.scale = Vector3.ONE * 0.15
@@ -791,6 +794,7 @@ func _swirl_in(n: Dictionary) -> void:
 	t.tween_callback(func() -> void:
 		_swirl.visible = false
 		body.show_swirl(true)
+		swirled.emit(false)
 		_flash.position = _head(n) + (view[0] - view[1]).normalized() * 0.8 if view.size() == 2 else _head(n)
 		_flash.visible = true
 		_flare.position = _head(n) + ((view[0] - view[1]).normalized() * 0.5 if view.size() == 2 else Vector3.ZERO)
