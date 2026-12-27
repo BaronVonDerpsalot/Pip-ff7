@@ -1,155 +1,205 @@
-"""Paints the one picture every plank-kit model shares: planks in several woods and flaking paints, tin, rope, moss and
-flat swatches, with the drawn dark edges the toon look wants. No downloads and no generator: it is all drawn here.
+"""Paints the one picture every plank-kit model shares, in the manner of the game's Ghibli-style concepts: calm flat colour, broad
+soft washes, a few short nicks, thin warm-brown lines, damp at the foot and shade under the eaves. All drawn here, no generator.
 
   python3 tools/plank_kit/atlas.py out.png [seed]"""
-import random, sys
-from PIL import Image, ImageDraw
+import math, random, sys
+from PIL import Image, ImageDraw, ImageFilter
 
-SIZE, SS = 1024, 2          # final pixels, and how much bigger it is drawn before shrinking
-# name: (top, height) in final pixels. Every row runs the full width, along the plank.
-ROWS = {}
-_y = 0
-for _name, _h in [("grey", 64), ("grey2", 64), ("brown", 64), ("tan", 64), ("tide", 64), ("teal", 64), ("mustard", 64),
-                  ("coral", 64), ("rust", 128), ("tin", 128), ("rope", 32), ("iron", 32), ("moss", 64), ("dark", 32),
-                  ("swatch", 32), ("tealtin", 64)]:
-    ROWS[_name] = (_y, _h)
+W, H, SS = 1024, 2048, 2     # final pixels, and how much bigger it is drawn before shrinking
+INK = "#4a2c20"              # the line: warm dark brown, never black
+# Woods and paints come three ways: plain; `_up`, one whole board from its damp foot to the shade under the eaves; `_sh`, in shade.
+WOOD = {"grey": "#b0a793", "grey2": "#968e7e", "brown": "#85583a", "tan": "#b78a58"}
+PAINT = {"teal": "#5fa197", "mustard": "#d6a245", "coral": "#cb6750", "red": "#a8452f", "green": "#6c8a54", "cream": "#e2d5b4"}
+TIN = {"rust": "#b45a33", "tin": "#96a39d", "tealtin": "#528f84", "mosstin": "#77874f"}
+ROWS, _y = {}, 0
+for _n in [*WOOD, *PAINT]:
+    for _k in ("", "_up", "_sh"):
+        ROWS[_n + _k] = (_y, 46)
+        _y += 46
+for _n, _h in [("tide", 46), *((t, 96) for t in TIN), ("rope", 32), ("iron", 32), ("moss", 46), ("leaf", 46), ("dark", 32), ("swatch", 32)]:
+    ROWS[_n] = (_y, _h)
     _y += _h
-SWATCHES = ["glow", "glass", "ink", "end", "cloth", "cork", "red", "cream"]      # 128 px each along the swatch row
-SWATCH_COLOURS = ["#ffd866", "#3f5f6b", "#2b231f", "#c79a63", "#efe2c4", "#cf8a4a", "#c8553d", "#f4ead0"]
-
-WOOD = {"grey": ("#aaa08c", "#7c7263", "#c6bda8"), "grey2": ("#948c7e", "#6a6257", "#b1a897"),
-        "brown": ("#8c6443", "#5f402b", "#aa8057"), "tan": ("#bd8f5c", "#8b6239", "#d9b07b"),
-        "dark": ("#4a3c33", "#33281f", "#5d4c40")}
-PAINT = {"teal": ("#4faaa3", "#36827f", "#74c6bb"), "mustard": ("#dda83f", "#b17f27", "#f0c766"),
-         "coral": ("#d9735a", "#ad5140", "#ee957a")}
+SWATCHES = ["glow", "glass", "ink", "end", "cloth", "cork", "red_dot", "cream_dot"]      # 128 px each along the swatch row
+SWATCH_COLOURS = ["#ffc94f", "#3d5a5e", "#33231c", "#c99c66", "#ede0c0", "#c98549", "#c4513a", "#f2e6c8"]
 
 
 def rgb(h):
-    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) if isinstance(h, str) else h
 
 
-def wander(r, n, step, amp):
-    """A line that strays: n heights, each a small step from the last, pulled back towards 0."""
-    out, y = [], 0.0
-    for _ in range(n):
-        y = y * 0.9 + r.uniform(-step, step)
-        out.append(max(-amp, min(amp, y)))
-    return out
+def mix(a, b, t):
+    return tuple(int(x + (y - x) * t) for x, y in zip(rgb(a), rgb(b)))
 
 
-def streak(d, r, y, x0, x1, colour, width, amp):
-    n = max(2, int((x1 - x0) / 24))
-    w = wander(r, n + 1, amp * 0.5, amp)
-    d.line([(x0 + (x1 - x0) * i / n, y + w[i]) for i in range(n + 1)], fill=colour, width=max(1, int(width)), joint="curve")
+class Row:
+    """One strip, painted at SS times its size."""
+    def __init__(self, r, h, base):
+        self.r, self.w, self.h = r, W * SS, h * SS
+        self.img = Image.new("RGB", (self.w, self.h), rgb(base))
+
+    def wash(self, colour, n, size, strength):
+        """Broad soft patches, laid on wet."""
+        r, q = self.r, 4
+        m = Image.new("L", (self.w // q, self.h // q), 0)
+        d = ImageDraw.Draw(m)
+        for _ in range(n):
+            x, y = r.uniform(0, self.w) / q, r.uniform(0, self.h) / q
+            sx, sy = size * self.h / q * r.uniform(1.5, 5), size * self.h / q * r.uniform(0.3, 0.8)
+            d.ellipse([x - sx, y - sy, x + sx, y + sy], fill=int(255 * strength * r.uniform(0.5, 1)))
+        self.over(colour, m.filter(ImageFilter.GaussianBlur(self.h / q * 0.1)))
+
+    def over(self, colour, mask):
+        self.img.paste(Image.new("RGB", self.img.size, rgb(colour)), (0, 0), mask.resize(self.img.size, Image.BILINEAR))
+
+    def ramp(self, colour, stops):
+        """Colour laid along the board: (place, strength) pairs, with a hand-painted wobble to its edge."""
+        w, h = 256, 8
+        m = Image.new("L", (w, h))
+        for y in range(h):
+            off = self.r.uniform(-0.02, 0.02)
+            for x in range(w):
+                t = x / w + off
+                v = stops[-1][1]
+                for (a, p), (b, q) in zip(stops, stops[1:]):
+                    if t <= b:
+                        v = p + (q - p) * max(0.0, min(1.0, (t - a) / (b - a)))
+                        break
+                m.putpixel((x, y), int(255 * v))
+        self.over(colour, m)
+
+    def line(self, x0, x1, y, colour, width, amp=0.03):
+        n = max(2, int((x1 - x0) / 40))
+        at, pts = 0.0, []
+        for i in range(n + 1):
+            at = at * 0.85 + self.r.uniform(-amp, amp) * self.h * 0.6
+            pts.append((x0 + (x1 - x0) * i / n, y + at))
+        ImageDraw.Draw(self.img).line(pts, fill=rgb(colour), width=max(1, round(width)), joint="curve")
+
+    def nicks(self, n, colour):
+        """Short strokes, thick in the middle, the way the concepts mark wood."""
+        d = ImageDraw.Draw(self.img)
+        for _ in range(n):
+            x, y = self.r.uniform(0, self.w), self.r.uniform(0.12, 0.88) * self.h
+            ln, t = self.r.uniform(14, 60), self.r.uniform(1.5, 3.5)
+            d.polygon([(x, y), (x + ln * 0.4, y - t * 0.6), (x + ln, y + self.r.uniform(-2, 2)), (x + ln * 0.45, y + t * 0.6)], fill=rgb(colour))
+
+    def chips(self, n, colour, line, xs=(0, 1)):
+        d = ImageDraw.Draw(self.img)
+        for _ in range(n):
+            x = self.r.uniform(*xs) * self.w
+            y = self.h * self.r.choice([self.r.uniform(-0.02, 0.1), self.r.uniform(0.9, 1.02), self.r.uniform(0.2, 0.8)])
+            sx, sy = self.h * self.r.uniform(0.12, 0.5), self.h * self.r.uniform(0.05, 0.13)
+            p = [(x + math.cos(a) * sx * self.r.uniform(0.6, 1.1), y + math.sin(a) * sy * self.r.uniform(0.6, 1.1)) for a in [i / 8 * math.tau for i in range(8)]]
+            d.polygon(p, fill=rgb(colour), outline=rgb(line))
+
+    def edges(self, light, ink):
+        self.line(0, self.w, self.h * 0.12, light, self.h * 0.05, 0.008)
+        for y in (0.012, 0.988):
+            self.line(0, self.w, y * self.h, ink, self.h * 0.055, 0.008)
 
 
-def wood(d, r, top, h, colours, edges=True):
-    base, dark, light = map(rgb, colours)
-    W = SIZE * SS
-    d.rectangle([0, top, W, top + h], fill=base)
-    for _ in range(int(h / 7)):                                      # broad soft bands of lighter and darker wood
-        x = r.uniform(-0.1, 0.9) * W
-        c = tuple(int(b + (o - b) * 0.35) for b, o in zip(base, r.choice([dark, light])))
-        streak(d, r, top + r.uniform(0.1, 0.9) * h, x, x + r.uniform(0.15, 0.5) * W, c, h * r.uniform(0.06, 0.16), h * 0.05)
-    for _ in range(int(h / 6)):                                      # grain
-        x = r.uniform(-0.1, 0.95) * W
-        streak(d, r, top + r.uniform(0.08, 0.92) * h, x, x + r.uniform(0.06, 0.35) * W, dark, r.choice([2, 2, 3]), h * 0.04)
-    for _ in range(5):                                               # knots
-        x, y, s = r.uniform(0, W), top + r.uniform(0.3, 0.7) * h, h * r.uniform(0.07, 0.13)
-        d.ellipse([x - s * 2.4, y - s * 1.5, x + s * 2.4, y + s * 1.5], outline=dark, width=2)
-        d.ellipse([x - s * 1.2, y - s * 0.8, x + s * 1.2, y + s * 0.8], fill=dark)
-    if edges:
-        edge(d, r, top, h, light, tuple(int(c * 0.55) for c in dark))
+def board(r, h, base, paint, kind):
+    warm = mix(base, "#5a3226", 0.45)                                # shadows go warm and dark, lights go creamy
+    light = mix(base, "#fff0cf", 0.35)
+    s = Row(r, h, base)
+    s.wash(light, 7, 0.5, 0.55)
+    s.wash(warm, 6, 0.5, 0.35)
+    for _ in range(3 if paint else 5):                               # grain: a few long quiet lines
+        x = r.uniform(-0.1, 0.8) * s.w
+        s.line(x, x + r.uniform(0.15, 0.5) * s.w, r.uniform(0.2, 0.85) * s.h, mix(base, warm, 0.55), 2, 0.05)
+    s.nicks(12 if paint else 16, mix(base, INK, 0.55))
+    if paint:
+        s.chips(7, "#a59a85", mix(base, INK, 0.5))
+    else:
+        d = ImageDraw.Draw(s.img)
+        for _ in range(3):
+            x, y, q = r.uniform(0, s.w), r.uniform(0.35, 0.65) * s.h, s.h * 0.09
+            d.ellipse([x - q * 1.7, y - q, x + q * 1.7, y + q], fill=mix(base, INK, 0.5))
+    if kind == "_up":
+        if paint:
+            s.chips(9, "#a59a85", mix(base, INK, 0.5), (0, 0.14))
+        s.ramp("#5e6b3a", [(0, 0.62), (0.05, 0.5), (0.17, 0.0), (1, 0.0)])
+        s.ramp("#4b3050", [(0, 0.0), (0.72, 0.0), (0.84, 0.34), (1, 0.6)])
+    s.edges(light, mix(base, INK, 0.75))
+    if kind == "_sh":
+        s.over("#4b3050", Image.new("L", (8, 8), 105))
+    return s.img
 
 
-def edge(d, r, top, h, light, ink):
-    W = SIZE * SS
-    streak(d, r, top + h * 0.09, 0, W, light, h * 0.045, h * 0.012)
-    for y in (top + h * 0.015, top + h * 0.985):
-        streak(d, r, y, 0, W, ink, h * 0.06, h * 0.015)
+def tin(r, h, base):
+    """Sheet iron: `u` runs down the slope. The waves are in the model, so the paint only stains and rusts."""
+    s = Row(r, h, base)
+    warm, light = mix(base, "#5a2c22", 0.4), mix(base, "#fff0cf", 0.35)
+    s.wash(light, 9, 0.3, 0.5)
+    s.wash(warm, 7, 0.3, 0.45)
+    s.wash("#a9522d", 7, 0.22, 0.5)
+    for _ in range(9):                                               # runs of rust
+        x = r.uniform(0, 0.9) * s.w
+        s.line(x, x + r.uniform(0.04, 0.16) * s.w, r.uniform(0.05, 0.95) * s.h, mix(base, "#8c3f24", 0.6), s.h * r.uniform(0.015, 0.05), 0.006)
+    s.nicks(12, mix(base, INK, 0.45))
+    d = ImageDraw.Draw(s.img)
+    for i in range(3):
+        y = s.h * (i + 0.5) / 3
+        for x in range(60, s.w, 340):                                # nail heads
+            d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=mix(base, INK, 0.7))
+    return s.img
 
 
-def blob(r, x, y, sx, sy, n=9):
-    import math
-    return [(x + math.cos(i / n * math.tau) * sx * r.uniform(0.6, 1.1), y + math.sin(i / n * math.tau) * sy * r.uniform(0.6, 1.1))
-            for i in range(n)]
-
-
-def painted(d, r, top, h, colours):
-    base, dark, light = map(rgb, colours)
-    W = SIZE * SS
-    d.rectangle([0, top, W, top + h], fill=base)
-    for _ in range(9):
-        x = r.uniform(-0.1, 0.9) * W
-        streak(d, r, top + r.uniform(0.1, 0.9) * h, x, x + r.uniform(0.1, 0.4) * W, r.choice([dark, light]), h * r.uniform(0.03, 0.08), h * 0.04)
-    for _ in range(26):                                              # flakes, mostly at the edges, down to grey wood
-        x, y = r.uniform(0, W), top + h * r.choice([r.uniform(0, 0.15), r.uniform(0.85, 1), r.uniform(0.1, 0.9)])
-        p = blob(r, x, y, h * r.uniform(0.12, 0.6), h * r.uniform(0.05, 0.14))
-        d.polygon(p, fill=rgb("#a99e8a"), outline=dark)
-    edge(d, r, top, h, light, tuple(int(c * 0.5) for c in dark))
-
-
-def tin(d, r, top, h, base, dark, light, spots, ridges):
-    base, dark, light = map(rgb, (base, dark, light))
-    W = SIZE * SS
-    d.rectangle([0, top, W, top + h], fill=base)
-    for _ in range(int(h / 6)):                                      # stains running down the slope
-        x = r.uniform(-0.05, 0.95) * W
-        streak(d, r, top + r.uniform(0, 1) * h, x, x + r.uniform(0.05, 0.3) * W, rgb(r.choice(spots)), h * r.uniform(0.02, 0.09), h * 0.015)
-    for _ in range(12):
-        x, y = r.uniform(0, W), top + r.uniform(0.05, 0.95) * h
-        d.polygon(blob(r, x, y, h * r.uniform(0.08, 0.3), h * r.uniform(0.03, 0.1)), fill=rgb(r.choice(spots)))
-    for i in range(ridges + 1):
-        streak(d, r, top + h * i / ridges, 0, W, dark, h * 0.022, h * 0.006)
-        if i < ridges:
-            streak(d, r, top + h * (i + 0.45) / ridges, 0, W, light, h * 0.02, h * 0.005)
+def special(r, name, h):
+    if name == "tide":                                               # a post in the tide, read from the foot up
+        s = Row(r, h, "#a3957d")
+        s.wash("#6f5f4d", 7, 0.5, 0.4)
+        s.nicks(12, "#5d4a3b")
+        s.ramp("#5f6a3c", [(0, 1), (0.2, 0.95), (0.27, 0.5), (0.33, 0), (1, 0)])
+        s.ramp("#34442c", [(0, 1), (0.1, 0.85), (0.19, 0.2), (0.25, 0), (1, 0)])
+        for _ in range(26):
+            x = r.uniform(0, 0.2) * s.w
+            s.line(x, x + r.uniform(20, 70), r.uniform(0.05, 0.95) * s.h, r.choice(["#7d8d4b", "#46572f"]), r.choice([4, 6, 8]))
+        return s.img
+    if name == "rope":
+        s = Row(r, h, "#c9a469")
+        d = ImageDraw.Draw(s.img)
+        for x in range(-s.h, s.w, 34):
+            d.line([(x, s.h), (x + s.h * 0.8, 0)], fill=rgb("#8a6238"), width=6)
+        return s.img
+    if name == "iron":
+        s = Row(r, h, "#5f554f")
+        s.wash("#94502f", 10, 0.5, 0.75)
+        s.wash("#7d736b", 6, 0.5, 0.6)
+        return s.img
+    if name in ("moss", "leaf"):
+        s = Row(r, h, "#82944f" if name == "moss" else "#6c9447")
+        s.wash("#a9b765", 12, 0.5, 0.7)
+        s.wash("#4f6c36", 12, 0.5, 0.7)
+        for _ in range(40 if name == "moss" else 0):
+            x = r.uniform(0, 1) * s.w
+            s.line(x, x + r.uniform(50, 160), r.uniform(0, 1) * s.h, r.choice(["#5f7638", "#a3b266"]), 5, 0.04)
+        return s.img
+    if name == "dark":
+        s = Row(r, h, "#4d3a30")
+        s.wash("#3b2a24", 9, 0.5, 0.6)
+        return s.img
+    s = Row(r, h, INK)
+    d = ImageDraw.Draw(s.img)
+    for i, c in enumerate(SWATCH_COLOURS):
+        d.rectangle([i * 128 * SS, 0, (i + 1) * 128 * SS, s.h], fill=rgb(c))
+    return s.img
 
 
 def paint(path, seed=7):
-    r = random.Random(seed)
-    img = Image.new("RGB", (SIZE * SS, SIZE * SS), rgb("#8c6443"))
-    d = ImageDraw.Draw(img)
-    at = lambda n: (ROWS[n][0] * SS, ROWS[n][1] * SS)
-    W = SIZE * SS
-    # tin goes first, and each row after covers what strays over its edge
-    tin(d, r, *at("rust"), "#c0602f", "#74331f", "#dd8748", ["#a34a26", "#d97b3c", "#8a3d24", "#e19a58"], 8)
-    tin(d, r, *at("tin"), "#98a3a0", "#59635f", "#bcc6c0", ["#7f8b88", "#b0693f", "#adb7b2", "#c17d4b"], 8)
-    tin(d, r, *at("tealtin"), "#5f9f97", "#35625f", "#86bfb3", ["#4d8780", "#b0693f", "#73b0a6"], 8)
-    for n, c in WOOD.items():
-        wood(d, r, *at(n), c)
-    for n, c in PAINT.items():
-        painted(d, r, *at(n), c)
-    # a post that stands in the tide: slime at the foot, a pale salt line, dry wood above. It is read from the foot up.
-    top, h = at("tide")
-    wood(d, r, top, h, ("#9a8a72", "#6c5c49", "#b9a98d"), edges=False)
-    for x1, c in [(0.30, "#6e6a4a"), (0.245, "#4d5a35"), (0.12, "#36432c")]:
-        n = 16
-        d.polygon([(0, top)] + [(W * (x1 + r.uniform(-0.012, 0.02)), top + h * i / n) for i in range(n + 1)] + [(0, top + h)], fill=rgb(c))
-    for _ in range(60):
-        x = r.uniform(0, 0.24) * W
-        streak(d, r, top + r.uniform(0, 1) * h, x, x + r.uniform(0.01, 0.05) * W, rgb(r.choice(["#6b7d3f", "#2c3825", "#86964d"])), r.choice([3, 5, 7]), h * 0.03)
-    for _ in range(14):
-        x, y = r.uniform(0.17, 0.25) * W, top + r.uniform(0, 1) * h
-        d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=rgb("#d8cfb4"), outline=rgb("#6c5c49"), width=2)          # barnacles
-    top, h = at("rope")
-    d.rectangle([0, top, W, top + h], fill=rgb("#d0a869"))
-    for x in range(-h, W, 20):
-        d.line([(x, top + h), (x + h * 0.7, top)], fill=rgb("#8a6435"), width=5)
-        d.line([(x + 8, top + h), (x + 8 + h * 0.7, top)], fill=rgb("#e8c88d"), width=3)
-    top, h = at("iron")
-    d.rectangle([0, top, W, top + h], fill=rgb("#5d5450"))
-    for _ in range(40):
-        x = r.uniform(0, W)
-        d.polygon(blob(r, x, top + r.uniform(0.1, 0.9) * h, h * r.uniform(0.2, 0.9), h * 0.15), fill=rgb(r.choice(["#8f4d2d", "#746a64", "#4a4240", "#a86237"])))
-    top, h = at("moss")
-    d.rectangle([0, top, W, top + h], fill=rgb("#7f9350"))
-    for _ in range(420):
-        x = r.uniform(-0.02, 1) * W
-        streak(d, r, top + r.uniform(0, 1) * h, x, x + r.uniform(20, 120), rgb(r.choice(["#5f7638", "#98ab63", "#6d8443", "#b0be7c"])), r.choice([4, 6, 8]), h * 0.04)
-    top, h = at("swatch")
-    for i, c in enumerate(SWATCH_COLOURS):
-        d.rectangle([i * 128 * SS, top, (i + 1) * 128 * SS, top + h], fill=rgb(c))
-    img.resize((SIZE, SIZE), Image.LANCZOS).quantize(256, dither=Image.Dither.NONE).save(path)
+    out = Image.new("RGB", (W, H), rgb("#85583a"))
+    for name, (top, h) in ROWS.items():
+        r = random.Random(f"{seed} {name}")
+        base, _, kind = name.partition("_")
+        kind = "_" + kind if kind else ""
+        if base in WOOD or base in PAINT:
+            img = board(r, h, (WOOD.get(base) or PAINT[base]), base in PAINT, kind)
+        elif name in TIN:
+            img = tin(r, h, TIN[name])
+        else:
+            img = special(r, name, h)
+        out.paste(img.resize((W, h), Image.LANCZOS), (0, top))
+    out.quantize(256, dither=Image.Dither.NONE).save(path)
     return path
 
 
