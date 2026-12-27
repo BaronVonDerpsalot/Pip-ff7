@@ -7,6 +7,8 @@ extends RefCounted
 static var path := "user://kart_race.json"
 
 var champion := ""          ## the id of whoever won last; "pip"
+var side := ""              ## who Pip raced for last: "archduke", "duchess", or nobody yet
+var flags := ""             ## the side whose colours are up
 var races := 0
 var wins := 0
 var hits := {}              ## rival id -> how often Pip hit it in the last race
@@ -20,6 +22,8 @@ static func recall() -> KartMemory:
 	if raw is Dictionary:
 		var d := raw as Dictionary
 		m.champion = String(d.get("champion", ""))
+		m.side = String(d.get("side", ""))
+		m.flags = String(d.get("flags", ""))
 		m.races = int(d.get("races", 0))
 		m.wins = int(d.get("wins", 0))
 		m.hits = d.get("hits", {})
@@ -31,4 +35,4 @@ static func recall() -> KartMemory:
 func keep() -> void:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"champion": champion, "races": races, "wins": wins, "hits": hits, "best_lap": best_lap, "trick": trick}))
+		f.store_string(JSON.stringify({"champion": champion, "side": side, "flags": flags, "races": races, "wins": wins, "hits": hits, "best_lap": best_lap, "trick": trick}))

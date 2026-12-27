@@ -37,6 +37,12 @@ func test_the_race_in_the_divide() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var town := (load("res://scenes/grey/the_divide.tscn") as PackedScene).instantiate()
 	tree.root.add_child(town)
+	for side: String in ["archduke", "duchess"]:   # the last one races
+		town.race.memory.side = side
+		await town.race.race()
+		var four: Array = town.race.game.racers.map(func(r: KartRace.Racer) -> String: return r.side)
+		check(four.count("archduke") == 2 and four.count("duchess") == 2 and four[0] == side, "sides for %s: %s" % [side, four])
+		MinigameLink.leave()
 	var stood: Vector3 = town.pip.position
 	var host: KartTown = town.race
 	await host.race({"plan": "low", "autopilot": true, "auto_who": {"pace": 1.0, "cut": "always", "effort": 1.0, "drifts": true}})
@@ -51,6 +57,7 @@ func test_the_race_in_the_divide() -> void:
 			_drive(game, plan)
 		_wash_one(game)
 		check(host.memory.champion != "" and host.memory.races == 3, "nobody remembers the races")
+		check(host.memory.flags in ["archduke", "duchess"], "no side won")
 		check(host._flags != null, "no flags for the winner")
 		MinigameLink.leave()
 	check(host.game == null and not town.held and town.pip.visible, "the town wasn't given back")

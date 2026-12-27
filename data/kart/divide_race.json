@@ -1,9 +1,13 @@
 {
-	"_note": "Everything about the race in The Divide that isn't driving (THE-357). Names, looks, colours and lines are STAND-INS until the user has agreed who races: change them here and nothing else needs touching. A rival's numbers: pace (share of Pip's top speed), blocks and shoves (0 to 1), slips (how often it makes its mistake, 1 is usual), slip (spin, wide or gawp), cut (always, behind or never), drifts (uses the held drift).",
+	"_note": "Everything about the race in The Divide that isn't driving (THE-357). The three racers and the two sides are agreed (docs/plans/tidesend-racing.md); new or changed lines go to the user first. side: archduke, duchess, or other (whichever Pip turned down). A rival's numbers: pace (share of Pip's top speed), blocks and shoves (0 to 1), slips (how often it makes its mistake, 1 is usual), slip (spin, wide or gawp), cut (always, behind or never), drifts (uses the held drift).",
 	"tide_seconds": 23,
 	"mud": {"pace": 0.87, "hold": 0.6},
 	"host": {"name": "The race starter", "creature": "hedgehog", "height": 1.05, "at": [64.5, 197.5], "face": [80, 197]},
 	"pip_colour": "cc3329",
+	"sides": {
+		"archduke": {"button": "Race for the Archduke", "colour": "d9a520", "hat": "tall"},
+		"duchess": {"button": "Race for the Duchess", "colour": "24479c", "hat": "lampshade"}
+	},
 	"say": {
 		"ask": "Three laps round the harbour, against three other karts. Do you want to race?",
 		"ask_champion": "The flags are still yours. The other three want another go at winning them.",
@@ -12,7 +16,7 @@
 	},
 	"rivals": [
 		{
-			"id": "orange", "name": "The orange otter", "colour": "e8862e", "creature": "otter", "height": 1.25,
+			"id": "bartle", "name": "Bartle Grubb", "side": "archduke", "creature": "otter", "height": 1.25,
 			"pace": 0.985, "blocks": 0.9, "shoves": 0.5, "slips": 1.0, "slip": "wide", "cut": "behind", "drifts": false,
 			"lines": {
 				"grid": "I'm going to drive right in front of you. All day.",
@@ -27,7 +31,7 @@
 			}
 		},
 		{
-			"id": "teal", "name": "The teal frog", "colour": "2f9c95", "creature": "frog_slim", "height": 1.25,
+			"id": "isolde", "name": "Isolde Flick", "side": "duchess", "creature": "frog_slim", "height": 1.25,
 			"pace": 1.0, "blocks": 0.1, "shoves": 0.25, "slips": 1.25, "slip": "spin", "cut": "always", "drifts": true,
 			"lines": {
 				"grid": "Watch me on the corners. Everybody watches me on the corners.",
@@ -42,7 +46,7 @@
 			}
 		},
 		{
-			"id": "pink", "name": "The pink newt", "colour": "d9738f", "creature": "newt", "height": 1.25,
+			"id": "morris", "name": "Morris Dabney", "side": "other", "creature": "newt", "height": 1.25,
 			"pace": 0.975, "blocks": 0.25, "shoves": 0.05, "slips": 0.7, "slip": "gawp", "cut": "never", "drifts": false,
 			"lines": {
 				"grid": "I've never crashed. I've never come higher than third, either.",
