@@ -1,0 +1,16 @@
+{
+	"no": 228,
+	"who": "me",
+	"title": "Two sides in the kart race, and the winner's tide",
+	"look": [
+		"Race once for the Archduke and once for the Duchess. Do your teammate's lines and Morris's hat come across while you're driving?",
+		"Win one, lose one, and go back to the harbour each time. Is it clear that the winning side set the water?"
+	],
+	"pr": 806,
+	"card": "THE-359",
+	"added": "2026-12-27",
+	"order": 25,
+	"jump": {
+		"scene": "res://scenes/grey/the_divide.tscn"
+	}
+}
