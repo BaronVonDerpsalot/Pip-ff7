@@ -17,17 +17,18 @@ His changes live in the page's own database, never in the repo by themselves. Re
 `5089fa8b-8a5d-47eb-9905-30fc9dae6e69`): `json` is the whole map in the same format as the file. No document there means he hasn't changed
 anything. `versions/` holds the copies he kept by name. `maps/divide.json` stays as the first draft, which the page can go back to.
 
-## Walk round it in grey
+## Walk round it
 1. Save the document's `data` (or the map itself) to a file, then `NODE_PATH=$(npm root -g) node tools/town_map/bake.js <file> data/town_maps/divide.json tools/town_map/maps/divide_try.json`.
    The last file holds paths of ours to try (the Loft Walk). They are not on his map: leave it out once he has drawn his own or said no.
+   An entry there with the id of a way he drew changes that way instead of adding one: the Jammed Gate (`w12`) is 10 m wide that way, for racing.
    It writes the curves, the same houses the page shows, and the page's walking times to check against.
 2. `godot --headless --path . res://scenes/grey/the_divide.tscn -- --check` walks every road at every tide and with the gate freed: must say PASS all (about a minute; `--check=low,mid`,
    `--check=high,freed` and `--check=rest` side by side are quicker, with `--fixed-fps 60` before `--path`).
    `-- --shot=<dir>` under `xvfb-run` takes twelve pictures.
-3. In the game: F1, Fights and minigames, "The Divide, plain grey". Talk turns the tide, frees the gate at either end, and rides the ferry.
+3. In the game: F1, Fights and minigames, "The Divide". Talk turns the tide, frees the gate at either end, and rides the ferry.
 
 `scripts/towns/town_ground.gd` answers how high the ground is and where Pip may walk, for any drawn shape and any tide; `scripts/towns/grey_town.gd`
-is the scene. It is separate from the town builder (`town-builder.md`) on purpose, so nothing in Wickwater changed. The builder takes `TownGround` over
+is the scene in plain grey, and `tidesend_town.gd` dresses it (`tidesend-look.md`). It is separate from the town builder (`town-builder.md`) on purpose, so nothing in Wickwater changed. The builder takes `TownGround` over
 once he likes the layout.
 
 ## Every district holds a lap
@@ -46,7 +47,7 @@ defaults until somebody has raced on them:
 Look at these yourself, since the tool can't: a slope where it climbs, never real steps; about 3 m clear under anything that crosses
 over; nothing solid in the 10 m that can't be hidden.
 
-The Divide on 2026-12-27: 621 m by West Front, Under the Bluff, Quay Steps, Ledge Lane and the freed Jammed Gate. Only the gate fails, at 6 m wide.
+The Divide on 2026-12-27: 621 m by West Front, Under the Bluff, Quay Steps, Ledge Lane and the freed Jammed Gate. It passes since the gate went from 6 m to 10 m wide.
 
 ## Change the page
 Run the test, then publish the five files to the same slug, keeping the paths. Never write `maps/divide` in the database: it is his.

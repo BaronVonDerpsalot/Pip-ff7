@@ -1,6 +1,6 @@
 # Recipe: what a place sounds like (THE-312)
 
-`scripts/place_sounds.gd` (`PlaceSounds`) gives Wickwater and the Prologue's valley and marsh their own sounds. The crowd and the lake are `crowd-ambience.md`; the music is `music.md`.
+`scripts/place_sounds.gd` (`PlaceSounds`) gives Wickwater and the Prologue's valley and marsh their own sounds, and any Tidesend town its own (`in_tidesend`: lapping, creaks and the tide bell). The crowd and the lake are `crowd-ambience.md`; the music is `music.md`.
 
 ## How it works
 - **Loops** (`LOOPS`): each belongs to spots on the map, is full near one, gone by `far` metres, and comes from that side. `TOWN` lists Wickwater's squares by name for each loop; ponds and pools add `trickle`. The Organ snores only while it's hushed, and the bluebells sound only while the light is in them (`when`).
@@ -11,7 +11,7 @@
 
 ## Change it
 - **Another square**: add its name to `TOWN`. **Another loop**: a file in `assets/audio/places/`, a line in `LOOPS`, and its spots.
-- **Another recording**: a line in `places()` in `tools/audio/make_ambience.py`, then run it on the folder of Freesound previews with `places` last, and add the source to `docs/audio/sources.md`. The wind, the Organ, the marsh frogs, the bluebells and the pot are made from nothing by `tools/audio/make_place_sounds.py`.
+- **Another recording**: a line in `places()` in `tools/audio/make_ambience.py`, then run it on the folder of Freesound previews with `places` last, and add the source to `docs/audio/sources.md`. The wind, the Organ, the marsh frogs, the bluebells, the pot, the creaks and the tide bell are made from nothing by `tools/audio/make_place_sounds.py`.
 - **Private sounds** in `local_music/sfx/` still win for `night_crickets`, `marsh_frogs` and the steps.
 
 ## Gotchas

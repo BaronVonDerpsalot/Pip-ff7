@@ -10,8 +10,11 @@ uniform vec3 tint_shade : source_color = vec3(0.62, 0.58, 0.78);
 uniform float band_mid = 0.08;
 uniform float band_lit = 0.55;
 uniform float lamp_gain = 1.0;
+uniform float tide_mark = -99.0; // wood lower than this in the world is stained green-brown by the tide
+uniform vec3 wash = vec3(1.0);   // laid over all of it: an unlit jar is a dull one
 
 varying flat float tone;
+varying float high;
 
 void vertex() {
 	float v = 1.0 - UV.y;
@@ -24,10 +27,12 @@ void vertex() {
 	}
 	vec2 at = MODEL_MATRIX[3].xz;
 	tone = 0.95 + 0.1 * fract(sin(dot(at, vec2(12.99, 78.23))) * 43758.5);   // no two quite alike
+	high = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 
 void fragment() {
-	ALBEDO = texture(picture, UV).rgb * tone;
+	vec3 c = texture(picture, UV).rgb * tone * wash;
+	ALBEDO = c * mix(vec3(0.52, 0.56, 0.38), vec3(1.0), smoothstep(tide_mark - 0.12, tide_mark, high));
 }
 
 #include "res://scripts/toon_light.gdshaderinc"

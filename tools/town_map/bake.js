@@ -1,11 +1,14 @@
-// NODE_PATH=$(npm root -g) node tools/town_map/bake.js <map.json> data/town_maps/<id>.json [extra ways.json]
-// The extra ways are ours to try in the grey town; they are never part of the drawn map.
+// NODE_PATH=$(npm root -g) node tools/town_map/bake.js <map.json> data/town_maps/<id>.json [ours.json]
+// ours.json holds ways of ours to try, and changes to drawn ones by their id ({"id": "w1", "w": 10}). They are never part of the drawn map.
 // Turns a drawn map into what the game reads: every curve as points, every house as a box, and the page's own walking times to check against.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 (async () => {
   let m = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   if (typeof m.json === 'string') m = JSON.parse(m.json); // a document straight from the page's database
-  if (process.argv[4]) m.ways.push(...JSON.parse(fs.readFileSync(process.argv[4], 'utf8')));
+  for (const e of process.argv[4] ? JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) : []) {
+    const drawn = m.ways.find(w => w.id === e.id); // one that is on the map already is only changed, such as a road made wider
+    if (drawn) Object.assign(drawn, e); else m.ways.push(e);
+  }
   const b = await chromium.launch(), p = await b.newPage();
   await p.addScriptTag({ path: path.join(__dirname, 'geo.js') });
   const out = await p.evaluate(m => {

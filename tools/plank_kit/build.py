@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Vector
 
-import atlas, houses, models, parts
+import atlas, houses, models, parts, waterside
 
 # the street's houses: file name -> model and settings
 STREET = {
@@ -33,11 +33,13 @@ STREET = {
 # what the game stands in a Tidesend town (scripts/towns/plank_houses.gd reads kit.json): model -> how many deals of the planks.
 # The colours are left open, so any house can wear any skin there.
 GAME = {"shack": 2, "two_storey": 2, "corner": 1, "shop": 2, "row": 1, "lookout": 1, "grand": 1, "hut": 2, "boathouse": 1, "privy": 1}
+TALL = {"tenement": dict(floors=5, doors=5)}      # the Leaning Fifteen (docs/plans/divide-story.md)
 GAME_BLOCKS = {"tenement": 1, "longhouse": 1, "warren": 1}
 # the tenement test (scenes/grey/tenement_test.tscn), in a folder of its own so no town picks them: (floors, doors)
 TEST = [(3, 5), (5, 5), (3, 10), (5, 3), (2, 10), (5, 10), (4, 7), (7, 4)]
 GAME_WATER = {"hut": 1, "winch_house": 1, "houseboat": 1}
 GAME_PROPS = ["skiff", "ferry", "barrel", "crate", "crab_pot", "lamp_post", "signpost"]
+GAME_TREES = {"cypress": 3, "moss_oak": 2}        # and the rest of waterside.py, one of each
 HEAD = 2.0                                        # what stands below this is in Pip's way
 
 
@@ -153,13 +155,17 @@ def game(out):
             for i in range(deals):
                 seed += 1
                 name = model + ("_water" if water and model == "hut" else "") + ("" if i == 0 else f"_{i + 1}")
-                models_[name] = {"model": model, "water": water, **({"block": True} if model in GAME_BLOCKS else {}), **export_game(models.MODELS[model](seed=seed, skin="open", water=water), name, out)}
+                models_[name] = {"model": model, "water": water, **({"block": True} if model in GAME_BLOCKS else {}), **export_game(models.MODELS[model](seed=seed, skin="open", water=water, **TALL.get(model, {})), name, out)}
     for model in GAME_PROPS:
         models_[model] = {"model": model, "prop": True, **export_game(models.MODELS[model](**({"paint": "@wall0"} if model == "skiff" else {})), model, out)}
+    for model in waterside.WATERSIDE:
+        for i in range(GAME_TREES.get(model, 1)):
+            name = model + ("" if i == 0 else f"_{i + 1}")
+            models_[name] = {"model": model, "prop": True, **export_game(models.MODELS[model](seed=i * 7 + 3), name, out)}
     skins = {s: [list(atlas.ROWS[r]) for r in parts.slots(s)] for s in parts.SKINS if s != "open"}
     line = lambda d: ",\n".join(f"\t\t{json.dumps(k)}: {json.dumps(v)}" for k, v in d.items())
     with open(os.path.join(out, "kit.json"), "w") as f:
-        f.write('{\n\t"skins": {\n' + line(skins) + '\n\t},\n\t"models": {\n' + line(models_) + "\n\t}\n}\n")
+        f.write('{\n\t"rows": ' + json.dumps({n: list(r) for n, r in atlas.ROWS.items()}) + ',\n\t"skins": {\n' + line(skins) + '\n\t},\n\t"models": {\n' + line(models_) + "\n\t}\n}\n")
 
 
 def tenements(out):

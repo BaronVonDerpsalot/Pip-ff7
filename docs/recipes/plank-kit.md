@@ -9,9 +9,10 @@ Tidesend's plank houses, boats and dock props, written as Blender scripts instea
 - `python3 tools/plank_kit/build.py shop --out=/tmp/k --crook=1.6 --seed=4 --skin=teal --on=land --name=shop_teal`
 
 Houses: `shack two_storey corner shop row lookout grand privy hut boathouse winch_house houseboat`.
-Big shared blocks: `tenement` (three floors of five doors, a spiral stair at the end), `longhouse` (eight doors under a barn roof, the
+Big shared blocks: `tenement` (three floors of five doors, a spiral stair at the end; the one in the town has five floors), `longhouse` (eight doors under a barn roof, the
 spiral out in front), `warren` (four floors, the stair winding round the outside).
 Props: `skiff ferry barrel crate lamp_post signpost crab_pot jetty`.
+Round the houses (`waterside.py`): `cypress moss_oak bell_tower gate_leaf gate_post gate_wheel weir stake rail_post jar_lamp net_rack wash_mast bench flower_boat`.
 
 | Setting | Does |
 |---|---|
@@ -41,7 +42,7 @@ The user, on the first version: "not particularly Ghibli...y". What brought it n
 ## In a town
 `scripts/towns/plank_houses.gd` stands them in any town drawn on the map tool (`town-map.md`); The Divide is the first. Nobody
 places a house by hand: redraw the map, bake it, and it fills itself.
-- **The files:** `python3 tools/plank_kit/build.py game` writes `assets/houses/tidesend/` (27 models, the one picture, `kit.json`).
+- **The files:** `python3 tools/plank_kit/build.py game` writes `assets/houses/tidesend/` (the models, the one picture, and `kit.json`, whose `rows` say where each strip of the picture lies).
   Then import, `python3 tools/art/model_textures.py`, import again.
 - **Colours are chosen in the game.** A face names a slot (wall, trim, roof), and `plank_houses.gdshader` looks up which strip of the
   picture that is for the skin. A new skin in `parts.SKINS` costs no new model.
@@ -49,7 +50,7 @@ places a house by hand: redraw the map, bake it, and it fills itself.
   its floor level with the ground at the door. `FEW` caps the showy ones. The plot is then cut down to what stands there, and
   that plain box is what Pip bumps into. Never give the models themselves collision.
 - **Blocks** (`GAME_BLOCKS`) go in before the houses, up to `BLOCKS` a town and `APART` metres from each other, wherever 11 to 15 m of flat
-  street front is free. The plots one covers become part of it. He can climb them all.
+  street front is free. The plots one covers become part of it. He can climb them all. `homes` ({model: Rect2 of the map}) keeps one to its own part of town, for a block the story gives an address.
 - **Climbable** is `k.climb = True` in a house's function. Decks, walls, rails, stairs and spirals then make plain unseen faces as well
   (`floors` and `rails` in the .glb), which bend with the house. Draw a `skirt` round the ground deck so he can step up, and lay a
   `k.walk(...)` trail over every floor: `--check=rest` sends Pip along it, up and down.

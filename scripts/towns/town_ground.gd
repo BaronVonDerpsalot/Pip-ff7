@@ -33,6 +33,7 @@ var _nz := 0
 var _height := PackedFloat32Array()
 var _water := PackedFloat32Array()   ## metres inside the water; negative on land
 var _isle := PackedFloat32Array()
+var _lane := PackedFloat32Array()    ## metres inside the nearest street; negative off it. Worked out when first asked for
 var _bins := {}
 
 
@@ -205,6 +206,26 @@ func height(p: Vector2) -> float:
 ## Metres inside the water's edge; negative on land.
 func water_at(p: Vector2) -> float:
 	return _read(_water, p) if _read(_isle, p) < 0.0 else -1.0
+
+
+## Metres inside the nearest street, or `earth` square: negative off it, down to -4.
+func lane_at(p: Vector2) -> float:
+	return _read(_lanes(), p)
+
+
+var earth: Array[String] = []   ## open spaces of trodden earth, by name, painted as part of the streets
+
+
+func _lanes() -> PackedFloat32Array:
+	if _lane.is_empty():
+		_lane = _blank()
+		for w in ways:
+			if w["kind"] == "street":
+				_stamp(_lane, w["line"], float(w["w"]) * 0.5, 4.0)
+		for s in spaces:
+			if earth.has(String(s["name"])):
+				_stamp(_lane, s["line"], 0.0, 4.0)
+	return _lane
 
 
 func is_open(w: Dictionary) -> bool:
@@ -455,6 +476,73 @@ func ground_mesh() -> ArrayMesh:
 				idx[k] = j
 				k += 1
 	return _mesh(v, n, c, idx)
+
+
+## The same ground, with metres inside the nearest lane in UV.x for the painted look (tidesend_ground.gdshader).
+func painted_ground() -> ArrayMesh:
+	var a := ground_mesh().surface_get_arrays(0)
+	var lanes := _lanes()
+	var uv := PackedVector2Array()
+	uv.resize(lanes.size())
+	for i in lanes.size():
+		uv[i] = Vector2(lanes[i], 0.0)
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_COLOR] = null
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return m
+
+
+## Any mesh laid on the ground, painted the same way.
+func painted(mesh: ArrayMesh) -> ArrayMesh:
+	var a := mesh.surface_get_arrays(0)
+	var uv := PackedVector2Array()
+	for v: Vector3 in a[Mesh.ARRAY_VERTEX]:
+		uv.append(Vector2(lane_at(Vector2(v.x, v.z)), 0.0))
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_COLOR] = null
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return m
+
+
+## The water's surface at height 0, wherever there is any: UV.x is metres from the shore and UV.y the height of the bed under it.
+## Beyond the drawn ground it runs on to the haze as four great sheets.
+func water_mesh(out := 900.0) -> ArrayMesh:
+	const EACH := 2
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var idx := PackedInt32Array()
+	var at := {}
+	for z in range(0, _nz - EACH, EACH):
+		for x in range(0, _nx - EACH, EACH):
+			var cell: Array[int] = [z * _nx + x, z * _nx + x + EACH, (z + EACH) * _nx + x + EACH, (z + EACH) * _nx + x]
+			if cell.all(func(i: int) -> bool: return _water[i] < -3.0):
+				continue
+			for i in cell:
+				if not at.has(i):
+					at[i] = v.size()
+					v.append(Vector3(i % _nx - MARGIN, 0.0, i / _nx - MARGIN))
+					uv.append(Vector2(minf(_water[i], 12.0) if _isle[i] < 0.0 else -_isle[i], _height[i]))
+			for k: int in [0, 1, 2, 0, 2, 3]:
+				idx.append(at[cell[k]])
+	var x1 := float((_nx - 1) / EACH * EACH - MARGIN)
+	var z1 := float((_nz - 1) / EACH * EACH - MARGIN)
+	for r: Rect2 in [Rect2(-out, -out, out * 2.0 + x1, out - MARGIN), Rect2(-out, z1, out * 2.0 + x1, out), Rect2(-out, -MARGIN, out - MARGIN, z1 + MARGIN), Rect2(x1, -MARGIN, out, z1 + MARGIN)]:
+		var n := v.size()
+		for q: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+			v.append(Vector3(q.x, 0.0, q.y))
+			uv.append(Vector2(12.0, BED))
+		for k: int in [0, 1, 2, 0, 2, 3]:
+			idx.append(n + k)
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return m
 
 
 func _mesh(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, idx: PackedInt32Array) -> ArrayMesh:

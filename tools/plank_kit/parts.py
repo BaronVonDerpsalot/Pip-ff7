@@ -194,6 +194,8 @@ def landing(k, c, z, r=1.2, way=math.pi, before=(0, 0), after=(0, 0), top=False)
             k.poly(q, "deck", thick=0.08, towards=(0, 0, 1), edge="deck")
             k.solid([(x, y, u + 0.04) for x, y, u in q], True)
         rail_to(k, at(turn, 0.1), at(turn, r), z)
+        w = (math.cos(way) * 0.3, math.sin(way) * 0.3)               # and one floor under the seam with the walkway: a hand's gap there let him through
+        k.solid([(x, y, z + 0.04) for x, y in (at(0, r * 0.5), at(0, r + 0.4), (after[0] + w[0], after[1] + w[1]), at(turn, r + 0.03))], True)
 
 
 def spiral_walk(k, c, z0, z1, r=1.2, way=math.pi, down=False):
