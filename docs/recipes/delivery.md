@@ -53,6 +53,9 @@ An APK for a phone or a Fire TV Stick on Fire OS (THE-328): the Prologue and Wic
 - About 470 MB.
 - **One scene as a small app** (2026-12-27): `build_apk.sh --only <scene> <id> <name> <keystore> <out.apk> [extra files]`. The Divide is about 85 MB and takes about a minute:
   `--only res://scenes/grey/the_divide.tscn pipdivide "Pip Divide 4" <keystore> pip-divide-4.apk 'data/town_maps/*' 'lines/*' 'assets/houses/tidesend/*'`. `tools/android/slim.py` works out what the scene needs; name anything it opens by a built-up path as an extra. The busy town needs `'assets/creatures/<name>/*'` for each creature in `TownCrowd.LOOKS` and `'assets/creatures/_clips/*'`. The tenement test needs `'assets/houses/tenement_test/*'` as well, and has a button to The Divide. Give each build the next number in its name and its file name ("Pip Divide 4", `pip-divide-4.apk`): he once reinstalled the same file without a way to tell. The Divide shows the name and time for ten seconds when it opens. It also leaves a `.pck`: put it beside a copy of the `linux_debug.x86_64` template with the same name, and run that with the scene's own `-- --check` to prove nothing is missing. Parse errors before the import step are only the first run without a class list.
+- **The Divide with its kart race** (Pip Divide 8, 2026-12-27, about 105 MB) needs these extras on top: `'assets/audio/places/*' assets/audio/ambience/lake_lapping.ogg
+  assets/audio/skim/plop.ogg 'data/kart/*' 'assets/creatures/{hedgehog,otter,frog_slim,newt}/*'` (one argument each) `'assets/creatures/_clips/*' assets/pip/fart.wav 'assets/audio/pip/*' assets/ui/ui_theme.tres data/minigames/spots.json`.
+  Before sending it, run the `.pck` left beside it with the editor binary from an empty folder (`--main-pack <pck> --script <probe.gd>`): that is how the missing menu theme showed.
 - **Gotcha** (2026-12-25): a `.gdignore` in a folder keeps it out of the export even when `include_filter` names it.
 
 ## itch.io
