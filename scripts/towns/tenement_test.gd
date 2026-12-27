@@ -14,21 +14,14 @@ const FRONTS := 1.7          ## metres between the decks of two rows that face e
 const BACKS := 1.4           ## and between two rows back to back
 const BETWEEN := 1.5         ## and from the end of one block to the next in its row, at least
 const EAVES := 0.4           ## and from roof to roof there: the tall ones lean
-const SMOOTH := 55.0         ## frames a second
-const PLAYABLE := 30.0
 
 var _kinds: Dictionary
 var _rows: Array[Node3D] = []
 var _counts: Array[Vector2i] = []   ## of each row: blocks, and triangles near to
 var _north: Array[float] = [FIELD.y - EDGE]   ## where each row ends, and the next begins
 var _in_full := false
-var _numbers: Label
 var _full_button: Button
-var _panel: Control
-var _frames := 0
-var _since := 0.0
-var _slowest := 0.0
-var _fps := 0.0
+var panel: StressPanel
 
 
 func _town() -> TownGround:
@@ -144,32 +137,16 @@ func set_in_full(on: bool) -> void:
 
 func _build_words() -> void:
 	super()
-	var layer := _hint.get_parent()
 	_hint.visible = false
-	_numbers = _words(layer, 34, Rect2(40, 30, 900, 420))
-	_numbers.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_said.position = Vector2(300, 470)
-	_panel = VBoxContainer.new()
-	_panel.position = Vector2(1440, 30)
-	_panel.add_theme_constant_override("separation", 12)
-	layer.add_child(_panel)
-	_button("Add a row", func() -> void: _use())
-	_button("Take a row away", take_row)
-	_full_button = _button("Far detail: plainer", func() -> void: set_in_full(not _in_full))
-	_button("Find the limit", find_limit)
-	_button("Go to The Divide", func() -> void: get_tree().change_scene_to_file("res://scenes/grey/the_divide.tscn"))
-
-
-func _button(text: String, does: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.focus_mode = Control.FOCUS_NONE   # or the pad's Talk would press it
-	b.custom_minimum_size = Vector2(440, 74)
-	b.add_theme_font_override("font", UIStyle.menu_font())
-	b.add_theme_font_size_override("font_size", 34)
-	b.pressed.connect(does)
-	_panel.add_child(b)
-	return b
+	panel = StressPanel.new()
+	panel.tally = func() -> String: return "%d blocks in %d rows, %s triangles built" % [_blocks_up().x, _rows.size(), StressPanel.short(_blocks_up().y)]
+	add_child(panel)
+	panel.button("Add a row", _use)
+	panel.button("Take a row away", take_row)
+	_full_button = panel.button("Far detail: plainer", func() -> void: set_in_full(not _in_full))
+	panel.button("Find the limit", find_limit)
+	panel.button("Go to The Divide", func() -> void: get_tree().change_scene_to_file("res://scenes/grey/the_divide.tscn"))
 
 
 func _use() -> void:
@@ -183,15 +160,6 @@ func _process(delta: float) -> void:
 		_said.text = ""
 	if not _auto:
 		_follow(delta)
-	_frames += 1
-	_since += delta
-	_slowest = maxf(_slowest, delta)
-	if _since >= 0.5:
-		_fps = _frames / _since
-		_numbers.text = _report(_slowest)
-		_frames = 0
-		_since = 0.0
-		_slowest = 0.0
 
 
 func _blocks_up() -> Vector2i:
@@ -201,75 +169,33 @@ func _blocks_up() -> Vector2i:
 	return all
 
 
-func _drawn() -> Vector2i:
-	return Vector2i(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
-			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
-
-
-func _report(slowest: float) -> String:
-	var all := _blocks_up()
-	var drawn := _drawn()
-	var mb := 1.0 / 1048576.0
-	return "%d frames a second, slowest %d ms\n%s triangles drawn, %d draw calls\nVideo memory %d MB (pictures %d, models %d)\n%d blocks in %d rows, %s triangles built" % [
-			roundi(_fps), roundi(slowest * 1000.0), _short(drawn.x), drawn.y,
-			roundi(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) * mb),
-			roundi(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) * mb),
-			roundi(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) * mb),
-			all.x, _rows.size(), _short(all.y)]
-
-
-func _short(n: int) -> String:
-	return "%.2f million" % (n / 1e6) if n >= 1000000 else "%d thousand" % roundi(n / 1000.0)
-
-
 ## Looks over all the roofs from one row up to a full field, and says where it stopped being smooth and where it got too slow.
 func find_limit() -> void:
 	if _auto:
 		return
 	_auto = true
-	_panel.visible = false
+	say("Finding the limit...")
+	_said_t = 200.0
 	while _rows.size() > 1:
 		take_row()
-	var smooth := ""
-	var playable := ""
-	var fps := 0.0
-	var full := false
-	var slow := 0
-	while not full:
-		say("Finding the limit...")
-		var far := _north[-1]
-		cam.position = Vector3(FIELD.x * 0.5, TownGround.LAND + 24.0, FIELD.y - EDGE + 26.0)
-		cam.look_at(Vector3(FIELD.x * 0.5, TownGround.LAND, (far + FIELD.y - EDGE) * 0.5), Vector3.UP)
-		if not await _wait(0.7):   # let the new row's first slow frames go by
-			return
-		var from := Engine.get_process_frames()
-		var t := Time.get_ticks_usec()
-		if not await _wait(1.5):
-			return
-		fps = (Engine.get_process_frames() - from) * 1e6 / (Time.get_ticks_usec() - t)
-		var drawn := _drawn()
-		var line := "%s triangles, %d draw calls, %d blocks (%d a second)" % [_short(drawn.x), drawn.y, _blocks_up().x, roundi(fps)]
-		print("LIMIT rows %d: %s" % [_rows.size(), line])
-		if fps >= SMOOTH:
-			smooth = line
-		if fps >= PLAYABLE:
-			playable = line
-		slow = slow + 1 if fps < PLAYABLE * 0.85 else 0
-		if slow == 2:   # one slow row can be the phone busy with something else
-			break
-		full = not add_row()
+	_look_over()
+	var found: String = await panel.find_limit(func() -> bool: return _add_and_look(), func() -> String: return "%d blocks" % _blocks_up().x)
 	_auto = false
-	_panel.visible = true
 	_focus = Vector3.INF
-	say("Far detail %s\nSmooth up to: %s\nPlayable up to: %s%s" % ["in full" if _in_full else "plainer", smooth if smooth != "" else "never", playable if playable != "" else "never",
-			"\nThe field was full before it got slow." if full else ""])
-	_said_t = 600.0
+	if found != "":
+		say("Far detail %s\n%s" % ["in full" if _in_full else "plainer", found])
+		_said_t = 600.0
 
 
-## False if the scene was left meanwhile.
-func _wait(seconds: float) -> bool:
-	await get_tree().create_timer(seconds).timeout
-	return is_inside_tree()
+func _add_and_look() -> bool:
+	var added := add_row()
+	_look_over()
+	return added
+
+
+func _look_over() -> void:
+	cam.position = Vector3(FIELD.x * 0.5, TownGround.LAND + 24.0, FIELD.y - EDGE + 26.0)
+	cam.look_at(Vector3(FIELD.x * 0.5, TownGround.LAND, (_north[-1] + FIELD.y - EDGE) * 0.5), Vector3.UP)
 
 
 # --- Checking it --------------------------------------------------------------------------------------------------------------
@@ -291,7 +217,7 @@ func _check(_only := "") -> void:
 		_ok(_run_along(PackedVector2Array([Vector2(FIELD.x * 0.33, z), Vector2(FIELD.x * 0.66, z), Vector2(FIELD.x - EDGE + 3.0, z)])) > 0.0, "he runs down alley %d" % n)
 	var had := _rows.size()
 	var tap := InputEventScreenTouch.new()
-	tap.position = get_viewport().get_screen_transform() * (_panel.get_child(0) as Control).get_global_rect().get_center()
+	tap.position = get_viewport().get_screen_transform() * (panel.buttons.get_child(0) as Control).get_global_rect().get_center()
 	tap.pressed = true
 	Input.parse_input_event(tap)
 	await get_tree().process_frame
@@ -305,7 +231,7 @@ func _check(_only := "") -> void:
 	_ok(_rows.size() == had, "and one can be taken away")
 	for i in ROWS:
 		add_row()
-	_ok(_north[-1] > EDGE * 0.5, "%d rows fit in the field: %d blocks, %s triangles" % [_rows.size(), _blocks_up().x, _short(_blocks_up().y)])
+	_ok(_north[-1] > EDGE * 0.5, "%d rows fit in the field: %d blocks, %s triangles" % [_rows.size(), _blocks_up().x, StressPanel.short(_blocks_up().y)])
 	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
 	get_tree().quit(1 if _bad > 0 else 0)
 
@@ -318,14 +244,14 @@ func _shots(dir: String) -> void:
 		pip.look.rotation.y = _yaw + PI
 		await _settle()
 		_follow(1.0, true)
-		if not await _wait(1.2):
+		if not await panel.wait(1.2):
 			return
 		await _snap(dir, v[0])
 	while _rows.size() < 12:
 		add_row()
 	cam.position = Vector3(FIELD.x * 0.5 - 30.0, 30.0, FIELD.y + 6.0)
 	cam.look_at(Vector3(FIELD.x * 0.5, 0, FIELD.y - 50.0), Vector3.UP)
-	if not await _wait(1.2):
+	if not await panel.wait(1.2):
 		return
 	await _snap(dir, "above")
 	get_tree().quit()

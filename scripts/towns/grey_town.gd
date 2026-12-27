@@ -171,7 +171,7 @@ func _edges() -> void:
 func _build() -> void:
 	_land = _solid(_show_mesh(ground.ground_mesh()))
 	(_land.get_parent() as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_houses = PlankHouses.new(ground)
+	_houses = _stand_houses()
 	add_child(_houses)
 	var boxes := _show_mesh(ground.houses_mesh())   # plain boxes to bump into, the size of what now stands there
 	boxes.visible = false
@@ -231,6 +231,10 @@ func _build() -> void:
 			mid += q
 		_sign(String(s["name"]), mid / (s["line"] as PackedVector2Array).size(), 6.0)
 	_after_tide()
+
+
+func _stand_houses() -> PlankHouses:
+	return PlankHouses.new(ground)
 
 
 func _way_colour(w: Dictionary) -> Color:

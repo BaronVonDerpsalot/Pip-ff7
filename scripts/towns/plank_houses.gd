@@ -21,6 +21,7 @@ var ground: TownGround
 var placed: Array[Dictionary] = []   ## {model, skin, c}
 var _models: Dictionary
 var _folder := KIT
+var _more: Dictionary                ## see _init
 var _shapes := {}                    ## model to its floors and rails, shared by every copy
 var _skins := {}                     ## name to material
 var _meshes := {}                    ## model to [fill, ink, far]
@@ -31,13 +32,19 @@ var _rng := RandomNumberGenerator.new()
 
 
 ## `folder`: another set of models, with a kit.json of its own (scripts/towns/tenement_test.gd). The colours stay the kit's.
-func _init(town: TownGround, folder := KIT) -> void:
+## `more`: shared blocks from a second set beside the first ({folder, models}), and room for more of them ({blocks, apart}).
+func _init(town: TownGround, folder := KIT, more := {}) -> void:
 	_folder = folder
+	_more = more
 	ground = town
 	name = "PlankHouses"
 	_rng.seed = hash(String(town.data["id"]))
 	var kit := JSON.parse_string(FileAccess.get_file_as_string(KIT + "kit.json")) as Dictionary
 	_models = kit["models"] if folder == KIT else (JSON.parse_string(FileAccess.get_file_as_string(folder + "kit.json")) as Dictionary)["models"]
+	if more.has("models"):
+		var others := (JSON.parse_string(FileAccess.get_file_as_string(String(more["folder"]) + "kit.json")) as Dictionary)["models"] as Dictionary
+		for id: String in more["models"]:
+			_models[id] = (others[id] as Dictionary).merged({"block": true, "folder": more["folder"]})
 	var picture := load(KIT + "plank_kit_base.png") as Texture2D
 	for skin: String in kit["skins"]:
 		var m := ShaderMaterial.new()
@@ -117,12 +124,13 @@ func _blocks() -> void:
 		return
 	var plots := ground.houses.size()
 	var at: Array[Vector2] = []
-	for n in BLOCKS:
+	var apart: float = _more.get("apart", APART)
+	for n: int in _more.get("blocks", BLOCKS):
 		var id := kinds[n % kinds.size()]
 		var best := {}
 		for i in plots:
 			var site := _site(ground.houses[i], id, plots, float(best.get("cost", INF)))
-			if site.is_empty() or at.any(func(q: Vector2) -> bool: return q.distance_to(site["c"]) < APART):
+			if site.is_empty() or at.any(func(q: Vector2) -> bool: return q.distance_to(site["c"]) < apart):
 				continue
 			if best.is_empty() or float(site["cost"]) < float(best["cost"]):
 				best = site
@@ -159,7 +167,7 @@ func raise(id: String, skin: String, at: Vector3, turn: float) -> Node3D:
 ## The block's own floors, walls, stairs and rails, for him to climb about on.
 func _solid(node: Node3D, id: String) -> void:
 	if not _shapes.has(id):
-		var scene := (load(_folder + id + ".glb") as PackedScene).instantiate()
+		var scene := (load(_file(id)) as PackedScene).instantiate()
 		_shapes[id] = {}
 		for part: String in ["floors", "rails"]:
 			var faces := ConcavePolygonShape3D.new()
@@ -398,9 +406,13 @@ func _put(model: String, skin: String, at: Vector3, turn: float, big: float) -> 
 	return n
 
 
+func _file(model: String) -> String:
+	return String((_models[model] as Dictionary).get("folder", _folder)) + model + ".glb"
+
+
 func _made(model: String, skin: String) -> Node3D:
 	if not _meshes.has(model):
-		var scene := (load(_folder + model + ".glb") as PackedScene).instantiate()
+		var scene := (load(_file(model)) as PackedScene).instantiate()
 		var set_of: Array[Mesh] = []
 		for part: String in ["fill", "ink", "far"]:
 			set_of.append((scene.get_node(part) as MeshInstance3D).mesh)

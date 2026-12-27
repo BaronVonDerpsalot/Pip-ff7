@@ -63,6 +63,10 @@ places a house by hand: redraw the map, bake it, and it fills itself.
 - **The tenement comes in any size:** `build.py tenement --floors=5 --doors=10`. `build.py tenements` writes the eight sizes of the tenement test
   (F1, Fights and minigames), in a folder of their own so no town picks them. It fills a field row by row, shows frame rate, triangles, draw
   calls and video memory, and "Find the limit" adds rows until the picture gets slow. `-- --check` climbs every size.
+- **The busy town test** (F1, Fights and minigames, "The Divide, busy"): the real map with eight shared blocks, 180 villagers and grass, to
+  measure a town people live in. `TownCrowd` (bodies only, stepped less often far off), `TownGrass` (Wickwater's tufts, grown a cell at a time round
+  Pip) and `StressPanel` (the numbers and "Find the limit") can be used in any town built on `grey_town.gd`. A villager is 6,000 to 12,600 triangles
+  before the ink, near a whole house, so people cost more than buildings.
 - **What a phone takes** (the user's Poco M8, 2026-12-27, Compatibility, a full field of 125 blocks seen over the roofs): 1.39 million triangles
   a frame at a locked 60, and 5.8 million (`far` switched off) at a steady 40. Video memory 109 MB with all eight sizes loaded. Nobody else was in
   the scene, so keep a town's view near 1.5 million until one with villagers and water has been measured.

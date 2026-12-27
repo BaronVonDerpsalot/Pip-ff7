@@ -464,6 +464,7 @@ func _game_rows() -> Array[Dictionary]:
 	rows.append(_header("Being tried out"))
 	rows.append(_jump("Kart test drive", "res://scenes/kart/kart_test.tscn", false))
 	rows.append(_jump("The Divide, plain grey", "res://scenes/grey/the_divide.tscn", false))
+	rows.append(_jump("The Divide, busy: villagers and grass", "res://scenes/grey/busy_town_test.tscn", false))
 	rows.append(_jump("Tenement test: how many triangles?", "res://scenes/grey/tenement_test.tscn", false))
 	return rows
 
