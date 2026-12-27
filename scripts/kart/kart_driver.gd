@@ -31,7 +31,7 @@ func _init(p_body: KartBody, p_who: Dictionary, seed_: int) -> void:
 	_slip_in = _rng.randf_range(SLIP_EVERY.x, SLIP_EVERY.y)
 
 
-## `others`: every other kart as {body, ahead (metres further round than this one), pip}. `lead`: metres in front of Pip.
+## `others`: every other kart as {body, ahead (metres further round than this one), pip, mate (on its own side)}. `lead`: metres in front of Pip.
 ## Returns {go, brake, steer, drift, fart}, as KartBody.bot does.
 func think(delta: float, others: Array[Dictionary], lead: float) -> Dictionary:
 	var lane := body.course
@@ -79,14 +79,14 @@ func _among(want: float, room: float, others: Array[Dictionary]) -> float:
 		if b.course != body.course:
 			continue
 		var gap: float = o["ahead"]
-		if o["pip"] and absf(gap) < 2.2 and absf(b.u - body.u) < 3.2 and grudge > 0 and _nerve(0.3 + 0.35 * grudge):
+		if o["pip"] and not o["mate"] and absf(gap) < 2.2 and absf(b.u - body.u) < 3.2 and grudge > 0 and _nerve(0.3 + 0.35 * grudge):
 			return b.u   # leans on him
 		if gap > 0.6 and gap < LOOK and body.speed > b.speed - 1.5 and absf(b.u - want) < 1.7:
 			var side := 1.0 if b.u < 0.0 else -1.0   # the side with more road
 			if absf(body.u - b.u) > 0.9:
 				side = signf(body.u - b.u)           # or the one it is half way past on
 			want = clampf(b.u + side * 2.1, -room, room)
-		elif gap < -1.0 and gap > -BEHIND and b.speed > body.speed - 0.5 and _nerve(float(who.get("blocks", 0.0))):
+		elif not o["mate"] and gap < -1.0 and gap > -BEHIND and b.speed > body.speed - 0.5 and _nerve(float(who.get("blocks", 0.0))):
 			want = lerpf(want, clampf(b.u, -room, room), 0.8)
 	return want
 

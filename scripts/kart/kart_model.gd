@@ -12,9 +12,14 @@ const WHEEL := 0.2
 ## Set before it is in the tree: the kart's colour, and who drives it. {} is Pip; otherwise {creature, skin, height, hue}.
 var colour := RED
 var driver := {}
+var hat := ""                 ## the rider's: "tall", "lampshade" or none
 var pip: KartPip
 var rider: KitCreature
 var _whirl := 0.0
+var _hat: Node3D
+var _hat_now := ""
+var _hat_in := 0.0            # seconds until it puts its own back on
+var _settled := 0             # frames sat down, so the head is where it will be
 var _body := Node3D.new()     # leans; the wheels and shadow don't
 var _front: Array[Node3D] = []
 var _drums: Array[MeshInstance3D] = []
@@ -80,6 +85,7 @@ func _ready() -> void:
 		rider.walking = true
 		rider.position = Vector3(0, driver.get("seat", 0.3), driver.get("back", -0.12))
 		_body.add_child(rider)
+		_hat_now = hat
 	_shadow = MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1.7, 2.2)
@@ -87,6 +93,73 @@ func _ready() -> void:
 	_shadow.material_override = _blob()
 	_shadow.position.y = 0.04
 	add_child(_shadow)
+
+
+## A small swallow-tailed pennant at the back corner, in the colour of the side it races for.
+func fly(team: Color) -> void:
+	var at := Node3D.new()
+	at.position = Vector3(-0.4, 0.25, -0.7)
+	_body.add_child(at)
+	_box(at, Vector3(0.03, 0.95, 0.03), Vector3(0, 0.47, 0), DARK)
+	for i in 3:
+		_box(at, Vector3(0.02, 0.24 - i * 0.05, 0.13), Vector3(0, 0.82, -0.075 - i * 0.13), team if i != 1 else team.lightened(0.2))
+	_melt(at)
+
+
+## Into this hat, and after `secs` back into its own, with a hop.
+func change_hat(into: String, secs: float) -> void:
+	_wear(into)
+	_hat_in = secs
+
+
+func _wear(which: String) -> void:
+	_hat_now = which
+	if _hat != null:
+		_hat.queue_free()
+		_hat = null
+
+
+## On top of the head as it is held now, upright, and moving with it from then on.
+func _put_on() -> void:
+	var skel := rider._skeleton
+	if skel == null:
+		return
+	var bone := skel.find_bone("Head")
+	var top := skel.find_bone("head_end")
+	if bone < 0:
+		_hat_now = ""
+		return
+	var on := BoneAttachment3D.new()
+	on.bone_name = "Head"
+	skel.add_child(on)
+	on.transform = skel.get_bone_global_pose(bone)
+	_hat = on
+	var shape := Node3D.new()
+	on.add_child(shape)
+	_hat_shape(shape, _hat_now)
+	var crown := skel.global_transform * skel.get_bone_global_pose(top if top >= 0 else bone).origin
+	shape.global_transform = Transform3D(global_transform.basis.orthonormalized(), crown + Vector3.UP * float(driver.get("hat_up", 0.0)))
+
+
+static func _hat_shape(parent: Node3D, which: String) -> void:
+	var pieces: Array = []   # [bottom radius, top radius, height, middle, colour]
+	if which == "tall":
+		pieces = [[0.25, 0.25, 0.03, 0.0, Color("d9a520")], [0.15, 0.17, 0.62, 0.32, Color("d9a520")], [0.156, 0.158, 0.07, 0.06, Color("5b3a1c")]]
+	else:
+		pieces = [[0.31, 0.15, 0.3, 0.1, Color("24479c")], [0.32, 0.31, 0.035, -0.05, Color("e8d9a8")], [0.155, 0.15, 0.03, 0.25, Color("e8d9a8")]]
+	for p: Array in pieces:
+		var mesh := CylinderMesh.new()
+		mesh.bottom_radius = p[0]
+		mesh.top_radius = p[1]
+		mesh.height = p[2]
+		mesh.radial_segments = 14
+		mesh.rings = 1
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.position.y = p[3]
+		mi.material_override = paint(p[4])
+		parent.add_child(mi)
+	_melt(parent)
 
 
 ## Every plain piece straight under `parent`, and `parent` itself if it is one, made into one mesh that keeps their
@@ -196,3 +269,11 @@ func follow(body: KartBody, steer: float, floor_y: float, tilt: float, delta: fl
 		pip.sit(delta, steer, body)
 	elif rider != null:
 		rider.rotation.z = _lean * 1.4
+		_settled += 1
+		if _hat_in > 0.0:
+			_hat_in -= delta
+			if _hat_in <= 0.0:
+				_wear(hat)
+				thump(0.6)
+		if _hat == null and _hat_now != "" and _settled > 8:
+			_put_on()

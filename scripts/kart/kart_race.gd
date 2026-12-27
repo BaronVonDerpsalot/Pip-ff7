@@ -16,6 +16,7 @@ const QUIET := 3.2           ## seconds between one remark and the next
 class Racer:
 	var id := ""
 	var called := ""
+	var side := ""            ## "archduke" or "duchess"
 	var colour := Color.WHITE
 	var who := {}
 	var body: KartBody
@@ -61,6 +62,8 @@ func _lay() -> void:
 	cast = JSON.parse_string(FileAccess.get_file_as_string(KartCourse.FOLDER + course_id + "_race.json"))
 	if memory == null:
 		memory = KartMemory.recall()
+	racers[0].colour = Color(String(cast["pip_colour"]))
+	racers[0].side = memory.side if cast["sides"].has(memory.side) else String(cast["sides"].keys()[0])
 	course.lay(town_ground)
 	course.cut.lay(town_ground)
 
@@ -70,11 +73,25 @@ func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	var pip := Racer.new()
 	pip.id = "pip"
 	pip.called = "Pip"
-	pip.colour = Color(String("cc3329"))
 	pip.body = body
 	pip.model = kart
 	racers.append(pip)
 	super(p_host, p_anchor)
+	kart.fly(side_colour(pip.side))
+
+
+func side_colour(side: String) -> Color:
+	return Color(String(cast["sides"][side]["colour"]))
+
+
+## The side a rival drives for: its own, or whichever one Pip turned down.
+func _side_of(who: Dictionary) -> String:
+	if who["side"] != "other":
+		return who["side"]
+	for side: String in cast["sides"]:
+		if side != racers[0].side:
+			return side
+	return ""
 
 
 func _add_rivals() -> void:
@@ -82,14 +99,17 @@ func _add_rivals() -> void:
 		var r := Racer.new()
 		r.id = who["id"]
 		r.called = who["name"]
-		r.colour = Color(String(who["colour"]))
+		r.side = _side_of(who)
+		r.colour = side_colour(r.side)
 		r.who = who
 		r.body = KartBody.new()
 		r.body.trick = who.get("drifts", false)
 		r.model = KartModel.new()
 		r.model.colour = r.colour
 		r.model.driver = who
+		r.model.hat = cast["sides"][r.side]["hat"]
 		add_child(r.model)
+		r.model.fly(r.colour)
 		r.driver = KartDriver.new(r.body, who, _rng.randi())
 		r.body.bumped.connect(r.model.thump)
 		r.engine = AudioStreamPlayer3D.new()
@@ -133,7 +153,9 @@ func begin() -> void:
 		r.washing = 0.0
 		r.sore = 0.0
 		if r.driver != null:
-			r.driver.grudge = mini(int(memory.hits.get(r.id, 0)), 3)
+			r.driver.grudge = mini(int(memory.hits.get(r.id, 0)), 3) if r.side != racers[0].side else 0
+			if r.who.get("side", "") == "other":
+				r.model.change_hat(cast["sides"][racers[0].side]["hat"], 1.3)
 			r.driver.aim = r.body.u
 			r.driver.slipping = 0.0
 		_show(r, 0.0)
@@ -149,7 +171,8 @@ func begin() -> void:
 	if sorest != null:
 		_remark(sorest, "grudge", true)
 	else:
-		_remark(racers[1 + _rng.randi() % (racers.size() - 1)], "grid", true)
+		var against := racers.filter(func(r: Racer) -> bool: return r.side != racers[0].side)
+		_remark(against[_rng.randi() % against.size()], "grid", true)
 
 
 func _process(delta: float) -> void:
@@ -248,7 +271,7 @@ func _seen_by(r: Racer) -> Array[Dictionary]:
 		if o != r and o.washing <= 0.0:
 			var gap := wrapf(o.body.course.round_at(o.body.s) - r.body.course.round_at(r.body.s), -course.length * 0.5, course.length * 0.5)
 			if absf(gap) < 14.0:
-				out.append({"body": o.body, "ahead": gap, "pip": o == racers[0]})
+				out.append({"body": o.body, "ahead": gap, "pip": o == racers[0], "mate": o.side == r.side})
 	return out
 
 
@@ -389,7 +412,8 @@ func _hit(a: Racer, b: Racer, a_did: bool, hard: float) -> void:
 	Feel.rumble(&"hit", clampf(hard + 0.2, 0.3, 1.0))
 	if a_did:
 		_hits[b.id] = int(_hits.get(b.id, 0)) + 1
-		b.driver.grudge = mini(b.driver.grudge + 1, 3)
+		if b.side != a.side:
+			b.driver.grudge = mini(b.driver.grudge + 1, 3)
 		_remark(b, "hit")
 	else:
 		b.driver.grudge = maxi(b.driver.grudge - 1, 0)   # that's one back
@@ -486,6 +510,7 @@ func _finish() -> void:
 	_place_label.text = ""
 	_talk_left = 0.0
 	memory.champion = "pip" if me.place == 1 else order[0].id
+	memory.flags = (racers.filter(func(r: Racer) -> bool: return r.place == 1)[0] as Racer).side
 	memory.races += 1
 	memory.wins += 1 if me.place == 1 else 0
 	memory.hits = _hits.duplicate()
