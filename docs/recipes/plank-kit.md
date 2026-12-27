@@ -68,8 +68,18 @@ places a house by hand: redraw the map, bake it, and it fills itself.
   Pip) and `StressPanel` (the numbers and "Find the limit") can be used in any town built on `grey_town.gd`. A villager is 6,000 to 12,600 triangles
   before the ink, near a whole house, so people cost more than buildings.
 - **What a phone takes** (the user's Poco M8, 2026-12-27, Compatibility, a full field of 125 blocks seen over the roofs): 1.39 million triangles
-  a frame at a locked 60, and 5.8 million (`far` switched off) at a steady 40. Video memory 109 MB with all eight sizes loaded. Nobody else was in
-  the scene, so keep a town's view near 1.5 million until one with villagers and water has been measured.
+  a frame at a locked 60, and 5.8 million (`far` switched off) at a steady 40. Video memory 109 MB with all eight sizes loaded. That was with
+  nobody about.
+- **And with people** (same phone and day, the busy town seen across the Landing, normal grass; the count is the whole town's, more than are in view):
+
+  | Villagers | Triangles | Frames a second |
+  |---|---|---|
+  | 220 | 2.04 million | 56 |
+  | 400 | 4.84 million | 31 |
+  | 540 | 6.48 million (1,084 draw calls, 240 MB) | 25 |
+
+  So keep the busiest view of a town near 2 million triangles. The 180 villagers between the first two rows cost about 14 ms, some 0.08 ms each, and
+  triangle for triangle people cost more than houses. These villagers have no routines, quests or talk, which come on top.
 - **The light has to add up to one** (sun 0.62, ambient 0.44, linear). At 0.9 with the filmic curve the paint washed out to white.
 
 ## Gotchas
