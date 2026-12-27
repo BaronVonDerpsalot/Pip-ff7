@@ -13,7 +13,7 @@ written.
 ## Pip
 - **Who (canon, `pip`):** a little chibi creature who says he's over 4,000. Enthusiasm and earnestness worthy of
   legend; reacts to everything. A curious, excited, innocent English boy. The user voices him.
-- **How he talks:** short, bright, often in capitals on the word that matters ("They argued on the PAPER?"). Leaps
+- **How he talks:** short, bright, often in capitals on the word that matters ("They argued on the PAPER?"). Capitals go only on a word somebody would really shout, not on a noun just because it comes last, or on the end of a joke ("It's got a pillow", not PILLOW: the user, 2026-12-27). Leaps
   to a plan before he understands the problem. Takes everything literally, then runs with it ("I do that at
   dinner!"). Claims to have done or written everything ("I'm brilliant at finding. I once found out what a spoon
   was for."). Says sorry loudly and sincerely, especially before and after a fart.
