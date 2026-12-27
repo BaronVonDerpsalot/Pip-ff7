@@ -34,7 +34,7 @@ Read and answered by the user on 2026-12-27. **✓** is what he has said yes to 
 
 | Day | Main quests | Where Tad comes in | That night |
 | --- | --- | --- | --- |
-| 1. Arriving | The jammed gate | Flies over and tips his wings at Pip. Later he lands on the drained harbour, and asks where Pip has been laying his head. | Pip is given a bed, and lies down on the floor next to it. |
+| 1. Arriving | The jammed gate | Flies over, tips his wings at Pip and winks. Later he lands on the drained harbour, and asks where Pip has been laying his head. | Pip is given a bed, and lies down on the floor next to it. |
 | 2. The bed | The beached barge | At home, with the plane in bits | Supper, a story, and Pip tries the bed. |
 | 3. Splashing about | The drowned huts, and Pip's first race | Builds the kart with him, and cheers for everybody | Pip tells the story this time. It's about the race, and it gets bigger as it goes. |
 | 4. Up in the air | The stilt-lickers, and waking Lodgemoor | Flies Pip to the Sluice Works, and lets him hold the stick | An ordinary one. Nothing happens, and it's lovely. |
@@ -63,7 +63,7 @@ Read and answered by the user on 2026-12-27. **✓** is what he has said yes to 
 **The second night.** ✓ Pip tries the bed. **New:** he sits on the very edge and asks what time the bell is. In the Mouldworks a bell got everybody up while it was still dark, and there's no bell outside, which is why he likes it there. Tad says there isn't one. "You get up when you're done."
 
 The rest is **new**:
-- **How it starts:** on the drained harbour, Pip says he sleeps on the floor, and that it's a good floor, because you can't fall off it. Tad gets out a tape measure. He says it's for a shelf.
+- **How it starts:** on the drained harbour, Pip says he sleeps on the floor, and that it's a good floor, because you can't fall off it. Tad gets out a tape measure and says he's putting up a shelf. He's a terrible liar: he asks Pip to lie down for it, and whether he curls up or stretches out. Firefly works it out, and Pip doesn't.
 - **How Pip ends up there:** the bridge is down, and both cousins want him to stay on their bank. Picking one would be picking a side, so he lies down on the boards in the middle. Tad comes along and asks if he'd like to see the shelf.
 - **What it is:** a small bed on a wing from the first plane Tad ever built, which never flew. There's a real shelf beside it, with a cushion, for Firefly.
 - **Pip still never sleeps.** He rests his eyes, in a bed, with the leaf up. In the morning Tad asks how he slept, and Pip is quite offended.
@@ -143,7 +143,7 @@ It's always "this fine mornin'", whatever time it is. That greeting is the one P
 6. **He never races, and never picks a team.** He'd win, and then he'd be in the feud. He teaches, and he cheers for everybody.
 
 ## For whoever builds it
-- His lines for The Divide are agreed and written: `lines/tad.txt`. Where they differ from the samples above, that file wins.
+- His lines for The Divide are agreed and written: `lines/tad.txt`, Day 1 included. Day 2's are waiting for the user. Where they differ from the samples above, that file wins.
 - Nothing here is approved to build, model or pay for. In The Divide he'd need one character model, a plane and a babble voice.
 - Day 1 belongs to the Jammed Gate quest (`scripts/towns/divide_quest.gd`): the flypast adds to `dv_arrive`, the landing comes after `dv_drain`, and the bed comes after `dv_gate_cousins` and before `dv_morning_after`. Those are agreed scenes, so get a yes on the lines first.
 - Every night needs to see his face and the inside of the boat. In the garage today he is only a pair of feet.

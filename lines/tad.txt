@@ -169,3 +169,83 @@ Tad: It jumps up when you hurry. A gentleman always raises his hat when he's pas
 
 == dv_tad_top_lampshade
 Tad: It lights up when you go round a corner sideways. I can't tell you why. I only put the screws in.
+
+# --- Day 1: the flypast, the shelf and the bed (agreed by the user on 2026-12-27) ---------------------------------------
+# On the main path, so nobody can miss them, except dv_tad_sheet. The days: docs/plans/pilot-mentor.md, "The seven days".
+# None of it plays yet: it needs his model, the plane and the inside of the boat (THE-362). Pip never sleeps: he rests his eyes, leaf up.
+
+== dv_tad_flypast
+# Joins the end of dv_arrive, straight after "He waves at ducks." As the plane tips, everything slows for a second and the camera goes in
+# close: Tad looks down past his wing and winks at Pip (the user's idea). His model needs an eye that can close.
+(A red plane comes over, very low. It tips one wing, then the other. The pilot winks.)
+Pip [surprised]: That plane waved at ME!
+Firefly: I think it really did.
+
+== dv_tad_runway
+# After dv_drain, once Pip is out on the mud. If they've never met, dv_tad plays first.
+(The red plane lands on the bottom of the harbour, and bounces twice.)
+Tad: Was it you that let the water out, Young Master Pip?
+Pip [happy]: I pulled the plug out!
+Tad: All my life I've been landin' on one little strip of mud. You've gone and made me a runway.
+
+== dv_tad_measure
+# Straight after dv_tad_runway. The look at the player is the user's: a dead straight face.
+Tad: You're a long way from home. Where do you lay your head at night?
+Pip [happy]: On the floor! Outside!
+(He turns, and looks straight at the player.)
+Pip [neutral]: Wherever the game was saved last.
+Tad: On the floor.
+Pip [happy]: It's a GOOD floor. You can't fall off it.
+(Tad thinks about this. Then he gets out a tape measure.)
+Tad: Young Master Pip, would you lie down for me a moment?
+(Pip lies down flat on the mud. Tad measures him from top to toe.)
+Pip [neutral]: What's it for?
+Tad: I'm puttin' up a shelf.
+Pip [happy]: I LOVE shelves!
+Tad: Now, do you curl up, or do you stretch out?
+Firefly: For a shelf.
+Tad: It's a very particular shelf, Miss Firefly.
+(Pip gets up. There's a Pip-shaped hole in the mud. Tad measures that too.)
+
+== dv_tad_sheet
+# In the garage, between dv_tad_measure and the bed, if Pip looks at the thing in the corner.
+Pip [neutral]: What's under the sheet?
+Tad: That's the shelf.
+Pip [happy]: It's got a pillow.
+Tad: It's for tired books.
+
+== dv_tad_whose_side
+# After dv_gate_cousins, as it gets dark. Picking a bank would be picking a side.
+Archduke: You'll stay on my side tonight! I have nine spare rooms!
+Duchess: I have TEN!
+Archduke: I've just remembered two more!
+Pip [happy]: I'll go in the middle!
+(He lies down on the bridge.)
+Firefly: On the floor, Pip?
+Pip [happy]: It's got a view.
+
+== dv_tad_fetches
+# Straight after dv_tad_whose_side, once the cousins have gone in.
+Tad: Well, hi there! How are you doin' this fine mornin'?
+Pip [happy]: I'm resting my eyes!
+Tad: So I see. I've finished that shelf. Would you care to come and look at it?
+Pip [happy]: Is it a GOOD shelf?
+Tad: I believe it is.
+
+== dv_tad_bed
+# Inside the boat, at night: small, warm, one lamp. The bed's base is a brick red wing from Tad's first plane, with a fat pillow and a
+# patchwork blanket. The music drops to almost nothing at "Yours". After the blanket Tad sits down in his chair. The last shot is from
+# outside: dark mud, one lit window.
+(Something's standing in the corner, under a sheet.)
+Tad: Here she is, Young Master Pip. One shelf.
+(He pulls off the sheet. It's a little bed, exactly Pip's size.)
+Pip [surprised]: That's not a shelf. That's a BED.
+Tad: It got away from me.
+Pip [neutral]: Whose is it?
+Tad: Yours.
+Pip [surprised]: To KEEP?
+Tad: To keep.
+(Pip walks all the way round it. He pats the pillow, very gently.)
+(Then he lies down on the floor next to it.)
+(Tad doesn't say a word. He takes the blanket off the bed, and puts it over him.)
+(He turns the lamp down. He doesn't turn it off.)
