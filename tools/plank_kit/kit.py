@@ -13,6 +13,7 @@ class Kit:
     def __init__(self, seed=1, crook=1.0, skin=None):
         self.r, self.crook, self.skin = random.Random(seed), crook, skin or {}
         self.verts, self.faces, self.uvs = [], [], []
+        self.bare = set()                    # faces with no ink line: leaves, which are drawn from both sides
 
     # --- small helpers
     def j(self, amount):
@@ -25,6 +26,10 @@ class Kit:
         return self.r.choice(m) if isinstance(m, (list, tuple)) else m
 
     def uv(self, mat, u, v):
+        if mat[0] == "@":                                             # an open slot: 8 + 4 a slot + 1 for `_up` or 2 for `_sh` + v
+            from parts import SLOTS
+            kind = 1 if mat.endswith("_up") else 2 if mat.endswith("_sh") else 0
+            return (min(max(u, 0.002), 0.998), 8 + SLOTS.index(mat[1:-3] if kind else mat[1:]) * 4 + kind + min(max(v, 0.03), 0.97))
         if mat in SWATCHES:
             top, h = ROWS["swatch"]
             return ((SWATCHES.index(mat) + 0.5) * 128 / W, 1 - (top + h / 2) / H)
@@ -48,7 +53,7 @@ class Kit:
         """A plank from p0 to p1: w across, t thick, its broad side towards `face`. skip: b back, s sides, e ends. up: a wall board, painted
         from its damp foot to the shade under the eaves; shade: one that is all in shade."""
         p0, p1, mat = V(p0), V(p1), self.row(mat)
-        if (up or shade) and mat + "_up" in ROWS:
+        if (up or shade) and (mat[0] == "@" or mat + "_up" in ROWS):
             mat += "_up" if up else "_sh"
         tide = tide or up
         d = p1 - p0
@@ -216,6 +221,7 @@ class Kit:
         u = self.r.uniform(0, 0.9)
         for a, b, v in ((0, 1, 0.2), (1, 2, 0.2), (2, 3, 0.8), (3, 0, 0.8)):
             uv = [self.uv(mat, u + 0.04 * i, v) for i in range(3)]
+            self.bare |= {len(self.faces), len(self.faces) + 1}
             self.quad((base + a, base + b, base + 4), uv)
             self.quad((base + b, base + a, base + 4), uv)
 

@@ -1,0 +1,266 @@
+class_name PlankHouses
+extends Node3D
+## Stands Tidesend's plank houses, boats and dock props in a town drawn on the map tool (THE-350, docs/recipes/plank-kit.md).
+## It reads the plots from TownGround, so a redrawn map fills itself. Each plot in `ground.houses` is then cut down to the house
+## that stands on it (c, w, d, h, y), always inside the old one, so walking, bumping and the camera all go by what is drawn.
+
+const KIT := "res://assets/houses/tidesend/"
+const HULL := preload("res://scripts/m3d_hull.gdshader")
+const FILL := preload("res://scripts/towns/plank_houses.gdshader")
+const BIGGEST := 1.3          ## a door is 1.6 m at 1, and Pip is 1.15 m
+const SMALLEST := 0.93
+const INK := 0.028
+const NEAR := 45.0            ## further off than this: no ink, and the plainer model
+## At most this many of a kind in one town. The others may turn up as often as they like.
+const FEW := {"grand": 3, "lookout": 4, "boathouse": 5, "hut": 5}
+const PROPS: Array[String] = ["barrel", "crate", "crab_pot"]
+
+var ground: TownGround
+var placed: Array[Dictionary] = []   ## {model, skin, c}
+var _models: Dictionary
+var _skins := {}                     ## name to material
+var _meshes := {}                    ## model to [fill, ink, far]
+var _ink: ShaderMaterial
+var _afloat: Array[Node3D] = []
+var _rng := RandomNumberGenerator.new()
+
+
+func _init(town: TownGround) -> void:
+	ground = town
+	name = "PlankHouses"
+	_rng.seed = hash(String(town.data["id"]))
+	var kit := JSON.parse_string(FileAccess.get_file_as_string(KIT + "kit.json")) as Dictionary
+	_models = kit["models"]
+	var picture := load(KIT + "plank_kit_base.png") as Texture2D
+	for skin: String in kit["skins"]:
+		var m := ShaderMaterial.new()
+		m.shader = FILL
+		var strips := PackedVector2Array()
+		for s: Array in kit["skins"][skin]:
+			strips.append(Vector2(s[0], s[1]))
+		m.set_shader_parameter("picture", picture)
+		m.set_shader_parameter("skin", strips)
+		_skins[skin] = m
+	_ink = ShaderMaterial.new()
+	_ink.shader = HULL
+	_ink.set_shader_parameter("width", INK)
+	for h in ground.houses:
+		_house(h)
+	_boats()
+	_lamps()
+	tide_moved()
+
+
+# --- Houses -------------------------------------------------------------------------------------------------------------------
+
+func _house(h: Dictionary) -> void:
+	var c: Vector2 = h["c"]
+	var along := Vector2.RIGHT.rotated(h["a"])
+	var out := Vector2.DOWN.rotated(h["a"])       # the way its door looks: towards whatever runs past
+	var back := false
+	if _off_street(c - out * float(h["d"]) * 0.5) < _off_street(c + out * float(h["d"]) * 0.5):
+		along = -along
+		out = -out
+		back = true
+	var wet := false
+	for i in 9:
+		var q := c + along * float(h["w"]) * (float(i % 3) * 0.4 - 0.4) + out * float(h["d"]) * (floorf(i / 3.0) * 0.4 - 0.4)
+		wet = wet or ground.height(q) < TownGround.LAND - 0.3
+	var model := _pick(h, wet)
+	var box: Array = _models[model]["box"]
+	var bw := float(box[1]) - float(box[0])
+	var bd := float(box[3]) - float(box[2])
+	var s := clampf(minf(float(h["w"]) / bw, float(h["d"]) / bd), 0.6, BIGGEST)
+	# its floor is level with the ground at the door: a hill behind rises against the wall, and one that falls away shows the posts
+	var y := TownGround.LAND
+	if not wet:
+		y = -99.0
+		for i in 5:
+			y = maxf(y, ground.height(c + out * float(h["d"]) * 0.45 + along * float(h["w"]) * (i * 0.2 - 0.4)))
+	var spare := float(h["w"]) - bw * s
+	var side := 1.15 if spare > 1.2 and not wet else 0.0     # room for a barrel or two beside it
+	var front := c + out * (float(h["d"]) * 0.5)
+	var mid := front - out * bd * s * 0.5 - along * side * 0.5
+	var at := mid - along * (float(box[0]) + float(box[1])) * 0.5 * s - out * (float(box[2]) + float(box[3])) * 0.5 * s
+	var foot := y - 1.55 * s + 0.1 if wet else y          # on stilts its floor is 1.55 up; keep that level with the town
+	var skin := _colour(c)
+	_put(model, skin, Vector3(at.x, foot, at.y), -float(h["a"]) + (PI if back else 0.0), s)
+	placed.append({"model": model, "skin": skin, "c": mid})
+	if side > 0.0:
+		var by := front + along * (bw * s * 0.5 + 0.02)
+		for i in _rng.randi_range(1, 2):
+			var p := by - out * (0.75 + 1.15 * i)
+			_put(PROPS[_rng.randi() % 2], skin, Vector3(p.x, ground.height(p), p.y), _rng.randf() * TAU, 1.0)
+	h["c"] = front - out * bd * s * 0.5
+	h["w"] = bw * s + side
+	h["d"] = bd * s
+	h["y"] = y
+	h["h"] = maxf(2.5, float(_models[model]["tall"]) * s - (1.55 * s if wet else 0.0) - bd * s * 0.45)
+
+
+## The model for a plot: one that fills it, isn't next door already, and hasn't been used too often.
+func _pick(h: Dictionary, wet: bool) -> String:
+	var named := String(h["name"]).to_lower()
+	if named.contains("winch"):
+		return "winch_house"
+	if named != "":
+		return "hut_water" if wet else "hut"
+	var best := "shack"
+	var most := -INF
+	for id: String in _models:
+		var m: Dictionary = _models[id]
+		var kind: String = m["model"]
+		if m.has("prop") or bool(m["water"]) or kind == "privy":
+			continue
+		var bw := float(m["box"][1]) - float(m["box"][0])
+		var bd := float(m["box"][3]) - float(m["box"][2])
+		var s := minf(minf(float(h["w"]) / bw, float(h["d"]) / bd), BIGGEST)
+		if s < SMALLEST:
+			continue
+		var score := bw * bd * s * s / (float(h["w"]) * float(h["d"])) + _rng.randf() * 0.7
+		var had := 0
+		for p in placed:
+			if _models[p["model"]]["model"] == kind:
+				had += 1
+				if (p["c"] as Vector2).distance_to(h["c"]) < 16.0:
+					score -= 0.8
+		if had >= int(FEW.get(kind, 999)):
+			continue
+		score -= had * 0.03
+		if score > most:
+			most = score
+			best = id
+	return best
+
+
+## A colour nobody near has.
+func _colour(c: Vector2) -> String:
+	var near := {}
+	for p in placed:
+		if (p["c"] as Vector2).distance_to(c) < 15.0:
+			near[p["skin"]] = true
+	var free: Array = _skins.keys().filter(func(s: String) -> bool: return s != "red" and not near.has(s))   # red is coral's twin at a glance
+	if free.is_empty():
+		free = _skins.keys()
+	return free[_rng.randi() % free.size()]
+
+
+## Metres from p to the nearest street or square's edge.
+func _off_street(p: Vector2) -> float:
+	var best := INF
+	for w in ground.ways:
+		best = minf(best, _off(w["line"], p, false) - float(w["w"]) * 0.5)
+	for s in ground.spaces:
+		best = minf(best, _off(s["line"], p, true))
+	return best
+
+
+func _off(line: PackedVector2Array, p: Vector2, closed: bool) -> float:
+	var best := INF
+	for i in (line.size() if closed else line.size() - 1):
+		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, line[i], line[(i + 1) % line.size()])))
+	return best
+
+
+# --- On and round the water -----------------------------------------------------------------------------------------------------
+
+## Boats at their moorings: a few metres off the bank, clear of every path.
+func _boats() -> void:
+	var at: Array[Vector2] = []
+	var i := 0
+	for z in range(6, int(ground.size.y) - 4, 5):
+		for x in range(6, int(ground.size.x) - 4, 5):
+			var p := Vector2(x, z) + Vector2(_rng.randf_range(-2, 2), _rng.randf_range(-2, 2))
+			var out := ground.water_at(p)
+			if out < 3.6 or out > 7.0 or _off_street(p) < 5.5 or ground.space_at(p) >= 0 or ground.house_at(p, 5.0) >= 0:
+				continue
+			if at.any(func(q: Vector2) -> bool: return q.distance_to(p) < 17.0):
+				continue
+			at.append(p)
+			var home := i % 3 == 1                               # one in three is lived in
+			i += 1
+			var shore := Vector2(ground.water_at(p + Vector2.RIGHT) - ground.water_at(p + Vector2.LEFT), ground.water_at(p + Vector2.DOWN) - ground.water_at(p + Vector2.UP))
+			var boat := _put("houseboat" if home else "skiff", _colour(p), Vector3(p.x, 0, p.y), -shore.angle() + PI * 0.5 + _rng.randf_range(-0.25, 0.25), 1.0 if home else 1.15)
+			boat.set_meta("draught", 0.35 if home else 0.14)
+			_afloat.append(boat)
+
+
+## Jar lamps round the edge of every square, clear of the ways in. Thin, but solid like the houses.
+func _lamps() -> void:
+	var at: Array[Vector2] = []
+	for s in ground.spaces:
+		var line: PackedVector2Array = s["line"]
+		var mid := Vector2.ZERO
+		for q in line:
+			mid += q / line.size()
+		for i in line.size():
+			var a := line[i]
+			var b := line[(i + 1) % line.size()]
+			for k in maxi(1, roundi(a.distance_to(b) / 8.0)):
+				var e := a.lerp(b, (k + 0.5) / maxi(1, roundi(a.distance_to(b) / 8.0)))
+				var p := e + (e - mid).normalized() * 0.35
+				if ground.height(p) < TownGround.LAND - 0.3 or _off_paths(p) < 1.2 or ground.space_at(p) >= 0 or ground.house_at(p, 1.6) >= 0 or at.any(func(q: Vector2) -> bool: return q.distance_to(p) < 7.0):
+					continue
+				at.append(p)
+				_put("lamp_post", "grey", Vector3(p.x, ground.height(p), p.y), -(mid - p).angle(), 1.1)
+				ground._add_house(p, 0.3, 0.3, 0.0, 2.2, "")
+
+
+func _off_paths(p: Vector2) -> float:
+	var best := INF
+	for w in ground.ways:
+		best = minf(best, _off(w["line"], p, false) - float(w["w"]) * 0.5)
+	return best
+
+
+## Call when the water has moved: the boats ride on it, or sit on the mud.
+func tide_moved() -> void:
+	for b in _afloat:
+		b.position.y = maxf(ground.level - float(b.get_meta("draught")), ground.height(Vector2(b.position.x, b.position.z)))
+
+
+## The rope ferry's raft, to hang on the body that moves. Its deck is 0.25 over its middle.
+func ferry() -> Node3D:
+	return _made("ferry", "grey")
+
+
+# --- Models ----------------------------------------------------------------------------------------------------------------------
+
+func _put(model: String, skin: String, at: Vector3, turn: float, big: float) -> Node3D:
+	var n := _made(model, skin)
+	n.position = at
+	n.rotation.y = turn
+	n.scale = Vector3.ONE * big
+	add_child(n)
+	return n
+
+
+func _made(model: String, skin: String) -> Node3D:
+	if not _meshes.has(model):
+		var scene := (load(KIT + model + ".glb") as PackedScene).instantiate()
+		var set_of: Array[Mesh] = []
+		for part: String in ["fill", "ink", "far"]:
+			set_of.append((scene.get_node(part) as MeshInstance3D).mesh)
+		_meshes[model] = set_of
+		scene.free()
+	var whole := Node3D.new()
+	var skinned := _skins[skin] as Material
+	var fill := _part(whole, model, 0, skinned)
+	fill.visibility_range_end = NEAR
+	var line := _part(whole, model, 1, _ink)
+	line.visibility_range_end = NEAR
+	Quality.tag_ink(line)
+	var far := _part(whole, model, 2, skinned)
+	far.visibility_range_begin = NEAR
+	var shade := _part(whole, model, 2, skinned)       # the plain one casts the shadow, near or far
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	return whole
+
+
+func _part(whole: Node3D, model: String, which: int, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = (_meshes[model] as Array[Mesh])[which]
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	whole.add_child(mi)
+	return mi

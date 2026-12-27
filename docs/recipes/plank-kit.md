@@ -9,13 +9,13 @@ Tidesend's plank houses, boats and dock props, written as Blender scripts instea
 - `python3 tools/plank_kit/build.py shop --out=/tmp/k --crook=1.6 --seed=4 --skin=teal --on=land --name=shop_teal`
 
 Houses: `shack two_storey corner shop row lookout grand privy hut boathouse winch_house houseboat`.
-Props: `skiff barrel crate lamp_post signpost crab_pot jetty`.
+Props: `skiff ferry barrel crate lamp_post signpost crab_pot jetty`.
 
 | Setting | Does |
 |---|---|
 | `--crook` | how crooked, in one number: 0 nearly straight, 1 as designed, 2 about to fall over |
 | `--seed` | deals other planks, sheets and patches |
-| `--skin` | a house's colours: `grey teal mustard coral brown cream` (`parts.SKINS`) |
+| `--skin` | a house's colours: `grey teal mustard coral brown cream red` (`parts.SKINS`) |
 | `--on` | `water` (stilts) or `land` (short stumps, with grass round them). Stilts only in the water (DECISIONS, 2026-12-16) |
 
 Files: `atlas.py` paints the one picture everything shares; `kit.py` has the plank, sheet, tube, flat shape and leaves; `parts.py`
@@ -36,10 +36,23 @@ The user, on the first version: "not particularly Ghibli...y". What brought it n
 - One by one: `tools/art3d/side_by_side.tscn` (`new-models.md`). Look from `--yaw=30`, `-35` and `160`: backs show what fronts hide.
 - Together: `tools/plank_kit/street.tscn` (command in the script), `--view=street` or `boats`.
 
+## In a town
+`scripts/towns/plank_houses.gd` stands them in any town drawn on the map tool (`town-map.md`); The Divide is the first. Nobody
+places a house by hand: redraw the map, bake it, and it fills itself.
+- **The files:** `python3 tools/plank_kit/build.py game` writes `assets/houses/tidesend/` (24 models, the one picture, `kit.json`).
+  Then import, `python3 tools/art/model_textures.py`, import again.
+- **Colours are chosen in the game.** A face names a slot (wall, trim, roof), and `plank_houses.gdshader` looks up which strip of the
+  picture that is for the skin. A new skin in `parts.SKINS` costs no new model.
+- **A plot gets** the model that fills it best at 0.93 to 1.3 of its size, not one a neighbour has, with its front to the nearest street and
+  its floor level with the ground at the door. `FEW` caps the showy ones. The plot is then cut down to what stands there, and
+  that plain box is what Pip bumps into. Never give the models themselves collision.
+- **Boats** moor themselves 3.6 to 7 m off the bank, clear of the paths, and ride the tide. Lamps stand round the squares.
+- **Three meshes a model:** `fill` and `ink` within 45 m, and `far`, only each board's big outer face, beyond that and for every shadow.
+  With the ground left out of the shadows, that took the harbour views from 1.1 to 1.6 million triangles a frame to about 0.3 million.
+- **The light has to add up to one** (sun 0.62, ambient 0.44, linear). At 0.9 with the filmic curve the paint washed out to white.
+
 ## Gotchas
-- **Not in the game yet.** The .glb files aren't in `assets/`; the scripts remake them. Each carries its own copy of the picture
-  (about 145 KB): when they go in, share one material so a whole town costs one picture.
-- **Budgets:** houses are 2,400 to 8,400 triangles and the grand house 10,100, against 8,000 for a house and 12,000 for a landmark.
+- **Budgets:** houses are 2,200 to 7,800 triangles and the grand house 9,100, against 8,000 for a house and 12,000 for a landmark.
 - **Bend last.** Build straight, then `lean()`, so doors and windows stay on their walls. The dark box behind the planks is cut into
   rows for this: as one flat piece it poked out through the boards of a tall leaning wall.
 - Not tried: soft shapes, creatures, anything with a face.

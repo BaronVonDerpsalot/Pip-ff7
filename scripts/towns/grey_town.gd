@@ -27,6 +27,7 @@ var _land: StaticBody3D      ## the bare ground, where the water's rule holds
 var _eye := PhysicsShapeQueryParameters3D.new()
 var _gate: Node3D
 var _boat: AnimatableBody3D
+var _houses: PlankHouses
 var _yaw := 0.0
 var _pitch := deg_to_rad(PITCH)
 var _dist := 17.0
@@ -60,20 +61,22 @@ func _ready() -> void:
 func _light() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42, -38, 0)
-	sun.light_energy = 0.9
-	sun.light_color = Color(1.0, 0.95, 0.86)
+	sun.light_energy = 0.62          # with the ambient this adds up to one: a sunlit wall shows its paint as painted
+	sun.light_color = Color("fff0d2")
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 140.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = 80.0
+	sun.shadow_normal_bias = 3.0              # less, and the flat ground shades itself in stripes
 	add_child(sun)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.80, 0.84, 0.84)
+	env.background_color = Color("d9e2d6")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.78, 0.82, 0.88)
-	env.ambient_light_energy = 0.4
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ambient_light_color = Color("f0ecf2")
+	env.ambient_light_energy = 0.44
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.80, 0.84, 0.84)
+	env.fog_light_color = Color("d9e2d6")
 	env.fog_density = 0.0022
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -98,7 +101,7 @@ void fragment() {
 	vec2 w = fwidth(world.xz * 0.5);
 	vec2 l = smoothstep(0.5 - w * 1.2 - 0.008, vec2(0.5), g);
 	float line = max(l.x, l.y) * clamp(1.0 - max(w.x, w.y) * 5.0, 0.0, 1.0) * step(0.8, abs(up));
-	ALBEDO = pow(COLOR.rgb, vec3(2.2)) * (1.0 - 0.28 * line);
+	ALBEDO = min(pow(COLOR.rgb, vec3(2.2)) * 1.4, vec3(0.8)) * (1.0 - 0.18 * line);
 	ROUGHNESS = 1.0;
 }
 """
@@ -148,7 +151,12 @@ func _edges() -> void:
 
 func _build() -> void:
 	_land = _solid(_show_mesh(ground.ground_mesh()))
-	_solid(_show_mesh(ground.houses_mesh()))
+	(_land.get_parent() as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_houses = PlankHouses.new(ground)
+	add_child(_houses)
+	var boxes := _show_mesh(ground.houses_mesh())   # plain boxes to bump into, the size of what now stands there
+	boxes.visible = false
+	_solid(boxes)
 	_edges()
 	for s in ground.spaces:
 		_solid(_show_mesh(ground.space_mesh(s, Color(0.69, 0.67, 0.62))))
@@ -157,7 +165,7 @@ func _build() -> void:
 			_boat = AnimatableBody3D.new()
 			_boat.sync_to_physics = false
 			add_child(_boat)
-			_box(Vector3(5.0, 0.5, 3.2), Color(0.58, 0.40, 0.35), _boat)
+			_boat.add_child(_houses.ferry())
 			var hull := CollisionShape3D.new()
 			hull.shape = BoxShape3D.new()
 			(hull.shape as BoxShape3D).size = Vector3(5.0, 0.5, 3.2)
@@ -170,7 +178,7 @@ func _build() -> void:
 	plane.size = Vector2(1600, 1600)
 	_water.mesh = plane
 	var wet := StandardMaterial3D.new()
-	wet.albedo_color = Color(0.36, 0.44, 0.42, 0.88)
+	wet.albedo_color = Color(0.46, 0.62, 0.60, 0.88)
 	wet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	wet.roughness = 0.25
 	_water.material_override = wet
@@ -430,6 +438,7 @@ func _after_tide() -> void:
 		_shape_of(node).disabled = not ground.is_open(w)
 	if _gate != null:
 		_gate.visible = not ground.freed
+	_houses.tide_moved()
 	if _boat != null and not _riding:
 		_moor(0.0)
 	_ashore()
