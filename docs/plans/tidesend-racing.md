@@ -15,9 +15,9 @@ Proposed 2026-12-27 for the user to correct. That racing is part of Tidesend is 
 **Boats with wheels on.** When the tide goes out, Tidesend bolts wheels to its boats and carries on. It makes the karts look like nobody else's. If boat racing (THE-351) ever happens, it's the same teams with the wheels off.
 
 ## How it shows when nobody is racing
-- **Two teams, two colours,** on flags, doors and washing. The feud already needs these.
+- **Two teams, two colours,** taken from the cousins' own clothes. Their servants dress to match, and so do the drivers, the karts and the flags. One look tells you whose side anything is on.
 - **The track is part of the street:** painted posts on the bends, rope bumpers on the corners, old skid marks, lap times chalked on walls.
-- **A few people, not everybody.** Mr Tolliver is the race steward, and takes the same fee from both teams. The Mudge children race a crate. Nettle can't stand any of it, because of the mud on her washing.
+- **A few people, not everybody.** Mr Tolliver is the race steward, and a servant from each side quietly slips him a coin before the start. The Mudge children race a crate. Nettle can't stand any of it, because of the mud on her washing.
 - **Each district has a job.** The Archduke's yard is in Croaksworth's Reach and the Duchess's is on Spawnbury's Strand. The bell on Bell Tower Quay starts every race.
 
 ## The races
