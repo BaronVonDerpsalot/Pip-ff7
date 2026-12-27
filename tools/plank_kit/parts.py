@@ -125,11 +125,11 @@ def ladder(k, x, y, z):
         k.beam((x - 0.38, y - lean * (1 - f) - 0.05, at), (x + 0.38, y - lean * (1 - f) - 0.05, at), 0.13, 0.06, "deck", face=(0, -0.5, 1), segs=1)
 
 
-def stairs(k, a, b, wide=0.8):
-    """An outside stair from a up to b, along x."""
+def stairs(k, a, b, wide=0.8, inner=0.0):
+    """An outside stair from a up to b, along x. `inner`: how much wider it is underfoot than it looks, to reach a wall that leans away."""
     a, b = V(a), V(b)
     n = max(3, round((b.z - a.z) / 0.28))
-    side = V((0, wide / 2, 0.05))
+    side = V((0, wide / 2 + inner, 0.05))
     out = V((0, -wide / 2, 0.05))
     k.solid([a + side, b + side, b + out, a + out], True)
     k.solid([a + out, b + out, b + out + V((0, 0, 0.8)), a + out + V((0, 0, 0.8))], True)
@@ -178,6 +178,22 @@ def spiral(k, c, z0, z1, r=1.2, turns=1, way=math.pi, hood=True, foot=None):
         for i in range(3):
             a = way + 0.9 + math.tau * i / 3
             k.beam((c.x, c.y, top - 0.75), (c.x + math.cos(a) * r, c.y + math.sin(a) * r, top - 0.2), 0.07, 0.07, "trim", segs=1)
+
+
+def landing(k, c, z, r=1.2, way=math.pi, before=(0, 0), after=(0, 0), top=False):
+    """Where a spiral meets a walkway: a rail from each corner of the walkway (`before` and `after` the way off, going round) to the
+    stair's own, so nobody slips through between. At the top the last step goes on a little, to a rail across it."""
+    turn = math.tau / 7
+    at = lambda a, q: (c[0] + math.cos(way + a) * q, c[1] + math.sin(way + a) * q)
+    rail_to(k, before, at(-turn, r), z)
+    rail_to(k, after, at(turn, r), z)
+    if top:
+        for i in range(2):
+            a, b = turn * i / 2, turn * (i + 1) / 2
+            q = [(*at(a, 0.08), z), (*at(a, r + 0.03), z), (*at(b, r + 0.03), z), (*at(b, 0.08), z)]
+            k.poly(q, "deck", thick=0.08, towards=(0, 0, 1), edge="deck")
+            k.solid([(x, y, u + 0.04) for x, y, u in q], True)
+        rail_to(k, at(turn, 0.1), at(turn, r), z)
 
 
 def spiral_walk(k, c, z0, z1, r=1.2, way=math.pi, down=False):
@@ -458,6 +474,14 @@ def rail_end(k, x, y0, y1, z):
     start = k.mark()
     railing(k, y0, y1, 0.0, z)
     k.bend(start, lambda p: (x - p.y, p.x, p.z))
+
+
+def rail_to(k, a, b, z):
+    """A short rail between any two places."""
+    start, d = k.mark(), V((b[0] - a[0], b[1] - a[1], 0))
+    railing(k, 0.0, d.length, 0.0, z)
+    d.normalize()
+    k.bend(start, lambda p: (a[0] + d.x * p.x - d.y * p.y, a[1] + d.y * p.x + d.x * p.y, p.z))
 
 
 def net(k, a, b, drop, strands=6):

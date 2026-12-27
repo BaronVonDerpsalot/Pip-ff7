@@ -525,6 +525,8 @@ def tenement(k, z):
         stovepipe(k, flue, x, 0.55)
     mast = (half + 1.62, -d - 0.62, 0)
     spiral(k, mast, z, z + tall * 2, turns=2, foot=-4.0 if z < 1 else -1.0)
+    for f in (1, 2):
+        landing(k, mast, z + tall * f, before=(half, -d + 0.02), after=(half + 0.37, -d - 1.26), top=f == 2)
     y = -d - 0.66
     k.walk((-step, -d - 3.4, 0), (-step, -d - 1.95, z), (-step, -d - 0.95, z), (half + 0.1, y, z))
     for f in (0, 1):
@@ -578,6 +580,7 @@ def longhouse(k, z):
     gallery(k, -half - 0.1, half + 0.1, d, up, out, gap=(-0.75, 0.75), ends=(-half - 0.02, half + 0.02))
     props_up(k, -half + 0.05, half - 0.05, -d - out + 0.12, z, up, 6)
     spiral(k, (0, mast, 0), z, up, turns=1, way=math.pi / 2, foot=-4.0 if z < 1 else -1.0)
+    landing(k, (0, mast), up, way=math.pi / 2, before=(0.75, -d - out + 0.09), after=(-0.75, -d - out + 0.09), top=True)
     y = -d - 0.68
     k.walk((-1.75, mast - 3.2, 0), (-1.75, mast - 1.7, z), (-1.75, y, z), (0, y, z))
     spiral_walk(k, (0, mast), z, up, way=math.pi / 2)
@@ -597,7 +600,7 @@ def longhouse(k, z):
 def flight(k, x, y0, y1, z0, z1, side):
     """A stair up an end wall, from y0 to y1, standing out at `side`."""
     start = k.mark()
-    stairs(k, (0, 0, z0), (abs(y1 - y0), 0, z1), 1.15)
+    stairs(k, (0, 0, z0), (abs(y1 - y0), 0, z1), 1.15, inner=0.4)
     m = 1 if y1 > y0 else -1                                         # turned so its rail is on the outside
     k.bend(start, lambda p: (x + side * -p.y, y0 + m * p.x, p.z))
 
@@ -646,6 +649,7 @@ def warren(k, z):
                 door(k, {"front": -d - 0.12, "deck": base}, x, mat="mustard" if x < 0 else "teal")
             k.bend(mark, lambda p: (-p.x, -p.y, p.z))
     e = half + 0.78
+    rail_to(k, (half - 0.1, -d + 0.02), (wide - 0.08, -d - 0.04), z + tall * 3)      # the far end of the top walkway, where no stair goes on
     flight(k, -e, d + 0.3, -d - 0.05, z, z + tall, -1)
     flight(k, e, -d - 0.05, d + 0.1, z + tall, z + tall * 2, 1)
     flight(k, -e, d + 0.1, -d - 0.05, z + tall * 2, z + tall * 3, -1)
