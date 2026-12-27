@@ -1,0 +1,207 @@
+class_name TownCrowd
+extends Node3D
+## People for a town that has no people yet: walkers up and down the streets and along the walkways of the shared blocks, and pairs who stand
+## and talk. Only bodies: no names, no lines, nobody in Pip's way. For measuring (THE-350); a finished town uses NpcRoutines.
+## Cheap where it can be: far off they move in fewer steps a second and lose their ink line.
+
+const SCALE := 1.15          ## as Wickwater's kit creatures
+const WALK := 1.25           ## metres a second
+const INKED := 20.0
+const SEEN := 75.0
+const PAIR := 1.15           ## metres between two who talk
+const MANNERS := 1.3         ## a walker waits for Pip this far off
+## creature, skin, height in Pips, turn of its colour. Frogs first: it is their town.
+const LOOKS: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2, 0.0], ["otter", "", 1.2, 0.0], ["frog", "toad_grump", 1.05, 0.0], ["frog_granny", "", 1.0, 0.0],
+		["newt", "", 1.1, 0.0], ["frog_slim", "", 1.25, 0.3], ["mouse_child", "", 0.7, 0.0], ["frog", "", 1.15, 0.12], ["hedgehog", "", 1.0, 0.0],
+		["squirrel_lady", "", 1.15, 0.0], ["frog_slim", "", 1.05, 0.55], ["squirrel_gent", "", 1.2, 0.0], ["frog_granny", "", 0.95, 0.1]]
+const CHAT: Array[String] = ["talk", "chat", "talk_big", "idle_2", "argue", "talk_hip", "idle"]
+
+var ground: TownGround
+var folk: Array[Dictionary] = []   ## {body, path, at, way, pace, since, clip, inked}
+var _due: Array[Callable] = []     ## bodies still to be made, one a frame
+var _rng := RandomNumberGenerator.new()
+var _n := 0
+
+
+func _init(town: TownGround) -> void:
+	ground = town
+	name = "TownCrowd"
+	_rng.seed = 352
+
+
+func waiting() -> bool:
+	return not _due.is_empty()
+
+
+## Makes whoever is still to come, now.
+func hurry() -> void:
+	while not _due.is_empty():
+		(_due.pop_front() as Callable).call()
+
+
+## `n` more people, spread over the streets and squares; or all within `within` metres of `near`.
+func add(n: int, near := Vector2.INF, within := 24.0) -> void:
+	var left := n
+	for tries in n * 60:
+		if left <= 0:
+			return
+		var p := _paved_spot(near, within)
+		if p == Vector2.INF:
+			continue
+		if left >= 2 and _rng.randf() < 0.5:
+			var side := Vector2.from_angle(_rng.randf() * TAU) * PAIR * 0.5
+			if _free(p + side) and _free(p - side):
+				_stand(p + side, p)
+				_stand(p - side, p)
+				left -= 2
+		else:
+			var path := _stretch(p)
+			if path.size() > 1:
+				_walk(path)
+				left -= 1
+
+
+## Neighbours on the long walkways of the shared blocks, `each` to a block.
+func add_upstairs(climbs: Array[Dictionary], each: int) -> void:
+	for c in climbs:
+		var trail: PackedVector3Array = c["trail"]
+		var decks: Array[PackedVector3Array] = []
+		for i in range(1, trail.size()):   # a walkway is a long level stretch well off the ground; the way back along it doesn't count
+			if trail[i].distance_to(trail[i - 1]) > 4.0 and absf(trail[i].y - trail[i - 1].y) < 0.6 and trail[i].y > trail[0].y + 1.5:
+				if decks.all(func(d: PackedVector3Array) -> bool: return absf(d[0].y - trail[i - 1].y) > 1.0):
+					decks.append(PackedVector3Array([trail[i - 1], trail[i]]))
+		for i in mini(each, decks.size()):
+			_walk(decks[(i * 2 + _n) % decks.size()])
+
+
+func _paved_spot(near: Vector2, within: float) -> Vector2:
+	var p := near + Vector2.from_angle(_rng.randf() * TAU) * sqrt(_rng.randf()) * within
+	if near == Vector2.INF:   # most draw a square, the rest anywhere; only what lands on paving counts
+		var over := Rect2(Vector2.ZERO, ground.size) if _rng.randf() > 0.8 or ground.spaces.is_empty() else (ground.spaces[_rng.randi() % ground.spaces.size()]["box"] as Rect2)
+		p = over.position + Vector2(_rng.randf(), _rng.randf()) * over.size
+	return p if _free(p) else Vector2.INF
+
+
+## Paved, dry and clear of every house.
+func _free(p: Vector2) -> bool:
+	if not Rect2(Vector2.ZERO, ground.size).has_point(p) or ground.house_at(p, 0.5) >= 0:
+		return false
+	return ground.space_at(p) >= 0 or not _street_at(p).is_empty()
+
+
+func _street_at(p: Vector2) -> Dictionary:
+	for w in ground.ways:
+		if w["kind"] == "street" and ground.deck(w, p, 0.5) > -INF:
+			return w
+	return {}
+
+
+## 20 to 40 metres of the street p is on, on one side of its middle; in a square, straight across.
+func _stretch(p: Vector2) -> PackedVector3Array:
+	var spots := PackedVector2Array()
+	var w := _street_at(p)
+	if w.is_empty():
+		var way := Vector2.from_angle(_rng.randf() * TAU)
+		for i in 14:
+			spots.append(p + way * i)
+	else:
+		var line: PackedVector2Array = w["line"]
+		var from := 0
+		for i in line.size():
+			if line[i].distance_to(p) < line[from].distance_to(p):
+				from = i
+		var side := _rng.randf_range(-0.32, 0.32) * float(w["w"])
+		var far := _rng.randf_range(20.0, 40.0)
+		for i in range(from, line.size()):
+			var dir := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
+			spots.append(line[i] + dir.orthogonal() * side)
+			if line[i].distance_to(line[from]) > far:
+				break
+	var path := PackedVector3Array()
+	for i in spots.size():   # a metre at a time, so they follow the ground
+		var steps := 1 if i == 0 else maxi(1, roundi(spots[i].distance_to(spots[i - 1])))
+		for k in range(1, steps + 1):
+			var q := spots[i] if i == 0 else spots[i - 1].lerp(spots[i], float(k) / steps)
+			if not _free(q):
+				return path if path.size() > 6 else PackedVector3Array()
+			path.append(Vector3(q.x, ground.stand(q, -INF), q.y))
+	return path if path.size() > 6 else PackedVector3Array()
+
+
+func _stand(p: Vector2, towards: Vector2) -> void:
+	var look := towards - p
+	var clip := CHAT[_rng.randi() % CHAT.size()]
+	_make(PackedVector3Array([Vector3(p.x, ground.stand(p, -INF), p.y)]), atan2(look.x, look.y), clip, 0.0)
+
+
+func _walk(path: PackedVector3Array) -> void:
+	_make(path, 0.0, "walk", WALK * _rng.randf_range(0.8, 1.2))
+
+
+func _make(path: PackedVector3Array, turn: float, clip: String, pace: float) -> void:
+	var look: Array = LOOKS[_n % LOOKS.size()]
+	_n += 1
+	var start := _rng.randf()
+	_due.append(func() -> void:
+		var body := KitCreature.new()
+		body.creature = look[0]
+		body.skin = look[1]
+		body.height = look[2]
+		body.hue_turn = look[3]
+		body.action = clip
+		body.walking = true
+		body.clip_speed = pace / WALK if pace > 0.0 else 1.0
+		body.scale = Vector3.ONE * SCALE
+		body.position = path[0]
+		body.rotation.y = turn
+		add_child(body)
+		body.set_process(false)   # stepped from here, as often as it can be seen
+		body._process(start * 4.0)
+		folk.append({"body": body, "path": path, "at": start * (path.size() - 1), "way": 1.0, "pace": pace, "since": 0.0, "clip": clip, "inked": true}))
+
+
+## Moves everybody. `pip`: where he stands.
+func tick(delta: float, cam: Camera3D, pip: Vector3) -> void:
+	if not _due.is_empty():
+		(_due.pop_front() as Callable).call()
+	var frame := Engine.get_process_frames()
+	for i in folk.size():
+		var f := folk[i]
+		var body: KitCreature = f["body"]
+		var off := body.position.distance_to(cam.position)
+		var waits := false
+		if float(f["pace"]) > 0.0:
+			waits = body.position.distance_to(pip) < MANNERS
+			if not waits:
+				_step(f, delta)
+		body.visible = off < SEEN
+		f["since"] = float(f["since"]) + delta
+		var every := 1 if off < 14.0 else (2 if off < 28.0 else 4)
+		if waits or not body.visible or (frame + i) % every != 0 or not cam.is_position_in_frustum(body.position + Vector3.UP * 0.6):
+			continue
+		body._process(minf(f["since"], 0.2))
+		f["since"] = 0.0
+		if (off < INKED) != bool(f["inked"]):
+			f["inked"] = not f["inked"]
+			for m in body._body_mats:
+				if not m.has_meta(&"ink"):
+					m.set_meta(&"ink", m.next_pass)
+				m.next_pass = m.get_meta(&"ink") if f["inked"] else null
+
+
+## Along the path and back, for ever.
+func _step(f: Dictionary, delta: float) -> void:
+	var path: PackedVector3Array = f["path"]
+	var at: float = f["at"]
+	var i := clampi(int(at), 0, path.size() - 2)
+	var a := path[i]
+	var b := path[i + 1]
+	at += float(f["way"]) * float(f["pace"]) * delta / maxf(a.distance_to(b), 0.1)
+	if at <= 0.0 or at >= path.size() - 1:
+		at = clampf(at, 0.0, path.size() - 1.0)
+		f["way"] = -float(f["way"])
+	f["at"] = at
+	var body: KitCreature = f["body"]
+	body.position = a.lerp(b, clampf(at - i, 0.0, 1.0))
+	var dir := (b - a) * float(f["way"])
+	body.rotation.y = lerp_angle(body.rotation.y, atan2(dir.x, dir.z), minf(1.0, delta * 6.0))

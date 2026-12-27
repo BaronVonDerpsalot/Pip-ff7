@@ -1,0 +1,17 @@
+{
+	"no": 223,
+	"who": "me",
+	"title": "The Divide, busy: villagers, grass and eight blocks",
+	"look": [
+		"Run the whole horseshoe with the town out of doors. Does it stay smooth, and where does it dip?",
+		"Stand on the Landing, look at the crowd and press Find the limit. Read out the two lines it ends on.",
+		"Is this about how full a festival day should feel, or too many people? And the grass: normal or thick?"
+	],
+	"pr": 780,
+	"card": "THE-350",
+	"added": "2026-12-27",
+	"order": 25,
+	"jump": {
+		"scene": "res://scenes/grey/busy_town_test.tscn"
+	}
+}
