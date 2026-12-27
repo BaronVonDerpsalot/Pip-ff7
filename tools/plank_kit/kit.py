@@ -3,7 +3,7 @@ Metres, z up, the front faces -y (which Godot sees as +z). `crook` is the one cr
 designed, 2 about to fall over."""
 import math, random
 from mathutils import Vector
-from atlas import ROWS, SIZE, SWATCHES
+from atlas import H, ROWS, SWATCHES, W
 
 V = Vector
 METRES = 4.0                       # how much plank one full row of the picture covers
@@ -27,9 +27,9 @@ class Kit:
     def uv(self, mat, u, v):
         if mat in SWATCHES:
             top, h = ROWS["swatch"]
-            return ((SWATCHES.index(mat) + 0.5) * 128 / SIZE, 1 - (top + h / 2) / SIZE)
+            return ((SWATCHES.index(mat) + 0.5) * 128 / W, 1 - (top + h / 2) / H)
         top, h = ROWS[mat]
-        return (min(max(u, 0.002), 0.998), 1 - (top + 1 + v * (h - 2)) / SIZE)
+        return (min(max(u, 0.002), 0.998), 1 - (top + 1 + v * (h - 2)) / H)
 
     def quad(self, idx, uvs):
         self.faces.append(tuple(idx))
@@ -44,9 +44,13 @@ class Kit:
             self.verts[i] = V(fn(self.verts[i]))
 
     # --- shapes
-    def beam(self, p0, p1, w, t, mat, face=(0, -1, 0), segs=2, bow=0.02, taper=0.06, ends=0.03, skip="", tide=False):
-        """A plank from p0 to p1: w across, t thick, its broad side towards `face`. skip: b back, s sides, e ends."""
+    def beam(self, p0, p1, w, t, mat, face=(0, -1, 0), segs=2, bow=0.02, taper=0.06, ends=0.03, skip="", tide=False, up=False, shade=False):
+        """A plank from p0 to p1: w across, t thick, its broad side towards `face`. skip: b back, s sides, e ends. up: a wall board, painted
+        from its damp foot to the shade under the eaves; shade: one that is all in shade."""
         p0, p1, mat = V(p0), V(p1), self.row(mat)
+        if (up or shade) and mat + "_up" in ROWS:
+            mat += "_up" if up else "_sh"
+        tide = tide or up
         d = p1 - p0
         length = d.length
         d.normalize()
@@ -54,7 +58,7 @@ class Kit:
         n = (n - d * n.dot(d)).normalized()
         s = d.cross(n)
         bs, bn, base = self.j(bow) * length, self.j(bow) * length, self.mark()
-        span = min(length / METRES, 0.98)
+        span = 1.0 if up else min(length / METRES, 0.98)
         u0 = 0.0 if tide else self.r.uniform(0, 0.99 - span)
         cut = [self.j(ends), self.j(ends)]
         for i in range(segs + 1):
@@ -68,7 +72,7 @@ class Kit:
         for i in range(segs):
             a, b = base + i * 4, base + i * 4 + 4
             ua, ub = u0 + span * i / segs, u0 + span * (i + 1) / segs
-            for k, (v0, v1) in enumerate(((0, 1), (0.12, 0.3), (1, 0), (0.3, 0.12))):
+            for k, (v0, v1) in enumerate(((0, 1), (0.2, 0.4), (1, 0), (0.4, 0.2))):
                 if (k == 2 and "b" in skip) or (k in (1, 3) and "s" in skip):
                     continue
                 m = (k + 1) % 4
@@ -113,7 +117,7 @@ class Kit:
             self.quad([base + k for k in reversed(range(sides))], q)
             self.quad([base + (len(points) - 1) * sides + k for k in range(sides)], q)
 
-    def sheet(self, corner, along, across, mat, waves=5, segs=2, depth=0.035):
+    def sheet(self, corner, along, across, mat, waves=3, segs=2, depth=0.035):
         """A sheet of wavy tin: `along` runs down the slope, `across` along the eave. Both sides are drawn."""
         corner, along, across, mat = V(corner), V(along), V(across), self.row(mat)
         n = across.cross(along).normalized()
@@ -198,3 +202,54 @@ class Kit:
             c = V(p) + V((self.j(0.02), self.j(0.02), thick * (1 + 1.7 * t)))
             rr = radius * (1 - 0.04 * t)
             self.tube([c + V((math.cos(a) * rr, math.sin(a) * rr, 0)) for a in [math.tau * i / 12 for i in range(13)]], thick, "rope", sides=5, caps=False)
+
+    # --- Green things
+    def leaf(self, p, way, length, wide=0.4, mat="leaf"):
+        """One folded leaf from p along `way`, seen from both sides."""
+        p, d = V(p), V(way).normalized()
+        s = d.cross(V((0, 0, 1)))
+        s = s.normalized() if s.length > 0.01 else V((1, 0, 0))
+        n = s.cross(d)
+        base, half = self.mark(), length * wide / 2
+        m = p + d * length * 0.45
+        self.verts += [p, m + s * half + n * half * 0.5, p + d * length - n * length * 0.12, m - s * half + n * half * 0.5, m]
+        u = self.r.uniform(0, 0.9)
+        for a, b, v in ((0, 1, 0.2), (1, 2, 0.2), (2, 3, 0.8), (3, 0, 0.8)):
+            uv = [self.uv(mat, u + 0.04 * i, v) for i in range(3)]
+            self.quad((base + a, base + b, base + 4), uv)
+            self.quad((base + b, base + a, base + 4), uv)
+
+    def tuft(self, p, size=0.5, blades=7):
+        """Grass, as it grows round the foot of anything left alone."""
+        for i in range(blades):
+            a = math.tau * (i + self.r.uniform(-0.3, 0.3)) / blades
+            out = self.r.uniform(0.25, 0.7)
+            self.leaf(V(p) + V((math.cos(a), math.sin(a), 0)) * size * 0.12, (math.cos(a) * out, math.sin(a) * out, 1), size * self.r.uniform(0.6, 1.1), 0.2, "moss" if i % 3 == 0 else "leaf")
+
+    def sprig(self, p, way, length, pairs=4, size=0.2):
+        """A stem with leaves in pairs, the plant the concepts put beside every wall."""
+        p, d = V(p), V(way).normalized()
+        s = d.cross(V((0, 1, 0))).normalized()
+        tip = p + d * length
+        self.tube([p, p.lerp(tip, 0.55) + s * self.j(0.05), tip], [0.02, 0.015, 0.008], "leaf", sides=3, caps=False)
+        for i in range(pairs):
+            q, f = p.lerp(tip, (i + 1) / (pairs + 0.6)), 1 - 0.45 * i / pairs
+            for sx in (-1, 1):
+                self.leaf(q, s * sx + d * 0.7 + V((0, self.r.uniform(-0.5, 0.5), 0)), size * f * self.r.uniform(0.85, 1.15), 0.5)
+        self.leaf(tip, d, size * 0.7, 0.5)
+
+    def vine(self, points, step=0.2, size=0.2, out=(0, -1, 0)):
+        """Leaves climbing a line."""
+        points, o = [V(p) for p in points], V(out).normalized()
+        self.tube(points, 0.018, "brown", sides=3, caps=False)
+        for a, b in zip(points, points[1:]):
+            d = (b - a).normalized()
+            s = d.cross(o)
+            for i in range(max(1, round((b - a).length / step))):
+                f = (i + self.r.uniform(0.2, 0.8)) * step / (b - a).length
+                sx = self.r.choice((-1, 1))
+                self.leaf(a.lerp(b, min(f, 1)) + o * 0.03, s * sx + o * 0.5 + d * self.r.uniform(-0.5, 0.4), size * self.r.uniform(0.7, 1.2), 0.62)
+
+    def blossom(self, p, size=0.07, mat="red_dot"):
+        p = V(p)
+        self.tube([p - V((0, 0, size * 0.5)), p + V((0, 0, size * 0.5))], [size * 0.6, size], mat, sides=5)

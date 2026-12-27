@@ -3,15 +3,26 @@
 Needs `pip install bpy pillow` (Python 3.13), or run it inside Blender: blender -b -P tools/plank_kit/build.py -- shack --out=/tmp/k
 
   python3 tools/plank_kit/build.py all --out=/tmp/k
-  python3 tools/plank_kit/build.py shack --out=/tmp/k --crook=1.6 --seed=4 --skin=teal --name=shack_teal
+  python3 tools/plank_kit/build.py shop --out=/tmp/k --crook=1.6 --seed=4 --skin=teal --on=land --name=shop_teal
+  python3 tools/plank_kit/build.py street --out=/tmp/k       every house in the skins and places street.gd shows
 
---crook is how crooked: 0 straight, 1 as designed, 2 about to fall over. --seed deals other planks. --skin (shack only) is a
-set of colours from models.SKINS; --shape (shack only) is one
-of models.SHAPES; --paint (skiff only) is a row of the picture. Recipe: docs/recipes/plank-kit.md."""
+--crook is how crooked: 0 straight, 1 as designed, 2 about to fall over. --seed deals other planks. For a house, --skin is a set
+of colours from parts.SKINS and --on is water (stilts) or land; for the skiff, --paint is a row of the picture. Recipe: docs/recipes/plank-kit.md."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
-import atlas, models
+import atlas, houses, models
+
+# the street's houses: file name -> model and settings
+STREET = {
+    "s_shack": ("shack", dict(skin="grey", seed=3, water=False)), "s_two": ("two_storey", dict(skin="teal", seed=5, water=False)),
+    "s_corner": ("corner", dict(skin="mustard", seed=6, water=False)), "s_shop": ("shop", dict(skin="coral", seed=7, water=False)),
+    "s_row": ("row", dict(skin="grey", seed=8, water=False)), "s_lookout": ("lookout", dict(skin="brown", seed=9, water=False)),
+    "s_grand": ("grand", dict(skin="cream", seed=10, water=False)), "s_privy": ("privy", dict(skin="grey", seed=11, water=False)),
+    "s_hut": ("hut", dict(skin="mustard", seed=12)), "s_boathouse": ("boathouse", dict(skin="brown", seed=13)),
+    "s_winch": ("winch_house", dict(skin="grey", seed=14)), "s_boat": ("houseboat", dict(skin="teal", seed=15)),
+    "s_boat2": ("houseboat", dict(skin="mustard", seed=16)), "s_shack2": ("shack", dict(skin="coral", seed=17)),
+}
 
 
 def export(kit, name, out, picture):
@@ -32,7 +43,9 @@ def export(kit, name, out, picture):
     bpy.context.scene.collection.objects.link(obj)
     path = os.path.join(out, name + ".glb")
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_animations=False)
-    print(f"KIT {name}: {sum(len(f) - 2 for f in kit.faces)} triangles, {os.path.getsize(path) // 1024} KB")
+    xs, ys, zs = zip(*kit.verts)
+    print(f"KIT {name}: {sum(len(f) - 2 for f in kit.faces)} triangles, {os.path.getsize(path) // 1024} KB, "
+          f"{max(xs) - min(xs):.1f} wide, {max(ys) - min(ys):.1f} deep, {max(zs):.1f} tall")
 
 
 def main():
@@ -40,15 +53,21 @@ def main():
     opt = dict(a[2:].split("=", 1) for a in args if a.startswith("--"))
     names = [a for a in args if not a.startswith("--")]
     if not names:
-        raise SystemExit(__doc__)
-    if names == ["all"]:
-        names = list(models.MODELS)
+        raise SystemExit(__doc__ + "\n\nModels: " + ", ".join(models.MODELS))
     out = os.path.abspath(opt.get("out", "/tmp/plank_kit"))
     os.makedirs(out, exist_ok=True)
     picture = atlas.paint(os.path.join(out, "plank_kit.png"))
+    if names == ["street"]:
+        for name, (model, how) in STREET.items():
+            export(models.MODELS[model](**how), name, out, picture)
+        names = list(models.PROPS)
+    if names == ["all"]:
+        names = list(models.MODELS)
     for n in names:
-        how = {k: t(opt[k]) for k, t in (("seed", int), ("crook", float), ("skin", str), ("shape", str)) if k in opt and (k not in ("skin", "shape") or n == "shack")}
-        if "paint" in opt and n == "skiff":
+        how = {k: t(opt[k]) for k, t in (("seed", int), ("crook", float)) if k in opt}
+        if n in houses.HOUSES:
+            how.update({"skin": opt.get("skin", "grey"), "water": opt.get("on", "water") == "water"})
+        elif n == "skiff" and "paint" in opt:
             how["paint"] = opt["paint"]
         export(models.MODELS[n](**how), opt.get("name", n) if len(names) == 1 else n, out, picture)
 
