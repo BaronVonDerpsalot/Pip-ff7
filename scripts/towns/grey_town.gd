@@ -800,6 +800,8 @@ func _check_rest() -> void:
 	var off := 0.0
 	while not is_equal_approx(ground.level, TownGround.LEVELS["high"]):
 		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
 		var t0 := Time.get_ticks_usec()
 		_tide_tick(1.0 / 60.0)
 		var us := Time.get_ticks_usec() - t0
