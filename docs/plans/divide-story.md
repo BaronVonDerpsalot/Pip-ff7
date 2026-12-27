@@ -37,12 +37,12 @@ Every other door answers a knock, but stays shut.
 3. **Hold** is lost in the harbour. Dilly drops Pip at the winch house, he drains the water, and walks out over the mud to get it.
 4. He floods the harbour, and Captain Oakes's boat floats. He holds the level, and farts the murk off the hinges. Down comes the bridge.
 
-The handles can be found in any order, even before Pip knows what they're for. Both cousins claim the bridge at once. Cuthbert's true sign goes on it, and Pip chooses what it says.
+The first two can be found in either order, even before Pip knows what they're for. Both cousins claim the bridge at once. Cuthbert's true sign goes on it, and Pip chooses what it says.
 
 **What it leaves open:** ✓ the sluice-keeper, Lodgemoor, is hypnotised and jams things again overnight. So the bridge stays down for good, but by morning the water gate under it is stuck again, and wet beaver prints lead off to the Sluice Works. Pip keeps the levers, so he can still turn this harbour's tide.
 
 ## The minigame: Get the Washing In
-Nettle has washing on every floor of the Leaning Fifteen when the bell rings and the water starts to rise. Pip races up the stairs and along the walkways grabbing it before the tide does, lowest lines first. About a minute, and it uses the climbing we already have. She wants her one dry day, and Pip gets paid in the odd socks.
+Once the tide is moving again, Nettle has washing out on every floor of the Leaning Fifteen when the bell rings and the water starts to rise. Pip races up the stairs and along the walkways grabbing it before the tide does, lowest lines first. About a minute, and it uses the climbing we already have. She wants her one dry day, and Pip gets paid in the odd socks.
 
 **The other option** is your boat racing (THE-351), still only an idea. It would need rowing built from nothing, so I'd save it for a later district.
 
