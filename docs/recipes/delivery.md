@@ -63,6 +63,10 @@ An APK for a phone or a Fire TV Stick on Fire OS (THE-328): the Prologue and Wic
   assets/music/screen_music.json 'local_music/tracks/divide/*' 'local_music/sfx/*'`. The song and private sounds are copied into `local_music/` first (`music.md`). The Android templates come out of the same
   export templates `.tpz` (`android_debug.apk`, `linux_debug.x86_64`), which `cloud_setup.sh --templates` leaves out.
   Several threads make these: look in the project files' `android/` and the memory note for the next free number just before building, and never copy over a file that is there (2026-12-27: one copy replaced another's for a minute).
+- **Pipdoku as a phone app** (2026-12-27): portrait, touch only, `scripts/pipdoku/pipdoku_app.gd` on top of the badger's sudoku.
+  `build_apk.sh --portrait --only res://scenes/pipdoku/pipdoku_app.tscn pipdoku "Pipdoku <n>" <keystore> pipdoku-<n>.apk 'assets/pipdoku/*'
+  'assets/audio/pip/*' assets/pip/fart.wav 'lines/*' 'assets/minigames/platformer/kenney/*.ogg*' 'assets/new_models/sym_*' 'assets/new_models/ice_cream_cone*'`.
+  Without the last two the symbols fall back to the plain built shapes, with no error. About 87 MB.
 - **Gotcha** (2026-12-25): a `.gdignore` in a folder keeps it out of the export even when `include_filter` names it.
 
 ## itch.io

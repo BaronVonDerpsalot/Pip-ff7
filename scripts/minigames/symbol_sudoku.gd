@@ -82,6 +82,9 @@ const PIP_PEEKED := [
 ]
 const PIP_WRONG_ONE := "I peeked at the back of the rock. That {n} is wrong. It wasn't me."
 
+## The grid's cell and top left corner, as _draw_grid draws it (the phone app lays it out its own way).
+var _cell := CELL
+var _origin := ORIGIN
 var _rng := RandomNumberGenerator.new()
 ## choose, making (a puzzle, on another thread), playing, picking (a symbol), won, leaving
 var _state := "choose"
@@ -879,7 +882,7 @@ func _draw_grid() -> void:
 	for i in 81:
 		var c := i % 9
 		var r := i / 9
-		var rect := Rect2(ORIGIN + Vector2(c, r) * CELL, Vector2(CELL, CELL))
+		var rect := Rect2(_origin + Vector2(c, r) * _cell, Vector2(_cell, _cell))
 		if _givens[i]:
 			draw_rect(rect, Color(0, 0, 0, 0.09))
 		if _state != "won":
@@ -896,24 +899,24 @@ func _draw_grid() -> void:
 		if i == _hint_cell and _board[i] == 0 and _hint_symbol > 0:
 			# Pip's suggestion, small, until something is placed there; with a question mark unless he peeked.
 			draw_set_transform(rect.get_center(), 0.0, Vector2.ONE * 0.65)
-			_draw_symbol(_hint_symbol, Vector2.ZERO, CELL * 0.36, true)
+			_draw_symbol(_hint_symbol, Vector2.ZERO, _cell * 0.36, true)
 			draw_set_transform(Vector2.ZERO)
-			draw_string(UIStyle.menu_font(), rect.position + Vector2(CELL - 26, 34), "!" if _hint_true else "?",
+			draw_string(UIStyle.menu_font(), rect.position + Vector2(_cell - 26, 34), "!" if _hint_true else "?",
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 34, INK)
 		if _board[i] > 0:
 			var pop := clampf((_pops.get(i, 0.0) as float) / POP, 0.0, 1.0)
 			draw_set_transform(rect.get_center(), 0.0, Vector2.ONE * (1.0 + 0.35 * sin(pop * PI)))
-			_draw_symbol(_board[i], Vector2.ZERO, CELL * 0.36, not _givens[i])
+			_draw_symbol(_board[i], Vector2.ZERO, _cell * 0.36, not _givens[i])
 			draw_set_transform(Vector2.ZERO)
 	# Scratched grid lines, thicker between boxes.
 	for k in 10:
 		var w := 7.0 if k % 3 == 0 else 2.0
 		var col := Color(0.25, 0.22, 0.2)
-		draw_line(ORIGIN + Vector2(k * CELL, 0), ORIGIN + Vector2(k * CELL, CELL * 9), col, w)
-		draw_line(ORIGIN + Vector2(0, k * CELL), ORIGIN + Vector2(CELL * 9, k * CELL), col, w)
+		draw_line(_origin + Vector2(k * _cell, 0), _origin + Vector2(k * _cell, _cell * 9), col, w)
+		draw_line(_origin + Vector2(0, k * _cell), _origin + Vector2(_cell * 9, k * _cell), col, w)
 	if _state == "won":
 		return
-	var cur := Rect2(ORIGIN + Vector2(_cursor) * CELL, Vector2(CELL, CELL))
+	var cur := Rect2(_origin + Vector2(_cursor) * _cell, Vector2(_cell, _cell))
 	draw_rect(cur.grow(-2), Color(0.85, 0.3, 0.1), false, 7.0)
 	if _state == "picking":
 		_draw_picker(cur)
