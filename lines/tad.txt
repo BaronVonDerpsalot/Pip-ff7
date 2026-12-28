@@ -183,7 +183,7 @@ Firefly: I think it really did.
 
 == dv_tad_runway
 # After dv_drain, once Pip is out on the mud. If they've never met, dv_tad plays first.
-(The red plane lands on the bottom of the harbour, and bounces twice.)
+(The red plane lands on the bottom of the harbour, as soft as a leaf.)
 Tad: Was it you that let the water out, Young Master Pip?
 Pip [happy]: I pulled the plug out!
 Tad: All my life I've been landin' on one little strip of mud. You've gone and made me a runway.
