@@ -1,5 +1,5 @@
 {
-	"_note": "Which track each screen plays. `tracks` maps a track id to its track.json. `pools` are lists of track ids played in turn, so no place loops one (recipes/music.md, 'District music'); a pool id works anywhere a track id does. A `playlists` entry with a pool's id is played in order and repeated instead, when its tracks are on this machine (the Prologue's marsh). `screens` maps a scene's file name (no folder, no .tscn) to an id, `screen_prefixes` the start of one; \"none\" fades the music out, and a screen with no entry, or whose track isn't on this machine, leaves the music as it is. The district tracks are private recordings in the git-ignored local_music/. In 3D Wickwater every district plays `district_pool`, and `districts` gives each its own track, by district name, played on arrival and then in turns with the pool (scripts/district_music.gd). The 3D marsh, the end card and the credits play `marsh`, `exit` and `credits`. The old painted mole screen is left out on purpose: MoleMusic steers Olympus there.",
+	"_note": "Which track each screen plays. `tracks` maps a track id to its track.json. `pools` are lists of track ids played in turn, so no place loops one (recipes/music.md, 'District music'); a pool id works anywhere a track id does. A `playlists` entry with a pool's id is played in order and repeated instead, when its tracks are on this machine (the Prologue's marsh). `screens` maps a scene's file name (no folder, no .tscn) to an id, `screen_prefixes` the start of one; \"none\" fades the music out, and a screen with no entry, or whose track isn't on this machine, leaves the music as it is. The district tracks are private recordings in the git-ignored local_music/. In 3D Wickwater every district plays `district_pool`, and `districts` gives each its own track, by district name, played on arrival and then in turns with the pool (scripts/district_music.gd). The 3D marsh, the end card and the credits play `marsh`, `exit` and `credits`. `divide_duchess` and `divide_archduke` are the songs of The Divide's two banks, `uppbeat_night` its one evening (scripts/towns/divide_music.gd), and `uppbeat_fight` the road's fights (scripts/combat/fight_music.gd). The old painted mole screen is left out on purpose: MoleMusic steers Olympus there.",
 	"fade_seconds": 8.0,
 	"tracks": {
 		"olympus": "res://assets/music/olympus/track.json",
@@ -16,11 +16,51 @@
 		"band": "res://local_music/tracks/band/track.json",
 		"festival": "res://local_music/tracks/festival/track.json",
 		"murk": "res://local_music/tracks/murk/track.json",
-		"divide": "res://local_music/tracks/divide/track.json",
 		"vespa": "res://local_music/tracks/vespa/track.json",
 		"race": "res://local_music/tracks/race/track.json",
 		"marsh_own": "res://local_music/tracks/marsh/track.json",
-		"sky": "res://local_music/tracks/sky/track.json"
+		"sky": "res://local_music/tracks/sky/track.json",
+		"a-moveable-feast-aaron-paul-low": "res://local_music/tracks/a-moveable-feast-aaron-paul-low/track.json",
+		"basketball-bitmode": "res://local_music/tracks/basketball-bitmode/track.json",
+		"birds-simon-folwar": "res://local_music/tracks/birds-simon-folwar/track.json",
+		"cherry-blossom-village-ian-aisling": "res://local_music/tracks/cherry-blossom-village-ian-aisling/track.json",
+		"cruise-bitmode": "res://local_music/tracks/cruise-bitmode/track.json",
+		"ecija-arnito": "res://local_music/tracks/ecija-arnito/track.json",
+		"eskiden-arnito": "res://local_music/tracks/eskiden-arnito/track.json",
+		"first-action-hero-aaron-paul-low": "res://local_music/tracks/first-action-hero-aaron-paul-low/track.json",
+		"flow-of-the-ganges-simon-folwar": "res://local_music/tracks/flow-of-the-ganges-simon-folwar/track.json",
+		"greens-bitmode": "res://local_music/tracks/greens-bitmode/track.json",
+		"libellule-arnito": "res://local_music/tracks/libellule-arnito/track.json",
+		"magical-kindoms-aaron-paul-low": "res://local_music/tracks/magical-kindoms-aaron-paul-low/track.json",
+		"neverland-aaron-paul-low": "res://local_music/tracks/neverland-aaron-paul-low/track.json",
+		"new-future-ian-aisling": "res://local_music/tracks/new-future-ian-aisling/track.json",
+		"nocturnal-ra": "res://local_music/tracks/nocturnal-ra/track.json",
+		"of-knights-and-damsels-simon-folwar": "res://local_music/tracks/of-knights-and-damsels-simon-folwar/track.json",
+		"pixeltown-color-parade": "res://local_music/tracks/pixeltown-color-parade/track.json",
+		"saddle-up-albert-behar": "res://local_music/tracks/saddle-up-albert-behar/track.json",
+		"sunrise-at-mount-fuji-avbe": "res://local_music/tracks/sunrise-at-mount-fuji-avbe/track.json",
+		"the-glade-ian-aisling": "res://local_music/tracks/the-glade-ian-aisling/track.json",
+		"to-be-bitmode": "res://local_music/tracks/to-be-bitmode/track.json",
+		"to-become-a-rose-ian-aisling": "res://local_music/tracks/to-become-a-rose-ian-aisling/track.json",
+		"triangle-ian-aisling": "res://local_music/tracks/triangle-ian-aisling/track.json",
+		"unafraid-all-good-folks": "res://local_music/tracks/unafraid-all-good-folks/track.json",
+		"walls-bitmode": "res://local_music/tracks/walls-bitmode/track.json",
+		"wanderers-dorian-pinto": "res://local_music/tracks/wanderers-dorian-pinto/track.json",
+		"ancient-belltower-ian-aisling": "res://local_music/tracks/ancient-belltower-ian-aisling/track.json",
+		"gypsy-augustine": "res://local_music/tracks/gypsy-augustine/track.json",
+		"heaven-gerald-olivieri": "res://local_music/tracks/heaven-gerald-olivieri/track.json",
+		"innovative-pulse-adi-goldstein": "res://local_music/tracks/innovative-pulse-adi-goldstein/track.json",
+		"nine-five-bitmode": "res://local_music/tracks/nine-five-bitmode/track.json",
+		"system-error-tonebox": "res://local_music/tracks/system-error-tonebox/track.json",
+		"through-time-simon-folwar": "res://local_music/tracks/through-time-simon-folwar/track.json",
+		"tides-future-forests": "res://local_music/tracks/tides-future-forests/track.json",
+		"petite-musette-albert-behar": "res://local_music/tracks/petite-musette-albert-behar/track.json",
+		"kerala-2007-ashish-zachariah": "res://local_music/tracks/kerala-2007-ashish-zachariah/track.json",
+		"valencia-danijel-zambo": "res://local_music/tracks/valencia-danijel-zambo/track.json",
+		"hunt": "res://local_music/tracks/hunt/track.json",
+		"adrenaline-roger-gabalda": "res://local_music/tracks/adrenaline-roger-gabalda/track.json",
+		"corkscrew-michael-grubb": "res://local_music/tracks/corkscrew-michael-grubb/track.json",
+		"terrify-subsonic-voodoo": "res://local_music/tracks/terrify-subsonic-voodoo/track.json"
 	},
 	"pools": {
 		"wickwater": [
@@ -32,8 +72,64 @@
 			"olympus",
 			"lotis"
 		],
-		"divide": [
-			"divide"
+		"divide_duchess": [
+			"petite-musette-albert-behar"
+		],
+		"divide_archduke": [
+			"kerala-2007-ashish-zachariah"
+		],
+		"uppbeat_road": [
+			"a-moveable-feast-aaron-paul-low",
+			"basketball-bitmode",
+			"birds-simon-folwar",
+			"cherry-blossom-village-ian-aisling",
+			"cruise-bitmode",
+			"ecija-arnito",
+			"eskiden-arnito",
+			"first-action-hero-aaron-paul-low",
+			"flow-of-the-ganges-simon-folwar",
+			"greens-bitmode",
+			"libellule-arnito",
+			"magical-kindoms-aaron-paul-low",
+			"neverland-aaron-paul-low",
+			"new-future-ian-aisling",
+			"nocturnal-ra",
+			"of-knights-and-damsels-simon-folwar",
+			"pixeltown-color-parade",
+			"saddle-up-albert-behar",
+			"sunrise-at-mount-fuji-avbe",
+			"the-glade-ian-aisling",
+			"to-be-bitmode",
+			"to-become-a-rose-ian-aisling",
+			"triangle-ian-aisling",
+			"unafraid-all-good-folks",
+			"walls-bitmode",
+			"wanderers-dorian-pinto",
+			"valencia-danijel-zambo",
+			"ancient-belltower-ian-aisling",
+			"gypsy-augustine",
+			"heaven-gerald-olivieri",
+			"innovative-pulse-adi-goldstein",
+			"nine-five-bitmode",
+			"system-error-tonebox",
+			"through-time-simon-folwar",
+			"tides-future-forests"
+		],
+		"uppbeat_night": [
+			"ancient-belltower-ian-aisling",
+			"gypsy-augustine",
+			"heaven-gerald-olivieri",
+			"innovative-pulse-adi-goldstein",
+			"nine-five-bitmode",
+			"system-error-tonebox",
+			"through-time-simon-folwar",
+			"tides-future-forests"
+		],
+		"uppbeat_fight": [
+			"adrenaline-roger-gabalda",
+			"corkscrew-michael-grubb",
+			"terrify-subsonic-voodoo",
+			"hunt"
 		]
 	},
 	"playlists": {
@@ -53,6 +149,7 @@
 		"Steam Baths": "baths"
 	},
 	"screens": {
+		"strand_road": "uppbeat_road",
 		"organ_courtyard": "organ",
 		"festival_way": "organ",
 		"market_square": "market",

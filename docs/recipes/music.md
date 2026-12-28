@@ -16,6 +16,7 @@ How the slice's music is made and how it reacts to the game. Decisions: DECISION
 - `borrow(path)` lets something short take the music over and `give_back()` puts the place's own back, playlist and all. Fights use it (`FightMusic`).
 - **Fight music** (THE-151): `FightMusic` follows how the fight is going, `even`, `well`, `badly` or `wire` (both sides at 30% health or less), and changes on a beat. The lines are its constants.
   - Now it plays a stand-in, `assets/music/olympus/fight.json`: Olympus's renders as four moods, with a heartbeat of our own (`tools/music/make_heart.py`) on the wire.
+  - The road's fights have a pool of their own (below, "Tidesend's other districts, and the road's fights"). What follows is for all the other fights.
   - **To put the real one in:** cut the Uppbeat pack with `python3 -I tools/music/cut_stems.py <unpacked pack> local_music/tracks/fight --start .. --bpm .. --beats ..`. That's all: it wins over the stand-in wherever it is on the machine. The `parts` it writes decide who plays when (`FightMusic.PARTS`): everybody when it's going well, a quieter tune when even, no tune and soft drums when badly, drums and bass alone on the wire. For a finer mix, give its `track.json` moods called `even`, `well`, `badly` and `wire`, and those are used instead.
 - The victory tune (`assets/music/victory/victory.ogg`) is our own: `tools/music/make_victory.py` writes it, an 8 second fanfare and then a loop from 8.0 s (`Combat.VICTORY_LOOP`).
 
@@ -39,11 +40,20 @@ Gisa (`assets/music/gisa/`) is a Filmstro track exported as four instrument stem
 
 A different track needs its own loop numbers (`START`, `LOOP_LEN` in `tools/music/make_loops.py`). They were found by matching mel spectrograms of all four renders against themselves for the repeat with the best match (Olympus repeats every 61.94 s; nothing longer matched well), then refining the length to the sample by waveform correlation.
 
-## The Divide's split song (private stems)
-`scripts/towns/divide_music.gd` (`DivideMusic`) plays "Swings & Roundabouts": the west bank has the parts called `west` in its `track.json` (drums, bass, guitar), the east bank the ones called `east` (piano, other, vocals), by where Pip stands between them. Everybody plays while a cousin's swirl is out, and for good from the first bar after the bridge lands (`_down` reaching 1; a race borrows the bridge, so it doesn't count). Without the files it does nothing.
-- Made with `python3 tools/music/cut_stems.py <unpacked pack> local_music/tracks/divide --start 57.699 --bpm 105 --beats 64 --gain drums=.99,bass=1.48,guitar=1.15,piano=1.9,other=1.35,vocals=1.35`, then the two `parts` added by hand. Ready-made: project files, `music-choir-private/tracks/divide/`.
-- It is a pool of one (`pools` in `screen_music.json`), so it rests now and then like the town pools. `Music.wake_pool()` ends a rest when a swirl or the bridge needs the band there.
-- Check it: `scratch/divide_music/film.tscn` walks through every state (its first lines say how to run it; `-- --sound` skips the picture and takes about a minute), and `check.py` beside it fits the stems to the recording and prints what was really heard.
+## The Divide's two banks (private tracks)
+`scripts/towns/divide_music.gd` (`DivideMusic`): the Duchess's bank plays the pool `divide_duchess` (French), the Archduke's `divide_archduke` (Indian), and Tad's evening `uppbeat_night`, all in `screen_music.json`. **To swap a song or add one**, change that list. Without the files it does nothing.
+- They are different songs at different tempos, so they never play together. The change comes 7 m past the middle of the water (`GIVE`), over 3 s, and each side picks its song up where it left off (`Music.swap_pool`).
+- Both sides keep their own songs after the bridge lands. The music still holds its breath while it falls.
+- A race changes nothing about who has which bank, whoever wins: it has its own song, and then the bank Pip is on gets its own back.
+- It replaced one song split into two halves (Swings & Roundabouts, PR 810 to 916).
+- Talking and murk turn a whole recording down and muffle it. A track cut into stems with `parts` has its beat and tune taken out instead.
+- Check it, and the road's and its fights' music: `scratch/divide_music/pools.tscn` (its first lines say how; `-- --none` for a machine without the tracks). `film.tscn` films The Divide's part.
+
+## Tidesend's other districts, and the road's fights
+- A district plays what `screens` in `screen_music.json` says for its scene (`strand_road`: `uppbeat_road`), when it opens and when Pip crosses into it. One built next door stays quiet until then. Only Tidesend's districts extend `grey_town.gd`, so the old game isn't touched.
+- Fights opened by `RoadFight` pick from `uppbeat_fight`, never the same twice running. Every other fight keeps `local_music/tracks/fight` or the stand-in, so **a pack put in `tracks/fight` changes the old game's fights too**.
+- A track in that pool that is a whole recording follows the fight only by loudness and a low-pass (`FightMusic.WHOLE`). Cut it with `cut_stems.py` into the same folder and it follows by instruments, with nothing else to change.
+- There is no night on the road, and in The Divide only Tad's one evening, so the night pool's tracks are in the road's pool as well.
 
 ## The race's song (private stems)
 `scripts/kart/kart_music.gd` (`KartMusic`), made by every `KartRace`, plays the track named by `music` in `data/kart/<course>_race.json`, an id in `screen_music.json`. Without the file it does nothing and the town's song plays on.

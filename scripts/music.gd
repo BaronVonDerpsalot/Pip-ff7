@@ -105,6 +105,8 @@ var _pool_left := 0.0
 ## The last of the pool itself to play, so it isn't the next again after the odd track.
 var _pool_last := ""
 var _pool_fade := 5.0
+## Where each pool was when swap_pool() took over from it: {path, at (seconds), left}, by its tracks.
+var _left_at := {}
 ## What borrow() took over: {path, pool, odd, in_order, fade}, empty when nothing is borrowed.
 var _lent := {}
 ## The pool is a playlist (play_list): its tracks in order, each once through, with no rest between.
@@ -208,6 +210,35 @@ func play_pool(paths: Array, odd := "", fade := 5.0) -> void:
 			_pool_left = _turn_length(fade)
 		return
 	_pool_play(_pool_odd if _pool_odd != "" else _pool.pick_random(), fade)
+
+
+## Goes over to another pool, for places Pip walks to and fro between (The Divide's banks). Each picks its song up where it
+## left off, or going back would always be the same few bars. It ends a rest: the change is there to be heard. False when none is here.
+func swap_pool(paths: Array, fade := 3.0) -> bool:
+	var here: Array[String] = []
+	for path: String in paths:
+		if FileAccess.file_exists(path):
+			here.append(path)
+	if here.is_empty():
+		return false
+	if here == _pool and not resting:
+		return true
+	if track_path in _pool and track != null and _requested == null and not resting and not _in_order:
+		_left_at[str(_pool)] = {"path": track_path, "at": fposmod(music_time() + track.first_beat, track.loop_seconds()), "left": _pool_left}
+	_in_order = false
+	_pool = here
+	_pool_odd = ""
+	_pool_fade = float(ScreenMusic.data().get("fade_seconds", 5.0))
+	var was: Dictionary = _left_at.get(str(here), {})
+	if was.is_empty() or not is_node_ready():
+		_pool_play(here.pick_random(), fade)
+		return true
+	_pool_play(was["path"], fade)
+	_pool_left = maxf(was["left"], fade)
+	_player.seek(was["at"])
+	for p in _layers.slice(1):
+		p.seek(was["at"])
+	return true
 
 
 ## Something is about to happen that needs the music there: a pool's rest ends now, and the turn starts over.

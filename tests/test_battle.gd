@@ -275,6 +275,20 @@ func test_fight_music_follows() -> void:
 
 
 ## With too little Light for any move Firefly gets no window, so she can't hold the fight up.
+func test_only_the_road_has_the_new_fight_music() -> void:
+	check(FightMusic.road_track() != "", "there is always something to play")
+	var music := Music.new()
+	add_child(music)
+	var before := Combat.on_top
+	Combat.on_top = false
+	check(FightMusic.new(music)._path == FightMusic.track(), "a fight that isn't on the road keeps the old music")
+	Combat.on_top = before
+	music.free()
+	for pool: Array in ScreenMusic.data()["pools"].values():
+		for id: String in pool:
+			check((ScreenMusic.data()["tracks"] as Dictionary).has(id), "%s is in a pool and has no track" % id)
+
+
 func test_dim_firefly_lets_pip_act() -> void:
 	_reset()
 	var fight := _fight("murk_blob")

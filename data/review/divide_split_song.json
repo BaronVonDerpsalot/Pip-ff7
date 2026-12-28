@@ -4,17 +4,37 @@
 	"who": "me",
 	"stop": "divide_town",
 	"first": 16,
-	"title": "The Divide's split song",
+	"title": "The Divide's two banks have their own songs",
 	"look": [
-		"Walk the Archduke's bank, then take the ferry to the Duchess's. Does each half sound good by itself, and do you notice the change?",
-		"Talk to somebody, then fart at a cousin: the whole band should turn up while the swirl is out. Is it a nice moment?",
-		"Stand by the jammed gate, then free it. Does the whole song coming in feel earned? Then fart three times quickly in a crowd."
+		"You start on the Archduke's bank, which is Indian now. Take the ferry or run round to the Duchess's, which is French. Right songs, right way round?",
+		"The change comes a few steps past the middle of the water, over three seconds. Too sudden, too slow?",
+		"Talk to somebody, and stand by the jammed gate: the music should drop back, then sink into the murk."
 	],
-	"pr": 810,
+	"pr": 917,
 	"card": "THE-365",
-	"added": "2026-12-27",
-	"order": 22,
+	"added": "2026-12-28",
+	"order": 1,
 	"jump": {
-		"scene": "res://scenes/grey/tidesend.tscn"
-	}
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			62,
+			186
+		],
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tad_flypast": 1,
+					"dv_tolliver_gate": 1
+				}
+			}
+		}
+	},
+	"new": true,
+	"hint": "new music: French on the Duchess's bank, Indian on the Archduke's",
+	"rev": 2
 }

@@ -48,6 +48,16 @@ static func play_pool(from: Node, id: String, odd := "") -> void:
 	Music.ensure(from).play_pool(paths, tracks.get(odd, ""), float(data().get("fade_seconds", 5.0)))
 
 
+## The track.json paths of pool `id` that are on this machine.
+static func here(id: String) -> Array[String]:
+	var out: Array[String] = []
+	for t: String in data().get("pools", {}).get(id, []):
+		var path: String = data().get("tracks", {}).get(t, "")
+		if FileAccess.file_exists(path):
+			out.append(path)
+	return out
+
+
 static func apply(screen: Node) -> void:
 	data()
 	var key := screen.scene_file_path.get_file().get_basename()
@@ -56,7 +66,8 @@ static func apply(screen: Node) -> void:
 		if id == "" and key.begins_with(prefix):
 			id = _data["screen_prefixes"][prefix]
 	if _data.get("pools", {}).has(id):
-		play_pool(screen, id)
+		if not here(id).is_empty():   # or Music would be started for nothing, and play its default track
+			play_pool(screen, id)
 		return
 	if id == "":
 		return
