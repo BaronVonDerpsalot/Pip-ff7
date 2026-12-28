@@ -55,6 +55,9 @@ Accounts don't share chats, so they talk through Linear, never pasted prompts.
 - The receiving account finds it in `/pickup`, does it, comments the result and swaps the label to the asker's if a reply is needed, or closes it.
 - First check whether the repo already answers the question: most of 17 Dec's questions would have been answered by batons and merged handover notes.
 
+## Review runs
+- When the user says "review run" (or that they want to do one), post the call block from `recipes/review-call.md` in chat at once, with the current top items filled in. That file also says what to do with the `REVIEW NOTES` block they paste back.
+
 ## Review packs
 - When the user says anything like "let's review", "I want to go through what's changed", "check the recent work with me" or "time to test", run `recipes/review-pack.md`: pack what awaits his eye into one brief for a fresh chat, and process the result block he pastes back. He never has to remember a command.
 

@@ -8,6 +8,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | build a whole part of the game (the next region), or work out what comes next in one | `build-a-part.md` |
 | build any feature over one session (minigame, quest, cinematic, NPC, shop) | `staged-build.md` (MVP, user test, polish) |
 | finish anything the user has to see or hear, or read what he made of it | `review-list.md` |
+| run a review run (the user talks their notes on a live call), or are handed a pasted `REVIEW NOTES` block | `review-call.md` |
 | touch the title screen, or add a place Pip can save in | `title.md` |
 | change a menu, the pause screen or the dialogue box, add a key or button, or use the debug menu | `ui.md` |
 | add or change a quest, pickup, reward or flag | `quests.md`, then `story-spine.md` for where it sits in the order |
