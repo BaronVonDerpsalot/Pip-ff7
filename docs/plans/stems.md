@@ -31,6 +31,7 @@ It costs one track and no new story. Nobody has to notice how it works for the b
 
 ## Bosses
 - **The boss has stolen the band.** The fight starts muffled, with hardly any tune, and each stage Pip wins gives him an instrument back. He's winning when it starts to sound like his song.
+- **The music comes from Filmstro, not Uppbeat.** It exports real instruments and three strengths of the same track; most Uppbeat boss tracks measured have too few layers to take apart. How to export one: `../recipes/music.md`, "Adding a Filmstro track".
 - A new stage lands on the beat. A stunned boss stops the music with him.
 - Wickwater's murk scene already brings a band in player by player as the notes are caught (`../recipes/night-piano.md`), so this is a second use of something that works.
 
