@@ -308,6 +308,25 @@ Tad: I never saw a pair of eyes so rested.
 (Pip gets in. It's still exactly his size.)
 Pip [happy]: Just checking.
 
+# --- Day 3: supper after the race (agreed by the user on 2026-12-28) ----------------------------------------------------
+
+== dv_tad_race_supper
+# True whether he won or lost. Pip doesn't do numbers, and there was no shark.
+Tad: Now then. How many were you racin'?
+(Pip looks at Firefly.)
+Firefly: Four karts, with yours.
+Pip [happy]: Four! There were four, Tad! There were four karts, and I was in one, and there were... there were...
+(He's lost it.)
+Pip [happy]: ...Sevenhundredfiftyteen!
+Firefly: Four.
+Pip [happy]: And then a SHARK came out of the water, and he got in a kart as well!
+Firefly: There wasn't a shark.
+Pip [neutral]: You were looking the other way.
+(Tad puts down his spoon. He's very serious.)
+Tad: What was the shark like?
+Pip [happy]: He waved.
+Tad: They're very polite, sharks. It's the teeth that put folks off.
+
 # --- Day 4: the flight (agreed by the user on 2026-12-28) ---------------------------------------------------------------
 
 == dv_tad_flight

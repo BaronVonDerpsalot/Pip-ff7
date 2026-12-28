@@ -22,7 +22,7 @@ Firefly: He waves at ducks.
 
 == dv_arrive_after
 # Firefly and Pip, once the cousins have stormed off in opposite directions.
-Pip [happy]: It's got TWO names!
+Pip [happy]: It's got eleventy names!
 Firefly: It's got one name, and two frogs.
 Pip [surprised]: Why's this half all mud, and that half all water?
 Firefly: That big gate's stuck. The water can't get from one side to the other.
@@ -187,7 +187,7 @@ Firefly: They didn't drop it, Pip.
 
 == dv_tolliver_ask
 # The next talk after the bribe. He gives the pebbles back, so it costs nothing.
-Pip [happy]: What do I get for five pebbles?
+Pip [happy]: What do I get for fiveteen pebbles?
 Tolliver: (sighing) Whose side do you want me on?
 Pip [happy]: Can we just look at the water?
 (Tolliver puts his pen down.)
@@ -633,7 +633,7 @@ Smallest Mudge: We need a new fish.
 Firefly: There's a word under each one. "Flood." "Drain." "Hold."
 Pip [happy]: Where did the handles go?
 Firefly: Somebody didn't want these pulled. More than one somebody, I'd say.
-Pip [happy]: So we're looking for three sticks!
+Pip [happy]: So we're looking for sixty-twelve sticks!
 Firefly: We're looking for three things that look like sticks, Pip. In a town made of wood.
 
 == dv_winch_early
