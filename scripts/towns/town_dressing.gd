@@ -350,6 +350,8 @@ func _leave(what: String, p: Vector2, y: float, turn: float) -> void:
 			_stand(what, "grey", p, y, turn, 1.05, 1.2)
 
 
+const CARDS := "town_cards"   ## the names in the air, put away while a scene plays
+
 ## A signpost where each road goes out, with its name on a card you can only read from near by.
 func _signs() -> void:
 	for pin in ground.pins:
@@ -389,6 +391,7 @@ func _card(text: String, at: Vector3, from: float) -> void:
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.visibility_range_end = from
 	l.position = at
+	l.add_to_group(CARDS)
 	add_child(l)
 
 

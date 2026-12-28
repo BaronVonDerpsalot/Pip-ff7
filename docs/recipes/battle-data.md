@@ -46,8 +46,9 @@ A list, shown in order. Fields: `id`, `name`, `cost` (FP, fart points), `target`
 **Names are the ones most games use** (Blind, Poison, Slow, Haste), so nobody has to learn a new word; the jokes go in the sentences (DECISIONS, 2026-12-28). The ids are older (`murky` is Blind, `stinky` Poison, `sleepy` Stun, `hypno` Confuse, `swelling` Charging, `stopped` Stop, `bubble` Shield) and never shown: the fight takes every name from this file (`TurnFight._called`). Pip gets Stun where a foe gets Sleep, since he never sleeps.
 
 Every word a player might not know (Blind, Charging, FP, the TIME bar), for the card that explains it and for the fight notes on Y. `id`, `name`, `kind` (`pip`, `foe`, `good` or `basics`), `what` (what it does), `out` (how it ends or what to do; `{turns}` becomes its length in Pip's turns) and `short` (one line). A status that lands on Pip needs a `short`; `BattleData.problems()` checks.
-- The first time one lands in a run it stops the fight for a card. After that its `short` shows at the top of the screen (`TurnFight._explain`).
-- Those told are in the flag `battle_told`.
+- The first time one ever lands it stops the fight for a card. After that its `short` shows at the top of the screen (`TurnFight._explain`).
+- Those told are kept with the options (`GameSettings.fight_cards`), so losing, loading or a review jump doesn't bring a card back; New game does. The older flag `battle_told` still counts.
+- **To see one without waiting for luck:** while reviewing (or with the debug things unlocked), A on its row in the fight notes makes it happen, card and all (`TurnFight._make_happen`). A review item can also set the flag `battle_opens_with` to a move's name (`"Murk spit"`): the first foe to move does it, and it lands on Pip.
 
 ## Whether foes wait
 `GameSettings.battle_pace`: 0 foes wait while any fight window is open (the default), 1 only once a list is open (farts, items, a target), 2 never. In Options, and the first row of the fight notes.

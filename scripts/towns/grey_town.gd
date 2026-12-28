@@ -37,6 +37,8 @@ var _pitch := deg_to_rad(PITCH)
 var _dist := 17.0
 var _focus := Vector3.INF
 var _run := true
+var sprint: Sprint
+var _cam_help := CamFollow.new()
 var held := false            ## a game has the camera, Pip and the tide (KartTown): the town only stands there
 var tide_time := TIDE_TIME
 var _riding := false
@@ -490,6 +492,8 @@ func _build_pip() -> void:
 	PipLoops.learn(_anim)
 	_anim.play("pip_idle")
 	_start_pip()
+	PipXray.on(model)
+	sprint = Sprint.bar(self, pip)
 	cam = Camera3D.new()
 	cam.fov = 46.0
 	cam.far = 900.0
@@ -600,12 +604,15 @@ func _hint_words() -> String:
 func step(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.15
 	var speed := (RUN if _run else WALK) if moving else 0.0
+	var boost := sprint.step(moving, delta)
+	if boost > 1.0:
+		speed = RUN * boost
 	speed = _in_the_mud(speed, delta)
 	pip.walk(dir, speed, delta)
 	var at := Vector2(pip.position.x, pip.position.z)
 	if moving:
 		pip.look.rotation.y = lerp_angle(pip.look.rotation.y, atan2(dir.x, dir.y), minf(1.0, delta * 12.0))
-	var gait: Array = PipLoops.gait(speed / KartPip.SIZE, _run and _mired <= 0.0) if moving and speed > 0.0 else ["pip_idle", 1.0]
+	var gait: Array = PipLoops.gait(speed / KartPip.SIZE, (_run or sprint.on) and _mired <= 0.0) if moving and speed > 0.0 else ["pip_idle", 1.0]
 	if gait[0] != _gait:
 		_gait = gait[0]
 		_anim.play(_gait)
@@ -841,13 +848,54 @@ func _clear(yaw: float) -> float:
 	return far * get_world_3d().direct_space_state.cast_motion(_eye)[0]
 
 
+## The cave Pip is in, or null.
+func _cave_round() -> TownRock:
+	var p := Vector2(pip.position.x, pip.position.z)
+	for rock in ground.rocks:
+		if not rock.cave.is_empty() and rock.inside(p) > -6.0:   # and just outside a mouth, where the camera is still in it
+			var h := rock.hollow(p)
+			if h.x > -0.3 and pip.position.y < h.y + float(rock.cave["tall"]):
+				return rock
+	return null
+
+
+## `at`, moved in from the cave's walls if it is nearer than `by`. The camera's cast ignores a wall it starts against.
+func _off_the_walls(rock: TownRock, at: Vector3, by: float) -> Vector3:
+	var p := Vector2(at.x, at.z)
+	var line: PackedVector2Array = rock.cave["line"]
+	var mid := line[0]
+	for i in line.size() - 1:
+		var q := Geometry2D.get_closest_point_to_segment(p, line[i], line[i + 1])
+		if p.distance_squared_to(q) < p.distance_squared_to(mid):
+			mid = q
+	var most := maxf(0.0, float(rock.cave["w"]) * 0.5 - by)
+	p = mid + (p - mid).limit_length(most)
+	return Vector3(p.x, at.y, p.y)
+
+
+## Is `at` in the rock round the cave, or over its roof?
+func _in_rock(rock: TownRock, at: Vector3) -> bool:
+	var p := Vector2(at.x, at.z)
+	if rock.inside(p) <= 0.0:
+		return false   # outside the cliff altogether, looking in at a mouth
+	var h := rock.hollow(p)
+	return h.x < 0.25 or at.y > h.y + float(rock.cave["tall"]) - 0.35
+
+
 func _follow(delta: float, now := false) -> void:
 	var stick := Vector2.ZERO if _auto else Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	_yaw = wrapf(_yaw - stick.x * 2.2 * delta, -PI, PI)
 	_pitch = clampf(_pitch + stick.y * 0.9 * delta, deg_to_rad(12.0), deg_to_rad(65.0))
 	var want := pip.position + Vector3(0, 1.0, 0)
 	_focus = want if _focus == Vector3.INF or now else _focus.lerp(want, minf(1.0, delta * 7.0))
-	_eye.transform = Transform3D(Basis.IDENTITY, _focus)
+	var cave := _cave_round()
+	var from := _focus if cave == null else _off_the_walls(cave, _focus, 0.6)
+	_eye.transform = Transform3D(Basis.IDENTITY, from)
+	if stick != Vector2.ZERO:
+		_cam_help.looked()
+	var helped := _cam_help.turn(_yaw, pip.position, delta)
+	if helped != _yaw and _clear(helped) >= minf(ROOM, _clear(_yaw)):   # never round into a wall
+		_yaw = helped
 	var far := _clear(_yaw)
 	if far < ROOM and stick == Vector2.ZERO:   # his back is to a wall: swing round to the nearest side with room, not into it
 		for turn: float in [0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4, 1.9, -1.9]:
@@ -855,21 +903,32 @@ func _follow(delta: float, now := false) -> void:
 				_yaw = wrapf(_yaw + (turn if now else signf(turn) * minf(absf(turn), 2.4 * delta)), -PI, PI)
 				far = _clear(_yaw)
 				break
-	far = maxf(1.6, far)
+	far = maxf(1.6 if cave == null else 0.9, far)
 	var unit := _behind(_yaw)
-	_dist = far if now else lerpf(_dist, far, minf(1.0, delta * 8.0))
-	cam.position = _focus + unit * _dist
-	cam.position.y = maxf(cam.position.y, maxf(ground.height(Vector2(cam.position.x, cam.position.z)), ground.level) + 0.6)
+	# out in the open it eases; in a cave it comes in at once, or it is through the wall while it gets there
+	_dist = far if now or (cave != null and far < _dist) else lerpf(_dist, far, minf(1.0, delta * 8.0))
+	var at := from + unit * _dist
+	at.y = maxf(at.y, maxf(ground.height(Vector2(at.x, at.z)), ground.level) + 0.6)
+	if cave != null:
+		var near := _dist
+		while near > 0.9 and _in_rock(cave, at):
+			near -= 0.25
+			at = from + unit * near
+		if _in_rock(cave, at):
+			at = _off_the_walls(cave, at, 0.4)
+	cam.position = at
 	cam.look_at(_focus, Vector3.UP)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenDrag:   # on a phone, a finger anywhere but the stick looks round
 		var drag := event as InputEventScreenDrag
+		_cam_help.looked()
 		_yaw = wrapf(_yaw - drag.relative.x * 0.005, -PI, PI)
 		_pitch = clampf(_pitch + drag.relative.y * 0.003, deg_to_rad(12.0), deg_to_rad(65.0))
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_RIGHT:
 		var mm := event as InputEventMouseMotion
+		_cam_help.looked()
 		_yaw = wrapf(_yaw - mm.relative.x * 0.006, -PI, PI)
 		_pitch = clampf(_pitch + mm.relative.y * 0.004, deg_to_rad(12.0), deg_to_rad(65.0))
 

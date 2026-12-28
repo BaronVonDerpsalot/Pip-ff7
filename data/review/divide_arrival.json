@@ -3,11 +3,12 @@
 	"who": "me",
 	"stop": "divide_town",
 	"first": 1,
-	"title": "Arriving in The Divide, with the story introduced",
+	"title": "Arriving in The Divide, slower, and why the cousins want Pip",
 	"look": [
-		"Walk down the causeway and the scene starts. Coming to it cold, is it clear what's wrong in this town?",
-		"Do Pip and Firefly now find the trouble out, rather than already know it?",
-		"Pip's \"eleventy names\" now follows three real ones. Does it land, or should it go?"
+		"Walk in from the road. It now comes in three parts with a walk between: the view, the cousins, then Mr Tolliver at the toll hut. Is that slow enough?",
+		"Is it clear why both cousins want Pip straight away, and do they read as rivals?",
+		"Does Mr Tolliver's answer about the half-open gate make sense?",
+		"In The Divide, does Firefly do all of Pip's counting, at the toll hut and everywhere else?"
 	],
 	"pr": 879,
 	"card": "THE-363",
@@ -15,5 +16,6 @@
 	"order": 23,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn"
-	}
+	},
+	"rev": 2
 }

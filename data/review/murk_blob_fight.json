@@ -5,9 +5,9 @@
 	"first": 1,
 	"title": "A first fight: the murk blob",
 	"look": [
-		"Take as long as you like over a choice: the blob now waits. Y opens the fight notes, where the first row changes that.",
-		"Get hit until Pip goes Blind: does the card tell you what you needed?",
-		"Win it and listen to the tune. The fight starts again when it ends."
+		"The blob's first move now always blinds Pip: does the card tell you what you need?",
+		"To see any other effect, press Y, pick it and press A.",
+		"Every other foe on the road is in 3D now; this one still stands on its painting until you've judged those."
 	],
 	"card": "THE-148",
 	"added": "2026-12-28",
@@ -15,9 +15,10 @@
 	"jump": {
 		"scene": "res://scenes/combat/turn_based.tscn",
 		"flags": {
-			"firefly_joined": true
+			"firefly_joined": true,
+			"battle_opens_with": "Murk spit"
 		}
 	},
-	"rev": 2,
-	"pr": 882
+	"rev": 3,
+	"pr": 891
 }

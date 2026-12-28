@@ -1525,6 +1525,10 @@ func _input(event: InputEvent) -> void:
 	if not event.is_pressed() or event is InputEventAction:
 		return
 	var echo := event.is_echo()
+	var review := ReviewList.current()
+	if not _shown and event is InputEventJoypadButton and (event as InputEventJoypadButton).button_index == PAD_BUTTON \
+			and review != null and review.takes_r3():
+		return  # slid away, so R3 is the review list's; Select brings this back
 	if event.is_action_pressed(ACTION):
 		if not echo:
 			set_shown(not _shown)

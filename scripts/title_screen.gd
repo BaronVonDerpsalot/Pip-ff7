@@ -324,6 +324,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			"Start", "New game":
 				_hush()
 				SaveGame.new_game()
+				Combat.forget_cards()
 				var release_start := Release.start_scene()  # Start opens the fakeout then the Prologue marsh, gate on or off (THE-88)
 				if release_start != "":
 					GameState.set_flag(Prologue.FLAG)  # the Prologue's beats play on this run

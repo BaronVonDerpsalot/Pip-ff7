@@ -41,11 +41,11 @@ const NINTENDO_PADS: Array[String] = ["nintendo", "switch", "joy-con", "snes", "
 ## gentle push creeps), so the menu only offers its key.
 const REMAPPABLE: Array[Array] = [
 	[&"move_up", "Move up"], [&"move_down", "Move down"], [&"move_left", "Move left"], [&"move_right", "Move right"],
-	[&"talk", "Talk / confirm"], [&"fart", "Fart"], [&"run_toggle", "Run"], [&"creep", "Creep"],
+	[&"talk", "Talk / confirm"], [&"fart", "Fart"], [&"run_toggle", "Run"], [&"sprint", "Sprint (hold)"], [&"creep", "Creep"],
 	[&"what_now", "Ask Firefly what now"],
 ]
 ## Controls added at run time rather than in the project: action -> [key, pad button].
-const ADDED := {&"what_now": [KEY_Y, JOY_BUTTON_Y]}
+const ADDED := {&"what_now": [KEY_Y, JOY_BUTTON_Y], &"sprint": [KEY_B, JOY_BUTTON_LEFT_SHOULDER]}
 
 ## Audio buses the game plays through, made at run time if the project has none by that name.
 const BUSES: Array[String] = ["Music", "Effects", "Voice"]
@@ -67,7 +67,9 @@ static var spoken_voices := true  # recorded speech on named characters' lines; 
 static var full_screen := false  # computers only; off keeps the window it opens in
 static var easy_minigames := false  # gentler numbers in every minigame and set piece (MinigameAssist)
 static var battle_pace := 0  # index into PACE_NAMES
+static var fight_cards := {}  # the fight cards this player has had (Combat.first_time), so a run or a review that starts over doesn't show them again
 static var minimap_turns := false  # the minimap turns with Pip, so he always points up (off: north is up)
+static var camera_follow := true  # the camera eases round behind Pip as he walks (CamFollow)
 
 static var _loaded := false
 
@@ -91,6 +93,7 @@ static func value(setting: String) -> Variant:
 		"full_screen": return full_screen
 		"easy_minigames": return easy_minigames
 		"minimap_turns": return minimap_turns
+		"camera_follow": return camera_follow
 		"battle_pace": return battle_pace
 	push_warning("GameSettings: no setting %s" % setting)
 	return null
@@ -114,6 +117,7 @@ static func set_value(setting: String, to: Variant) -> void:
 		"full_screen": full_screen = to
 		"easy_minigames": easy_minigames = to
 		"minimap_turns": minimap_turns = to
+		"camera_follow": camera_follow = to
 		"battle_pace": battle_pace = to
 		_: push_warning("GameSettings: no setting %s" % setting)
 
@@ -148,7 +152,9 @@ static func ensure() -> void:
 		full_screen = _read(cfg, "display", "full_screen", full_screen)
 		easy_minigames = _read(cfg, "access", "easy_minigames", easy_minigames)
 		minimap_turns = _read(cfg, "access", "minimap_turns", minimap_turns)
+		camera_follow = _read(cfg, "access", "camera_follow", camera_follow)
 		battle_pace = clampi(_read(cfg, "access", "battle_pace", battle_pace), 0, PACE_NAMES.size() - 1)
+		fight_cards = _read(cfg, "told", "fight_cards", fight_cards)
 		if cfg.has_section("controls"):
 			for action: String in cfg.get_section_keys("controls"):
 				_apply_binding_list(StringName(action), cfg.get_value("controls", action, []))
@@ -183,7 +189,9 @@ static func save() -> void:
 	cfg.set_value("display", "full_screen", full_screen)
 	cfg.set_value("access", "easy_minigames", easy_minigames)
 	cfg.set_value("access", "minimap_turns", minimap_turns)
+	cfg.set_value("access", "camera_follow", camera_follow)
 	cfg.set_value("access", "battle_pace", battle_pace)
+	cfg.set_value("told", "fight_cards", fight_cards)
 	for entry: Array in REMAPPABLE:
 		var action: StringName = entry[0]
 		if InputMap.has_action(action) and _differs_from_project(action):
@@ -203,6 +211,7 @@ static func reset_all() -> void:
 	juicy_moves = true
 	reduce_flashing = false
 	easy_minigames = false
+	camera_follow = true
 	minimap_turns = false
 	battle_pace = 0
 	volume_master = 1.0

@@ -1,7 +1,7 @@
 class_name ReviewList
 extends CanvasLayer
 ## The in-game review list: what is waiting for the user's eye or ear, one press from the place to judge it.
-## V, or R3 (click the right stick, once L3 + R3 has unlocked the debug things), opens the list of stops: a fight, a
+## V, or R3 (click the right stick: at once in a game opened with Review, else after V or L3 + R3), opens the list of stops: a fight, a
 ## part of town, a subject. A stop holds everything that can be judged from there. Picking an item jumps there with the
 ## story set up and says what to look for; V / R3 again takes the verdict (good, needs work, skip) with a screenshot,
 ## then shows the rest of the stop. Whatever isn't judged stays on the list. Items are one file each
@@ -52,6 +52,31 @@ const OTHER := "other"
 const OTHER_NAME := "Not sorted yet"
 ## A second item is "here" if it starts this near to where the last jump landed, set up the same way.
 const HERE_M := 40.0
+const HIDE_ACTION := &"review_card"
+const HOLD_HIDE := 0.45  ## seconds R3 is held, with a card up, to hide or show it instead of opening the list
+## What the review launcher passes, so R3 works from the start.
+const ARG := "--review"
+const HIDE_HELP := "U, or hold R3: hide or show the card."
+const DEBUG_HELP := "Debug points: F1 (or L3 + R3) > Playtest helper, then K marks a moment and P copies the report."
+const DIVIDE := "res://scenes/grey/tidesend.tscn"
+## Places a "look" line can name, which the item's page then offers to teleport to: [word in the line, what the row
+## says, x, z, how high to look for the ground (INF: the top)]. Wickwater's are its squares (data/districts/).
+const DIVIDE_PLACES: Array = [
+	["causeway", "the causeway", 22.0, 230.0, INF],
+	["garage", "Tad's garage", 38.0, 226.0, INF],
+	["sunken cart", "Posy's cart", 38.0, 226.0, INF],
+	["landing", "the Landing", 39.5, 193.7, INF],
+	["harbour", "the harbour", 39.5, 193.7, INF],
+	["ferry", "the ferry", 80.0, 188.0, INF],
+	["jammed gate", "the Jammed Gate", 84.0, 204.0, INF],
+	["winch house", "the winch house", 107.0, 196.5, INF],
+	["lookout", "the lookout", 187.0, 13.0, INF],
+	["cave", "the cave mouth", 127.0, 7.0, 0.0],
+	["waterfall", "the waterfall", 127.0, 7.0, 0.0],
+	["reed isles", "the reed isles", 18.0, 150.0, INF],
+	["estuary", "the estuary", 18.0, 150.0, INF],
+	["lily pond", "the Lily Pond", 180.0, 56.0, 0.0],
+]
 const NUMBERS_SHOWN := 3
 
 enum Page { CLOSED, LIST, STOP, VERDICT, REASON, NOTE }
@@ -73,6 +98,9 @@ var _sel := 0
 var _was_paused := false
 var _shot: Image
 var _hold := 0.0  # seconds before the prompt shows
+var _armed := false  # R3 opens the list: a game opened with Review, or V pressed once
+var _card_off := false  # the card is put away until asked for
+var _held := -1.0  # seconds R3 has been down with a card up; under 0 it isn't
 var _followed := false  # the item's quest is still under way, so say when it's over
 
 var _window: PanelContainer
@@ -88,6 +116,7 @@ static func install(tree: SceneTree) -> void:
 	if not DebugMenu.enabled() or is_instance_valid(_current):
 		return
 	LookTrial.add_key(ACTION, KEY_V)
+	LookTrial.add_key(HIDE_ACTION, KEY_U)
 	_current = ReviewList.new()
 	_current.name = "ReviewList"
 	tree.root.add_child(_current)
@@ -95,6 +124,11 @@ static func install(tree: SceneTree) -> void:
 
 static func current() -> ReviewList:
 	return _current if is_instance_valid(_current) else null
+
+
+## A review item is being played, so things made to happen on demand are allowed.
+static func reviewing() -> bool:
+	return current() != null and not current()._at_jump.is_empty()
 
 
 ## The title screen calls this as it loads: whatever the scratch run did, the real one is back before Continue.
@@ -221,6 +255,35 @@ static func numbers(its: Array) -> String:
 		out.append(str(int(it.get("no", 0))))
 	var more := its.size() - NUMBERS_SHOWN
 	return ", ".join(out) + (" +%d" % more if more > 0 else "")
+
+
+## The places `it` talks about that can be teleported to: {"say", "at": Vector2, "from"}.
+static func places_in(it: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var j: Dictionary = it.get("jump", {})
+	var scene := String(j.get("scene", WORLD))
+	if j.has("game") or (scene != DIVIDE and scene != WORLD):
+		return out
+	var text := " ".join(PackedStringArray(it.get("look", []))).to_lower()
+	var table: Array = DIVIDE_PLACES if scene == DIVIDE else _squares()
+	var taken: Array[Vector2] = []
+	for p: Array in table:
+		var at := Vector2(p[2], p[3])
+		if text.contains(p[0]) and not taken.has(at):
+			taken.append(at)
+			out.append({"say": p[1], "at": at, "from": p[4]})
+	return out
+
+
+static func _squares() -> Array:
+	var out: Array = []
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/districts/wickwater.json"))
+	if parsed is Dictionary:
+		for s: Dictionary in (parsed as Dictionary).get("squares", []):
+			var c: Array = s.get("c", s.get("at", []))
+			if c.size() == 2:
+				out.append([String(s["name"]).to_lower(), "the %s" % s["name"], float(c[0]), float(c[1]), INF])
+	return out
 
 
 ## Whether what `j` needs is already set up and in reach after going to `there`.
@@ -468,6 +531,54 @@ func finish() -> void:
 	ScreenChanger.go(scene, &"")
 
 
+## Goes to the item if the game isn't set up for it, and waits until the place is there. False if it couldn't.
+func _go_to(it: Dictionary) -> bool:
+	if not _is_there(it):
+		await jump(it)
+	else:
+		item = it
+		_close()
+	for i in 600:
+		if not is_inside_tree():
+			break
+		if not ScreenChanger.busy and get_tree().current_scene != null:
+			return item == it
+		await get_tree().process_frame
+	return false
+
+
+## Puts Pip at one of the item's places.
+func teleport(it: Dictionary, place: Dictionary) -> void:
+	if not await _go_to(it):
+		return
+	var scene := get_tree().current_scene
+	var at: Vector2 = place["at"]
+	var town: Variant = scene.get("here")
+	if town is Node and (town as Node).has_method("put_pip"):
+		(town as Node).call("put_pip", at, place["from"])
+	elif scene.get("_pip") is Node3D:
+		var pip := scene.get("_pip") as Node3D
+		pip.position = Vector3(at.x, pip.position.y, at.y)
+		_onto_open_ground(at)
+
+
+## Sets off what the item otherwise waits for, its "make": "rain" or "clock".
+func make_happen(it: Dictionary) -> void:
+	if not await _go_to(it):
+		return
+	for i in 40:  # the square may still be filling up
+		var scene := get_tree().current_scene
+		match String(it.get("make", "")):
+			"rain":
+				if scene.get("rain") != null:
+					scene.get("rain").start()
+					return
+			"clock":
+				if scene.get("clock") != null and scene.get("clock").begin():
+					return
+		await get_tree().create_timer(0.5).timeout
+
+
 # --- Pages ---
 
 func _open(which: Page) -> void:
@@ -529,6 +640,10 @@ func _open(which: Page) -> void:
 			if there:
 				_rows.append({"text": "Keep looking", "note": look, "do": _close})
 				_rows.append(go)
+			if item.has("make"):
+				_rows.append({"text": "Make it happen now", "note": "Sets it off, without waiting for chance.", "do": make_happen.bind(item)})
+			for place: Dictionary in places_in(item):
+				_rows.append({"text": "Teleport: %s" % place["say"], "note": look, "do": teleport.bind(item, place)})
 			_rows.append({"text": "Others at this stop", "note": "Judge any of them, in any order.", "do": _open_stop.bind(stop_of(item))})
 			_rows.append({"text": "All the stops", "note": "", "do": _open.bind(Page.LIST)})
 		Page.REASON:
@@ -563,6 +678,7 @@ func _draw(title: String) -> void:
 		_list.add_child(_text(note, 32, Color(0.82, 0.9, 1.0)))
 	var jumps := "Left / right changes stop.   " if page == Page.STOP else ""
 	_list.add_child(_text("Talk / Enter / A picks.   " + jumps + ("Esc / B closes." if page == Page.LIST else "Esc / B goes back."), 24, Color(0.65, 0.7, 0.8)))
+	_list.add_child(_text("%s\n%s" % [HIDE_HELP, DEBUG_HELP], 22, Color(0.65, 0.7, 0.8)))
 
 
 ## Esc / B: a step up, and out from the top.
@@ -703,6 +819,7 @@ func _also_here() -> Array[Dictionary]:
 
 
 func _show_prompt() -> void:
+	_card_off = false
 	var lines := PackedStringArray([named(item)])
 	for l: String in item.get("look", []):
 		lines.append("• " + l)
@@ -719,14 +836,21 @@ func _show_prompt() -> void:
 
 
 func _prompt_says(lines: PackedStringArray) -> void:
-	lines.append("V / R3 to judge it")
+	lines.append("V / R3 judge · U / hold R3 hide")
+	lines.append("Debug point: K (Playtest helper on, from F1)")
 	_prompt_text.text = "\n".join(lines)
 	_hold = float(item.get("hold", 0.0))
 
 
 # --- The node ---
 
+## Whether R3 is the list's: a review to hand, and the debug menu not in front (which slides away on R3).
+func takes_r3() -> bool:
+	return (_armed or DebugMenu.unlocked) and not DebugMenu.is_showing()
+
+
 func _ready() -> void:
+	_armed = OS.get_cmdline_user_args().has(ARG)
 	layer = 118
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_prompt = _panel()
@@ -788,7 +912,12 @@ func _process(delta: float) -> void:
 	var scene := get_tree().current_scene
 	var on_title := scene != null and scene.scene_file_path == TITLE_SCENE
 	var talking := DialogueBox.is_open(get_tree())  # it can sit where the prompt would
-	var shows := not item.is_empty() and page == Page.CLOSED and not talking and not ScreenChanger.busy
+	if _held >= 0.0:
+		_held += delta
+		if _held >= HOLD_HIDE:
+			_held = -1.0
+			_card_off = not _card_off
+	var shows := not item.is_empty() and page == Page.CLOSED and not talking and not ScreenChanger.busy and not _card_off
 	if shows and _hold > 0.0:
 		_hold -= delta
 	if shows and _followed and not QuestNudge.following():
@@ -800,7 +929,7 @@ func _process(delta: float) -> void:
 		_prompt.reset_size()
 		_prompt.position = _prompt.get_viewport_rect().size - _prompt.size - Vector2(20, 20)
 	var was := _badge.visible
-	_badge.visible = on_title and page == Page.CLOSED and item.is_empty() and DebugMenu.unlocked
+	_badge.visible = on_title and page == Page.CLOSED and item.is_empty() and takes_r3()
 	if _badge.visible and not was:
 		var n := pending().size()
 		_badge.text = "V / R3: %d thing%s to review" % [n, "" if n == 1 else "s"]
@@ -832,9 +961,25 @@ func _on_moved(dir: Vector2i, _repeated: bool) -> void:
 
 func _input(event: InputEvent) -> void:
 	var pad := event as InputEventJoypadButton
-	var asked := (event.is_action_pressed(ACTION) and not event.is_echo()) \
-			or (pad != null and pad.pressed and pad.button_index == PAD_BUTTON \
-			and DebugMenu.unlocked and not DebugMenu.is_open())
+	if page == Page.CLOSED and event.is_action_pressed(HIDE_ACTION) and not event.is_echo() and not item.is_empty():
+		_card_off = not _card_off
+		get_viewport().set_input_as_handled()
+		return
+	var asked := event.is_action_pressed(ACTION) and not event.is_echo()
+	if asked:
+		_armed = true
+	if pad != null and pad.button_index == PAD_BUTTON and takes_r3():
+		# With a card up, a press is told from a hold by when it is let go.
+		var card := page == Page.CLOSED and not item.is_empty()
+		if pad.pressed:
+			if card:
+				_held = 0.0
+				get_viewport().set_input_as_handled()
+				return
+			asked = true
+		elif _held >= 0.0:
+			_held = -1.0
+			asked = true
 	if asked and page != Page.NOTE:
 		get_viewport().set_input_as_handled()
 		_toggle()

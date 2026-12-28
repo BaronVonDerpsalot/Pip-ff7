@@ -15,6 +15,7 @@ const ON_LEGS: Array[Vector3] = [Vector3(20, 14, 226), Vector3(95, 0, 165)]
 const HALF_A_SEA: Array[Vector3] = [Vector3(60, 14, 150), Vector3(100, -1, 152)]   ## boats on the mud this side, water on the other
 const LYING_DOWN: Array[Vector3] = [Vector3(72, 6, 168), Vector3(92, -1, 150)]
 const THE_GATE: Array[Vector3] = [Vector3(78, 5, 196), Vector3(105, 8, 204)]    ## looking up, so the murk on it is behind the words: he finds that later
+const FIRST_SEEN := 27.0                ## metres from there: a few steps in from the road
 const ARRIVE := Vector2(24, 226)         ## on the causeway, where the cousins see him
 const MIDDLE := 104.0                    ## west of this is the Archduke's
 const POSY_AT := Vector2(34.5, 221.5)    ## her cart, and what it faces: the causeway
@@ -484,6 +485,8 @@ func next_for(n: Dictionary) -> String:
 			return ["dv_mudges_1", "dv_mudges_2", "dv_mudges_3", "dv_mudges_again"][_round("mudges", 4)]
 		if not heard.has("dv_mudges"):
 			return "dv_mudges"
+		if not explained():   # the Duchess comes out over the rod, so not before he knows what she's cross about
+			return ["dv_mudges_1", "dv_mudges_2", "dv_mudges_3"][_round("mudges_wait", 3)]
 		return ["dv_mudges_rod", "dv_mudges_1", "dv_mudges_rod", "dv_mudges_2", "dv_mudges_rod", "dv_mudges_3"][_round("mudges", 6)]
 	if quest != null and not over:
 		if id in ["archduke", "duchess"] and quest.owes(id):
@@ -536,6 +539,9 @@ func _round(what: String, of: int) -> int:
 
 func _talk(n: Dictionary) -> void:
 	var id := next_for(n)
+	if n["id"] == "tolliver" and not explained():
+		await toll()
+		return
 	if n["id"] == "tolliver" and heard.has("dv_tolliver") and not heard.has("dv_tolliver_bribe"):
 		await bribe()
 		return
@@ -646,10 +652,18 @@ func watch(pip: Vector3) -> bool:
 	if talking or away or quick:
 		return false
 	var at := Vector2(pip.x, pip.z)
-	if not _arrived and at.distance_to(ARRIVE) < 13.0:
+	if not _arrived and not heard.has("dv_arrive_sight") and at.distance_to(ARRIVE) < FIRST_SEEN:
+		talking = true
+		_finish(first_sight)
+		return true
+	if not _arrived and at.distance_to(ARRIVE) < 9.0:
 		arrive()
 		return true
-	if _arrived and not heard.has("dv_tolliver_bribe") and _clock > minf(_bribe_ready, 45.0) and at.distance_to(Vector2(_counter.x, _counter.z)) < 9.0:
+	if _arrived and not explained() and at.distance_to(Vector2(_counter.x, _counter.z)) < 10.0:
+		talking = true
+		_finish(toll)
+		return true
+	if _arrived and explained() and not heard.has("dv_tolliver_bribe") and _clock > (45.0 if is_inf(_bribe_ready) else _bribe_ready) and at.distance_to(Vector2(_counter.x, _counter.z)) < 9.0:
 		talking = true
 		_finish(bribe)
 		return true
@@ -662,20 +676,61 @@ func _finish(scene: Callable) -> void:
 	talking = false
 
 
-## The town as Pip first sees it, then both cousins at once from opposite banks, and what they are cross about.
-func arrive() -> void:
-	_arrived = true
-	talking = true
+## The town as Pip first sees it, from the top of the causeway. Then he walks down.
+func first_sight() -> void:
 	var sight := func(i: int, _t: String) -> void:
-		if i == 0:
+		if i == 0 or i == 1:
 			_look_out(OVER_TOWN)
-		elif i == 2:
+		elif i == 2 or i == 3:
 			_look_out(ON_LEGS)
-		elif i == 3:
+		elif i == 4 or i == 5:
 			_look_out(HALF_A_SEA)
 		else:
 			_close_on({}, 1.2)
 	await play("dv_arrive_sight", sight)
+
+
+## Has Mr Tolliver said what's wrong here? Until then nothing sets the cousins on Pip. A game kept from before he did counts once the water has moved.
+func explained() -> bool:
+	return heard.has("dv_tolliver_gate") or ground.freed or (quest != null and quest.drained)
+
+
+## Mr Tolliver, who isn't shouting: hello, and then what happened to the water.
+func toll() -> void:
+	var him := who("tolliver")
+	him["faces"] = _pip
+	if not quick:   # up to the counter, and a cut, so nobody sees him get there
+		var spot := _counter + _counter_way * 1.6
+		town.call("put_pip", Vector2(spot.x, spot.z))
+		(town.get("pip") as TownWalker).position.y = ground.stand(Vector2(spot.x, spot.z), -INF)
+		var side := _counter_way.cross(Vector3.UP)
+		for s: float in [1.0, -1.0]:
+			var eye := _counter + _counter_way * 3.4 + side * 2.6 * s + Vector3.UP * 1.7
+			if _sees(_counter + Vector3.UP * 1.2, eye):
+				quest.tad._cut(eye, _counter + Vector3.UP * 0.9 + _counter_way * 0.3)
+				break
+	_turn_pip(him["pos"])
+	var two := view.duplicate()
+	if not heard.has("dv_tolliver"):
+		await play("dv_tolliver")
+	var tell := func(i: int, _t: String) -> void:
+		if i >= 3 and i <= 6:
+			_look_out(THE_GATE)
+		elif i == 8:
+			_look_out(HALF_A_SEA)
+		elif i == 9:
+			_look_out(LYING_DOWN)
+		else:
+			view = two.duplicate()
+	await play("dv_tolliver_gate", tell)
+	him.erase("faces")
+	_bribe_ready = _clock + 20.0
+
+
+## Both cousins at once from opposite banks, and what they want with him.
+func arrive() -> void:
+	_arrived = true
+	talking = true
 	var duke := who("archduke")
 	var lady := who("duchess")
 	for n in [duke, lady]:
@@ -695,7 +750,21 @@ func arrive() -> void:
 	if quest != null:
 		await quest.tad.fly_past()
 	var row := func(i: int, _t: String) -> void:
-		_close_on(duke if i % 2 == 0 else lady)
+		if i == 0:
+			for n in [duke, lady]:
+				_show_clip(n, "argue")
+		elif i == 3:   # and now at each other
+			duke["faces"] = lady["body"]
+			lady["faces"] = duke["body"]
+		elif i == 7:
+			duke["faces"] = _pip
+			lady["faces"] = _pip
+		if i in [0, 3, 5, 8, 10]:
+			_close_on(duke)
+		elif i in [2, 4, 6, 9]:
+			_close_on(lady)
+		else:
+			_close_on({}, 1.2)
 	await play("dv_arrive_quarrel", row)
 	for n in [duke, lady, who("archduke_servant"), who("duchess_servant")]:   # and off they storm
 		n.erase("faces")
@@ -706,10 +775,6 @@ func arrive() -> void:
 			_close_on(duke, 1.7, true)
 		elif i == 1:
 			_close_on(lady, 1.7, true)
-		elif i == 2 or i == 3:
-			_look_out(THE_GATE)
-		elif i == 6:
-			_look_out(LYING_DOWN)
 		else:
 			_close_on({}, 1.2)
 	await play("dv_arrive_after", storm)
