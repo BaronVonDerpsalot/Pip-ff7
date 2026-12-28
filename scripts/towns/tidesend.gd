@@ -306,10 +306,13 @@ static func _drop(town: Node3D, tree: SceneTree, slice := 0) -> void:
 		var all := town.find_children("*", "", true, false)
 		all.reverse()
 		var from := Time.get_ticks_msec()
-		for n: Node in all:
+		for i in all.size():
 			if Time.get_ticks_msec() - from >= slice:
 				await tree.process_frame
 				from = Time.get_ticks_msec()
+			if not is_instance_valid(all[i]):   # gone with something that held it: without this the rest of the district stayed in memory
+				continue
+			var n := all[i]
 			if n is VisualInstance3D or n is CollisionObject3D or n is CollisionShape3D:
 				n.free()
 	town.free()

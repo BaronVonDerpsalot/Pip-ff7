@@ -633,6 +633,8 @@ func let_fart() -> void:
 		if n.has("story") and not n.has("reacting") and _takes_it_their_own_way(n) and Vector2(n["pos"].x, n["pos"].z).distance_to(at) < NpcReact.SICK_RANGE:
 			spared.append(n["story"])
 	farted.emit(at, folk.filter(func(n: Dictionary) -> bool: return Vector2(n["pos"].x, n["pos"].z).distance_to(at) < NpcReact.SICK_RANGE).size())
+	if town.get("dressing") != null:
+		(town.get("dressing") as TownDressing).washing.gust(Vector3(at.x, _pip.position.y + 0.5, at.y))
 	if spared.is_empty():   # a scene is starting: nobody else is sick all over it
 		react.fart(at)
 	if not quick:
