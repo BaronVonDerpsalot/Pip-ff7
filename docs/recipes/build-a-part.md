@@ -17,6 +17,7 @@ more quests, a new set of bosses". Counts are Wickwater's on that day: a guide t
 |---|---|---|
 | Districts | 6, with 57 squares | `region-specs.md`, `scene-builder-3d.md` |
 | A look for each district, and a landmark | 6 looks; 5 made landmarks | `../plans/region-looks.md`, `../plans/district-looks.md`, `landmarks.md` |
+| Landscape of its own | hills, ponds, Lantern Lake, meadows between the squares | step 3; `town-map.md`, `village-water.md` |
 | Houses and props of its own | one shared set of houses | a kit made by script, no credits: `plank-kit.md`; bought models: `house-models.md`, `new-models.md` |
 | Story chapters | 8 | `story-weaving.md`, `story-spine.md` |
 | Quests | 8 main, 10 side | `quests.md` |
@@ -61,6 +62,13 @@ says steps can overlap. Anything over one session inside a step is still cut int
   empty page. The user picks one, then pushes it about. The old map board stays as the story notebook (`region-specs.md`).
 - **Every district gets a shape of its own:** a horseshoe, a canal, switchbacks. Wickwater's look alike because each is a square
   with its roads spread evenly round it. First thoughts for the rest of Tidesend: `../plans/town-map-tool.md`, "Skeletons".
+- **Landscape before houses** (the user, 2026-12-28: "we need more than just houses. Natural landscape needs to be worked into a map"). Give
+  each district a few natural features, picked to suit it: ponds, an estuary, creeks, rock formations, cliffs, caves. Lay them out first and let
+  the streets bend round them. Suggested: each one gives Pip a reason to go there, such as a view, a short cut, somebody to meet or something hidden.
+  - The map tool can draw water, mud, creeks and high ground today. High ground comes out as a smooth hill, never a cliff face.
+  - It can't yet draw cliffs, rocks or caves, or a pond that stays put while the tide moves (there is one water level). The first
+    district that wants one adds it to the tool and the ground code, for every district after it.
+  - A cave needs its own floor and roof as solid pieces: Pip can already walk under things, but the ground itself has one height at each spot.
 - Every shape holds a lap, whether or not it will ever have a race (`town-map.md`, "Every district holds a lap"). Firm for
   Tidesend, the default for later parts.
 - Anything that changes the ground, such as the tide, is drawn in from the start.
@@ -68,6 +76,7 @@ says steps can overlap. Anything over one session inside a step is still cut int
 
 ### 4. Walk it in plain grey
 - Bake the map and walk it (`town-map.md`, "Walk round it"), with real physics (`TownWalker`), so paths can cross over and under.
+- The landscape is in from this step, in grey too: it decides the walks, the views and where the camera can go.
 - Put a marker where each quest stop goes and measure the walks between them. Move the stop, not the district.
 - Try it on the phone now, as a small app of just that district (`delivery.md`, "One scene as a small app"), and again after each big
   addition. That is how the turning tide was caught stopping the phone dead, before any people or quests were in.
@@ -79,7 +88,7 @@ Everything in it, to the standard Christine would get. The order The Divide took
    buildings there (`plank-kit.md`, "What a phone takes").
 2. **The district's own story page:** who lives here and what they want, the quest, the minigame, the homes, the landmark. The user
    marks it up as a Claude Doc. Copy the shape of `../plans/divide-story.md`. **No dialogue until he says yes to it.**
-3. **The look, and one landmark** seen from everywhere (`tidesend-look.md`). Freeing The Divide's changes the skyline.
+3. **The look, landscape included, and one landmark** seen from everywhere (`tidesend-look.md`). Freeing The Divide's changes the skyline.
 4. **The lines**, and what people wear. The user reads them before they go in.
 5. **The people** (`town-folk.md`). Doors that don't open still answer a knock.
 6. **The minigame or race, and the quest** (`kart.md`, `divide-quest.md`).
@@ -158,6 +167,7 @@ And from The Divide (27 and 28 Dec), the same way:
 |---|---|
 | Karts were tried on a grey lap first, then one whole race was built and judged before any second track | One of a new thing, proven, before a plan for many |
 | Tad went onto the main path after the quest was built, so his first day had to be threaded back through it | Settle who is on the main path in step 2 |
+| The town was drawn as streets, houses and a harbour, and the wish for ponds, cliffs and caves came once it was finished enough to walk | Landscape goes on the map before the houses (step 3) |
 | Pip slipped through rail corners on the first climbable buildings, and it was the user who found it | Push him off every ledge in the check, as `--check=rest` now does |
 
 From watching the first playthrough (the user, 2026-12-25), two more:
