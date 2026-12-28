@@ -1,5 +1,5 @@
 extends "res://scratch/divide_quest/scenes.gd"
-## Tad's Day 1 played for real, a picture every so often.  --fixed-fps 60 ... res://scratch/tad_day/scenes.tscn -- --out=<dir> [flypast runway evening bed dusk garage]
+## Tad's Day 1 played for real, a picture every so often.  --fixed-fps 60 ... res://scratch/tad_day/scenes.tscn -- --out=<dir> [flypast runway evening bed dusk garage hut shut]
 ## Lines are read at `READ` frames each, and only once the scene lets them be.
 const READ := 130
 var every := 40
@@ -36,10 +36,10 @@ func bed() -> void:
 	await _roll("bed", 1500)
 	await _wait_frames(60); await _shot("bed_z")
 func garage() -> void:
-	folk.heard["dv_tad"] = 1
+	folk.heard["dv_tad"] = 1; folk.heard["dv_tad_measure"] = 1; quest.done = true; folk.heard["dv_tad_bed"] = 1; quest.tad._comes_home()
 	for f in ["tad_met", "tad_garage", "tad_measured"]: GameState.set_flag(f, true)
 	for i in 3:
-		race.open_garage(); await _wait_frames(30); await _shot("gar_%d_talk" % i)
+		quest.tad._had_one = false; race.open_garage(); await _wait_frames(30); await _shot("gar_%d_talk" % i)
 		for k in 9:
 			var box := get_tree().get_first_node_in_group("dialogue_box") as DialogueBox
 			if box != null: box._shown = 9999; box._next()
@@ -80,3 +80,8 @@ func shut() -> void:
 	race.ask(); await _wait_frames(10); await _shot("shut_2"); race._close(); held = false
 	folk.heard["dv_tad"] = 1; folk.heard["dv_tad_measure"] = 1; quest.drained = true; quest.tad._comes_home(); await _wait_frames(20); await _shot("shut_3")
 	race.ask(); await _wait_frames(10); await _shot("shut_4")
+func touch() -> void:   # the phone's buttons over the town, the race starter's list and the garage
+	for t in get_tree().root.find_children("*", "TouchControls", true, false): t.visible = true
+	put_pip(Vector2(37, 224)); _follow(1.0, true); await _wait_frames(20); await _shot("touch_0")
+	race.ask(); await _wait_frames(10); await _shot("touch_1"); race._close(); held = false
+	await garage()
