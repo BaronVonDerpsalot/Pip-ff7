@@ -13,14 +13,7 @@
 	"added": "2026-12-24",
 	"order": -197,
 	"jump": {
-		"chapter": "wk_tutorial",
-		"flags": {
-			"lm_welcomed": true,
-			"firefly_joined": true
-		},
-		"at": [
-			3,
-			9
-		]
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"told": true
 	}
 }

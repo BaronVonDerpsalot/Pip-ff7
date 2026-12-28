@@ -5,7 +5,7 @@
 	"first": 9,
 	"title": "One voice at a time, and fewer words over heads",
 	"look": [
-		"Walk round the market for a few minutes, stopping by people and saying hello to some.",
+		"Walk the harbour for a few minutes, stopping by people.",
 		"Can you make out whoever is speaking, with the music and the crowd under them?",
 		"Is the town still lively, or has it gone too quiet?"
 	],
@@ -14,14 +14,7 @@
 	"added": "2026-12-28",
 	"order": 75,
 	"jump": {
-		"chapter": "wk_arrive",
-		"flags": {
-			"lm_welcomed": true,
-			"firefly_joined": true
-		},
-		"at": [
-			4,
-			8
-		]
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"told": true
 	}
 }

@@ -4,23 +4,16 @@
 	"stop": "anywhere",
 	"title": "Pip's new walk, run and face",
 	"look": [
-		"Leave Pip standing for about half a minute. He sits, lies back and keeps a leaf up by blowing on it, and the camera comes in closer.",
-		"Then walk off. Does he get up quickly enough?"
+		"Walk and run about The Divide, and watch his face while you're at it.",
+		"Do the walk, the run and the face look right?"
 	],
 	"pr": 542,
 	"card": "THE-297",
 	"added": "2026-12-23",
 	"order": 3,
 	"jump": {
-		"chapter": "wk_arrive",
-		"flags": {
-			"lm_welcomed": true,
-			"firefly_joined": true
-		},
-		"at": [
-			0,
-			80
-		]
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"told": true
 	},
 	"rev": 2
 }

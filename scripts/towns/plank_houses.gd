@@ -95,7 +95,7 @@ func _house(h: Dictionary) -> void:
 	var along := Vector2.RIGHT.rotated(h["a"])
 	var out := Vector2.DOWN.rotated(h["a"])       # the way its door looks: towards whatever runs past
 	var back := false
-	if _off_street(c - out * float(h["d"]) * 0.5) < _off_street(c + out * float(h["d"]) * 0.5):
+	if not h.get("fixed", false) and _off_street(c - out * float(h["d"]) * 0.5) < _off_street(c + out * float(h["d"]) * 0.5):
 		along = -along
 		out = -out
 		back = true
