@@ -89,6 +89,18 @@ func test_items_are_gathered_by_stop() -> void:
 	check(not ReviewList.covered({"chapter": "wk_arrive", "flags": {"festival_over": true}, "at": [0, 0]}, here), "an item needing a flag is here")
 
 
+## Every teleport row comes from a word in the item's own lines, and "make" is one the list can set off.
+func test_places_and_things_to_set_off() -> void:
+	var seen := 0
+	for it in ReviewList.items():
+		check(String(it.get("make", "")) in ["", "rain", "clock"], "%s: nothing sets off '%s'" % [it["id"], it.get("make", "")])
+		seen += ReviewList.places_in(it).size()
+	check(seen > 20, "only %d places to teleport to" % seen)
+	var land := {"jump": {"scene": ReviewList.DIVIDE}, "look": ["Run up Lookout Climb.", "Go through the cave to the waterfall."]}
+	var says := ReviewList.places_in(land).map(func(p: Dictionary) -> String: return p["say"])
+	check(says == ["the lookout", "the cave mouth"], "the places of a cliff item: %s" % [says])
+
+
 ## Judging one of a stop's items comes back to the stop's sheet, and what isn't judged stays on the list.
 func test_a_stop_is_judged_a_part_at_a_time() -> void:
 	ReviewList.install(get_tree())

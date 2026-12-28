@@ -72,7 +72,7 @@ if ($LASTEXITCODE -ne 0) { Warn "The import reported a problem; see $log" }
 
 $game = $console -replace '_console\.exe$', '.exe'
 if (-not (Test-Path $game)) { $game = $console }
-$gameArgs = @('--path', "`"$root`"")
+$gameArgs = @('--path', "`"$root`"", '--', '--review')
 if ($Driver) { $gameArgs += '--rendering-driver', $Driver }
 Start-Process -FilePath $game -ArgumentList $gameArgs
 Write-Host ''
