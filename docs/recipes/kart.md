@@ -44,7 +44,7 @@ Tad's upturned boat on the mudflats, on the right as you walk into The Divide; a
 - `data/kart/parts.json`: every part, how Pip comes by it (`from`), what it does to the driving (`drive`) and which of Tad's lines goes with it. The colours too.
 - `kart_parts.gd` (KartParts): what he owns and the kart he built, as flags in GameState (`kart_part_<id>`, `kart_build`), so they are in the save.
 - `kart_model.gd` builds a kart from parts, each a small function of boxes, drums and lofted skins. `kart_garage.gd` is the screen, a world of its own in a
-  SubViewport, so any scene can add one and wait for `closed`. `kart_hut.gd` is the outside.
+  SubViewport, so any scene can add one and wait for `closed`. `kart_hut.gd` is the outside, and `tad_home.gd` the room and the plane (`plank-kit.md`, "Tad's plane and home").
 - `KartBody`'s own shares (`own_pace`, `own_grip`, `own_turn`, `own_push`, `weight`, `boost_long`, `boost_hard`) are apart from `pace` and `hold`, which
   the race resets as it runs. All at 1 is the red kart exactly.
 - A new part: a row in parts.json, a function in KartModel, a line of Tad's the user has agreed. Then the checks below.
