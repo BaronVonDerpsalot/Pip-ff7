@@ -484,7 +484,7 @@ func _build_pip() -> void:
 	_anim = model.get_node("AnimationPlayer") as AnimationPlayer
 	PipLoops.learn(_anim)
 	_anim.play("pip_idle")
-	put_pip(_first_step())
+	_start_pip()
 	cam = Camera3D.new()
 	cam.fov = 46.0
 	cam.far = 900.0
@@ -495,17 +495,33 @@ func _build_pip() -> void:
 	_follow(1.0, true)
 
 
-## A few steps in from the overworld, facing the town.
+## A few steps in from the overworld. It only says where: The Divide asks every frame, so it must never turn him or the camera.
 func _first_step() -> Vector2:
-	var from := ground.pin(ground.data["start"])
+	var line := _way_in()
+	return line[2] if not line.is_empty() else _start() + (ground.size * 0.5 - _start()).normalized() * 4.0
+
+
+## Stands him there, facing the town.
+func _start_pip() -> void:
+	var line := _way_in()
+	if not line.is_empty():
+		var dir := line[4] - line[2]
+		pip.look.rotation.y = atan2(dir.x, dir.y)
+		_yaw = pip.look.rotation.y + PI
+	put_pip(_first_step())
+
+
+func _start() -> Vector2:
+	return ground.pin(ground.data["start"])
+
+
+## The line of the way he comes in by, or none.
+func _way_in() -> PackedVector2Array:
 	for w in ground.ways:
 		var line: PackedVector2Array = w["line"]
-		if line.size() > 4 and line[1].distance_to(from) < 4.0:   # line[0] is past the map's edge
-			var dir := line[4] - line[2]
-			pip.look.rotation.y = atan2(dir.x, dir.y)
-			_yaw = pip.look.rotation.y + PI
-			return line[2]
-	return from + (ground.size * 0.5 - from).normalized() * 4.0
+		if line.size() > 4 and line[1].distance_to(_start()) < 4.0:   # line[0] is past the map's edge
+			return line
+	return PackedVector2Array()
 
 
 ## `from`: how high he was, for a spot with one path over another. The top one, if left out.
