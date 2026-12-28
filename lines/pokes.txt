@@ -50,8 +50,8 @@ Drum: ...I'll allow it.
 # --- The registration desk, Hall Square (desk_poke.gd). There's nobody at it. The board on top counts up as these go by.
 == desk_1
 Pip: Hello!
-Desk: Take a ticket. You're number twelve.
-Pip: I'm TWELVE!
+Desk: Take a ticket.
+Pip: I got TWELVE!
 == desk_2
 Desk: Number four!
 Desk: ...No four.
@@ -59,14 +59,14 @@ Desk: ...No four.
 Desk: Number five! Five's gone home.
 == desk_4
 Desk: Number six!
-Pip: Is it ME yet?
+Pip: Is it twelve yet?
 Desk: It's six.
 == desk_5
 Desk: Number seven! Seven's been told not to come back.
 == desk_6
 Desk: Number eight! You didn't see anything, eight.
 == desk_7
-Desk: Number ten! Don't ask about nine.
+Desk: Number ten!
 Pip: What about nine?
 Desk: Seven ate nine. We don't talk about it.
 == desk_8
@@ -239,7 +239,7 @@ Tiny voice: I'm in the BATH.
 Tiny voice: Shut it. Shut ALL of them.
 == doors_in_2
 Tiny voice: Did you KNOCK?
-Pip: LOADS of times!
+Pip: Five times!
 Tiny voice: I thought that was weather.
 == doors_in_3
 Tiny voice: Come in, then.

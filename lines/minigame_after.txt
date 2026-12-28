@@ -42,7 +42,7 @@ Frog: Off already? Well. Every wind section needs a breather. We'll hold the not
 Snail: {Score:ice cream}.
 Pip [worried]: I bumped into me.
 Snail: Did you... say sorry?
-Pip: I did. And then I said it back.
+Pip: I said it twice. Once each.
 
 == mg_snake_low_2
 Snail: That was... quick.
@@ -123,7 +123,7 @@ Frog: We're saving it. For when we're tired.
 
 == mg_choir_great
 Frog: They sang along. The whole crowd. One of them put a hat in the hat.
-Pip [happy]: The hat's got a HAT!
+Pip [happy]: That's TWO hats!
 Frog: We're a business now. I don't know how I feel about it. I was only after a coffee.
 
 == mg_choir_left
@@ -148,7 +148,7 @@ Donkey: I had to sit down. Nineteen years, and my knees went at {score}. Don't r
 
 == mg_skim_won
 Donkey: {Score:hop}. More than seven again. You're making it look like a small number.
-Pip: It's a lovely number! It's never done anything wrong.
+Pip: It's a lovely number! It's the best one before eight.
 Donkey: ...That's going on my gravestone. It'll skip nicely, a gravestone.
 
 == mg_skim_great

@@ -17,8 +17,7 @@ Firefly [happy]: And you've got a faster setting, you know. Press {run_toggle} a
 (A fairy no bigger than one of Pip's ears hovers by the lamp post. Her glow goes on, off, on, each time a little late.)
 Mistle [happy, happy]: Pip! You came! Wipe your feet. Three times. It's the rule here. Nobody remembers why, so we do it very carefully.
 Mistle [worried, scared]: There's no mat. Why is there never a mat?
-Pip [happy]: I'll wipe them on the air. Look!
-Firefly: One. Two. Three. That's three, Pip.
+Pip [happy]: I'll wipe them on the air. Look. One. Two. Three.
 Mistle [neutral, neutral]: ...That will have to do. Thank you.
 Pip [happy]: Your glow's loads better! Since the drummer!
 Mistle [happy, happy]: It is. Mostly. When the beat's right, I'm right. When the beat's wrong...
@@ -270,7 +269,7 @@ Firefly: "The Lamplighters' Procession. Lamplighters will glow in time. Lampligh
 Pip [worried]: Poor Mistle.
 Firefly: "The Overture, by the band, led by Fennick Glissade." Margin: "just the overture this year." Reply: "it is always just the overture."
 Firefly: "Please do not wake the Organ. Please do not wake the Organ. Please do not wake the Organ." Margin: "is three times too many?" Reply: "it is not."
-Pip [worried]: (whispering) That's a LOT of Organs.
+Pip [worried]: (whispering) That's three Organs.
 Firefly: "Refreshments: berries, reed tea, and anything that fell from the sky, at your own risk."
 Pip [happy]: I'm taking the risk. I'm taking ALL of the risk.
 
@@ -816,8 +815,7 @@ Squirrel: Letter's yours. Satchel's mine. If it's urgent, tell the treetops.
 
 == wk_link_arrive
 Stallholder: Here. You're peach. And you've got legs.
-Pip [happy]: LOADS of legs!
-Firefly: Two.
+Pip [happy]: TWO!
 Stallholder: Then you're who that squirrel's after. The post-runner. She's been past three times, shouting about a letter. She went off to the Bandstand Green.
 Pip [surprised]: A letter? For ME?
 Firefly: She did all that chasing. I think it's our turn.
@@ -1031,17 +1029,15 @@ Tamsin: Suits you. You can be seen coming from three streets off, which is the w
 
 == wk_yarn_1
 (A ball of blue yarn, sitting very still in the hope of being taken for a small round bird.)
-Pip [happy]: Got one!
+Pip [happy]: One!
 
 == wk_yarn_2
 (A ball of blue yarn. It has made friends with a leaf and doesn't want to talk about it.)
-Firefly: That's two.
-Pip: You can bring the leaf.
+Pip: Two. You can bring the leaf.
 
 == wk_yarn_3
 (The last ball of blue yarn, trailing quite a lot of itself behind it.)
-Firefly: Three. That's the lot.
-Pip [happy]: All of you, home!
+Pip [happy]: Three! All of you, home.
 
 == wk_tamsin_again
 Tamsin: The scarf's longer than the bench now. I still don't know who it's for.
@@ -1180,8 +1176,8 @@ Barnaby: Which bit was you? No. Don't tell me. I'm sitting in it.
 
 == wk_tuppence_hello
 Tuppence: Shh. Sorry. I play the triangle. I've got one note in the whole tune, and it isn't for ages. I'm counting so I don't miss it.
-Pip [happy]: FIREFLY can count! She can go all the way to ten!
-Tuppence: Go on, then. She can do the next ten. Quietly.
+Pip [happy]: I can count to ten!
+Tuppence: Go on, then. You do the next ten. Quietly.
 
 == wk_tuppence_again
 Tuppence: Still counting. It's nearly my note. I'm so excited I might ping.
@@ -1251,8 +1247,7 @@ Gideon: The sludge has covered my bottom six steps. So that's thirty-four. Thirt
 == wk_gideon_late
 # THE-330: after the finale
 Gideon: Forty steps. All of them there, all of them clean. I went up and down three times, just to say hello.
-Pip [happy]: That's LOADS!
-Firefly: That's a hundred and twenty.
+Pip [happy]: So you did a hundred and TWENTY!
 Gideon: Two hundred and forty. You forgot down. People always forget down.
 
 # --- Signs about the village ---------------------------------------------------------------------------------------
@@ -1271,7 +1266,7 @@ Firefly: Then it's the same price, Pip. Probably.
 == wk_sign_barrow
 # Story Room: signs-examine: the wonky barrow. Firefly reads it aloud.
 Firefly: "Barrow race. Runner-up." And then: "again". Five times.
-Pip [happy]: Second EVERY time! Nobody's got more seconds than that!
+Pip [happy]: Second SIX times! Nobody's got more seconds than that!
 
 == wk_sign_tree
 # Story Room: signs-examine: the big tree. Firefly reads it aloud.
