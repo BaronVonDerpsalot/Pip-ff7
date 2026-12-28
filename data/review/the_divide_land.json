@@ -5,8 +5,7 @@
 	"first": 7,
 	"title": "The Divide's cliff, cave, ponds and estuary",
 	"look": [
-		"You're by a new Reed Isles board (there's a second at the south end). With the tide out, can you find your way onto the isles from it?",
-		"Run up Lookout Climb behind Quay Steps and sit on the bench. How are the sit and the chat with Firefly?"
+		"You're at the top of Lookout Climb. Sit on the bench: the camera now changes angle as Pip and Firefly talk. Does it play like a little scene?"
 	],
 	"pr": 862,
 	"card": "THE-377",
@@ -37,13 +36,13 @@
 		},
 		"district": "the_divide",
 		"at": [
-			25,
-			149
+			182.5,
+			18.0
 		],
 		"told": true
 	},
-	"rev": 3,
+	"rev": 4,
 	"new": true,
-	"hint": "can you find the reed isles now, and is the bench worth sitting on?",
+	"hint": "is the bench talk cinematic enough now?",
 	"ask": "divide"
 }

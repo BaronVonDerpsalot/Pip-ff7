@@ -59,3 +59,4 @@ Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|
 - **A fart for the gate is nobody else's** (2026-12-28): `folk.freeing` stops a cousin standing by from taking it as a talk of their own.
 - **Handles go in one at a time** (2026-12-28): `put_drain/flood/hold`, `quest.unfitted()`. Drain still pulls with two in, or the third could never be uncovered.
 - **Checks for round two** (2026-12-28): `scratch/divide_round2/` has the causeway walk (`probe`), the two banks (`murk`, one case a run), the isles reached on foot (`isles`) and pictures of the bench and boards (`bench`).
+- **A talk with a camera angle per line** (2026-12-28): the bench's `BENCH_SHOTS` in `the_divide.gd`, set from `play`'s `on_line`, so adding a line means adding a shot. `folk.cinematic` hides the corner map and `folk.firefly_at` keeps her still. See every shot: `scratch/divide_round2/talk.tscn` (press with an `InputEventAction` for `talk`).

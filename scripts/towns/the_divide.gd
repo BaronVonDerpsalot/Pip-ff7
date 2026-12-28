@@ -12,6 +12,20 @@ const FOV := 46.0
 const FALL := 2.4                    ## seconds it takes to come down
 
 var _down := 0.0                     ## 0 jammed, 1 lying flat
+## The bench talk's angles: [round whom, where the camera stands, what it looks at], in metres toward her, up, and out at the view.
+const BENCH_ANGLES := {
+	"shoulder": ["him", Vector3(1.0, 1.9, -3.0), Vector3(0.2, 0.5, 4.0)],
+	"vista": ["him", Vector3(-3.6, 3.4, -4.6), Vector3(0.4, -0.6, 10.0)],
+	"pip": ["him", Vector3(-0.7, 1.1, 1.9), Vector3(0.0, 0.85, 0.0)],
+	"her": ["her", Vector3(0.1, 0.15, 1.9), Vector3(0.0, -0.05, 0.0)],
+	"profile": ["him", Vector3(-3.0, 0.7, 0.5), Vector3(0.4, 0.7, 0.0)],
+	"two": ["him", Vector3(1.1, 1.2, 3.6), Vector3(0.45, 0.8, 0.0)],
+	"away": ["him", Vector3(0.6, 3.0, -6.5), Vector3(0.3, 0.3, 3.0)],
+}
+const BENCH_SHOTS := {   ## one for each line, in order
+	"dv_bench": ["shoulder", "vista", "pip", "her", "profile", "two", "pip", "away"],
+	"dv_bench_again": ["shoulder", "her", "pip", "two"],
+}
 const BENCH_HIGH := 0.5                ## its seat over the ground, and how far in front of its middle Pip perches
 const BENCH_EDGE := 0.3
 var _hinges: Array[Dictionary] = []  ## {foot, dir, swing, arm, ropes, big}
@@ -132,6 +146,8 @@ func _sit() -> void:
 	pose.seat = BENCH_HIGH / KartPip.SIZE
 	var out := Vector3(view.x, 0.0, view.y)
 	var side := out.cross(Vector3.UP)
+	folk.cinematic = true
+	folk.firefly_at = seat + side * 0.85 + Vector3.UP * 0.85   # she settles beside him, and stays through every angle
 	folk.view = [seat + out * 4.2 + side * 2.6 + Vector3.UP * 2.0, seat + Vector3.UP * 0.9]
 	var kick: Tween
 	if folk.quick:
@@ -142,7 +158,17 @@ func _sit() -> void:
 		kick.tween_property(pose, "swing", 1.0, 0.7).set_trans(Tween.TRANS_SINE)
 		kick.tween_property(pose, "swing", -1.0, 0.7).set_trans(Tween.TRANS_SINE)
 		await get_tree().create_timer(0.9).timeout
-	await folk.play(folk.next_talk("dv_bench"))
+	var talk := folk.next_talk("dv_bench")
+	var shots: Array = BENCH_SHOTS.get(talk, [])
+	var her := folk.firefly_at
+	var him := pip.position
+	var turn := Basis(side, Vector3.UP, out)   # x toward her, z toward the view
+	await folk.play(talk, func(i: int, _t: String) -> void:
+		if i < shots.size():
+			var shot: Array = BENCH_ANGLES[shots[i]]
+			var from: Vector3 = her if shot[0] == "her" else him
+			folk.view = [from + turn * (shot[1] as Vector3), from + turn * (shot[2] as Vector3)]
+			_look_at = Transform3D(Basis.IDENTITY, folk.view[0]).looking_at(folk.view[1], Vector3.UP))   # a cut, not a swoop through him
 	if kick != null:
 		kick.kill()
 		var up := create_tween()
@@ -151,6 +177,8 @@ func _sit() -> void:
 	pose.perch = 0.0
 	pose.swing = 0.0
 	pip.position = stood
+	folk.firefly_at = Vector3.INF
+	folk.cinematic = false
 	folk.view = []
 	folk.talking = false
 	quest.keep()
