@@ -38,9 +38,9 @@ Settled with the user on 2026-12-28. The picture is a flat sketch for shape and 
 
 ## How capable he is
 ✓ Agreed 2026-12-28. The touchstones are Arthur in Red Dead Redemption 2 and Joel in The Last of Us, the two game characters Christine has taken to most. "A bit more capable, and a bit more surprising when he's not as capable as he wishes he should be."
-- ✓ **"A paragon of competence, but not infallible."** He's brilliant at nearly everything, so a slip is rare. Keep it to one small one in the week, the lampshade.
-- ✓ **When he does slip, he's wonderful about it.** The user: "He deals with failure in a fantastic way; graceful, kind natured, earnest, quick to fix it, honourable, forthright, and brave to own up and deal with the fallout."
-- **New: he owns up to everything within a minute, except one thing.** That's Lowmere, and it's why he goes quiet about it. Telling Pip the truth at the goodbye is the bravest thing he does.
+- ✓ **"A paragon of competence, but not infallible."** He's brilliant at nearly everything, so when something goes wrong it's engine trouble, freak weather or the murk, never that he's bad at it (the user, 2026-12-28).
+- ✓ **When something does go wrong, he's wonderful about it,** whoever's fault it was. The user: "He deals with failure in a fantastic way; graceful, kind natured, earnest, quick to fix it, honourable, forthright, and brave to own up and deal with the fallout."
+- **New: he owns up to everything within a minute, except one thing.** That's Lowmere, and it's why he goes quiet about it. Telling Pip the truth at the goodbye is the bravest thing he does. (Idea: Pip counts the three steps from the lamp back to him, and Tad says he's still looking for the glue. At Lowmere he finds it.)
 - **Two things he can't put right.** Lowmere, until he goes back. And after the Clog, when he reaches for the stick with a broken wing.
 - **He still lives,** which neither of those two can promise.
 
@@ -67,7 +67,7 @@ Settled with the user on 2026-12-28. The picture is a flat sketch for shape and 
 | 1. Arriving | The jammed gate | Flies over, tips his wings at Pip and winks. Later he lands on the drained harbour, and asks where Pip has been laying his head. | Pip is given a bed, and lies down on the floor next to it. |
 | 2. The bed | The beached barge | At home, with the plane in bits | Supper, a story, and Pip tries the bed. |
 | 3. Splashing about | The drowned huts, and Pip's first race | Builds the kart with him, and cheers for everybody | Pip tells the story this time. It's about the race, and it gets bigger as it goes. |
-| 4. Up in the air | The stilt-lickers, and waking Lodgemoor | Flies Pip to the Sluice Works, and lets him hold the stick | An ordinary one. Nothing happens, and it's lovely. |
+| 4. Up in the air | The stilt-lickers, and waking Lodgemoor | Flies Pip to the Sluice Works, and lets him hold the stick | ✓ Pip breaks the lamp, and learns what you do about it: say so, say sorry, and get the glue. |
 | 5. Gala Day | The Court Gala | On the mud, halfway between the two parties | Marshmallows outside the boat. He nearly tells Pip about the folded corner. |
 | 6. The Clog | The Clog | Breaks his wing | Tad is in Pip's bed, with his feet sticking out of the end. Pip is on the floor next to him. "You've got a bed." / "You're IN it." |
 | 7. The goodbye | Mending the plane, and making the runway | Sends him off | No supper, and nobody to go home to. Firefly pulls the flight jacket over Pip, and doesn't say a word. |
@@ -107,10 +107,10 @@ These are extras for whoever wanders, and nothing depends on them. One short sce
 | Place | What he's up to |
 | --- | --- |
 | The Divide | At home in the garage. Helps Pip build a kart, and offers a driving lesson. Something under a sheet in the corner is "a shelf". |
-| Croaksworth's Reach | **New:** trimming the Archduke's hedge dead level with his propeller, because the Archduke asked. He politely listens to all the titles while he does it. |
-| Spawnbury's Strand | Bringing back the Duchess's lampshade, which his propeller blew off. **New:** he's mended it. "That was my propeller, ma'am. I'm sorry, and I've fixed it." |
+| Croaksworth's Reach | **New:** purple gunk stopped his engine in mid-air, and he picked the Archduke's hedge to come down in, so as to miss the houses. He's apologised, he's replanting it, and he's politely listening to all the titles. |
+| Spawnbury's Strand | **New:** a freak gust sent the Duchess's lampshade into the harbour. He could blame the wind, and he doesn't. "It was my propeller it came through, ma'am. I've mended it." |
 | The Court Gala | The only guest both cousins invited. He stands on the mud exactly halfway between the parties, and he's there all day before the marshmallows. |
-| Floating Market | **New:** was fixing somebody's roof when the whole market floated off. He can't swim, and he goes very quiet. |
+| Floating Market | **New:** was mending somebody's roof when the water rose at the wrong time (the murk) and the whole market floated off. He can't swim, and he goes very quiet. |
 | Bell Tower Quay | Sets his watch by the tide bell. A good place for the rowing lesson. |
 | Sunken Quarter | Won't come down the steps. Goes quiet if anybody says "Lowmere". |
 | Cypress Banks | Having supper with the old frog on the porch, who is the great-aunt. She still has his eggshell. |
@@ -174,7 +174,7 @@ It's always "this fine mornin'", whatever time it is. That greeting is the one P
 6. **He never races, and never picks a team.** He'd win, and then he'd be in the feud. He teaches, and he cheers for everybody.
 
 ## For whoever builds it
-- His lines for The Divide are agreed and written: `lines/tad.txt`, Day 1 included. Day 2's are waiting for the user. Where they differ from the samples above, that file wins.
+- His lines for The Divide are agreed and written: `lines/tad.txt`, Day 1 and the lamp on Day 4 included. Day 2's are waiting for the user. Where they differ from the samples above, that file wins.
 - Tad himself isn't approved to model or pay for yet. In The Divide he'd need one character model and a babble voice.
 - Day 1 belongs to the Jammed Gate quest (`scripts/towns/divide_quest.gd`): the flypast adds to `dv_arrive`, the landing comes after `dv_drain`, and the bed comes after `dv_gate_cousins` and before `dv_morning_after`. Those are agreed scenes, so get a yes on the lines first.
 - The plane, the inside of the boat, the bed and Firefly's shelf are built (THE-362; `../recipes/plank-kit.md`, "Tad's plane and home"). He isn't: in the garage he is only a pair of feet, and every night needs to see his face.
