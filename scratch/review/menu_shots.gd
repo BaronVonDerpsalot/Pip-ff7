@@ -11,12 +11,12 @@ func _ready() -> void:
 	await _wait(20)
 	list._open(ReviewList.Page.LIST)
 	await _shot(out + "/stops.png")
-	list._open_stop("divide_race")
+	list._open_stop("tad")
 	await _shot(out + "/stop.png")
-	list._pick((ReviewList.stops().filter(func(g: Dictionary) -> bool: return g["id"] == "divide_race")[0]["items"] as Array)[0])
+	list._pick((ReviewList.stops().filter(func(g: Dictionary) -> bool: return g["id"] == "tad")[0]["items"] as Array)[0])
 	await _shot(out + "/item.png")
 	list._close()
-	list.item = ReviewList.items().filter(func(i: Dictionary) -> bool: return i["id"] == "divide_kart_race")[0]
+	list.item = ReviewList.items().filter(func(i: Dictionary) -> bool: return i["id"] == "kart_garage")[0]
 	list._show_prompt()
 	list._hold = 0.0
 	await _wait(10)

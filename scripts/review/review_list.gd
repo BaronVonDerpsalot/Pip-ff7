@@ -24,13 +24,18 @@ const GROUP_NAMES := {"first": "Most pressing, then your first hour", "me": "Nee
 const REASONS: Array[String] = ["Looks wrong", "Sounds wrong", "Feels wrong", "It's broken", "Just needs work"]
 const WORDS := {"good": "Good", "work": "Needs work", "skip": "Skipped"}
 
-## Where items are judged from, an item's "stop", and what the list calls it. One with none, or an unknown one, is
-## under OTHER. The list shows stops in the order of their most pressing item.
+## Spots: where items are judged from, an item's "stop", and what the list calls it. One with none, or an unknown one, is
+## under OTHER. The list shows spots in the order of their most pressing item.
 const STOPS := {
-	"road": "The Strand road and its fights",
-	"tad": "Tad, Posy and the garage",
-	"divide_town": "The Divide: the town and its people",
-	"divide_race": "The Divide: the race and the gate quest",
+	"divide_town": "The Divide, where you arrive",
+	"tad": "Tad's garage and Posy's cart",
+	"divide_race": "The kart race on the Landing",
+	"divide_blocks": "The tall shared blocks",
+	"divide_land": "The cliff, cave and estuary",
+	"road": "The Strand road east, and fights",
+	"divide_tests": "The two test towns",
+	"anywhere": "Anywhere: moving, noises and talk",
+	"menus": "Anywhere: menus and screens",
 	"talk": "Who says what, and how it sounds",
 	"title": "Title, menus and controls",
 	"marsh": "The marsh",
@@ -48,6 +53,27 @@ const STOPS := {
 	"looks": "Villagers, models and how Pip moves",
 	"world": "Streets, grass and landmarks",
 }
+## A spot's number, which the user says on a call; its items are lettered under it. Never changed or reused. They start
+## high so that no item's own number is one.
+const SPOT_NO := {"divide_town": 501, "tad": 502, "divide_race": 503, "divide_blocks": 504, "divide_land": 505, "road": 506,
+		"divide_tests": 507, "anywhere": 508, "menus": 509, "talk": 510, "title": 511, "marsh": 512, "valley": 513,
+		"market": 514, "bluebells": 515, "quests": 516, "festival": 517, "finale": 518, "rooms": 519, "games": 520,
+		"lake_and_races": 521, "surprises": 522, "sounds": 523, "looks": 524, "world": 525, "other": 599}
+## How to find a spot without knowing the place names.
+const WHERE := {
+	"divide_town": "The causeway is the long path you walk in on. The river and both banks are ahead of you.",
+	"tad": "Coming up the causeway, the upturned boat on your right. Posy's sunken cart is beside it.",
+	"divide_race": "The wooden landing at the top of the causeway, by the hedgehog with the chequered flag.",
+	"divide_blocks": "Far side of town, among the houses: the four long, tall blocks.",
+	"divide_land": "The high ground at the north end. Each item's page also teleports to its cave, waterfall and reeds.",
+	"road": "The road that leaves The Divide eastwards, from the Duchess's bank.",
+	"divide_tests": "Test scenes of their own. Jumping to an item takes you there.",
+	"anywhere": "Nothing here needs a particular place.",
+	"menus": "Press Start or Tab for the pause menu. Nothing here needs a particular place.",
+}
+## Where "Teleport to this spot" puts Pip: [scene, x, z].
+const SPOT_AT := {"divide_town": [DIVIDE, 22.0, 230.0], "tad": [DIVIDE, 38.0, 226.0], "divide_race": [DIVIDE, 39.5, 193.7],
+		"divide_blocks": [DIVIDE, 195.0, 72.0], "divide_land": [DIVIDE, 187.0, 13.0]}
 const OTHER := "other"
 const OTHER_NAME := "Not sorted yet"
 ## A second item is "here" if it starts this near to where the last jump landed, set up the same way.
@@ -77,7 +103,6 @@ const DIVIDE_PLACES: Array = [
 	["estuary", "the estuary", 18.0, 150.0, INF],
 	["lily pond", "the Lily Pond", 180.0, 56.0, 0.0],
 ]
-const NUMBERS_SHOWN := 3
 
 enum Page { CLOSED, LIST, STOP, VERDICT, REASON, NOTE }
 
@@ -139,7 +164,7 @@ static func on_title() -> void:
 
 # --- The items and the verdicts ---
 
-static func items() -> Array[Dictionary]:
+static func items(parked := false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var dir := DirAccess.open(DIR)
 	if dir == null:
@@ -149,12 +174,13 @@ static func items() -> Array[Dictionary]:
 		if not name_.ends_with(".json"):
 			continue
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DIR + name_))
-		if parsed is Dictionary:
+		if parsed is Dictionary and (parked or not (parsed as Dictionary).has("parked")):
 			var it: Dictionary = parsed
 			it["id"] = name_.trim_suffix(".json")
 			out.append(it)
 		else:
-			push_warning("ReviewList: %s isn't valid JSON" % name_)
+			if not parsed is Dictionary:
+				push_warning("ReviewList: %s isn't valid JSON" % name_)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var x := int(a.get("order", 1000))
 		var y := int(b.get("order", 1000))
@@ -247,14 +273,29 @@ static func stops() -> Array[Dictionary]:
 	return out
 
 
-## A stop's numbers for its line in the list, most pressing first, which the user says on a call to open the stop:
-## "236, 241, 235", or "242, 239, 224 +5" when there are more.
-static func numbers(its: Array) -> String:
+## A spot's number: "502".
+static func spot_no(id: String) -> int:
+	return int(SPOT_NO.get(id, SPOT_NO[OTHER]))
+
+
+## What the user says for one item: its spot's number and a letter, "502b". Letters go by item number among the items of
+## the spot that aren't parked, judged or not, so they hold still while a build is being played.
+static func code(it: Dictionary) -> String:
+	var at := stop_of(it)
+	var before := 0
+	for other in items():
+		if stop_of(other) == at and int(other.get("no", 0)) < int(it.get("no", 0)):
+			before += 1
+	return "%d%s" % [spot_no(at), String.chr("a".unicode_at(0) + before)]
+
+
+## The letters still pending at a spot, for its line in the list: "a b d".
+static func letters(its: Array) -> String:
 	var out := PackedStringArray()
-	for it: Dictionary in its.slice(0, NUMBERS_SHOWN):
-		out.append(str(int(it.get("no", 0))))
-	var more := its.size() - NUMBERS_SHOWN
-	return ", ".join(out) + (" +%d" % more if more > 0 else "")
+	for it: Dictionary in its:
+		out.append(code(it).right(1))
+	out.sort()
+	return " ".join(out)
 
 
 ## The places `it` talks about that can be teleported to: {"say", "at": Vector2, "from"}.
@@ -339,7 +380,7 @@ static func record(it: Dictionary, verdict: String, reason := "", note := "", sh
 # --- Jumping ---
 
 ## Sets the story up and goes to the item's place, on a scratch run.
-func jump(it: Dictionary) -> void:
+func jump(it: Dictionary, arrived := false) -> void:
 	if ScreenChanger.busy:
 		return
 	_close()
@@ -366,6 +407,10 @@ func jump(it: Dictionary) -> void:
 		load("res://scripts/towns/tidesend.gd").set("start_district", j["district"])
 	if at.size() == 2:
 		SaveGame.place_at(scene, Vector3(at[0], 0.0, at[1]), float(j.get("heading", 0.0)))
+	if arrived:
+		# A teleport is to look at one thing: The Divide's walk-in story is taken as told, or it takes the camera.
+		GameState.towns["divide"] = {"heard": {"dv_arrive_sight": 1, "dv_arrive": 1, "dv_arrive_quarrel": 1, "dv_arrive_after": 1,
+				"dv_tolliver_gate": 1, "dv_tad_flypast": 1}}
 	await ScreenChanger.go(scene, StringName(j.get("entry", "")))
 	if at.size() == 2:
 		_onto_open_ground(Vector2(at[0], at[1]))
@@ -532,12 +577,14 @@ func finish() -> void:
 
 
 ## Goes to the item if the game isn't set up for it, and waits until the place is there. False if it couldn't.
-func _go_to(it: Dictionary) -> bool:
+func _go_to(it: Dictionary, arrived := false) -> bool:
 	if not _is_there(it):
-		await jump(it)
+		await jump(it, arrived)
 	else:
 		item = it
+		stop = stop_of(it)
 		_close()
+		_show_prompt()
 	for i in 600:
 		if not is_inside_tree():
 			break
@@ -549,7 +596,7 @@ func _go_to(it: Dictionary) -> bool:
 
 ## Puts Pip at one of the item's places.
 func teleport(it: Dictionary, place: Dictionary) -> void:
-	if not await _go_to(it):
+	if not await _go_to(it, true):
 		return
 	var scene := get_tree().current_scene
 	var at: Vector2 = place["at"]
@@ -601,12 +648,12 @@ func _open(which: Page) -> void:
 				count += its.size()
 				var names := PackedStringArray()
 				for it: Dictionary in its.slice(0, 4):
-					names.append(named(it))
+					names.append("%s %s" % [code(it).right(1), named(it)])
 				if its.size() > 4:
 					names.append("and %d more" % (its.size() - 4))
 				var skipped := its.filter(func(it: Dictionary) -> bool: return verdict_of(it, all) == "skip").size()
 				var mark := "  (%d skipped)" % skipped if skipped > 0 else ""
-				_rows.append({"text": "%s  %s%s" % [numbers(its), group["name"], mark], "note": "\n".join(names),
+				_rows.append({"text": "%d  %s  (%s)%s" % [spot_no(group["id"]), group["name"], letters(its), mark], "note": "\n".join(names),
 						"do": _open_stop.bind(group["id"]), "stop": group["id"]})
 			title = "To review: %d" % count if count > 0 else "Nothing left to review"
 			if not _kept.is_empty():
@@ -622,13 +669,18 @@ func _open(which: Page) -> void:
 				var mark := "" if verdict == "" else "  (%s)" % String(WORDS.get(verdict, verdict)).to_lower()
 				if verdict == "" and covered(it.get("jump", {}), _at_jump):
 					mark = "  (here)"
-				_rows.append({"text": named(it) + mark, "note": "\n".join(PackedStringArray(it.get("look", []))),
+				_rows.append({"text": "%s  %s%s" % [code(it).right(1), named(it), mark], "note": "\n".join(PackedStringArray(it.get("look", []))),
 						"do": _pick.bind(it), "id": it["id"], "open": verdict == ""})
-			title = "%s: %d to judge" % [stop_name(stop), left]
-			_rows.append({"text": "All the stops", "note": "", "do": _open.bind(Page.LIST)})
+			title = "%d  %s: %d to judge" % [spot_no(stop), stop_name(stop), left]
+			if WHERE.has(stop):
+				title += "\n" + String(WHERE[stop])
+			var spot := _spot_row(stop)
+			if not spot.is_empty():
+				_rows.append(spot)
+			_rows.append({"text": "All the spots", "note": "", "do": _open.bind(Page.LIST)})
 			_rows.append({"text": "Close", "note": "Carry on looking. V / R3 brings this back.", "do": _close})
 		Page.VERDICT:
-			title = named(item)
+			title = "%s · %s" % [code(item), named(item)]
 			var look := "\n".join(PackedStringArray(item.get("look", [])))
 			var there := _is_there(item)
 			var go := {"text": "Start it again" if there else "Take me there", "note": look, "do": jump.bind(item)}
@@ -644,8 +696,8 @@ func _open(which: Page) -> void:
 				_rows.append({"text": "Make it happen now", "note": "Sets it off, without waiting for chance.", "do": make_happen.bind(item)})
 			for place: Dictionary in places_in(item):
 				_rows.append({"text": "Teleport: %s" % place["say"], "note": look, "do": teleport.bind(item, place)})
-			_rows.append({"text": "Others at this stop", "note": "Judge any of them, in any order.", "do": _open_stop.bind(stop_of(item))})
-			_rows.append({"text": "All the stops", "note": "", "do": _open.bind(Page.LIST)})
+			_rows.append({"text": "Others at this spot", "note": "Judge any of them, in any order.", "do": _open_stop.bind(stop_of(item))})
+			_rows.append({"text": "All the spots", "note": "", "do": _open.bind(Page.LIST)})
 		Page.REASON:
 			title = "What's wrong?"
 			for reason in REASONS:
@@ -709,6 +761,18 @@ func _close() -> void:
 	get_tree().paused = _was_paused
 
 
+## "Teleport to this spot", by way of the first item here that is played in the spot's scene.
+func _spot_row(id: String) -> Dictionary:
+	if not SPOT_AT.has(id):
+		return {}
+	var spot: Array = SPOT_AT[id]
+	for it in _on_stop(id):
+		if String((it.get("jump", {}) as Dictionary).get("scene", "")) == spot[0]:
+			var place := {"at": Vector2(spot[1], spot[2]), "from": INF}
+			return {"text": "Teleport to this spot", "note": String(WHERE.get(id, "")), "do": teleport.bind(it, place)}
+	return {}
+
+
 ## A stop's items: the pending ones, and those judged this time, so a verdict can be changed.
 func _on_stop(id: String) -> Array[Dictionary]:
 	var all := results()
@@ -717,7 +781,7 @@ func _on_stop(id: String) -> Array[Dictionary]:
 		var verdict := verdict_of(it, all)
 		if stop_of(it) == id and (verdict == "" or verdict == "skip" or _judged.has(it["id"])):
 			out.append(it)
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _rank(a) < _rank(b))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("no", 0)) < int(b.get("no", 0)))
 	return out
 
 
@@ -820,14 +884,14 @@ func _also_here() -> Array[Dictionary]:
 
 func _show_prompt() -> void:
 	_card_off = false
-	var lines := PackedStringArray([named(item)])
+	var lines := PackedStringArray(["%s · %s" % [code(item), named(item)]])
 	for l: String in item.get("look", []):
 		lines.append("• " + l)
 	var near := _also_here()
 	if not near.is_empty():
 		var names := PackedStringArray()
 		for it: Dictionary in near.slice(0, 3):
-			names.append(named(it))
+			names.append("%s %s" % [code(it), named(it)])
 		if near.size() > 3:
 			names.append("%d more" % (near.size() - 3))
 		lines.append("While you're here: %s." % ", ".join(names))
