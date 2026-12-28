@@ -52,6 +52,10 @@ Settled with the user on 2026-12-28. The picture is a flat sketch for shape and 
 - **He teaches one thing, over and over:** *look where you want to go, not at what you're scared of.* It really is how you take a corner, row past a post and land a plane.
 - ✓ **He's where "sky pilot" comes from.** The story notes save Pip's American pilot voice, his Southern gentleman act and those two words until a game has a plane in it. Now one does, so Pip gets all three from him, and the flight jacket too. Pip tries the voice once, at the goodbye, badly. The rest of it is saved.
 
+## Tad and Firefly
+✓ The user's idea, 2026-12-28: they become friends, in late night chats while Pip rests his eyes. She's alone too, she decided for herself to look after Pip, and this is the first rest she's had. Whatever Tad is feeling, she feels a hundredfold, on top of keeping Pip and herself safe so far from the only family she's had. She admires him, and he admires her. "A great way to explore in adults words what the viewer might be feeling."
+- **Proposed:** one short chat a night, friendship and not romance. Pip never sleeps, so he hears all of it, and that only comes out on the last night. The lines are with the user.
+
 ## What he knows, and what he won't talk about
 - He's watched the purple spread from the air, and seen that it all runs one way. He told both cousins. Each only asked whose side looks bigger from up there.
 - **He can see the murk, but he can't shift it.** Only Pip can do that, which is why he isn't the hero.
@@ -174,7 +178,7 @@ It's always "this fine mornin'", whatever time it is. That greeting is the one P
 6. **He never races, and never picks a team.** He'd win, and then he'd be in the feud. He teaches, and he cheers for everybody.
 
 ## For whoever builds it
-- His lines for The Divide are agreed and written: `lines/tad.txt`, Day 1 and the lamp on Day 4 included. Day 2's are waiting for the user. Where they differ from the samples above, that file wins.
+- His lines for The Divide are agreed and written: `lines/tad.txt`, Days 1 and 2 and the lamp on Day 4 included. Where they differ from the samples above, that file wins.
 - Tad himself isn't approved to model or pay for yet. In The Divide he'd need one character model and a babble voice.
 - Day 1 belongs to the Jammed Gate quest (`scripts/towns/divide_quest.gd`): the flypast adds to `dv_arrive`, the landing comes after `dv_drain`, and the bed comes after `dv_gate_cousins` and before `dv_morning_after`. Those are agreed scenes, so get a yes on the lines first.
 - The plane, the inside of the boat, the bed and Firefly's shelf are built (THE-362; `../recipes/plank-kit.md`, "Tad's plane and home"). He isn't: in the garage he is only a pair of feet, and every night needs to see his face.
