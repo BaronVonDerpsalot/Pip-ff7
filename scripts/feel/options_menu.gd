@@ -230,6 +230,8 @@ func _feel_rows() -> Array[Dictionary]:
 				"Pip squashes as he sets off, bounces in his stride and kicks up dust on a run."),
 		_toggle("Reduce flashing", "reduce_flashing",
 				"Bright flashes become soft tints, and blinking is held steady."),
+		_toggle("Camera follows Pip", "camera_follow",
+				"The camera eases round behind Pip as he walks. Look somewhere else and it leaves you be."),
 		_back_row("Back to Options."),
 	]
 

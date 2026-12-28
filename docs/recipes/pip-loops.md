@@ -42,3 +42,7 @@ how he moves or what a mood looks like, change numbers, not Blender.
 - **Pip's dance is made in code** (2026-12-24): `PipLoops.dance(anim, beat, bpm)` plays `pip_dance`, eight beats baked over his own
   skeleton at load like the other loops, so his rig file is untouched. `stop_dance` ends it. See it with
   `tools/pip_loops/sheet.tscn -- clips=pip_dance views=front n=16`.
+- **Sprint, camera follow and seeing through walls** (THE-391): `Sprint` (hold `sprint`, puff shared by the whole game),
+  `CamFollow` and `PipXray` in `scripts/feel/`. A new place Pip walks in needs all three wired, as `grey_town.gd` does.
+  In a cave the camera comes in at once: `cast_motion` ignores a wall it starts against, and easing left it outside for
+  a moment. Check with `tools/camera_probe/probe.tscn`.
