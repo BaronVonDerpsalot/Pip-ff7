@@ -212,6 +212,8 @@ func jump(it: Dictionary) -> void:
 		await MinigameLink.start_game(get_tree(), j["game"], WORLD, Vector3(spot.x, 0.0, spot.y), 0.0)
 		return
 	var scene := String(j.get("scene", WORLD))
+	if j.has("district"):   # Tidesend: which district `at` is in
+		load("res://scripts/towns/tidesend.gd").set("start_district", j["district"])
 	if at.size() == 2:
 		SaveGame.place_at(scene, Vector3(at[0], 0.0, at[1]), float(j.get("heading", 0.0)))
 	await ScreenChanger.go(scene, StringName(j.get("entry", "")))

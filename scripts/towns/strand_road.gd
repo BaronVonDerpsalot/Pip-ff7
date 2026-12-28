@@ -37,6 +37,9 @@ func _raise() -> void:
 	_build_pip()
 	_build_words()
 	_build_sounds()
+	# The foes (road-fights.md). Not in the stand-in, and not under `-- --check`, which walks every clearing and would stop in a fight.
+	if _map_id() == "strand_road" and not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--check")):
+		add_child(RoadFoes.new(self, clearings()))
 
 
 func _housed() -> void:
