@@ -288,18 +288,6 @@ func _apply_light(name_: String) -> void:
 	super._apply_light(name_)
 	if _fairy != null:
 		_fairy.set_night(name_ in ["night", "dusk", "murk", "bluehour"])
-	_set_crickets(name_ in ["night", "dusk", "bluehour"])  # not under the murk: everything goes quiet
-
-
-var _crickets: AudioStreamPlayer
-
-
-func _set_crickets(on: bool) -> void:
-	if on and _crickets == null:
-		_crickets = Sfx.loop(self, "night_crickets", -16.0)
-	elif not on and _crickets != null:
-		_crickets.queue_free()
-		_crickets = null
 
 
 func _on_quest_finished_sound(_id: String) -> void:

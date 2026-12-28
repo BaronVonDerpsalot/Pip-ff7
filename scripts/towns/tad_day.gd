@@ -788,17 +788,9 @@ func _outside() -> void:
 	var eye := pane + out_way * 8.0 - hut.global_basis.x * 1.0 + Vector3.UP * 0.2
 	_film(eye, pane + hut.global_basis.x * 2.0 + Vector3.DOWN * 0.1, 50.0)
 	quest.fade(0.0, 1.6)
-	var night := AudioStreamPlayer.new()
-	night.stream = load("res://assets/audio/places/night_crickets.ogg")
-	night.volume_db = -14.0
-	add_child(night)
-	night.play()
 	await quest._wait(1.8)
 	await _say("dv_tad_night_1")
 	await quest._wait(1.4)
-	var end := create_tween()
-	end.tween_property(night, "volume_db", -50.0, 1.4)
-	end.tween_callback(night.queue_free)
 	await quest.fade(1.0, 1.4)
 	folk.film = []
 	folk.alone = false

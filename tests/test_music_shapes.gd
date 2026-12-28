@@ -117,4 +117,10 @@ func test_hurrying_and_settling() -> void:
 	check(is_equal_approx(music.tempo, 1.2) and is_equal_approx(music._player.pitch_scale, 1.2), "it speeds up, to %.2f" % music.tempo)
 	await get_tree().create_timer(0.4).timeout
 	check(is_equal_approx(music.tempo, 1.0), "and settles by itself, at %.2f" % music.tempo)
+	music.hurry(1.2, 4.0)
+	await frames(4)
+	get_tree().paused = true
+	await get_tree().create_timer(0.4).timeout
+	check(is_equal_approx(music.tempo, 1.0), "a menu opened afterwards doesn't bring it back, at %.2f" % music.tempo)
+	get_tree().paused = false
 	music.free()
