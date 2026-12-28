@@ -84,6 +84,7 @@ Quota can end a session mid-step, so a handover is written as you go, not only a
 - Where several threads finish together, collect their gotchas in one place and write them once (`recipes/board-and-tools.md`, "collect reflects from several sessions").
 
 ## Doing the work
+- **Phone builds:** only at certain milestones and when the user asks, never after every job (the user, 2026-12-28). My reading of the milestones, which they haven't named: a district finished, a big new feature playable from start to finish, or a batch of linked jobs all merged. One thread makes the build for the whole batch.
 - When a decision is made: pull, search `DECISIONS.md` for the subject (`grep -in <word> docs/DECISIONS.md | cut -c1-300`) and read its last few lines, never the whole file (about 37,000 tokens), append the line, update the one doc it changes, and push straight away. If the push is rejected, pull and append again; never force-push.
 - Update the board in the same turn something changes, then tell the user what you changed in a short list.
 - Board changes go through `tools/status/board.py` where it covers them (`recipes/board-and-tools.md`, "board.py").

@@ -112,7 +112,6 @@ var _target_done: Callable
 var _target_back := Menu.COMMANDS
 var _auto_wait := 0.0
 var _time := 0.0
-var _stick_way := Vector2i.ZERO
 
 var _pip_live: PipLive3D
 var _pip_sprite: Sprite2D
@@ -238,29 +237,7 @@ func _process(delta: float) -> void:
 				_run_next()
 	if Combat.autopilot:
 		_auto_play(delta)
-	_touch_stick()
 	_refresh()
-
-
-## The on-screen stick moves Pip's actions without pressing them as events, so the lists read it here: up and down
-## pick, left backs out of a list (there is no B on the phone).
-func _touch_stick() -> void:
-	var stick := Vector2.ZERO
-	for n in get_tree().root.get_children():
-		if n is TouchControls and (n as TouchControls).visible:
-			stick = (n as TouchControls)._stick_vec
-	var way := Vector2i(roundi(stick.x), roundi(stick.y))
-	if way == _stick_way:
-		return
-	_stick_way = way
-	if menu == Menu.NONE or over or way == Vector2i.ZERO:
-		return
-	if menu == Menu.TARGET:
-		_step_cursor(way.x if way.x != 0 else way.y)
-	elif way.y != 0:
-		_step_cursor(way.y)
-	elif way.x < 0 and menu != Menu.COMMANDS and menu != Menu.FIREFLY:
-		_back()
 
 
 ## Every foe is beaten or freed.
