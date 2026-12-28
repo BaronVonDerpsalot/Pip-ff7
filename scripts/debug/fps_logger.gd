@@ -80,7 +80,7 @@ func _ready() -> void:
 		get_window().size, stamp, Engine.max_fps])
 	_file.store_line(HEADER)
 	_label = Label.new()
-	_label.position = Vector2(24, 1010)
+	_label.position = Vector2(24, 956)
 	_label.add_theme_font_size_override("font_size", 22)
 	_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -89,7 +89,7 @@ func _ready() -> void:
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)   # the render_cpu_ms and render_gpu_ms columns
 	_t0 = Time.get_ticks_usec()
 	_last = _t0
-	LookTrial.announce(self, "FPS log: recording")
+	LookTrial.announce(self, "FPS log: recording", true)
 
 
 func _process(_delta: float) -> void:

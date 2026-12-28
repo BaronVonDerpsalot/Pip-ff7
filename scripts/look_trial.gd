@@ -40,13 +40,18 @@ static func add_key(action: StringName, key: Key) -> void:
 
 
 ## Shows a line such as "Footprints: on" in the top-left corner for a moment, and prints it.
-static func announce(from: Node, text: String) -> void:
+## `middle` puts it in the top middle, for screens with something of their own in the corner.
+static func announce(from: Node, text: String, middle := false) -> void:
 	print(text)
 	var layer := CanvasLayer.new()
 	layer.layer = 120
 	var label := Label.new()
 	label.text = text
 	label.position = Vector2(32, 28 + 52 * _shown)
+	if middle:
+		label.position.x = 0.0
+		label.custom_minimum_size.x = from.get_viewport().get_visible_rect().size.x
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 38)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 10)
