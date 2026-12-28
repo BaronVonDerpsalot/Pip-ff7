@@ -47,6 +47,10 @@ func _init(town: Node3D) -> void:
 	_sheet.visible = false
 
 
+func _exit_tree() -> void:
+	TownEffects.light(Color.WHITE)
+
+
 ## Turns the light to one of LOOKS, over `secs`.
 func turn(to: String, secs := 0.0) -> void:
 	if _tween != null:
@@ -77,7 +81,16 @@ func _mix(t: float, from: Dictionary, to: Dictionary) -> void:
 	for m: ShaderMaterial in [env.sky.sky_material, water]:
 		for k: String in SKY:
 			m.set_shader_parameter(k, _now[k])
+	var pond := _town.get("_pond_paint") as ShaderMaterial
+	if pond != null:
+		for k: String in SKY:
+			pond.set_shader_parameter(k, _now[k])
+		for k: String in TEA:
+			pond.set_shader_parameter(k, Color((_town.POND.get(k, TEA[k]) as Color) * how.z, 1.0))
 	for k in Look3DAtmosphere.SKY_LIGHT:   # its sky stands in for the town's own
 		(env.sky.sky_material as ShaderMaterial).set_shader_parameter(k, _now[k])
+	var day: Dictionary = LOOKS["day"]
+	var high: float = how.x / (day["strength"] as Vector3).x
+	TownEffects.light(Color(_now["sun"].r / day["sun"].r, _now["sun"].g / day["sun"].g, _now["sun"].b / day["sun"].b) * high)
 	for k: String in TEA:
 		water.set_shader_parameter(k, Color((TEA[k] as Color) * how.z, 1.0))

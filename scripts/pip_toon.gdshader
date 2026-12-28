@@ -114,6 +114,8 @@ uniform float flatten = 0.0;
 uniform vec3 flat_centre = vec3(0.0, 0.5, 0.0);
 uniform float rim = 0.0;
 uniform float rim_power = 2.5;
+// Above 0 the rim is a drawn edge instead of a soft one: it starts this far round the side (0 facing us, 1 edge on). TownEffects.
+uniform float rim_step = 0.0;
 uniform vec3 rim_colour : source_color = vec3(1.0, 0.92, 0.8);
 uniform vec3 ambient_tint : source_color = vec3(1.0);
 // Nearby coloured lights (fairy lights, lamps; scripts/fairy_lights.gd): Pip is unshaded, so the scene's real lights
@@ -288,6 +290,10 @@ void fragment() {
 		col *= tone;
 		if (rim > 0.0) {
 			float f = pow(1.0 - clamp(dot(shade_n, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), rim_power);
+			if (rim_step > 0.0) {
+				float round_side = 1.0 - clamp(shade_n.z, 0.0, 1.0);
+				f = smoothstep(rim_step - 0.05, rim_step + 0.05, round_side);
+			}
 			f *= smoothstep(-0.3, 0.4, ndl);
 			col = mix(col, col + rim_colour * 0.35, f * rim);
 		}

@@ -4,6 +4,9 @@ render_mode unshaded, cull_back, depth_draw_never;
 // where trees and houses would stand in it. UV.x is metres from the shore and UV.y the height of the bed; the depth comes from each spot's own
 // height, so one part of a harbour can be drawn at another level than the rest. Works in every renderer and reads nothing from the screen.
 #include "res://scripts/towns/tidesend_sky.gdshaderinc"
+#include "res://scripts/towns/tidesend_ripples.gdshaderinc"
+uniform float ripples = 0.0;          // light on the bed: only the clear ponds have it (TownEffects)
+uniform vec3 sun_now = vec3(1.0);
 uniform vec3 tea_shallow : source_color = vec3(0.60, 0.46, 0.26);
 uniform vec3 tea_deep : source_color = vec3(0.27, 0.25, 0.14);
 uniform vec3 bank_shade : source_color = vec3(0.35, 0.38, 0.23);
@@ -29,6 +32,10 @@ void fragment() {
 	float shore = UV.x + (a.g - 0.5) * 3.0;
 	sky = mix(sky, bank_shade, (1.0 - smoothstep(0.5, 7.0, shore)) * 0.62);
 	vec3 tea = mix(tea_shallow, tea_deep, smoothstep(0.1, 1.7, depth));
+	if (ripples > 0.0) {   // laid on the bed, not on the water: it slides under as you walk
+		vec2 bed = world.xz + look.xz * depth / max(-look.y, 0.25);
+		tea += vec3(0.62, 0.66, 0.42) * sun_now * ripple_light(bed, TIME) * ripples * smoothstep(0.03, 0.3, depth) * (1.0 - 0.6 * smoothstep(0.6, 1.8, depth)) * calm;
+	}
 	float along = pow(1.0 - clamp(-look.y, 0.0, 1.0), 2.2);
 	vec3 c = mix(tea, sky, clamp(0.10 + 0.86 * along, 0.0, 0.93));
 	// slow rings of light, few and thin

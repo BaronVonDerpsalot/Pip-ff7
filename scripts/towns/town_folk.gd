@@ -106,6 +106,7 @@ func person(id: String, who: Dictionary, stops: Array[Dictionary]) -> Dictionary
 	body.rotation.y = stops[0].get("turn", 0.0)
 	add_child(body)
 	dress(body, who)
+	TownEffects.edge(body)
 	body.set_process(false)
 	body._process(_rng.randf() * 3.0)
 	var n := {"id": id, "story": id, "body": body, "stops": stops, "stop": 0, "until": float(stops[0].get("secs", 0.0)) * _rng.randf_range(0.5, 1.0), "path": PackedVector3Array([body.position]), "at": 0.0, "way": 1.0,

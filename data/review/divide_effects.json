@@ -1,0 +1,19 @@
+{
+	"no": 249,
+	"who": "me",
+	"stop": "divide_town",
+	"title": "The Divide's four light effects, each with a switch",
+	"look": [
+		"Open the debug menu, Light, sky and fog. Under The Divide's effects there are four switches. Turn each off and on where you can see it.",
+		"Wobbly water light: look down into the waterfall's pool, then go into the cave beside it and look at the walls.",
+		"Light shafts: walk through that cave. Do the beams pass for real light, and are there enough of them, or too many?",
+		"Sun through leaves: walk towards the sun, with trees, washing or lily pads in front of you. Too green, or just right?",
+		"Bright edge: look at Pip and a few villagers from the side the sun is on. Keep it, make it stronger or lose it?"
+	],
+	"card": "THE-358",
+	"added": "2026-12-28",
+	"order": 22,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn"
+	}
+}

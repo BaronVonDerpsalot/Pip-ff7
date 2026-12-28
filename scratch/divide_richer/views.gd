@@ -8,6 +8,8 @@ const VIEWS := [
 	["fall_near", Vector3(121, 4.5, 14), Vector3(127, 6, 5)], ["foot", Vector3(117, 5.5, 22), Vector3(121, 2.0, 13)], ["lily", Vector2(160, 82), -0.5], ["quay", Vector2(156, 176), 0.6], ["bluff", Vector2(120, 78), -0.4],
 	["over_west", Vector3(75, 30, 165), Vector3(35, 0, 110)], ["over_east", Vector3(130, 30, 165), Vector3(185, 0, 100)],
 	["walk1", Vector2(150, 90), 2.2], ["walk2", Vector2(143, 95), 2.2], ["houses", Vector3(139, 9, 118), Vector3(160, 1, 100)], ["houses2", Vector3(172, 9, 118), Vector3(186, 2, 96)],
+	["pond", Vector3(170, 3.4, 81), Vector3(170, 0.6, 72)], ["pool", Vector3(114, 4.2, 15), Vector3(119, 0.9, 8)], ["leaves", Vector2(0, 0), 0.0],
+	["cave_in", Vector2(1, 0), 0.0], ["cave_mid", Vector2(2, 0), 0.0], ["cave_out", Vector2(3, 0), 0.0], ["face", Vector2(0, 0), 0.0], ["pip", Vector2(1, 0), 0.0], ["washing", Vector2(2, 0), 0.0],
 	["trees", Vector3(150, 9, 95), Vector3(120, 4, 200)]]
 
 var light := ""
@@ -22,6 +24,9 @@ func _raise() -> void:
 			out = a.trim_prefix("--out=")
 		if a.begins_with("--only="):
 			only = a.trim_prefix("--only=").split(",")
+		if a.begins_with("--off="):
+			for effect in a.trim_prefix("--off=").split(","):
+				TownEffects.switch(effect, false)
 		if a.begins_with("--light="):
 			light = a.trim_prefix("--light=")
 	_go.call_deferred(out, only)
@@ -48,6 +53,30 @@ func _go(out: String, only: PackedStringArray) -> void:
 			continue
 		_said.text = ""
 		_hint.visible = false
+		if v[0] == "leaves":   # under a tree, with the sun behind it
+			var q: Vector2 = dressing.trees[40]
+			var s := (get_child(0) as Node3D).basis.z
+			v = [v[0], Vector3(q.x - s.x * 11.0, ground.top(q) + 2.0, q.y - s.z * 11.0), Vector3(q.x, ground.top(q) + 6.0, q.y)]
+		if v[0] == "face" or v[0] == "pip":
+			if v[0] == "pip":
+				put_pip(Vector2(76, 190))
+			var who: Node3D = pip if v[0] == "pip" else folk.folk[0]["body"]
+			var from := who.position + who.basis.z.rotated(Vector3.UP, 0.7 if v[0] == "face" else 2.2) * (3.2 if v[0] == "face" else 2.1) + Vector3(0, 1.3, 0)
+			v = [v[0], from, who.position + Vector3(0, 0.75, 0)]
+		if v[0] == "washing":
+			for mmi: MultiMeshInstance3D in dressing.find_children("*", "MultiMeshInstance3D", true, false):
+				if mmi.material_override == dressing._cloth and mmi.multimesh.instance_count > 4 and mmi.multimesh.get_instance_custom_data(mmi.multimesh.instance_count / 2).r < 3.5:
+					var spot := mmi.global_transform * mmi.multimesh.get_instance_transform(mmi.multimesh.instance_count / 2).origin
+					var s := (get_child(0) as Node3D).basis.z
+					v = [v[0], spot - Vector3(s.x, 0.12, s.z) * 17.0, spot]
+					break
+		if String(v[0]).begins_with("cave"):
+			var rock: TownRock = ground.rocks.filter(func(r: TownRock) -> bool: return not r.cave.is_empty())[0]
+			var l: PackedVector2Array = rock.cave["line"]
+			var i := int([0.02, 0.30, 0.62][int(v[1].x) - 1] * l.size())
+			var j := mini(i + 7, l.size() - 1)
+			print("CAVE %s to %s, %d rows" % [l[0], l[-1], l.size()])
+			v = [v[0], Vector3(l[i].x, rock.cave["floor"][i] + 2.1, l[i].y), Vector3(l[j].x, rock.cave["floor"][j] + 1.7, l[j].y)]
 		var eye := v[1] is Vector3
 		var at := Vector2(v[1].x, v[1].z) if eye else v[1] as Vector2
 		set_process(not eye)
