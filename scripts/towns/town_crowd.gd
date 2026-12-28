@@ -176,7 +176,7 @@ func tick(delta: float, cam: Camera3D, pip: Vector3) -> void:
 				_step(f, delta)
 			_show_clip(f, "idle" if waits else String(f["clip"]))
 		f["pos"] = body.position
-		body.visible = off < SEEN
+		body.visible = off < SEEN and not f.has("gone")
 		f["since"] = float(f["since"]) + delta
 		var every := 1 if off < 14.0 else (2 if off < 28.0 else 4)
 		if not body.visible or (frame + i) % every != 0 or not cam.is_position_in_frustum(body.position + Vector3.UP * 0.6):

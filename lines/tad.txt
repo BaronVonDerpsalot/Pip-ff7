@@ -1,7 +1,7 @@
 # Everything Tad Fairweather says in The Divide (THE-360), from docs/plans/pilot-mentor.md. Same format as lines/slice.txt.
 # How he talks: docs/plans/voice-sheet.md, "Tad Fairweather". The user said yes to all of these on 2026-12-27.
-# Played so far, by scripts/kart/kart_garage.gd (THE-361): dv_tad and everything under "The garage". The rest waits for his model
-# and voice (THE-362): in the garage he is a pair of feet under the plane. Brainstorm wording, not canon.
+# Played so far (THE-362): all of Day 1, by scripts/towns/tad_day.gd, and what he says in the garage, by scripts/kart/kart_garage.gd.
+# Day 2 onwards waits to be built. Scenes are staged on how a line begins, so after changing one, run the check in docs/recipes/divide-quest.md.
 #
 # Pip can meet him in any order, so every talk stands alone. The end of a name says when it plays, as in lines/divide.txt:
 #   dv_tad           the first talk                      dv_tad_1, _2     small talk on later visits, true before and after the bridge

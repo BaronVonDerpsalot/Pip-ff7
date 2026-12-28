@@ -1,7 +1,9 @@
 """Babble banks for the cast, made from free CC0 packs: chopped into syllables, shuffled, then treated
 per species and person (pitch, formant, cadence, timbre). Run by hand:
 
-    python -I tools/voice/pack_voices.py <folder of unzipped packs> assets/voice
+    python -I tools/voice/pack_voices.py <folder of unzipped packs> assets/voice [name ...]
+
+With names, only those voices are made, and only their packs are needed; the rest of presets.json stays as it is.
 
 Each bank holds whole phrases built here (kind "phrases" in scripts/babble.gd), so the cadence is as
 designed and the game never joins scraps back into a word. It also rewrites presets.json.
@@ -70,6 +72,8 @@ CAST = [
     ("tuppence", "cute", 340, 1.18, 1.3, 0.75, 0.020, [0, 3, -2, 4], {"croak": (34.0, 0.55), "gain": 0.6}),  # frog
     ("vesper", "medium", 560, 1.38, 1.1, 0.65, 0.060, [0, 5, -2, 7], {"lowpass": 6500, "wobble": (11.0, 0.4), "gain": 0.6}),  # bat
     ("gideon", "rts", 145, 0.94, 0.9, 1.20, 0.060, [0, 1, -1, -3], {"wobble": (6.5, 1.3)}),  # goat, older and deeper than Wendle
+    # Tad Fairweather, a rooster and a Southern gentleman: slow, warm, and every line walks down a step at a time
+    ("tad", "adventurer", 142, 0.97, 1.15, 1.45, 0.045, [0, 3, 1, -1, -3], {"wobble": (4.2, 0.35), "lowpass": 5200}),
 ]
 
 # Speakers with no voice of their own. Anyone in neither list (Pip) stays silent.
@@ -179,9 +183,11 @@ def phrase(bank, used, count, question, f0, formant, rng_, dur, gap, tune, fx, r
 
 
 def main() -> None:
-    packs, out = Path(sys.argv[1]), Path(sys.argv[2])
+    packs, out, only = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
     scraps: dict[str, list[np.ndarray]] = {}
     for n, (name, source, f0, formant, rng_, dur, gap, tune, fx) in enumerate(CAST):
+        if only and name not in only:
+            continue
         rng = np.random.default_rng(n + 1)
         if source not in scraps:
             scraps[source] = pieces(packs, SOURCES[source], np.random.default_rng(list(SOURCES).index(source)))
@@ -211,6 +217,11 @@ def main() -> None:
             (folder / f"{mood}.json").write_text(json.dumps({"kind": "phrases", "units": index}, indent=0))
         print(name)
 
+    if only:
+        presets = json.loads((out / "presets.json").read_text())
+        presets["characters"] |= {name: {"rate": 1.0, "mood": "neutral"} for name in only}
+        (out / "presets.json").write_text(json.dumps(presets, indent=2) + "\n")
+        return
     presets = {"_how": "Written by tools/voice/pack_voices.py (change the cast there). rate: speaking speed in game. "
                        "mood: the bank used when a line gives none.",
                "characters": {c[0]: {"rate": 1.0, "mood": "neutral"} for c in CAST},

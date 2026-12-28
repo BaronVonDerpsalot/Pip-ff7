@@ -24,3 +24,5 @@ No words should survive: each syllable scrap is 0.1 to 0.22 s, comes from a word
 shuffled. Only a listener can confirm it.
 
 Uppbeat's licence doesn't allow redistributing its audio, so none of it goes in this public repo.
+
+Tad (THE-362) has a stand-in made the same way. Don't polish it: the user is choosing a new direction for the babble first (2026-12-28).

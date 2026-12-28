@@ -1,0 +1,20 @@
+{
+	"no": 234,
+	"who": "me",
+	"title": "Tad's first day",
+	"look": [
+		"Play the Jammed Gate from the start. The red plane, the landing, the measuring, the bridge at dusk, the bed: which one needs more?",
+		"Do you like him? How he looks, how he moves, how he talks.",
+		"At dusk, do you know where to go without being told twice?",
+		"The night indoors: is it slow enough, or too slow?",
+		"Go in his garage before, during and after. Does anything he says come at the wrong time?",
+		"His voice is a stand-in, so leave that until you've picked a direction for the babble."
+	],
+	"pr": 0,
+	"card": "THE-362",
+	"added": "2026-12-28",
+	"order": 24,
+	"jump": {
+		"scene": "res://scenes/grey/the_divide.tscn"
+	}
+}

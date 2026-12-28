@@ -10,6 +10,14 @@ The Divide's main quest (THE-368), out of `docs/plans/divide-story.md`. Later Ti
 - `scripts/towns/divide_folk.gd`: which talk comes next (`next_for`) and the choices on them (`_asks`). `LATER` lists talks only the quest plays.
 - `scripts/towns/the_divide.gd`: the hooks: `_near`, `_ride`, `set_tide`, `_tide_level`, `murk_blows_off`, `light_up`, `_as_he_left_it`.
 
+- `scripts/towns/tad_day.gd`: Tad's first day, threaded through the quest (THE-362): the flypast in `dv_arrive`, the landing once the handle is
+  out of the mud, dusk once the gate is down, the cousins on the bridge, and Tad fetching Pip home. `evening()` holds the quest open until the bed.
+- `scripts/towns/tad_bedtime.gd`: the night indoors, in the real `TadHome`. `scripts/towns/town_dusk.gd`: day, dusk and night over any grey town.
+
+## A day ends at bed, not on a clock
+- Dusk falls when the main quest is done and stays until Pip has a word with either cousin. Everything else still works in the evening.
+- A save from before Tad, with the quest finished, goes back to the empty harbour with the handle still in the mud, so nobody misses him.
+
 ## Who sets the tide
 - The levers and the race, nobody else. While the quest needs the water somewhere (`DivideQuest.tide()`), `set_tide` sends it there whatever
   a race's winner wanted; race day itself (`folk.away`) is let through.
@@ -21,7 +29,12 @@ The Divide's main quest (THE-368), out of `docs/plans/divide-story.md`. Later Ti
 the memory file, the levers and mud within reach, and three players at the washing. Pictures of every line:
 `scratch/divide_quest/scenes.tscn -- --out=<dir> washing|rod|ferry|winch|flood|gate|morning|game` (run the parts side by side, `--fixed-fps 60`).
 
+Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|runway|evening|bed|dusk|garage|hut`.
+
 ## Gotchas
+- **A shot is staged on the start of its line** (2026-12-28): `tad_day.gd` compares `text.begins_with(...)`, so rewording a first few words loses the camera move, quietly.
+- **Frame talkers 10% high** (2026-12-28): the dialogue box covers the bottom quarter, and hid Tad's beak. `_cut` does it for you.
+- **Night is low light, not a dark sheet** (2026-12-28): multiplying the whole picture down turned Tad's lit window blue. `TownDusk` lowers the sun and the air instead.
 - **The town's water has holes where there's land** (2026-12-27): raising `_water` over a building showed nothing. The washing game has a sheet of its own.
 - **Anything to find on a building's front goes outside the rail and unshaded** (2026-12-27): behind the rail, washing was lost among forty painted doors.
 - **`Node3D` as the type of a helper that owns typed arrays** (2026-12-27): setting `folk.view = []` failed at run time until `folk` was a `DivideFolk`.
