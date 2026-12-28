@@ -490,6 +490,8 @@ func _check() -> void:
 		back.append((here.get("ground") as TownGround).pin("xDivide") + Vector2(10 if i % 2 == 0 else 30, -1))
 	var again_walk := await _run(back, 60.0, func() -> bool: return ready_next)
 	_ok(ready_next and again_walk["slowest"] < 90.0, "he walks about while The Divide is built: slowest frame %.0f ms" % again_walk["slowest"])
+	if not ready_next:   # seen once in a great many runs, and never explained (2026-12-28): so it says where it had got to
+		print("  here %s, held %s, next %s, built %s, still apart %s" % [here_id, here.get("held"), next_id if next != null else "none", next.get("built") if next != null else null, next.get("_task") if next != null else null])
 	print("  built in %.1f s" % (building_ms / 1000.0))
 	await _run(_path_to_seam(), 20.0)
 	for i in 5:
