@@ -60,7 +60,9 @@ Keep my wording for anything about feel, jokes or dialogue. Never guess a verdic
 ```
 
 ## When a "REVIEW NOTES" block is pasted
-Any account's coordinator records it, the same way as the game's own verdicts (`review-list.md`, "Read the verdicts"):
+Any account's coordinator records it, the same way as the game's own verdicts (`review-list.md`, "Read the verdicts"),
+then tidies the list for next time (below). No need to be asked: the user reviews until they run out of puff, pastes the
+notes, and the next run picks up where they stopped.
 
 Go by each line's `#` number: that is the item file's `no`. Letters can move once an item is deleted. A verdict passes
 that item and no other at the spot.
@@ -79,3 +81,12 @@ says it is about something earlier.
 - **READY TO COPY:** fill in the "ready to copy" row. A yes also gets a `DECISIONS.md` line.
 - **BLOCKERS** come first. **General** notes and **IDEAS** go on the board (`CLAUDE.md`, "The board"), and are not
   started without the user's word.
+
+## Then tidy the list for next time
+After every pasted block, unprompted (the user, 2026-12-28):
+
+1. Everything not reached stays in, including what is left of a spot the run stopped halfway through.
+2. Passed items go. Items with something to fix wait off the list (`review-list.md`, "Waiting on a fix").
+3. Drop repeats, and keep the old game out (`review-list.md`, "The old game").
+4. Run `python3 tools/review/spots.py`, and give the user the count, the spots, what is waiting on fixes, and the whole
+   block above, filled in, if it changed.

@@ -77,6 +77,7 @@ Quota can end a session mid-step, so a handover is written as you go, not only a
 - Any job that makes something to see or hear adds its item to the in-game review list in the same PR (`recipes/review-list.md`), so the list fills itself on every account. Game changes only; docs and tooling don't go on it.
 - `tools/review/check_review.py` flags game changes that add no item; `/pickup` runs it and fills the gaps. Nothing to judge is said with `Review: none (why)` in the commit message.
 - `/pickup` reads his verdicts from `Pip FF7/review-results/results.md` when the PC is reachable, and acts on them as the recipe says.
+- After every batch of verdicts, pasted notes or in-game, tidy the list for next time without being asked: what wasn't reached stays in, what's being fixed waits off it (`recipes/review-call.md`, "Then tidy the list for next time").
 
 ### Reflect
 - Run `/reflect` when a piece of work finishes only if it hit something new: a new tool, service or pipeline, a refusal or workaround, a redo, a correction from the user, or a gotcha not already in `docs/recipes/`. Skip it after clean recipe re-runs and report-only work.
