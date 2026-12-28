@@ -89,6 +89,7 @@ An idea the user wants kept for when the Sluice Works boss is built. It is **not
 - Data: one foe file per foe (name, model or kit creature, stats, moves, rewards) and one group table, instead of `combat.gd` constants, so adding a foe never touches code.
 
 ## 6. Backdrops
+A proposal to play every fight in the world itself, with no paintings: `fights-in-3d.md`.
 - **Regions**: about three painted backdrops per region, remixes of its districts, from the same painting pipeline (the battle shot worked in blockout round four, `docs/recipes/blockout.md`). The old hub backdrops stand in until then. Paid: cost first (THE-39).
 - **Overworld** (**Picked 2026-12-17: 3D clearing**): fights stay in 3D, on a small clearing of the current biome built from its prop kit, with the same fixed battle camera. No painting needed, and the fight looks like where Pip was. Alternative: painted backdrops per biome (about 12 paintings).
 
