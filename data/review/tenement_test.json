@@ -1,6 +1,7 @@
 {
 	"no": 222,
 	"who": "me",
+	"stop": "divide_town",
 	"title": "The tenement test: how many triangles can we play with?",
 	"look": [
 		"Press Find the limit and wait about a minute. Read out the two lines it ends on: smooth up to, and playable up to.",

@@ -63,6 +63,49 @@ func test_every_item_says_who_judges_it() -> void:
 		last = at
 
 
+## Every pending item is at exactly one stop, the stops run most pressing first, and a stop an item names exists.
+func test_items_are_gathered_by_stop() -> void:
+	for it in ReviewList.items():
+		if it.has("stop"):
+			check(ReviewList.STOPS.has(it["stop"]), "%s: no stop '%s' (ReviewList.STOPS)" % [it["id"], it["stop"]])
+	var pending := ReviewList.pending()
+	var seen := {}
+	var last := -1
+	for group in ReviewList.stops():
+		var at := pending.find((group["items"] as Array)[0])
+		check(at > last, "the stop %s is out of order" % group["id"])
+		last = at
+		for it: Dictionary in group["items"]:
+			check(not seen.has(it["id"]), "%s is at two stops" % it["id"])
+			seen[it["id"]] = true
+	check(seen.size() == pending.size(), "%d items are at no stop" % (pending.size() - seen.size()))
+	var here := {"chapter": "wk_arrive", "flags": {"lm_welcomed": true}, "at": [0, 0]}
+	check(ReviewList.covered({"chapter": "wk_arrive", "at": [10, 0]}, here), "a near item with less set up isn't here")
+	check(not ReviewList.covered({"chapter": "wk_arrive", "at": [200, 0]}, here), "a far item is here")
+	check(not ReviewList.covered({"chapter": "wk_road", "at": [0, 0]}, here), "another chapter's item is here")
+	check(not ReviewList.covered({"chapter": "wk_arrive", "flags": {"festival_over": true}, "at": [0, 0]}, here), "an item needing a flag is here")
+
+
+## Judging one of a stop's items comes back to the stop's sheet, and what isn't judged stays on the list.
+func test_a_stop_is_judged_a_part_at_a_time() -> void:
+	ReviewList.install(get_tree())
+	var list := ReviewList.current()
+	var group: Dictionary = ReviewList.stops().filter(func(g: Dictionary) -> bool: return (g["items"] as Array).size() > 2)[0]
+	var its: Array = group["items"]
+	list._open_stop(group["id"])
+	check(list.page == ReviewList.Page.STOP, "no sheet for the stop")
+	list._pick(its[0])
+	list._decide("good")
+	check(list.page == ReviewList.Page.STOP and list.stop == group["id"], "a verdict didn't come back to the stop")
+	check(ReviewList.stops().filter(func(g: Dictionary) -> bool: return g["id"] == group["id"])[0]["items"].size() == its.size() - 1,
+			"the judged item is still waiting, or others went with it")
+	list._back()
+	check(list.page == ReviewList.Page.LIST, "back didn't go up to the stops")
+	list._close()
+	check(list.item.is_empty() and not get_tree().paused, "closing left an item in hand or the game paused")
+	DirAccess.remove_absolute(ReviewList.store.path_join("results.json"))  # the other tests start with nothing judged
+
+
 func test_verdicts_are_remembered() -> void:
 	var items := ReviewList.items()
 	var first := items[0]

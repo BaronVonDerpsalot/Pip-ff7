@@ -2,6 +2,7 @@
 	"no": 2,
 	"first": 240,
 	"who": "benefit",
+	"stop": "market",
 	"title": "Lantern Market's moment: the counted tub",
 	"look": [
 		"Walk north into the market square with the tub.",

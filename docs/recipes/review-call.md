@@ -9,13 +9,15 @@ The coordinator posts the block below in the project chat straight away, ready t
 filled in under `ITEMS`. No thread and no questions first. `/pickup` hands it over too when items are waiting on
 the user.
 
-Top items, in the list's own order (pull main first; the number is `no`). This prints the first 15:
+Top items, in the order the game shows them, a stop at a time (pull main first; the number is `no`). This prints the
+first three stops, which is plenty for one call:
 
 ```
-python3 -c "import json,glob;g=['me','benefit','probably','claude'];r=[json.load(open(f,encoding='utf-8')) for f in glob.glob('data/review/*.json')];r.sort(key=lambda x:(0,x['first']) if 'first' in x else (1,g.index(x.get('who') if x.get('who') in g else 'benefit'),x.get('order',0)));[print(x['no'],x['title']) for x in r[:15]]"
+python3 -c "import json,glob;g=['me','benefit','probably','claude'];r=[json.load(open(f,encoding='utf-8')) for f in sorted(glob.glob('data/review/*.json'))];r.sort(key=lambda x:(0,x['first']) if 'first' in x else (1,g.index(x.get('who') if x.get('who') in g else 'benefit'),x.get('order',0)));s=list(dict.fromkeys(x.get('stop','other') for x in r))[:3];[print(x['no'],x['title']) for k in s for x in r if x.get('stop','other')==k]"
 ```
 
-With no shell, read `data/review/`: items with `first` come first, lowest first, then `who` = `me`, by `order`.
+With no shell, read `data/review/`: items with `first` come first, lowest first, then `who` = `me`, by `order`; keep
+items with the same `stop` together.
 
 ## The block
 Post it word for word (the user's prompt, agreed 2026-12-28). Only three things change from run to run: the lines

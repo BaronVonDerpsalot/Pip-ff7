@@ -2,6 +2,7 @@
 	"no": 100,
 	"first": 260,
 	"who": "me",
+	"stop": "market",
 	"title": "The carver's Mothrag and the fruit stack",
 	"look": [
 		"Talk to the carver in the Market Square, then the fruit stall in the Dumpling Quarter. Talk to each again after.",

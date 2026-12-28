@@ -1,6 +1,7 @@
 {
 	"no": 188,
 	"who": "benefit",
+	"stop": "talk",
 	"title": "Twitch's form, and Firefly's question",
 	"look": [
 		"Talk to Twitch on the Hall steps, answer her form, then talk to her again: she reads it back.",

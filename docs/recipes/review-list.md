@@ -1,8 +1,10 @@
 # Recipe: the in-game review list
 
 Anything the user has to see or hear to judge goes on a list inside the game: **V** on the keyboard, or **R3** (click
-the right stick) on the pad, after **L3 + R3** (both sticks) has unlocked the debug things for that run. Picking a row jumps to the place with the story set up and says what to look for;
-V / R3 again takes the verdict (good, needs work and why, skip). Code: `scripts/review/review_list.gd`. Not in
+the right stick) on the pad, after **L3 + R3** (both sticks) has unlocked the debug things for that run. The list is of **stops** (a fight, a part of town, a subject), each holding everything that can be judged there. Pick a
+stop, then an item: **Take me there** jumps with the story set up, and a small card in the bottom right says what to
+look for. V / R3 again takes the verdict (good, needs work and why, skip), then shows the rest of the stop: judge any
+of them in any order, and whatever isn't judged stays on the list. "(here)" marks what needs no second jump. Code: `scripts/review/review_list.gd`. Not in
 Christine's copy.
 
 ## Open it (the user)
@@ -24,6 +26,7 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
 {
 	"no": 171,
 	"who": "me",
+	"stop": "lake_and_races",
 	"title": "Stone skimming and lake sounds",
 	"look": ["Talk to the donkey on the jetty and throw a few stones.", "Listen for the lapping and the splash."],
 	"pr": 402, "card": "THE-232", "added": "2026-12-22", "order": 80,
@@ -33,7 +36,9 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
 
 - `no`: the number shown beside the title, which the user reads out on a call. One more than the highest in
   `data/review/`; never changed or reused (`only=review` fails on a missing or doubled one).
-- `who`: who has to judge it; the list shows a group at a time, `order` within it, and left / right jumps groups.
+- `stop`: where it is judged from, a key of `ReviewList.STOPS` (the fight, the part of town or the subject). One
+  without it is listed under "Not sorted yet". Stops are listed in the order of their most pressing item.
+- `who`: who has to judge it; most pressing first by group, `order` within it.
   `me` needs the user (funny, sounds or feels right, taste, their PC, pad or cartridge); `benefit` Claude can check
   much of it but the user's call adds something; `probably` Claude could likely pass it from probes and screenshots;
   `claude` is plain does-it-work that a probe settles.

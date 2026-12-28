@@ -1,6 +1,7 @@
 {
 	"no": 81,
 	"who": "claude",
+	"stop": "market",
 	"title": "A face for everyone who talks",
 	"look": [
 		"Walk into the market with the tub. The ice cream seller now stands beside his stall, in the open. Can you see all of him, in the scene and afterwards?",

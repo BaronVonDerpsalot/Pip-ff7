@@ -1,6 +1,7 @@
 {
 	"no": 47,
 	"who": "claude",
+	"stop": "title",
 	"title": "Pause menu: a way out, and no battle numbers",
 	"look": [
 		"Press Start or Tab. Status has facts about Pip instead of strength and levels, and Farts lists only the one that works.",

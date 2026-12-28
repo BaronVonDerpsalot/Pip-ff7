@@ -2,6 +2,7 @@
 	"no": 148,
 	"first": 390,
 	"who": "me",
+	"stop": "title",
 	"title": "Menus: pause, options and save",
 	"look": [
 		"Press Start or Tab, then go through Items, Status and Options.",

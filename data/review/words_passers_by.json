@@ -2,6 +2,7 @@
 	"no": 180,
 	"first": 330,
 	"who": "benefit",
+	"stop": "talk",
 	"title": "Dialogue: what passers-by say",
 	"look": [
 		"Walk through the market and past a few squares, and read what people say as you go by.",
