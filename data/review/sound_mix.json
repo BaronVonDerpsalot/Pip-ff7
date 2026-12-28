@@ -1,5 +1,7 @@
 {
 	"no": 237,
+	"ask": "talk",
+	"hint": "can you hear who's speaking, and is the town lively enough?",
 	"who": "me",
 	"stop": "anywhere",
 	"first": 9,

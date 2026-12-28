@@ -1,5 +1,7 @@
 {
 	"no": 221,
+	"ask": "divide",
+	"hint": "their size and their stairs",
 	"who": "me",
 	"stop": "divide_blocks",
 	"title": "The big shared blocks in The Divide",

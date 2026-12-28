@@ -1,5 +1,7 @@
 {
 	"no": 246,
+	"ask": "pip",
+	"hint": "the cave camera: you said much better, is that a Good?",
 	"who": "me",
 	"stop": "divide_land",
 	"title": "The camera stays in the cave",

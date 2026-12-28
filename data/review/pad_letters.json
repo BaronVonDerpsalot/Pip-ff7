@@ -1,5 +1,6 @@
 {
 	"no": 200,
+	"ask": "talk",
 	"first": 400,
 	"who": "me",
 	"stop": "menus",

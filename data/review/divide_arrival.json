@@ -1,5 +1,7 @@
 {
 	"no": 242,
+	"ask": "divide",
+	"hint": "the two paid greeters at the gate, and do the cousins read as rivals?",
 	"who": "me",
 	"stop": "divide_town",
 	"first": 1,
