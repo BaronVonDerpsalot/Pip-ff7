@@ -1,10 +1,11 @@
 {
 	"no": 235,
 	"who": "me",
-	"title": "Walking from The Divide into the next district",
+	"title": "The road from The Divide to the next district",
 	"look": [
 		"From the Duchess's bank, take the Strand road east and keep going. Do you notice the moment you change districts?",
-		"Is the pass between the banks a nice way to leave, or too narrow or too long?",
+		"Is the road long enough for fights, or does it drag? It is about a minute at a run, and drawn plain on purpose.",
+		"Are the three clearings big enough to have foes in and still get round them?",
 		"Turn back and forth in it a few times. Does the picture ever hitch or jump?",
 		"Quit next door and come back: Pip should be where you left him."
 	],

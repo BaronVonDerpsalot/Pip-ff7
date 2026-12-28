@@ -336,7 +336,7 @@ func _run(path: PackedVector2Array, secs: float, done := Callable()) -> Dictiona
 		var now := Time.get_ticks_usec()
 		worst = maxi(worst, now - last)
 		if now - last > 25000:
-			print("  a frame of %d ms, %s" % [(now - last) / 1000, "crossing" if was != here else "building" if next != null and not ready_next else "otherwise"])
+			print("  a frame of %d ms at %s in %s, %s" % [(now - last) / 1000, Vector2(p.x, p.z).round(), here_id, "crossing" if was != here else "building" if next != null and not ready_next else "otherwise"])
 		last = now
 		if was != here:
 			return {"ok": true, "crossed": true, "slowest": worst / 1000.0, "off": jump, "left": path.slice(i)}
@@ -430,13 +430,28 @@ func _check() -> void:
 			_ok(_seen_from().distance_to(sees) < 1.5, "%s: the camera didn't jump (%.2f m)" % [here_id, _seen_from().distance_to(sees)])
 			_ok((here.get("home") as Vector2) == Vector2.ZERO and (here.get("cam") as Camera3D).current and is_equal_approx((here.get("ground") as TownGround).level, level) and (next.get("process_mode") as int) == PROCESS_MODE_DISABLED,
 					"%s: it is the middle of the world, with the camera, the same water, and the other asleep" % here_id)
+	# the whole road, to the district at the far end
+	while here_id == "divide":
+		await _run(_path_to_seam(), 20.0)
+	var road: PackedVector2Array = (here.get("ground") as TownGround).way("The Strand road")["line"]
+	here.call("put_pip", road[0])
+	here.call("_follow", 1.0, true)
+	var from := Time.get_ticks_msec()
+	road.append(road[-1] + (road[-1] - road[-2]).normalized() * 3.0)
+	var along := await _run(road, 90.0)
+	_ok(along["crossed"] and here_id == "stand_in", "he runs the whole road and into %s in %.0f s, slowest frame %.0f ms" % [here_id, (Time.get_ticks_msec() - from) / 1000.0, along["slowest"]])
+	if here_id == "stand_in":
+		await _run(_path_to_seam(), 20.0)
+	here.call("put_pip", (here.get("ground") as TownGround).pin("xDivide"))
+	await _until(func() -> bool: return next_id == "divide" and ready_next)
+	await _run(_path_to_seam(), 20.0)
 	# a save made next door comes back there
 	var over := _path_to_seam()
 	here.call("put_pip", over[0])
 	await _run(over, 20.0)
 	await get_tree().physics_frame
 	var spot: Dictionary = here.call("save_spot")
-	_ok(here_id == "stand_in" and spot.has("position"), "he can be saved in %s" % here_id)
+	_ok(here_id == "strand_road" and spot.has("position"), "he can be saved in %s" % here_id)
 	GameState.towns["divide"] = {"heard": {"dv_nettle_fart": 1}, "has_drain": true}
 	var folder := SaveGame.folder
 	SaveGame.folder = "user://saves_tidesend_check/"
@@ -445,17 +460,17 @@ func _check() -> void:
 	_probe = true
 	GameState.reset()
 	var scene := SaveGame.restore(1)
-	_ok(wrote and scene == scene_file_path and (GameState.towns[KEY] as Dictionary)["at"] == "stand_in" and bool((GameState.towns["divide"] as Dictionary)["has_drain"]),
+	_ok(wrote and scene == scene_file_path and (GameState.towns[KEY] as Dictionary)["at"] == "strand_road" and bool((GameState.towns["divide"] as Dictionary)["has_drain"]),
 			"the save remembers the district and how far The Divide's quest had got")
 	SaveGame.clear_all()
 	SaveGame.folder = folder
 	var again_one: Node3D = (load(scene_file_path) as PackedScene).instantiate()
 	get_parent().add_child(again_one)
 	var there: Node3D = again_one.get("here")
-	_ok(again_one.get("here_id") == "stand_in" and (there.get("pip") as Node3D).position.distance_to(spot["position"]) < 0.3, "loaded again, he stands where he was")
+	_ok(again_one.get("here_id") == "strand_road" and (there.get("pip") as Node3D).position.distance_to(spot["position"]) < 0.3, "loaded again, he stands where he was")
 	again_one.free()
 	# far off, the other one is put away
-	here.call("put_pip", (here.get("ground") as TownGround).size - Vector2(4, 4))
+	here.call("put_pip", (here.call("clearings") as Array)[1]["at"] + Vector2(26, 0))   # the middle, out of reach of both ends
 	var gone := await _until(func() -> bool: return next == null, 5.0)
 	_ok(gone, "far from the way through, the other district is put away")
 	await _until(func() -> bool: return get_tree().get_node_count() < 1200, 10.0)
@@ -479,7 +494,7 @@ func _check() -> void:
 	get_tree().quit(1 if _bad > 0 else 0)
 
 
-## The walk over, and both districts from above.
+## The way out of The Divide, the road's clearings, and the road from above.
 func _shots(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	var g: TownGround = here.get("ground")
@@ -496,16 +511,21 @@ func _shots(dir: String) -> void:
 	await _run(_path_to_seam(), 10.0)
 	here.set("_auto", true)
 	await _look(dir, "4_after_the_seam", Vector2.RIGHT)
-	here.call("put_pip", (here.get("ground") as TownGround).pin("xDivide") + Vector2(6, 0))
-	await _look(dir, "5_next_door", Vector2.RIGHT)
-	here.call("put_pip", (here.get("ground") as TownGround).pin("xDivide") + Vector2(-12, 0))
-	await _look(dir, "6_looking_back", Vector2.LEFT)
+	var n := 5
+	for c: Dictionary in here.call("clearings"):   # each from where the road comes into it
+		var road: PackedVector2Array = (here.get("ground") as TownGround).way("The Strand road")["line"]
+		for i in road.size():
+			if road[i].distance_to(c["at"]) < c["radius"]:
+				here.call("put_pip", road[i])
+				await _look(dir, "%d_%s" % [n, String(c["name"]).to_snake_case()], (c["at"] as Vector2) - road[i])
+				break
+		n += 1
 	var cam: Camera3D = here.get("cam")
 	here.set_process(false)
 	(cam.get_world_3d().environment as Environment).fog_enabled = false
-	cam.position = Vector3(-30, 150, 190)
-	cam.look_at(Vector3(-30, 0, 40), Vector3.UP)
-	await here.call("_snap", dir, "7_above")
+	cam.position = Vector3(120, 190, 190)
+	cam.look_at(Vector3(120, 0, 66), Vector3.UP)
+	await here.call("_snap", dir, "8_above")
 	get_tree().quit()
 
 

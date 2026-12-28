@@ -73,7 +73,8 @@ func _init(town: TownGround, folder := KIT, more := {}) -> void:
 		if not h.has("block"):
 			_house(h)
 	_boats()
-	_lamps()
+	if _more.get("lamps", true):
+		_lamps()
 	tide_moved()
 
 
