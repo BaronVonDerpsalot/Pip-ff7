@@ -29,7 +29,7 @@
     "hypno",
     "murky"
    ],
-   "help": "Cures Stinky, Sleepy, Hypnotised and Murky. Fresh!",
+   "help": "Cures Poison, Stun, Confuse and Blind. Fresh!",
    "from": "marsh",
    "price": 14
   },
@@ -157,7 +157,7 @@
    "throw": {
     "slow": 15
    },
-   "help": "Thrown. The foe's time gauge slows to half for 15 seconds (Slow).",
+   "help": "Thrown. Slow: the foe's TIME bar fills at half speed for 15 seconds.",
    "from": "tidesend_tail",
    "price": 70
   },
@@ -169,7 +169,7 @@
    "throw": {
     "stop": 8
    },
-   "help": "Thrown. The foe is stuck and loses its next turn (Stop). Not on set pieces' main foes.",
+   "help": "Thrown. Stop: the foe loses its next turn. Not on set pieces' main foes.",
    "from": "tendwell_glass",
    "price": 90
   }

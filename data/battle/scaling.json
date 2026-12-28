@@ -214,7 +214,7 @@
    "id": "pond_mint",
    "name": "Pond mint",
    "count": 1,
-   "help": "Cures Stinky, Sleepy, Hypnotised and Murky. Fresh!",
+   "help": "Cures Poison, Stun, Confuse and Blind. Fresh!",
    "cure": true,
    "from": "marsh",
    "price_fights": 1.0,
@@ -357,7 +357,7 @@
    "id": "brain_freeze",
    "name": "Brain freeze",
    "count": 0,
-   "help": "Thrown. The foe's time gauge slows to half for 15 seconds (Slow).",
+   "help": "Thrown. Slow: the foe's TIME bar fills at half speed for 15 seconds.",
    "thrown": true,
    "debuff": {
     "foe_speed": 0.5,
@@ -371,7 +371,7 @@
    "id": "toffee",
    "name": "Toffee",
    "count": 0,
-   "help": "Thrown. The foe is stuck and loses its next turn (Stop). Not on set pieces' main foes.",
+   "help": "Thrown. Stop: the foe loses its next turn. Not on set pieces' main foes.",
    "thrown": true,
    "debuff": {
     "stop_turns": 1

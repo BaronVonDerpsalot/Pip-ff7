@@ -29,7 +29,7 @@
     9
    ],
    "learned": "wickwater",
-   "help": "Leaves it Stinky: it loses health as time passes. Strong enough to break a spell.",
+   "help": "Poison: it loses health as time passes. Strong enough to break a spell.",
    "unlock": {
     "region": "wickwater",
     "flag": "visitors_quest_given",
@@ -48,7 +48,7 @@
     6
    ],
    "learned": "marsh",
-   "help": "A startling squeak. Knocks its time gauge back, and pops a swell.",
+   "help": "A startling squeak. Knocks its time gauge back, and stops it Charging.",
    "unlock": {
     "region": "marsh",
     "flag": "drummer_woken",
@@ -123,7 +123,7 @@
     12
    ],
    "learned": "tidesend",
-   "help": "A low-tide fart. Washes every foe: strips swells, shields and Stinky, and exposes clingers. Hurts washy foes most.",
+   "help": "A low-tide fart. Washes every foe: strips Charging, shields and Poison, and exposes clingers. Hurts washy foes most.",
    "new_effect": "wash",
    "kind": "wash",
    "wants": "Needs 'wash': ends Swell (the foe loses its readied move), Stinky and any foe buff, on all foes. Until then it plays as an all-foes 'damage' fart.",
@@ -144,7 +144,7 @@
     7
    ],
    "learned": "tendwell",
-   "help": "A rich, warm cloud. Leaves every foe Stinky. Plants and fungus love it: it heals the plant ones.",
+   "help": "A rich, warm cloud. Poison on every foe. Plants and fungus love it: it heals the plant ones.",
    "new_effect": "spread_stink",
    "kind": "growth",
    "wants": "Needs 'spread_stink': Stinky on all foes at once. Heals plant- and fungus-tagged foes a little instead (Pip's farts help good things grow; here it helps the wrong ones). Until then it plays as an all-foes 'stink' fart.",
