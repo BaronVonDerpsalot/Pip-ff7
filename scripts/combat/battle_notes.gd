@@ -6,6 +6,8 @@ extends Control
 ## and frees it.
 
 signal closed
+## While reviewing: make this status happen now.
+signal wanted(id: String)
 
 const ROWS := 11
 const ROW := 62.0
@@ -26,10 +28,14 @@ var _head: Label
 var _title: Label
 var _what: Label
 var _out: Label
+var _hints: ButtonHints
+## The statuses that can be made to happen, while reviewing.
+var _can: Array
 
 
 ## `now` says what is on somebody: status id -> the words for it ("On Pip now").
-func _init(now: Dictionary) -> void:
+func _init(now: Dictionary, can: Array = []) -> void:
+	_can = can
 	_entries.append({"id": "pace"})
 	for first: bool in [true, false]:
 		for kind: String in ["pip", "foe", "good", "basics"]:
@@ -63,10 +69,9 @@ func _ready() -> void:
 	_what = _paragraph(page, 210, 44)
 	_out = _paragraph(page, 560, 40)
 	_out.add_theme_color_override("font_color", Color(0.75, 0.95, 0.7))
-	var hints := ButtonHints.new()
-	hints.at_foot(1820.0)
-	add_child(hints)
-	hints.show_hints([[ButtonHints.SIDES, "Change the first row"], [ButtonHints.BACK, "Back to the fight"]])
+	_hints = ButtonHints.new()
+	_hints.at_foot(1820.0)
+	add_child(_hints)
 	# Open on what is on somebody now, if anything is.
 	_at = 1 if _entries.size() > 1 and _entries[1]["on"] != "" else 0
 	_show()
@@ -91,6 +96,8 @@ func feed(event: InputEvent) -> void:
 		_pace(1)
 	elif _at == 0 and event.is_action_pressed("talk"):
 		_pace(1, true)
+	elif event.is_action_pressed("talk") and _entries[_at]["id"] in _can:
+		wanted.emit(String(_entries[_at]["id"]))
 	elif event.is_action_pressed("cancel") or event.is_action_pressed("talk") or opens(event):
 		MenuSound.play(MenuSound.Kind.BACK)
 		closed.emit()
@@ -121,6 +128,10 @@ func _pace(by: int, round_again := false) -> void:
 
 
 func _show() -> void:
+	var hints := [[ButtonHints.SIDES, "Change the first row"], [ButtonHints.BACK, "Back to the fight"]]
+	if _entries[_at]["id"] in _can:
+		hints.push_front([ButtonHints.PICK, "Make it happen now (review)"])
+	_hints.show_hints(hints)
 	for i in ROWS:
 		var idx := _top + i
 		_labels[i].visible = idx < _entries.size()

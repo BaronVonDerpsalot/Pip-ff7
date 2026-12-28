@@ -252,8 +252,26 @@ func test_statuses_are_explained() -> void:
 		check(not s.is_empty() and String(s.get("short", "")) != "", "%s has no words" % id)
 		for key: String in ["what", "out"]:
 			check(not BattleData.status_words(s, key).contains("{"), "%s's %s has a gap left in it" % [id, key])
+	Combat.forget_cards()
 	check(Combat.first_time("murky"), "the first murky should get its card")
 	check(not Combat.first_time("murky"), "the second murky should not")
+	GameState.flags.erase("battle_told")
+	SaveGame.new_game()
+	check(not Combat.first_time("murky"), "a run that starts over should not bring the card back")
+	Combat.forget_cards()
+
+
+## The music follows the fight, and doesn't flicker when the health sits on a line.
+func test_fight_music_follows() -> void:
+	for want: Array in [[1.0, 1.0, "even"], [0.9, 0.4, "well"], [0.4, 0.9, "badly"], [0.25, 0.4, "badly"], [0.2, 0.2, "wire"], [0.8, 0.1, "well"]]:
+		check(FightMusic.how(want[0], want[1]) == want[2], "Pip %.2f, foes %.2f is %s" % [want[0], want[1], FightMusic.how(want[0], want[1])])
+	check(FightMusic.how(0.33, 0.2) != "wire" and FightMusic.how(0.33, 0.2, "wire") == "wire", "one small heal shouldn't leave the wire")
+	var t := MusicTrack.load_json(FightMusic.STAND_IN)
+	check(t.errors.is_empty(), "the stand-in: %s" % [t.errors])
+	for state: String in FightMusic.PARTS:
+		check(t.mood_index(state) >= 0, "the stand-in has no %s" % state)
+	for path: String in t.stem_files:
+		check(absf((load(path) as AudioStream).get_length() - t.loop_seconds()) < 0.01, "%s isn't one loop long" % path)
 
 
 ## With too little Light for any move Firefly gets no window, so she can't hold the fight up.
