@@ -392,23 +392,7 @@ func _build_gate() -> void:
 
 ## Jars along both rails, dull until it is down, and then a string of lights over the water.
 func _hang_jars(swing: Node3D, big: float) -> void:
-	var glow := QuadMesh.new()
-	glow.size = Vector2(2.2, 2.2)
-	var halo := StandardMaterial3D.new()
-	halo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	halo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	halo.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	halo.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	halo.disable_fog = true
-	var soft := GradientTexture2D.new()
-	soft.fill = GradientTexture2D.FILL_RADIAL
-	soft.fill_from = Vector2(0.5, 0.5)
-	soft.fill_to = Vector2(0.5, 0.0)
-	soft.gradient = Gradient.new()
-	soft.gradient.set_color(0, Color(0.55, 0.36, 0.12))
-	soft.gradient.set_color(1, Color.BLACK)
-	halo.albedo_texture = soft
-	glow.material = halo
+	var glow := PlankHouses.halo()
 	for part in 2:   # the jars, then their light
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D

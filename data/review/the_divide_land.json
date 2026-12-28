@@ -1,0 +1,18 @@
+{
+	"no": 238,
+	"who": "me",
+	"title": "The Divide's cliff, cave, ponds and estuary",
+	"look": [
+		"Run up Lookout Climb behind Quay Steps and sit by the bench. Is the view worth the walk?",
+		"Go through the cave to the waterfall and back. Too dark, too long, or does the camera ever fight you?",
+		"Hop the reed isles west of Tanners' Back at low tide, then look at the estuary when it's high.",
+		"Does the new land feel like it was always there, or dropped in?"
+	],
+	"pr": 0,
+	"card": "THE-377",
+	"added": "2026-12-28",
+	"order": 22,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn"
+	}
+}

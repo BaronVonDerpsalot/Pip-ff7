@@ -305,6 +305,28 @@ func _pick(h: Dictionary, wet: bool) -> String:
 	return best
 
 
+## The soft light round a jar, a flat card that always faces the camera.
+static func halo() -> QuadMesh:
+	var glow := QuadMesh.new()
+	glow.size = Vector2(2.2, 2.2)
+	var halo := StandardMaterial3D.new()
+	halo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	halo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	halo.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	halo.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	halo.disable_fog = true
+	var soft := GradientTexture2D.new()
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(0.5, 0.5)
+	soft.fill_to = Vector2(0.5, 0.0)
+	soft.gradient = Gradient.new()
+	soft.gradient.set_color(0, Color(0.55, 0.36, 0.12))
+	soft.gradient.set_color(1, Color.BLACK)
+	halo.albedo_texture = soft
+	glow.material = halo
+	return glow
+
+
 ## A colour nobody near has.
 func _colour(c: Vector2) -> String:
 	var near := {}
@@ -320,7 +342,7 @@ func _colour(c: Vector2) -> String:
 ## Metres from p to the nearest street or square's edge.
 func _off_street(p: Vector2) -> float:
 	var best := INF
-	for w in ground.ways:
+	for w in ground.ways_before:
 		if _near_box(w["box"], best).has_point(p):   # else it is no nearer than what we have
 			best = minf(best, _off(w["line"], p, false) - float(w["w"]) * 0.5)
 	for s in ground.spaces:
@@ -344,7 +366,7 @@ func _boats() -> void:
 	for z in range(6, int(ground.size.y) - 4, 5):
 		for x in range(6, int(ground.size.x) - 4, 5):
 			var p := Vector2(x, z) + Vector2(_rng.randf_range(-2, 2), _rng.randf_range(-2, 2))
-			var out := ground.water_at(p)
+			var out := ground.water_before(p)
 			if out < 3.6 or out > 7.0 or _off_street(p) < 5.5 or ground.space_at(p) >= 0 or ground.house_at(p, 5.0) >= 0:
 				continue
 			if at.any(func(q: Vector2) -> bool: return q.distance_to(p) < 17.0):
@@ -352,8 +374,12 @@ func _boats() -> void:
 			at.append(p)
 			var home := i % 3 == 1                               # one in three is lived in
 			i += 1
-			var shore := Vector2(ground.water_at(p + Vector2.RIGHT) - ground.water_at(p + Vector2.LEFT), ground.water_at(p + Vector2.DOWN) - ground.water_at(p + Vector2.UP))
-			var boat := _put("houseboat" if home else "skiff", _colour(p), Vector3(p.x, 0, p.y), -shore.angle() + PI * 0.5 + _rng.randf_range(-0.25, 0.25), 1.0 if home else 1.15)
+			var shore := Vector2(ground.water_before(p + Vector2.RIGHT) - ground.water_before(p + Vector2.LEFT), ground.water_before(p + Vector2.DOWN) - ground.water_before(p + Vector2.UP))
+			var colour := _colour(p)
+			var turn := -shore.angle() + PI * 0.5 + _rng.randf_range(-0.25, 0.25)
+			if ground.water_at(p) < 3.0 or ground.off_late(p) < 5.5:
+				continue
+			var boat := _put("houseboat" if home else "skiff", colour, Vector3(p.x, 0, p.y), turn, 1.0 if home else 1.15)
 			boat.set_meta("draught", 0.35 if home else 0.14)
 			wear(boat, _afloat_skins[_skin_of(boat)])
 			_afloat.append(boat)

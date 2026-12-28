@@ -63,6 +63,7 @@ func _init(town: TownGround, kit: PlankHouses, more := {}) -> void:
 	_poles()
 	_lilies()
 	_mist()
+	_landscape()
 	_show(_ropes.built(), houses.paint("grey"), 70.0)
 
 
@@ -89,7 +90,7 @@ func off_lap(p: Vector2) -> float:
 	return best
 
 
-## Is there room here for something `r` metres round? `by`: how far from the edge of every path.
+## Is there room here for something `r` metres round? `by`: how far from the edge of every path. The late ways don't count: see _taken().
 func _free(p: Vector2, r: float, by := 0.9, on_square := false) -> bool:
 	if p.x < 2.0 or p.y < 2.0 or p.x > ground.size.x - 2.0 or p.y > ground.size.y - 2.0 or (not on_square and ground.space_at(p) >= 0):
 		return false
@@ -100,7 +101,7 @@ func _free(p: Vector2, r: float, by := 0.9, on_square := false) -> bool:
 		var q := (p - (h["c"] as Vector2)).rotated(-float(h["a"]))
 		if absf(q.x) < float(h["w"]) * 0.5 + r and absf(q.y) < float(h["d"]) * 0.5 + r:
 			return false
-	for w in ground.ways:
+	for w in ground.ways_before:
 		if (w["box"] as Rect2).grow(r + by).has_point(p) and houses._off(w["line"], p, false) < float(w["w"]) * 0.5 + r + by:
 			return false
 	for w: Dictionary in _broad:
@@ -156,9 +157,9 @@ func _trees() -> void:
 		for x in range(4, int(ground.size.x) - 3, 5):
 			var p := Vector2(x, z) + Vector2(_rng.randf_range(-2, 2), _rng.randf_range(-2, 2))
 			var chance := _rng.randf()
-			var wet := ground.water_at(p)
+			var wet := ground.water_before(p)
 			var thick := _thick.get_noise_2dv(p)
-			if wet > -1.6 and wet < 2.4 and ground.height(p) > -1.7:
+			if wet > -1.6 and wet < 2.4:
 				if chance < 0.55 + thick and _apart(p, 9.5) and _free(p, 2.2, 1.4):
 					_tree(CYPRESSES[_rng.randi() % 3], p, _rng.randf_range(0.82, 1.2), 1.5)
 			elif wet < -4.0 and chance < 0.42 + thick * 1.2 and _apart(p, 10.5) and _free(p, 2.6, 1.2):
@@ -167,11 +168,11 @@ func _trees() -> void:
 	var m := float(TownGround.MARGIN)
 	for i in 420:
 		var p := Vector2(_rng.randf_range(-m, ground.size.x + m), _rng.randf_range(-m, ground.size.y + m))
-		if Rect2(Vector2.ONE * -3.0, ground.size + Vector2.ONE * 6.0).has_point(p) or ground.water_at(p) > 3.0 or not _apart(p, 8.5):
+		if Rect2(Vector2.ONE * -3.0, ground.size + Vector2.ONE * 6.0).has_point(p) or ground.water_before(p) > 3.0 or not _apart(p, 8.5):
 			continue
-		if ground.ways.any(func(w: Dictionary) -> bool: return (w["box"] as Rect2).grow(4.0).has_point(p) and houses._off(w["line"], p, false) < float(w["w"]) * 0.5 + 3.5):
+		if ground.ways_before.any(func(w: Dictionary) -> bool: return (w["box"] as Rect2).grow(4.0).has_point(p) and houses._off(w["line"], p, false) < float(w["w"]) * 0.5 + 3.5):
 			continue
-		_tree(CYPRESSES[_rng.randi() % 3] if ground.water_at(p) > -4.0 or _rng.randf() < 0.4 else OAKS[_rng.randi() % 2], p, _rng.randf_range(0.9, 1.45), 0.0)
+		_tree(CYPRESSES[_rng.randi() % 3] if ground.water_before(p) > -4.0 or _rng.randf() < 0.4 else OAKS[_rng.randi() % 2], p, _rng.randf_range(0.9, 1.45), 0.0)
 
 
 func _apart(p: Vector2, by: float) -> bool:
@@ -180,7 +181,117 @@ func _apart(p: Vector2, by: float) -> bool:
 
 func _tree(model: String, p: Vector2, big: float, solid: float) -> void:
 	trees.append(p)
-	houses.wear(_stand(model, "grey", p, ground.height(p), _rng.randf() * TAU, big, solid * big), _tree_paint, _tree_ink)
+	var turn := _rng.randf() * TAU
+	if not _taken(p, solid > 0.0):
+		houses.wear(_stand(model, "grey", p, ground.top(p), turn, big, solid * big), _tree_paint, _tree_ink)
+
+
+## A place that a pond, the estuary, a cliff or a late path has now. The rest of the trees stay where they always stood, because scenes are framed by them.
+func _taken(p: Vector2, solid: bool) -> bool:
+	if ground.water_at(p) > maxf(2.4, ground.water_before(p) + 0.01) or ground.water_at(p) > -1.0 and ground.water_before(p) < -1.0 or ground.off_late(p) < 2.0:
+		return true
+	for rock in ground.rocks:
+		var d := rock.inside(p)
+		if d > -TownRock.OUT - 1.5 and d < 1.5:
+			return true
+		if solid and rock.hollow(p).x > -3.0:   # its trunk is solid at every height by the plan
+			return true
+		if d > 0.0 and (rock.bare(p) or rock.climbs.any(func(w: Dictionary) -> bool: return p.distance_to(w["line"][-1]) < 9.0)):
+			return true
+		if not rock.brook.is_empty() and p.distance_to(rock.brook["to"]) < 9.0:
+			return true
+	return false
+
+
+# --- Ponds, the estuary, the cliff ------------------------------------------------------------------------------------------------------
+
+## What grows and stands by the landscape added after the town was dressed. It draws its own numbers, so nothing else moves.
+func _landscape() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 377
+	for q in ground.ponds:
+		if not q.has("to"):
+			_pond_lilies(q, rng)
+	for z in range(4, int(ground.size.y) - 3, 5):   # cypresses at the water's new edge
+		for x in range(3, int(ground.size.x) - 3, 5):
+			var p := Vector2(x, z) + Vector2(rng.randf_range(-2, 2), rng.randf_range(-2, 2))
+			var pick := rng.randi() % 3
+			var turn := rng.randf() * TAU
+			var big := rng.randf_range(0.8, 1.15)
+			var wet := ground.water_at(p)
+			if wet < -1.6 or wet > 1.2 or ground.water_before(p) > -2.0 or rng.randf() > 0.4 or not _apart(p, 8.0) or not _free(p, 2.0, 1.3) or ground.off_late(p) < 3.3:
+				continue
+			if ground.rocks.any(func(rock: TownRock) -> bool: return rock.inside(p) > -9.0):
+				continue
+			trees.append(p)
+			houses.wear(_stand(CYPRESSES[pick], "grey", p, ground.height(p), turn, big, 1.5 * big), _tree_paint, _tree_ink)
+	var piles: Array[Transform3D] = []
+	for w in ground.ways:
+		if w["over"] != "bridge":
+			continue
+		var s := 3.0
+		while s < float(w["at"][-1]) - 2.0:   # piles under a road that has water below it now
+			for k: float in [1.0, -1.0]:
+				var here := ways._along(w, s)
+				var p := (here["p"] as Vector2) + (here["side"] as Vector2) * k * (float(w["w"]) * 0.5 + 0.05)
+				if ground.water_at(p) > 0.8:
+					piles.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * 1.35), Vector3(p.x, 0.0, p.y)))
+			s += 5.5
+	_many(houses.mesh("stake"), houses.paint("grey"), piles, 110.0)
+	var lights: Array[Transform3D] = []
+	for rock in ground.rocks:
+		for j in rock.jars():
+			var at := Vector3(j["at"].x, float(j["y"]), j["at"].y)
+			houses.stand("crate", "grey", at, rng.randf(), 0.75)
+			houses.stand("jar_lamp", "grey", at + Vector3.UP * 1.2, rng.randf(), 1.5)
+			lights.append(Transform3D(Basis(), at + Vector3.UP * 0.86))
+		for w in rock.climbs:   # somewhere to sit at the top, looking back over the town
+			var seat := _lookout(rock, w)
+			houses.stand("bench", "grey", Vector3(seat.x, rock.top(seat), seat.y), 0.0, 1.1)
+			houses.stand("lamp_post", "grey", Vector3(seat.x + 1.9, rock.top(seat), seat.y - 0.2), 0.0, 1.1)
+	if not lights.is_empty():
+		var halo := PlankHouses.halo()
+		_many(halo, halo.material, lights, 60.0)
+
+
+## A few metres along the edge from where the climb comes up, 1.6 m in.
+func _lookout(rock: TownRock, w: Dictionary) -> Vector2:
+	var line: PackedVector2Array = w["line"]
+	var p := line[-1] + Vector2(-7.0, 0.0)
+	var into := (line[-1] - line[-6]).normalized()
+	while rock.inside(p) > 2.0:
+		p -= into * 0.25
+	return p
+
+
+func _pond_lilies(q: Dictionary, rng: RandomNumberGenerator) -> void:
+	var m := _lily.duplicate() as ShaderMaterial
+	m.set_shader_parameter("level", q["h"])
+	var pads: Array[Transform3D] = []
+	var pad_more: Array[Array] = []
+	var blooms: Array[Transform3D] = []
+	var bloom_more: Array[Array] = []
+	var falls := ground.rocks.filter(func(rock: TownRock) -> bool: return not rock.brook.is_empty())
+	var box := TownGround._box(q["line"], 0.0)
+	for i in int(box.get_area() / 14.0):
+		var c := box.position + Vector2(rng.randf(), rng.randf()) * box.size
+		for k in rng.randi_range(4, 11):
+			var p := c + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * 2.2
+			var r := rng.randf_range(0.2, 0.5)
+			var more := [Color(ground.height(p), rng.randf(), 0, 0), PADS[rng.randi() % PADS.size()].srgb_to_linear()]
+			var turn := rng.randf() * TAU
+			var bloom := rng.randf() < 0.2
+			if ground.water_at(p) < 0.9 or falls.any(func(rock: TownRock) -> bool: return p.distance_to(rock.brook["to"]) < 6.0):
+				continue
+			pads.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(r, 1.0, r)), Vector3(p.x, 0.0005 * k, p.y)))
+			pad_more.append(more)
+			if bloom:
+				blooms.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * (0.14 + r * 0.2)), Vector3(p.x, 0.0, p.y)))
+				bloom_more.append([more[0], BLOOMS[k % BLOOMS.size()].srgb_to_linear()])
+	if not pads.is_empty():
+		_many(_pad_mesh(), m, pads, 75.0, pad_more)
+	if not blooms.is_empty():
+		_many(_bloom_mesh(), m, blooms, 75.0, bloom_more)
 
 
 # --- Things left about -----------------------------------------------------------------------------------------------------------------
@@ -217,8 +328,10 @@ func _left_about() -> void:
 			for side: float in ([1.0, -1.0] if _rng.randf() < 0.5 else [-1.0, 1.0]):
 				var out := (here["side"] as Vector2) * side
 				var p := (here["p"] as Vector2) + out * maxf(float(w["w"]) * 0.5 + 1.5, 0.0)
-				if ground.water_at(p) < -1.5 and _free(p, 0.8, 0.5):
-					_leave(["flower_boat", "bench", "barrels", "net_rack", "crates"][_rng.randi() % 5], p, ground.height(p), PI * 0.5 - (-out).angle())
+				if ground.water_before(p) < -1.5 and _free(p, 0.8, 0.5):
+					var what: String = ["flower_boat", "bench", "barrels", "net_rack", "crates"][_rng.randi() % 5]
+					if not _taken(p, true):
+						_leave(what, p, ground.height(p), PI * 0.5 - (-out).angle())
 					break
 			s += _rng.randf_range(13.0, 24.0)
 

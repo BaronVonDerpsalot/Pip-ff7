@@ -66,10 +66,8 @@ says steps can overlap. Anything over one session inside a step is still cut int
 - **Landscape before houses** (the user, 2026-12-28: "we need more than just houses. Natural landscape needs to be worked into a map"). Give
   each district a few natural features, picked to suit it: ponds, an estuary, creeks, rock formations, cliffs, caves. Lay them out first and let
   the streets bend round them. Suggested: each one gives Pip a reason to go there, such as a view, a short cut, somebody to meet or something hidden.
-  - The map tool can draw water, mud, creeks and high ground today. High ground comes out as a smooth hill, never a cliff face.
-  - It can't yet draw cliffs, rocks or caves, or a pond that stays put while the tide moves (there is one water level). The first
-    district that wants one adds it to the tool and the ground code, for every district after it.
-  - A cave needs its own floor and roof as solid pieces: Pip can already walk under things, but the ground itself has one height at each spot.
+  - The ground code can do all of these since The Divide got its cliff, cave, waterfall, ponds and estuary: `town-land.md`.
+  - The map tool draws water, mud, creeks and smooth high ground. Ponds, streams and cliffs are written into the map file by a script for now.
 - Every shape holds a lap, whether or not it will ever have a race (`town-map.md`, "Every district holds a lap"). Firm for
   Tidesend, the default for later parts.
 - Anything that changes the ground, such as the tide, is drawn in from the start.
