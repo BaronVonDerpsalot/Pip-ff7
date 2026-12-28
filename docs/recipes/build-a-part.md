@@ -215,12 +215,12 @@ An empty box means nobody knows yet, so don't copy that thing into a second dist
 |---|---|---|
 | Walking from one district into the next with no loading | 6 | |
 | The road out of The Divide: its length and its three clearings | 6 | |
-| Fights on that road: foes he can see, sneaking past, the battle itself | 6, 8 | |
-| The Divide's landscape: cliff, cave, waterfall, ponds, estuary | 3 | |
+| Fights on that road: foes he can see, sneaking past, the battle itself | 6, 8 | Good, 28 Dec |
+| The Divide's landscape: cliff, cave, waterfall, ponds, estuary | 3 | Tweak, 28 Dec: reed isles hard to find, the lookout bench can't be sat on; the rest praised |
 | Posy's cart: being called over, the shop, clothes on Pip | 5 | |
 | Tad's voice, and his talk coming out with the story | 5 | |
 | The sound mix: one voice at a time, music under it | 5 | |
-| The Divide as a whole: is it ready to copy? | 5 | No, 28 Dec (jammed gate, places he couldn't reach) |
+| The Divide as a whole: is it ready to copy? | 5 | No, 28 Dec (the Heron's stall blocks the bridge) |
 
 ## Open for the user
 Ask at step 1, once per part. Answers go in `DECISIONS.md`, not here.
