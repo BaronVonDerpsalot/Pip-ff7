@@ -2,6 +2,7 @@
 	"no": 200,
 	"first": 400,
 	"who": "me",
+	"stop": "title",
 	"title": "Pad button letters",
 	"look": [
 		"Options > Controls > Pad buttons. Try Auto, Xbox and Nintendo / SNES.",

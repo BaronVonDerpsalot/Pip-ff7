@@ -1,6 +1,7 @@
 {
 	"no": 202,
 	"who": "me",
+	"stop": "title",
 	"title": "Pip shows the QR code and the film",
 	"look": [
 		"Title, Extras, Pip's funny square: he carries the card in. Scan it with your phone (blank until christine_qr.png is there).",

@@ -2,6 +2,7 @@
 	"no": 171,
 	"first": 30,
 	"who": "benefit",
+	"stop": "title",
 	"title": "Title screen: the game's music, and a picture at once",
 	"look": [
 		"Save here, quit, and start the game again. The music should be the downloaded tracks, not the lullaby.",

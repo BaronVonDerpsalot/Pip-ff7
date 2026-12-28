@@ -1,8 +1,10 @@
 class_name ReviewList
 extends CanvasLayer
 ## The in-game review list: what is waiting for the user's eye or ear, one press from the place to judge it.
-## V, or R3 (click the right stick, once L3 + R3 has unlocked the debug things), opens the list; picking a row jumps there with the story set up and says what
-## to look for; V / R3 again takes the verdict (good, needs work, skip) with a screenshot. Items are one file each
+## V, or R3 (click the right stick, once L3 + R3 has unlocked the debug things), opens the list of stops: a fight, a
+## part of town, a subject. A stop holds everything that can be judged from there. Picking an item jumps there with the
+## story set up and says what to look for; V / R3 again takes the verdict (good, needs work, skip) with a screenshot,
+## then shows the rest of the stop. Whatever isn't judged stays on the list. Items are one file each
 ## in data/review/, so every job adds its own. Verdicts go to `review-results/` in the Pip FF7 folder, beside the
 ## repo. Jumping runs on a scratch game: the real run is put back afterwards and the real save slots are never
 ## written. Off in Christine's copy (DebugMenu.enabled). Recipe: docs/recipes/review-list.md.
@@ -13,7 +15,7 @@ const PAD_BUTTON := JOY_BUTTON_RIGHT_STICK
 const SANDBOX := "user://review/saves/"
 const TITLE_SCENE := "res://scenes/title_screen.tscn"
 const WORLD := "res://scenes/wickwater_3d.tscn"
-const PROMPT_SECONDS := 16.0
+const CARD_WIDTH := 500.0  # the what-to-look-for card, small in the bottom right
 const ROWS_SHOWN := 10
 ## Who has to judge an item, its "who", in list order. One without it counts as "benefit".
 const GROUPS: Array[String] = ["me", "benefit", "probably", "claude"]
@@ -22,7 +24,36 @@ const GROUP_NAMES := {"first": "Most pressing, then your first hour", "me": "Nee
 const REASONS: Array[String] = ["Looks wrong", "Sounds wrong", "Feels wrong", "It's broken", "Just needs work"]
 const WORDS := {"good": "Good", "work": "Needs work", "skip": "Skipped"}
 
-enum Page { CLOSED, LIST, VERDICT, REASON, NOTE }
+## Where items are judged from, an item's "stop", and what the list calls it. One with none, or an unknown one, is
+## under OTHER. The list shows stops in the order of their most pressing item.
+const STOPS := {
+	"road": "The Strand road and its fights",
+	"tad": "Tad, Posy and the garage",
+	"divide_town": "The Divide: the town and its people",
+	"divide_race": "The Divide: the race and the gate quest",
+	"talk": "Who says what, and how it sounds",
+	"title": "Title, menus and controls",
+	"marsh": "The marsh",
+	"valley": "The valley road into Wickwater",
+	"market": "Market Square",
+	"bluebells": "The bluebells",
+	"quests": "Side quests and who gives them",
+	"festival": "The festival, the visitors and the road out",
+	"finale": "The finale and the night after",
+	"rooms": "Rooms you can walk into",
+	"games": "Minigames",
+	"lake_and_races": "The lake, the Rec and the barrows",
+	"surprises": "Surprises and things to poke",
+	"sounds": "Music and sounds about town",
+	"looks": "Villagers, models and how Pip moves",
+	"world": "Streets, grass and landmarks",
+}
+const OTHER := "other"
+const OTHER_NAME := "Not sorted yet"
+## A second item is "here" if it starts this near to where the last jump landed, set up the same way.
+const HERE_M := 40.0
+
+enum Page { CLOSED, LIST, STOP, VERDICT, REASON, NOTE }
 
 ## Tests point this somewhere else; "" finds the Pip FF7 folder (results_dir).
 static var store := ""
@@ -31,12 +62,15 @@ static var _current: ReviewList
 var page := Page.CLOSED
 ## The item being looked at, waiting for its verdict ({}: none).
 var item := {}
+## The stop whose sheet is up, or was last ("": none).
+var stop := ""
+var _judged := {}  # id -> verdict given since the game started, so a stop's sheet keeps them in sight
+var _at_jump := {}  # the "jump" of the item last gone to, while the scratch run is on
 var _kept := {}  # the real run while a scratch one is on
 var _rows: Array[Dictionary] = []  # {"text", "note", "do": Callable}
 var _sel := 0
 var _was_paused := false
 var _shot: Image
-var _prompt_left := 0.0
 var _hold := 0.0  # seconds before the prompt shows
 var _followed := false  # the item's quest is still under way, so say when it's over
 
@@ -44,7 +78,6 @@ var _window: PanelContainer
 var _list: VBoxContainer
 var _prompt: PanelContainer
 var _prompt_text: Label
-var _strip: Label
 var _badge: Label
 var _nav: MenuNav
 var _edit: LineEdit
@@ -157,6 +190,47 @@ static func pending() -> Array[Dictionary]:
 	return out + skipped
 
 
+static func stop_of(it: Dictionary) -> String:
+	var id := String(it.get("stop", ""))
+	return id if STOPS.has(id) else OTHER
+
+
+static func stop_name(id: String) -> String:
+	return String(STOPS.get(id, OTHER_NAME))
+
+
+## What is pending, gathered by stop: {"id", "name", "items"}. A stop's place is that of its most pressing item.
+static func stops() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var by_id := {}
+	for it in pending():
+		var id := stop_of(it)
+		if not by_id.has(id):
+			by_id[id] = {"id": id, "name": stop_name(id), "items": []}
+			out.append(by_id[id])
+		(by_id[id]["items"] as Array).append(it)
+	return out
+
+
+## Whether what `j` needs is already set up and in reach after going to `there`.
+static func covered(j: Dictionary, there: Dictionary) -> bool:
+	if there.is_empty() or j.has("game") or there.has("game") or j.has("checks"):
+		return false
+	for key: String in ["scene", "chapter", "district", "marsh_3d", "entry"]:
+		if str(j.get(key, "")) != str(there.get(key, "")):
+			return false
+	var has: Dictionary = there.get("flags", {})
+	var wants: Dictionary = j.get("flags", {})
+	for flag: String in wants:
+		if str(has.get(flag, "")) != str(wants[flag]):
+			return false
+	var a: Array = j.get("at", [])
+	var b: Array = there.get("at", [])
+	if a.size() == 2 and b.size() == 2:
+		return Vector2(a[0], a[1]).distance_to(Vector2(b[0], b[1])) <= HERE_M
+	return a.size() == b.size()
+
+
 static func record(it: Dictionary, verdict: String, reason := "", note := "", shot: Image = null, scene := "", spot := "") -> void:
 	var folder := results_dir()
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -202,7 +276,9 @@ func jump(it: Dictionary) -> void:
 		MinigameLink.drop()
 	_keep()
 	item = it
+	stop = stop_of(it)
 	var j: Dictionary = it.get("jump", {})
+	_at_jump = j
 	SaveGame.new_game()
 	_set_up(j)
 	_show_prompt()
@@ -352,6 +428,7 @@ func _restore() -> void:
 	SaveGame.folder = _kept["folder"]
 	SaveGame.last_slot = _kept["slot"]
 	ViewPrefs.marsh_for_now = false
+	_at_jump = {}
 	QuestNudge.focus.clear()
 	QuestNudge.people = {}
 	QuestNudge.look_at([])
@@ -392,30 +469,54 @@ func _open(which: Page) -> void:
 	var title := ""
 	match which:
 		Page.LIST:
-			var waiting := pending()
-			title = "To review: %d" % waiting.size() if not waiting.is_empty() else "Nothing left to review"
 			var all := results()
-			var counts := {}
-			for it in waiting:
-				var head := "Skipped" if verdict_of(it, all) == "skip" else group_of(it)
-				counts[head] = int(counts.get(head, 0)) + 1
-			for it in waiting:
-				var head := "Skipped" if verdict_of(it, all) == "skip" else group_of(it)
-				var mark := "  (skipped)" if verdict_of(it, all) == "skip" else ""
-				_rows.append({"text": named(it) + mark, "note": "\n".join(PackedStringArray(it.get("look", []))),
-						"do": jump.bind(it), "head": "%s (%d)" % [GROUP_NAMES.get(head, head), counts[head]]})
+			var count := 0
+			for group in stops():
+				var its: Array = group["items"]
+				count += its.size()
+				var names := PackedStringArray()
+				for it: Dictionary in its.slice(0, 4):
+					names.append(named(it))
+				if its.size() > 4:
+					names.append("and %d more" % (its.size() - 4))
+				var skipped := its.filter(func(it: Dictionary) -> bool: return verdict_of(it, all) == "skip").size()
+				var mark := "  (%d skipped)" % skipped if skipped > 0 else ""
+				_rows.append({"text": "%s: %d%s" % [group["name"], its.size(), mark], "note": "\n".join(names),
+						"do": _open_stop.bind(group["id"]), "stop": group["id"]})
+			title = "To review: %d" % count if count > 0 else "Nothing left to review"
 			if not _kept.is_empty():
 				_rows.append({"text": "Finish reviewing", "note": "Back to where you were. Your save hasn't been touched.", "do": finish})
 			_rows.append({"text": "Close", "note": "", "do": _close})
+		Page.STOP:
+			var all := results()
+			var left := 0
+			for it in _on_stop(stop):
+				var verdict := verdict_of(it, all)
+				if verdict == "" or verdict == "skip":
+					left += 1
+				var mark := "" if verdict == "" else "  (%s)" % String(WORDS.get(verdict, verdict)).to_lower()
+				if verdict == "" and covered(it.get("jump", {}), _at_jump):
+					mark = "  (here)"
+				_rows.append({"text": named(it) + mark, "note": "\n".join(PackedStringArray(it.get("look", []))),
+						"do": _pick.bind(it), "id": it["id"], "open": verdict == ""})
+			title = "%s: %d to judge" % [stop_name(stop), left]
+			_rows.append({"text": "All the stops", "note": "", "do": _open.bind(Page.LIST)})
+			_rows.append({"text": "Close", "note": "Carry on looking. V / R3 brings this back.", "do": _close})
 		Page.VERDICT:
 			title = named(item)
 			var look := "\n".join(PackedStringArray(item.get("look", [])))
+			var there := _is_there(item)
+			var go := {"text": "Start it again" if there else "Take me there", "note": look, "do": jump.bind(item)}
+			if not there:
+				_rows.append(go)
 			_rows.append({"text": "Good", "note": look, "do": _decide.bind("good")})
 			_rows.append({"text": "Needs work", "note": look, "do": _open.bind(Page.REASON)})
 			_rows.append({"text": "Skip for now", "note": look, "do": _decide.bind("skip")})
-			_rows.append({"text": "Keep looking", "note": look, "do": _close})
-			_rows.append({"text": "Start it again", "note": "Back to the start of this one.", "do": jump.bind(item)})
-			_rows.append({"text": "Back to the list", "note": "", "do": _open.bind(Page.LIST)})
+			if there:
+				_rows.append({"text": "Keep looking", "note": look, "do": _close})
+				_rows.append(go)
+			_rows.append({"text": "Others at this stop", "note": "Judge any of them, in any order.", "do": _open_stop.bind(stop_of(item))})
+			_rows.append({"text": "All the stops", "note": "", "do": _open.bind(Page.LIST)})
 		Page.REASON:
 			title = "What's wrong?"
 			for reason in REASONS:
@@ -439,36 +540,106 @@ func _draw(title: String) -> void:
 		_edit.grab_focus()
 		return
 	var first := clampi(_sel - ROWS_SHOWN + 1, 0, maxi(0, _rows.size() - ROWS_SHOWN))
-	var head := ""
 	for i in range(first, mini(first + ROWS_SHOWN, _rows.size())):
-		var its := String(_rows[i].get("head", ""))
-		if its != head and its != "":
-			_list.add_child(_text(its, 30, Color(0.55, 0.85, 0.65)))
-		head = its
 		_list.add_child(_text(("►  " if i == _sel else "     ") + String(_rows[i]["text"]), 40,
 				Color(1.0, 0.87, 0.45) if i == _sel else Color.WHITE))
 	var note := String(_rows[_sel]["note"]) if _sel < _rows.size() else ""
 	if note != "":
 		_list.add_child(HSeparator.new())
 		_list.add_child(_text(note, 32, Color(0.82, 0.9, 1.0)))
-	var jumps := "Left / right jumps a group.   " if page == Page.LIST else ""
-	_list.add_child(_text("Talk / Enter / A picks.   " + jumps + "Esc / B closes.", 24, Color(0.65, 0.7, 0.8)))
+	var jumps := "Left / right changes stop.   " if page == Page.STOP else ""
+	_list.add_child(_text("Talk / Enter / A picks.   " + jumps + ("Esc / B closes." if page == Page.LIST else "Esc / B goes back."), 24, Color(0.65, 0.7, 0.8)))
+
+
+## Esc / B: a step up, and out from the top.
+func _back() -> void:
+	match page:
+		Page.STOP:
+			var from := stop
+			_open(Page.LIST)
+			for i in _rows.size():
+				if _rows[i].get("stop", "") == from:
+					_sel = i
+			_draw(_title())
+		Page.REASON:
+			_open(Page.VERDICT)
+		Page.VERDICT when _at_jump.is_empty() or item.get("jump", {}) != _at_jump:
+			_open_stop(stop_of(item))
+		_:
+			_close()
 
 
 func _close() -> void:
 	if page == Page.CLOSED:
 		return
+	if page in [Page.VERDICT, Page.REASON, Page.NOTE] and not item.is_empty() and not _is_there(item):
+		item = {}  # only read about, never gone to
 	page = Page.CLOSED
 	_window.visible = false
 	get_tree().paused = _was_paused
+
+
+## A stop's items: the pending ones, and those judged this time, so a verdict can be changed.
+func _on_stop(id: String) -> Array[Dictionary]:
+	var all := results()
+	var out: Array[Dictionary] = []
+	for it in items():
+		var verdict := verdict_of(it, all)
+		if stop_of(it) == id and (verdict == "" or verdict == "skip" or _judged.has(it["id"])):
+			out.append(it)
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _rank(a) < _rank(b))
+	return out
+
+
+## The place an item would have in the list whatever its verdict, so rows don't move as they are judged.
+static func _rank(it: Dictionary) -> Array:
+	var first := int(it.get("first", 0)) if it.has("first") else 0
+	var who := -1 if it.has("first") else GROUPS.find(who_of(it))
+	return [who, first, int(it.get("order", 1000)), String(it["id"])]
+
+
+## Whether the game is set up for `it` now: gone to, or covered by where the last jump landed.
+func _is_there(it: Dictionary) -> bool:
+	var j: Dictionary = it.get("jump", {})
+	return not _at_jump.is_empty() and (j == _at_jump or covered(j, _at_jump))
+
+
+## The sheet for a stop, with the cursor on the first item still to judge.
+func _open_stop(id: String) -> void:
+	stop = id
+	if not item.is_empty() and not _is_there(item):
+		item = {}
+	_open(Page.STOP)
+	for i in _rows.size():
+		if _rows[i].get("open", false):
+			_sel = i
+			break
+	_draw(_title())
+
+
+func _pick(it: Dictionary) -> void:
+	item = it
+	if not _is_there(it):
+		_shot = null  # nothing on screen is of this one
+	_open(Page.VERDICT)
+
+
+func _title() -> String:
+	return (_list.get_child(0) as Label).text
 
 
 func _decide(verdict: String, reason := "", note := "") -> void:
 	var scene := get_tree().current_scene
 	record(item, verdict, reason, note, _shot, scene.scene_file_path if scene != null else "",
 			str(SaveGame.spot_of(scene).get("position", "")))
+	_judged[item["id"]] = verdict
+	var at := stop_of(item)
 	item = {}
-	_open(Page.LIST)
+	var all := results()
+	if _on_stop(at).any(func(it: Dictionary) -> bool: return verdict_of(it, all) == ""):
+		_open_stop(at)
+	else:
+		_open(Page.LIST)
 
 
 ## V / R3: the verdict on what's being looked at, or else the list.
@@ -479,35 +650,63 @@ func _toggle() -> void:
 	if ScreenChanger.busy or OptionsMenu.is_open() or DebugMenu.is_showing():
 		return
 	if item.is_empty():
+		var scene := get_tree().current_scene
+		# Back at a stop with things still to judge: its sheet, with a picture of what is on screen for "needs work".
+		var at_stop := not _kept.is_empty() and stop != "" and scene != null and scene.scene_file_path != TITLE_SCENE \
+				and stops().any(func(g: Dictionary) -> bool: return g["id"] == stop)
+		if at_stop:
+			await _take_shot()
 		if PauseMenu.is_open:
 			PauseMenu.close()
-		_open(Page.LIST)
+		if page != Page.CLOSED:
+			return
+		if at_stop:
+			_open_stop(stop)
+		else:
+			_open(Page.LIST)
 		return
-	_prompt_left = 0.0
-	_prompt.visible = false
-	_strip.visible = false
-	if DisplayServer.get_name() != "headless":
-		await RenderingServer.frame_post_draw  # the picture is of the game, without this list's own words
-		await RenderingServer.frame_post_draw
-		_shot = get_viewport().get_texture().get_image()
+	await _take_shot()
 	if PauseMenu.is_open:  # after the picture, or it shows the menu half faded out
 		PauseMenu.close()
 	if page == Page.CLOSED:
 		_open(Page.VERDICT)
 
 
+## The picture is of the game, without this list's own words.
+func _take_shot() -> void:
+	_prompt.visible = false
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		_shot = get_viewport().get_texture().get_image()
+
+
+## The other unjudged items of this stop that need nothing more than what is already set up.
+func _also_here() -> Array[Dictionary]:
+	var all := results()
+	return _on_stop(stop_of(item)).filter(func(it: Dictionary) -> bool:
+		return it["id"] != item["id"] and verdict_of(it, all) == "" and covered(it.get("jump", {}), _at_jump))
+
+
 func _show_prompt() -> void:
 	var lines := PackedStringArray([named(item)])
 	for l: String in item.get("look", []):
-		lines.append(l)
+		lines.append("• " + l)
+	var near := _also_here()
+	if not near.is_empty():
+		var names := PackedStringArray()
+		for it: Dictionary in near.slice(0, 3):
+			names.append(named(it))
+		if near.size() > 3:
+			names.append("%d more" % (near.size() - 3))
+		lines.append("While you're here: %s." % ", ".join(names))
 	_followed = QuestNudge.following()
 	_prompt_says(lines)
 
 
 func _prompt_says(lines: PackedStringArray) -> void:
-	lines.append("Press V or click the right stick (R3) when you've seen it.")
+	lines.append("V / R3 to judge it")
 	_prompt_text.text = "\n".join(lines)
-	_prompt_left = PROMPT_SECONDS
 	_hold = float(item.get("hold", 0.0))
 
 
@@ -517,10 +716,9 @@ func _ready() -> void:
 	layer = 118
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_prompt = _panel()
-	_prompt.position = Vector2(360, 30)
-	_prompt.custom_minimum_size = Vector2(1200, 0)
-	_prompt_text = _text("", 34, Color.WHITE)
-	_prompt_text.custom_minimum_size = Vector2(1150, 0)
+	(_prompt.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(12)
+	_prompt_text = _text("", 22, Color.WHITE)
+	_prompt_text.custom_minimum_size = Vector2(CARD_WIDTH, 0)
 	_prompt.add_child(_prompt_text)
 	_window = _panel()
 	_window.position = Vector2(410, 60)
@@ -528,8 +726,6 @@ func _ready() -> void:
 	_list = VBoxContainer.new()
 	_list.custom_minimum_size = Vector2(1050, 0)
 	_window.add_child(_list)
-	_strip = _outlined(28)
-	_strip.position = Vector2(30, 950)
 	_badge = _outlined(36)
 	_badge.position = Vector2(30, 1010)
 	_nav = MenuNav.new()
@@ -579,19 +775,16 @@ func _process(delta: float) -> void:
 	var on_title := scene != null and scene.scene_file_path == TITLE_SCENE
 	var talking := DialogueBox.is_open(get_tree())  # it can sit where the prompt would
 	var shows := not item.is_empty() and page == Page.CLOSED and not talking and not ScreenChanger.busy
-	if shows:
-		if _hold > 0.0:
-			_hold -= delta
-		else:
-			_prompt_left -= delta
+	if shows and _hold > 0.0:
+		_hold -= delta
 	if shows and _followed and not QuestNudge.following():
 		_followed = false
 		_prompt_says(PackedStringArray([named(item), "That's the end of this one."]))
 		_hold = 0.0
-	_prompt.visible = shows and _hold <= 0.0 and _prompt_left > 0.0
-	_strip.visible = page == Page.CLOSED and not item.is_empty() and not _prompt.visible and not ScreenChanger.busy and _hold <= 0.0
-	if _strip.visible:
-		_strip.text = "Reviewing: %s.   V / R3 to judge it" % named(item)
+	_prompt.visible = shows and _hold <= 0.0
+	if _prompt.visible:  # the text wraps a frame after it changes, so the corner is found again each time
+		_prompt.reset_size()
+		_prompt.position = _prompt.get_viewport_rect().size - _prompt.size - Vector2(20, 20)
 	var was := _badge.visible
 	_badge.visible = on_title and page == Page.CLOSED and item.is_empty() and DebugMenu.unlocked
 	if _badge.visible and not was:
@@ -600,16 +793,12 @@ func _process(delta: float) -> void:
 		_badge.visible = n > 0
 
 
-## The first row of the next group (step 1) or of this or the last one (step -1), round and round.
-func _group_row(step: int) -> int:
-	var starts: Array[int] = []
-	for i in _rows.size():
-		if i == 0 or _rows[i].get("head", "") != _rows[i - 1].get("head", ""):
-			starts.append(i)
-	var on := starts.filter(func(i: int) -> bool: return i > _sel if step > 0 else i < _sel)
-	if on.is_empty():
-		return starts[0] if step > 0 else starts[-1]
-	return on[0] if step > 0 else on[-1]
+## The next stop's sheet (step 1) or the last one's (step -1), round and round.
+func _turn_stop(step: int) -> void:
+	var ids := stops().map(func(g: Dictionary) -> String: return g["id"])
+	if not ids.is_empty():
+		var at := ids.find(stop)
+		_open_stop(ids[wrapi(at + step, 0, ids.size()) if at >= 0 else 0])
 
 
 func _on_moved(dir: Vector2i, _repeated: bool) -> void:
@@ -617,13 +806,14 @@ func _on_moved(dir: Vector2i, _repeated: bool) -> void:
 		return
 	if dir.y != 0:
 		_sel = wrapi(_sel + dir.y, 0, _rows.size())
-	elif page == Page.LIST:
-		_sel = _group_row(dir.x)
+	elif page == Page.STOP:
+		_turn_stop(dir.x)
+		MenuSound.play(MenuSound.Kind.MOVE)
+		return
 	else:
 		return
 	MenuSound.play(MenuSound.Kind.MOVE)
-	var title := (_list.get_child(0) as Label).text
-	_draw(title)
+	_draw(_title())
 
 
 func _input(event: InputEvent) -> void:
@@ -650,4 +840,4 @@ func _input(event: InputEvent) -> void:
 		(_rows[_sel]["do"] as Callable).call()
 	elif MenuNav.is_back(event):
 		MenuSound.play(MenuSound.Kind.BACK)
-		_close()
+		_back()
