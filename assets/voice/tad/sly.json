@@ -1,0 +1,125 @@
+{
+"kind": "phrases",
+"units": [
+{
+"s": 0.0,
+"e": 0.635,
+"question": false
+},
+{
+"s": 0.935,
+"e": 1.6505,
+"question": false
+},
+{
+"s": 1.9505,
+"e": 2.712,
+"question": false
+},
+{
+"s": 3.012,
+"e": 4.3727,
+"question": false
+},
+{
+"s": 4.6727,
+"e": 6.2449,
+"question": false
+},
+{
+"s": 6.5449,
+"e": 8.4416,
+"question": false
+},
+{
+"s": 8.7416,
+"e": 11.0067,
+"question": false
+},
+{
+"s": 11.3067,
+"e": 13.4594,
+"question": false
+},
+{
+"s": 13.7594,
+"e": 15.5315,
+"question": false
+},
+{
+"s": 15.8315,
+"e": 19.1024,
+"question": false
+},
+{
+"s": 19.4024,
+"e": 22.0789,
+"question": false
+},
+{
+"s": 22.3789,
+"e": 25.4002,
+"question": false
+},
+{
+"s": 25.7002,
+"e": 29.5161,
+"question": false
+},
+{
+"s": 29.8161,
+"e": 33.5179,
+"question": false
+},
+{
+"s": 33.8179,
+"e": 37.2996,
+"question": false
+},
+{
+"s": 37.5996,
+"e": 41.8392,
+"question": false
+},
+{
+"s": 42.1392,
+"e": 46.3449,
+"question": false
+},
+{
+"s": 46.6449,
+"e": 50.9253,
+"question": false
+},
+{
+"s": 51.2253,
+"e": 52.0903,
+"question": true
+},
+{
+"s": 52.3903,
+"e": 53.1978,
+"question": true
+},
+{
+"s": 53.4978,
+"e": 55.2966,
+"question": true
+},
+{
+"s": 55.5966,
+"e": 57.2107,
+"question": true
+},
+{
+"s": 57.5108,
+"e": 60.7153,
+"question": true
+},
+{
+"s": 61.0153,
+"e": 63.8606,
+"question": true
+}
+]
+}

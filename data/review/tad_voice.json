@@ -1,0 +1,16 @@
+{
+	"no": 236,
+	"who": "me",
+	"title": "Tad's new voice",
+	"look": [
+		"Talk to Tad. Is it gent B, grizzled enough, and does it still sound like gibberish?",
+		"Keep him talking. Do you hear snippets repeating? Is he too loud or quiet next to Firefly?"
+	],
+	"pr": 0,
+	"card": "THE-375",
+	"added": "2026-12-28",
+	"order": 25,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn"
+	}
+}
