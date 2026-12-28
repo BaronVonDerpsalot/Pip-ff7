@@ -86,10 +86,19 @@ func _ready() -> void:
 	_build()
 
 
+## Whether there is a line to note just now (the phone's Note button shows while there is).
+static func can_note() -> bool:
+	return is_instance_valid(_current) and _current._has_line()
+
+
 func _takes(event: InputEvent) -> bool:
-	if _open or get_tree().paused or MinigameLink.active() or DebugMenu.is_open():
-		return false
 	if event is InputEventJoypadButton and not (PlaytestHelper.on or DebugMenu.shown()):
+		return false
+	return _has_line()
+
+
+func _has_line() -> bool:
+	if _open or get_tree().paused or MinigameLink.active() or DebugMenu.is_open():
 		return false
 	return not _heard.is_empty() and Time.get_ticks_msec() - int(_heard.back()["seen"]) <= RECENT_MS
 

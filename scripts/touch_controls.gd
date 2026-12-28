@@ -1,8 +1,10 @@
 class_name TouchControls
 extends CanvasLayer
 ## On-screen controls for playing on a phone or tablet (the Web build in a mobile browser). A stick on the left
-## half walks Pip (a light push creeps, as on the pad), and buttons on the right press Talk, Fart, Run and Back. They
-## drive the same input actions as the pad and keyboard, so game code never knows the difference.
+## half walks Pip (a light push creeps, as on the pad), buttons on the right press Talk, Fart, Run and Back, and small ones
+## at the top open the menu (which is also a minigame's pause card), ask Firefly "what now?", and, where the debug things
+## are, note a line that has just been said. At the piano's long push the arrows and letters on the screen are the
+## buttons. They drive the same input actions as the pad and keyboard, so game code never knows the difference.
 ## Hidden until the screen is first touched, or from the start on a phone's browser; the keyboard, pad and mouse
 ## work alongside them. ScreenChanger adds one at start.
 
@@ -20,12 +22,21 @@ const ARROWS := {Vector2i.UP: KEY_UP, Vector2i.DOWN: KEY_DOWN, Vector2i.LEFT: KE
 
 const MOVES: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 
-## Each button: action, label, centre, radius. "run_toggle" flips Pip between walking and running.
+## The piano says where its arrows and letters are (NightPiano.thumb_spots), so nothing of it is loaded until it is there.
+const PIANO_GROUP := &"touch_piano"
+const PIANO_R := 58.0
+
+## Each button: action, label, centre, radius. "run_toggle" flips Pip between walking and running. "show" is when it is
+## there ("" always, but not at the piano): "menu" always, "note" while there is a line to note, "piano" at the piano,
+## where the piano draws them itself.
 var buttons: Array[Dictionary] = [
 	{"action": &"talk", "label": "Talk", "pos": Vector2(1690, 820), "r": 105.0},
 	{"action": &"fart", "label": "Fart", "pos": Vector2(1450, 905), "r": 85.0},
 	{"action": &"run_toggle", "label": "Run", "pos": Vector2(1730, 575), "r": 72.0},
 	{"action": &"cancel", "label": "Back", "pos": Vector2(1500, 670), "r": 66.0},
+	{"action": &"menu", "label": "Menu", "pos": Vector2(120, 110), "r": 62.0, "show": "menu"},
+	{"action": &"what_now", "label": "Hint", "pos": Vector2(270, 110), "r": 62.0},
+	{"action": PlaytestHelper.KEY_ACTION_MARK, "label": "Note", "pos": Vector2(420, 110), "r": 62.0, "show": "note"},
 ]
 
 var _stick_touch := -1
@@ -36,6 +47,9 @@ var _entered := false         ## Talk went down as Enter
 ## Touch index -> button index, for buttons held down.
 var _held := {}
 var _canvas: Control
+var _piano := false
+var _note := false
+var _paused := false
 
 
 func _ready() -> void:
@@ -47,6 +61,42 @@ func _ready() -> void:
 	_canvas.draw.connect(_draw_controls)
 	add_child(_canvas)
 	visible = OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.has_feature("mobile")
+
+
+## Buttons come and go with what is on the screen. One that goes while a thumb is on it is let go.
+func _process(_delta: float) -> void:
+	if not visible:
+		return
+	var spots := {}
+	for node in get_tree().get_nodes_in_group(PIANO_GROUP):
+		spots.merge(node.call("thumb_spots"))
+	var piano := not spots.is_empty()
+	if piano and not buttons.any(func(b: Dictionary) -> bool: return b.get("show", "") == "piano"):
+		for action: StringName in spots:
+			buttons.append({"action": action, "label": "", "pos": spots[action], "r": PIANO_R, "show": "piano"})
+	var note := DialogueNotes.can_note()
+	var paused := get_tree().paused
+	if piano == _piano and note == _note and paused == _paused:
+		return
+	_piano = piano
+	_note = note
+	_paused = paused
+	for index: int in _held.keys():
+		if not _shows(buttons[_held[index]]):
+			_release(index)
+	_canvas.queue_redraw()
+
+
+func _shows(b: Dictionary) -> bool:
+	match String(b.get("show", "")):
+		"menu":
+			return true
+		"note":
+			return _note
+		"piano":
+			return _piano
+	# Nothing runs while the game is stopped, and the button sat on the pause menu's rows
+	return not (_piano or (_paused and b["action"] == &"run_toggle"))
 
 
 ## Touch positions reach _input already on the 1920x1080 canvas, letterbox taken off.
@@ -82,7 +132,7 @@ func _is_pad(event: InputEvent) -> bool:
 
 func _press(index: int, pos: Vector2) -> void:
 	for i in buttons.size():
-		if pos.distance_to(buttons[i]["pos"]) <= buttons[i]["r"] * 1.25:
+		if _shows(buttons[i]) and pos.distance_to(buttons[i]["pos"]) <= buttons[i]["r"] * 1.25:
 			_held[index] = i
 			_send(buttons[i]["action"], true)
 			_canvas.queue_redraw()
@@ -172,13 +222,19 @@ func _draw_controls() -> void:
 	var font := ThemeDB.fallback_font
 	var ring := Color(1, 1, 1, 0.55)
 	var fill := Color(0.08, 0.1, 0.08, 0.28)
-	_canvas.draw_circle(_stick_centre, STICK_RADIUS, fill)
-	_canvas.draw_arc(_stick_centre, STICK_RADIUS, 0.0, TAU, 64, ring, 4.0, true)
-	_canvas.draw_circle(_stick_centre + _stick_vec * STICK_RADIUS, STICK_RADIUS * 0.42, Color(1, 1, 1, 0.5))
+	if not _piano:
+		_canvas.draw_circle(_stick_centre, STICK_RADIUS, fill)
+		_canvas.draw_arc(_stick_centre, STICK_RADIUS, 0.0, TAU, 64, ring, 4.0, true)
+		_canvas.draw_circle(_stick_centre + _stick_vec * STICK_RADIUS, STICK_RADIUS * 0.42, Color(1, 1, 1, 0.5))
 	var held_buttons := _held.values()
 	for i in buttons.size():
 		var b: Dictionary = buttons[i]
 		var down := held_buttons.has(i)
+		if not _shows(b) or (b["label"] == "" and not down):
+			continue
+		if b["label"] == "":   # the piano's own picture is the button: only the press is drawn
+			_canvas.draw_circle(b["pos"], b["r"], Color(1, 1, 1, 0.3))
+			continue
 		_canvas.draw_circle(b["pos"], b["r"], Color(1, 1, 1, 0.45) if down else fill)
 		_canvas.draw_arc(b["pos"], b["r"], 0.0, TAU, 48, ring, 4.0, true)
 		var size := 44 if b["r"] > 80.0 else 36
