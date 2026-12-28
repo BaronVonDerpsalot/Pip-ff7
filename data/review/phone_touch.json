@@ -5,9 +5,10 @@
 	"who": "me",
 	"title": "The whole phone build with no pad",
 	"look": [
-		"On the phone, put the pad away. Menu opens the pause menu (in a minigame: easy and skip), Hint asks Firefly, Note marks the last line said.",
-		"Tap your way about The Divide. Say where your thumb gets stuck."
+		"Jump to any item: the Hide button (top of the screen) puts its card away, and Show brings it back. Is that enough, or is the card still too big when it's up?",
+		"Review, then Put it down, backs out of an item without judging it. Easy to find?"
 	],
+	"rev": 2,
 	"pr": 880,
 	"card": "THE-389",
 	"added": "2026-12-28",

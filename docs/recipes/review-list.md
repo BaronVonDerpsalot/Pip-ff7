@@ -107,7 +107,9 @@ next to the repo and never in git. Run from the editor or `builds/windows/`, it 
 anywhere else writes to `%APPDATA%/Godot/app_userdata/Pip FF7/review/`.
 
 A phone keeps them where nothing else can read them: **Copy my reviews**, near the foot of the list, copies every
-verdict as text to paste into the project chat (screenshots stay behind, and the text says which have one).
+verdict and every note on a line (`dialogue-notes.md`) as text to paste into the project chat. Notes copied before are
+marked, never left out. Screenshots stay behind, and the text says which verdicts have one. While an item is in hand, the
+Hide / Show button at the top puts its card away and back, and "Put it down" drops the item unjudged.
 
 - **Good:** comment it on the card, close what it closes, delete the item file.
 - **Needs work:** file or reopen the card with the reason, note and screenshot. When the fix lands, bump the item's

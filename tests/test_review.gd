@@ -154,6 +154,25 @@ func test_copied_reviews_miss_nothing() -> void:
 	ReviewList.record(changed, "good")
 	ReviewList.record({"id": "long_gone", "no": 9999, "title": "An old one"}, "skip")
 	var text := ReviewList.copy_text()
+	var folder := ReviewList.notes_dir()
+	DirAccess.make_dir_recursive_absolute(folder)
+	var f := FileAccess.open(folder.path_join("2026-12-28_10-00-00-lines.jsonl"), FileAccess.WRITE)
+	f.store_line(JSON.stringify({"type": "session"}))
+	f.store_line(JSON.stringify({"type": "note", "about": "line", "tag": "Joke falls flat", "text": "no punch",
+			"moment": {"line": {"who": "Mole", "text": "Mind the gap.", "file": "lines/x.txt", "line": 12}}}))
+	f.store_string('{"type": "no')  # half a line, as a killed app leaves it
+	f.close()
+	text = ReviewList.copy_text()
+	for want: String in ["NOTES ON LINES: 1 (1 new)",
+			'Mole: "Mind the gap." | Joke falls flat | words: "no punch" | lines/x.txt:12 | 2026-12-28', "END: 4 of 4"]:
+		check(text.contains(want), "the copy lacks %s:\n%s" % [want, text])
+	FileAccess.open(ReviewList.store.path_join("copied_notes.json"), FileAccess.WRITE).store_string(
+			JSON.stringify(["2026-12-28_10-00-00-lines.jsonl:2"]))
+	text = ReviewList.copy_text()
+	check(text.contains("NOTES ON LINES: 1 (0 new)") and text.contains("| copied before"), "a copied note isn't marked:\n%s" % text)
+	DirAccess.remove_absolute(folder.path_join("2026-12-28_10-00-00-lines.jsonl"))
+	DirAccess.remove_absolute(ReviewList.store.path_join("copied_notes.json"))
+	text = ReviewList.copy_text()
 	for want: String in ["MY REVIEWS: 3", "[%s] | Needs work | Looks wrong | note: \"too dark\" | rev" % first["id"], "item has since changed",
 			"#9999 An old one [long_gone] | Skipped | rev 1 | no longer on the list", "END: 3 of 3"]:
 		check(text.contains(want), "the copy lacks %s:\n%s" % [want, text])
