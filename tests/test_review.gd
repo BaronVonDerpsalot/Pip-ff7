@@ -143,6 +143,23 @@ func test_verdicts_are_remembered() -> void:
 	check(FileAccess.get_file_as_string(STORE + "results.md").contains(first["id"]), "results.md doesn't name the item")
 
 
+## The phone's verdicts reach the chat only as copied text, so it holds every saved one, gone or changed items too.
+func test_copied_reviews_miss_nothing() -> void:
+	DirAccess.remove_absolute(ReviewList.store.path_join("results.json"))
+	check(ReviewList.copy_text() == "", "something to copy with nothing judged")
+	var first := ReviewList.items()[0]
+	var changed := ReviewList.items()[1].duplicate()
+	changed["rev"] = int(changed.get("rev", 1)) + 5
+	ReviewList.record(first, "work", "Looks wrong", "too dark")
+	ReviewList.record(changed, "good")
+	ReviewList.record({"id": "long_gone", "no": 9999, "title": "An old one"}, "skip")
+	var text := ReviewList.copy_text()
+	for want: String in ["MY REVIEWS: 3", "[%s] | Needs work | Looks wrong | note: \"too dark\" | rev" % first["id"], "item has since changed",
+			"#9999 An old one [long_gone] | Skipped | rev 1 | no longer on the list", "END: 3 of 3"]:
+		check(text.contains(want), "the copy lacks %s:\n%s" % [want, text])
+	DirAccess.remove_absolute(ReviewList.store.path_join("results.json"))
+
+
 func test_jump_keeps_the_real_run() -> void:
 	GameState.reset()
 	GameState.set_flag("real_run_marker")

@@ -104,7 +104,7 @@ const DIVIDE_PLACES: Array = [
 	["lily pond", "the Lily Pond", 180.0, 56.0, 0.0],
 ]
 
-enum Page { CLOSED, LIST, STOP, VERDICT, REASON, NOTE }
+enum Page { CLOSED, LIST, STOP, VERDICT, REASON, NOTE, COPIED }
 
 ## Tests point this somewhere else; "" finds the Pip FF7 folder (results_dir).
 static var store := ""
@@ -127,6 +127,8 @@ var _armed := false  # R3 opens the list: a game opened with Review, or V presse
 var _card_off := false  # the card is put away until asked for
 var _held := -1.0  # seconds R3 has been down with a card up; under 0 it isn't
 var _followed := false  # the item's quest is still under way, so say when it's over
+var _copy_said := ""  # the heading of the page after "Copy my reviews"
+var _copy_note := ""
 
 var _window: PanelContainer
 var _list: VBoxContainer
@@ -376,6 +378,68 @@ static func record(it: Dictionary, verdict: String, reason := "", note := "", sh
 	var md := FileAccess.open(folder.path_join("results.md"), FileAccess.WRITE)
 	if md != null:
 		md.store_string("\n".join(lines) + "\n")
+
+
+## Every verdict saved on this device as text to paste into the project chat: a phone's results can't be reached any
+## other way. It reads the saved file, not the list, so items since changed or gone are in it too. The last line says
+## how many there should be, so a paste that was cut shows. "" for nothing saved.
+static func copy_text() -> String:
+	var path := results_dir().path_join("results.json")
+	var all := results()
+	if all.is_empty():
+		var raw := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+		return "" if raw.strip_edges() in ["", "{}"] else "MY REVIEWS, as saved (the file doesn't read properly):\n%s\nEND" % raw
+	var now := {}
+	for it in items(true):
+		now[it["id"]] = it
+	var ids: Array = all.keys()
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		var x := int(all[a].get("no", 0))
+		var y := int(all[b].get("no", 0))
+		return a < b if x == y else x < y)
+	var lines := PackedStringArray()
+	var shots := PackedStringArray()
+	var counts := {}
+	for id: String in ids:
+		var e: Dictionary = all[id]
+		var verdict := String(e.get("verdict", ""))
+		counts[verdict] = int(counts.get(verdict, 0)) + 1
+		var rev := int(e.get("rev", 1))
+		var name_ := "#%d" % int(e.get("no", 0)) if int(e.get("no", 0)) > 0 else "#?"
+		var parts := PackedStringArray(["%s %s [%s]" % [name_, e.get("title", id), id], String(WORDS.get(verdict, verdict))])
+		if String(e.get("reason", "")) != "":
+			parts.append(String(e["reason"]))
+		if String(e.get("note", "")) != "":
+			parts.append('note: "%s"' % e["note"])
+		parts.append("rev %d" % rev)
+		if not now.has(id):
+			parts.append("no longer on the list")
+		elif int(now[id].get("rev", 1)) != rev:
+			parts.append("item has since changed, now rev %d" % int(now[id].get("rev", 1)))
+		if String(e.get("shot", "")) != "":
+			parts.append("has a screenshot")
+			shots.append(name_)
+		lines.append(" | ".join(parts))
+	var total := PackedStringArray()
+	for verdict: String in counts:
+		total.append("%d %s" % [counts[verdict], String(WORDS.get(verdict, verdict)).to_lower()])
+	var head := "MY REVIEWS: %d (%s)" % [ids.size(), ", ".join(total)]
+	if not shots.is_empty():
+		lines.append("Screenshots stay on the device. These have one: %s." % ", ".join(shots))
+	return "%s\n%s\nEND: %d of %d" % [head, "\n".join(lines), ids.size(), ids.size()]
+
+
+func _copy() -> void:
+	var text := copy_text()
+	var count := results().size()
+	DisplayServer.clipboard_set(text)
+	if DisplayServer.clipboard_get() == text:
+		_copy_said = "Copied %d review%s" % [count, "" if count == 1 else "s"] if count > 0 else "Copied the saved file"
+		_copy_note = "Paste it into the project chat.\nThe last line should start with END. If it doesn't, the paste was cut short."
+	else:
+		_copy_said = "The copy didn't work"
+		_copy_note = "The clipboard didn't hold all of it. Your reviews are still saved. Say so in the project chat."
+	_open(Page.COPIED)
 
 
 # --- Jumping ---
@@ -659,6 +723,8 @@ func _open(which: Page) -> void:
 			title = "To review: %d" % count if count > 0 else "Nothing left to review"
 			if not _kept.is_empty():
 				_rows.append({"text": "Finish reviewing", "note": "Back to where you were. Your save hasn't been touched.", "do": finish})
+			if copy_text() != "":
+				_rows.append({"text": "Copy my reviews", "note": "Every verdict so far, as text to paste into the project chat.", "do": _copy})
 			_rows.append({"text": "Close", "note": "", "do": _close})
 		Page.STOP:
 			var all := results()
@@ -706,6 +772,10 @@ func _open(which: Page) -> void:
 			_rows.append({"text": "Type a note...", "note": "Enter saves it.", "do": _open.bind(Page.NOTE)})
 		Page.NOTE:
 			title = "Note, then Enter"
+		Page.COPIED:
+			title = _copy_said
+			_rows.append({"text": "Back to the list", "note": _copy_note, "do": _open.bind(Page.LIST)})
+			_rows.append({"text": "Close", "note": _copy_note, "do": _close})
 	_draw(title)
 
 
@@ -746,6 +816,8 @@ func _back() -> void:
 			_draw(_title())
 		Page.REASON:
 			_open(Page.VERDICT)
+		Page.COPIED:
+			_open(Page.LIST)
 		Page.VERDICT when _at_jump.is_empty() or item.get("jump", {}) != _at_jump:
 			_open_stop(stop_of(item))
 		_:
