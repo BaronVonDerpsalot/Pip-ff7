@@ -64,7 +64,7 @@ Keep what the spike has: time gauges with Wait mode, one command window per figh
   Most buffs also exist as fart or Firefly moves later (Bubble guff is already Protect), so treats are the early or emergency way to get them.
   The marsh berry and bog mint already in the menu stay as cheap early finds. Items from tails, side spots and the trader; cures (Pond mint) stay as in the lab.
 - **Keepsakes** (the lab's drops) stay as collectables, with no stats.
-- No gear, no materia, no stat screens beyond health, FP, Light and level.
+- No gear, no materia, no stat screens beyond health, FP, Light and level. **Reopened 2026-12-28:** the user wants weapons, clothes and accessories; how is being settled in `side-quests.md`.
 
 ## 4. Foes
 From the creature kit and the sidecars, about three normal foes per area plus each set piece:
