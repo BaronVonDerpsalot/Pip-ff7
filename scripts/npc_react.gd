@@ -73,6 +73,7 @@ func setup(host: Node3D) -> void:
 	_host = host
 	rng.randomize()
 	_babble = Babble.new()
+	_babble.rank = SoundMix.Rank.REPLY
 	add_child(_babble)
 	folk.setup(self, host)
 	add_child(folk)

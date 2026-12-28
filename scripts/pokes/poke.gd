@@ -46,6 +46,7 @@ func _ready() -> void:
 	_label.visible = false
 	_label.add_to_group(&"speech")
 	add_child(_label)
+	_babble.rank = SoundMix.Rank.REPLY
 	add_child(_babble)
 	_farts = int(_host.get("farts_let"))
 	_build()

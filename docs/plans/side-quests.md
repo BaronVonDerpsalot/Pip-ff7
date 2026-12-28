@@ -1,8 +1,8 @@
 # Side quests, shops and battles: a reason to do them
 
-Proposed 2026-12-28 for the user to mark up (THE-379). **Nothing here is agreed, and nothing is built from it before his yes.** He reads and edits it as a Claude Doc, which wins where the two differ: https://claude.ai/artifact/LA6qN6VQbkzHpkahQMUnNJ
+Agreed by the user on 2026-12-28 (THE-379), except the lines marked **New**, which he hasn't answered, and dialogue, which he reads first. He reads and edits it as a Claude Doc: https://claude.ai/artifact/LA6qN6VQbkzHpkahQMUnNJ
 
-What he asked for: DECISIONS, 2026-12-28. How quests work today: `../recipes/quests.md`.
+What he said: DECISIONS, 2026-12-28. How quests work today: `../recipes/quests.md`.
 
 ## Why Pip would bother
 
@@ -11,18 +11,20 @@ What he asked for: DECISIONS, 2026-12-28. How quests work today: `../recipes/que
 - **Something you can't buy.** Every side quest also gives him one thing of its own: a cap, a rubber ring, a kite for the kart.
 - **People remember.** Whoever he helps greets him differently afterwards, and turns up in the crowd at the big moments.
 
-## The shop
+## The shops
 
-**One travelling cart, run by Posy Pockett, a hedgehog.** She parks in every district Pip gets to, so it's one shop to build, with a new shelf each time. Everything is laid out on the cart. Pip looks along it, tries things on, and only then pays.
+**A travelling cart for everyday things, and specialist shops for the shiny ones.** Posy Pockett, a hedgehog, runs the cart. She parks in every district Pip gets to, and her shelf changes as the game goes on. In every shop, Pip looks along what's there, tries it on, and only then pays.
 
-| On the cart | For example | Pebbles |
+| Where | What it sells | Pebbles |
 | --- | --- | --- |
-| Things to bonk with | A wet fish, a frying pan, somebody's umbrella | 30 to 80 |
-| Clothes | A colander: the first hit of every fight bounces off it | 30 to 80 |
-| Accessories | A clothes peg for his nose: bad smells can't touch him | 30 to 80 |
-| Silly and cheap | A pinch of something that turns Pip's farts pink, green or orange for the day (never purple, that's the murk's) | 10 |
-| For his corner at Tad's | A rug, a jar lamp, a very bad painting of a boat | 40 to 80 |
-| The one to save up for | A magnificent hat, on the top shelf from the first day | 200 |
+| **Posy's cart** | Treats for fights: ice lollies for health, ice creams for farts | 5 to 20 |
+|  | Things to wear for fun: a tea cosy, an enormous bow tie | 30 to 60 |
+|  | Bits for his corner at Tad's: a rug, a very bad painting of a boat | 40 to 80 |
+|  | Farts that come out pink, green or orange for the day (never purple, that's the murk's) | 10 |
+|  | A magnificent hat, on the top shelf from the first day | 200 |
+| **A bonk shop**, in a few districts | Swords, a frying pan, a wet fish: better ones raise his bonk | 40 upwards |
+| **An outfitter**, in a few districts | Armour that looks like clothes, and accessories | 40 upwards |
+| **A restaurant** | Meals that give him a special fart | 15 to 40 |
 
 Finishing everything in Wickwater pays about 600 pebbles, and the only thing to buy there is a sash for 20. Nothing in The Divide pays any yet, so its quests and washing game would start to. A fight pays roughly 5 to 30. All the prices are first guesses.
 
@@ -32,19 +34,19 @@ Finishing everything in Wickwater pays about 600 pebbles, and the only thing to 
 
 **Where they happen**
 
-- **On the roads between districts.** You picked this on Christmas Day: foes Pip can see, so he can fight, sneak past or run. Damage carries along the road, and the game saves at the gate.
-- **In the bad corners of some districts,** never the streets where people live. In Tidesend that's the Sunken Quarter, the far end of Bell Tower Quay, and the Clog in the Sluice Works. The Divide stays safe.
+- **On most roads between districts, from The Divide onwards.** The road from Wickwater to The Divide stays safe. Pip can see the foes, so he can fight, sneak past or run. Damage carries along the road, and the game saves at the gate.
+- **In the bad corners of some districts,** never the streets where people live. In Tidesend that's the Sunken Quarter, the far end of Bell Tower Quay, and the Clog in the Sluice Works. The Divide itself stays safe.
 - **They come back,** and ordinary ones never get harder to match him. So if Christine wants to stay on one road until she flattens everything, she can.
 
 **What Pip takes in: three things**
 
-1. **Something to bonk with.** It shows in his hand.
-2. **Clothes.** They show on him.
-3. **One accessory.**
+1. **Something to bonk with,** which raises his Bonk. It shows in his hand.
+2. **Clothes,** which raise his Toughness. They show on him.
+3. **One accessory,** which does something odd instead of raising a number. A clothes peg for his nose means bad smells can't touch him.
 
-Each has one trick you can say in a sentence, and no numbers to compare. He still gets stronger by levelling up.
+It works like FF7: better gear has bigger numbers, and the shop shows what goes up or down before he pays. **New:** two numbers is plenty, and somebody who never shops can still finish the story.
 
-**Farts aren't for sale.** He learns those from the story, a couple in each region, so a new one is always an event.
+**Farts come from two places.** The story teaches him the ones he keeps, a couple in each region. The restaurant gives him special ones. **New:** it wears off after about three fights, and he can carry meals with him, so they're worth stocking up on before a dangerous road. He only likes sweet things and gherkins, so the menu is all puddings, and one enormous gherkin.
 
 ## Spotting somebody in trouble
 
@@ -77,36 +79,32 @@ The pause menu's Quests page already lists every quest Pip has taken on, and you
 ## Where I'd push back
 
 1. **Don't sell kart parts.** On the racing page we agreed most of them come from people Pip has helped. If they're on a shelf, helping is worth less.
-2. **Let him look how she likes.** Once clothes do something in a fight, Christine will wear the useful hat and not the funny one. So he can use one and show another.
-3. **Play one fight before we build around them.** Shops, gear and roads all lean on fights being fun, and nobody knows yet if they are.
-4. **Side quests never need a fight.** Some people just want to help a snail.
+2. **Let him look how she likes.** With numbers on clothes, Christine will wear the best hat and not the funny one. So he can use one and show another.
+3. **Play one fight early.** Shops, gear and roads all lean on fights being fun, and nobody knows yet if they are.
+4. **Most side quests don't need a fight.** Some send Pip into a battle area, and the person asking says so first.
 5. **Six first, then lots.** Once these feel right, new ones are mostly words and a place to stand.
 6. **Never two people shouting at once.** Red Dead has miles between strangers, and The Divide has streets.
 
 ## The order I'd build it in
 
-1. **You play one fight as it is now,** on the PC. It costs nothing, and it decides how much of the rest is worth doing.
-2. **One road with fights on it.** I'd use the new road out of The Divide instead of the Wickwater one we'd planned, so everything new is in one place.
-3. **Posy's cart, her quest and the first gear,** with pebbles paid in The Divide.
-4. **The shouting, the handkerchiefs and the list.** The Divide gets a minimap, marks and a trail here too.
+1. **Fights on the road out of The Divide.**
+2. **Posy's cart and her quest,** with treats and things to wear for fun, and pebbles paid in The Divide.
+3. **The shouting, the handkerchiefs and the list.** The Divide gets a minimap, marks and a trail here too.
+4. **Gear with numbers,** and the first bonk shop and outfitter.
 5. **The other five quests,** after you've read their lines.
-6. **The bad corners,** as each district gets built.
+6. **The restaurant,** and then the bad corners as each district gets built.
+7. **The cart in Wickwater,** much later, since nobody will be back there for a while.
 
-It starts once The Divide is joined to the next district, because that work is changing how quests are saved. The models would be made without spending credits.
+The first two can be built side by side. The models would be made without spending credits.
 
 ## What I need from you
 
 - [ ] **Play one fight on the PC.** F1, then Minigames and fights, then Fight the murk blob. Is there something in it?
-- [ ] **Is the first road the one out of The Divide?** The plan until now was Organ Courtyard to Reed Row in Wickwater.
-- [ ] **Is this the right stuff to sell?** What would Christine save up for?
-- [ ] **One travelling cart, or a different shop in each town?** I'd go for the cart.
-- [ ] **Which of the six side quests stay?**
-- [ ] **Should the cart visit Wickwater as well?** I'd say yes, once it works in The Divide, because that's where Christine's pebbles are.
-- [ ] **Can this skip the polish limit?** There are 13 unfinished polish jobs and the limit is 5. On Christmas Day you chose to finish three before starting the first road with fights.
+- [ ] **Is three fights about right for a meal?** Easiest to judge once you've played some.
 
 ## For whoever builds it
 Not in the doc.
-- **Wait for THE-378**, which moves The Divide's quest and race memory into the save. It owns the quest log until it merges; this work starts from its version.
+- **The save:** The Divide's quest is `GameState.towns["divide"]`, not in QuestLog; a side quest can keep a key of its own there. `QuestLog.refresh()` is untested in Tidesend, which doesn't show the log. Until the story reaches Tidesend it plays on try-out saves that start as a new game, so Wickwater's pebbles aren't there (`../recipes/district-joins.md`, "Saving").
 - **Clothes:** `scripts/pip_hat.gd` rides his head bone and is put on every 3D Pip, but knows one hat. Make it take any hat, then add the neck. Pip's master rig is never touched.
 - **Paying:** `pebbles:-20` and the check `pebbles:20` already work in `lines/story_3d.txt`. No talk or script in The Divide pays any yet.
 - **The 600** is quests 230, minigames 165, rooms about 180, the well 30 and the first bin 25, added up from the code on 28 Dec, not from a playthrough.
@@ -114,3 +112,5 @@ Not in the doc.
 - **Tried already:** farting, knocking on doors, the tide levers and climbing are all in The Divide. The walk home is `scripts/quest_followers.gd`'s idea, in Wickwater only.
 - **Fights:** the system is `battle-design.md` and `battle-roster.md`, the roads `roads-with-battles.md` (THE-276, THE-148). Its 14 tests passed again on 28 Dec. What it lacks: a fight opening on
   top of a town, health carried over, `data/battle/` in the export presets, and any idea of gear. Pip's bonk has nothing in his hand yet.
+- **Gear and the foes:** the roster's numbers assume no gear (`battle-roster.md`, "How the numbers work"). Put Bonk and Toughness into `scaling.json` and the simulator before any shop has prices, and check both a Pip who never shops and one who buys everything.
+- **Meals:** Pip hates savoury food, gherkins aside (`battle-design.md`, "Treats"). The cart's treats are the ones already listed there.

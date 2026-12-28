@@ -14,6 +14,7 @@ const SAME_FLOOR := 1.5
 const ELBOWS := 0.62         ## Pip keeps this far from the middle of anybody
 const KEEP_MS := 25000       ## somebody he comes back to within this is still on the same line
 const READ_MS := 900
+const LINGER := 2.5          ## seconds a stranger's words stay up once there has been time to read them
 const STAND := "idle"
 const FACE := 5.0            ## how fast somebody turns, radians a second or so
 const CLOUD := preload("res://scripts/fart/fluid_fart_cloud.gd")
@@ -307,7 +308,7 @@ func near(pip: Vector3, names := false) -> Dictionary:
 func _strangers(pip: Vector3) -> void:
 	var best := {}
 	var bd := EARSHOT
-	if not talking and not _farting:
+	if not talking and not _farting and not SoundMix.wanted():
 		for n in folk:
 			if n.get("named", false) or n.has("reacting") or n.has("busy") or absf((n["pos"] as Vector3).y - pip.y) > SAME_FLOOR:
 				continue
@@ -326,6 +327,9 @@ func _strangers(pip: Vector3) -> void:
 		best["said_at"] = now
 		best["said_from"] = now
 	if best.is_empty():
+		return
+	if Time.get_ticks_msec() - int(best["said_from"]) > (RoadChat.reading_time(best["saying"]) + LINGER) * 1000.0:
+		_line.visible = false   # said, and read
 		return
 	_line.text = best["saying"]
 	_line.visible = true

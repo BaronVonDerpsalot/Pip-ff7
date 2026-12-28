@@ -282,8 +282,9 @@ func _turn_length(fade: float) -> float:
 
 ## Holds the music `db` down (a hum Pip is following). Call every frame; stop calling and it comes back.
 func hush(db: float) -> void:
-	_hush_to = minf(db, 0.0)
-	_hush_frame = Engine.get_process_frames()
+	var now := Engine.get_process_frames()
+	_hush_to = minf(db, _hush_to if _hush_frame == now else 0.0)   # two asking at once: the lower one
+	_hush_frame = now
 
 
 ## Holds a named shape on the band. Call it every frame while whatever it stands for is true; stop calling and it lets

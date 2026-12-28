@@ -109,7 +109,7 @@ missing: a reason to do them, givers who look different from everybody else, and
     then sits in his items. The user thinks shops may need building (28 Dec).
   - Givers: a gold **!** overhead, the same for main and side quests. Nothing about the person themselves is different.
   - Tracking: the log lists every live quest and any one can be followed (`quests.md`). The Divide's quest isn't in it (step 6).
-  - A plan for all three is with the user, not agreed yet: `../plans/side-quests.md` (THE-379).
+  - The agreed plan for all three: `../plans/side-quests.md` (THE-379).
 
 ### 6. The rest of the town, grey and joined up
 - Draw and walk the other districts (steps 3 and 4), all of them grey before any more are dressed, so the walks across town are known.

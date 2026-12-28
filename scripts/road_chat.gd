@@ -10,7 +10,7 @@ extends Node3D
 const FILE := "res://lines/road_chat.txt"
 const BANK := "res://lines/road_chat/"
 const FIRST_GAP := 9.0     ## seconds of Pip being free to roam before the first chat
-const GAP := Vector2(14.0, 24.0)  ## and between one and the next
+const GAP := Vector2(24.0, 40.0)  ## and between one and the next
 const FARTED := "farted"   ## the `near:` word for him having just let one off
 const NOW_WAIT := 5.0      ## which can't wait: that is all the quiet it needs
 const NOW_REST := 40.0     ## but they leave the next few alone, or a windy Pip would hear of nothing else
@@ -25,8 +25,8 @@ const AGAIN_GAP := Vector2(45.0, 75.0)  ## between old ones, once there is nothi
 const AGAIN_LAST := 40     ## and never one of the last this many
 const CHASE := "chase"     ## the chat they shout after somebody running off, a line at a time, round and round
 const SHOUT_GAP := 1.3     ## seconds between shouts
-const PLACE_WAIT := 8.0   ## a chat about the square he is in only waits this long after the last one
-const NEAR_WAIT := 11.0    ## and one about something right beside him this long
+const PLACE_WAIT := 18.0  ## a chat about the square he is in only waits this long after the last one
+const NEAR_WAIT := 22.0    ## and one about something right beside him this long
 const LOOK := 0.5          ## seconds between looks round for something to say
 const CUT_REST := 90.0     ## a chat that was cut short leaves it this long before it starts again
 const GRIM := "ch:wk_murk" ## while this chapter is on, only the chats that ask for it: nobody admires a bench in the murk
@@ -259,6 +259,7 @@ static func reading_time(text: String) -> float:
 func setup(host: Node3D, her: Node3D) -> void:
 	_host = host
 	_her = her
+	_babble.rank = SoundMix.Rank.CHAT
 	add_child(_babble)
 	_label.font_size = 40
 	_label.pixel_size = 0.0068
@@ -285,7 +286,7 @@ func talking() -> bool:
 func tick(delta: float, free: bool, someone: bool, place: String) -> void:
 	_clock += delta
 	_watch(place)
-	if not free:
+	if not free or SoundMix.wanted():
 		if talking():
 			_cut[_chat["id"]] = _clock
 		stop()
