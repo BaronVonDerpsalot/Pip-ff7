@@ -88,9 +88,9 @@ def patch(k, c, face, along, w, h, mat, lift=0.012):
 AXIS = 1.35                                          # how high the propeller's shaft is, and what she rolls about
 # the skin of her body: z, half as wide, half as high, how far its middle is over AXIS
 RINGS = [(1.72, 0.30, 0.30, 0.0), (1.62, 0.41, 0.42, 0.0), (1.1, 0.47, 0.49, 0.0), (0.42, 0.49, 0.51, 0.0), (-0.28, 0.48, 0.50, 0.01),
-         (-0.62, 0.46, 0.48, 0.02), (-1.30, 0.41, 0.43, 0.05), (-2.1, 0.27, 0.31, 0.12), (-2.95, 0.10, 0.19, 0.2)]
+         (-0.62, 0.46, 0.48, 0.02), (-1.62, 0.385, 0.41, 0.065), (-2.1, 0.27, 0.31, 0.12), (-2.95, 0.10, 0.19, 0.2)]
 SIDES = 10
-SEATS = {"front": (3, 0.07, 0.05), "back": (5, -0.96, -0.12)}     # the ring each opening starts at, the z of its middle, and its bench over AXIS
+SEATS = {"front": (3, 0.07, 0.05), "back": (5, -1.20, 0.13)}     # the ring each opening starts at, the z of its middle, and its bench over AXIS
 
 
 def biplane(seed=31, crook=1.0):
