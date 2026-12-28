@@ -195,7 +195,7 @@ Pip [happy]: On the floor! Outside!
 (He turns, and looks straight at the player.)
 Pip [neutral]: Wherever the game was saved last.
 Tad: On the floor.
-Pip [happy]: It's a GOOD floor. You can't fall off it.
+Pip [happy]: It's a good floor. You can't fall off it.
 (Tad thinks about this. Then he gets out a tape measure.)
 Tad: Young Master Pip, would you lie down for me a moment?
 (Pip lies down flat on the mud. Tad measures him from top to toe.)
@@ -229,7 +229,7 @@ Pip [happy]: It's got a view.
 Tad: Well, hi there! How are you doin' this fine mornin'?
 Pip [happy]: I'm resting my eyes!
 Tad: So I see. I've finished that shelf. Would you care to come and look at it?
-Pip [happy]: Is it a GOOD shelf?
+Pip [happy]: Is it a good shelf?
 Tad: I believe it is.
 
 == dv_tad_bed
@@ -336,6 +336,42 @@ Pip [happy]: It's got a STAR in it!
 Tad: It never did that before. I believe you've improved it.
 Pip [surprised]: Tad? I'm stuck to the lamp.
 Tad: That's step four.
+
+# --- Day 6: the Clog (agreed by the user on 2026-12-28) -----------------------------------------------------------------
+# It happens however well the fight goes, so it's never the player's fault. dv_tad_night_6 follows dv_tad_clog_bed.
+
+== dv_tad_clog_before
+Tad: I can't help you in there, Young Master Pip. But I'll be right up above. If you need somebody, you look up.
+
+== dv_tad_clog_wave
+(The Clog bursts. All the water behind it comes out at once, and it takes Pip with it.)
+Firefly: PIP!
+(The water's deep, and there's nothing to hold on to. Pip looks up.)
+(The red plane is coming, lower than it's ever flown. The wheels are touching the water.)
+Firefly: He can't swim. Tad can't SWIM.
+(Tad isn't looking at the water. He's looking at Pip. He leans right out, and gets him by the scruff.)
+(He drops Pip on the bank. The plane hits the gate.)
+
+== dv_tad_clog_after
+# "On purpose" goes back to dv_tad_lesson_crash, but it works without it.
+(It's very quiet. The gate's open. Nobody is cheering.)
+(The Archduke wades in from one side, and the Duchess wades in from the other.)
+Archduke: Take his other arm!
+Duchess: I'VE got his other arm!
+(They carry him out between them. Neither of them notices.)
+Tad: Well, now. I believe I did that one on purpose.
+Pip [worried]: You got hurt because of me.
+Tad: No, sir. I looked where I wanted to be, and it was right there next to you.
+
+== dv_tad_clog_bed
+# dv_tad_bed the other way round.
+(Tad is in Pip's bed. His feet stick out of the end.)
+Tad: This is your bed, Young Master Pip.
+Pip [neutral]: You're IN it.
+Tad: Then where will you go?
+Pip [happy]: On the floor! It's a good floor. You laid it yourself.
+(Tad shuts his eyes. Pip looks at him for a while.)
+(He doesn't say a word. He takes his own blanket, and puts it over Tad's feet.)
 
 # --- Day 7: the goodbye (agreed by the user on 2026-12-28) --------------------------------------------------------------
 # In this order, from first light to take-off, on the main path. dv_tad_night_7 is that night.

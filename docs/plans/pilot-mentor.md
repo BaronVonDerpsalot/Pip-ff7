@@ -126,6 +126,8 @@ Driving, then boats, then flying. He counts them himself ("lesson one") whicheve
 - **Boats are an idea only.** If the rowing lesson is never built, he still works.
 
 ## The wing
+✓ Written and agreed, 2026-12-28 ("Perfect!"): `lines/tad.txt`, `dv_tad_clog_*`. Where this section differs, that file wins.
+
 **The user's idea:** he breaks it trying to save Pip. ✓ It happens at the Clog.
 - The Clog bursts, and the wave takes Pip with it. The Second Opinion comes in lower than she has ever flown, over deep water, with a pilot who can't swim. He gets Pip out. The plane hits the gate.
 - **It's the opposite of Lowmere.** That time he looked at what scared him and turned round. This time he looked at Pip.
@@ -179,7 +181,7 @@ It's always "this fine mornin'", whatever time it is. That greeting is the one P
 6. **He never races, and never picks a team.** He'd win, and then he'd be in the feud. He teaches, and he cheers for everybody.
 
 ## For whoever builds it
-- His lines for The Divide are agreed and written: `lines/tad.txt`, Days 1 and 2, the lamp on Day 4, the goodbye on Day 7, and Tad and Firefly's late nights included. Still to write: supper on Days 3 and 5, the flight and the Clog. Where they differ from the samples above, that file wins.
+- His lines for The Divide are agreed and written: `lines/tad.txt`, Days 1 and 2, the lamp on Day 4, the goodbye on Day 7, and Tad and Firefly's late nights included. The Clog on Day 6 too. Still to write: supper on Days 3 and 5, and the flight. Where they differ from the samples above, that file wins.
 - Day 1 is built, and Tad is modelled (THE-362; `../recipes/divide-quest.md`). His voice is a stand-in until the user picks a direction for all the babble.
 - Day 1 belongs to the Jammed Gate quest (`scripts/towns/divide_quest.gd`): the flypast adds to `dv_arrive`, the landing comes after `dv_drain`, and the bed comes after `dv_gate_cousins` and before `dv_morning_after`. Those are agreed scenes, so get a yes on the lines first.
 - The plane, the inside of the boat, the bed and Firefly's shelf are built (THE-362; `../recipes/plank-kit.md`, "Tad's plane and home").
