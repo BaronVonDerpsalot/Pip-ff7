@@ -2,8 +2,8 @@ extends SmokeTest
 ## Tad's plane and the inside of his boat (THE-362): a rooster can walk between everything in there, two can sit in the plane, the
 ## propeller turns and she can tip her wings, and "the shelf" follows the story.
 
-const ROOSTER := 0.36                  ## metres from his middle to his side
-const TALL := 1.7
+const ROOSTER := 0.50                  ## metres from his middle to his side: Tad is about 1 m across his wings, and 2 m to the top of his comb
+const TALL := 2.05
 
 
 func test_there_is_room_to_walk_about() -> void:

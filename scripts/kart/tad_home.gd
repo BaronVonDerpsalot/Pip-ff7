@@ -16,15 +16,16 @@ const BED_AT := Vector3(-3.60, 0, -4.15)
 const SHELF_AT := Vector3(-4.06, 1.42, -3.55)
 const LAMP_AT := Vector3(-3.72, 0.60, -2.8)
 const CHAIR_AT := Vector3(-3.35, 0, -1.95)
+const CHAIR_BIG := 1.15                              ## Tad is about 1 m across his wings
 const PLANE_AT := Vector3(1.55, 0, -6.0)
 const PLANE_TURN := 0.38
 const HANGING: Array[Vector3] = [Vector3(-1.6, 3.05, -2.2), Vector3(2.5, 2.85, -0.6), Vector3(-0.6, 3.2, -6.5)]
 const LOW := 0.45                                    ## the lamp turned down. Never off
 ## Where people stand, on the floor. `WALKS` are the ways between.
 const SPOTS := {
-	"way_in": Vector3(-1.5, 0, 4.2), "stove": Vector3(-2.55, 0, 1.35), "table": Vector3(-2.6, 0, 0.2), "map": Vector3(-2.65, 0, -1.0),
-	"chair": Vector3(-2.35, 0, -2.0), "bedside": Vector3(-2.45, 0, -4.1), "foot_of_bed": Vector3(-2.3, 0, -2.9), "doors": Vector3(-1.9, 0, -8.6),
-	"plane": Vector3(-1.75, 0, -5.6), "stand": Vector3(-0.75, 0, 1.9), "bench": Vector3(2.65, 0, -1.75),
+	"way_in": Vector3(-1.5, 0, 4.2), "stove": Vector3(-2.55, 0, 1.35), "table": Vector3(-2.6, 0, 0.2), "map": Vector3(-2.45, 0, -1.0),
+	"chair": Vector3(-2.15, 0, -2.0), "bedside": Vector3(-2.45, 0, -4.1), "foot_of_bed": Vector3(-2.2, 0, -2.9), "doors": Vector3(-1.9, 0, -8.6),
+	"plane": Vector3(-1.75, 0, -5.6), "stand": Vector3(-0.75, 0, 1.9), "bench": Vector3(2.55, 0, -1.75),
 }
 ## The ways between them, each a straight walk.
 const WALKS: Array[Array] = [
@@ -81,6 +82,7 @@ func _init() -> void:
 	var chair := TadKit.make("chair", 0.009)
 	chair.position = CHAIR_AT
 	chair.rotation.y = 2.5
+	chair.scale = Vector3.ONE * CHAIR_BIG
 	add_child(chair)
 	_lamps()
 	_the_shelf()
