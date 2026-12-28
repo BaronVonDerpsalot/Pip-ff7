@@ -2,6 +2,7 @@
 	"no": 1,
 	"first": 210,
 	"who": "me",
+	"stop": "market",
 	"title": "The market clock strikes",
 	"look": [
 		"Walk about the Market Square for about a quarter of a minute, then stay where you are.",

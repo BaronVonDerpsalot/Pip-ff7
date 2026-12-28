@@ -2,6 +2,7 @@
 	"no": 4,
 	"first": 250,
 	"who": "me",
+	"stop": "market",
 	"title": "Somebody already lives in the bins",
 	"look": [
 		"Search the bins in the Market Square and the squares next to it. The third one you open says something.",

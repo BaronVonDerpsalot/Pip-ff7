@@ -1,10 +1,11 @@
 {
 	"no": 221,
 	"who": "me",
+	"stop": "divide_town",
 	"title": "The big shared blocks in The Divide",
 	"look": [
 		"Four long blocks stand among the houses. Find one with a spiral stair, and one with the stair winding round the outside.",
-		"Climb each kind to its top floor and come down again. Does he snag anywhere, and can you always see him?",
+		"Climb each kind to its top floor and come down again. Does he snag anywhere, and can you always see him? Same question on the Loft Walk, the raised path to Strand Quay, and under it along Ledge Lane.",
 		"Are they big enough, crooked enough and lived-in enough? Say if one blocks a view or crowds a street."
 	],
 	"pr": 772,
