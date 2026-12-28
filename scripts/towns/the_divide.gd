@@ -38,6 +38,8 @@ func _raise() -> void:
 		add_child(folk)
 		while not folk.settled:
 			await get_tree().process_frame
+			if not is_inside_tree():
+				return
 		quest = DivideQuest.new(self, folk)
 		folk.quest = quest
 		add_child(quest)

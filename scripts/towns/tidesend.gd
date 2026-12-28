@@ -207,6 +207,8 @@ func _begin(way: Dictionary) -> void:
 	ResourceLoader.load_threaded_request(path)
 	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	ResourceLoader.load_threaded_get(path)
 	place.free()
 	next = _make(next_id)
@@ -216,6 +218,8 @@ func _begin(way: Dictionary) -> void:
 	add_child(town)
 	while not bool(town.get("built")):
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	var off := _offset(here.get("ground"), town.get("ground"))
 	var theirs: TownGround = town.get("ground")
 	theirs.tide = (here.get("ground") as TownGround).tide
@@ -326,6 +330,8 @@ func _run(path: PackedVector2Array, secs: float, done := Callable()) -> Dictiona
 		here.call("step", to, 1.0 / 60.0)
 		here.call("_follow", 1.0 / 60.0)
 		await get_tree().physics_frame
+		if not is_inside_tree():
+			break
 		t += 1.0 / 60.0
 		var now := Time.get_ticks_usec()
 		worst = maxi(worst, now - last)
@@ -349,7 +355,7 @@ func _until(done: Callable, secs := 60.0) -> bool:
 	var t0 := Time.get_ticks_msec()
 	while not done.call():
 		await get_tree().physics_frame
-		if Time.get_ticks_msec() - t0 > secs * 1000.0:
+		if not is_inside_tree() or Time.get_ticks_msec() - t0 > secs * 1000.0:
 			return false
 	return true
 
