@@ -1,0 +1,36 @@
+{
+ "A": {"title": "A. The Back Waters", "sub": "soft and wet: an estuary and two still ponds", "features": [
+  {"id": "estuary", "kind": "estuary", "name": "The estuary", "at": [9, 176], "say": "Back Creek opens into reeds and mud. Islands to hop to at low tide.",
+   "pts": [[-14, 124], [2, 127], [9, 140], [10, 160], [13, 180], [18, 196], [27, 206], [23, 218], [30, 236], [20, 262], [-14, 262]],
+   "isles": [[-2, 146, 4, 9], [3, 172, 4.5, 8], [-3, 196, 5, 7], [11, 205, 4.5, 6], [1, 217, 6, 4]], "crosses": ["w0"]},
+  {"id": "lily", "kind": "pond", "name": "Lily Pond", "at": [169, 67], "say": "Still water at the foot of the hill, inside the lane. The tide never reaches it.",
+   "pts": [[159, 62], [164, 56], [172, 55], [178, 59], [180, 67], [176, 75], [168, 78], [160, 75], [157, 68]]},
+  {"id": "heron", "kind": "pond", "name": "Heron Pond", "at": [18, 26], "say": "Deep in the north-west trees. Somewhere to find.",
+   "pts": [[8, 22], [13, 13], [22, 11], [31, 16], [33, 26], [27, 36], [17, 39], [9, 33]]},
+  {"id": "wstones", "kind": "rocks", "name": "", "at": [0, 0], "pts": [[34, 34, 2.2], [37, 30, 1.6], [6, 38, 2], [153, 70, 1.8], [182, 74, 1.5]]}
+ ]},
+ "B": {"title": "B. The Broken Bluff", "sub": "tall rock: a cliff over the roofs, a waterfall and a cave right through", "features": [
+  {"id": "cliff", "kind": "cliff", "h": 14, "name": "The cliff", "at": [196, 0], "say": "14 m of rock behind Quay Steps, showing over the roofs. A path climbs to a lookout.",
+   "pts": [[132, -14], [131, -4], [133, 6], [138, 14], [147, 18], [158, 16], [168, 15], [180, 18], [192, 21], [203, 20], [213, 16], [222, 14], [244, 15], [244, -14]], "face": [0, 12]},
+  {"id": "pool", "kind": "pond", "name": "Waterfall pool", "at": [118, 11], "say": "Always clear, whatever the harbour is doing. The stream runs off to the drain.",
+   "pts": [[109, 8], [113, 2], [121, 1], [127, 5], [128, 12], [123, 18], [115, 18], [110, 14]]},
+  {"id": "stream", "kind": "stream", "w": 3, "name": "", "at": [0, 0], "pts": [[111, 7], [102, 4], [92, 7], [80, 6], [66, 9], [54, 8]], "crosses": ["w4"]},
+  {"id": "fall", "kind": "fall", "name": "", "at": [0, 0], "pts": [[131.5, 2], [125, 6]]},
+  {"id": "cave", "kind": "cave", "name": "The cave", "at": [156, 8], "say": "In behind the waterfall, out by Quay Steps. Dark, dripping, a short cut.",
+   "pts": [[129, 9], [141, 6], [156, 8], [170, 5], [186, 9], [202, 12], [210, 21]]},
+  {"id": "bpath", "kind": "path", "w": 2.5, "name": "", "at": [0, 0], "pts": [[210, 21], [212, 29], [213, 38]]},
+  {"id": "upath", "kind": "path", "w": 2.5, "name": "", "at": [0, 0], "pts": [[223, 38], [227, 29], [221, 23], [227, 16], [218, 10], [205, 2]]},
+  {"id": "brocks", "kind": "rocks", "name": "", "at": [0, 0], "pts": [[127, 22, 2.4], [132, 26, 1.7], [218, 22, 2], [186, 25, 1.6], [105, 9, 1.4], [152, 23, 1.6]]}
+ ]},
+ "C": {"title": "C. The Sea Caves", "sub": "out to sea: a headland, rock stacks and a cave only low tide opens", "features": [
+  {"id": "beach", "kind": "beach", "name": "Low-tide beach", "at": [178, 221], "say": "Bare sand and rock pools at low tide. Under water at the others.",
+   "pts": [[159, 214], [170, 216], [184, 219], [198, 217], [210, 218], [216, 227], [203, 231], [188, 229], [174, 226], [162, 221]]},
+  {"id": "head", "kind": "cliff", "h": 11, "name": "The headland", "at": [220, 203], "say": "11 m up, looking over the whole sea. A path climbs from Net Loft Alley.",
+   "pts": [[206, 201], [214, 195], [227, 192], [244, 191], [244, 219], [232, 221], [220, 219], [210, 217], [205, 210]], "face": [6, 9]},
+  {"id": "scave", "kind": "cave", "name": "The sea cave", "at": [214, 210], "say": "Walk in at low tide, climb out on top. High tide shuts the door.",
+   "pts": [[208, 220], [212, 211], [219, 206], [225, 201]]},
+  {"id": "stacks", "kind": "stacks", "name": "Rock stacks and an arch", "at": [196, 243], "say": "Tall rocks standing in the sea, to see from the bridge and the pontoons.",
+   "pts": [[180, 243, 4.5], [191, 249, 3.2], [203, 240, 5.2], [211, 245, 4.2], [226, 238, 3.4]], "arch": [2, 3]},
+  {"id": "cpath", "kind": "path", "w": 2.5, "name": "", "at": [0, 0], "pts": [[202, 188], [205, 194], [211, 199], [219, 200]]}
+ ]}
+}
