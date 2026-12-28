@@ -127,7 +127,7 @@ Plan section 3's table, with a story flag for each (an existing sidecar flag whe
 | Move | Cost (FP) | Effect | Learned | Story flag | How (proposal) |
 |---|---|---|---|---|---|
 | Toot (`toot`) | 3 | A sharp little blast. Murk hates fresh air. | marsh | – | Known from the start: the fart is Pip's one trick (canon). |
-| Stink cloud (`stink`) | 7 | Leaves it Stinky: it loses health as time passes. Strong enough to break a spell. | wickwater | `visitors_quest_given` (new) | Mistle sends Pip to wake the swirl-eyed visitors at the Steam Baths; a strong smell breaks a spell, so Stink cloud comes with the quest. Flag is a proposal. |
+| Stink cloud (`stink`) | 7 | Leaves it Stinky: it loses health as time passes. Strong enough to break a spell. | wickwater | `visitors_quest_given` (new) | Mistle sends Pip to wake the swirl-eyed visitors at the Steam Baths; a strong smell breaks a spell, so Stink cloud comes with the quest. Flag is a proposal. Built 2026-12-28: The Divide teaches it too (Tolliver's soup, flag `fart_stink`). |
 | Squeaker (`squeak`) | 5 | A startling squeak. Knocks its time gauge back, and pops a swell. | marsh | `drummer_woken` | After the swirl-eyed frog drummer is woken, Pip's first good deed; the fairy's thanks. Which scene teaches it is open. |
 | Bubble guff (`bubble`) | 6 | A bubble of gas around Pip. Halves the damage he takes for a while. | tidesend | `huts_saved` | The drowned huts (drain the water, wade in): a bubble of gas to keep the damp and the murk off him. |
 | Snoozer (`snooze`) | 6 | A warm, drowsy waft. May send it to sleep. A Bonk wakes it with a bump. | tendwell | `greenhouse_done` | The overgrown greenhouse (the first Tendwell fight): put the wild things to sleep and prune. |

@@ -31,6 +31,7 @@ const LOOKS_HERE: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2,
 		["squirrel_gent", "", 1.2, 0.0], ["frog_granny", "", 0.95, 0.1]]
 
 var quest: DivideQuest                   ## set by the town
+var freeing := false                ## the fart in hand is the one that clears the hinges
 var posy: PosyCart
 var turned := false                      ## the tide has turned since he came
 var flooded := false
@@ -524,6 +525,8 @@ func next_for(n: Dictionary) -> String:
 			if raced_for_fun() and heard.has("dv_" + id) and not heard.has("dv_%s_fun" % id):
 				return "dv_%s_fun" % id
 		"tolliver":
+			if quest != null and quest.wants_soup():
+				return "dv_tolliver_soup"
 			if not heard.has("dv_tolliver"):
 				return "dv_tolliver"
 			if over and not heard.has("dv_tolliver_after"):
@@ -568,6 +571,10 @@ func _talk(n: Dictionary) -> void:
 	var id := next_for(n)
 	if n["id"] == "tolliver" and not explained():
 		await toll()
+		return
+	if id == "dv_tolliver_soup":
+		await play(id)
+		quest.learn_stink()
 		return
 	if n["id"] == "tolliver" and heard.has("dv_tolliver") and not heard.has("dv_tolliver_bribe"):
 		await bribe()
@@ -935,6 +942,8 @@ func _line_to(n: Dictionary, to: Vector3) -> PackedVector3Array:
 
 
 func _takes_it_their_own_way(n: Dictionary) -> bool:
+	if freeing:   # this one is for the gate: nobody stood by it gets a scene of their own instead
+		return false
 	if n["id"] == "posy":
 		return not posy.out()
 	if n["id"] == "nettle":
@@ -1076,7 +1085,7 @@ func _swirl_in(n: Dictionary) -> void:
 ## Talks that belong to the quest and its minigame (DivideQuest): just talking to people never plays them.
 const LATER: Array[String] = ["dv_archduke_caught", "dv_duchess_caught", "dv_dilly_own_up", "dv_dilly_owned", "dv_nettle_fart", "dv_nettle_dry", "dv_nettle_bell", "dv_nettle_won",
 		"dv_nettle_some", "dv_nettle_lost", "dv_nettle_pays", "dv_levers", "dv_start_again", "dv_mudges_reel", "dv_mudges_swap", "dv_mudges_again", "dv_winch_empty", "dv_winch_early", "dv_handle_unknown",
-		"dv_winch_waiting", "dv_row_west", "dv_row_east", "dv_tansley_fun", "dv_pobble_fun", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_wobble", "dv_gate_wobble_again", "dv_tolliver_soup", "dv_gate_down", "dv_gate_cousins", "dv_morning_after"]
+		"dv_winch_waiting", "dv_row_west", "dv_row_east", "dv_tansley_fun", "dv_pobble_fun", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_wobble", "dv_gate_wobble_again", "dv_tolliver_soup", "dv_bench", "dv_bench_again", "dv_gate_down", "dv_gate_cousins", "dv_morning_after"]
 
 ## `ok`: (good, what). `reached`: every spot Pip can walk to, on a 1 m grid.
 func check(ok: Callable, reached: Dictionary) -> void:
