@@ -61,8 +61,20 @@ func _raise() -> void:
 	await _breath()
 	_build_sounds()
 	await _breath()
+	await _build_map()
+	await _breath()
 	if not gently:   # one built next door opens its own when Pip comes in
 		_open_air()
+
+
+## The minimap, and O or Start for the full map (review 153).
+func _build_map() -> void:
+	var hud := TownMapHud.new()
+	add_child(hud)
+	var maps: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/joins.json"))
+	var id := String(call("_map_id") if has_method("_map_id") else get("MAP"))
+	hud.setup_town(self, id, String((maps["districts"].get(id, {}) as Dictionary).get("name", id.capitalize())))
+	await _apart((hud.data as TownMapData).paint)
 
 
 func _open_air() -> void:

@@ -1,29 +1,21 @@
 {
 	"no": 153,
-	"parked": "waiting on a fix: a minimap in The Divide",
 	"first": 410,
 	"who": "me",
-	"stop": "menus",
+	"stop": "divide_town",
 	"title": "Rustic minimap and map",
 	"look": [
-		"The minimap is torn paper nailed to a barrel lid with a rope round it, and the district's name hangs under it on a board.",
-		"Open the full map (O, Start on the pad, or Map in the pause menu): a plank board, a torn map and a signpost arm for each district.",
-		"Rustic enough? The earlier rustic draft wasn't found, so if you had one in mind, send a picture."
+		"The Divide has a minimap now, top right. Walk about: can you find your way by it? The comma key zooms it or turns it off.",
+		"Open the full map (O, Start on the pad, or Map in the pause menu). Does it show what you'd want of The Divide?"
 	],
 	"pr": 524,
 	"card": "THE-285",
 	"added": "2026-12-22",
-	"rev": 3,
-	"order": 100,
+	"rev": 4,
+	"order": 1,
 	"jump": {
-		"chapter": "wk_arrive",
-		"flags": {
-			"lm_welcomed": true,
-			"firefly_joined": true
-		},
-		"at": [
-			0,
-			6
-		]
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "the_divide",
+		"told": true
 	}
 }
