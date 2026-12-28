@@ -366,6 +366,8 @@ Tad: All that way?
 Firefly: I'd told him I would.
 Tad: Does he know you're lookin' after him?
 Firefly: He thinks he's looking after me.
+(Pip's leaf goes up, and comes down, and goes up again.)
+Firefly: And he is, really. I'd never have seen a fraction of the things I have without him. I keep him safe, and he keeps me alive.
 
 == dv_tad_night_4
 # After the lamp (dv_tad_lamp_mended).

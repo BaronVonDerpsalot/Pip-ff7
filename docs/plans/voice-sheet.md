@@ -27,6 +27,8 @@ written.
   say "we should share"; he just shares, as if it were a universal given that everyone already does. So he's a little
   slow to notice when someone is hoarding or counting, and is puzzled rather than outraged when he does. He leads by
   example, and his kindness is never remarked on by him.
+- **Why he's strong (the user, 2026-12-28):** he's a weird, bald, farty little thing, and he's strong because he's good, and light, and
+  brave like a child. Keep pushing this, but only now and then. Others say it or show it. Pip never does, because he has no idea.
 - **Range:** the joke is in his confidence, never in his feelings. When something is sad he goes quiet and simple
   ("...Okay."). He believes people about forty per cent when he's hurt.
 
