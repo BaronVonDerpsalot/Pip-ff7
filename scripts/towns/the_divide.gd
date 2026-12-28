@@ -18,6 +18,7 @@ var _jars: Array[Node3D] = []
 var _murk: Node3D
 var _unlit: ShaderMaterial
 var folk: DivideFolk                 ## the people (THE-356)
+var _cards_up := true
 var _look_in := 0.0                  ## how far the camera has gone over to whoever is talking
 var _look_at := Transform3D.IDENTITY
 var quest: DivideQuest               ## the Jammed Gate (THE-368)
@@ -182,6 +183,9 @@ func _follow(delta: float, now := false) -> void:
 	super(delta, now)
 	if folk == null:
 		return
+	if _cards_up == folk.talking:   # no names hanging in the air behind a scene
+		_cards_up = not folk.talking
+		get_tree().call_group(TownDressing.CARDS, "set_visible", _cards_up)
 	if folk.film.size() == 2:
 		cam.transform = folk.film[0]
 		cam.fov = folk.film[1]

@@ -12,14 +12,17 @@
 # --- Arriving -----------------------------------------------------------------------------------------------------------
 
 # Pip and Firefly have never been here and nobody has told them anything, so all they know is what they can see or are told in these scenes.
+# Three stops down the causeway with a walk between them: the view, the cousins, then Mr Tolliver, who explains (dv_tolliver_gate).
 
 == dv_arrive_sight
 # The top of the causeway, before anybody has seen them. Firefly's words on the road here: "The town by the sea."
 Pip [surprised]: Is THAT Tidesend?
 Firefly: It must be. It's a town, and it's by the sea.
 Pip [happy]: It's got LEGS!
+Firefly: I expect that's for when the tide comes in.
 (On one side of the harbour the boats bob about. On the other side they're lying down in the mud.)
 Pip [surprised]: Firefly. Somebody's had half the sea.
+Firefly: ...They have, haven't they? Let's go down and see.
 
 == dv_arrive
 # Both cousins at the same moment, from opposite banks.
@@ -31,23 +34,25 @@ Duchess: He waved at ME.
 Firefly: He waves at ducks.
 
 == dv_arrive_quarrel
-# Straight after the red plane (dv_tad_flypast). What's wrong here, from the two who are crossest about it.
-Archduke: Mind the mud! That was a harbour, until SHE got all the water.
-Duchess: I never touched it. The big gate got stuck, and the water stayed with me. It knows who it likes.
-Archduke: Then send half of it back!
-Duchess: He could say please.
-Archduke: NEVER!
+# Straight after the red plane (dv_tad_flypast). Why they both want him so soon: the whole town has picked a side, it's a tie, and he's new.
+Archduke: You there, with the ears! You're new! You haven't picked!
+Pip [happy]: Picked what?
+Duchess: A side. Everybody in town has one. We counted them last night, and it came out even.
+Archduke: It only came out even because she counted a DUCK!
+Duchess: He's an excellent judge of character.
+Archduke: Pick ME! I'm the one she took the water from!
+Duchess: Pick me. I'm the one with the water.
+Pip [happy]: Can I pick the duck?
+Archduke: NO!
+Duchess: No.
+(They've agreed about something. They're both horrified.)
 
 == dv_arrive_after
-# Firefly and Pip, once the cousins have stormed off in opposite directions. Nobody knows yet why the gate's stuck.
+# Firefly and Pip, once the cousins have stormed off in opposite directions.
 Pip [happy]: He says it's Croaksworth, and she says it's Spawnbury, and you said it's Tidesend. It's got eleventy names!
 Firefly: It's got one name, and two frogs.
-Pip [surprised]: Is that the gate? It's ENORMOUS.
-Firefly: It's stopped halfway. The sea can't get past it.
-Pip [surprised]: Why's it stuck?
-Firefly: I don't know. They were too busy being cross to say.
-Pip [worried]: The boats don't like it, Firefly. They're all lying down.
-Firefly: Then let's find somebody who isn't shouting, and ask.
+Pip [worried]: Do I HAVE to pick one?
+Firefly: No. Let's find somebody who isn't shouting, and ask what's happened here.
 
 # --- Archduke Croaksworth, west bank ---------------------------------------------------------------------------------
 
@@ -203,6 +208,26 @@ Tolliver: Before you ask, I don't know which cousin's right.
 Pip [surprised]: I only said hello!
 Tolliver: You... did, didn't you? You just said hello. Nobody just says hello.
 
+== dv_tolliver_gate
+# By itself when Pip reaches the toll hut, straight after dv_tolliver. The one place the quarrel and the stuck gate are explained, so nothing that
+# stirs the cousins up (the rod, being caught with a handle) happens before it. He still won't say who's right.
+Firefly: Can we ask you something that isn't about the cousins?
+Tolliver: ...PLEASE.
+Firefly: Where's the water gone?
+(Tolliver points a wing at the harbour mouth.)
+Tolliver: That's the big gate. It stuck one morning, halfway up, and there's been no tide since.
+Pip [surprised]: It's ENORMOUS.
+Firefly: It's half open, though. Can't the sea get past it?
+Tolliver: Ah. That's only the top. The gate that lets the sea in is underneath, where you can't see it, and that one's shut tight.
+Tolliver: What water we had left ran down to the Duchess's end. It's lower. She says that it chose her.
+Pip [worried]: And all his boats had to lie down.
+Tolliver: They've always squabbled, those two. They'd shout about the tide all morning, and then they'd have soup. There hasn't been any soup since the gate stuck.
+Tolliver: Now everybody's got to be on a side. I've been asked for mine before I'd got my hat off.
+Firefly: So if somebody got it moving again...
+Tolliver: It's all worked from the winch house, by the harbour mouth. I'd go and look myself, but somebody would ask me who I was looking for.
+Pip [happy]: We'll look! We're not for ANYBODY!
+(Tolliver has to sit down.)
+
 == dv_tolliver_bribe
 # Acted out at the counter, the first time Pip comes near. Each servant wears their cousin's outfit (docs/plans/divide-story.md,
 # "What the cousins and their servants wear"), so you can tell who is paying before anybody speaks. The user's pick, 2026-12-27.
@@ -227,7 +252,7 @@ Pip [happy]: Can we just look at the water?
 Tolliver: No. No, of course. It was nice to be asked.
 
 == dv_tolliver_quiet
-(Pip counts out five pebbles. Tolliver looks at them for a long time, and pushes them back.)
+(Firefly counts out five pebbles, and Pip pushes them across. Tolliver looks at them for a long time, and pushes them back.)
 (They stand side by side and look at the water. A leaf goes past.)
 Pip [happy]: Good leaf.
 Tolliver: (quietly) That was a VERY good leaf.
@@ -329,7 +354,7 @@ Dilly: Did you hear that, Susan? You're NICER.
 # The sign on the tenement. Firefly reads it.
 Firefly: "The Leaning Fifteen."
 (Pip counts the doors. He runs out of fingers, and then he runs out of toes.)
-Pip [surprised]: There's more than fifteen.
+Pip [surprised]: There's LOADS more than that!
 Firefly: There are twenty-five. They built two more floors, and nobody could agree who'd change the sign.
 
 == dv_sopwells

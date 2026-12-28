@@ -177,7 +177,7 @@ Pip [neutral]: I'll be loud about it on the inside.
 
 == cn_first_late
 Firefly: You're not late. You're walking. It's a long way, and you've got little legs.
-Pip [happy]: TWO of them!
+Pip [happy]: They're doing their BEST!
 
 # After the dream of her, so he has news.
 == cn_looking

@@ -36,7 +36,7 @@ Firefly: Good for him.
 
 == pl_market_smell
 at: Market Square
-Pip: I can smell nine things.
+Pip: I can smell sixteeny things.
 Firefly: Go on.
 Pip: Onions. Hats. Wet hats. Onions again. ...That one's me.
 
@@ -742,8 +742,8 @@ Pip: They'll get there.
 
 == pl_hallsq_big
 at: Hall Square
-Pip: Why's the hall so big if there's only three of them?
-Firefly: Two of them aren't speaking. It needs the room.
+Pip: Why's the hall so big? There's hardly anybody in it.
+Firefly: There are three of them, and two aren't speaking. It needs the room.
 
 == pl_hallsq_statue
 at: Hall Square
@@ -837,7 +837,7 @@ Pip: No! I mind FLOORS. They come up so fast.
 at: Nutkeep Top
 Pip: HELLO, EVERYBODY!
 Firefly: Four people waved.
-Pip: FIVE! That one's a tree, but he meant it!
+Pip: And HIM! He's a tree, but he meant it!
 
 == pl_top_roofs
 at: Nutkeep Top
@@ -937,7 +937,7 @@ Pip: Trees are LOST LUNCH?
 
 == pl_treaty_shoes
 at: Treaty Garden + Treaty Stone
-Pip: Eleven years of being cross about FEET.
-Firefly: It's always something small.
+Pip: All that being cross, and it was about FEET.
+Firefly: Eleven years of it. It's always something small.
 Pip: I'm small. Nobody's ever been cross about me for eleven years.
 Firefly: The day's young.

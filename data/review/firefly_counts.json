@@ -1,0 +1,25 @@
+{
+	"no": 244,
+	"who": "me",
+	"stop": "talk",
+	"title": "Firefly does Pip's counting, all through the game",
+	"look": [
+		"Talk to Mistle by the lamp post: she asks for three wipes, and Firefly counts them.",
+		"As you walk about, does Pip ever still count something himself, or get a number right he hasn't just been told?",
+		"Do the jokes that lost their number still work?"
+	],
+	"pr": 893,
+	"card": "THE-363",
+	"added": "2026-12-28",
+	"order": 45,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"people": {
+			"mistle": "mistle_met"
+		}
+	}
+}

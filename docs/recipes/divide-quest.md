@@ -14,6 +14,10 @@ The Divide's main quest (THE-368), out of `docs/plans/divide-story.md`. Later Ti
   out of the mud, dusk once the gate is down, the cousins on the bridge, and Tad fetching Pip home. `evening()` holds the quest open until the bed.
 - `scripts/towns/tad_bedtime.gd`: the night indoors, in the real `TadHome`. `scripts/towns/town_dusk.gd`: day, dusk and night over any grey town.
 
+## The arrival, and what waits for it
+`DivideFolk.watch` starts three scenes as Pip walks in: `first_sight`, `arrive`, then `toll` at the counter. `explained()` says whether Tolliver has told him; the
+rod and `DivideQuest.owes` wait for it. See it as a player would: `scratch/tad_day/arrive.tscn -- --out=<dir> walkin`.
+
 ## Tad's talk comes with the story
 - `TadDay.SMALL` and `ready_for`: each talk waits for its moment (the sea coming back, the murk, the bridge, the sign, the washing, a race), and he tells
   one new thing a visit. A visit ends once Pip has been 25 m away. With nothing new he says the last thing again. A new talk needs a line in both.
@@ -37,7 +41,7 @@ what the save remembers, the levers and mud within reach, and three players at t
 Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|runway|evening|bed|dusk|garage|hut`.
 
 ## Gotchas
-- **The arrival's shots go by line number** (2026-12-28): `DivideFolk.arrive()` picks its camera from `i`, so adding or cutting a line in a `dv_arrive…` talk means moving the numbers too.
+- **The arrival's shots go by line number** (2026-12-28): `first_sight`, `arrive` and `toll` pick their camera from `i`, so adding or cutting a line in a `dv_arrive…` talk or `dv_tolliver_gate` means moving the numbers too.
 - **Show what they talk about** (2026-12-28): the arrival named the gate and the mud over a shot of Pip, and the user couldn't follow it. `_look_out` points the camera at a place.
 - **A shot is staged on the start of its line** (2026-12-28): `tad_day.gd` compares `text.begins_with(...)`, so rewording a first few words loses the camera move, quietly.
 - **Frame talkers 10% high** (2026-12-28): the dialogue box covers the bottom quarter, and hid Tad's beak. `_cut` does it for you.

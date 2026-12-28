@@ -102,7 +102,7 @@ Seller: No. You'd have to go round twice. Twenty pebbles, if you want it. Have a
 Seller: The sash is twenty pebbles, and you haven't got twenty pebbles. I've looked at your pockets. They're mostly fluff.
 
 == lm_cloth_sash_buy
-(Pip counts out twenty pebbles. He loses his place at nine and starts again. Nobody minds.)
+(Pip tips all his pebbles out on the counter. Firefly counts out twenty, and gives him back the rest.)
 Seller: Twenty. A pleasure. Lift your arms. Those ARE your arms? Right. Once round. Twice round. There.
 Pip [surprised]: What does it say?
 Firefly: It says "MARSHAL (RESERVE)".
@@ -126,7 +126,7 @@ Pip [happy]: Hoiiiiiii! Can you carve anything?
 Seller: Anything with a face. Not King Mothrag, though. He's in all the old stories, and nobody knows what he looks like.
 Pip [happy]: I know what he looks like! He's got WINGS. And there was a night when all the lights went out!
 Seller: The second bit's not what he LOOKS like. That's what HAPPENED.
-Pip [worried]: ...They're the only two bits I know.
+Pip [worried]: ...They're the only bits I know.
 Seller: Hold still, then. I'll try.
 (Shavings fly. The carver puts something small in Pip's hand. It has wings. It also has, unmistakably, a frog's face.)
 Seller: King Mothrag. I've done my best. It's a frog.

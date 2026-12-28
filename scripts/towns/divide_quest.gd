@@ -88,7 +88,7 @@ func recall() -> void:
 
 ## Kept from before Tad had any scenes (up to Pip Divide 12): back to the empty harbour at the latest, so that he can come.
 func _before_tad() -> void:
-	for id: String in ["dv_arrive_sight", "dv_arrive", "dv_arrive_quarrel", "dv_arrive_after", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_down", "dv_gate_cousins", "dv_morning_after"]:
+	for id: String in ["dv_arrive_sight", "dv_arrive", "dv_arrive_quarrel", "dv_arrive_after", "dv_tolliver_gate", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_down", "dv_gate_cousins", "dv_morning_after"]:
 		folk.heard.erase(id)
 	for k: String in ["has_hold", "flooded", "held", "done", "morning"]:
 		set(k, false)
@@ -158,7 +158,9 @@ func next_step() -> String:
 		return "Find three handles for the winch house. You've got %d." % handles()
 	if not folk.heard.has("dv_arrive_after"):   # nobody has told him about a gate yet
 		return "Have a look round the town by the sea."
-	return "Find out what's jammed the big gate."
+	if not folk.explained():
+		return "Ask at the toll hut what's happened here."
+	return "Find out what's jammed the big gate. Try the winch house, by the harbour mouth."
 
 
 ## Anything to forget?
@@ -168,7 +170,7 @@ func begun() -> bool:
 
 ## The Archduke has seen him come down with a handle, or the Duchess has, and hasn't said so yet.
 func owes(id: String) -> bool:
-	return not done and not folk.heard.has("dv_%s_caught" % id) and (has_drain if id == "archduke" else has_flood)
+	return not done and folk.explained() and not folk.heard.has("dv_%s_caught" % id) and (has_drain if id == "archduke" else has_flood)
 
 
 # --- What stands there ------------------------------------------------------------------------------------------------------------
@@ -931,7 +933,7 @@ func race_day(on: bool) -> void:
 ## The whole quest in several orders, with races and tides in between, then the washing. `ok`: (good, what).
 func check(ok: Callable) -> void:
 	var orders: Array[Array] = [
-			["arrive", "tad", "look", "drain", "flood", "ferry", "lever", "down", "mud", "lever", "lever", "murk", "tad", "bed", "morning"],   # as the story tells it
+			["arrive", "toll", "tad", "look", "drain", "flood", "ferry", "lever", "down", "mud", "lever", "lever", "murk", "tad", "bed", "morning"],   # as the story tells it
 			["flood", "drain", "ferry", "lever", "lever", "mud", "lever", "lever", "murk", "arrive", "bed", "bed", "tad", "morning"],            # never looks inside until the end
 			["bed", "down", "murk", "mud", "lever", "ferry", "flood", "lever", "look", "drain", "murk", "lever", "ferry", "lever", "tad", "down", "bed", "down", "mud", "murk", "lever", "lever", "murk", "arrive", "morning", "bed", "morning"],
 			["drain", "look", "race", "flood", "ferry", "race", "lever", "race", "mud", "race", "lever", "race", "lever", "race", "murk", "race", "arrive", "race", "bed", "race", "morning"]]
@@ -950,6 +952,8 @@ func check(ok: Callable) -> void:
 		ok.call(once.all(func(id: String) -> bool: return folk.said.count(id) == 1 or (id == "dv_gate_murk" and folk.said.has(id))), "order %d: each scene plays once" % [k + 1])
 		var day: Array[String] = ["dv_tad_runway", "dv_tad_measure", "dv_gate_cousins", "dv_tad_whose_side", "dv_tad_fetches", "dv_tad_bed", "dv_tad_night_1", "dv_morning_after"]
 		ok.call(range(1, day.size()).all(func(i: int) -> bool: return folk.said.find(day[i - 1]) < folk.said.find(day[i])) and not tad.evening() and morning, "order %d: Tad's day goes from the mud to the bed, and then it's morning" % [k + 1])
+		if k == 0:
+			ok.call(folk.said.find("dv_tolliver_gate") < folk.said.find("dv_duchess_caught") and folk.said.has("dv_tolliver_gate"), "the quarrel is explained before the Duchess comes out over the rod")
 		ok.call(folk.said.has("dv_handle_unknown") == (k in [1, 3]), "order %d: a handle he can't place yet is only puzzled over before he has seen the levers" % [k + 1])
 	# what is kept says the same when it is read again
 	var was := {}
@@ -1025,7 +1029,10 @@ func _do(what: String) -> void:
 	match what:
 		"arrive":
 			if not folk._arrived:
+				await folk.first_sight()
 				await folk.arrive()
+		"toll":
+			await folk.talk(folk.who("tolliver"))
 		"tad":
 			if tad.out:   # nobody can talk to him before he is home
 				await folk.talk(folk.who("tad"))

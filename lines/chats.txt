@@ -148,7 +148,7 @@ Pim: I live in two places now.
 
 == pim_dabble_2
 Pim: You hide, and I'll count! One. Two. Three. Um.
-Pip [happy]: FOUR!
+Pip [happy]: ELEVENTY!
 Pim: You're meant to be hiding!
 Pip [worried]: I AM! I was behind you!
 
@@ -320,7 +320,7 @@ Fennick: Somebody in the front row coughed in the overture last year. It was in 
 Fennick: I've written it in.
 
 == fennick_glissade_2
-Pip [happy]: What's in hour six of your symphony?
+Pip [happy]: What's in the middle of your symphony?
 Fennick: A silence. A great, dark, terrible silence, forty minutes long.
 Pip [happy]: I could do the silence!
 Fennick: You could not. I've met you.
@@ -463,7 +463,7 @@ Gideon: Nineteen. It's nearly halfway. It's got it all to look forward to.
 Gideon: My brother counts stairs too. Well, he did. He got a job with a ladder. We don't talk about it.
 
 == gideon_tread_4
-Pip [happy]: I went up them two at a time!
+Pip [happy]: I went up them, and I jumped over every other one!
 Gideon: Then you've only done twenty. You'll have to go back and do the others.
 
 == gideon_tread_5

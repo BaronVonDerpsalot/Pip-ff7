@@ -88,7 +88,7 @@ Express Snail: Right. Long way home. I'd better get a move on.
 == parcel_late
 Express Snail: LATE?
 Express Snail: I was overtaken by a LEAF for you!
-Pip [happy]: Five out of five!
+Pip [happy]: ALL the fives!
 Express Snail: Thank you.
 (He turns round. He's going to be a while turning round.)
 
