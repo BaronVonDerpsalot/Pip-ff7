@@ -4,6 +4,11 @@ extends Node3D
 ## ground under her wheels while she is parked, and she rolls and pitches about her propeller's shaft.
 ## `revs` turns the propeller, `roll` and `pitch` lean her, and `tip_wings()` is the hello she gives Pip as she goes over.
 
+const PAINTED := preload("res://assets/fonts/pacifico/Pacifico-Regular.ttf")   ## the user's pick for her name
+const NAME_AT := -0.15                               ## the middle of her name, along her
+## The cream board along each side, from tools/plank_kit/tad.py (RINGS): z, half as wide, half as high, how far its middle is over AXIS.
+const BOARD: Array[Vector4] = [Vector4(1.10, 0.47, 0.49, 0.0), Vector4(0.42, 0.49, 0.51, 0.0), Vector4(-0.28, 0.48, 0.50, 0.01),
+	Vector4(-0.62, 0.46, 0.48, 0.02), Vector4(-1.30, 0.41, 0.43, 0.05)]
 const AXIS := 1.35                                   ## the shaft, over the ground when she stands level
 const WHEELS := Vector3(0, 0, 0.95)                  ## where they touch the ground
 const SIT := 0.21                                    ## parked, her tail is on the mud: this far back, in radians
@@ -42,20 +47,8 @@ func _init() -> void:
 	_blur.position = Vector3(0, AXIS, 1.90)
 	_blur.visible = false
 	body.add_child(_blur)
-	var said := Label3D.new()                        # her name, on the board along each side
-	said.text = "The Second Opinion"
-	said.font = UIStyle.menu_font()
-	said.font_size = 48
-	said.pixel_size = 0.0021
-	said.outline_size = 0
-	said.modulate = Color("5b2a20")
-	said.double_sided = false
 	for side: float in [-1.0, 1.0]:
-		var l := said if side < 0.0 else said.duplicate() as Label3D
-		var out := Vector3(side * 0.951, -0.309, 0.0)   # the way that board looks
-		l.position = Vector3(0, AXIS, -0.14) + out * 0.482
-		l.basis = Basis.looking_at(-out, Vector3.UP)
-		body.add_child(l)
+		body.add_child(_name_on(side))
 	_lean()
 
 
@@ -96,6 +89,49 @@ func _lean() -> void:
 	var turned := Basis(Vector3.RIGHT, -pitch) * Basis(Vector3.BACK, -roll)
 	var shaft := Vector3(0, AXIS, 0)
 	body.transform = Transform3D(turned, shaft - turned * shaft)
+
+
+## Her name, bent onto the board so that it dips where the paint does.
+static func _name_on(side: float) -> MeshInstance3D:
+	var text := TextMesh.new()
+	text.text = "The Second Opinion"
+	text.font = PAINTED
+	text.font_size = 96
+	text.pixel_size = 0.0015
+	text.depth = 0.0
+	text.curve_step = 1.0
+	var from := text.get_mesh_arrays()
+	var at: PackedVector3Array = from[Mesh.ARRAY_VERTEX]
+	var ways: PackedVector3Array = from[Mesh.ARRAY_NORMAL]
+	for i in at.size():
+		at[i] = _on_board(side, NAME_AT - side * at[i].x, 0.5 - at[i].y / 0.29)
+		ways[i] = Vector3(side * 0.951, -0.309, 0.0)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = at
+	arrays[Mesh.ARRAY_NORMAL] = ways
+	arrays[Mesh.ARRAY_INDEX] = from[Mesh.ARRAY_INDEX]
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var said := MeshInstance3D.new()
+	said.name = "Name"
+	said.mesh = mesh
+	said.material_override = KartModel.paint(Color("5b2a20"))
+	said.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return said
+
+
+## A place on that board, just clear of the paint: `down` is 0 at its top edge and 1 at its bottom one.
+static func _on_board(side: float, z: float, down: float) -> Vector3:
+	var i := 0
+	while i < BOARD.size() - 2 and z < BOARD[i + 1].x:
+		i += 1
+	var r := BOARD[i].lerp(BOARD[i + 1], (z - BOARD[i].x) / (BOARD[i + 1].x - BOARD[i].x))
+	var top := Vector2(r.y, r.w)
+	var foot := Vector2(sin(deg_to_rad(126.0)) * r.y, r.w + cos(deg_to_rad(126.0)) * r.z)
+	var p := top.lerp(foot, down) + Vector2(0.951, -0.309) * 0.006
+	var x := side * p.x
+	return Vector3(x, AXIS + p.y + 0.02 * x + 0.012 * sin(x * 2.3), z)   # one side of her hangs lower (biplane, in tad.py)
 
 
 static func _blurred() -> ShaderMaterial:

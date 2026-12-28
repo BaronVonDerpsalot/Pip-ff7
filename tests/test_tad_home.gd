@@ -122,3 +122,20 @@ func test_night_and_day() -> void:
 	home.night(false)
 	check(not home._light.visible, "the lamp burns all day")
 	home.free()
+
+
+func test_her_name_lies_on_the_paint() -> void:
+	var plane := TadPlane.new()
+	add_child(plane)
+	var skin := (plane.body.get_child(0).get_child(0) as MeshInstance3D).mesh.get_faces()
+	for side: float in [-1.0, 1.0]:
+		for k in 5:
+			var p := TadPlane._on_board(side, TadPlane.NAME_AT - 0.44 + k * 0.22, 0.5)
+			var out := Vector3(side * 0.951, -0.309, 0.0)
+			var near := INF
+			for i in range(0, skin.size(), 3):
+				var hit: Variant = Geometry3D.segment_intersects_triangle(p + out * 0.1, p - out * 0.1, skin[i], skin[i + 1], skin[i + 2])
+				if hit != null:
+					near = minf(near, (p - (hit as Vector3)).dot(out))
+			check(near > 0.001 and near < 0.02, "at %s her name is %.3f m off the paint" % [p, near])
+	plane.free()

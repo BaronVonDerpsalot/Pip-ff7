@@ -4,7 +4,7 @@ extends Node3D
 
 const SHOTS := {
 	"plane_front": [Vector3(3.1, 2.4, 4.9), Vector3(0.1, 1.45, 0.3)], "plane_back": [Vector3(-3.6, 3.4, -4.6), Vector3(0, 1.3, -0.4)],
-	"plane_side": [Vector3(6.2, 1.7, -0.6), Vector3(0, 1.3, -0.5)], "seats": [Vector3(1.5, 3.3, -2.6), Vector3(0, 1.6, -0.2)],
+	"plane_name_left": [Vector3(-3.0, 1.3, -0.15), Vector3(0, 1.3, -0.15)], "plane_name": [Vector3(2.3, 1.75, -1.5), Vector3(0.3, 1.3, -0.05)], "plane_side": [Vector3(6.2, 1.7, -0.6), Vector3(0, 1.3, -0.5)], "seats": [Vector3(1.5, 3.3, -2.6), Vector3(0, 1.6, -0.2)],
 	"home_day": [Vector3(0.6, 2.0, 5.0), Vector3(-0.9, 1.2, -3.0)], "home_night": [Vector3(0.6, 2.0, 3.0), Vector3(-2.4, 0.9, -3.0)],
 	"above": [Vector3(3.0, 9.5, 3.5), Vector3(-0.4, 0, -2.4)], "wall": [Vector3(0.6, 1.6, -0.6), Vector3(-4.0, 1.1, -0.9)],
 	"bench": [Vector3(-0.4, 1.8, 0.4), Vector3(4.0, 1.2, -1.1)],
@@ -33,7 +33,7 @@ func _ready() -> void:
 			if c is Node3D and not c is Light3D and c != plane:
 				c.visible = not alone and (c.visible or not c in home._shelves)
 		plane.transform = Transform3D.IDENTITY if alone else Transform3D(Basis(Vector3.UP, TadHome.PLANE_TURN), TadHome.PLANE_AT)
-		plane.parked = called != "plane_side"
+		plane.parked = not called in ["plane_side", "plane_name", "plane_name_left"]
 		home.night(called.ends_with("night"))
 		var pip: KartPip = null
 		if called in ["seats", "plane_side", "plane_front"]:
