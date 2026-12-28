@@ -17,7 +17,7 @@ const PROMPT_SECONDS := 16.0
 const ROWS_SHOWN := 10
 ## Who has to judge an item, its "who", in list order. One without it counts as "benefit".
 const GROUPS: Array[String] = ["me", "benefit", "probably", "claude"]
-const GROUP_NAMES := {"first": "Your first hour, in play order", "me": "Needs you, 100%", "benefit": "Would benefit from you",
+const GROUP_NAMES := {"first": "Most pressing, then your first hour", "me": "Needs you, 100%", "benefit": "Would benefit from you",
 		"probably": "Claude can probably do alone", "claude": "Claude can 100% do alone"}
 const REASONS: Array[String] = ["Looks wrong", "Sounds wrong", "Feels wrong", "It's broken", "Just needs work"]
 const WORDS := {"good": "Good", "work": "Needs work", "skip": "Skipped"}
