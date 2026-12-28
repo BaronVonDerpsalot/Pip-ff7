@@ -2,6 +2,7 @@
 	"no": 49,
 	"first": 280,
 	"who": "me",
+	"stop": "quests",
 	"title": "Hold the other end: the rope quest",
 	"look": [
 		"Talk to the rope seller, then walk the end of the rope up the street to the red flag.",

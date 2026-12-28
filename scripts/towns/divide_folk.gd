@@ -10,6 +10,11 @@ const LINES := "res://lines/divide.txt"
 const STREET := "res://lines/divide_street.txt"
 const STRANGERS := 30
 const BRIDGE := "divide_bridge"          ## the flag for "the gate is down"
+const OVER_TOWN: Array[Vector3] = [Vector3(14, 5, 234), Vector3(80, 4, 185)]    ## what he sees first: the camera, and what it looks at
+const ON_LEGS: Array[Vector3] = [Vector3(20, 14, 226), Vector3(95, 0, 165)]
+const HALF_A_SEA: Array[Vector3] = [Vector3(60, 14, 150), Vector3(100, -1, 152)]   ## boats on the mud this side, water on the other
+const LYING_DOWN: Array[Vector3] = [Vector3(72, 6, 168), Vector3(92, -1, 150)]
+const THE_GATE: Array[Vector3] = [Vector3(78, 5, 196), Vector3(105, 8, 204)]    ## looking up, so the murk on it is behind the words: he finds that later
 const ARRIVE := Vector2(24, 226)         ## on the causeway, where the cousins see him
 const MIDDLE := 104.0                    ## west of this is the Archduke's
 const POSY_AT := Vector2(34.5, 221.5)    ## her cart, and what it faces: the causeway
@@ -657,10 +662,20 @@ func _finish(scene: Callable) -> void:
 	talking = false
 
 
-## Both cousins at once, from opposite banks.
+## The town as Pip first sees it, then both cousins at once from opposite banks, and what they are cross about.
 func arrive() -> void:
 	_arrived = true
 	talking = true
+	var sight := func(i: int, _t: String) -> void:
+		if i == 0:
+			_look_out(OVER_TOWN)
+		elif i == 2:
+			_look_out(ON_LEGS)
+		elif i == 3:
+			_look_out(HALF_A_SEA)
+		else:
+			_close_on({}, 1.2)
+	await play("dv_arrive_sight", sight)
 	var duke := who("archduke")
 	var lady := who("duchess")
 	for n in [duke, lady]:
@@ -679,6 +694,9 @@ func arrive() -> void:
 	town.set("_gait", "")   # and back to standing
 	if quest != null:
 		await quest.tad.fly_past()
+	var row := func(i: int, _t: String) -> void:
+		_close_on(duke if i % 2 == 0 else lady)
+	await play("dv_arrive_quarrel", row)
 	for n in [duke, lady, who("archduke_servant"), who("duchess_servant")]:   # and off they storm
 		n.erase("faces")
 		n["until"] = 0.0
@@ -688,11 +706,21 @@ func arrive() -> void:
 			_close_on(duke, 1.7, true)
 		elif i == 1:
 			_close_on(lady, 1.7, true)
+		elif i == 2 or i == 3:
+			_look_out(THE_GATE)
+		elif i == 6:
+			_look_out(LYING_DOWN)
 		else:
 			_close_on({}, 1.2)
 	await play("dv_arrive_after", storm)
 	view = []
 	talking = false
+
+
+## The camera out over the town, with nobody in particular in it.
+func _look_out(shot: Array[Vector3]) -> void:
+	alone = false
+	view = shot.duplicate()
 
 
 ## The camera in front of somebody ({}: Pip), `room` times as far as it needs; from behind for somebody leaving.
@@ -1017,7 +1045,7 @@ func check(ok: Callable, reached: Dictionary) -> void:
 	_ever[said[-1]] = true
 	var never := PackedStringArray()
 	for id: String in _has:
-		if not _ever.has(id) and not LATER.has(id) and not id in ["dv_arrive", "dv_arrive_after", "dv_tolliver_not_today", "dv_sign_oldest", "dv_sign_smell"]:
+		if not _ever.has(id) and not LATER.has(id) and not id in ["dv_arrive_sight", "dv_arrive", "dv_arrive_quarrel", "dv_arrive_after", "dv_tolliver_not_today", "dv_sign_oldest", "dv_sign_smell"]:
 			never.append(id)
 	ok.call(never.is_empty(), "every line that can play here does. Never heard: %s" % ", ".join(never))
 	# strangers

@@ -11,6 +11,16 @@
 
 # --- Arriving -----------------------------------------------------------------------------------------------------------
 
+# Pip and Firefly have never been here and nobody has told them anything, so all they know is what they can see or are told in these scenes.
+
+== dv_arrive_sight
+# The top of the causeway, before anybody has seen them. Firefly's words on the road here: "The town by the sea."
+Pip [surprised]: Is THAT Tidesend?
+Firefly: It must be. It's a town, and it's by the sea.
+Pip [happy]: It's got LEGS!
+(On one side of the harbour the boats bob about. On the other side they're lying down in the mud.)
+Pip [surprised]: Firefly. Somebody's had half the sea.
+
 == dv_arrive
 # Both cousins at the same moment, from opposite banks.
 Archduke: Welcome to Croaksworth!
@@ -20,13 +30,24 @@ Archduke: He waved at me.
 Duchess: He waved at ME.
 Firefly: He waves at ducks.
 
+== dv_arrive_quarrel
+# Straight after the red plane (dv_tad_flypast). What's wrong here, from the two who are crossest about it.
+Archduke: Mind the mud! That was a harbour, until SHE got all the water.
+Duchess: I never touched it. The big gate got stuck, and the water stayed with me. It knows who it likes.
+Archduke: Then send half of it back!
+Duchess: He could say please.
+Archduke: NEVER!
+
 == dv_arrive_after
-# Firefly and Pip, once the cousins have stormed off in opposite directions.
-Pip [happy]: It's got eleventy names!
+# Firefly and Pip, once the cousins have stormed off in opposite directions. Nobody knows yet why the gate's stuck.
+Pip [happy]: He says it's Croaksworth, and she says it's Spawnbury, and you said it's Tidesend. It's got eleventy names!
 Firefly: It's got one name, and two frogs.
-Pip [surprised]: Why's this half all mud, and that half all water?
-Firefly: That big gate's stuck. The water can't get from one side to the other.
-Pip [happy]: Then we'll unstick it!
+Pip [surprised]: Is that the gate? It's ENORMOUS.
+Firefly: It's stopped halfway. The sea can't get past it.
+Pip [surprised]: Why's it stuck?
+Firefly: I don't know. They were too busy being cross to say.
+Pip [worried]: The boats don't like it, Firefly. They're all lying down.
+Firefly: Then let's find somebody who isn't shouting, and ask.
 
 # --- Archduke Croaksworth, west bank ---------------------------------------------------------------------------------
 
