@@ -713,7 +713,7 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 		await _fart_lands(hit_foe, f, grade, Combat.POWER_UP if power else 1.0)
 	if effect == "bubble":
 		bubble = Combat.BUBBLE_TIME
-		_float(PIP_AT + Vector2(0, -330), "Bubble", Color(0.6, 0.85, 1.0), 40)
+		_float(PIP_AT + Vector2(0, -330), _called("bubble") + "!", Color(0.6, 0.85, 1.0), 40)
 		await _pause(0.5)
 		await _explain("bubble")
 	await _pause(0.7)
@@ -739,7 +739,7 @@ func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0) -
 			_hurt_foe(f, roundi(Combat.graded(randi_range(r.x, r.y), grade) * mult))
 			f.stinky = Combat.STINKY_TIME
 			f.stink_tick = Combat.STINKY_TICK
-			_float(_head(f, 80.0), "Stinky!", Color(0.75, 0.95, 0.45), 40)
+			_float(_head(f, 80.0), _called("stinky") + "!", Color(0.75, 0.95, 0.45), 40)
 			if f.alive() and not f.spell:
 				await _pause(0.5)
 				await _explain("foe_stinky")
@@ -869,7 +869,7 @@ func _throw_at(it: Dictionary, f: BattleFoe) -> void:
 	var th: Dictionary = it["throw"]
 	if th.has("slow"):
 		f.slow = float(th["slow"])
-		_float(_head(f, 80.0), "Slowed!", Color(0.6, 0.85, 1.0), 44)
+		_float(_head(f, 80.0), _called("slow") + "!", Color(0.6, 0.85, 1.0), 44)
 	if th.has("stop"):
 		f.stopped = float(th["stop"])
 		_float(_head(f, 80.0), "Stuck fast!", GOLD, 44)
@@ -1051,7 +1051,7 @@ func _foe_move(f: BattleFoe, move: Dictionary) -> void:
 		var st := create_tween()
 		st.tween_property(f.sprite, "scale", Vector2.ONE * f.draw_scale * 1.22, 0.6).set_trans(Tween.TRANS_ELASTIC)
 		await st.finished
-		_float(_head(f, 120.0), "It's swelling up!", GOLD, 40)
+		_float(_head(f, 120.0), _called("swelling") + "!", GOLD, 40)
 		await _pause(0.6)
 		await _explain("swelling")
 		_end_announce()
@@ -1114,16 +1114,16 @@ func _apply_to_pip(effect: String) -> void:
 	match effect:
 		"sleepy", "hypno":
 			if bubble > 0.0:
-				_float(PIP_AT + Vector2(0, -380), "The bubble keeps it out!", Color(0.6, 0.85, 1.0), 36)
+				_float(PIP_AT + Vector2(0, -380), "The shield keeps it out!", Color(0.6, 0.85, 1.0), 36)
 				return
 			if effect == "sleepy":
 				pip_sleepy = Combat.SLEEPY_TIME
 				pip_hypno = 0.0
 				_pip_live.rest = PipLive3D.Rest.SLEEP
-				_float(PIP_AT + Vector2(0, -380), "Sleepy!", Color(0.75, 0.85, 1.0), 40)
+				_float(PIP_AT + Vector2(0, -380), _called("sleepy") + "!", Color(0.75, 0.85, 1.0), 40)
 			else:
 				pip_hypno = Combat.HYPNO_TIME
-				_float(PIP_AT + Vector2(0, -380), "Hypnotised!", Color(0.8, 0.6, 1.0), 40)
+				_float(PIP_AT + Vector2(0, -380), _called("hypno") + "!", Color(0.8, 0.6, 1.0), 40)
 			# Whatever he was about to pick, he isn't now.
 			if menu != Menu.NONE and menu != Menu.FIREFLY:
 				menu = Menu.NONE
@@ -1134,7 +1134,7 @@ func _apply_to_pip(effect: String) -> void:
 		"stinky":
 			pip_stinky = Combat.STINKY_TIME
 			_pip_stink_tick = Combat.STINKY_TICK
-			_float(PIP_AT + Vector2(0, -380), "Stinky!", Color(0.75, 0.95, 0.45), 40)
+			_float(PIP_AT + Vector2(0, -380), _called("stinky") + "!", Color(0.75, 0.95, 0.45), 40)
 			await _pause(0.6)
 			await _explain("stinky")
 		"fp":
@@ -1144,7 +1144,7 @@ func _apply_to_pip(effect: String) -> void:
 		"murky":
 			if murky <= 0.0:
 				murky = Combat.MURKY_TIME
-				_float(PIP_AT + Vector2(0, -380), "Murky!", Color(0.8, 0.6, 1.0), 40)
+				_float(PIP_AT + Vector2(0, -380), _called("murky") + "!", Color(0.8, 0.6, 1.0), 40)
 				await _pause(0.6)
 				await _explain("murky")
 
@@ -1201,7 +1201,7 @@ func _cure_pip(cure: Variant) -> void:
 func _foe_falls_asleep(f: BattleFoe) -> void:
 	f.sleepy = Combat.SLEEPY_TIME
 	f.atb = minf(f.atb, 0.5)
-	_float(_head(f, 80.0), "Sleepy!", Color(0.75, 0.85, 1.0), 40)
+	_float(_head(f, 80.0), _called("foe_sleepy") + "!", Color(0.75, 0.85, 1.0), 40)
 	f.live.play("sleep")
 	f.live.wobble = 0.25
 	var t := create_tween()
@@ -1689,6 +1689,11 @@ func _explain(id: String, card_only := false) -> void:
 		await _pause(1.2)
 
 
+## The word a status goes by everywhere, from statuses.json.
+func _called(id: String) -> String:
+	return BattleData.status(id).get("name", id)
+
+
 func _card(s: Dictionary) -> void:
 	var card := BattleWindow.make(Vector2(400, 180), Vector2(1120, 450))
 	_ui.add_child(card)
@@ -1912,23 +1917,23 @@ func _refresh() -> void:
 	if defending:
 		tags.append("Defend")
 	if bubble > 0.0:
-		tags.append("Bubble %d" % _turns_left(bubble))
+		tags.append("%s %d" % [_called("bubble"), _turns_left(bubble)])
 	if protect > 0.0:
-		tags.append("Shield %d" % _turns_left(protect))
+		tags.append("%s %d" % [_called("protect"), _turns_left(protect)])
 	if haste > 0.0:
-		tags.append("Haste %d" % _turns_left(haste))
+		tags.append("%s %d" % [_called("haste"), _turns_left(haste)])
 	if regen > 0.0:
-		tags.append("Regen %d" % _turns_left(regen))
+		tags.append("%s %d" % [_called("regen"), _turns_left(regen)])
 	if power_up:
-		tags.append("Power up")
+		tags.append(_called("power"))
 	if murky > 0.0:
-		tags.append("Murky %d" % _turns_left(murky))
+		tags.append("%s %d" % [_called("murky"), _turns_left(murky)])
 	if pip_sleepy > 0.0:
-		tags.append("Sleepy %d" % _turns_left(pip_sleepy))
+		tags.append("%s %d" % [_called("sleepy"), _turns_left(pip_sleepy)])
 	if pip_hypno > 0.0:
-		tags.append("Hypnotised %d" % _turns_left(pip_hypno))
+		tags.append("%s %d" % [_called("hypno"), _turns_left(pip_hypno)])
 	if pip_stinky > 0.0:
-		tags.append("Stinky %d" % _turns_left(pip_stinky))
+		tags.append("%s %d" % [_called("stinky"), _turns_left(pip_stinky)])
 	_pip_status.text = "  ".join(tags)
 	_waiting_tag.visible = _choosing() and not over
 	for n in _ff_nodes:
@@ -1951,19 +1956,19 @@ func _refresh() -> void:
 		name_label.add_theme_color_override("font_color", GOLD if picked else WHITE)
 		var st: PackedStringArray = []
 		if f.stinky > 0.0:
-			st.append("Stinky")
+			st.append(_called("stinky"))
 		if f.slow > 0.0:
-			st.append("Slow")
+			st.append(_called("slow"))
 		if f.stopped > 0.0:
-			st.append("Stuck")
+			st.append(_called("stopped"))
 		if f.ready_move != "":
-			st.append("Swelling")
+			st.append(_called("swelling"))
 		if f.angry:
-			st.append("Angry")
+			st.append(_called("angry"))
 		if f.sleepy > 0.0:
-			st.append("Sleepy")
+			st.append(_called("foe_sleepy"))
 		if f.spell:
-			st.append("Hypnotised")
+			st.append(_called("foe_hypno"))
 		if f.freed:
 			st.append("Freed")
 		(row["status"] as Label).text = "  ".join(st)

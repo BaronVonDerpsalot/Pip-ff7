@@ -67,6 +67,7 @@ Keep what the spike has: time gauges with Wait mode, one command window per figh
 - No gear, no materia, no stat screens beyond health, FP, Light and level. **Replaced 2026-12-28:** gear has numbers, like FF7 (`side-quests.md`).
 
 ## 4. Foes
+- **Status effects use the standard words** (**Picked 2026-12-28**): Blind, Poison, Stun, Sleep, Confuse, Slow, Stop, Haste, Protect, Shield, Regen. No made-up names; jokes go in the descriptions (`docs/recipes/battle-data.md`, "Statuses").
 From the creature kit and the sidecars, about three normal foes per area plus each set piece:
 - **Marsh and Wickwater**: murk blob, drooping shroom, hypnotised frog. Set piece: the murk horde at the Organ (music and lights: Firefly's light and Pip's rhythm fart keep the instruments playing).
 - **Overworld A and Tidesend**: stilt-licker, murk blob stack, murk wraith. Set piece: the Clog (tides: the fight's water level rises and falls, changing who can reach whom).

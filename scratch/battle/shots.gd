@@ -77,19 +77,19 @@ func _ready() -> void:
 		else:
 			await get_tree().process_frame
 	GameSettings.set_value("battle_pace", 0)
-	# Murky: the card the first time, a line the next.
+	# Blind: the card the first time, a line the next.
 	fight._busy = true
 	fight.murky = 0.0
 	GameState.set_flag("battle_told", {"time": true})
 	fight._apply_to_pip("murky")
-	ok(await until(func() -> bool: return fight._waiting_for_a), "Murky stops the fight for its card")
+	ok(await until(func() -> bool: return fight._waiting_for_a), "Blind stops the fight for its card")
 	await snap("3_card_murky")
 	await press("talk")
 	await wait(0.3)
 	fight.murky = 0.0
 	fight._apply_to_pip("murky")
 	await wait(1.0)
-	ok(fight._banner.visible and "Murky" in fight._banner_text.text, "and says itself in a line after that")
+	ok(fight._banner.visible and "Blind" in fight._banner_text.text, "and says itself in a line after that")
 	await snap("4_line_murky")
 	await wait(1.5)
 	fight._end_announce()
