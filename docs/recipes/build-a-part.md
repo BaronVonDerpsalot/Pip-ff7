@@ -220,7 +220,7 @@ An empty box means nobody knows yet, so don't copy that thing into a second dist
 | Posy's cart: being called over, the shop, clothes on Pip | 5 | |
 | Tad's voice, and his talk coming out with the story | 5 | |
 | The sound mix: one voice at a time, music under it | 5 | |
-| The Divide as a whole: is it ready to copy? | 5 | |
+| The Divide as a whole: is it ready to copy? | 5 | No, 28 Dec (jammed gate, places he couldn't reach) |
 
 ## Open for the user
 Ask at step 1, once per part. Answers go in `DECISIONS.md`, not here.

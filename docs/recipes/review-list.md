@@ -1,9 +1,9 @@
 # Recipe: the in-game review list
 
 Anything the user has to see or hear to judge goes on a list inside the game: **V** on the keyboard, or **R3** (click
-the right stick) on the pad, after **L3 + R3** (both sticks) has unlocked the debug things for that run. The list is of **stops** (a fight, a part of town, a subject), each holding everything that can be judged there. Each stop's line starts with its item numbers, most pressing first ("242, 239, 224 +5"). Pick a
-stop, then an item: **Take me there** jumps with the story set up, and a small card in the bottom right says what to
-look for. V / R3 again takes the verdict (good, needs work and why, skip), then shows the rest of the stop: judge any
+the right stick) on the pad, after **L3 + R3** (both sticks) has unlocked the debug things for that run. The list is of **spots**, each with a number, a name and the letters still to judge ("502  Tad's garage  (a b c)"). Pick a
+spot, then an item: **Take me there** jumps with the story set up, and a small card in the bottom right says what to
+look for. V / R3 again takes the verdict (good, needs work and why, skip), then shows the rest of the spot: judge any
 of them in any order, and whatever isn't judged stays on the list. "(here)" marks what needs no second jump. Code: `scripts/review/review_list.gd`. Not in
 Christine's copy.
 
@@ -11,6 +11,19 @@ The card hides and shows with **U**, or by holding R3. In a game opened with **R
 An item's page offers **Teleport** rows for places its lines name (`ReviewList.DIVIDE_PLACES`, Wickwater's squares), and
 **Make it happen now** for what would otherwise wait on chance (`"make": "rain"` or `"clock"`). Give a new item about
 something random a way to set it off.
+
+## Spots, numbers and letters
+The list is grouped into **spots** (`ReviewList.STOPS`, an item's `"stop"`): things judged from about the same place.
+Each has a fixed number (`SPOT_NO`, 501 up, so no item's number is one) and its items are lettered under it by item
+number: the user says "502" and works down a, b, c. An item keeps its own `#` number, which opens its spot too. A spot
+with a place has **Teleport to this spot** (`SPOT_AT`) and a line on how to find it without knowing the names
+(`WHERE`). Teleporting in The Divide takes the walk-in story as told.
+
+## The old game
+Everything before The Divide was finished and played at Christmas, and the user wants none of it changed: "All review
+items from this point on are excluding the old game, unless they say so specifically" (2026-12-28). Its items carry
+`"parked": "old game"`, which keeps them off the list with their files and verdicts intact; delete the line to bring one
+back. Don't add items about the old game, and don't apply new review notes to it, unless the user says so.
 
 ## Open it (the user)
 On the PC, double-click **Review** in the Pip FF7 folder (it calls `tools/review/review.bat`). It gets the latest
@@ -41,8 +54,8 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
 
 - `no`: the number shown beside the title, which the user reads out on a call. One more than the highest in
   `data/review/`; never changed or reused (`only=review` fails on a missing or doubled one).
-- `stop`: where it is judged from, a key of `ReviewList.STOPS` (the fight, the part of town or the subject). One
-  without it is listed under "Not sorted yet". Stops are listed in the order of their most pressing item.
+- `stop`: its spot, a key of `ReviewList.STOPS`: where it is judged from. One without it is listed under "Not sorted
+  yet". Spots are listed in the order of their most pressing item.
 - `who`: who has to judge it; most pressing first by group, `order` within it.
   `me` needs the user (funny, sounds or feels right, taste, their PC, pad or cartridge); `benefit` Claude can check
   much of it but the user's call adds something; `probably` Claude could likely pass it from probes and screenshots;
