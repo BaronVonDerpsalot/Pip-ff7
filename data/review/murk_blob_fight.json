@@ -1,0 +1,19 @@
+{
+	"no": 236,
+	"who": "me",
+	"first": 5,
+	"title": "A first fight: the murk blob",
+	"look": [
+		"Beat it: is there something fun in it? It's plain so far.",
+		"The fight starts again when it ends."
+	],
+	"card": "THE-148",
+	"added": "2026-12-28",
+	"order": -300,
+	"jump": {
+		"scene": "res://scenes/combat/turn_based.tscn",
+		"flags": {
+			"firefly_joined": true
+		}
+	}
+}
