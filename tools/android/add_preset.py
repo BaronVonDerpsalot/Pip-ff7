@@ -51,7 +51,7 @@ export_path=""
 [preset.{number}.options]
 
 gradle_build/use_gradle_build=false
-architectures/armeabi-v7a=true
+architectures/armeabi-v7a={"false" if os.environ.get("PIP_ARM64_ONLY") else "true"}
 architectures/arm64-v8a=true
 package/unique_name="com.pipster.{app}"
 package/name="{title}"
