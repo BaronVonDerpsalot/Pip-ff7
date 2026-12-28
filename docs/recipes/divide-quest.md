@@ -37,6 +37,8 @@ what the save remembers, the levers and mud within reach, and three players at t
 Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|runway|evening|bed|dusk|garage|hut`.
 
 ## Gotchas
+- **The arrival's shots go by line number** (2026-12-28): `DivideFolk.arrive()` picks its camera from `i`, so adding or cutting a line in a `dv_arrive…` talk means moving the numbers too.
+- **Show what they talk about** (2026-12-28): the arrival named the gate and the mud over a shot of Pip, and the user couldn't follow it. `_look_out` points the camera at a place.
 - **A shot is staged on the start of its line** (2026-12-28): `tad_day.gd` compares `text.begins_with(...)`, so rewording a first few words loses the camera move, quietly.
 - **Frame talkers 10% high** (2026-12-28): the dialogue box covers the bottom quarter, and hid Tad's beak. `_cut` does it for you.
 - **Night is low light, not a dark sheet** (2026-12-28): multiplying the whole picture down turned Tad's lit window blue. `TownDusk` lowers the sun and the air instead.

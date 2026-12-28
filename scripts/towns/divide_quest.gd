@@ -88,7 +88,7 @@ func recall() -> void:
 
 ## Kept from before Tad had any scenes (up to Pip Divide 12): back to the empty harbour at the latest, so that he can come.
 func _before_tad() -> void:
-	for id: String in ["dv_arrive", "dv_arrive_after", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_down", "dv_gate_cousins", "dv_morning_after"]:
+	for id: String in ["dv_arrive_sight", "dv_arrive", "dv_arrive_quarrel", "dv_arrive_after", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_down", "dv_gate_cousins", "dv_morning_after"]:
 		folk.heard.erase(id)
 	for k: String in ["has_hold", "flooded", "held", "done", "morning"]:
 		set(k, false)
@@ -156,6 +156,8 @@ func next_step() -> String:
 		return "One handle to go. Take the ferry with Dilly."
 	if folk.heard.has("dv_winch_empty"):
 		return "Find three handles for the winch house. You've got %d." % handles()
+	if not folk.heard.has("dv_arrive_after"):   # nobody has told him about a gate yet
+		return "Have a look round the town by the sea."
 	return "Find out what's jammed the big gate."
 
 
