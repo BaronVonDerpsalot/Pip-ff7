@@ -153,6 +153,13 @@ static func current() -> ReviewList:
 	return _current if is_instance_valid(_current) else null
 
 
+## What the phone's card button says: "Hide" or "Show" while an item is in hand, "" when there is no card to speak of.
+func card_button() -> String:
+	if item.is_empty() or page != Page.CLOSED:
+		return ""
+	return "Show" if _card_off else "Hide"
+
+
 ## A review item is being played, so things made to happen on demand are allowed.
 static func reviewing() -> bool:
 	return current() != null and not current()._at_jump.is_empty()
@@ -380,15 +387,70 @@ static func record(it: Dictionary, verdict: String, reason := "", note := "", sh
 		md.store_string("\n".join(lines) + "\n")
 
 
-## Every verdict saved on this device as text to paste into the project chat: a phone's results can't be reached any
-## other way. It reads the saved file, not the list, so items since changed or gone are in it too. The last line says
-## how many there should be, so a paste that was cut shows. "" for nothing saved.
+## Where the notes on dialogue lines are (DialogueNotes writes them there).
+static func notes_dir() -> String:
+	return store.path_join("game-notes") if store != "" else Companion.folder()
+
+
+## Every note on a line from every run, oldest first: {"key", "day", "entry"}.
+static func line_notes() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var folder := notes_dir()
+	if not DirAccess.dir_exists_absolute(folder):
+		return out
+	var files := Array(DirAccess.get_files_at(folder))
+	files.sort()
+	for file: String in files:
+		if not file.ends_with(".jsonl"):
+			continue
+		var at := 0
+		for raw in FileAccess.get_file_as_string(folder.path_join(file)).split("\n", false):
+			at += 1
+			var parser := JSON.new()  # a line half written when the app was killed is passed over, quietly
+			if parser.parse(raw) != OK or not parser.data is Dictionary:
+				continue
+			var e: Dictionary = parser.data
+			if e.get("type", "") == "note" and e.get("about", "") == "line":
+				out.append({"key": "%s:%d" % [file, at], "day": file.get_slice("_", 0), "entry": e})
+	return out
+
+
+static func _copied_notes() -> Array:
+	var path := results_dir().path_join("copied_notes.json")
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	return parsed if parsed is Array else []
+
+
+static func _note_text(n: Dictionary, before: Array) -> String:
+	var e: Dictionary = n["entry"]
+	var line: Dictionary = (e.get("moment", {}) as Dictionary).get("line", {})
+	var who := String(line.get("who", ""))
+	var parts := PackedStringArray(['%s: "%s"' % [who if who != "" else "(over a head)", line.get("text", "")]])
+	if String(e.get("tag", "")) != "":
+		parts.append(String(e["tag"]))
+	if String(e.get("text", "")) != "":
+		parts.append('words: "%s"' % e["text"])
+	parts.append("%s:%d" % [line["file"], int(line["line"])] if line.has("file") else "made up as the game runs, no file")
+	parts.append(String(n["day"]))
+	if before.has(n["key"]):
+		parts.append("copied before")
+	return " | ".join(parts)
+
+
+## Every verdict and dialogue note saved on this device, as text to paste into the project chat: a phone's files can't
+## be reached any other way. It reads what was saved, not the list, so items since changed or gone are in it too. The
+## last line says how many there should be, so a paste that was cut shows. "" for nothing saved.
 static func copy_text() -> String:
 	var path := results_dir().path_join("results.json")
 	var all := results()
-	if all.is_empty():
-		var raw := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
-		return "" if raw.strip_edges() in ["", "{}"] else "MY REVIEWS, as saved (the file doesn't read properly):\n%s\nEND" % raw
+	var notes := line_notes()
+	var unread := ""
+	if all.is_empty() and FileAccess.file_exists(path):
+		var raw := FileAccess.get_file_as_string(path)
+		if not raw.strip_edges() in ["", "{}"]:
+			unread = "The reviews file doesn't read properly, so here it is as saved:\n%s" % raw
+	if all.is_empty() and notes.is_empty() and unread == "":
+		return ""
 	var now := {}
 	for it in items(true):
 		now[it["id"]] = it
@@ -423,18 +485,34 @@ static func copy_text() -> String:
 	var total := PackedStringArray()
 	for verdict: String in counts:
 		total.append("%d %s" % [counts[verdict], String(WORDS.get(verdict, verdict)).to_lower()])
-	var head := "MY REVIEWS: %d (%s)" % [ids.size(), ", ".join(total)]
+	lines.insert(0, "MY REVIEWS: %d%s" % [ids.size(), " (%s)" % ", ".join(total) if not total.is_empty() else ""])
+	if unread != "":
+		lines.append(unread)
 	if not shots.is_empty():
 		lines.append("Screenshots stay on the device. These have one: %s." % ", ".join(shots))
-	return "%s\n%s\nEND: %d of %d" % [head, "\n".join(lines), ids.size(), ids.size()]
+	if not notes.is_empty():
+		var before := _copied_notes()
+		var fresh := notes.filter(func(n: Dictionary) -> bool: return not before.has(n["key"])).size()
+		lines.append("NOTES ON LINES: %d (%d new)" % [notes.size(), fresh])
+		for n in notes:
+			lines.append(_note_text(n, before))
+	var count := ids.size() + notes.size()
+	lines.append("END: %d of %d" % [count, count])
+	return "\n".join(lines)
 
 
 func _copy() -> void:
 	var text := copy_text()
 	var count := results().size()
+	var notes := line_notes()
 	DisplayServer.clipboard_set(text)
 	if DisplayServer.clipboard_get() == text:
-		_copy_said = "Copied %d review%s" % [count, "" if count == 1 else "s"] if count > 0 else "Copied the saved file"
+		_copy_said = "Copied %d review%s and %d line note%s" % [count, "" if count == 1 else "s", notes.size(), "" if notes.size() == 1 else "s"]
+		var keys := notes.map(func(n: Dictionary) -> String: return n["key"])
+		DirAccess.make_dir_recursive_absolute(results_dir())
+		var f := FileAccess.open(results_dir().path_join("copied_notes.json"), FileAccess.WRITE)
+		if f != null:
+			f.store_string(JSON.stringify(keys))
 		_copy_note = "Paste it into the project chat.\nThe last line should start with END. If it doesn't, the paste was cut short."
 	else:
 		_copy_said = "The copy didn't work"
@@ -724,7 +802,7 @@ func _open(which: Page) -> void:
 			if not _kept.is_empty():
 				_rows.append({"text": "Finish reviewing", "note": "Back to where you were. Your save hasn't been touched.", "do": finish})
 			if copy_text() != "":
-				_rows.append({"text": "Copy my reviews", "note": "Every verdict so far, as text to paste into the project chat.", "do": _copy})
+				_rows.append({"text": "Copy my reviews", "note": "Every verdict and note on a line, as text to paste into the project chat.", "do": _copy})
 			_rows.append({"text": "Close", "note": "", "do": _close})
 		Page.STOP:
 			var all := results()
@@ -763,6 +841,8 @@ func _open(which: Page) -> void:
 				_rows.append({"text": "Make it happen now", "note": "Sets it off, without waiting for chance.", "do": make_happen.bind(item)})
 			for place: Dictionary in places_in(item):
 				_rows.append({"text": "Teleport: %s" % place["say"], "note": look, "do": teleport.bind(item, place)})
+			if there:
+				_rows.append({"text": "Put it down", "note": "Takes its card away, unjudged. It stays on the list.", "do": _drop})
 			_rows.append({"text": "Others at this spot", "note": "Judge any of them, in any order.", "do": _open_stop.bind(stop_of(item))})
 			_rows.append({"text": "All the spots", "note": "", "do": _open.bind(Page.LIST)})
 		Page.REASON:
@@ -891,6 +971,12 @@ func _pick(it: Dictionary) -> void:
 	_open(Page.VERDICT)
 
 
+## Backs out of the item in hand without a verdict.
+func _drop() -> void:
+	item = {}
+	_close()
+
+
 func _title() -> String:
 	return (_list.get_child(0) as Label).text
 
@@ -973,13 +1059,21 @@ func _show_prompt() -> void:
 
 
 func _prompt_says(lines: PackedStringArray) -> void:
-	lines.append("V / R3 judge · U / hold R3 hide")
-	lines.append("Debug point: K (Playtest helper on, from F1)")
+	if _on_touch():  # no keys to name, and every line is screen
+		lines.append("Review judges · Hide, up top, puts this away")
+	else:
+		lines.append("V / R3 judge · U / hold R3 hide")
+		lines.append("Debug point: K (Playtest helper on, from F1)")
 	_prompt_text.text = "\n".join(lines)
 	_hold = float(item.get("hold", 0.0))
 
 
 # --- The node ---
+
+## Whether the phone's buttons are on screen.
+func _on_touch() -> bool:
+	return get_tree().root.find_children("*", "TouchControls", true, false).any(func(t: Node) -> bool: return (t as TouchControls).visible)
+
 
 ## Whether R3 is the list's: a review to hand, and the debug menu not in front (which slides away on R3).
 func takes_r3() -> bool:
@@ -1065,7 +1159,7 @@ func _process(delta: float) -> void:
 	if _prompt.visible:  # the text wraps a frame after it changes, so the corner is found again each time
 		_prompt.reset_size()
 		_prompt.position = _prompt.get_viewport_rect().size - _prompt.size - Vector2(20, 20)
-		if get_tree().root.find_children("*", "TouchControls", true, false).any(func(t: Node) -> bool: return (t as TouchControls).visible):
+		if _on_touch():
 			_prompt.position.x = (_prompt.get_viewport_rect().size.x - _prompt.size.x) * 0.5  # Talk and Fart have that corner
 	var was := _badge.visible
 	_badge.visible = on_title and page == Page.CLOSED and item.is_empty() and takes_r3()

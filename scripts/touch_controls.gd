@@ -1,9 +1,9 @@
 class_name TouchControls
 extends CanvasLayer
 ## On-screen controls for playing on a phone or tablet (the Web build in a mobile browser). A stick on the left
-## half walks Pip (a light push creeps, as on the pad), buttons on the right press Talk, Fart, Run and Back, and small ones
-## at the top open the menu (which is also a minigame's pause card), ask Firefly "what now?", and, where the debug things
-## are, note a line that has just been said and open the review list. At the piano's long push the arrows and letters on the screen are the
+## half walks Pip (a light push creeps, as on the pad), buttons on the right press Talk, Fart, Run and Back (and hold Sprint,
+## where he can), and small ones at the top open the menu (which is also a minigame's pause card), ask Firefly "what now?",
+## and, where the debug things are, note a line that has just been said, open the review list and hide or show its card. At the piano's long push the arrows and letters on the screen are the
 ## buttons. They drive the same input actions as the pad and keyboard, so game code never knows the difference.
 ## Hidden until the screen is first touched, or from the start on a phone's browser; the keyboard, pad and mouse
 ## work alongside them. ScreenChanger adds one at start.
@@ -28,16 +28,18 @@ const PIANO_R := 58.0
 
 ## Each button: action, label, centre, radius. "run_toggle" flips Pip between walking and running. "show" is when it is
 ## there ("" always, but not at the piano): "menu" always, "note" while there is a line to note, "piano" at the piano,
-## where the piano draws them itself, "review" where the review list is (a debug build).
+## where the piano draws them itself, "review" where the review list is (a debug build), "card" while a review item is in hand, "sprint" where he can.
 var buttons: Array[Dictionary] = [
 	{"action": &"talk", "label": "Talk", "pos": Vector2(1690, 820), "r": 105.0},
 	{"action": &"fart", "label": "Fart", "pos": Vector2(1450, 905), "r": 85.0},
 	{"action": &"run_toggle", "label": "Run", "pos": Vector2(1730, 575), "r": 72.0},
+	{"action": &"sprint", "label": "Sprint", "pos": Vector2(1315, 760), "r": 78.0, "show": "sprint"},
 	{"action": &"cancel", "label": "Back", "pos": Vector2(1500, 670), "r": 66.0},
 	{"action": &"menu", "label": "Menu", "pos": Vector2(120, 110), "r": 62.0, "show": "menu"},
 	{"action": &"what_now", "label": "Hint", "pos": Vector2(270, 110), "r": 62.0},
 	{"action": PlaytestHelper.KEY_ACTION_MARK, "label": "Note", "pos": Vector2(420, 110), "r": 62.0, "show": "note"},
 	{"action": ReviewList.ACTION, "label": "Review", "pos": Vector2(570, 110), "r": 62.0, "show": "review"},
+	{"action": ReviewList.HIDE_ACTION, "label": "Hide", "pos": Vector2(720, 110), "r": 62.0, "show": "card"},
 ]
 
 var _stick_touch := -1
@@ -52,6 +54,8 @@ var _piano := false
 var _note := false
 var _paused := false
 var _review := false
+var _card := ""               ## "Hide" or "Show" while a review item is in hand
+var _sprint := false
 
 
 func _ready() -> void:
@@ -78,10 +82,19 @@ func _process(_delta: float) -> void:
 			buttons.append({"action": action, "label": "", "pos": spots[action], "r": PIANO_R, "show": "piano"})
 	var note := DialogueNotes.can_note()
 	var paused := get_tree().paused
-	var review := ReviewList.current() != null
-	if piano == _piano and note == _note and paused == _paused and review == _review:
+	var list := ReviewList.current()
+	var review := list != null
+	var card := list.card_button() if list != null else ""
+	var sprint := get_tree().get_first_node_in_group(Sprint.GROUP) != null
+	if piano == _piano and note == _note and paused == _paused and review == _review \
+			and card == _card and sprint == _sprint:
 		return
 	_review = review
+	_card = card
+	_sprint = sprint
+	for b in buttons:
+		if b.get("show", "") == "card":
+			b["label"] = card
 	_piano = piano
 	_note = note
 	_paused = paused
@@ -99,6 +112,10 @@ func _shows(b: Dictionary) -> bool:
 			return _note
 		"review":
 			return _review
+		"card":
+			return _card != ""
+		"sprint":
+			return _sprint and not (_piano or _paused)
 		"piano":
 			return _piano
 	# Nothing runs while the game is stopped, and the button sat on the pause menu's rows

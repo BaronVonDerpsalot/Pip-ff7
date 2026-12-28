@@ -6,10 +6,10 @@
 	"stop": "anywhere",
 	"title": "Sprint on puff, and the gentle camera follow",
 	"look": [
-		"From The Divide on: hold LB (B on the keyboard) while moving to sprint. The little bar by Pip is his puff; run it out and he needs a breather.",
-		"Is the sprint fast enough, and does the puff last too long or not long enough?",
-		"Walk without touching the right stick: the camera eases round behind him. Does it ever fight you? Options, Shake and feel, turns it off."
+		"On the phone, in The Divide: hold the new Sprint button (left of Back, above Fart) while you push the stick. Can your thumb live with where it is?",
+		"With sprint working: is it fast enough, and does the puff last too long or not long enough?"
 	],
+	"rev": 2,
 	"card": "THE-391",
 	"added": "2026-12-28",
 	"order": 24,

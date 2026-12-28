@@ -10,6 +10,7 @@ Code: `scripts/debug/dialogue_notes.gd` (`DialogueNotes`).
   on where it was. **B** or **Esc** backs out. **Tab** (or the bottom row) types a few words; **Enter** saves.
 - Speech bubbles count as lines too. Race banners in karting don't, and RB stays the drift button there.
 - On a phone, **Note** shows at the top left while there is a line to note. Never in Christine's copy.
+- A phone's notes stay on the phone, in the app's own `game-notes/`: the review list's **Copy my reviews** puts them on the clipboard to paste into the chat.
 
 ## Going through the notes (Claude)
 "Go through the notes" covers these: `game-notes/<start>-lines.jsonl` beside the repo, in the companion's format
