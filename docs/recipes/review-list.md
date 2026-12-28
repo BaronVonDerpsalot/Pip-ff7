@@ -106,6 +106,9 @@ The game writes `Pip FF7/review-results/results.md` (and `results.json`, and a s
 next to the repo and never in git. Run from the editor or `builds/windows/`, it finds that folder; a copy run from
 anywhere else writes to `%APPDATA%/Godot/app_userdata/Pip FF7/review/`.
 
+A phone keeps them where nothing else can read them: **Copy my reviews**, near the foot of the list, copies every
+verdict as text to paste into the project chat (screenshots stay behind, and the text says which have one).
+
 - **Good:** comment it on the card, close what it closes, delete the item file.
 - **Needs work:** file or reopen the card with the reason, note and screenshot. When the fix lands, bump the item's
   `rev` (start at 2) and it asks him again.
