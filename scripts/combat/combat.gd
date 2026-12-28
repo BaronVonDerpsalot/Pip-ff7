@@ -102,7 +102,6 @@ const REVIVE_FRACTION := 0.25
 ## The victory tune: a fanfare, then a bit that goes round from VICTORY_LOOP seconds in (tools/music/make_victory.py).
 const VICTORY := "res://assets/music/victory/victory.ogg"
 const VICTORY_LOOP := 8.0
-const FIGHT_TRACK := "res://assets/music/olympus/track.json"
 
 
 ## How many of Pip's turns a status lasts, 0 for one with no set length.
@@ -112,15 +111,26 @@ static func turns_of(status: String) -> int:
 	return roundi(seconds / PIP_ATB)
 
 
-## Whether the player has had this status's card yet (once a run; the lab keeps its own list). Asking marks it told.
+## Whether the player has yet to have this status's card. Asking marks it told, for good: losing a fight, loading a
+## save or jumping to a review item doesn't bring it back, only New game does (the lab keeps its own list).
 static func first_time(status: String) -> bool:
-	var told: Dictionary = lab_told if lab else (GameState.get_flag("battle_told", {}) as Dictionary).duplicate()
-	if told.has(status):
+	if not lab:
+		GameSettings.ensure()
+	var told: Dictionary = lab_told if lab else GameSettings.fight_cards
+	if told.has(status) or (not lab and (GameState.get_flag("battle_told", {}) as Dictionary).has(status)):
 		return false
 	told[status] = true
 	if not lab:
-		GameState.set_flag("battle_told", told)
+		GameSettings.save()
 	return true
+
+
+## Somebody new is playing (New game), or a test wants the cards back.
+static func forget_cards() -> void:
+	GameSettings.ensure()
+	GameSettings.fight_cards.clear()
+	GameState.flags.erase("battle_told")
+	GameSettings.save()
 
 
 # --- Running ---

@@ -48,6 +48,7 @@ func _ready() -> void:
 			dir = a.trim_prefix("--pics=")
 			DirAccess.make_dir_recursive_absolute(dir)
 	GameState.flags.clear()
+	Combat.forget_cards()
 	GameState.set_flag(Combat.FIREFLY_FLAG, true)
 	Combat.group = "road_bloblings"
 	Combat.lab = false
@@ -80,6 +81,7 @@ func _ready() -> void:
 	# Blind: the card the first time, a line the next.
 	fight._busy = true
 	fight.murky = 0.0
+	Combat.forget_cards()
 	GameState.set_flag("battle_told", {"time": true})
 	fight._apply_to_pip("murky")
 	ok(await until(func() -> bool: return fight._waiting_for_a), "Blind stops the fight for its card")
@@ -103,6 +105,33 @@ func _ready() -> void:
 	await press("cancel")
 	await get_tree().process_frame
 	ok(fight._notes == null, "B shuts them")
+	# While reviewing, A on a row makes it happen, card and all.
+	DebugMenu.unlocked = true
+	fight.murky = 0.0
+	Combat.first_time("murky")
+	await press("what_now")
+	ok(await until(func() -> bool: return fight._notes != null), "Y opens the notes again")
+	while fight._notes._entries[fight._notes._at]["id"] != "murky":
+		await press("move_down")
+	await snap("6b_make_it_happen")
+	await press("talk")
+	ok(await until(func() -> bool: return fight._waiting_for_a and fight.murky > 0.0), "A on Blind makes it happen, with its card")
+	await press("talk")
+	for id: String in fight._can_happen():
+		fight.pip_sleepy = 0.0
+		fight.pip_hypno = 0.0
+		await until(func() -> bool: return not fight._busy)
+		fight._busy = true
+		fight._make_happen(id)
+		await until(func() -> bool:
+			if fight._waiting_for_a:
+				fight._confirmed.emit()
+			return not fight._show_card, 900)
+		ok(not fight._show_card and (fight._on_now().has(id) or id == "foe_sleepy" and fight.foes[0].sleepy > 0.0), "made to happen: " + id)
+		fight._busy = false
+	fight.pip_sleepy = 0.0
+	fight.pip_hypno = 0.0
+	DebugMenu.unlocked = false
 	# Firefly with too little Light for anything must not hold the fight up.
 	# Everything has been told, or a hit that dims her would hold the fight on its own card.
 	var told := {}

@@ -5,11 +5,11 @@
 	"first": 2,
 	"title": "Fights on the Strand road",
 	"look": [
-		"The fights now happen on the road itself, no painting: is this the direction? The road's own floor is still plain.",
-		"Three in a row, each harder than the last. Do they climb at the right speed, and are the bloblings worth a thought now?",
-		"Listen for the road's music giving way to fight music and coming back."
+		"The fights happen on the road itself, no painting: is this the direction? The road's own floor is still plain.",
+		"The music follows the fight: well, badly, and a heartbeat when both sides are nearly out. Right moments? (The tune is a stand-in for your Uppbeat pick.)",
+		"The cards that explain things should each come up once, ever."
 	],
-	"pr": 889,
+	"pr": 891,
 	"card": "THE-151",
 	"added": "2026-12-28",
 	"order": 10,
@@ -22,5 +22,5 @@
 		],
 		"heading": 1.91
 	},
-	"rev": 3
+	"rev": 4
 }

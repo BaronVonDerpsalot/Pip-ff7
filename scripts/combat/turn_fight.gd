@@ -127,6 +127,9 @@ var _ff_sprite: Sprite2D
 var _ff_glow: Sprite2D
 var _ff_lamp: OmniLight3D    ## her light on the ground, on a stage
 var _music: Music
+var _fight_music: FightMusic
+var _show_card := false     ## the next explanation gets its card even if he has had it (`_make_happen`)
+var _opening_move := ""     ## a review item's: the first foe to move does this, and it lands
 var _world: Node2D
 var _stage: BattleStage      ## the real place the fight stands in, or null over a painting
 var _ground: Node2D
@@ -213,7 +216,8 @@ func _ready() -> void:
 		for f in foes:
 			f.atb = 1.0
 	_music = Music.ensure(self)
-	_music.borrow(Combat.FIGHT_TRACK)
+	_fight_music = FightMusic.new(_music)
+	_opening_move = String(GameState.get_flag("battle_opens_with", ""))
 	_build()
 	_intro()
 
@@ -226,7 +230,7 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	if is_instance_valid(_music):
-		_music.drive(3.0)
+		_follow_music()
 	_pip_live.step(_pip_heading, _pip_gait, 1.0, delta)
 	for f in foes:
 		f.live.step(f.facing, delta)
@@ -260,6 +264,18 @@ func _process(delta: float) -> void:
 	_refresh()
 	if _stage != null:
 		_stage.sync(_world.position)
+
+
+## Health on each side, for the music. Firefly alone still counts as Pip's side being nearly done.
+func _follow_music() -> void:
+	if over:
+		return
+	var left := 0.0
+	var all := 0.0
+	for f in foes:
+		left += f.hp if f.alive() else 0
+		all += f.max_hp
+	_fight_music.follow(float(pip_hp) / pip_max, left / maxf(all, 1.0))
 
 
 ## The player is choosing something and the pace he picked says time stops for it.
@@ -778,7 +794,7 @@ func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0) -
 ## Feed: Pip lets one go toward Firefly, and she gobbles the FP up as Light.
 func _pip_feed() -> void:
 	pip_fp -= Combat.FEED_FP
-	await _announce("Feed")
+	await _announce("Feed Firefly")
 	await _fart_at(true, Color(0.9, 0.95, 0.5, 0.7), 0.7, true, FIREFLY_AT + Vector2(0, -60))
 	var gain := Combat.feed_gain(light, light_max)
 	var was_dim := light <= 0
@@ -1031,7 +1047,12 @@ func _foe_turn(f: BattleFoe) -> void:
 		await _explain("angry")
 		_end_announce()
 	var swollen := f.ready_move != ""
-	await _foe_move(f, f.pick_move())
+	var move := f.pick_move()
+	if _opening_move != "" and not swollen and not f.move_named(_opening_move).is_empty():
+		move = f.move_named(_opening_move).duplicate()
+		move["sure"] = true
+		_opening_move = ""
+	await _foe_move(f, move)
 	if swollen and f.alive():
 		await _deflate(f)
 
@@ -1042,7 +1063,8 @@ func _foe_move(f: BattleFoe, move: Dictionary) -> void:
 	var kind := String(move.get("kind", "lunge"))
 	var dmg_range := BattleData.range_of(move["dmg"])
 	# Firefly takes a foe's hit now and then; with Pip down she takes them all.
-	var at_firefly := (firefly and light > 0 and kind != "swell" and dmg_range.y > 0
+	var sure := bool(move.get("sure", false))
+	var at_firefly := (not sure and firefly and light > 0 and kind != "swell" and dmg_range.y > 0
 			and (pip_down or randf() < Combat.FIREFLY_TARGETED))
 	var aim := FIREFLY_AT + Vector2(0, -60) if at_firefly else PIP_AT
 	var dir := (aim - f.at).normalized()
@@ -1082,7 +1104,7 @@ func _foe_move(f: BattleFoe, move: Dictionary) -> void:
 	if bool(move.get("big", false)):
 		_shake_world(26.0, 0.6)
 		_puff(aim + Vector2(0, -120), Vector2.UP, Color(0.3, 0.12, 0.4, 0.8), 70, 700.0, 180.0)
-	if randf() >= float(move["hit"]):
+	if not sure and randf() >= float(move["hit"]):
 		_float(aim + Vector2(0, -300 if not at_firefly else -140), "Miss", WHITE)
 	elif at_firefly:
 		if dmg_range.y > 0:
@@ -1681,11 +1703,11 @@ func _end_announce() -> void:
 	_banner.visible = false
 
 
-## What a status means, as it lands: a card that waits for A the first time in a run, one line at the top after that
+## What a status means, as it lands: a card that waits for A the first time ever, one line at the top after that
 ## (`card_only` leaves the line out). The words are statuses.json.
 func _explain(id: String, card_only := false) -> void:
 	var s := BattleData.status(id)
-	if Combat.first_time(id):
+	if Combat.first_time(id) or _show_card:
 		_end_announce()
 		await _card(s)
 	elif not card_only:
@@ -1728,12 +1750,89 @@ func _card(s: Dictionary) -> void:
 
 func _open_notes() -> void:
 	_want_notes = false
-	_notes = BattleNotes.new(_on_now())
+	_notes = BattleNotes.new(_on_now(), _can_happen() if ReviewList.reviewing() or DebugMenu.unlocked else [])
+	_notes.wanted.connect(func(id: String) -> void:
+		_notes.closed.emit()
+		_queue.push_front(_make_happen.bind(id)))
 	_notes.closed.connect(func() -> void:
 		_notes.queue_free()
 		_notes = null)
 	_ui.add_child(_notes)
 	MenuSound.play(MenuSound.Kind.PICK)
+
+
+## What the notes can bring about while reviewing, so nobody waits on luck to see it.
+const CAN_HAPPEN: Array[String] = ["murky", "stinky", "sleepy", "hypno", "swelling", "angry", "foe_stinky", "foe_sleepy",
+		"slow", "stopped", "bubble", "protect", "haste", "regen", "power", "limit"]
+
+
+## Those of CAN_HAPPEN that this fight's foes are up to.
+func _can_happen() -> Array:
+	return CAN_HAPPEN.filter(func(id: String) -> bool:
+		return (id != "swelling" or _charger() != null) and (id != "angry" or float(_alive()[0].data["angry_at"]) > 0.0))
+
+
+## A foe with a move that charges up, and isn't charging yet, or null.
+func _charger() -> BattleFoe:
+	for f in _alive():
+		if f.ready_move == "" and not _charge_of(f).is_empty():
+			return f
+	return null
+
+
+func _charge_of(f: BattleFoe) -> Dictionary:
+	for move: Dictionary in f.data["moves"]:
+		if String(move.get("kind", "")) == "swell":
+			return move
+	return {}
+
+
+## Brings a status about now, card and all.
+func _make_happen(id: String) -> void:
+	var alive := _alive()
+	if alive.is_empty() or pip_down:
+		return
+	var f := alive[0]
+	_show_card = true
+	match id:
+		"murky", "stinky", "sleepy", "hypno":
+			bubble = 0.0
+			murky = 0.0
+			await _apply_to_pip(id)
+		"swelling":
+			var charger := _charger()
+			if charger != null:
+				await _foe_move(charger, _charge_of(charger))
+		"angry":
+			f.angry = false
+			f.hp = mini(f.hp, maxi(floori(f.max_hp * float(f.data["angry_at"])), 1))
+			f.sleepy = 0.0
+			await _foe_turn(f)
+		"foe_stinky":
+			f.stinky = Combat.STINKY_TIME
+			f.stink_tick = Combat.STINKY_TICK
+			await _explain(id)
+		"foe_sleepy":
+			_foe_falls_asleep(f)
+			await _pause(0.5)
+			await _explain(id)
+		"slow", "stopped":
+			f.set(id, 12.0)
+			await _explain(id)
+		"bubble":
+			bubble = Combat.BUBBLE_TIME
+			await _explain(id)
+		"protect", "haste", "regen":
+			_give_buffs({id: 20.0})
+			await _pause(0.6)
+		"power":
+			_give_buffs({"power": true})
+			await _pause(0.6)
+		"limit":
+			limit = 1.0
+			await _explain(id, true)
+	_end_announce()
+	_show_card = false
 
 
 ## Which statuses are on somebody, for the top of the notes: id -> the words for it.
@@ -1833,7 +1932,7 @@ func _show_menus() -> void:
 			var on := i < commands.size()
 			_cmd_labels[i].visible = on
 			if on:
-				_cmd_labels[i].text = commands[i]
+				_cmd_labels[i].text = "Feed Firefly" if commands[i] == "Feed" else commands[i]
 				var c := WHITE
 				if commands[i] == "Limit":
 					c = GOLD
@@ -1893,7 +1992,7 @@ func _show_menus() -> void:
 		_list_costs[i].add_theme_color_override("font_color", c)
 	# The list grows upward from the bottom of the screen, .
 	var tall := 34.0 + shown * ROW
-	_list_win.position.x = 20.0 if menu == Menu.FIREFLY else 320.0
+	_list_win.position.x = 20.0 if menu == Menu.FIREFLY else 365.0
 	_list_win.position.y = 1025.0 - tall
 	_list_win.size.y = tall
 	_list_win.queue_redraw()
@@ -2410,11 +2509,11 @@ func _build() -> void:
 	_help = BattleWindow.make(Vector2(360, 24), Vector2(1200, 84))
 	_ui.add_child(_help)
 	_help_text = BattleWindow.text(_help, Vector2(36, 18), "", 32)
-	_cmd_win = BattleWindow.make(Vector2(20, 735), Vector2(290, 290))
+	_cmd_win = BattleWindow.make(Vector2(20, 735), Vector2(335, 290))
 	_ui.add_child(_cmd_win)
 	for i in 6:
 		_cmd_labels.append(BattleWindow.text(_cmd_win, Vector2(70, 18 + i * ROW), "", 42))
-	_list_win = BattleWindow.make(Vector2(320, 735), Vector2(450, 290))
+	_list_win = BattleWindow.make(Vector2(365, 735), Vector2(450, 290))
 	_ui.add_child(_list_win)
 	for i in LIST_ROWS:
 		_list_labels.append(BattleWindow.text(_list_win, Vector2(60, 20 + i * ROW), "", 40))

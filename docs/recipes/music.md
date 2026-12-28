@@ -13,7 +13,10 @@ How the slice's music is made and how it reacts to the game. Decisions: DECISION
 - `assets/music/placeholder/` is synthesised stems (pad, pulse, drums, brass at 96 bpm) and three stingers, made by `tools/music/make_placeholder_stems.py`, with no licence. It stands in until real Filmstro stems arrive.
 - `scenes/music_lab.tscn` (F6) is for listening: left and right change mood on the next bar, up and down pick a stinger, talk (E or A) plays it, fart (Q or X) switches track. It shows bar and beat, each stem's level and what fired when. `Music` prints every scheduled and fired event as `[Music <time>]`.
 
-- `borrow(path)` lets something short take the music over and `give_back()` puts the place's own back, playlist and all. Fights use it (`Combat.FIGHT_TRACK`, Olympus on its battle mood).
+- `borrow(path)` lets something short take the music over and `give_back()` puts the place's own back, playlist and all. Fights use it (`FightMusic`).
+- **Fight music** (THE-151): `FightMusic` follows how the fight is going, `even`, `well`, `badly` or `wire` (both sides at 30% health or less), and changes on a beat. The lines are its constants.
+  - Now it plays a stand-in, `assets/music/olympus/fight.json`: Olympus's renders as four moods, with a heartbeat of our own (`tools/music/make_heart.py`) on the wire.
+  - **To put the real one in:** cut the Uppbeat pack with `python3 -I tools/music/cut_stems.py <unpacked pack> local_music/tracks/fight --start .. --bpm .. --beats ..`. That's all: it wins over the stand-in wherever it is on the machine. The `parts` it writes decide who plays when (`FightMusic.PARTS`): everybody when it's going well, a quieter tune when even, no tune and soft drums when badly, drums and bass alone on the wire. For a finer mix, give its `track.json` moods called `even`, `well`, `badly` and `wire`, and those are used instead.
 - The victory tune (`assets/music/victory/victory.ogg`) is our own: `tools/music/make_victory.py` writes it, an 8 second fanfare and then a loop from 8.0 s (`Combat.VICTORY_LOOP`).
 
 ## Adding a Filmstro track
