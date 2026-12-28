@@ -72,7 +72,24 @@ func add_upstairs(climbs: Array[Dictionary], each: int) -> void:
 				if decks.all(func(d: PackedVector3Array) -> bool: return absf(d[0].y - trail[i - 1].y) > 1.0):
 					decks.append(PackedVector3Array([trail[i - 1], trail[i]]))
 		for i in mini(each, decks.size()):
-			_walk(decks[(i * 2 + _n) % decks.size()])
+			var deck := decks[(i * 2 + _n) % decks.size()]
+			# the whole way up to it from the ground: they live on the deck, and now and then go down the stairs
+			var path := PackedVector3Array()
+			for k in trail.size():
+				path.append(trail[k])
+				if k > 0 and trail[k - 1] == deck[0] and trail[k] == deck[1]:
+					break
+			_walk(path)
+			var made := _due.pop_back() as Callable
+			var out: Vector3 = c["out"]
+			var down := i == 0
+			_due.append(func() -> void:
+				made.call()
+				var f := folk[-1]
+				f["lo"] = float(path.size() - 2)
+				f["at"] = f["lo"] + _rng.randf()
+				f["out"] = atan2(out.x, out.z)
+				f["down"] = down)
 
 
 func _paved_spot(near: Vector2, within: float) -> Vector2:
@@ -172,9 +189,9 @@ func tick(delta: float, cam: Camera3D, pip: Vector3) -> void:
 		var off := body.position.distance_to(cam.position)
 		if float(f["pace"]) > 0.0:
 			var waits := _waits(f, pip)
-			if not waits:
+			if not waits and not _stops(f, delta):
 				_step(f, delta)
-			_show_clip(f, "idle" if waits else String(f["clip"]))
+			_show_clip(f, "idle" if waits else String(f.get("doing", f["clip"])))
 		f["pos"] = body.position
 		body.visible = off < SEEN and not f.has("gone")
 		f["since"] = float(f["since"]) + delta
@@ -201,7 +218,30 @@ func _show_clip(f: Dictionary, clip: String) -> void:
 		(f["body"] as KitCreature).play_clip(clip, float(f["pace"]) / WALK if clip == "walk" else 1.0)
 
 
-## Along the path and back, for ever.
+## Nobody paces for ever: every so often one stops, turns to look out (over the rail, upstairs) and stays a while.
+## True while they are stopped. Those with `stops` of their own have their own day.
+func _stops(f: Dictionary, delta: float) -> bool:
+	if f.has("stops") or f.has("then"):
+		return false
+	if not f.has("next"):
+		f["next"] = _rng.randf_range(4.0, 14.0)
+	f["next"] = float(f["next"]) - delta
+	if float(f["next"]) > 0.0:
+		if f.has("doing"):
+			var body: Node3D = f["body"]
+			body.rotation.y = lerp_angle(body.rotation.y, f["facing"], minf(1.0, delta * 4.0))
+		return f.has("doing")
+	if f.has("doing"):
+		f.erase("doing")
+		f["next"] = _rng.randf_range(8.0, 22.0)
+		return false
+	f["doing"] = ["idle", "look_about"][_rng.randi() % 2]
+	f["next"] = _rng.randf_range(5.0, 12.0)
+	f["facing"] = f["out"] if f.has("out") else (f["body"] as Node3D).rotation.y + (PI * 0.5 if _rng.randf() < 0.5 else -PI * 0.5)
+	return true
+
+
+## Along the path and back, for ever. `lo`: as far back as they go; one who goes `down` sometimes takes it to the foot of the stairs.
 func _step(f: Dictionary, delta: float) -> void:
 	var path: PackedVector3Array = f["path"]
 	var at: float = f["at"]
@@ -209,9 +249,17 @@ func _step(f: Dictionary, delta: float) -> void:
 	var a := path[i]
 	var b := path[i + 1]
 	at += float(f["way"]) * float(f["pace"]) * delta / maxf(a.distance_to(b), 0.1)
-	if at <= 0.0 or at >= path.size() - 1:
-		at = clampf(at, 0.0, path.size() - 1.0)
+	var lo: float = f.get("lo", 0.0)
+	if f.get("down", false) and f["way"] < 0.0 and at <= lo and lo > 0.0 and _rng.randf() < 0.6:
+		f["lo"] = 0.0
+		f["home"] = lo
+		lo = 0.0
+	if (at <= lo and f["way"] < 0.0) or at >= path.size() - 1:
+		at = clampf(at, lo, path.size() - 1.0)
 		f["way"] = -float(f["way"])
+	if f.has("home") and f["way"] > 0.0 and at >= float(f["home"]):   # back upstairs
+		f["lo"] = f["home"]
+		f.erase("home")
 	f["at"] = at
 	var body: KitCreature = f["body"]
 	body.position = a.lerp(b, clampf(at - i, 0.0, 1.0))

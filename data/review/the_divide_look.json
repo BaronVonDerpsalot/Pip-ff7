@@ -6,8 +6,8 @@
 	"title": "The Divide, dressed as Tidesend",
 	"look": [
 		"Walk the harbour in the morning haze. Does it feel like a sleepy river town, and is anything too bright, too bare or too busy?",
-		"Find the Jammed Gate from the far side of town, then talk by it to free it and watch it come down. Is it a landmark?",
-		"Turn the tide and listen for the bell. Look at the mud, the weed line on the posts and the water at each height.",
+		"The gate is one fart from free: walk up to the purple murk under a raised half and fart. Watch it come down. Is it a landmark?",
+		"Once it's down, the winch house levers change the tide. Look at the mud, the weed line on the posts and the water at each height.",
 		"The five-floor tenement is on the west bank. The longhouse and the warren are on the east. Do trees or washing ever get in your way?"
 	],
 	"pr": 791,
@@ -15,6 +15,37 @@
 	"added": "2026-12-27",
 	"order": 23,
 	"jump": {
-		"scene": "res://scenes/grey/tidesend.tscn"
-	}
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"at": [
+			88,
+			204
+		],
+		"towns": {
+			"divide": {
+				"has_drain": true,
+				"has_flood": true,
+				"has_hold": true,
+				"owned_up": true,
+				"drained": true,
+				"flooded": true,
+				"held": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tad_flypast": 1,
+					"dv_winch_empty": 1,
+					"dv_hold_found": 1,
+					"dv_tad_measure": 1,
+					"dv_drain": 1,
+					"dv_flood": 1,
+					"dv_gate_murk": 1,
+					"dv_tolliver_gate": 1
+				}
+			}
+		},
+		"district": "the_divide"
+	},
+	"rev": 2
 }

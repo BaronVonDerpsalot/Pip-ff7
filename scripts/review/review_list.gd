@@ -331,7 +331,7 @@ static func _squares() -> Array:
 static func covered(j: Dictionary, there: Dictionary) -> bool:
 	if there.is_empty() or j.has("game") or there.has("game") or j.has("checks"):
 		return false
-	for key: String in ["scene", "chapter", "district", "marsh_3d", "entry"]:
+	for key: String in ["scene", "chapter", "district", "marsh_3d", "entry", "towns"]:
 		if str(j.get(key, "")) != str(there.get(key, "")):
 			return false
 	var has: Dictionary = there.get("flags", {})
@@ -407,7 +407,7 @@ func jump(it: Dictionary, arrived := false) -> void:
 		load("res://scripts/towns/tidesend.gd").set("start_district", j["district"])
 	if at.size() == 2:
 		SaveGame.place_at(scene, Vector3(at[0], 0.0, at[1]), float(j.get("heading", 0.0)))
-	if arrived:
+	if arrived and not j.has("towns"):   # an item with its own state of the story keeps it
 		# A teleport is to look at one thing: The Divide's walk-in story is taken as told, or it takes the camera.
 		GameState.towns["divide"] = {"heard": {"dv_arrive_sight": 1, "dv_arrive": 1, "dv_arrive_quarrel": 1, "dv_arrive_after": 1,
 				"dv_tolliver_gate": 1, "dv_tad_flypast": 1}}
@@ -431,6 +431,9 @@ static func _set_up(j: Dictionary) -> void:
 	var flags: Dictionary = j.get("flags", {})
 	for flag: String in flags:
 		GameState.flags[flag] = flags[flag]
+	var towns: Dictionary = j.get("towns", {})   # how far a town's own story has got, as a save keeps it
+	for town: String in towns:
+		GameState.towns[town] = (towns[town] as Dictionary).duplicate(true)
 	QuestLog.refresh(true)
 
 

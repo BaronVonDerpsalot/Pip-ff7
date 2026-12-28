@@ -41,6 +41,9 @@ what the save remembers, the levers and mud within reach, and three players at t
 Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|runway|evening|bed|dusk|garage|hut`.
 
 ## Gotchas
+- **A review jump into the story** (2026-12-28): `jump.towns.divide` with `jump.district`; `scratch/divide_walk/jumps.tscn` checks both items that use it.
+- **A thing he stands behind needs its own wall** (2026-12-28): a way's rails and a raised gate leaf are only pictures. `PlankWays.rail_walls` and `TidesendTown._fence` make them solid to Pip alone. Check: `scratch/divide_walk/probe.tscn`.
+- **A sitter's height is their soles'** (2026-12-28): `sit_talk` puts the seat about 0.35 m above the spot, so take that off the surface they sit on.
 - **The arrival's shots go by line number** (2026-12-28): `first_sight`, `arrive` and `toll` pick their camera from `i`, so adding or cutting a line in a `dv_arrive…` talk or `dv_tolliver_gate` means moving the numbers too.
 - **Show what they talk about** (2026-12-28): the arrival named the gate and the mud over a shot of Pip, and the user couldn't follow it. `_look_out` points the camera at a place.
 - **A shot is staged on the start of its line** (2026-12-28): `tad_day.gd` compares `text.begins_with(...)`, so rewording a first few words loses the camera move, quietly.

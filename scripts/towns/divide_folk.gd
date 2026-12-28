@@ -407,9 +407,9 @@ func _fifteen() -> void:
 	for k in 3:
 		_pole(0.025, 0.02, 1.0, WOOD, foot + Vector3(sin(TAU * k / 3.0) * 0.14, 0.45, cos(TAU * k / 3.0) * 0.14), Vector3(-cos(TAU * k / 3.0) * 0.28, 0, sin(TAU * k / 3.0) * 0.28), node)
 	_pole(0.055, 0.08, 0.75, Color("c79a3f"), foot + Vector3(0, 1.0, 0.0), Vector3(PI * 0.5 + 0.18, 0.4, 0), node)
-	# Pell, over the edge of the roof
+	# Pell, sitting on the eaves beside the gable with their feet over the edge. The height is their soles': a sitter's seat is well above.
 	await town.call("_breath")
-	var pell := person("pell", PELL, [_up(T, -0.6, 11.35, 2.75, 0.0, "sit_talk")])
+	var pell := person("pell", PELL, [_up(T, 1.35, 11.0, 2.4, 0.0, "sit_talk")])
 	pell["over"] = 3.0
 	pell["reach"] = 0.6
 	var name_board := _in(T, -3.6, 0.0, 5.0)
