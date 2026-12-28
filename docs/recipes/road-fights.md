@@ -26,7 +26,11 @@ The Strand road has them (`strand_road.gd`, from its map's `clearings()`), excep
 - `RoadFight.open(..., place)` asks for it: `ground` (height at a spot), `at` (the middle; `BattleStage.middle_for` keeps it 8 m inside the clearing) and `hide` (the town's own Pip and foes). With no `place` the fight is over a painting, as in the lab.
 - Flashes go through the toon paint's `ambient_tint`. That paint can't be see-through, so a foe that fades out shrinks away instead.
 - Everybody is their size on the road (`RoadFoes.PIP_TALL`), so the data's `scale` only counts over a painting.
-- Pictures and checks of one clearing: `scratch/road_fights/in3d.tscn -- --only=1 --pics=/tmp/in3d`; `--end=ran` or `--end=lost` leaves it that way.
+- Two cameras: `eye` never moves and every place is worked out from it, `cam` is the one seen through. `lean`, `punch` and `lean_back` go straight for a spot on the screen, which stays put, and `lens()` gives the flat layer the same zoom, so puffs and numbers stay on the fighters. Screen shake off turns it off. `swing_round` is the win: `cam` leaves for the front of Pip, the flat layer fades, and the windows move to the bottom half.
+- Pip's `reel`, `duck`, `butt` and `braced` are `PipFightPose`, bent on top of his clip like `PipTalkPose`; his dance is the gait `dance`. Whether a blow lands is rolled before it starts, so whoever is missed can get out of the way.
+- A foe that lunges leaps all the way to Pip here (`_leap_at`, height by `BattleStage.lift`); over a painting it still lunges its `reach`. Blobs (foes with no kit model) burst when beaten.
+- `RoadFight.here(scene)` gives a `place` where Pip stands, if the ground is flat for five metres round; the debug menu's fight uses it.
+- Pictures and checks of one clearing: `scratch/road_fights/in3d.tscn -- --only=1 --pics=/tmp/in3d`; `--end=ran` or `--end=lost` leaves it that way. The debug menu's fight: `scratch/road_fights/debug_here.tscn`.
 
 ## On the phone
 A `--only` build of Tidesend (`delivery.md`) also needs `'data/battle/*' 'data/battle/foes/*' 'data/battle/groups/*' 'assets/creatures/murk_blob/*' 'assets/combat/backdrops/marsh/*'`. Not yet tried in a build.
