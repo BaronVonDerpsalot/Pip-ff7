@@ -23,6 +23,8 @@ var _cast := {}
 var _at := Vector2.ZERO
 var _bare := {}              ## Vector2i, half a metre each -> true inside the barriers
 var _hidden: Array[Node3D] = []
+var _sunk: Array[Node3D] = []   ## walkways put under the world for the day: the tide shows and hides them itself, so hiding won't do
+const SUNK := 1000.0
 var _combed := {}            ## MultiMeshInstance3D -> the multimesh it had
 var _hut: KartHut
 var _ask: CanvasLayer
@@ -144,8 +146,11 @@ func ask() -> void:
 		return
 	town.set("held", true)
 	var say: Dictionary = _cast["say"]
-	var words: String = say["ask"]
-	if memory.flags != "" and memory.flags == memory.side:
+	var open := knows_sides()
+	var words: String = say["ask"] if open else say["ask_fun"]
+	if not open:
+		pass
+	elif memory.flags != "" and memory.flags == memory.side:
 		words = say["ask_champion"]
 	elif memory.flags != "":
 		words = say["ask_lost"]
@@ -155,60 +160,85 @@ func ask() -> void:
 	var plate := ColorRect.new()
 	plate.color = Color(0.07, 0.06, 0.12, 0.82)
 	plate.position = Vector2(410, 130)
-	plate.size = Vector2(1100, 820)
+	plate.size = Vector2(1100, 850)
 	_ask.add_child(plate)
 	_label(_ask, String(_cast["host"]["name"]), 40, Rect2(460, 150, 1000, 55), Color(1.0, 0.83, 0.45))
 	_label(_ask, words, 40, Rect2(460, 210, 1000, 115), Color(1.0, 0.97, 0.9))
 	var rows: Array[Button] = []
-	for i in 6:
+	for i in 7:
 		var b := Button.new()
 		b.theme = UIStyle.menu_theme()
-		b.add_theme_font_size_override("font_size", 34)
-		b.position = Vector2(510, 330 + i * 102)
-		b.size = Vector2(900, 92)
+		b.add_theme_font_size_override("font_size", 30)
+		b.position = Vector2(510, 330 + i * 91)
+		b.size = Vector2(900, 83)
 		_ask.add_child(b)
 		rows.append(b)
 	var sides: Dictionary = _cast["sides"]
-	for i in sides.size():   # two sides: the first two buttons
+	var go := func(side: String) -> void:
+		memory.side = side
+		memory.keep()
+		_close()
+		race()
+	rows[0].text = "Race for fun"
+	rows[0].pressed.connect(go.bind(""))
+	for i in sides.size():   # two sides: the next two buttons, shut until he has met them both
 		var side: String = sides.keys()[i]
-		var colour := Color(String(sides[side]["colour"]))
-		rows[i].text = sides[side]["button"]
+		var b := rows[i + 1]
+		b.text = String(sides[side]["button"]) if open else "%s\n%s" % [sides[side]["button"], say["not_met"]]
+		var colour := Color(String(sides[side]["colour"])).lightened(0.55)
 		for look: String in ["font_color", "font_focus_color", "font_hover_color"]:
-			rows[i].add_theme_color_override(look, colour.lightened(0.55))
-		rows[i].pressed.connect(func() -> void:
-			memory.side = side
-			memory.keep()
-			_close()
-			race())
+			b.add_theme_color_override(look, colour)
+		if not open:
+			b.disabled = true
+			b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(go.bind(side))
 	var name_them := func() -> void:
-		rows[2].text = "Held drift: %s\n%s" % ["On" if memory.trick else "Off",
-				"let go for a push, hold too long and you spin" if memory.trick else "drives like the test drive"]
-		rows[3].text = "Easy mode: %s\n%s" % ["On" if MinigameAssist.easy() else "Off", "slower rivals, a hand on the wheel, no spins"]
+		rows[3].text = "Held drift: %s\n%s" % ["On" if memory.trick else "Off",
+				"let go for a push" if memory.trick else "drives like the test drive"]
+		rows[4].text = "Easy mode: %s\n%s" % ["On" if MinigameAssist.easy() else "Off", "slower rivals, a hand on the wheel, no spins"]
 	name_them.call()
-	rows[2].pressed.connect(func() -> void:
+	rows[3].pressed.connect(func() -> void:
 		memory.trick = not memory.trick
 		memory.keep()
 		name_them.call())
-	rows[3].pressed.connect(func() -> void:
+	rows[4].pressed.connect(func() -> void:
 		MinigameAssist.set_easy(not MinigameAssist.easy(), get_tree())
 		name_them.call())
-	var no := rows[5]
+	var no := rows[6]
 	if garage_open():
-		rows[4].text = "Tad's garage"
-		rows[4].pressed.connect(func() -> void:
+		rows[5].text = "Tad's garage"
+		rows[5].pressed.connect(func() -> void:
 			_close()
 			open_garage(ask))
 	else:
-		no = rows[4]
+		no = rows[5]
 		(rows.pop_back() as Button).free()
 	no.text = "Not now"
 	no.pressed.connect(func() -> void:
 		_close()
-		town.set("held", false))
-	for i in rows.size():
-		rows[i].focus_neighbor_bottom = rows[(i + 1) % rows.size()].get_path()
-		rows[i].focus_neighbor_top = rows[(i + rows.size() - 1) % rows.size()].get_path()
-	rows[maxi(sides.keys().find(memory.side), 0)].grab_focus.call_deferred()
+		_let_go_of_town())
+	var live := rows.filter(func(b: Button) -> bool: return not b.disabled)
+	for i in live.size():
+		(live[i] as Button).focus_neighbor_bottom = (live[(i + 1) % live.size()] as Button).get_path()
+		(live[i] as Button).focus_neighbor_top = (live[(i + live.size() - 1) % live.size()] as Button).get_path()
+	var last := sides.keys().find(memory.side)
+	rows[last + 1 if open else 0].grab_focus.call_deferred()
+
+
+## Has Pip heard enough to take a side? The story says (DivideFolk.knows_sides); a town that can't tell says no.
+func knows_sides() -> bool:
+	var folk: Variant = town.get("folk")
+	return folk != null and (folk as Object).has_method("knows_sides") and bool((folk as Object).call("knows_sides"))
+
+
+## Back to walking, once the press that shut the menu is over: it is the Talk button too, and would open it again.
+func _let_go_of_town() -> void:
+	for i in 2:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	if _ask == null and game == null and building == null and not starting:
+		town.set("held", false)
 
 
 func _close() -> void:
@@ -217,10 +247,18 @@ func _close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _ask != null and MenuNav.is_back(event):
+	if _ask == null:
+		return
+	if MenuNav.is_back(event):
 		get_viewport().set_input_as_handled()
 		_close()
-		town.set("held", false)
+		_let_go_of_town()
+	elif MenuNav.is_pick(event):
+		# a button takes Enter and Space itself; Talk and the pad's A come here
+		var picked := get_viewport().gui_get_focus_owner() as Button
+		if picked != null and _ask.is_ancestor_of(picked):
+			get_viewport().set_input_as_handled()
+			picked.pressed.emit()
 
 
 func _label(parent: Node, text: String, font_size: int, rect: Rect2, colour: Color) -> void:
@@ -289,7 +327,7 @@ func race(with := {}) -> void:
 	add_child(game)
 	game.enter(self, Transform3D.IDENTITY)
 	game.finished_race.connect(func() -> void:
-		_won = true
+		_won = game.racers[0].side != ""   # for fun: the tide stays as he left it
 		_fly_flags())
 	MinigameLink.start_here(get_tree(), "kart_divide", _back)
 	_leave = MinigameLink.leave_button(self)
@@ -338,6 +376,10 @@ func _back() -> void:
 		if is_instance_valid(n):
 			n.visible = true
 	_hidden.clear()
+	for n in _sunk:
+		if is_instance_valid(n):
+			n.position.y += SUNK
+	_sunk.clear()
 	for mmi: Variant in _combed:
 		if is_instance_valid(mmi):
 			(mmi as MultiMeshInstance3D).multimesh = _combed[mmi]
@@ -384,9 +426,27 @@ func bare(at: Vector2) -> bool:
 	return _bare.has(Vector2i((at * 2.0).floor()))
 
 
+## Does the line pass over the road anywhere? Its corners can be far either side of it, so every half metre is looked at.
+func _crosses(line: Array) -> bool:
+	for i in line.size() - 1:
+		var a: Vector2 = line[i]
+		var b: Vector2 = line[i + 1]
+		var n := ceili(a.distance_to(b) * 2.0)
+		for k in n + 1:
+			if bare(a.lerp(b, float(k) / maxf(n, 1.0))):
+				return true
+	return false
+
+
 ## Crates, lamps, boats and the odd small tree. Houses, the gate and the ground stay.
 func _clear_road() -> void:
 	put_away = 0
+	# A walkway overhead comes down too low at its ends to drive under (the Loft Walk): the whole of it goes for the day.
+	var boards: Dictionary = town.get("_way_nodes")
+	for w: Dictionary in (town.get("ground") as TownGround).ways:
+		if float(w["up"]) > 0.0 and boards.has(w["id"]) and _crosses(w["line"]):
+			(boards[w["id"]] as Node3D).position.y -= SUNK
+			_sunk.append(boards[w["id"]])
 	var houses: Node3D = town.get("_houses")
 	for n: Node3D in houses.get_children():
 		if not n.visible or not n.has_meta("model") or not bare(Vector2(n.position.x, n.position.z)):

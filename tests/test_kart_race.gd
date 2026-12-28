@@ -1,11 +1,11 @@
 extends SmokeTest
 ## The race in The Divide (THE-357): a bot gets round at every tide against the rivals with nobody stuck, the held drift
-## pushes and spins, the water puts a kart back on the road, and the town is given back afterwards.
+## pushes and never spins, the water puts a kart back on the road, and the town is given back afterwards.
 
 const DT := 1.0 / 60.0
 
 
-func test_a_held_drift_pushes_and_too_long_spins() -> void:
+func test_a_held_drift_pushes_and_never_spins() -> void:
 	var course := KartCourse.read("grey_lap")
 	for i in course.halves.size():
 		course.halves[i] = 80.0   # an open field: no wall to end a long drift
@@ -21,13 +21,73 @@ func test_a_held_drift_pushes_and_too_long_spins() -> void:
 		body.let_go.connect(func(push: int) -> void: pushed[0] = push)
 		for i in int(secs / DT):
 			body.step(DT, 1.0, 0.0, 1.0, true)
-		if body.spinning <= 0.0:
-			body.step(DT, 1.0, 0.0, 0.0, false)
-		if secs > KartBody.SPIN_AT:
-			check(spun[0] >= 1, "%.1f s of drift never spun" % secs)
-		else:
-			check(spun[0] == 0, "%.1f s of drift spun" % secs)
-			check(pushed[0] == (0 if secs < 0.6 else 1 if secs < 1.25 else 2), "%.1f s of drift gave push %d" % [secs, pushed[0]])
+		body.step(DT, 1.0, 0.0, 0.0, false)
+		check(spun[0] == 0, "%.1f s of drift spun" % secs)
+		# the jump takes the first quarter second before there is any drift to charge
+		check(pushed[0] == (0 if secs < 0.8 else 1 if secs < 1.45 else 2), "%.1f s of drift gave push %d" % [secs, pushed[0]])
+
+
+func test_a_drift_jumps_and_the_stick_draws_the_arc() -> void:
+	var course := KartCourse.read("grey_lap")
+	for i in course.halves.size():
+		course.halves[i] = 80.0
+	var turned := {}
+	for stick: float in [1.0, 0.0, -1.0]:
+		var body := KartBody.new()
+		body.course = course
+		body.place(course.start)
+		body.trick = true
+		body.speed = 15.0
+		body.step(DT, 1.0, 0.0, 1.0, true)
+		check(body.hop > 0.0 and body.drift == 0, "no jump before the drift")
+		for i in int(KartBody.HOP_SECONDS / DT) + 2:
+			body.step(DT, 1.0, 0.0, 1.0, true)
+		check(body.drift == 1, "no drift on landing")
+		var from := body.heading
+		for i in 30:
+			body.step(DT, 1.0, 0.0, stick, true)
+		turned[stick] = absf(angle_difference(from, body.heading))
+	check(turned[1.0] > turned[0.0] and turned[0.0] > turned[-1.0] and turned[-1.0] < turned[1.0] * 0.2, "the stick doesn't draw the arc: %s" % turned)
+
+
+func test_race_for_fun_puts_no_flag_up() -> void:
+	GameState.towns.erase(KartMemory.KEY)
+	var tree := Engine.get_main_loop() as SceneTree
+	var town := (load("res://scenes/grey/the_divide.tscn") as PackedScene).instantiate()
+	tree.root.add_child(town)
+	var host: KartTown = town.race
+	host.ask()
+	var buttons := host._ask.find_children("*", "Button", true, false)
+	check((buttons[0] as Button).text == "Race for fun", "no race for fun")
+	if not host.knows_sides():
+		check((buttons[1] as Button).disabled and (buttons[2] as Button).disabled, "he can take a side he knows nothing of")
+	await tree.process_frame
+	await tree.process_frame
+	var press := InputEventAction.new()
+	press.action = "talk"
+	press.pressed = true
+	host._unhandled_input(press)   # Talk on the menu, as from a pad
+	for i in 600:
+		if host.game != null:
+			break
+		await tree.process_frame
+	var game := host.game
+	check(game != null, "Talk didn't start the race")
+	if game != null:
+		game.set_process(false)
+		game.autopilot = true
+		game.auto_who = {"pace": 1.0, "cut": "always", "effort": 1.0, "drifts": true}
+		game.plan = "low"
+		game.begin()
+		check(game.racers[0].side == "", "Pip was given a side")
+		for r in game.racers:
+			check(not KartRace.mates(r.side, ""), "somebody is on his side")
+		_drive(game, "low")
+		check(host.memory.races == 1 and host.memory.side == "" and host.memory.flags == "", "a race for fun moved the story")
+		MinigameLink.leave()
+	check(host.game == null and not town.held, "the town wasn't given back")
+	town.free()
+	GameState.towns.erase(KartMemory.KEY)
 
 
 func test_the_race_in_the_divide() -> void:
@@ -47,6 +107,8 @@ func test_the_race_in_the_divide() -> void:
 	await host.race({"plan": "low", "autopilot": true, "auto_who": {"pace": 1.0, "cut": "always", "effort": 1.0, "drifts": true}})
 	var game := host.game
 	check(game != null and game.racers.size() == 4, "no race")
+	var loft: Node3D = town._way_nodes["try1"]
+	check(loft.position.y < -100.0, "the Loft Walk is still across the road")
 	var folk: DivideFolk = town.folk
 	check(folk.away and not folk.is_visible_in_tree(), "somebody is out on race day")
 	if game != null:
@@ -66,6 +128,7 @@ func test_the_race_in_the_divide() -> void:
 	check(Vector2(town.pip.position.x - stood.x, town.pip.position.z - stood.z).length() < 0.5, "Pip isn't where he was")
 	check(not folk.away and folk.is_visible_in_tree() and not town.ground.freed, "the people or the gate aren't as they were")
 	check(host._hidden.is_empty() and host._combed.is_empty(), "something is still put away")
+	check(host._sunk.is_empty() and is_zero_approx(loft.position.y), "the Loft Walk didn't come back")
 	town.free()
 	GameState.towns.erase(KartMemory.KEY)
 

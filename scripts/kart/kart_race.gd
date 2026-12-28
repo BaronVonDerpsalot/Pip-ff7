@@ -58,6 +58,7 @@ var _map: KartMap
 var _talk: Label
 var _won_label: Label         ## what he has won for the garage
 var _talk_left := 0.0
+const NO_SIDE := Color(0.73, 0.70, 0.64)   ## the flag of somebody racing for nobody
 var _charge_fill: ColorRect
 var _charge_was := 0
 
@@ -71,7 +72,7 @@ func _lay() -> void:
 	kart.build = build
 	KartParts.fit(body, build)
 	racers[0].colour = Color(String(cast["pip_colour"]))
-	racers[0].side = memory.side if cast["sides"].has(memory.side) else String(cast["sides"].keys()[0])
+	racers[0].side = memory.side if cast["sides"].has(memory.side) else ""   # "": racing for fun
 	course.lay(town_ground)
 	course.cut.lay(town_ground)
 
@@ -90,13 +91,20 @@ func enter(p_host: Node, p_anchor: Transform3D) -> void:
 
 
 func side_colour(side: String) -> Color:
-	return Color(String(cast["sides"][side]["colour"]))
+	return Color(String(cast["sides"][side]["colour"])) if cast["sides"].has(side) else NO_SIDE
+
+
+## On the same side. In a race for fun Pip has none, and nor has whoever makes up the numbers.
+static func mates(a: String, b: String) -> bool:
+	return a != "" and a == b
 
 
 ## The side a rival drives for: its own, or whichever one Pip turned down.
 func _side_of(who: Dictionary) -> String:
 	if who["side"] != "other":
 		return who["side"]
+	if racers[0].side == "":
+		return ""
 	for side: String in cast["sides"]:
 		if side != racers[0].side:
 			return side
@@ -116,7 +124,7 @@ func _add_rivals() -> void:
 		r.model = KartModel.new()
 		r.model.colour = r.colour
 		r.model.driver = who
-		r.model.hat = cast["sides"][r.side]["hat"]
+		r.model.hat = cast["sides"][r.side]["hat"] if r.side != "" else ""
 		r.model.build = _parts_of(who)
 		KartParts.fit(r.body, r.model.build)
 		add_child(r.model)
@@ -150,7 +158,6 @@ func begin() -> void:
 		_add_rivals()
 		_stage.cut_floor(cut_paint)
 		body.let_go.connect(_let_go)
-		body.spun.connect(_spun)
 		_build_more_hud()
 	super()
 	rung = false
@@ -175,8 +182,8 @@ func begin() -> void:
 		r.washing = 0.0
 		r.sore = 0.0
 		if r.driver != null:
-			r.driver.grudge = mini(int(memory.hits.get(r.id, 0)), 3) if r.side != racers[0].side else 0
-			if r.who.get("side", "") == "other":
+			r.driver.grudge = mini(int(memory.hits.get(r.id, 0)), 3) if not mates(r.side, racers[0].side) else 0
+			if r.who.get("side", "") == "other" and racers[0].side != "":
 				r.model.change_hat(cast["sides"][racers[0].side]["hat"], 2.6)
 			r.driver.aim = r.body.u
 			r.driver.slipping = 0.0
@@ -192,7 +199,7 @@ func begin() -> void:
 ## On the grid: whoever changes sides explains himself when Pip has, or else somebody with a score to settle, or anybody.
 func _first_words() -> void:
 	var me := racers[0]
-	if memory.told != me.side:
+	if me.side != "" and memory.told != me.side:
 		for r: Racer in racers.slice(1):
 			if r.who["lines"].has("swaps"):
 				_quiet = SWAP_WORDS
@@ -208,7 +215,7 @@ func _first_words() -> void:
 		_remark(sorest, "grudge", true)
 		return
 	var any: Racer = racers[1 + _rng.randi() % (racers.size() - 1)]
-	_remark(any, "mate_grid" if any.side == me.side else "grid", true)
+	_remark(any, "mate_grid" if mates(any.side, me.side) else "grid", true)
 
 
 func _process(delta: float) -> void:
@@ -307,7 +314,7 @@ func _seen_by(r: Racer) -> Array[Dictionary]:
 		if o != r and o.washing <= 0.0:
 			var gap := wrapf(o.body.course.round_at(o.body.s) - r.body.course.round_at(r.body.s), -course.length * 0.5, course.length * 0.5)
 			if absf(gap) < 14.0:
-				out.append({"body": o.body, "ahead": gap, "pip": o == racers[0], "mate": o.side == r.side})
+				out.append({"body": o.body, "ahead": gap, "pip": o == racers[0], "mate": mates(o.side, r.side)})
 	return out
 
 
@@ -450,12 +457,12 @@ func _hit(a: Racer, b: Racer, a_did: bool, hard: float) -> void:
 	Feel.rumble(&"hit", clampf(hard + 0.2, 0.3, 1.0))
 	if a_did:
 		_hits[b.id] = int(_hits.get(b.id, 0)) + 1
-		if b.side != a.side:
+		if not mates(a.side, b.side):
 			b.driver.grudge = mini(b.driver.grudge + 1, 3)
-		_remark(b, "hit" if b.side != a.side else "mate_hit")
+		_remark(b, "mate_hit" if mates(a.side, b.side) else "hit")
 	else:
 		b.driver.grudge = maxi(b.driver.grudge - 1, 0)   # that's one back
-		if b.side != a.side:
+		if not mates(a.side, b.side):
 			_remark(b, "hits")
 
 
@@ -467,29 +474,18 @@ func _charge() -> void:
 		_sound(_tone(520.0 if now == 1 else 780.0, 0.16), -12.0)
 		Feel.rumble(&"tick")
 	_charge_was = now
-	var near := body.charge > KartBody.SPIN_AT - 0.5
 	var colour: Color = [Color(0.93, 0.9, 0.84, 0.6), Color(1.0, 0.8, 0.2, 0.8), Color(0.45, 0.85, 0.25, 0.9)][now]
-	if near:
-		colour = Color(1.0, 0.25, 0.15, 0.9)
 	for p in _smoke:
 		((p.mesh as SphereMesh).material as StandardMaterial3D).albedo_color = colour
 	_scrub.pitch_scale = 1.0 + body.charge * 0.45
-	_charge_fill.size.x = 396.0 * clampf(body.charge / KartBody.SPIN_AT, 0.0, 1.0) if body.drift != 0 and body.trick else 0.0
+	_charge_fill.size.x = 396.0 * clampf(body.charge / KartBody.FULL_AT, 0.0, 1.0) if body.drift != 0 and body.trick else 0.0
 	_charge_fill.color = Color(colour, 1.0)
-	if near and body.drift != 0:
-		_shake = maxf(_shake, 0.03)
 
 
 func _let_go(push: int) -> void:
 	_parp()
 	if push == 2:
 		_say("Big one!")
-
-
-func _spun() -> void:
-	_say("Too long!")
-	_sound(_tone(200.0, 0.5), -8.0)
-	Feel.rumble(&"hurt")
 
 
 # --- Who is where, and what they say ----------------------------------------------------------------------------------------------
@@ -506,7 +502,7 @@ func _places() -> void:
 		if r != me and me.place > 0 and r.place > 0 and state == State.RACE and time > 5.0 and absf(r.gone - me.gone) < 6.0:
 			var was_ahead := r.place < me.place
 			var is_ahead := i < by.find(me)
-			if was_ahead != is_ahead and (is_ahead or r.side != me.side):
+			if was_ahead != is_ahead and (is_ahead or not mates(r.side, me.side)):
 				_remark(r, "passes" if is_ahead else "passed")
 	for i in by.size():
 		by[i].place = i + 1
@@ -549,9 +545,10 @@ func _finish() -> void:
 	super()
 	_place_label.text = ""
 	_talk_left = 0.0
-	memory.champion = "pip" if me.place == 1 else order[0].id
-	memory.flags = (racers.filter(func(r: Racer) -> bool: return r.place == 1)[0] as Racer).side
-	memory.told = me.side   # here, since the grid is laid out twice before the first race
+	if me.side != "":   # a race for fun puts nobody's flag up
+		memory.champion = "pip" if me.place == 1 else order[0].id
+		memory.flags = (racers.filter(func(r: Racer) -> bool: return r.place == 1)[0] as Racer).side
+		memory.told = me.side   # here, since the grid is laid out twice before the first race
 	memory.races += 1
 	memory.wins += 1 if me.place == 1 else 0
 	memory.hits = _hits.duplicate()
@@ -570,11 +567,11 @@ func _finish() -> void:
 	by.sort_custom(func(a: Racer, b: Racer) -> bool: return a.place < b.place)
 	for r: Racer in by:
 		rows.append("%s  %s%s" % [BarrowRace.ordinal(r.place), r.called, "   " + clock(r.ended) if r.ended > 0.0 else ""])
-	_card_body.text = "%s\n%s\n\nBest lap %s%s\n%s" % ["\n".join(rows), cast["sides"][memory.flags]["wins"], clock(quick), ", your quickest yet" if record else "", frame_words(frames, draws)]
+	_card_body.text = "%s\n%s\n\nBest lap %s%s\n%s" % ["\n".join(rows), cast["sides"][memory.flags]["wins"] if me.side != "" else String(cast["say"]["fun_done"]), clock(quick), ", your quickest yet" if record else "", frame_words(frames, draws)]
 	_card_body.add_theme_font_size_override("font_size", 30)
 	var winner: Racer = by[0]
 	if winner != me:
-		_note("%s: %s" % [winner.called, winner.who["lines"]["wins" if winner.side != me.side else "mate_wins"]], winner.colour.lightened(0.45))
+		_note("%s: %s" % [winner.called, winner.who["lines"]["mate_wins" if mates(winner.side, me.side) else "wins"]], winner.colour.lightened(0.45))
 		_talk.position.y = 860.0   # under the card
 		_talk_left = 8.0
 
@@ -607,7 +604,7 @@ func _keys() -> void:
 	super()
 	if not (memory.trick and not MinigameAssist.easy()):
 		return
-	_hud_keys.text += "\nLet go of a drift for a push: longer is stronger, too long and you spin."
+	_hud_keys.text += "\nLet go of a drift for a push: the longer, the stronger."
 
 
 func _loop_noise() -> AudioStreamWAV:

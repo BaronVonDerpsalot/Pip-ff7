@@ -25,15 +25,16 @@ F1, Fights and minigames, "The Divide", then talk to the starter with the cheque
 minute and a half. When the first kart starts lap three the bell rings, the tide comes in over the short cut, and it is boarded up once it
 is under water. Whoever is still on it is washed back to the road, losing seconds but no laps.
 - `data/kart/divide_race.json`: who races, for which side, what they say, how each drives, and how long the tide takes. Agreed in
-  `../plans/tidesend-racing.md`; new or changed lines go to the user first. Two against two: Pip picks a side on the starter's card, Morris (`side: other`)
-  takes the one he turned down, and nobody blocks or leans on their own side. The winning side's colours fly along the harbour, and the water
+  `../plans/tidesend-racing.md`; new or changed lines go to the user first. Two against two once Pip picks a side on the starter's card (shut until `DivideFolk.knows_sides`), Morris (`side: other`)
+  takes the one he turned down, and nobody blocks or leans on their own side. In a race for fun (`KartMemory.side` is "") nobody is on his side, Morris wears no hat, and no flags or tide change. The winning side's colours fly along the harbour, and the water
   rests at its height (`tide` under `sides`), also after a restart, until the next race. Leaving a race early changes nothing.
 - `data/kart/divide.json`: the lap, and its `cut`. Traced, not drawn by hand: after a new map bake run `scratch/kart/town_plots.tscn` (lists what is
   solid) and then `python3 scratch/kart/trace_divide.py <plots.json> <picture.png>`.
 - `kart_map.gd` (KartMap) is the small map of the lap on the right of the screen: north up, a dot each.
 - `kart_race.gd` (KartRace, on top of KartGame) is the race; `kart_driver.gd` how a rival thinks, working the same pedals as Pip;
   `kart_town.gd` the starter, the choice, race day and the winner's flags; `kart_memory.gd` the grudges, in the player's save (`district-joins.md`, "Saving").
-- The held drift is `KartBody.trick`, off in the test drive and switchable on the starter's card. The original numbers are untouched.
+- The held drift is `KartBody.trick`, off in the test drive and switchable on the starter's card. Pressing drift jumps (`HOP_SECONDS`), then the stick draws the arc between `TURN_DRIFT_MIN` and `MAX`; letting go pushes, and holding on never spins.
+- Walkways that cross the lap are sunk for race day (`KartTown._sunk`): the tide shows and hides them itself, so `visible = false` doesn't stick.
 - Another town: its two data files, and a KartTown made in its `_ready` as `the_divide.gd` does.
 
 Check it: `only=kart` (two tests race it at every tide). For numbers, `res://scratch/kart/race.tscn -- plan=turn cut=always pace=0.92 n=4` prints

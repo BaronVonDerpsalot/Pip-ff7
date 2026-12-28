@@ -14,7 +14,10 @@
 		"ask": "Two against two, three laps round the harbour. Who do you want to race for, the Archduke or the Duchess?",
 		"ask_champion": "Your side won last time, so those are your flags. Who are you racing for today?",
 		"ask_lost": "Those are the other side's flags. Do you want to race again and take them down?",
-		"bell": "The bell! The tide's coming in!"
+		"bell": "The bell! The tide's coming in!",
+		"ask_fun": "Four karts, three laps round the harbour. Want a go?",
+		"fun_done": "Just for fun, so no flags go up.",
+		"not_met": "You haven't met them both yet"
 	},
 	"rivals": [
 		{

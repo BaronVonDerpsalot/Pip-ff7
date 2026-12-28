@@ -1,21 +1,19 @@
 {
 	"no": 225,
-	"parked": "waiting on a fix: the drift, the far bridge and confirm in the race menu",
+	"rev": 2,
 	"who": "me",
 	"stop": "divide_race",
 	"first": 10,
 	"title": "The kart race in The Divide",
 	"look": [
-		"Pick the Archduke, then the Duchess. Can you tell at a glance who is on your side, and do the tall hat and the lampshade look right?",
-		"Talk to the hedgehog with the chequered flag on the Landing and race. When it's over, do you want another go?",
-		"Hold a drift and let go for a push. Hold it too long and you spin. Then turn the held drift off and race again: which is more fun?",
-		"Take the short cut across the mud on the first two laps, then listen for the bell on the last. Is the tide fair?",
-		"Bump somebody hard, then race again. Do they feel like people with a grudge? Are they too easy, too hard, or do they seem to cheat?"
+		"Press Confirm or Talk on the race starter's menu, on the pad and the keyboard. Does the race start every time?",
+		"Hold drift going into a bend: a little jump, then left and right while you hold it. Does pushing against the turn open it wide enough, and pushing into it tighten it enough?",
+		"Drive round the far end of the village. The overhead walkway is taken down for race day: is the road clear now?"
 	],
 	"pr": 793,
 	"card": "THE-357",
 	"added": "2026-12-27",
-	"order": 24,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn"
 	}

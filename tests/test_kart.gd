@@ -40,11 +40,13 @@ func test_barriers_never_stick() -> void:
 func test_drift_fills_the_tank_and_a_fart_spends_it() -> void:
 	var body := KartBody.new()
 	body.course = KartCourse.read("grey_lap")
+	for i in body.course.halves.size():
+		body.course.halves[i] = 80.0   # an open field: a full drift turns tighter than the road does
 	body.place(body.course.start)
 	body.tank = 0.0
 	check(not body.fart(), "boosted on an empty tank")
 	body.speed = 15.0
-	for i in 60:
+	for i in 60 + int(KartBody.HOP_SECONDS * 60.0):   # the jump comes first
 		body.step(1.0 / 60.0, 1.0, 0.0, 1.0, true)
 	check(body.tank > 0.3, "a second of drifting gave %.2f" % body.tank)
 	body.tank = 1.0
