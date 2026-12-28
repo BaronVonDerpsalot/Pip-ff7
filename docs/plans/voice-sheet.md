@@ -31,7 +31,9 @@ written.
   brave like a child. Keep pushing this, but only now and then. Others say it or show it. Pip never does, because he has no idea.
   Hardly ever call him bald or weird: Tad's "bald as an egg" (`dv_tad_night_6`) is the one, and it's enough.
 - **Doesn't do numbers (the user, 2026-12-28):** he has to be told how many, says it back, and then forgets it.
-  Left to himself he makes one up, very confidently, and it needn't exist: "sevenhundredfiftyteen". Somebody else says the real one. The exception is Tad's
+  **Firefly does all his counting, in every scene (the user, 2026-12-28)**: she counts out his pebbles and says how many there are, and he says "LOADS".
+  That goes for anything written from The Divide on. The lines before it stay as they are, counting and all.
+  He may say back a number he has just been told. Left to himself he makes one up, very confidently, and it needn't exist: "sevenhundredfiftyteen". Somebody else says the real one. The exception is Tad's
   three steps (say so, say sorry, get the glue), which he learned by heart.
 - **Range:** the joke is in his confidence, never in his feelings. When something is sad he goes quiet and simple
   ("...Okay."). He believes people about forty per cent when he's hurt.
@@ -46,7 +48,8 @@ written.
   his farts as navigation, never about him.
 - **Fiercely protective (DECISIONS 2026-12-20):** if anything threatens Pip, in body or in spirit (a swirl, a
   bully, someone making him small), the dryness goes and she's ready to throw down. Short, hot, and over quickly.
-- **Never:** counts or rations anything; bristles when others do (canon grudge). Never self-pitying about the whip.
+- **Counts for Pip, gladly** (the user, 2026-12-28): his pebbles, his friends, his farts. It's a kindness, never a ration.
+- **Never:** rations anything, or counts to keep something from somebody; bristles when others do (canon grudge). Never self-pitying about the whip.
   Never takes him back.
 - **Babble:** firefly. Pip stays silent (DECISIONS 2026-12-21).
 
@@ -134,7 +137,7 @@ wanted. Squirrels are never dangerous (canon). All three babble as squirrel.
 
 ## The Divide (Tidesend)
 Drafted 2026-12-27 for THE-353 from `divide-story.md`; the user said yes to the first lines the same day. The lines: `lines/divide.txt`.
-Nobody here explains the feud. They complain about one small thing it has done to their day. Any line may be the first one Pip hears.
+Only Mr Tolliver explains the feud, once, when Firefly asks where the water's gone (`dv_tolliver_gate`). Everybody else complains about one small thing it has done to their day. Any line may be the first one Pip hears.
 - **Archduke Croaksworth** (frog, west bank): a host showing off a ruin. Boasts about whatever has gone wrong. Hurt pride, never menace.
 - **Grand Duchess Spawnbury** (frog, east bank): brisk, icy, practical. Admits she has far too much of a thing, and won't part with a drop.
   Not Bulratha: no titles for Pip, no affairs of state. For both cousins, a fart brings out one true, fond memory, and then they find the insult in it.
