@@ -1,10 +1,9 @@
 {
 	"no": 247,
-	"rev": 2,
-	"ask": "race",
+	"ask": "tad",
 	"hint": "no farts or garage row until Tad, then Pip standing to look in the seat",
 	"who": "me",
-	"stop": "divide_race",
+	"stop": "tad",
 	"first": 9,
 	"title": "Before Tad's garage: no farts, then the seat scene",
 	"look": [
@@ -38,5 +37,6 @@
 			"tad_seat": false,
 			"tad_measured": true
 		}
-	}
+	},
+	"rev": 3
 }

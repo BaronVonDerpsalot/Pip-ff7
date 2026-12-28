@@ -1,5 +1,6 @@
 {
 	"no": 239,
+	"parked": "waiting on a fix: the talk on the bench should be cinematic",
 	"who": "me",
 	"stop": "divide_land",
 	"first": 7,
@@ -43,7 +44,6 @@
 		"told": true
 	},
 	"rev": 3,
-	"new": true,
 	"hint": "can you find the reed isles now, and is the bench worth sitting on?",
 	"ask": "divide"
 }

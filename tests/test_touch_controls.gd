@@ -115,6 +115,25 @@ func test_note_shows_after_a_line_and_opens_the_note() -> void:
 	_press(note["pos"], false)
 	await _frames(2)
 	check(DialogueNotes.is_open(), "Note doesn't open the note")
+	notes._list.push_front({"who": "Vole", "text": "Earlier.", "kind": "talk"})
+	notes._pick = 1
+	_press(TouchControls.STICK_HOME)
+	_push(Vector2(-0.9, 0.3))  # a thumb going left, not level
+	await _frames(3)
+	_press(Vector2.ZERO, false)
+	await _frames(2)
+	check(notes._pick == 0 and notes._row == 0, "a sideways push picked line %d, row %d" % [notes._pick, notes._row])
+	_press(TouchControls.STICK_HOME)
+	_push(Vector2(0.2, -0.9))
+	await _frames(3)
+	_press(Vector2.ZERO, false)
+	await _frames(2)
+	check(notes._row == DialogueNotes.VERDICTS.size(), "up from the top isn't the row for words")
+	await _button(&"talk")
+	check(notes._words.has_focus() and notes._words.is_editing(), "Talk doesn't go into the box for words")
+	check(not notes._rows[0].visible, "the verdicts don't make way for the keyboard")
+	await _button(&"cancel")
+	check(not notes._words.has_focus() and notes._rows[0].visible and DialogueNotes.is_open(), "Back doesn't leave the box")
 	await _button(&"cancel")
 	await _frames(2)
 	check(not DialogueNotes.is_open(), "Back doesn't close the note")
@@ -140,6 +159,54 @@ func test_review_opens_the_list_with_no_pad() -> void:
 	check(ReviewList.current().page == ReviewList.Page.CLOSED, "Review doesn't close it again")
 	if had == null:
 		ReviewList.current().free()
+	touch.free()
+	touch = null
+
+
+func test_sprint_is_held_and_only_where_he_can() -> void:
+	GameSettings.ensure()
+	touch = TouchControls.new()
+	add_child(touch)
+	touch.visible = true
+	await _frames(2)
+	var at := Vector2(1315, 760)
+	_press(at)
+	await _frames(2)
+	check(not Input.is_action_pressed("sprint"), "Sprint is there with nowhere to sprint")
+	_press(at, false)
+	var bar := Sprint.bar(self, null)
+	await _frames(2)
+	_press(at)
+	await _frames(2)
+	check(Input.is_action_pressed("sprint"), "holding Sprint doesn't sprint")
+	_press(at, false)
+	await _frames(2)
+	check(not Input.is_action_pressed("sprint"), "Sprint stays down after letting go")
+	bar.get_parent().free()
+	touch.free()
+	touch = null
+
+
+func test_the_review_card_hides_shows_and_can_be_put_down() -> void:
+	var had := ReviewList.current()
+	ReviewList.install(get_tree())
+	var list := ReviewList.current()
+	await _frames(2)
+	touch = TouchControls.new()
+	add_child(touch)
+	touch.visible = true
+	list.item = ReviewList.items()[0]
+	await _frames(2)
+	check(list.card_button() == "Hide", "no Hide button with an item in hand")
+	await _button(ReviewList.HIDE_ACTION)
+	check(list.card_button() == "Show", "Hide doesn't hide the card")
+	await _button(ReviewList.HIDE_ACTION)
+	check(list.card_button() == "Hide", "Show doesn't bring the card back")
+	list._drop()
+	await _frames(2)
+	check(list.item.is_empty() and list.card_button() == "", "Put it down leaves the card")
+	if had == null:
+		list.free()
 	touch.free()
 	touch = null
 
