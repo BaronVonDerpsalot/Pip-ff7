@@ -1,0 +1,14 @@
+{
+ "name": "Three bloblings on the road",
+ "foes": [
+  "murk_blob_small_p1",
+  "murk_blob_small_p1",
+  "murk_blob_small_p1"
+ ],
+ "can_run": true,
+ "backdrop": "marsh",
+ "par": 1,
+ "kind": "road",
+ "proposed": true,
+ "intro": "Three little blobs wake up cross!"
+}

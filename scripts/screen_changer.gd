@@ -164,6 +164,15 @@ func _play(which: Style, to: float) -> void:
 		_veil.color = Color(0, 0, 0, 0)
 
 
+## Swirls the screen over, calls `covered` while nothing shows, and swirls back: a fight on top of the town (RoadFight).
+func swirl_through(covered: Callable) -> void:
+	busy = true
+	await _play(Style.MURK_SWIRL, 1.0)
+	covered.call()
+	await _play(Style.MURK_SWIRL, 0.0)
+	busy = false
+
+
 ## The murk swirl in and back out on the screen Pip is on, to look at it (the combat spike swirls into its
 ## battle with `go`). Holds `hold` seconds fully covered in between.
 func battle_swirl(hold := 0.6) -> void:

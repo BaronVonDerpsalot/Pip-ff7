@@ -117,6 +117,11 @@ const LEVEL_CAP := 30
 
 # --- Encounter state (set by `begin`, read by TurnFight) ---
 
+## The fight is played on top of the town (RoadFight): it says how it ended and stays put, and Pip's health and FP
+## carry over from the road's last fight (the flags `battle_hp` and `battle_fp`, full when unset).
+static var on_top := false
+## Who gets the first turn: "pip", "foes" or "" for the usual start.
+static var first := ""
 ## Which group the next fight is against (a key of BattleData's groups).
 static var group := "murk_blob"
 ## Where to send Pip back to after a fight: the screen's path and where he stood.
