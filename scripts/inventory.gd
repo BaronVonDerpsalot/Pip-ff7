@@ -89,7 +89,18 @@ static func use_item(id: String, who := "pip") -> String:
 	if not GameState.has_item(id):
 		return ""
 	match String(item(id, "use", "")):
+		"wear":
+			var where := PipWear.place_of(id)
+			if PipWear.on(where) == id:
+				PipWear.take_off(where)
+				return "%s off." % item(id, "name", id)
+			PipWear.put_on(id)
+			return "%s on." % item(id, "name", id)
 		"hat":
+			if PipWear.on("head") != "":   # it was under something else
+				PipWear.take_off("head")
+				GameState.set_flag(PipHat.OFF_FLAG, false)
+				return "Hat on."
 			var off: bool = not GameState.get_flag(PipHat.OFF_FLAG, false)
 			GameState.set_flag(PipHat.OFF_FLAG, off)
 			return "Hat off." if off else "Hat on."

@@ -1,0 +1,125 @@
+# Posy Pockett and her travelling shop cart (THE-382), a hedgehog who never stops being a shopkeeper, whatever is happening to her shop.
+# Same format as lines/divide.txt. Played by scripts/towns/posy_cart.gd, and in the shop itself by scripts/shop_view.gd. How she talks: docs/plans/voice-sheet.md.
+# Pip can meet her at any point, so nothing here needs to have happened, except where a comment says so.
+
+# --- Stuck in the mud, in The Divide ----------------------------------------------------------------------------------
+
+== posy_shouts
+# Over her head as he comes near, one at a time.
+Posy: Help! I'm open!
+Posy: Mind the mud! I didn't!
+Posy: Half price on the bottom half!
+
+== posy_stuck
+(A little shop cart is up to its windows in the mud. A hedgehog is standing on the roof.)
+Posy: Hello! Welcome to Posy Pockett's! Wipe your feet on the way down.
+Pip [surprised]: Your shop's in the mud!
+Posy: Only the bottom half. The top half's open.
+Pip [happy]: What's in the bottom half?
+Posy: The door.
+Firefly: It needs one big push from underneath, Pip.
+Pip [happy]: I've got one of those!
+
+== posy_stuck_again
+Posy: I've pulled it, I've pushed it, and I've told it off. It needs something to get underneath and go up.
+Pip [happy]: I know something that does that!
+
+== posy_stranger
+# He farts there before he has ever spoken to her.
+Posy: Hello! I'm Posy Pockett, that's my shop, and the mud's got it!
+Pip [happy]: Sorry in advance!
+
+== posy_out
+# The fart itself has just been seen.
+(Pip farts into the mud. For a moment, nothing happens. Then the whole cart goes up in the air.)
+Posy: That's my SHOP!
+(It comes down on its wheels. Everything inside comes down a bit later.)
+Posy: I had six scented candles in there. They've given up.
+Pip [worried]: Sorry!
+Posy: Don't be sorry, I've got a door again! Pick something off the bottom shelf. No charge.
+
+== posy_picked
+Posy: That's yours. Next time I'm a shop again, and it's pebbles.
+
+== posy_owes
+# He went off without picking his free thing, and has come back.
+Posy: You haven't picked your thing yet! Bottom shelf. No charge.
+
+# --- At the shop --------------------------------------------------------------------------------------------------------
+
+== posy_hello_1
+Posy: Welcome to Posy Pockett's! Try anything on. Not the ice cream.
+
+== posy_hello_2
+Posy: Have a look along the shelf. If it falls off, it's cheaper.
+
+== posy_hello_3
+Posy: I've got everything a person needs, and a tea cosy.
+
+# What she says about each thing, under the shelf, as he looks at it or tries it on.
+== posy_tea_cosy
+Posy: That's for keeping a teapot warm.
+Pip [happy]: I'm warm!
+Posy: Then it works.
+
+== posy_bow_tie
+Posy: That was made for a horse. He said it was a bit much.
+
+== posy_saucepan_hat
+Posy: That's a saucepan.
+Pip [happy]: It's a hat with a handle!
+Posy: ...I've had it on the wrong shelf for years.
+
+== posy_duck_hat
+Posy: The hat's for sale. The duck isn't. She just won't get off it.
+
+== posy_magnificent_hat
+Posy: Nine years I've carried that hat about. Nobody's ever had the head for it.
+(Pip puts it on. Everybody stops talking.)
+Firefly: ...Oh, Pip.
+
+== posy_sold
+Posy: Sold! I do love saying that.
+
+== posy_sold_magnificent_hat
+Posy: It's the only thing in here I ever polished. Off you go, before I change my mind.
+
+== posy_short
+Posy: You're a bit short. Of pebbles, I mean.
+
+== posy_bye
+# He leaves without buying anything.
+Posy: Looking's free. I've never found a way to charge for it.
+
+# --- Small talk ----------------------------------------------------------------------------------------------------------
+
+== posy_1
+Pip [happy]: What are the lollies for?
+Posy: There are things on the roads out of town, and they've got teeth. Eat a lolly in the middle of a fight, and you'll feel better.
+Pip [happy]: I always feel better after a lolly!
+
+== posy_2
+Posy: I used to sell balloons.
+(She looks round at her own prickles.)
+Posy: It was a short morning.
+
+== posy_3
+Pip [happy]: How many things have you got?
+Posy: Forty-three.
+Pip [surprised]: Forty-three!
+(He turns round to tell Firefly.)
+Pip [happy]: She's got fourteeny-twelve things!
+
+== posy_4
+Posy: I had a proper shop once, with a floor. Nobody came. So I put it on wheels, and now I go to them.
+
+== posy_5
+Posy: This cart started out as a wheelbarrow. I kept adding shelves.
+Pip [happy]: What'll it be next?
+Posy: A boat, if I park it there again.
+
+== posy_after
+# Once the bridge is down.
+Posy: I've got customers from both sides now. His lot won't buy anything her lot have touched.
+Pip [happy]: What do you do?
+Posy: I turn it round.

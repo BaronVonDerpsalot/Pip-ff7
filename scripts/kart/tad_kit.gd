@@ -10,14 +10,14 @@ static var _line: ShaderMaterial
 
 
 ## One of them, ready to hang anywhere: its paint is the first child, and its ink line, if it has one, the second.
-static func make(model: String, line := 0.012) -> Node3D:
+static func make(model: String, line := 0.012, folder := FOLDER) -> Node3D:
 	if _paint == null:
 		_paint = ShaderMaterial.new()
 		_paint.shader = PlankHouses.FILL
 		_paint.set_shader_parameter("picture", load(PICTURE))
 		_line = ShaderMaterial.new()
 		_line.shader = PlankHouses.HULL
-	var scene := (load(FOLDER + model + ".glb") as PackedScene).instantiate()
+	var scene := (load(folder + model + ".glb") as PackedScene).instantiate()
 	var whole := Node3D.new()
 	whole.name = model.to_pascal_case()
 	for part: String in ["fill", "ink"]:
