@@ -9,3 +9,7 @@ Second round: `lib.py` makes a nonsense library with Qwen3-TTS VoiceDesign (per 
 
 Take two (option 3): `lib2.py` clones one voice per character for 20 clips each, `mid2.py` uses every chunk once and
 holds pitch near that voice. The first try used a new VoiceDesign voice per clip, so lines jumped between voices.
+
+Old Tads: `old.py` clones three CC0 LibriVox drama clips from huggingface.co/datasets/RPGForgeAI/librivox-character-voices
+(A = V4rYQBnfIvvxZt0llbwS4, reader Larryhayes7; B = t5O3B66P93KsDdy1DJ1MW, Tommy Hersant; C = Or8NycrzeTOXU5utQLHqT,
+Phil Chenevert), `midold.py` chops them.
