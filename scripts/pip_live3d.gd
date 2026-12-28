@@ -178,6 +178,12 @@ func talk_pose() -> PipTalkPose:
 	return _talk_pose
 
 
+## His model, to stand in a world of somebody else's (BattleStage). step() still moves it; his own viewport stops drawing.
+func take_out() -> Node3D:
+	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	return _model
+
+
 ## Gives the sprite frames one frame, this viewport, under every animation name the sprite uses.
 func make_frames(like: SpriteFrames) -> SpriteFrames:
 	for anim in like.get_animation_names():

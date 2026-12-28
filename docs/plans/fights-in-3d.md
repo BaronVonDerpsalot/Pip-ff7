@@ -1,6 +1,6 @@
-# Fights in full 3D (proposal, 2026-12-28)
+# Fights in full 3D (2026-12-28)
 
-For the user to say yes or no to (THE-151). It came from review items 236 and 241: "Hard to judge the fight with the pre-rendered backgrounds, don't want to feel stuck in an old setup. Expects animations and effects once it's in full 3D."
+Stage 1 has the user's yes ("Yes, start with the road", 2026-12-28); he judges it before stage 2 (THE-151). It came from review items 236 and 241: "Hard to judge the fight with the pre-rendered backgrounds, don't want to feel stuck in an old setup. Expects animations and effects once it's in full 3D."
 
 **The idea:** the fight happens where Pip is standing. The town stops, the camera swings low to the side, and the same Pip and the same foes face each other on the road. No painting, no second set of models. The menus, numbers, waiting and notes stay as they are.
 

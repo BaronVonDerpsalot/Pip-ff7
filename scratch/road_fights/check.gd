@@ -117,7 +117,7 @@ func _run() -> void:
 	ok(t < 900, "the lone blob notices him and reaches him")
 	while not get_tree().paused:
 		await get_tree().process_frame
-	ok(get_tree().root.disable_3d, "the town is stopped and not drawn")
+	ok(not get_tree().root.disable_3d, "the town is stopped, and the fight stands in it")
 	if shots != "":
 		Engine.time_scale = 1.0
 		await get_tree().create_timer(3.0).timeout
