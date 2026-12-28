@@ -15,24 +15,32 @@ Read and answered by the user on 2026-12-27. **✓** is what he has said yes to 
 - **His colours:** brown leather, a cream scarf, a helmet with a hole for his comb, and a brick red plane. Yellow and blue belong to the cousins, and purple belongs to the murk.
 
 ## What he looks like
-Being settled with the user, 2026-12-28. The picture is a flat sketch for shape and colour, not a finish.
+Settled with the user on 2026-12-28. The picture is a flat sketch for shape and colour, not a finish.
 
 ![Tad beside Pip, and his four key poses](pilot-mentor-look.jpg)
 
 - ✓ **Small, not big.** Only a head taller than Pip, and a lot of that is leg and comb. "You don't have to be big in stature to be a big influence", and a big rooster would have been the biggest animal in the game.
 - ✓ **Long yellow legs,** a compact body and turned-up trousers.
-- ✓ **A big cream moustache,** curled at the ends, sitting under his beak. "It's a given."
-- **Proposed: feathers** russet, paler round the eyes, with a dark green tail bigger than it needs to be, and cream eyebrows. Not a white bird, and no big barrel chest: with the moustache, that keeps him well away from Foghorn Leghorn.
-- **Proposed: age,** a favourite uncle, not a grandfather.
+- ✓ **In his forties and worn in,** not a kindly old Colonel. Slightly tired eyes, a nick in his comb, a patch on his jacket, scuffs on his helmet.
+- ✓ **A big moustache,** thick, brown and drooping, sitting under his beak. A working moustache, not a waxed one.
+- ✓ **The Clog marks him.** After it, and never before, one goggle lens is cracked and he has a scar through his eyebrow. The player watches it happen.
+- **Feathers** (the user saw these and asked for no change): russet, paler round the eyes, with a dark green tail bigger than it needs to be. Not a white bird, and no big barrel chest, which with the moustache keeps him well away from Foghorn Leghorn.
 - **Clothes:** as "His colours" above. Brown leather jacket with a pale sheepskin collar, long cream scarf, leather helmet with brass goggles pushed up and his floppy red comb through the hole.
 - **Size, read off the sketch with Pip at 1.15 m, so roughly:** 1.8 m to the top of the helmet, 2.0 m with the comb, about 1 m across both wings, tail extra.
 
 **What the model has to do:**
 - **Wink, close up:** an eye that closes on its own, with the other left open. So eyelids, or a second closed-eye texture.
 - **Hold things:** wings that work as arms, with feather fingers, for a blanket, a spanner and the plane's stick.
-- **Sit:** in his rocking chair and in the plane. The tail must fold, or be hidden, or it goes through the seat.
-- **Wear the sling (proposed):** after the Clog his own scarf is the sling, so it's gone from his neck. Make the scarf its own piece that can be switched off. The jacket too, if it can be: he gives it to Pip at the goodbye.
+- **Sit:** in his rocking chair and in the plane. The tail must fold, or be hidden, or it goes through the seat. The plane's back seat is about 0.75 m wide, so his wings have to tuck in. Set his seated height there from the finished model (`BACK` in `scripts/kart/tad_plane.gd`).
+- **Two faces:** before the Clog, and after it with the cracked lens and the scar. A second texture would do.
+- **Wear the sling:** his own scarf is the sling, so it's gone from his neck (the user saw it and asked for no change). Make the scarf its own piece that can be switched off. The jacket too, if it can be: he gives it to Pip at the goodbye.
 - **Feet that show:** they stick out of the end of Pip's bed on Day 6.
+
+## How capable he is
+✓ Agreed 2026-12-28. The touchstones are Arthur in Red Dead Redemption 2 and Joel in The Last of Us, the two game characters Christine has taken to most. "A bit more capable, and a bit more surprising when he's not as capable as he wishes he should be."
+- **He never fumbles anything all week:** engines, landings, supper, blankets. He is good with his hands and bad at saying he's scared.
+- **So the times he can't do it land hard.** He goes quiet about Lowmere. After the Clog he reaches for the stick with a broken wing.
+- **He still lives,** which neither of those two can promise.
 
 ## What he is to Pip
 - **The first grown-up to look after Pip since Old Mole.** The five friends did it in the Mouldworks, and four of them are behind that gate. Firefly is with him, but she's his equal, not somebody he can lean on.
