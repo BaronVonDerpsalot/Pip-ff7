@@ -1,12 +1,18 @@
 {
  "name": "A lone blob on the road",
  "foes": [
-  "murk_blob_p1"
+  "murk_blob_p1x18"
  ],
  "can_run": true,
+ "intro": "A murk blob oozes across the road!",
  "backdrop": "marsh",
  "par": 1,
  "kind": "road",
+ "waypoint": "marsh",
+ "optional": true,
  "proposed": true,
- "intro": "A murk blob oozes across the road!"
+ "where": "The Strand road (scripts/combat/road_foes.gd)",
+ "hp_scale": 1.8,
+ "dmg_scale": 1.4,
+ "step": 1
 }

@@ -105,6 +105,8 @@ var _pool_left := 0.0
 ## The last of the pool itself to play, so it isn't the next again after the odd track.
 var _pool_last := ""
 var _pool_fade := 5.0
+## What borrow() took over: {path, pool, odd, in_order, fade}, empty when nothing is borrowed.
+var _lent := {}
 ## The pool is a playlist (play_list): its tracks in order, each once through, with no rest between.
 var _in_order := false
 ## A pool is between two tracks. The place's own sounds come up a little (PlaceSounds).
@@ -237,6 +239,30 @@ func play_list(paths: Array, fade := 3.0) -> bool:
 	if resting or track_path not in here:
 		_play(here[0], fade)
 	return true
+
+
+## Something short takes over the music (a fight): `path` plays, and what was on is remembered for give_back().
+func borrow(path: String, fade := 0.6) -> void:
+	if _lent.is_empty():
+		_lent = {"path": track_path, "pool": _pool.duplicate(), "odd": _pool_odd, "in_order": _in_order, "fade": _pool_fade}
+	play_track(path, fade)
+
+
+## Puts back what borrow() took over, from its start. A place that has changed the music since has already won.
+func give_back(fade := 1.5) -> void:
+	if _lent.is_empty():
+		return
+	var was := _lent
+	_lent = {}
+	if String(was["path"]) in ["", "none"]:
+		silence(fade)
+		return
+	_play(was["path"], fade)
+	_pool.assign(was["pool"])
+	_pool_odd = was["odd"]
+	_in_order = was["in_order"]
+	_pool_fade = was["fade"]
+	_pool_left = _turn_length(fade)
 
 
 ## Moves a playlist on once its track is within the fade of its end. A list of one just loops.

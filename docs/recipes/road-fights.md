@@ -7,7 +7,7 @@ stake), the battle itself `battle-data.md`, the road's ground and districts `dis
 |---|---|
 | Foes: dozing, wandering, chasing, the first strike, carried health, the gate save | `scripts/combat/road_foes.gd`, constants and `GROUPS` at the top |
 | The battle over the town and back | `scripts/combat/road_fight.gd` |
-| The three groups | `data/battle/groups/road_*.json` (level 1 murk blobs) |
+| The three groups | `road_*` in `data/battle/encounters.json`, steps 1, 3 and 4 of the ladder (`battle-data.md`, "How hard a fight is") |
 
 ## Put foes on a road
 In the road's district script, once it is built:

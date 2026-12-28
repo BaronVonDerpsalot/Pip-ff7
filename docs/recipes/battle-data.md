@@ -42,8 +42,25 @@ A list, shown in order. Fields: `id`, `name`, `cost` (FP, fart points), `target`
 ## Firefly's moves: `data/battle/firefly_moves.json`
 `id`, `name`, `cost` (Light), `target` (`one` foe, `all` foes or `pip`), `effect`, `help`, `learned` (as for farts, with the flag `glow_<id>`), and `dmg` (range; `dmg_murk` is the range against `murk`-tagged foes) or `heal` (range).
 
+## Statuses: `data/battle/statuses.json`
+Every word a player might not know (Murky, Swelling, FP, the TIME bar), for the card that explains it and for the fight notes on Y. `id`, `name`, `kind` (`pip`, `foe`, `good` or `basics`), `what` (what it does), `out` (how it ends or what to do; `{turns}` becomes its length in Pip's turns) and `short` (one line). A status that lands on Pip needs a `short`; `BattleData.problems()` checks.
+- The first time one lands in a run it stops the fight for a card. After that its `short` shows at the top of the screen (`TurnFight._explain`).
+- Those told are in the flag `battle_told`.
+
+## Whether foes wait
+`GameSettings.battle_pace`: 0 foes wait while any fight window is open (the default), 1 only once a list is open (farts, items, a target), 2 never. In Options, and the first row of the fight notes.
+
+## How hard a fight is
+The ten steps are in `../plans/battle-design.md`, section 8. Measure a group with
+```
+godot --headless --fixed-fps 30 --path . res://scratch/battle/balance.tscn -- --groups=road_bloblings,road_lone_blob --runs=30 --level=1
+```
+A fight's own scales go in `encounters.json`, then `tools/battle_roster_build.py`. Pictures and checks of the cards and notes: `scratch/battle/shots.tscn`.
+
 ## Effects the code knows
 Farts: `damage` (hurts), `stink` (hurts and leaves Stinky), `squeak` (hurts, knocks the gauge back, pops a swell), `bubble` (halves damage to Pip for a while), `snooze` (may put it to sleep). Firefly: `light` (hurts, murk much more), `flash` (hurts a little, knocks the gauge back, may break a spell, clears Pip's sleep and swirls), `heal` (mends Pip). A new effect needs code in `scripts/combat/turn_fight.gd` (`_pip_fart` or `_firefly_move`): describe what it should do in the file's `help` and tell Code.
 
 ## Gotchas
+- (2026-12-28) Two foes of a kind at the same par and `hp_scale` share one generated file whatever their `dmg_scale`, so give them different `hp_scale`s.
+- (2026-12-28) Pip's Bonk alone does 14 to 19, so anything under about 20 health dies before it acts. The roster's par 1 numbers leave Firefly out, and she is there from Wickwater on.
 - JSON has no comments and no trailing commas; a typo makes the loader warn and skip the file, and the test names it.

@@ -13,6 +13,9 @@ How the slice's music is made and how it reacts to the game. Decisions: DECISION
 - `assets/music/placeholder/` is synthesised stems (pad, pulse, drums, brass at 96 bpm) and three stingers, made by `tools/music/make_placeholder_stems.py`, with no licence. It stands in until real Filmstro stems arrive.
 - `scenes/music_lab.tscn` (F6) is for listening: left and right change mood on the next bar, up and down pick a stinger, talk (E or A) plays it, fart (Q or X) switches track. It shows bar and beat, each stem's level and what fired when. `Music` prints every scheduled and fired event as `[Music <time>]`.
 
+- `borrow(path)` lets something short take the music over and `give_back()` puts the place's own back, playlist and all. Fights use it (`Combat.FIGHT_TRACK`, Olympus on its battle mood).
+- The victory tune (`assets/music/victory/victory.ogg`) is our own: `tools/music/make_victory.py` writes it, an 8 second fanfare and then a loop from 8.0 s (`Combat.VICTORY_LOOP`).
+
 ## Adding a Filmstro track
 1. In Filmstro, keep the tempo fixed and export **stems** (or flat renders at fixed slider settings, as Olympus is), WAV 48 kHz stereo. Keep the WAVs and the licence in `../kept-assets/music/<track>/`, never in the repo.
 2. Cut every stem to the same loop at the same samples (`make_loops.py`, with the track's own loop numbers, below). The loop should be a whole number of bars and start on a downbeat. Otherwise, set `first_beat` to the seconds where the first downbeat falls.

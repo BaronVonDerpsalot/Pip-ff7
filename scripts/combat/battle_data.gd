@@ -17,6 +17,10 @@ const FART_TARGETS := ["one", "all", "self"]
 const ITEM_EFFECTS := ["heal", "fp", "light", "relight", "cure", "revive", "everything", "buff", "throw"]
 const ITEM_BUFFS := ["haste", "protect", "regen", "power"]
 const ITEM_THROWS := ["slow", "stop"]
+const STATUS_KINDS := ["pip", "foe", "good", "basics"]
+## The statuses TurnFight explains as they land.
+const STATUS_TOLD := ["murky", "stinky", "sleepy", "hypno", "swelling", "angry", "foe_stinky", "foe_sleepy", "foe_hypno",
+		"slow", "stopped", "bubble", "limit"]
 const FIREFLY_EFFECTS := ["light", "flash", "heal"]
 const FIREFLY_TARGETS := ["one", "all", "pip"]
 
@@ -25,6 +29,7 @@ static var _groups := {}
 static var _farts: Array = []
 static var _items: Array = []
 static var _firefly: Array = []
+static var _statuses: Array = []
 static var _loaded := false
 
 
@@ -74,6 +79,24 @@ static func firefly_moves() -> Array:
 	return _firefly
 
 
+## What each status and gauge means, for the card, the line at the top and the fight notes (statuses.json).
+static func statuses() -> Array:
+	_load()
+	return _statuses
+
+
+static func status(id: String) -> Dictionary:
+	for s: Dictionary in statuses():
+		if s["id"] == id:
+			return s
+	return {}
+
+
+## A status's "what", "out" or "short" with how long it lasts filled in, in Pip's turns.
+static func status_words(s: Dictionary, key: String) -> String:
+	return String(s.get(key, "")).replace("{turns}", str(Combat.turns_of(String(s.get("id", "")))))
+
+
 static func item(id: String) -> Dictionary:
 	for it: Dictionary in items():
 		if it["id"] == id:
@@ -97,6 +120,7 @@ static func _load() -> void:
 	_farts = _read_list("farts.json", "farts")
 	_items = _read_list("items.json", "items")
 	_firefly = _read_list("firefly_moves.json", "moves")
+	_statuses = _read_list("statuses.json", "statuses")
 
 
 static func _read_json(path: String) -> Variant:
@@ -145,6 +169,17 @@ static func problems() -> Array[String]:
 			FART_EFFECTS, FART_TARGETS, out)
 	_check_list(_firefly, "firefly_moves.json", ["id", "name", "cost", "target", "effect", "help", "learned"],
 			FIREFLY_EFFECTS, FIREFLY_TARGETS, out)
+	for s: Dictionary in _statuses:
+		for key in ["id", "name", "kind", "what", "out"]:
+			if not s.has(key):
+				out.append("statuses.json: %s has no \"%s\"" % [s.get("id", "?"), key])
+		if s.get("kind") not in STATUS_KINDS:
+			out.append("statuses.json: %s has unknown kind %s" % [s.get("id", "?"), s.get("kind")])
+		if "{turns}" in JSON.stringify(s) and Combat.turns_of(String(s.get("id", ""))) <= 0:
+			out.append("statuses.json: %s says {turns}, but Combat.turns_of doesn't know how long it lasts" % s.get("id", "?"))
+	for id: String in STATUS_TOLD:
+		if not status(id).has("short"):
+			out.append("statuses.json: %s needs a \"short\" line, the fight shows it" % id)
 	var seen := {}
 	for it: Dictionary in _items:
 		for key in ["id", "name", "count", "help"]:

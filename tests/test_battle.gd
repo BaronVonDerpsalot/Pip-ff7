@@ -220,3 +220,50 @@ func test_a_fight_runs_to_the_end() -> void:
 		check(Combat.exp_total() > 0, "a win should give EXP")
 	fight.queue_free()
 	await frames(2)
+
+
+## Foes wait for as long as a window is open, unless Options says otherwise.
+func test_foes_wait_for_the_player() -> void:
+	_reset()
+	Combat.autopilot = false
+	var pace: int = GameSettings.value("battle_pace")
+	var fight := _fight("murk_blob")
+	await frames(2)
+	for menu: TurnFight.Menu in [TurnFight.Menu.COMMANDS, TurnFight.Menu.FIREFLY]:
+		fight.menu = menu
+		GameSettings.set_value("battle_pace", 0)
+		check(fight._choosing(), "foes should wait at the first window")
+		GameSettings.set_value("battle_pace", 1)
+		check(fight._choosing() == (menu == TurnFight.Menu.FIREFLY), "'Wait in lists' should wait for Firefly's list, not Pip's first window")
+	fight.menu = TurnFight.Menu.TARGET
+	check(fight._choosing(), "'Wait in lists' should wait once a target is being picked")
+	GameSettings.set_value("battle_pace", 2)
+	check(not fight._choosing(), "'Never wait' waited")
+	GameSettings.set_value("battle_pace", pace)
+	fight.queue_free()
+	await frames(2)
+
+
+## Everything that can land on Pip has its words, and is told on a card only once.
+func test_statuses_are_explained() -> void:
+	_reset()
+	for id: String in ["murky", "stinky", "sleepy", "hypno"]:
+		var s := BattleData.status(id)
+		check(not s.is_empty() and String(s.get("short", "")) != "", "%s has no words" % id)
+		for key: String in ["what", "out"]:
+			check(not BattleData.status_words(s, key).contains("{"), "%s's %s has a gap left in it" % [id, key])
+	check(Combat.first_time("murky"), "the first murky should get its card")
+	check(not Combat.first_time("murky"), "the second murky should not")
+
+
+## With too little Light for any move Firefly gets no window, so she can't hold the fight up.
+func test_dim_firefly_lets_pip_act() -> void:
+	_reset()
+	var fight := _fight("murk_blob")
+	await frames(2)
+	fight.light = 1
+	check(not fight._firefly_can_act(), "1 Light should buy nothing")
+	fight.light = 40
+	check(fight._firefly_can_act(), "a full Firefly should act")
+	fight.queue_free()
+	await frames(2)

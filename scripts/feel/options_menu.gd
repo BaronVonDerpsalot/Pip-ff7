@@ -243,6 +243,8 @@ func _main_rows() -> Array[Dictionary]:
 		_page_row("Shake and feel", "feel", "Screen shake, rumble, flashing, and the bounce in Pip's step."),
 		_page_row("Controls", "controls", "Change which keys and pad buttons do what."),
 		_toggle("Easy minigames", "easy_minigames", "Slower, roomier, more forgiving minigames, race and tiptoe."),
+		{"name": "In fights, foes", "kind": "pick", "names": GameSettings.PACE_NAMES, "setting": "battle_pace", "hint": "",
+				"say": func() -> String: return GameSettings.PACE_HELP[GameSettings.value("battle_pace")]},
 		_toggle("Turning minimap", "minimap_turns", "The little map turns as Pip does, so he always points up. Off keeps north at the top."),
 	]
 	rows.append({"name": "Reset to defaults", "kind": "button", "hint": "Every option and control back as it was.",

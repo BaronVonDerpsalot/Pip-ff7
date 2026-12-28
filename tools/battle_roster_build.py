@@ -125,7 +125,7 @@ for e in ENC:
     if e.get("backdrop"):
         g["backdrop"] = e["backdrop"]
     g["par"] = p
-    for k in ("kind", "waypoint", "biome", "optional", "proposed", "scenes", "tail", "item", "sets", "next_group", "set_piece", "phase", "wave", "where", "note", "backdrop_painted", "hp_scale", "dmg_scale", "weight"):
+    for k in ("kind", "waypoint", "biome", "optional", "proposed", "scenes", "tail", "item", "sets", "next_group", "set_piece", "phase", "wave", "where", "note", "backdrop_painted", "hp_scale", "dmg_scale", "step", "weight"):
         if k in e and e[k] not in (None, []):
             g[k] = e[k]
     if e.get("next_group") and e["next_group"] not in {x["id"] for x in ENC}:
@@ -230,6 +230,8 @@ for e, p, turns in group_rows:
             print(f"  {e['id']:24} par {p:2}  {turns:4.1f} turns{flag}")
         if flag:
             bad(f"{e['id']}: {turns:.1f} Pip-turns is outside {lo} to {hi}")
+    elif e["kind"] == "road":   # tuned by playing them (scratch/battle/balance.tscn), since Firefly fights here and the par sums leave her out
+        print(f"  {e['id']:24} par {p:2}  {turns:4.1f} turns   (road: step {e['step']} of the ladder, measured)")
     else:
         sp_total[e["set_piece"]] = sp_total.get(e["set_piece"], 0) + turns
 for sp, t in sp_total.items():

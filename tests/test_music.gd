@@ -81,3 +81,23 @@ func test_mood_and_stinger_fire_on_the_beat() -> void:
 		await get_tree().process_frame
 	check(music.level < 1.0, "drive pulled it down to %.2f" % music.level)
 	music.free()
+
+
+## A fight borrows the music and gives back what was on, playlist and all.
+func test_borrow_and_give_back() -> void:
+	var music := Music.new()
+	add_child(music)
+	await frames(2)
+	var own := "res://assets/music/placeholder/track.json"
+	music.play_track(own, 0.0)
+	music.play_list([own, Combat.FIGHT_TRACK], 0.0)
+	await frames(2)
+	music.borrow(Combat.FIGHT_TRACK, 0.0)
+	await frames(2)
+	check(music.track_path == Combat.FIGHT_TRACK, "the fight's track isn't on")
+	music.give_back(0.0)
+	await frames(2)
+	check(music.track_path == own, "the place's track didn't come back")
+	check(music._pool.size() == 2 and music._in_order, "its playlist didn't come back")
+	music.queue_free()
+	await frames(2)
