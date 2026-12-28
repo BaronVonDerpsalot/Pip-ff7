@@ -86,7 +86,7 @@ ALIASES |= {"nanny thrupp": "bulratha"}
 # and the post box (lines/pokes.txt)
 ALIASES |= {"post box": "teeterlow"}
 # and the people of The Divide (lines/divide.txt)
-ALIASES |= {"archduke": "marshal", "duchess": "tamsin", "tolliver": "teeterlow", "dilly": "barnaby", "orrin": "toad", "maudie": "dorrit"}
+ALIASES |= {"archduke": "marshal", "duchess": "tamsin", "tolliver": "teeterlow", "tansley": "wendle", "pobble": "ottoline", "dilly": "barnaby", "orrin": "toad", "maudie": "dorrit"}
 ALIASES |= {"nettle": "tuppence", "plashett": "fenwick", "captain oakes": "hobb", "pell": "squirrel", "cuthbert": "drummer", "mudge": "tadpole"}
 ALIASES |= {"another mudge": "tadpole", "smallest mudge": "pim", "behind the door": "villager", "behind the next door": "villager"}
 

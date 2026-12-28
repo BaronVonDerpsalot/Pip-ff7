@@ -12,47 +12,124 @@
 # --- Arriving -----------------------------------------------------------------------------------------------------------
 
 # Pip and Firefly have never been here and nobody has told them anything, so all they know is what they can see or are told in these scenes.
-# Three stops down the causeway with a walk between them: the view, the cousins, then Mr Tolliver, who explains (dv_tolliver_gate).
+# Three stops down the causeway with a walk between them: the view, the two greeters, then Mr Tolliver, who explains (dv_tolliver_gate).
+# The cousins don't come out for a stranger. They pay a servant each to do it, and Pip meets them later, on their own banks.
 
 == dv_arrive_sight
 # The top of the causeway, before anybody has seen them. Firefly's words on the road here: "The town by the sea."
 Pip [surprised]: Is THAT Tidesend?
 Firefly: It must be. It's a town, and it's by the sea.
-Pip [happy]: It's got LEGS!
-Firefly: I expect that's for when the tide comes in.
+Pip [happy]: Firefly! That HOUSE has got LEGS!
+Firefly: It's standing in the sea, Pip. I expect it needs them.
 (On one side of the harbour the boats bob about. On the other side they're lying down in the mud.)
 Pip [surprised]: Firefly. Somebody's had half the sea.
 Firefly: ...They have, haven't they? Let's go down and see.
 
 == dv_arrive
-# Both cousins at the same moment, from opposite banks.
-Archduke: Welcome to Croaksworth!
-Duchess: Welcome to Spawnbury!
+# Two servants with forms, side by side at the end of the causeway, in the Archduke's clothes and the Duchess's. Each has half of the welcome.
+Tansley: Welcome to Tidesend! It belongs to the Archduke.
+Pobble: Welcome to Tidesend. It belongs to the Duchess.
 (Pip waves with both arms, one for each of them.)
-Archduke: He waved at me.
-Duchess: He waved at ME.
+Tansley: He waved at me. I'm putting that down.
+Pobble: He waved at ME. I've already put it down.
 Firefly: He waves at ducks.
 
 == dv_arrive_quarrel
-# Straight after the red plane (dv_tad_flypast). Why they both want him so soon: the whole town has picked a side, it's a tie, and he's new.
-Archduke: You there, with the ears! You're new! You haven't picked!
-Pip [happy]: Picked what?
-Duchess: A side. Everybody in town has one. We counted them last night, and it came out even.
-Archduke: It only came out even because she counted a DUCK!
-Duchess: He's an excellent judge of character.
-Archduke: Pick ME! I'm the one she took the water from!
-Duchess: Pick me. I'm the one with the water.
+# Straight after the red plane (dv_tad_flypast). Why they want him so soon: it's their job, the whole town has picked a side, it's a tie, and he's new.
+Tansley: One question, sir, for the form. Whose side are you on?
+Pip [happy]: What's a side?
+Pobble: The Archduke and the Duchess are cousins, and they've fallen out. Everybody in town's picked one of them. We're paid to find out which.
+Tansley: We counted last night, and it came out even. So it's all down to whoever walks in next.
+Pobble: That's you.
+Tansley: It only came out even because she counted a DUCK!
+Pobble: He's an excellent judge of character.
 Pip [happy]: Can I pick the duck?
-Archduke: NO!
-Duchess: No.
+Tansley: NO!
+Pobble: No.
 (They've agreed about something. They're both horrified.)
+Pobble: I'm putting "undecided".
+Tansley: So am I. Mine's in better handwriting.
 
 == dv_arrive_after
-# Firefly and Pip, once the cousins have stormed off in opposite directions.
-Pip [happy]: He says it's Croaksworth, and she says it's Spawnbury, and you said it's Tidesend. It's got eleventy names!
-Firefly: It's got one name, and two frogs.
+# Firefly and Pip, on the way past the two of them.
 Pip [worried]: Do I HAVE to pick one?
-Firefly: No. Let's find somebody who isn't shouting, and ask what's happened here.
+Firefly: No. We haven't even met them. Let's find somebody without a form, and ask what's happened here.
+
+# --- The greeters, at the end of the causeway ---------------------------------------------------------------------------
+
+== dv_tansley
+# The Archduke's Head of Welcomes.
+Pip [happy]: Hoiiiiiii!
+Tansley: Welcome to Tidesend!
+Pip [happy]: You already said that!
+Tansley: I'm paid by the welcome. Welcome to Tidesend!
+
+== dv_tansley_again
+Tansley: Have you picked yet? I'm not allowed to sit down until it stops being a draw.
+
+== dv_tansley_1
+Tansley: My hat's got to be shorter than his. It's in my contract. He comes round on Mondays with a ruler.
+
+== dv_tansley_2
+Tansley: I used to do the garden. Somebody asked me who I was for, and I said turnips, and they gave me this hat.
+
+== dv_tansley_after
+Tansley: There's a bridge now, so people can come in at either end. I've only got the one mat.
+
+== dv_tansley_fun
+# Once, after a race Pip ran for nobody (DivideFolk.raced_for_fun).
+Tansley: You raced for FUN. I've been all through the form, and there isn't a box for fun.
+Pip [happy]: You could draw one!
+(Tansley draws a very small box. He looks at it for a bit, and then he ticks it himself.)
+
+== dv_pobble
+# The Duchess's Head of Welcomes.
+Pip [happy]: Hoiiiiiii!
+Pobble: One moment, please. There's a queue.
+(There isn't a queue.)
+Pip [happy]: I could be the queue!
+Pobble: ...Would you?
+
+== dv_pobble_again
+Pobble: Still undecided? You're sharing that box with a goat who thought I was selling something.
+
+== dv_pobble_1
+Pobble: Yes, it's a lampshade. We all wear one, so that she's not the only one in a lampshade.
+
+== dv_pobble_2
+Pobble: We've stood on this road all week, him and me, and we're not allowed to talk. He hums.
+(She looks at Tansley, and then at her form.)
+Pobble: It's quite a nice hum.
+
+== dv_pobble_after
+Pobble: Somebody walked in over the bridge this morning, and nobody welcomed them. They just came IN.
+
+== dv_pobble_fun
+# Once, after a race Pip ran for nobody.
+Pobble: I've put your race down under "other". I've never had an "other" before.
+(She shows Pip the form. She's gone round the edge of it in blue.)
+
+# --- The cousins, across the harbour --------------------------------------------------------------------------------------
+
+# By itself the first time Pip comes near either cousin, once Tolliver has explained (DivideFolk.row). One of these two, for whichever bank he's on.
+# She never raises her voice (dv_duchess_3), and it's a very wide harbour.
+
+== dv_row_west
+Archduke: GIVE ME BACK MY WATER!
+(On the far side of the harbour, the Duchess says something. She doesn't raise her voice.)
+Archduke: WHAT?
+(She says it again, exactly as quietly.)
+Archduke: HOW DARE YOU!
+Pip [surprised]: What did she say?
+Firefly: I don't think he knows either.
+
+== dv_row_east
+(On the far side of the harbour, the Archduke's shouting something about water.)
+Duchess: I said no.
+(He shouts "WHAT?")
+Duchess: I said no, and I said it perfectly clearly.
+Pip [worried]: I don't think he can hear you.
+Duchess: He never could.
 
 # --- Archduke Croaksworth, west bank ---------------------------------------------------------------------------------
 
@@ -728,6 +805,33 @@ Firefly: Look, Pip. Up on the top floor. Somebody's waving.
 Firefly: That's what's been holding it. Not the rust.
 Pip [happy]: I know what to do about THAT!
 Firefly: Everybody stand back, please.
+
+== dv_gate_wobble
+# He farts at the hinges, and he hasn't got anything stronger than a toot yet.
+(The purple stuff wobbles, all the way along. Then it stops wobbling.)
+Pip [surprised]: It LIKED it!
+Firefly: It's in there tight. You'll need a stronger one than that.
+Pip [worried]: That was my best one.
+Firefly: It was your best one on an empty tummy. Didn't Mr Tolliver say something about soup?
+
+== dv_gate_wobble_again
+# Any more toots at it, before the soup.
+(The purple stuff wobbles, and settles down again.)
+Firefly: Stronger, Pip. Soup first.
+
+== dv_tolliver_soup
+# At the toll counter, after dv_gate_wobble. Pip learns Stink cloud on the last line. The cousins made this soup together, the night before the gate stuck.
+Pip [happy]: Have you got any SOUP?
+(Tolliver looks both ways. He reaches under the counter and brings out a pot with a lid tied on. The string is humming.)
+Tolliver: It's the last one they made together. He did the onions and she did the dumplings. I couldn't throw it away.
+Firefly: How long has it been under there?
+Tolliver: Since they stopped speaking.
+(He unties the lid. A passing gull changes its mind.)
+Pip [happy]: It smells like FRIENDS!
+Firefly: It smells like feet, Pip.
+(Pip eats all of it. He has a dumpling left over, and he looks at it, and then he eats that too.)
+(A very long way down, something says "blup".)
+Tolliver: (from behind the hut) I'd do that somewhere else, if it's all the same to you.
 
 == dv_gate_down
 (The purple comes off the hinges in one long ribbon, and blows away over the sea.)

@@ -5,6 +5,8 @@ extends Node3D
 const FACES := {
 	"archduke": [DivideFolk.DUKE, 0.96, 0.62, 0.4],
 	"duchess": [DivideFolk.DUCHESS, 0.93, 0.85, -0.35],
+	"tansley": [DivideFolk.TANSLEY, 0.96, 0.62, -0.35],
+	"pobble": [DivideFolk.POBBLE, 0.93, 0.85, 0.35],
 	"tolliver": [DivideFolk.TOLLIVER, 0.84, 0.46, 0.35],
 	"dilly": [DivideFolk.DILLY, 0.87, 0.5, 0.35],
 	"orrin": [DivideFolk.ORRIN, 0.86, 0.62, 0.4],
@@ -33,7 +35,10 @@ func _ready() -> void:
 	add_child(cam)
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	get_window().size = Vector2i(400, 400)
+	var only := OS.get_cmdline_user_args()   # names, or none for everybody
 	for id: String in FACES:
+		if not only.is_empty() and not id in only:
+			continue
 		var f: Array = FACES[id]
 		var body := DivideFolk.body_for(f[0])
 		body.action = "idle"

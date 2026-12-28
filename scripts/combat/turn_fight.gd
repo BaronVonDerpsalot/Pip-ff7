@@ -28,6 +28,7 @@ const BACKDROP_SCALE := 1.14
 ## the camera): the foes on the left looking across, Pip on the right looking back at them, as FF7's side view.
 const PIP_AT := Vector2(1450, 690)
 const PIP_SCALE := 1.55
+const MURK := Color(0.3, 0.14, 0.4)   ## what a blob is full of
 const PIP_FACING := Vector2(-0.8, 0.6)
 ## Firefly hovers up and to the left of Pip.
 const FIREFLY_AT := Vector2(1245, 600)
@@ -131,6 +132,7 @@ var _fight_music: FightMusic
 var _show_card := false     ## the next explanation gets its card even if he has had it (`_make_happen`)
 var _opening_move := ""     ## a review item's: the first foe to move does this, and it lands
 var _world: Node2D
+var _lens: Node2D            ## round _world: follows the stage's camera as it leans in
 var _stage: BattleStage      ## the real place the fight stands in, or null over a painting
 var _ground: Node2D
 var _bubble: Sprite2D
@@ -148,6 +150,7 @@ var _help: BattleWindow
 var _help_text: Label
 var _pointer: Label
 var _foe_win: BattleWindow
+var _party_win: BattleWindow
 var _foe_rows: Array[Dictionary] = []
 var _pip_name: Label
 var _pip_status: Label
@@ -232,6 +235,7 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_music):
 		_follow_music()
 	_pip_live.step(_pip_heading, _pip_gait, 1.0, delta)
+	_pip_live.fight_pose().braced = defending and _pip_gait == "idle" and not pip_down
 	for f in foes:
 		f.live.step(f.facing, delta)
 		f.stink_fx.emitting = f.stinky > 0.0 and f.alive()
@@ -264,6 +268,7 @@ func _process(delta: float) -> void:
 	_refresh()
 	if _stage != null:
 		_stage.sync(_world.position)
+		_lens.transform = _stage.lens()
 
 
 ## Health on each side, for the music. Firefly alone still counts as Pip's side being nearly done.
@@ -664,16 +669,22 @@ func _pip_bonk(target: BattleFoe) -> void:
 	var bonk_at := t.at + Vector2(250, 40) * t.draw_scale / 1.45
 	_pip_heading = (t.at - PIP_AT).normalized()
 	_pip_gait = "run"
+	if _stage != null:
+		_stage.lean(t.at, 0.12, 0.38)
 	await _move(_pip_sprite, bonk_at, 0.38)
 	_pip_gait = "idle"
+	var hit: float = Combat.MURKY_HIT if murky > 0.0 else Combat.ATTACK["hit"]
+	if t.sleepy > 0.0:
+		hit = 1.0
+	var lands := randf() < hit
+	_pip_live.fight_pose().play(&"butt")
+	if not lands:
+		_foe_dodges(t)
 	var tw := create_tween()
 	tw.tween_property(_pip_sprite, "position", bonk_at + Vector2(-60, -10), 0.08)
 	tw.tween_property(_pip_sprite, "position", bonk_at, 0.12)
 	await get_tree().create_timer(0.08).timeout
-	var hit: float = Combat.MURKY_HIT if murky > 0.0 else Combat.ATTACK["hit"]
-	if t.sleepy > 0.0:
-		hit = 1.0
-	if randf() < hit:
+	if lands:
 		var r: Vector2i = Combat.ATTACK["dmg"]
 		var dmg := randi_range(r.x, r.y) + Combat.bonk_bonus()
 		if t.sleepy > 0.0:
@@ -682,6 +693,8 @@ func _pip_bonk(target: BattleFoe) -> void:
 		_hurt_foe(t, dmg)
 	else:
 		_float(_head(t), "Miss", WHITE)
+		if _stage != null:
+			_stage.lean_back()
 	await tw.finished
 	_pip_heading = (PIP_AT - t.at).normalized()
 	_pip_gait = "run"
@@ -1082,29 +1095,37 @@ func _foe_move(f: BattleFoe, move: Dictionary) -> void:
 		await _explain("swelling")
 		_end_announce()
 		return
-	var t := create_tween()
-	t.tween_property(f.live, "squash", -0.2, 0.16)
-	t.tween_property(f.live, "squash", 0.25, 0.1)
-	await t.finished
+	var lands := sure or randf() < float(move["hit"])
+	await _wind_up(f, dir)
 	var effect := String(move.get("effect", ""))
 	var reach := float(move.get("reach", 170.0))
+	var dodges := not lands and not at_firefly and not pip_down and pip_sleepy <= 0.0
 	match kind:
 		"cast":
 			var colour := Color(0.45, 0.2, 0.6, 0.8)
 			if effect == "stinky":
 				colour = Color(0.45, 0.6, 0.15, 0.85)
 			_puff(f.at + Vector2(80, -200 * f.draw_scale / 1.45), dir, colour, 40, 800.0, 16.0)
+			_go_home(f)
 			await _pause(0.35)
 		"spit":
 			_puff(f.at + Vector2(80, -150), dir, Color(0.3, 0.15, 0.4, 0.85), 30, 900.0, 12.0)
+			f.sprite.position = f.at
 			await _lunge(f.sprite, dir * reach)
 		_:
-			await _lunge(f.sprite, dir * reach)
+			if _stage != null:
+				await _leap_at(f, aim, at_firefly, dodges)
+			else:
+				await _lunge(f.sprite, dir * reach)
+	if dodges and (_stage == null or kind in ["cast", "spit"]):
+		_pip_dodges()
 	f.live.squash = 0.0
 	if bool(move.get("big", false)):
 		_shake_world(26.0, 0.6)
 		_puff(aim + Vector2(0, -120), Vector2.UP, Color(0.3, 0.12, 0.4, 0.8), 70, 700.0, 180.0)
-	if not sure and randf() >= float(move["hit"]):
+	if not lands:
+		if _stage != null:
+			_stage.lean_back()
 		_float(aim + Vector2(0, -300 if not at_firefly else -140), "Miss", WHITE)
 	elif at_firefly:
 		if dmg_range.y > 0:
@@ -1126,7 +1147,73 @@ func _foe_move(f: BattleFoe, move: Dictionary) -> void:
 			_float(PIP_AT + Vector2(0, -300), "…", WHITE)
 	_back_to_idle(f)
 	await _pause(0.6)
+	if _stage != null and _stage.push > 0.02:
+		_stage.lean_back()
 	_end_announce()
+
+
+## Before a blow the foe draws back and gathers itself, shaking, so it can be seen coming.
+func _wind_up(f: BattleFoe, dir: Vector2) -> void:
+	if _stage != null:
+		_stage.lean(f.at, 0.09, 0.4)
+	var t := create_tween()
+	t.tween_property(f.live, "squash", -0.3, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(f.sprite, "position", f.at - dir * 60.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	for i in 4:
+		t.tween_property(f.sprite, "position", f.at - dir * 60.0 + Vector2(7 if i % 2 == 0 else -7, 0), 0.035)
+	t.tween_property(f.live, "squash", 0.3, 0.07)
+	await t.finished
+
+
+## In the world a foe comes all the way: through the air on to Pip (or up at Firefly), and back the same way. Gives back when
+## it gets there; the way home goes on by itself.
+func _leap_at(f: BattleFoe, aim: Vector2, at_firefly: bool, dodged: bool) -> void:
+	var to := Vector2(aim.x - 60.0, PIP_AT.y - 40.0) if at_firefly else PIP_AT + Vector2(-190, -8)
+	var high := 0.7 if at_firefly else 0.42
+	_stage.lean(PIP_AT, 0.12, 0.34)
+	var there := create_tween()
+	there.tween_property(f.sprite, "position", to, 0.36)
+	there.parallel().tween_method(func(k: float) -> void:
+		_stage.lift(sin(k * PI * 0.8) * high, f.sprite), 0.0, 1.0, 0.36)
+	if dodged:
+		_pip_dodges(0.16)
+	await there.finished
+	f.live.squash = 0.0
+	var squash := create_tween()
+	squash.tween_property(f.live, "squash", -0.35, 0.05)
+	squash.tween_property(f.live, "squash", 0.0, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	var low := sin(PI * 0.8) * high
+	var back := create_tween()
+	back.tween_interval(0.08)
+	back.tween_property(f.sprite, "position", f.at, 0.42)
+	back.parallel().tween_method(func(k: float) -> void:
+		_stage.lift(low * (1.0 - k) + sin(k * PI) * 0.3, f.sprite), 0.0, 1.0, 0.42)
+
+
+func _go_home(f: BattleFoe) -> void:
+	create_tween().tween_property(f.sprite, "position", f.at, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Pip hops out of the way of a blow.
+func _pip_dodges(after := 0.0) -> void:
+	var t := create_tween()
+	t.tween_interval(maxf(after, 0.01))
+	t.tween_callback(func() -> void:
+		_pip_live.fight_pose().play(&"duck")
+		if _pip_live.face != null:
+			_pip_live.face.flash(&"surprised", 0.7))
+	t.tween_property(_pip_sprite, "position", PIP_AT + Vector2(95, 42), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_interval(0.35)
+	t.tween_property(_pip_sprite, "position", PIP_AT, 0.25).set_trans(Tween.TRANS_SINE)
+
+
+## And a foe out of the way of his.
+func _foe_dodges(f: BattleFoe) -> void:
+	var t := create_tween()
+	t.tween_property(f.sprite, "position", f.at + Vector2(-90, -34), 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(f.live, "squash", 0.25, 0.12)
+	t.tween_property(f.live, "squash", 0.0, 0.3).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(f.sprite, "position", f.at, 0.35).set_trans(Tween.TRANS_SINE)
 
 
 func _deflate(f: BattleFoe) -> void:
@@ -1285,6 +1372,8 @@ func _hurt_foe(f: BattleFoe, dmg: int, colour := WHITE, wakes := true) -> void:
 	Feel.rumble(&"heavy" if f.hp <= 0 else &"hit")
 	Feel.hit_stop(0.12 if f.hp <= 0 else 0.06)
 	Feel.shake(0.6 if f.hp <= 0 else 0.25)
+	if _stage != null and wakes:
+		_stage.punch(f.at, 0.2 if f.hp <= 0 else 0.15)
 	if f.hp <= 0:
 		_foe_faint(f)
 		return
@@ -1314,7 +1403,17 @@ func _hurt_pip(dmg: int, colour := WHITE, wakes := true) -> void:
 	if pip_hp <= 0:
 		_pip_falls()
 		return
-	_shake(_pip_sprite)
+	if not wakes:
+		return   # a tick, not a blow
+	if _stage != null:
+		_stage.punch(PIP_AT, 0.16)
+	if pip_sleepy <= 0.0:
+		_pip_live.fight_pose().play(&"reel")
+		if _pip_live.face != null:
+			_pip_live.face.flash(&"worried", 0.9)
+	var t := create_tween()
+	t.tween_property(_pip_sprite, "position", PIP_AT + Vector2(70, 10), 0.09).set_ease(Tween.EASE_OUT)
+	t.tween_property(_pip_sprite, "position", PIP_AT, 0.4).set_trans(Tween.TRANS_SINE)
 
 
 ## Pip is knocked out: he drops, his gauge and statuses go, and his window closes. If Firefly is still lit the
@@ -1373,13 +1472,35 @@ func _foe_faint(f: BattleFoe) -> void:
 	f.fainting = true
 	f.stink_fx.emitting = false
 	f.live.play("faint")
+	if _stage != null and f.live.kit == "":
+		await _foe_bursts(f)
+		_find_another()
+		return
 	var t := create_tween()
 	t.tween_property(f.live, "squash", 0.25, 0.08)
 	t.tween_property(f.live, "squash", -0.85, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	t.tween_property(f.sprite, "modulate:a", 0.0, 0.5)
 	await t.finished
 	_ground.queue_redraw()
-	# If that was the one the pointer was on, let the pointer find another.
+	_find_another()
+
+
+## A blob has no way to fall over: it swells, shivers and goes off.
+func _foe_bursts(f: BattleFoe) -> void:
+	var t := create_tween()
+	t.tween_property(f.sprite, "scale", f.sprite.scale * 1.28, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for i in 6:
+		t.parallel().tween_property(f.live, "squash", 0.14 if i % 2 == 0 else -0.14, 0.05).set_delay(i * 0.05)
+	await t.finished
+	f.sprite.visible = false
+	var tall := float(f.data["size"]["height"]) * RoadFoes.PIP_TALL
+	_stage.burst(f.at, tall, MURK)
+	_shake_world(14.0, 0.3)
+	Feel.rumble(&"heavy")
+
+
+## If the one that went was the one the pointer was on, the pointer finds another.
+func _find_another() -> void:
 	if menu == Menu.TARGET:
 		target_index = clampi(target_index, 0, maxi(_alive().size() - 1, 0))
 
@@ -1418,6 +1539,16 @@ func _finish() -> void:
 		await _pause(0.4)
 		_pip_live.restart()
 		_pip_gait = "fart"
+		if _stage != null:
+			# Then round to the front of him, and he dances till the player has read what he won.
+			await _pause(1.0)
+			_stage.swing_round(1.3)
+			create_tween().tween_property(_lens, "modulate:a", 0.0, 0.3)
+			_pip_heading = Vector2(0.0, 1.0)
+			_pip_gait = "dance"
+			if _pip_live.face != null:
+				_pip_live.face.flash(&"happy", 600.0)
+			await _pause(0.9)
 		var all_freed := true
 		for f in foes:
 			if not f.freed:
@@ -1513,7 +1644,13 @@ func _victory(all_freed: bool) -> void:
 	if not Combat.lab:
 		GameState.set_flag("battle_light", light)
 
-	var top := BattleWindow.make(Vector2(260, 130), Vector2(1400, 330))
+	# In the world Pip is dancing in the top half, so the windows have the bottom one to themselves.
+	var high := 130.0
+	if _stage != null:
+		high = 480.0
+		for w in [_party_win, _foe_win]:
+			w.visible = false
+	var top := BattleWindow.make(Vector2(260, high), Vector2(1400, 330))
 	_ui.add_child(top)
 	var title := BattleWindow.text(top, Vector2(40, 24), "Freed!" if all_freed else "Victory!", 52)
 	title.add_theme_color_override("font_color", GOLD)
@@ -1534,7 +1671,7 @@ func _victory(all_freed: bool) -> void:
 	up_label.add_theme_color_override("font_color", GOLD)
 	var gain_label := BattleWindow.text(top, Vector2(624, 262), "", 30)
 
-	var low := BattleWindow.make(Vector2(260, 480), Vector2(1400, 250))
+	var low := BattleWindow.make(Vector2(260, high + 340), Vector2(1400, 245))
 	_ui.add_child(low)
 	BattleWindow.text(low, Vector2(40, 22), "Found", 34).add_theme_color_override("font_color", PALE)
 	var found: PackedStringArray = []
@@ -1872,7 +2009,7 @@ func _float(at: Vector2, line: String, colour: Color, font_size := 60) -> void:
 	label.add_theme_constant_override("outline_size", 12)
 	label.size = Vector2(600, 90)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.position = at - Vector2(300, 0)
+	label.position = (_stage.lens() * at if _stage != null else at) - Vector2(300, 0)
 	_ui.add_child(label)
 	var t := label.create_tween()
 	t.tween_property(label, "position:y", label.position.y - 50, 0.18).set_ease(Tween.EASE_OUT)
@@ -2095,15 +2232,6 @@ func _move(who: Node2D, to: Vector2, seconds: float) -> void:
 func _flash(who: CanvasItem, colour := Color(2.6, 2.6, 2.6)) -> void:
 	who.modulate = GameSettings.flash_colour(colour)
 	create_tween().tween_property(who, "modulate", Color.WHITE, 0.3)
-
-
-func _shake(who: Node2D) -> void:
-	var rest := who.position
-	var t := create_tween()
-	for i in 4:
-		t.tween_property(who, "position", rest + Vector2(18 if i % 2 == 0 else -18, 0), 0.04)
-	t.tween_property(who, "position", rest, 0.04)
-	await t.finished
 
 
 ## Shakes the whole battle (the painting is drawn a little oversize, so no edge shows).
@@ -2348,8 +2476,10 @@ func _auto_item(key: String) -> int:
 # --- Layout ---
 
 func _build() -> void:
+	_lens = Node2D.new()
+	add_child(_lens)
 	_world = Node2D.new()
-	add_child(_world)
+	_lens.add_child(_world)
 	if not Combat.place.is_empty():
 		_stage = BattleStage.new(Combat.place)
 		add_child(_stage)
@@ -2466,6 +2596,7 @@ func _build() -> void:
 		_foe_rows.append({"foe": f, "name": label, "bar": bar, "status": status, "time": time})
 
 	var party := BattleWindow.make(Vector2(800, 770), Vector2(1100, 290))
+	_party_win = party
 	_ui.add_child(party)
 	_pip_name = BattleWindow.text(party, Vector2(36, 12), "Pip", 44)
 	_pip_status = BattleWindow.text(party, Vector2(36, 100), "", 28)
