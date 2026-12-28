@@ -288,7 +288,7 @@ func _others(dt: float) -> void:
 		if r.driver.just_slipped and absf(lead) < 30.0:
 			_remark(r, "slips")
 		r.driver.steer = move_toward(r.driver.steer, h["steer"], dt * 7.0)
-		if h["fart"]:
+		if h["fart"] and farts:
 			r.body.fart()
 		r.body.pace *= r.driver.pace(lead, easy) if r.ended <= 0.0 else 0.6
 		var before := r.body.course.round_at(r.body.s)
@@ -483,7 +483,10 @@ func _charge() -> void:
 
 
 func _let_go(push: int) -> void:
-	_parp()
+	if farts:
+		_parp()
+	else:
+		_sound(_tone(300.0 + 120.0 * push, 0.15), -10.0)
 	if push == 2:
 		_say("Big one!")
 
@@ -559,7 +562,7 @@ func _finish() -> void:
 	memory.keep()
 	var beaten := racers.slice(1).filter(func(r: Racer) -> bool: return r.place > me.place).map(func(r: Racer) -> String: return r.id)
 	var won := KartParts.from_race(me.place == 1, beaten)
-	_won_label.text = "For the garage: %s" % KartParts.names(won) if not won.is_empty() else ""
+	_won_label.text = "For the garage: %s" % KartParts.names(won) if not won.is_empty() and KartTown.garage_known() else ""
 	finished_race.emit()
 	_card_title.text = "You won!" if me.place == 1 else "You came %s" % BarrowRace.ordinal(me.place)
 	var rows := PackedStringArray()

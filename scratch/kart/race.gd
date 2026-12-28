@@ -1,6 +1,6 @@
 extends Node
 ## Runs whole races in The Divide by bot, as fast as it can, and says how they went:
-##   godot --headless --path . res://scratch/kart/race.tscn -- [plan=turn|low|high] [cut=always|never] [n=3] [trick=0|1] [pace=1.0] [side=duchess] [build=bathtub,mangle,teapot,rod,teal]
+##   godot --headless --path . res://scratch/kart/race.tscn -- [plan=turn|low|high] [cut=always|never] [n=3] [trick=0|1] [pace=1.0] [side=duchess] [build=bathtub,mangle,teapot,rod,teal] [farts=0]
 ## Under xvfb-run, `shot=<dir>` takes pictures on the way round the first race instead, `at=` picking metres round.
 
 const DT := 1.0 / 60.0
@@ -20,6 +20,7 @@ func _ready() -> void:
 		town.race.memory.champion = opt["champion"]
 		town.race.memory.flags = opt["side"]
 		town.race._fly_flags()
+	GameState.set_flag(KartGarage.SEAT, opt.get("farts", "1") == "1")
 	var build := {}
 	for i in String(opt.get("build", "")).split(",", false).size():
 		build[["body", "wheels", "exhaust", "top", "colour"][i]] = String(opt["build"]).split(",")[i]

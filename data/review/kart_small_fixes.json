@@ -1,20 +1,42 @@
 {
 	"no": 247,
-	"new": true,
 	"ask": "tad",
-	"hint": "Pip standing to look in the seat; you passed the lap map",
+	"hint": "no farts or garage row until Tad, then Pip standing to look in the seat",
 	"who": "me",
 	"stop": "tad",
 	"first": 9,
-	"title": "Pip gets out to see the seat",
+	"title": "Before Tad's garage: no farts, then the seat scene",
 	"look": [
-		"The first time Pip keeps a kart in Tad's garage he now stands beside it to look in the seat. Does that read?"
+		"Race from the starter before going into Tad's garage: no garage row and no boost. Is the race still fun, and can you win it?",
+		"Go into the garage (the upturned boat) and keep a kart. Pip stands beside it to look in the seat. Does the scene read?",
+		"Race again. The boost is there now, and so is the garage row. Does it feel like something Tad gave you?"
 	],
 	"card": "THE-359",
 	"added": "2026-12-28",
-	"order": 26,
+	"order": 1,
 	"jump": {
-		"scene": "res://scenes/grey/tidesend.tscn"
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_runway": 1,
+					"dv_tad": 1,
+					"dv_tad_measure": 1
+				}
+			}
+		},
+		"flags": {
+			"tad_garage": false,
+			"tad_seat": false,
+			"tad_measured": true
+		}
 	},
-	"rev": 2
+	"rev": 3
 }

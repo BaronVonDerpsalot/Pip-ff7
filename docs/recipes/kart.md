@@ -34,6 +34,7 @@ is under water. Whoever is still on it is washed back to the road, losing second
 - `kart_race.gd` (KartRace, on top of KartGame) is the race; `kart_driver.gd` how a rival thinks, working the same pedals as Pip;
   `kart_town.gd` the starter, the choice, race day and the winner's flags; `kart_memory.gd` the grudges, in the player's save (`district-joins.md`, "Saving").
 - The held drift is `KartBody.trick`, off in the test drive and switchable on the starter's card. Pressing drift jumps (`HOP_SECONDS`), then the stick draws the arc between `TURN_DRIFT_MIN` and `MAX`; letting go pushes, and holding on never spins.
+- Before Tad has fitted the engine (the `tad_seat` flag) nobody boosts (`KartGame.farts`), and until Pip has been shown round (`tad_garage`) the menu and the winnings don't mention the garage.
 - Walkways that cross the lap are sunk for race day (`KartTown._sunk`): the tide shows and hides them itself, so `visible = false` doesn't stick.
 - Another town: its two data files, and a KartTown made in its `_ready` as `the_divide.gd` does.
 
