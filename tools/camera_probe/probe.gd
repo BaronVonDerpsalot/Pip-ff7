@@ -41,6 +41,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot="):
 			shot = a.get_slice("=", 1)
+	_town.set("folk", null)   # no arrival scene holding him still
 	if shot == "":
 		await _sprint()
 		await _follow()
@@ -158,6 +159,7 @@ func _xray(shot: String) -> void:
 	for mi: MeshInstance3D in _town.pip.find_children("*", "MeshInstance3D", true, false):
 		on += 1 if mi.material_overlay != null else 0
 	_ok(on > 0, "the see-through shape is on %d of Pip's meshes" % on)
+	_town.set("folk", null)   # no arrival scene holding him still
 	if shot == "":
 		return
 	_town.set_physics_process(false)
