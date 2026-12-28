@@ -16,11 +16,19 @@ How Pip walks from one district into another with no loading screen. For any tow
 This was chosen over the shared town builder (`town-builder.md`) because that only knows discs and straight streets, and The Divide's quest, people
 and race all work in the map's own metres. Loading a district behind a fade was turned down because the outdoors is to be loadless (DECISIONS, 2026-12-19).
 
+## A road with fights on it
+The pass alone is 56 m, 8 s of running, which is no room for a fight. So a road is **a map of its own between two districts**, joined at both ends
+like any other: `scripts/towns/strand_road.gd`, map `strand_road`. About 330 m of track, 48 s at a run without the passes, 56 with. Drawn plain until the user agrees its shape.
+- Its two ways out must be over 235 m apart in a straight line, so that the district behind is put away before the one ahead is begun.
+- **Clearings** are the spaces on its map, 25 to 30 m across: `clearings()` gives them to the fights, nearest The Divide first. Move one on the map and what stands in it moves too.
+- **Hills** 17 m high are too steep to climb; at 15 and under he walks over them and past everything.
+- To change its length or bends, edit `tools/town_map/maps/strand_road.json` (or draw it in the map tool) and bake it. Nothing else has to change.
+
 ## Join two districts
 1. Each map needs an exit pin where the road leaves, on **opposite sides** (one east, the other west), with roads about as wide as each other.
 2. `data/town_maps/joins.json`: a row in `districts` (name, scene) and one in `joins` (`a` and `b`, each `[district, exit]`). `half`, `rise` and `bank` change the pass.
 3. The district's script reads its map with `TownGround.read(id, joins)`.
-4. `godot --headless --path . res://scenes/grey/tidesend.tscn -- --check` must say PASS all (a minute; it runs The Divide's Strand join). It prints every long
+4. `godot --headless --path . res://scenes/grey/tidesend.tscn -- --check` must say PASS all (two minutes, one of them a run along the whole Strand road; it runs The Divide's Strand join). It prints every long
    frame. `python3 tools/run_tests.py tidesend` checks that every join fits. `-- --shot=<dir>` under `xvfb-run` takes seven pictures.
 
 ## Building a district without stopping the game

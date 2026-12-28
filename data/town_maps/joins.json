@@ -1,9 +1,11 @@
 {
  "districts": {
   "divide": {"name": "The Divide", "scene": "res://scenes/grey/the_divide.tscn"},
+  "strand_road": {"name": "The Strand road", "scene": "res://scenes/grey/strand_road.tscn"},
   "stand_in": {"name": "Next door", "scene": "res://scenes/grey/stand_in.tscn"}
  },
  "joins": [
-  {"a": ["divide", "xStrand"], "b": ["stand_in", "xDivide"], "half": 5.0, "rise": 2.4, "bank": 8.0}
+  {"a": ["divide", "xStrand"], "b": ["strand_road", "xDivide"], "half": 5.0, "rise": 2.4, "bank": 8.0},
+  {"a": ["strand_road", "xNext"], "b": ["stand_in", "xDivide"], "half": 5.0, "rise": 2.4, "bank": 8.0}
  ]
 }
