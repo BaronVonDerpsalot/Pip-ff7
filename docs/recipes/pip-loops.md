@@ -43,6 +43,7 @@ how he moves or what a mood looks like, change numbers, not Blender.
   skeleton at load like the other loops, so his rig file is untouched. `stop_dance` ends it. See it with
   `tools/pip_loops/sheet.tscn -- clips=pip_dance views=front n=16`.
 - **Sprint, camera follow and seeing through walls** (THE-391): `Sprint` (hold `sprint`, puff shared by the whole game),
-  `CamFollow` and `PipXray` in `scripts/feel/`. A new place Pip walks in needs all three wired, as `grey_town.gd` does.
+  `CamFollow` and `PipXray` in `scripts/feel/`. They are for The Divide and what comes after (`grey_town.gd`): earlier places are left as they play (the user,
+  28 Dec 2026).
   In a cave the camera comes in at once: `cast_motion` ignores a wall it starts against, and easing left it outside for
   a moment. Check with `tools/camera_probe/probe.tscn`.

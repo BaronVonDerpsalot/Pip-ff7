@@ -1338,8 +1338,6 @@ func _build_people_pip_only() -> void:
 		_pip_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	PipFace.wake(_pip)
 	_rester = PipRester.give(_pip)
-	PipXray.on(_pip)
-	_sprint = Sprint.bar(self, _pip)
 	_rester.patience = REST_PATIENCE
 	_pip_anim.play("pip_idle")
 	_pip.scale = Vector3.ONE * PIP_SCALE
@@ -4021,10 +4019,6 @@ func _ground_kind(at := Vector2(_pip.position.x, _pip.position.z)) -> String:
 	return "water" if _terrain != null and VillageWater.wet_at(self, at) else "grass"
 
 
-var _sprint: Sprint
-var _cam_help := CamFollow.new()
-var _xray := true
-
 const SLIDES: Array[float] = [15.0, 30.0, 45.0, 60.0, 75.0]   ## degrees either way, tried in turn
 
 
@@ -4035,9 +4029,7 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 	if moving:
 		if _run and creeping:
 			_run_refused()
-		var boost := _sprint.step(true, delta, not creeping and _carry.is_empty() and _barrow == null and race_left <= 0.0 and not (_story != null and _story.busy))
-		var pace := WALK_SPEED * OrganHush.PACE if creeping else (RUN_SPEED if _run or boost > 1.0 else WALK_SPEED)
-		pace *= boost
+		var pace := WALK_SPEED * OrganHush.PACE if creeping else (RUN_SPEED if _run else WALK_SPEED)
 		speed = pace * speed_scale * _carry_speed * _blob_slow(Vector2(_pip.position.x, _pip.position.z)) * _mud_slow(Vector2(_pip.position.x, _pip.position.z))
 		var step := Vector3(dir.x, 0, dir.y).normalized() * speed * delta
 		var was := _pip.position
@@ -4051,8 +4043,6 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 			_slide_pip(step)
 		var face := atan2(dir.x, dir.y)
 		_pip.rotation.y = lerp_angle(_pip.rotation.y, face, minf(1.0, delta * 12.0))
-	if not moving:
-		_sprint.step(false, delta)
 	var gy := stand_y(_pip.position.x, _pip.position.z)
 	_pip.position.y = lerpf(_pip.position.y, gy, minf(1.0, delta * 14.0))
 	var ground := _ground_kind()
@@ -4064,7 +4054,7 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 	if _barrow_tick(delta, moving):
 		return
 	speed /= _pip.scale.x
-	var gait: Array = ["pip_creep", PipLoops.pace("pip_creep", speed)] if creeping else PipLoops.gait(speed, _run or _sprint.on)
+	var gait: Array = ["pip_creep", PipLoops.pace("pip_creep", speed)] if creeping else PipLoops.gait(speed, _run)
 	if moving != _pip_moving or (moving and gait[0] != _gait):
 		_pip_moving = moving
 		_gait = gait[0]
@@ -4697,18 +4687,6 @@ func _process(delta: float) -> void:
 			_cam_focus = _cam_focus.lerp(cam_scene["at"], minf(1.0, delta * 1.6))
 			_cam_yaw = lerp_angle(_cam_yaw, cam_scene["yaw"], minf(1.0, delta * 1.6))
 		var target := murk_fight.view_from(_cam_focus)
-		if stick != Vector2.ZERO or debug_frozen:
-			_cam_help.looked()
-		var helped := _cam_help.turn(_cam_yaw, _pip.position, delta)
-		if helped != _cam_yaw and cam_scene.is_empty() and target.is_equal_approx(_cam_focus):   # not in a shot or the murk fight
-			var back := Vector3(sin(helped) * cos(_cam_pitch), sin(_cam_pitch), cos(helped) * cos(_cam_pitch))
-			var was := Vector3(sin(_cam_yaw) * cos(_cam_pitch), sin(_cam_pitch), cos(_cam_yaw) * cos(_cam_pitch))
-			if _camera_reach(target, back, CAM_TIGHT + 2.0) >= _camera_reach(target, was, CAM_TIGHT + 2.0):   # never round into a wall
-				_cam_yaw = helped
-		var film: bool = _story != null and _story.cinema.on
-		if _xray == film:   # no seeing through the scenery in a film
-			_xray = not film
-			PipXray.on(_pip, _xray)
 		var pitch_try: float = cam_scene.get("pitch", murk_fight.view_pitch(_cam_pitch))
 		var unit := Vector3(sin(_cam_yaw) * cos(pitch_try), sin(pitch_try), cos(_cam_yaw) * cos(pitch_try))
 		# keep the camera out of houses: pull it in close to Pip where its ray passes through a house box lower than the
@@ -5439,7 +5417,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		var mm := event as InputEventMouseMotion
-		_cam_help.looked()
 		_cam_yaw = wrapf(_cam_yaw - mm.relative.x * 0.006, -PI, PI)
 		_cam_pitch = clampf(_cam_pitch + mm.relative.y * 0.004, deg_to_rad(12.0), deg_to_rad(65.0))
 	# Ctrl, not Shift (ui_focus_prev): Shift is run and Tab the pause menu, so running into the menu changed the hour

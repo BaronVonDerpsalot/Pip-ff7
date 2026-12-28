@@ -1,7 +1,7 @@
 extends Node
 ## The camera and sprint, checked in The Divide: PASS or FAIL lines with the numbers behind them.
 ##   godot --headless --path . res://tools/camera_probe/probe.tscn
-##   godot --headless --path . res://tools/camera_probe/probe.tscn -- --wickwater      the sprint in Wickwater
+##   godot --headless --path . res://tools/camera_probe/probe.tscn -- --wickwater      that Wickwater plays as before
 ##   xvfb-run -a godot --path . res://tools/camera_probe/probe.tscn -- --shot=<dir>     also pictures of the see-through Pip
 
 var _town: Node3D
@@ -186,7 +186,7 @@ func _xray(shot: String) -> void:
 		img.get_region(Rect2i(img.get_width() / 2 - 200, img.get_height() / 2 - 200, 400, 400)).save_png("%s/%s.png" % [shot, side])
 
 
-## Wickwater has its own walking: the run as it was, the sprint over it, and nothing broken with the camera on.
+## The places before The Divide play as they did (the user, 28 Dec 2026): none of this reaches Wickwater.
 func _wickwater() -> void:
 	var w: Node3D = (load("res://scenes/wickwater_3d.tscn") as PackedScene).instantiate()
 	add_child(w)
@@ -195,24 +195,17 @@ func _wickwater() -> void:
 	await _frames(120)
 	w.set_physics_process(false)
 	var pip: Node3D = w.get("_pip")
-	var went := func(seconds: float) -> float:
-		var far := 0.0
-		var back := false
-		for i in int(seconds * 60.0):
-			if i % 30 == 29:
-				back = not back
-			var was := pip.position
-			w.call("_step_pip", Vector2(-1, 0) if back else Vector2(1, 0), 1.0 / 60.0)
-			far += Vector2(pip.position.x - was.x, pip.position.z - was.z).length()
-			await get_tree().process_frame
-		return far / seconds
 	w.set("_run", true)
-	var run: float = await went.call(2.0)
 	Input.action_press("sprint")
-	var fast: float = await went.call(2.0)
+	var far := 0.0
+	for i in 120:
+		var was := pip.position
+		w.call("_step_pip", Vector2(-1, 0) if i / 30 % 2 == 1 else Vector2(1, 0), 1.0 / 60.0)
+		far += Vector2(pip.position.x - was.x, pip.position.z - was.z).length()
+		await get_tree().process_frame
 	Input.action_release("sprint")
-	_ok(run > 1.0 and fast > run * 1.3, "Wickwater: run %.1f m/s, sprint %.1f m/s" % [run, fast])
+	_ok(far / 2.0 > 1.0 and far / 2.0 < 7.5, "Wickwater: the button does nothing, he runs at %.1f m/s" % (far / 2.0))
 	var on := 0
 	for mi: MeshInstance3D in pip.find_children("*", "MeshInstance3D", true, false):
 		on += 1 if mi.material_overlay != null else 0
-	_ok(on > 0, "the see-through shape is on %d of his meshes" % on)
+	_ok(on == 0, "no see-through shape on him there")
