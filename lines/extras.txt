@@ -26,7 +26,7 @@ Pip [happy]: Merry Christmas! Again? We could do again.
 
 # No film beside the game yet (a test build).
 == film_missing
-Pip [happy]: There's nothing on it yet. I've watched it twice.
+Pip [happy]: There's nothing on it yet. I've watched it over and over.
 
 # The QR code: as he puts the card down.
 == code_start

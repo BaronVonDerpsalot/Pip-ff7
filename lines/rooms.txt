@@ -98,7 +98,7 @@ Frog: Who's that in the jacket?
 Pip: That's me. That's my rapping jacket.
 Frog: You're a rapper?
 Pip: Renowned.
-Pip: Give me three words. Any words. I'll make them into one.
+Pip: Give me some words. Any words. I'll make them into one.
 Frog: Have you written it already?
 Pip: I can't write.
 
@@ -689,7 +689,7 @@ Frog: It's a room for one, and there's one of me. Good night.
 
 == door_frogs_2
 Frog: Room for one!
-Pip: There's three of you.
+Pip: There's already LOADS of you.
 Frog: Where?
 
 == door_frogs_3
@@ -730,7 +730,7 @@ Goose: STILL occupied.
 
 == door_goose_2
 Goose: Occupied.
-Pip [surprised]: You were in three!
+Pip [surprised]: You were in the OTHER one!
 Goose: And you were in the corridor. We've all got a past.
 
 == door_goose_3
