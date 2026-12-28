@@ -49,8 +49,8 @@ says steps can overlap. Anything over one session inside a step is still cut int
 
 ### 1. Agree what it is
 - The user's yes to start, and the part's milestone made active, with its "Done when" rewritten for 3D (`CLAUDE.md`, "The board").
-- Count open `polish-due` cards. Over the cap, no new minigame, quest or boss can start (`staged-build.md`, "Enforcement").
-  One finished district opened eight (The Divide, by 28 Dec), so plan when they get cleared, not only when they get waived.
+- Count open `polish-due` cards. Past the cap, still build, and tell the user the number in one line (`staged-build.md`, "Enforcement").
+  One finished district opened eight (The Divide, by 28 Dec), so plan when they get cleared.
 - Read what is settled: `grep -n <region> docs/DECISIONS.md | cut -c1-600`, its section in `../plans/region-looks.md`, its beats
   in `docs/story/story-all.md`, and any plan that names it.
 - Put the design calls ("Open for the user", below) to the user in one go.

@@ -27,7 +27,8 @@ Which account this is: `docs/planning.md`, "Which account am I".
 
 ## 3b. Polish debt
 `list_issues` with `team: "THE"`, `label: "polish-due"`, open states. List each with its age and its kind; name any
-older than 7 days first, and say if the cap in `docs/recipes/staged-build.md` ("Enforcement") is reached. Also
+older than 7 days first. Always give the count, and say if it is past the cap in `docs/recipes/staged-build.md`
+("Enforcement"), which is a polite nag and stops nothing. Also
 remind yourself: before building anything over one session, read `docs/recipes/INDEX.md` and `staged-build.md`.
 
 ## 3c. Crash logs
@@ -38,7 +39,7 @@ If a baton or the roll-up names a test or build still to check on pushed work, c
 
 ## 4. The brief
 Send this before any chores. One short message, in this order, nothing else:
-1. **Needs you:** instructions out of date, the roll-up's questions for the user, Owner User issues, **polish debt** (count, oldest, cap reached or not).
+1. **Needs you:** instructions out of date, the roll-up's questions for the user, Owner User issues, **polish debt** (the count, always; the oldest; past the cap or not).
 2. **Broke while playing:** each new error, crash or freeze from step 3c, one line each, with what you'll do. Leave it out if there are none.
 3. **Starting now:** the jobs step 5 is about to start, each with its model.
 4. **Still claimed elsewhere:** In Progress issues another account hasn't released, one line each.
