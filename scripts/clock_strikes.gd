@@ -74,6 +74,7 @@ func _ready() -> void:
 		add_child(p)
 	_tune.stream = JIG
 	_bell.stream = BONG
+	_bell.max_db = -5.0   # right under it, it was the loudest thing in the game
 	_tune.bus = GameSettings.bus("Music")
 	_bell.bus = GameSettings.bus("Effects")
 

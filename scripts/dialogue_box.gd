@@ -212,6 +212,7 @@ func _ready() -> void:
 	add_to_group(&"dialogue_box")
 	_build()
 	_babble = Babble.new()
+	_babble.rank = SoundMix.Rank.TALK
 	add_child(_babble)
 	_show()
 
@@ -312,6 +313,7 @@ static func portrait_for(speaker: String, expression := "", conversation := "") 
 
 
 func _process(delta: float) -> void:
+	SoundMix.hold(self, SoundMix.Rank.TALK)
 	_talk_left -= delta
 	if on_show.get("box", 0) == get_instance_id():
 		on_show["talking"] = _talk_left > 0.0
