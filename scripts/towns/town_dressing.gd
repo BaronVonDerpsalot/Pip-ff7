@@ -17,6 +17,7 @@ const OAKS: Array[String] = ["moss_oak", "moss_oak_2"]
 const LEFT_ABOUT: Array[String] = ["crates", "net_rack", "bench", "crab_pot", "flower_boat", "crates", "net_rack", "barrels"]
 const PADS: Array[Color] = [Color("6f8a45"), Color("829a4c"), Color("5d7a42"), Color("94a457")]
 const BLOOMS: Array[Color] = [Color("f6d9d2"), Color("fbf3df"), Color("ee9d93")]
+const IN_YARD := 2.25                ## and one in a yard so low that Pip goes through the washing (TownWashing)
 const OVER_ROAD := 4.7               ## a line over a street hangs this high, so its washing clears 3 m
 
 var ground: TownGround
@@ -25,6 +26,9 @@ var ways: PlankWays
 var lap: Array[PackedVector2Array] = []
 var trees: Array[Vector2] = []
 var lines := 0                       ## of washing
+var _rng_of_sound := RandomNumberGenerator.new()   ## not _rng: that lays the town out
+var _rustle := AudioStreamPlayer3D.new()
+var washing := TownWashing.new()     ## and how it gives when Pip walks into it
 var jars := 0
 var placed := {}                     ## what stands there: kind to how many
 var _keep: Array[Vector3] = []       ## x, z and a radius where nothing may go
@@ -53,6 +57,10 @@ func _init(town: TownGround, kit: PlankHouses, more := {}) -> void:
 	for id: String in more.get("broad", []):
 		_broad.append(ground.way(id))
 	_find_lap(more.get("lap", []))
+	_rustle.stream = preload("res://assets/audio/pokes/rustle.ogg")
+	_rustle.unit_size = 5.0
+	add_child(_rustle)
+	washing.brushed.connect(_on_brushed)
 	_materials()
 	_block_washing()
 	_left_about()
@@ -151,7 +159,24 @@ func _materials() -> void:
 	const END := "}\n\n#include \"res://scripts/toon_light.gdshaderinc\""
 	_tree_paint.shader.code = _tree_paint.shader.code.replace("void fragment() {", THROUGH).replace(END, GLOWS % ["UV.y * tall > %.1f && UV.y * tall < %.1f" % [LEAVES.x, LEAVES.y], "vec3(1.5, 1.35, 0.5)"])
 	_cloth.shader = Shader.new()
-	_cloth.shader.code = CLOTH.code.replace("void fragment() {", THROUGH).replace(END, GLOWS % ["what != ROPE", "vec3(1.1, 1.0, 0.8)"])
+	# and it swings (TownWashing): most where he is, less out at the ends of a wide one, and its foot trails
+	const SWING := """	float bent = INSTANCE_CUSTOM.w;
+	if (bent != 0.0) {
+		vec3 peg = MODEL_MATRIX[3].xyz + MODEL_MATRIX[0].xyz * (UV.x - 0.5);
+		float beside = (UV.x - COLOR.a) * size.x / 0.6;
+		bent *= mix(0.45, 1.0, exp(-beside * beside)) * (0.88 + 0.24 * UV.y);
+		vec3 hang = VERTEX - peg;
+		float f = dot(hang, face);
+		VERTEX += face * (f * cos(bent) - hang.y * sin(bent) - f) + up * (hang.y * cos(bent) + f * sin(bent) - hang.y);
+		float n = dot(NORMAL, face);
+		NORMAL += face * (n * cos(bent) - NORMAL.y * sin(bent) - n) + up * (NORMAL.y * cos(bent) + n * sin(bent) - NORMAL.y);
+		fold += bent * sin(along * 9.0) * 0.8;
+	}
+}
+
+float box("""
+	_cloth.shader.code = CLOTH.code.replace("}\n\nfloat box(", SWING).replace("float fast = INSTANCE_CUSTOM.w;", "float fast = 0.0;").replace("col = COLOR;", "col = vec4(COLOR.rgb, 1.0);")\
+			.replace("void fragment() {", THROUGH).replace(END, GLOWS % ["what != ROPE", "vec3(1.1, 1.0, 0.8)"])
 	_lily.shader = LILY
 	TownEffects.add("through", _tree_paint, "through", 1.0)
 	TownEffects.add("through", _cloth, "through", 0.55)
@@ -162,6 +187,15 @@ func _materials() -> void:
 func tick(clear_to: float) -> void:
 	for m: ShaderMaterial in [_tree_paint, _tree_ink, _cloth]:
 		m.set_shader_parameter("clear_to", clear_to)
+
+
+func _on_brushed(at: Vector3, how: float) -> void:
+	if _rustle.playing or not is_inside_tree():
+		return
+	_rustle.position = at
+	_rustle.pitch_scale = _rng_of_sound.randf_range(0.75, 0.95)
+	_rustle.volume_db = lerpf(-16.0, -7.0, clampf(how / 6.0, 0.0, 1.0))
+	_rustle.play()
 
 
 func tide_moved() -> void:
@@ -476,7 +510,12 @@ func _washing() -> void:
 				continue
 			used[i] = true
 			used[j] = true
-			_line(Vector3(from.x, y, from.y), Vector3(to.x, y + _rng.randf_range(-0.2, 0.2), to.y), gap * 0.03, 1.5 if over else y - base - 0.9)
+			if not over:   # in a yard it hangs where he can run through it, whatever the ground does between the two houses
+				var under := -INF
+				for k in 7:
+					under = maxf(under, ground.height(from.lerp(to, k / 6.0)))
+				y = minf(y, maxf(under, base - 0.4) + IN_YARD)
+			_line(Vector3(from.x, y, from.y), Vector3(to.x, y + _rng.randf_range(-0.2, 0.2), to.y), gap * 0.03, 1.5 if over else IN_YARD - 0.75)
 
 
 ## Where a line from outside meets a house's wall, and a little way in.
@@ -514,8 +553,8 @@ func _line(a: Vector3, b: Vector3, dip: float, longest := INF) -> void:
 	if buffer.is_empty():
 		return
 	var card := QuadMesh.new()
-	card.subdivide_width = 3
-	card.subdivide_depth = 4
+	card.subdivide_width = 6
+	card.subdivide_depth = 6
 	card.center_offset = Vector3(0, -0.5, 0)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -527,7 +566,8 @@ func _line(a: Vector3, b: Vector3, dip: float, longest := INF) -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.material_override = _cloth
-	mmi.custom_aabb = mm.get_aabb().grow(1.0)
+	mmi.custom_aabb = mm.get_aabb().grow(1.6)
+	washing.add(mm, buffer)
 	mmi.visibility_range_end = 130.0 * Quality.reach()
 	add_child(mmi)
 

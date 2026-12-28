@@ -1,0 +1,49 @@
+{
+	"no": 250,
+	"who": "me",
+	"stop": "divide_town",
+	"title": "Running through the washing",
+	"look": [
+		"Behind the houses below the waterfall there's a line of washing low enough to run through. Does it move like cloth when you go through it?",
+		"Stop under it, then run on. Does it lie over Pip, slide off and swing until it settles?",
+		"Fart beside it. Does it blow about, and is it funny?",
+		"Washing in yards hangs lower now, so that you can reach it. Does it ever get in your way?"
+	],
+	"card": "THE-396",
+	"added": "2026-12-28",
+	"order": 22,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"at": [
+			104,
+			85
+		],
+		"district": "the_divide",
+		"towns": {
+			"divide": {
+				"has_drain": true,
+				"has_flood": true,
+				"has_hold": true,
+				"owned_up": true,
+				"drained": true,
+				"flooded": true,
+				"held": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tad_flypast": 1,
+					"dv_winch_empty": 1,
+					"dv_hold_found": 1,
+					"dv_tad_measure": 1,
+					"dv_drain": 1,
+					"dv_flood": 1,
+					"dv_gate_murk": 1,
+					"dv_tolliver_gate": 1
+				}
+			}
+		},
+		"heading": 3.1416
+	}
+}

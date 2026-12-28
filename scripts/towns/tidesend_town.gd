@@ -263,6 +263,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	if dressing != null:
 		dressing.tick(clampf(_dist - 1.2, 4.0, 14.0))
+		dressing.washing.tick(delta, pip.position)
 	if grass != null:
 		grass.tick(Vector2(pip.position.x, pip.position.z))
 
