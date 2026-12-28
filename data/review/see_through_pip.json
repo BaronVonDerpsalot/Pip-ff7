@@ -1,0 +1,16 @@
+{
+	"no": 245,
+	"who": "me",
+	"stop": "divide_town",
+	"title": "Seeing Pip through the buildings",
+	"look": [
+		"Walk in behind the tenements and shacks until a building is between you and Pip.",
+		"He should show through as a gold shape. Is it clear enough, and does it ever show when you don't want it?"
+	],
+	"card": "THE-391",
+	"added": "2026-12-28",
+	"order": 24,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn"
+	}
+}
