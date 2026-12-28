@@ -68,6 +68,9 @@ An APK for a phone or a Fire TV Stick on Fire OS (THE-328): the Prologue and Wic
 - **Tidesend, with districts joined** (Pip Divide 14, 2026-12-28): the scene is now `res://scenes/grey/tidesend.tscn`, which opens each district by a path in `joins.json`. So on top of all those, name
   each one's scene and script: `scenes/grey/the_divide.tscn scenes/grey/strand_road.tscn scenes/grey/stand_in.tscn scripts/towns/the_divide.gd scripts/towns/strand_road.gd scripts/towns/stand_in.gd`.
 - **The Divide with its landscape and Posy's cart** (Pip Divide 16, 2026-12-28, about 160 MB): on top of those, `'assets/houses/posy/*' 'local_music/tracks/vespa/*'`.
+- **Tidesend with its road fights** (Pip Divide 17, 2026-12-28, about 170 MB): on top of those, `'assets/creatures/murk_blob/*' 'data/battle/*' 'data/battle/foes/*' 'data/battle/groups/*' 'assets/combat/backdrops/marsh/*'
+  scenes/combat/turn_based.tscn scripts/combat/turn_fight.gd 'assets/pip/live3d/*' assets/screens/marsh/marsh_willow_bg.jpg 'assets/music/olympus/*'`. To check it, run `scratch/road_fights/strand.gd` against the `.pck` (`--main-pack <pck> --script`): the
+  first try went black, because Christine's exclude list left the fight's scene out. A one-scene build no longer uses that list (`add_preset.py`).
 - **Pipdoku as a phone app** (2026-12-27): portrait, touch only, `scripts/pipdoku/pipdoku_app.gd` on top of the badger's sudoku.
   `build_apk.sh --portrait --only res://scenes/pipdoku/pipdoku_app.tscn pipdoku "Pipdoku <n>" <keystore> pipdoku-<n>.apk 'assets/pipdoku/*'
   'assets/audio/pip/*' assets/pip/fart.wav 'lines/*' 'assets/minigames/platformer/kenney/*.ogg*' 'assets/new_models/sym_*' 'assets/new_models/ice_cream_cone*'`.

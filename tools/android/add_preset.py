@@ -26,6 +26,8 @@ if only:
     app, title = sys.argv[2:4]
 features = 'custom_features="christmas,gift"' if gift or only else line("custom_features")
 include = line("include_filter")[:-1] + ', seed_save/*"'
+# slim.py has already picked the files, and Christine's list would leave out some of them (the fights, 2026-12-28)
+exclude = 'exclude_filter="tools/*"' if only else line("exclude_filter")
 number = sum(1 for b in blocks if b.startswith("[preset."))
 path.write_text(text.rstrip() + f"""
 
@@ -38,7 +40,7 @@ dedicated_server=false
 {features}
 export_filter="all_resources"
 {include}
-{line("exclude_filter")}
+{exclude}
 export_path=""
 
 [preset.{number}.options]
