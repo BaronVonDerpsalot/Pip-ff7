@@ -3,3 +3,6 @@
 Scratch scripts behind https://claude.ai/artifact/6Rpd9YJ3ttG9DNb7C6BxQY, run on a cloud CPU. `lines.py` holds the lines and their made-up
 versions; `now.py` renders today's babble, `qwen.py` Qwen3-TTS (pip `qwen-tts`, design a voice then clone it, about 5x real time),
 `be.gd` Babble Engine, `page.py` builds the page. Paths assume `/home/user/bab`. Made-up words too close to English come out as English.
+
+Second round: `lib.py` makes a nonsense library with Qwen3-TTS VoiceDesign (per voice and mood), `mid.py` chops it into
+1 to 4 syllable chunks and babbles the lines from those (options 3a and 3b on the page).
