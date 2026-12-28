@@ -1,0 +1,26 @@
+{
+	"no": 246,
+	"who": "me",
+	"stop": "divide_town",
+	"title": "The camera stays in the cave",
+	"look": [
+		"Run through the cave under the Broken Bluff, at the far east side of town, swinging the right stick about.",
+		"Does the camera ever pop outside the rock now? Is its pull-in too sudden?"
+	],
+	"card": "THE-391",
+	"added": "2026-12-28",
+	"order": 24,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"see": [
+			{
+				"at": [
+					130,
+					6
+				],
+				"say": "Find the cave's mouth under the Broken Bluff.",
+				"h": 5
+			}
+		]
+	}
+}

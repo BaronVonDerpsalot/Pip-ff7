@@ -1,0 +1,17 @@
+{
+	"no": 244,
+	"who": "me",
+	"stop": "title",
+	"title": "Sprint on puff, and the gentle camera follow",
+	"look": [
+		"From The Divide on: hold LB (B on the keyboard) while moving to sprint. The little bar by Pip is his puff; run it out and he needs a breather.",
+		"Is the sprint fast enough, and does the puff last too long or not long enough?",
+		"Walk without touching the right stick: the camera eases round behind him. Does it ever fight you? Options, Shake and feel, turns it off."
+	],
+	"card": "THE-391",
+	"added": "2026-12-28",
+	"order": 24,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn"
+	}
+}
