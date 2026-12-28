@@ -15,7 +15,7 @@ The Divide's main quest (THE-368), out of `docs/plans/divide-story.md`. Later Ti
 - `scripts/towns/tad_bedtime.gd`: the night indoors, in the real `TadHome`. `scripts/towns/town_dusk.gd`: day, dusk and night over any grey town.
 
 ## The arrival, and what waits for it
-`DivideFolk.watch` starts three scenes as Pip walks in: `first_sight`, `arrive`, then `toll` at the counter. `explained()` says whether Tolliver has told him; the
+`DivideFolk.watch` starts three scenes as Pip walks in: `first_sight`, `arrive` (the greeters, Tansley and Pobble), then `toll` at the counter; and `row` once, when he first comes near a cousin after that. `explained()` says whether Tolliver has told him; the
 rod and `DivideQuest.owes` wait for it. See it as a player would: `scratch/tad_day/arrive.tscn -- --out=<dir> walkin`.
 
 ## Tad's talk comes with the story

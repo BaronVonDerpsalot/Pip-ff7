@@ -173,6 +173,11 @@ func owes(id: String) -> bool:
 	return not done and folk.explained() and not folk.heard.has("dv_%s_caught" % id) and (has_drain if id == "archduke" else has_flood)
 
 
+## Neither cousin is waiting for Pip somewhere, or on the way back, or has something to say about a handle.
+func cousins_free() -> bool:
+	return not _waiting and _errands.is_empty() and not done and not owes("archduke") and not owes("duchess")
+
+
 # --- What stands there ------------------------------------------------------------------------------------------------------------
 
 ## Three stubs along the winch house's wall, each with its word over it.
