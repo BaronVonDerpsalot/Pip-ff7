@@ -34,13 +34,32 @@ func setup(pip: Node3D, layout: Dictionary) -> void:
 	_pip = pip
 	add_to_group(GROUP)
 	data = WorldMapData.from_layout(layout)
+	var lakes: Array = []
+	for lk: Dictionary in layout.get("lakes", []):
+		lakes.append({"c": Vector2(float(lk["c"][0]), float(lk["c"][1])), "r": float(lk["r"])})
+	_build_view(lakes)
+	guide = QuestGuide.new()
+	get_parent().add_child(guide)
+	guide.setup(get_parent() as Node3D, pip, data, self)
+	turns = NpcTurns.new()
+	add_child(turns)
+	turns.setup(get_parent() as Node3D, pip, data)
+	followers = QuestFollowers.new()
+	get_parent().add_child(followers)
+	followers.setup(get_parent() as Node3D, pip, data)
+	_apply_zoom()
+	_follow(true)
+	_turn_map(INF)
+
+
+## The minimap itself and the banner under it, in their corner.
+func _build_view(lakes: Array) -> void:
 	layer = 11
 	LookTrial.add_key(MAP_KEY, KEY_O)
 	LookTrial.add_key(MINI_KEY, KEY_COMMA)
-	view = WorldMapView.new()
+	view = data.make_view()
 	view.data = data
-	for lk: Dictionary in layout.get("lakes", []):
-		view.lakes.append({"c": Vector2(float(lk["c"][0]), float(lk["c"][1])), "r": float(lk["r"])})
+	view.lakes = lakes
 	view.size = MINI
 	view.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	view.position = Vector2(-MINI.x - CORNER, CORNER)
@@ -61,18 +80,6 @@ func setup(pip: Node3D, layout: Dictionary) -> void:
 	banner.size = Vector2(1000, 60)
 	banner.modulate.a = 0.0
 	add_child(banner)
-	guide = QuestGuide.new()
-	get_parent().add_child(guide)
-	guide.setup(get_parent() as Node3D, pip, data, self)
-	turns = NpcTurns.new()
-	add_child(turns)
-	turns.setup(get_parent() as Node3D, pip, data)
-	followers = QuestFollowers.new()
-	get_parent().add_child(followers)
-	followers.setup(get_parent() as Node3D, pip, data)
-	_apply_zoom()
-	_follow(true)
-	_turn_map(INF)
 
 
 func _process(delta: float) -> void:

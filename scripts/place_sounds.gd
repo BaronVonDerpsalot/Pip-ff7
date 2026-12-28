@@ -1,7 +1,7 @@
 class_name PlaceSounds
 extends Node3D
 ## What a place sounds like when nobody is talking (THE-312): the fountain, the pipes of the Steam Baths, wind in the reeds, the kitchen's
-## pot, the Bog Organ snoring; and birds by day, crickets, frogs and an owl by night. Each loop belongs to spots on the map (`spots`): it
+## pot, the Bog Organ snoring; and birds by day, frogs and an owl by night. Each loop belongs to spots on the map (`spots`): it
 ## swells as Pip nears one and comes from that side. Birds and the like are single calls, here and there, with quiet between them.
 ## Everything sinks under a conversation, comes up a little while the music rests, and goes nearly silent in the murk.
 ## The files are assets/audio/places/: recordings, and a few made from nothing (docs/audio/sources.md). Recipe: docs/recipes/place-sounds.md.

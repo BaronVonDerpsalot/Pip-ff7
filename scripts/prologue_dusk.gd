@@ -124,8 +124,6 @@ func settle() -> void:
 
 ## How far the evening has come: 0 the afternoon, 1 dusk with every lantern lit.
 func show_at(k: float) -> void:
-	if k > 0.0 and _k <= 0.0:
-		Sfx.loop(self, "night_crickets", -18.0)
 	_k = k
 	visible = k > 0.0
 	var a: Array = DAY if k < 0.5 else GOLD

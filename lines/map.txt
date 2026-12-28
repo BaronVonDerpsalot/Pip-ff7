@@ -25,3 +25,9 @@ blurb: Committee Hall. Treaty Garden, the Festival Kitchen and, high up, the Nut
 
 == SB
 blurb: The Steam Baths. Forecourt, benches and balcony, and a great deal of steam.
+
+== divide
+blurb: Two banks, one jammed gate, and no love lost. The Archduke has the west side and the Duchess the east.
+
+== strand_road
+blurb: The road out of The Divide, along the Strand. Mind what lives on it.

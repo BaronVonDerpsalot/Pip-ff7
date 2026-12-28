@@ -66,7 +66,7 @@ func _ready() -> void:
 	var sheet := Rustic.surface(Rustic.SHEET, MAP_SIZE + Vector2.ONE * 48.0, 1.0, 5.0)   # past the deepest rip
 	sheet.position = map_at - Vector2.ONE * 24.0
 	board.add_child(sheet)
-	view = WorldMapView.new()
+	view = data.make_view()
 	view.data = data
 	view.full = true
 	view.size = MAP_SIZE

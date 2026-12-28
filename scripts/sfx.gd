@@ -2,7 +2,7 @@ class_name Sfx
 extends RefCounted
 ## One-off sounds and ambience loops from the private, git-ignored `local_music/sfx/<name>.ogg` (licensed downloads that
 ## must not be shared, docs/recipes/music.md, "Private sound effects"). Without it the repo's own of that name plays, if it has one
-## (assets/audio/places/: the crickets and the marsh frogs); else there is silence.
+## (assets/audio/places/: the marsh frogs); else there is silence.
 
 const DIR := "res://local_music/sfx/"
 const OWN := "res://assets/audio/places/"
