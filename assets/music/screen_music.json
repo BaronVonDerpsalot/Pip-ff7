@@ -133,6 +133,7 @@
 		"Steam Baths": "baths"
 	},
 	"screens": {
+		"strand_road": "uppbeat_road",
 		"organ_courtyard": "organ",
 		"festival_way": "organ",
 		"market_square": "market",

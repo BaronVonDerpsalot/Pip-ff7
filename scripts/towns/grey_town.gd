@@ -72,6 +72,8 @@ func _ready() -> void:
 		visible = false
 	await _raise()
 	_begin()
+	if not gently:
+		ScreenMusic.apply(self)   # a town's own music, if assets/music/screen_music.json lists its scene
 	built = true
 
 
