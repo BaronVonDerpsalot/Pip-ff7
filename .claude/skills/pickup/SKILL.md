@@ -45,6 +45,9 @@ Send this before any chores. One short message, in this order, nothing else:
 5. **Inbox:** Handoff items for this account and what you'll do with each.
 6. **Money:** RunPod balance and anything running.
 
+When review items are waiting on the user, end the brief with the review call block from `docs/recipes/review-call.md`,
+filled in and ready to paste.
+
 ## 5. Start the work
 Only when the user hopped accounts, typed `/pickup` or asked you to carry on. If you ran this just to answer a status question, stop at the brief.
 - Take the first three or four jobs from the roll-up's "Start these, in order" list and start them without asking: one thread each in a Project, with the model it names and a pointer to the card's baton. A session that can't start threads takes the first job itself.

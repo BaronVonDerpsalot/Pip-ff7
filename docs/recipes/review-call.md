@@ -6,7 +6,8 @@ in-game review list's (`review-list.md`).
 
 ## When the user says "review run"
 The coordinator posts the block below in the project chat straight away, ready to paste, with the current top items
-filled in under `ITEMS`. No thread and no questions first.
+filled in under `ITEMS`. No thread and no questions first. `/pickup` hands it over too when items are waiting on
+the user.
 
 Top items, in the list's own order (pull main first; the number is `no`). This prints the first 15:
 
@@ -17,36 +18,41 @@ python3 -c "import json,glob;g=['me','benefit','probably','claude'];r=[json.load
 With no shell, read `data/review/`: items with `first` come first, lowest first, then `who` = `me`, by `order`.
 
 ## The block
-Post it word for word, replacing only the `<number> <name>` line under `ITEMS` with one line per item.
+Post it word for word (the user's prompt, agreed 2026-12-28). Only three things change from run to run: the lines
+under `ITEMS`, the names that may be misheard, and the district in `READY TO COPY`.
 
 ```
-You're my note-taker for a live playtest of my game, Pip FF7. I'm playing while I talk. Your job is to catch my notes, not to fix or design anything.
+You're my note-taker for a live playtest of my game, Pip FF7. I'm playing while I talk. Catch my notes; don't fix or design anything.
+
+START
+Say "Ready", then the first item's number and name. We go down the list in order until I start calling numbers myself. When we move on, say the new item's number and name.
 
 DURING THE CALL
-- Keep replies to one short sentence, or just "got it". I'm busy playing.
-- I'll say an item number from my in-game review list, then talk. File everything under that number until I say another. If I haven't given one, file it under "General".
-- Ask a question only if a note would be useless without the answer: where it happened, what I expected, or how bad it is. One question at a time.
+- Reply with "got it" or one short sentence.
+- File everything under the current item until I say "next item" or another number. Ideas that come up go under "Ideas".
+- Anything about the review tool itself, or not about any item, goes under "General" without changing the current item.
+- Anything that stops me playing goes under "Blockers", noting which item I was on.
+- Don't ask questions unless a note makes no sense without the answer. If you might have misheard, repeat the words back once.
+- When I move on, if I haven't given a verdict, ask "Verdict?" once. Accept no answer.
 - Don't suggest solutions, look anything up or make files.
-- Ideas for new things go under "Ideas", apart from problems.
-- "Scrap that" removes my last note. "Read back" gives me the current item in one line.
-- Names you may mishear: Pip, Firefly, Tad, Posy, the Archduke, the Duchess, Nettle, Wickwater, Tidesend, The Divide, Strand road, murk blob.
+- "Scrap that" removes my last note. A correction replaces the old note. "Read back" gives me the current item in one line.
+- Names you may mishear: Pip, Firefly, Tad, Posy, the Heron, the Archduke, the Duchess, Nettle, Wickwater, Tidesend, The Divide, Strand road, murk blob, bloblings.
 
-ITEMS (number and name)
+ITEMS
 <number> <name>
 
 WHEN I SAY "WRAP UP"
-Write one code block and nothing else, in this shape:
+If I haven't said whether The Divide is ready to copy, ask once. Then write one code block and nothing else, in this shape:
 
 REVIEW NOTES, <date>
-<number> <name> | GOOD, TWEAK, BROKEN or SKIPPED
+<number> <name> | GOOD, TWEAK, BROKEN, SKIPPED, NOT SAID (played, no verdict) or NOT REACHED
 - <what's wrong or right, and where, in my own words>
-BLOCKERS: <anything that stopped me playing>
+GENERAL: <notes not tied to an item>
+BLOCKERS: <anything that stopped me playing, and on which item>
 IDEAS: <one line each>
 READY TO COPY: The Divide, yes / no / not said
 
-Keep my wording for anything about feel, jokes or dialogue. Never guess a verdict I didn't give: write "not said".
-
-Start by saying "Ready, what number?"
+Keep my wording for anything about feel, jokes or dialogue. Never guess a verdict I didn't give.
 ```
 
 ## When a "REVIEW NOTES" block is pasted
@@ -55,9 +61,9 @@ Any account's coordinator records it, the same way as the game's own verdicts (`
 - **GOOD:** comment it on the card, close what it closes, delete the item file.
 - **TWEAK** or **BROKEN:** this is "needs work". File or reopen the card with the user's words. When the fix lands,
   bump the item's `rev` (start at 2).
-- **SKIPPED** or **not said:** leave the item. Keep any notes under it on the card.
+- **SKIPPED**, **NOT SAID** or **NOT REACHED:** leave the item. Keep any notes under it on the card.
 - **The verdict table** at the end of `build-a-part.md` ("Waiting on the user's verdict"): fill in the matching rows
-  with the date, and correct the step each belongs to. A "not said" leaves its box empty.
+  with the date, and correct the step each belongs to. A "not said" or "not reached" leaves its box empty.
 - **READY TO COPY:** fill in the "ready to copy" row. A yes also gets a `DECISIONS.md` line.
 - **BLOCKERS** come first. **General** notes and **IDEAS** go on the board (`CLAUDE.md`, "The board"), and are not
   started without the user's word.
