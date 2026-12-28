@@ -249,3 +249,32 @@ Tad: To keep.
 (Then he lies down on the floor next to it.)
 (Tad doesn't say a word. He takes the blanket off the bed, and puts it over him.)
 (He turns the lamp down. He doesn't turn it off.)
+
+# --- Day 4: the lamp (agreed by the user on 2026-12-28) -----------------------------------------------------------------
+# After supper, the night Tad has let Pip hold the stick. The lamp is the one that's lit in the window every night. The three steps come
+# back at the goodbye (docs/plans/pilot-mentor.md, "How capable he is"). The club is what Pip was hit with in the first game.
+
+== dv_tad_lamp
+(Pip has flown a plane today, and he's showing them how. He runs round the room with his arms out.)
+Pip [happy]: And then I went LEFT!
+(He goes left. There's a crash, and the lamp goes out.)
+(It's dark. Then Firefly glows a little brighter, so they can all see.)
+(The lamp is in pieces on the floor. Pip is standing up very straight, with his eyes shut.)
+Tad: Young Master Pip? What are you doin'?
+Pip [worried]: Waiting.
+Tad: What for?
+Pip [worried]: I broke something. At the Mouldworks you got the club.
+(Tad puts down his cup. He kneels, so he's the same height as Pip.)
+Tad: Not in this house. Not ever.
+(Pip opens one eye.)
+Tad: I've broken a few things in my time. There's only three steps to it. You say so. You say sorry. Then you go and get the glue.
+Pip [worried]: ...I broke your lamp. I'm sorry.
+Tad: Thank you. That was bravely done. Now, would you hold this bit?
+
+== dv_tad_lamp_mended
+# A bit later. The crack and its star stay on the lamp from now on.
+(The lamp is back together, and lit. It's got a big crack in it, and the light comes through in the shape of a star.)
+Pip [happy]: It's got a STAR in it!
+Tad: It never did that before. I believe you've improved it.
+Pip [surprised]: Tad? I'm stuck to the lamp.
+Tad: That's step four.
