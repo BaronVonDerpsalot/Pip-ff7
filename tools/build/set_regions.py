@@ -41,7 +41,7 @@ KEEP_ART = [
     "h1_sq_reed_bed_day_01/h1_sq_reed_bed_day_01_bg.jpg",      # on the cat's walls
     "h1_lane_washing_dusk_01/h1_lane_washing_dusk_01_bg.jpg",
 ]
-# The battles aren't in the Christmas game, and neither are these foes, trial looks and unused creatures.
+# Road fights are in the game (scenes/combat/turn_based.tscn); these foes aren't yet, nor are these trial looks and unused creatures.
 DROP_CREATURES = ["baddies", "bog_organ_swirl", "fitchwell_cel", "foreman_cel", "grunt_green",
                   "grunt_pale", "grunt_purple", "murk_brute", "murk_wraith",
                   "murk_wraith_choir", "squirrel_cel_a", "the_clog",
@@ -56,7 +56,7 @@ DROP_PROPS = ["acorn_trinket", "club", "cold_store_key", "factory_lever",
               "factory_valve", "ice_lolly", "king_staff", "murk_pot", "reed_clump", "sword", "twig",
               "whip"]
 # Test and trial scenes that would open with pieces missing (the debug menu lists whatever scenes are in the build).
-DROP_SCENES = ["scenes/combat/*", "scenes/creature_*", "scenes/market_crowd_*", "scenes/npc_*_test.tscn",
+DROP_SCENES = ["scenes/combat/battle_lab.tscn", "scenes/combat/combat_spike.tscn", "scenes/creature_*", "scenes/market_crowd_*", "scenes/npc_*_test.tscn",
                "scenes/prop_fitting.tscn", "scenes/motion_overlay_test.tscn", "scenes/fluid_*test.tscn",
                "scenes/object_fx_test.tscn", "scenes/save_toad_test.tscn", "scenes/wick_tour.tscn",
                "scenes/wickwater_3d_free_houses.tscn", "scenes/overworld_*.tscn", "scenes/world_map_test.tscn"]
