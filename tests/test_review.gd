@@ -79,9 +79,15 @@ func test_items_are_gathered_by_stop() -> void:
 			check(not seen.has(it["id"]), "%s is at two stops" % it["id"])
 			seen[it["id"]] = true
 	check(seen.size() == pending.size(), "%d items are at no stop" % (pending.size() - seen.size()))
-	var many: Array = [{"no": 242}, {"no": 239}, {"no": 224}, {"no": 226}, {"no": 229}]
-	check(ReviewList.numbers(many) == "242, 239, 224 +2", "a long stop's numbers: '%s'" % ReviewList.numbers(many))
-	check(ReviewList.numbers(many.slice(0, 2)) == "242, 239", "a short stop's numbers")
+	var codes := {}
+	for it in ReviewList.items():
+		check(not codes.has(ReviewList.code(it)), "two items are %s" % ReviewList.code(it))
+		codes[ReviewList.code(it)] = true
+	var numbers := ReviewList.SPOT_NO.values()
+	for id in ReviewList.STOPS:
+		check(ReviewList.SPOT_NO.has(id) and numbers.count(ReviewList.SPOT_NO[id]) == 1, "the spot %s has no number of its own" % id)
+	for it in ReviewList.items(true):
+		check(int(it["no"]) < 500, "%s: an item number has reached the spot numbers" % it["id"])
 	var here := {"chapter": "wk_arrive", "flags": {"lm_welcomed": true}, "at": [0, 0]}
 	check(ReviewList.covered({"chapter": "wk_arrive", "at": [10, 0]}, here), "a near item with less set up isn't here")
 	check(not ReviewList.covered({"chapter": "wk_arrive", "at": [200, 0]}, here), "a far item is here")
@@ -92,7 +98,7 @@ func test_items_are_gathered_by_stop() -> void:
 ## Every teleport row comes from a word in the item's own lines, and "make" is one the list can set off.
 func test_places_and_things_to_set_off() -> void:
 	var seen := 0
-	for it in ReviewList.items():
+	for it in ReviewList.items(true):
 		check(String(it.get("make", "")) in ["", "rain", "clock"], "%s: nothing sets off '%s'" % [it["id"], it.get("make", "")])
 		seen += ReviewList.places_in(it).size()
 	check(seen > 20, "only %d places to teleport to" % seen)
@@ -160,7 +166,7 @@ func test_jump_follows_the_items_own_quest() -> void:
 	ReviewList.current()._keep()
 	var followed := 0
 	var map := WorldMapData.from_file("res://data/districts/wickwater.json")
-	for it in ReviewList.items():
+	for it in ReviewList.items(true):
 		var j: Dictionary = it.get("jump", {})
 		var quests := ReviewList._quests_of(j)
 		for q: String in quests:
@@ -187,7 +193,7 @@ func test_jump_follows_the_items_own_quest() -> void:
 ## he couldn't find the Organ's pool). Places come one after another, and the last keeps its mark.
 func test_every_town_item_points_at_its_thing() -> void:
 	var map := WorldMapData.from_file("res://data/districts/wickwater.json")
-	for it in ReviewList.items():
+	for it in ReviewList.items(true):
 		var j: Dictionary = it.get("jump", {})
 		if String(j.get("scene", ReviewList.WORLD)) != ReviewList.WORLD:
 			continue
@@ -215,7 +221,7 @@ func test_people_to_meet_are_marked() -> void:
 	var story := FileAccess.get_file_as_string("res://lines/story_3d.txt")
 	var marked := func() -> Array:
 		return map.quest_markers().filter(func(m: Dictionary) -> bool: return m["quest"] == QuestNudge.PEOPLE)
-	for it in ReviewList.items():
+	for it in ReviewList.items(true):
 		var people: Dictionary = (it.get("jump", {}) as Dictionary).get("people", {})
 		if people.is_empty():
 			continue

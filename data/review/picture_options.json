@@ -1,7 +1,7 @@
 {
 	"no": 207,
 	"who": "me",
-	"stop": "title",
+	"stop": "menus",
 	"title": "Picture quality in Options, and quicker trips back into town",
 	"look": ["Options, Picture: step Picture quality from Low to Max. Does each step look right, in town too?", "Play a minigame and come back. Is the wait shorter, with the grass already up round Pip?", "Walk close to a few houses, barrels and villagers. Do they look as crisp as before?"],
 	"card": "THE-306", "added": "2026-12-25", "order": 5,
