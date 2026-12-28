@@ -6,3 +6,6 @@ versions; `now.py` renders today's babble, `qwen.py` Qwen3-TTS (pip `qwen-tts`, 
 
 Second round: `lib.py` makes a nonsense library with Qwen3-TTS VoiceDesign (per voice and mood), `mid.py` chops it into
 1 to 4 syllable chunks and babbles the lines from those (options 3a and 3b on the page).
+
+Take two (option 3): `lib2.py` clones one voice per character for 20 clips each, `mid2.py` uses every chunk once and
+holds pitch near that voice. The first try used a new VoiceDesign voice per clip, so lines jumped between voices.
