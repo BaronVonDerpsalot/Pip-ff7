@@ -1,0 +1,11 @@
+{"format": 1, "id": "stand_in", "town": "tidesend", "name": "Next door (stand-in)", "size": [130, 120],
+ "shapes": [
+  {"id": "pond", "layer": "water", "name": "A pond", "smooth": true, "pts": [[66, 74], [84, 66], [100, 76], [96, 94], [76, 96]]},
+  {"id": "rise", "layer": "high", "name": "A rise", "h": 4, "smooth": true, "pts": [[60, -20], [64, 18], [100, 28], [150, 20], [150, -20]]},
+  {"id": "green", "layer": "space", "name": "The green", "smooth": false, "pts": [[54, 46], [78, 44], [80, 60], [56, 62]]}
+ ],
+ "ways": [
+  {"id": "w0", "name": "Way in", "kind": "street", "w": 6, "tide": "", "houses": 1, "pts": [[0, 52], [30, 50], [56, 54]]},
+  {"id": "w1", "name": "Round the pond", "kind": "street", "w": 5, "tide": "", "houses": 1, "pts": [[78, 54], [112, 60], [112, 98], [80, 106], [54, 90], [60, 60]]}
+ ],
+ "pins": [{"id": "xDivide", "kind": "exit", "name": "The Divide", "x": 0, "y": 52}]}

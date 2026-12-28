@@ -20,6 +20,8 @@ static var party_stats := {}
 ## Each villager's own flags: npc id -> {flag: value}. Villager sets "seen" (a swirl-eyed one on screen), "met"
 ## (Pip came close enough to talk), "talked" (how many conversations) and "woken". Story code can add its own.
 static var npcs := {}
+## What each town built on the map tool remembers of its own: name -> plain data (DivideQuest, KartMemory, tidesend.gd).
+static var towns := {}
 
 static var _played_before := 0.0
 static var _since_msec := Time.get_ticks_msec()
@@ -109,6 +111,7 @@ static func to_dict() -> Dictionary:
 		"visited": visited.keys(),
 		"woken": Villager._woken.keys(),
 		"npcs": npcs.duplicate(true),
+		"towns": towns.duplicate(true),
 		"quests": QuestLog.to_dict(),
 		"play_seconds": play_seconds(),
 		"pebbles": pebbles,
@@ -128,6 +131,7 @@ static func from_dict(data: Dictionary) -> void:
 	for key: String in data.get("woken", []):
 		Villager._woken[key] = true
 	npcs = (data.get("npcs", {}) as Dictionary).duplicate(true)
+	towns = (data.get("towns", {}) as Dictionary).duplicate(true)
 	QuestLog.from_dict(data.get("quests", {}) as Dictionary)
 	QuestLog.refresh(true)
 	_played_before = float(data.get("play_seconds", 0.0))

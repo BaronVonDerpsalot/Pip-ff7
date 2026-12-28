@@ -26,18 +26,24 @@ var tune: DivideMusic                ## the song the two banks have half each of
 var race: KartTown                   ## the kart race, its starter and the winner's flags (THE-357)
 
 
-func _ready() -> void:
-	super()
+func _raise() -> void:
+	await super()
 	race = KartTown.new()
 	race.town = self
 	add_child(race)
+	await _breath()
 	if _peopled():
 		folk = DivideFolk.new(self)
 		folk.played.connect(race.talked)
 		add_child(folk)
+		while not folk.settled:
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
 		quest = DivideQuest.new(self, folk)
 		folk.quest = quest
 		add_child(quest)
+		await _breath()
 		folk.played.connect(func(_id: String) -> void: quest.keep())
 		_as_he_left_it()
 		tune = DivideMusic.new(self)
@@ -135,7 +141,7 @@ func _physics_process(delta: float) -> void:
 
 ## The levers have moved it, or a race has: while the quest needs the water somewhere, there it goes.
 func _tide_level() -> float:
-	return DivideQuest.STUCK if ground.tide == "mid" and quest != null and quest.stuck() else super()
+	return DivideQuest.STUCK if ground.tide == "mid" and quest != null and quest.stuck() else float(TownGround.LEVELS[ground.tide])
 
 
 func _hint_words() -> String:
@@ -197,11 +203,34 @@ func free_gate(on: bool) -> void:
 
 
 func set_tide(to: String, at_once := false) -> void:
-	if quest != null and not folk.away and quest.tide() != "":
-		to = quest.tide()
-	super(to, at_once)
+	super(tide_wanted(to), at_once)
 	if folk != null and not held:
 		folk.tide_moved()
+
+
+func tide_wanted(now: String) -> String:
+	return quest.tide() if quest != null and not folk.away and quest.tide() != "" else now
+
+
+## Tad's evening belongs to this district: it is dusk here and nowhere else.
+func kept_in() -> String:
+	return "It's getting dark. Not tonight." if quest != null and quest.tad.evening() else ""
+
+
+func at_ease() -> bool:
+	return super() and folk != null and not folk.talking and not folk._farting and not folk.away and race.building == null
+
+
+func wake(from: Dictionary) -> void:
+	super(from)
+	folk.firefly.visible = true
+	folk.firefly.jump_to(pip.look.global_position + Vector3(0.7, 1.6, 0.4))
+
+
+func fall_asleep() -> void:
+	quest.keep()
+	folk.firefly.visible = false   # she goes where he goes
+	super()
 
 
 ## `--check=folk`: the people. `--check=quest`: the Jammed Gate, in several orders. The roads and the rest are grey_town.gd's.

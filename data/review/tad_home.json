@@ -13,7 +13,7 @@
 	"added": "2026-12-28",
 	"order": 26,
 	"jump": {
-		"scene": "res://scenes/grey/the_divide.tscn",
+		"scene": "res://scenes/grey/tidesend.tscn",
 		"flags": {
 			"tad_measured": true,
 			"tad_bed": true

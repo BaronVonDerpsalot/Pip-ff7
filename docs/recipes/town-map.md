@@ -25,7 +25,7 @@ anything. `versions/` holds the copies he kept by name. `maps/divide.json` stays
 2. `godot --headless --path . res://scenes/grey/the_divide.tscn -- --check` walks every road at every tide and with the gate freed: must say PASS all (about a minute; `--check=low,mid`,
    `--check=high,freed` and `--check=rest` side by side are quicker, with `--fixed-fps 60` before `--path`).
    `-- --shot=<dir>` under `xvfb-run` takes twelve pictures.
-3. In the game: F1, Fights and minigames, "The Divide". Talk turns the tide, frees the gate at either end, and rides the ferry.
+3. In the game: F1, Fights and minigames, "The Divide" (that opens `tidesend.tscn`, with the next district joined on: `district-joins.md`). Talk turns the tide, frees the gate at either end, and rides the ferry.
 
 `scripts/towns/town_ground.gd` answers how high the ground is and where Pip may walk, for any drawn shape and any tide; `scripts/towns/grey_town.gd`
 is the scene in plain grey, and `tidesend_town.gd` dresses it (`tidesend-look.md`). It is separate from the town builder (`town-builder.md`) on purpose, so nothing in Wickwater changed. The builder takes `TownGround` over

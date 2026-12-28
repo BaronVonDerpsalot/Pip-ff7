@@ -17,6 +17,7 @@ var grass: TownGrass
 var sounds: PlaceSounds
 var _paint_ground: ShaderMaterial
 var _boards: PlankWays
+var _sea: MeshInstance3D             ## the water beyond the drawn ground
 
 
 ## What PlankHouses is told: {"homes": {model: Rect2}, "blocks", "folder", "models", "apart"}.
@@ -40,12 +41,20 @@ func _town() -> TownGround:
 	return g
 
 
-func _ready() -> void:
-	super()
+func _raise() -> void:
+	await super()
 	grass = TownGrass.new(ground)
 	add_child(grass)
-	grass.tick(Vector2(pip.position.x, pip.position.z), 250000)
+	if gently:
+		for j in ground.joins:   # where he will come in; the rest grows once he is here
+			while not grass.grown(j["at"]):
+				await _breath()
+				grass.tick(j["at"], 1500)
+	else:
+		grass.tick(Vector2(pip.position.x, pip.position.z), 250000)
+	await _breath()
 	_build_sounds()
+	await _breath()
 
 
 func _light() -> void:
@@ -75,8 +84,11 @@ func _stand_houses() -> PlankHouses:
 	var kit := PlankHouses.new(ground, PlankHouses.KIT, {"tide_mark": TIDE_MARK}.merged(_house_rules()))
 	_boards = PlankWays.new(ground, kit.rows)
 	dressing = TownDressing.new(ground, kit, _dressing_rules())
-	add_child(dressing)
 	return kit
+
+
+func _housed() -> void:
+	add_child(dressing)
 
 
 # --- The ground and what lies on it -----------------------------------------------------------------------------------------------------
@@ -85,8 +97,11 @@ func _dress_land(mi: MeshInstance3D) -> void:
 	_paint_ground = ShaderMaterial.new()
 	_paint_ground.shader = GROUND
 	_paint_ground.set_shader_parameter("paint", PAINT)
-	mi.mesh = ground.painted_ground()
 	mi.material_override = _paint_ground
+
+
+func _land_mesh() -> ArrayMesh:
+	return ground.painted_ground()
 
 
 func _dress_space(mi: MeshInstance3D, s: Dictionary) -> void:
@@ -143,6 +158,11 @@ func _build_water() -> void:
 	_water.material_override = m
 	_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_water)
+	_sea = MeshInstance3D.new()
+	_sea.mesh = ground.sea_mesh()
+	_sea.material_override = m
+	_sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_water.add_child(_sea)
 
 
 ## The tide bell, past the Bell Quay road: the whole of Tidesend steers by it.
@@ -161,14 +181,34 @@ func _build_signs() -> void:
 func _after_tide() -> void:
 	super()
 	_paint_ground.set_shader_parameter("level", ground.level)
-	dressing.tide_moved()
+	if dressing != null:
+		dressing.tide_moved()
 
 
 func _process(delta: float) -> void:
 	super(delta)
-	dressing.tick(clampf(_dist - 1.2, 4.0, 14.0))
+	if dressing != null:
+		dressing.tick(clampf(_dist - 1.2, 4.0, 14.0))
 	if grass != null:
 		grass.tick(Vector2(pip.position.x, pip.position.z))
+
+
+# --- Next door ------------------------------------------------------------------------------------------------------------------------------
+
+## Only the district Pip is in has the open sea round it, and leaves out where its neighbour lies.
+func sea_round(neighbour: Rect2) -> void:
+	_sea.mesh = ground.sea_mesh(neighbour)
+
+
+func _tuck() -> void:
+	super()
+	if _sea != null:
+		_sea.visible = false
+
+
+func _untuck() -> void:
+	super()
+	_sea.visible = true
 
 
 # --- Sounds -----------------------------------------------------------------------------------------------------------------------------------

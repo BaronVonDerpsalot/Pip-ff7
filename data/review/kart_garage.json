@@ -14,7 +14,7 @@
 	"added": "2026-12-27",
 	"order": 25,
 	"jump": {
-		"scene": "res://scenes/grey/the_divide.tscn",
+		"scene": "res://scenes/grey/tidesend.tscn",
 		"flags": {
 			"kart_part_bathtub": true,
 			"kart_part_boat": true,

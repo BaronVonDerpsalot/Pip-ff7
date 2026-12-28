@@ -18,6 +18,12 @@ const LIFT := 0.06           ## paving stands this far proud of the ground
 const END := 3.0             ## and none for this far at each end, to walk on from the side
 const RAIL := 0.7            ## a raised path has rails this high
 const WET := 0.6             ## Pip may stand this far over the shoreline
+const TILE := 32             ## metres a side of one solid piece of the ground
+
+## The shape of a way through to the next district (docs/recipes/district-joins.md), for any number a join leaves out. Both districts work
+## the seam out from these alone, so each can be built without the other. `half`: metres from the middle to where the banks start; `rise`: how far the
+## road climbs on its way to the seam; `bank` and `run`: how high the banks are, over how many metres; `keep`: how far to each side the banks go on.
+const PASS := {"half": 5.0, "rise": 2.4, "bank": 8.0, "run": 3.5, "keep": 16.0}
 
 var data: Dictionary
 var size: Vector2
@@ -28,6 +34,7 @@ var ways: Array[Dictionary] = []
 var spaces: Array[Dictionary] = []
 var pins: Array[Dictionary] = []
 var houses: Array[Dictionary] = []   ## {c, w, d, a, h, name}
+var joins: Array[Dictionary] = []    ## the ways through to other districts: PASS, with {exit, at, out, along}
 var _nx := 0
 var _nz := 0
 var _height := PackedFloat32Array()
@@ -37,15 +44,79 @@ var _lane := PackedFloat32Array()    ## metres inside the nearest street; negati
 var _bins := {}
 
 
-static func read(id: String) -> TownGround:
+## `through`: the exits that lead into another district here and now, each {exit, and any of PASS}. The rest stop at the map's edge.
+static func read(id: String, through: Array = []) -> TownGround:
 	var g := TownGround.new()
+	g._through = through
 	g._take(JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/%s.json" % id)) as Dictionary)
 	return g
+
+
+var _through: Array = []
+
+
+## Which side of the map each way through is on.
+func _find_joins(d: Dictionary) -> void:
+	for t: Dictionary in _through:
+		for p: Dictionary in d["pins"]:
+			if p["id"] == t["exit"]:
+				var at := Vector2(p["x"], p["y"])
+				var out := Vector2.LEFT
+				var near := at.x
+				for side: Array in [[size.x - at.x, Vector2.RIGHT], [at.y, Vector2.UP], [size.y - at.y, Vector2.DOWN]]:
+					if side[0] < near:
+						near = side[0]
+						out = side[1]
+				var j := PASS.merged(t, true)
+				j["at"] = at + out * near
+				j["out"] = out
+				j["along"] = out.orthogonal()
+				joins.append(j)
+
+
+func join(exit: String) -> Dictionary:
+	for j in joins:
+		if j["exit"] == exit:
+			return j
+	return {}
+
+
+## Metres past the map's edge on the way through, and metres to the side of its middle.
+static func into(j: Dictionary, p: Vector2) -> Vector2:
+	var d: Vector2 = p - (j["at"] as Vector2)
+	return Vector2(d.dot(j["out"]), absf(d.dot(j["along"])))
+
+
+## The way through p is on, past the map's edge and between the banks, or {}.
+func passing(p: Vector2) -> Dictionary:
+	for j in joins:
+		var d := into(j, p)
+		if d.x > -0.5 and d.x < MARGIN + 4.0 and d.y < float(j["half"]) + 0.6:
+			return j
+	return {}
+
+
+## The hills round the map, cut down to a road between two banks. At the seam it is the same whichever side it is seen from.
+func _cut(j: Dictionary) -> void:
+	var half: float = j["half"]
+	var far: float = half + float(j["run"]) + float(j["keep"])
+	for z in _nz:
+		for x in _nx:
+			var d := into(j, Vector2(x - MARGIN, z - MARGIN))
+			if d.x <= 0.0 or d.y >= far:
+				continue
+			var i := z * _nx + x
+			var deep := smoothstep(0.0, 8.0, d.x) * (1.0 - smoothstep(far - 12.0, far, d.y))
+			var bank := float(j["bank"]) * smoothstep(half, half + float(j["run"]), d.y)
+			_height[i] = lerpf(_height[i], LAND + float(j["rise"]) * smoothstep(0.0, MARGIN, d.x) + bank, deep)
+			if deep > 0.3:
+				_water[i] = minf(_water[i], -8.0)
 
 
 func _take(d: Dictionary) -> void:
 	data = d
 	size = Vector2(d["size"][0], d["size"][1])
+	_find_joins(d)
 	_nx = int(size.x) + MARGIN * 2 + 1
 	_nz = int(size.y) + MARGIN * 2 + 1
 	_water = _blank()
@@ -71,7 +142,14 @@ func _take(d: Dictionary) -> void:
 		for p: Dictionary in d["pins"]:   # the roads out run on past the edge, for looks: Pip stops at the map's edge
 			if p["kind"] == "exit":
 				var e := Vector2(p["x"], p["y"])
-				if line[0].distance_to(e) < 3.0:
+				var j := join(p["id"])
+				if not j.is_empty():   # and one that leads somewhere goes straight to the seam
+					var seam: Vector2 = (j["at"] as Vector2) + (j["out"] as Vector2) * MARGIN
+					if line[0].distance_to(e) < 3.0:
+						line.insert(0, seam)
+					elif line[-1].distance_to(e) < 3.0:
+						line.append(seam)
+				elif line[0].distance_to(e) < 3.0:
 					line.insert(0, line[0] + (line[0] - line[1]).normalized() * OUT)
 				elif line[-1].distance_to(e) < 3.0:
 					line.append(line[-1] + (line[-1] - line[-2]).normalized() * OUT)
@@ -96,6 +174,8 @@ func _take(d: Dictionary) -> void:
 			if out > 0.0:
 				y += pow(out, 1.3) * 0.1 * smoothstep(0.0, 6.0, -wet)
 		_height[i] = y
+	for j in joins:
+		_cut(j)
 	for p: Dictionary in d["pins"]:
 		pins.append(p)
 		if p["kind"] == "building":
@@ -405,7 +485,9 @@ func stand(p: Vector2, from := INF) -> float:
 
 ## May Pip stand here now? Anywhere on land, and over water only on a way or a space.
 func can_walk(p: Vector2, from := INF) -> bool:
-	if p.x < 0.3 or p.y < 0.3 or p.x > size.x - 0.3 or p.y > size.y - 0.3 or house_at(p, 0.35) >= 0:
+	if (p.x < 0.3 or p.y < 0.3 or p.x > size.x - 0.3 or p.y > size.y - 0.3) and passing(p).is_empty():
+		return false
+	if house_at(p, 0.35) >= 0:
 		return false
 	if from < INF:
 		for w in ways:
@@ -452,6 +534,27 @@ func way(id_or_name: String) -> Dictionary:
 # --- Drawing it, plain --------------------------------------------------------------------------------------------------------
 
 func ground_mesh() -> ArrayMesh:
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _ground_arrays())
+	return m
+
+
+## The ground's triangles in squares of TILE metres, so that making it solid can be spread over several frames.
+func ground_faces() -> Array[PackedVector3Array]:
+	var out: Array[PackedVector3Array] = []
+	for z0 in range(0, _nz - 1, TILE):
+		for x0 in range(0, _nx - 1, TILE):
+			var f := PackedVector3Array()
+			for z in range(z0, mini(z0 + TILE, _nz - 1)):
+				for x in range(x0, mini(x0 + TILE, _nx - 1)):
+					var i := z * _nx + x
+					for j: int in [i, i + 1, i + _nx, i + 1, i + _nx + 1, i + _nx]:
+						f.append(Vector3(j % _nx - MARGIN, _height[j], j / _nx - MARGIN))
+			out.append(f)
+	return out
+
+
+func _ground_arrays() -> Array:
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
@@ -475,12 +578,12 @@ func ground_mesh() -> ArrayMesh:
 			for j: int in [i, i + 1, i + _nx, i + 1, i + _nx + 1, i + _nx]:
 				idx[k] = j
 				k += 1
-	return _mesh(v, n, c, idx)
+	return _arrays(v, n, c, idx)
 
 
 ## The same ground, with metres inside the nearest lane in UV.x for the painted look (tidesend_ground.gdshader).
 func painted_ground() -> ArrayMesh:
-	var a := ground_mesh().surface_get_arrays(0)
+	var a := _ground_arrays()
 	var lanes := _lanes()
 	var uv := PackedVector2Array()
 	uv.resize(lanes.size())
@@ -507,8 +610,8 @@ func painted(mesh: ArrayMesh) -> ArrayMesh:
 
 
 ## The water's surface at height 0, wherever there is any: UV.x is metres from the shore and UV.y the height of the bed under it.
-## Beyond the drawn ground it runs on to the haze as four great sheets.
-func water_mesh(out := 900.0) -> ArrayMesh:
+## Beyond the drawn ground it is sea_mesh's.
+func water_mesh() -> ArrayMesh:
 	const EACH := 2
 	var v := PackedVector3Array()
 	var uv := PackedVector2Array()
@@ -526,35 +629,58 @@ func water_mesh(out := 900.0) -> ArrayMesh:
 					uv.append(Vector2(minf(_water[i], 12.0) if _isle[i] < 0.0 else -_isle[i], _height[i]))
 			for k: int in [0, 1, 2, 0, 2, 3]:
 				idx.append(at[cell[k]])
-	var x1 := float((_nx - 1) / EACH * EACH - MARGIN)
-	var z1 := float((_nz - 1) / EACH * EACH - MARGIN)
-	for r: Rect2 in [Rect2(-out, -out, out * 2.0 + x1, out - MARGIN), Rect2(-out, z1, out * 2.0 + x1, out), Rect2(-out, -MARGIN, out - MARGIN, z1 + MARGIN), Rect2(x1, -MARGIN, out, z1 + MARGIN)]:
-		var n := v.size()
-		for q: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
-			v.append(Vector3(q.x, 0.0, q.y))
-			uv.append(Vector2(12.0, BED))
-		for k: int in [0, 1, 2, 0, 2, 3]:
-			idx.append(n + k)
+	return _wet_mesh(v, uv, idx)
+
+
+## The sea beyond the drawn ground, on to the haze: great sheets round it, and round `hole`, where the next district lies.
+func sea_mesh(hole := Rect2(), out := 900.0) -> ArrayMesh:
+	const EACH := 2
+	var own := Rect2(-MARGIN, -MARGIN, (_nx - 1) / EACH * EACH, (_nz - 1) / EACH * EACH)
+	var xs: Array[float] = [-out, own.position.x, own.end.x, own.end.x + out]
+	var zs: Array[float] = [-out, own.position.y, own.end.y, own.end.y + out]
+	if hole.has_area():
+		xs.append_array([hole.position.x, hole.end.x])
+		zs.append_array([hole.position.y, hole.end.y])
+	xs.sort()
+	zs.sort()
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for i in xs.size() - 1:
+		for k in zs.size() - 1:
+			var r := Rect2(xs[i], zs[k], xs[i + 1] - xs[i], zs[k + 1] - zs[k])
+			if not r.has_area() or own.has_point(r.get_center()) or hole.has_point(r.get_center()):
+				continue
+			var n := v.size()
+			for q: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+				v.append(Vector3(q.x, 0.0, q.y))
+				uv.append(Vector2(12.0, BED))
+			for c: int in [0, 1, 2, 0, 2, 3]:
+				idx.append(n + c)
+	return _wet_mesh(v, uv, idx)
+
+
+func _wet_mesh(v: PackedVector3Array, uv: PackedVector2Array, idx: PackedInt32Array) -> ArrayMesh:
+	var m := ArrayMesh.new()
+	if v.is_empty():
+		return m
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = v
 	a[Mesh.ARRAY_TEX_UV] = uv
 	a[Mesh.ARRAY_INDEX] = idx
-	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	return m
 
 
-func _mesh(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, idx: PackedInt32Array) -> ArrayMesh:
+func _arrays(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, idx: PackedInt32Array) -> Array:
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = v
 	a[Mesh.ARRAY_NORMAL] = n
 	a[Mesh.ARRAY_COLOR] = c
 	a[Mesh.ARRAY_INDEX] = idx
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	return m
+	return a
 
 
 ## A floating way that never has to be built again: it stands at the middle tide, and each corner's UV says how far it is

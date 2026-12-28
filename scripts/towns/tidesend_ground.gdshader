@@ -5,6 +5,7 @@ render_mode cull_disabled, specular_disabled;
 // are one painting, on the ground and on the lane's own strip alike. `paint` is tools/plank_kit/ground_paint.py's.
 
 uniform sampler2D paint : filter_linear_mipmap, repeat_enable;
+uniform vec2 home = vec2(0.0);       // where the town's own corner is: the paint goes with the town when it is moved (tidesend.gd)
 uniform float level = 0.0;           // where the water is now
 uniform float high_tide = 0.75;
 uniform vec3 grass_deep : source_color = vec3(0.32, 0.39, 0.25);
@@ -26,7 +27,7 @@ varying vec3 world;
 varying float up;
 
 void vertex() {
-	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - vec3(home.x, 0.0, home.y);
 	up = abs(NORMAL.y);
 }
 

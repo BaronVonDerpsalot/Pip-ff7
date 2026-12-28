@@ -24,6 +24,7 @@ var turned := false                      ## the tide has turned since he came
 var flooded := false
 var _blocks := {}                        ## block model -> {node, trail}
 var _arrived := false
+var settled := false                      ## everybody is here
 var _bribe_ready := INF
 var _swirl: MeshInstance3D
 var _flash := OmniLight3D.new()
@@ -53,14 +54,15 @@ func _ready() -> void:
 		_blocks[c["model"]]["trail"] = c["trail"]
 	_make_swirl()
 	bridge_moved()
-	_cousins()
-	_landing()
-	_fifteen()
-	_far_bank()
+	for part: Callable in [_cousins, _landing, _fifteen, _far_bank]:
+		await part.call()
+	await town.call("_breath")
 	person("tad", TAD, TadDay.stops(self))["gone"] = true
+	await town.call("_breath")
 	var long_ones := (town.get("_houses") as PlankHouses).climbs.filter(func(c: Dictionary) -> bool: return c["model"] == "longhouse")
 	add_upstairs(long_ones, 2)
 	add(STRANGERS)
+	settled = true
 
 
 ## The gate has come down, or jammed again: the town talks about something else.
@@ -237,10 +239,14 @@ const TAD := {"creature": "tad", "height": Tad.TALL, "scale": 1.0}   ## what he 
 
 func _cousins() -> void:
 	var over := Vector2(150, 190)
+	await town.call("_breath")
 	person("archduke", DUKE, [_stop(Vector2(70, 204), ARRIVE, "talk_hip", 40.0), _stop(Vector2(76, 194), over, "argue", 30.0), _stop(Vector2(62, 188), over, STAND, 30.0)])
+	await town.call("_breath")
 	person("archduke_servant", DUKES_MAN, [_stop(Vector2(72.6, 203.4), Vector2(66, 206), STAND, 42.0), _stop(Vector2(74, 197), Vector2(76, 194), STAND, 30.0), _stop(Vector2(60.5, 190), Vector2(62, 188), STAND, 30.0)])["side"] = "west"
 	var west := Vector2(80, 190)
+	await town.call("_breath")
 	person("duchess", DUCHESS, [_stop(Vector2(151, 200), Vector2(100, 215), "talk_hip", 40.0), _stop(Vector2(151, 188), west, "argue", 30.0), _stop(Vector2(153, 174), west, STAND, 30.0)])
+	await town.call("_breath")
 	person("duchess_servant", DUCHESSS_MAID, [_stop(Vector2(153, 201.5), Vector2(151, 200), STAND, 42.0), _stop(Vector2(153, 190), Vector2(151, 188), STAND, 30.0), _stop(Vector2(155, 175.5), Vector2(153, 174), STAND, 30.0)])["side"] = "east"
 
 
@@ -264,12 +270,16 @@ func _landing() -> void:
 	_box(Vector3(1.8, 0.74, 0.44), WOOD, Vector3(0, 0.37, 0), Vector3.ZERO, c)
 	_box(Vector3(0.4, 0.05, 0.3), CHALK, Vector3(-0.45, 0.85, 0.02), Vector3(0, 0.2, 0), c)   # his book, "Weather"
 	_pole(0.07, 0.06, 0.12, Color("394a6b"), Vector3(-0.1, 0.89, -0.1), Vector3.ZERO, c)
+	await town.call("_breath")
 	person("tolliver", TOLLIVER, [_stop(door + out * 2.35, desk + out, STAND)])["reach"] = 1.0
 	var side := out.orthogonal()
+	await town.call("_breath")
 	person("bribe_west", DUKES_MAN, [_stop(desk + side * 5.0 + out * 1.0, desk, STAND)])["side"] = "west"
+	await town.call("_breath")
 	person("bribe_east", DUCHESSS_MAID, [_stop(desk - side * 5.0 + out * 1.4, desk, STAND)])["side"] = "east"
 	# the ferry
 	var line: PackedVector2Array = ground.way("ferry")["line"]
+	await town.call("_breath")
 	person("dilly", DILLY, [_ferry_stop(line[0], line[-1])])
 
 
@@ -316,6 +326,7 @@ func _fifteen() -> void:
 	const T := "tenement"
 	var node: Node3D = _blocks[T]["node"]
 	# Nettle and the washing, one floor up
+	await town.call("_breath")
 	person("nettle", NETTLE,
 			[_up(T, -1.35, 2.67, 2.25, -1.4, "pick_high", 26.0), _up(T, -3.0, 2.68, 2.35, 2.9, "scratch", 14.0)])
 	var rope := Vector3(-3.24, 4.05, 2.02)
@@ -332,12 +343,14 @@ func _fifteen() -> void:
 	washing_is(false)
 	# the Sopwells, and the chalk line between them: over the boards, up the wall and across the clock
 	const LINE := -2.45
+	await town.call("_breath")
 	person("orrin", ORRIN,
 			[_up(T, LINE - 0.75, 4.88, 2.3, 0.35, STAND, 70.0), _up(T, LINE - 0.95, 4.88, 2.35, 0.1, "headache", 30.0)])
 	var home := _up(T, LINE + 0.75, 4.88, 2.25, -0.35, "talk", 70.0)
 	var out_at := _up(T, -0.4, 2.67, 2.3, -1.5, "talk", 45.0)
 	out_at["path"] = _by_stairs(T, home["at"], out_at["at"])
 	home["path"] = _by_stairs(T, out_at["at"], home["at"])
+	await town.call("_breath")
 	person("maudie", MAUDIE, [home, out_at])
 	_box(Vector3(0.07, 0.02, 1.25), CHALK, Vector3(LINE, 4.90, 2.46), Vector3(0, 0.05, 0), node)
 	_box(Vector3(0.07, 1.9, 0.02), CHALK, Vector3(LINE, 5.83, 1.9), Vector3(0, 0, 0.02), node)
@@ -347,6 +360,7 @@ func _fifteen() -> void:
 	_box(Vector3(0.03, 0.12, 0.02), Color("2b2622"), Vector3(LINE + 0.05, 6.24, 2.0), Vector3(0, 0, -1.4), node)
 	# Reader Plashett, in the bath
 	var bath := Vector3(-3.55, 7.12, 2.45)
+	await town.call("_breath")
 	person("plashett", PLASHETT, [_up(T, bath.x, bath.y + 0.05, bath.z - 0.05, 1.2, "sit_floor")])["reach"] = 0.4
 	for r: Array in [[0.62, 0.0, 0.5, Color("b9c3c4")], [0.66, 0.5, 0.06, Color("8f9a9c")]]:
 		var tub := _pole(float(r[0]) - 0.06, r[0], r[2], r[3], bath + Vector3(0, float(r[1]) + float(r[2]) * 0.5, 0), Vector3.ZERO, node)
@@ -366,12 +380,14 @@ func _fifteen() -> void:
 		var a := i * 2.4
 		_thing(ball, Color("f4fbfb"), bath + Vector3(sin(a) * 0.45, 0.43, cos(a) * 0.3), Vector3.ZERO, node)
 	# Captain Oakes and her telescope, at the end of the top floor
+	await town.call("_breath")
 	person("oakes", OAKES, [_up(T, -3.75, 9.32, 2.3, 0.5, STAND)])
 	var foot := Vector3(-3.45, 9.32, 2.86)
 	for k in 3:
 		_pole(0.025, 0.02, 1.0, WOOD, foot + Vector3(sin(TAU * k / 3.0) * 0.14, 0.45, cos(TAU * k / 3.0) * 0.14), Vector3(-cos(TAU * k / 3.0) * 0.28, 0, sin(TAU * k / 3.0) * 0.28), node)
 	_pole(0.055, 0.08, 0.75, Color("c79a3f"), foot + Vector3(0, 1.0, 0.0), Vector3(PI * 0.5 + 0.18, 0.4, 0), node)
 	# Pell, over the edge of the roof
+	await town.call("_breath")
 	var pell := person("pell", PELL, [_up(T, -0.6, 11.35, 2.75, 0.0, "sit_talk")])
 	pell["over"] = 3.0
 	pell["reach"] = 0.6
@@ -385,6 +401,7 @@ func _fifteen() -> void:
 
 func _far_bank() -> void:
 	var at := Vector2(173, 148.7)
+	await town.call("_breath")
 	person("cuthbert", CUTHBERT, [_stop(at, at + Vector2(0.3, -1.6), "pick_high", 20.0), _stop(at + Vector2(-2.6, 0.2), at + Vector2(-3, 6), "look_about", 14.0)])
 	var spot := at + Vector2(0.3, -1.5)
 	_board("OLDER THAN THAT ONE", _on(spot), _towards(spot, at + Vector2(0, 3)), 1.9)
@@ -402,6 +419,7 @@ func _far_bank() -> void:
 		var x := (-0.62 if i % 2 == 0 else 0.62) + 0.06 * sin(i * 3.0)
 		var spot3 := _in(W, x, clampf(0.45 * (5.55 - z) / 1.45, 0.05, 0.47), z)
 		var small := {"creature": "tadpole" if i == 8 else "frog", "height": 0.42 + 0.05 * (i % 4), "hue": [0.9, 0.95, 0.0, 0.86, 0.03][i % 5]}
+		await town.call("_breath")
 		var n := person("mudges" if first else "mudge_%d" % i, small, [{"at": spot3, "turn": (_blocks[W]["node"] as Node3D).rotation.y + 0.25 * sin(i * 2.0), "clip": ["sit", "sit_talk", "sit_clap", "sit"][i % 4]}])
 		n["mudge"] = true
 		n["small"] = true
