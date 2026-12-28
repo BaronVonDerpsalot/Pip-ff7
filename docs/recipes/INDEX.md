@@ -93,6 +93,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | switch branches on the Windows PC | `branch-picker.md` |
 | compare a batch of generated style samples | `style-browser.md` (the browser is retired; its gotchas still apply) |
 | change photo mode, Pip's album, his captions or the stats page | `photo-and-stats.md` |
+| change how loud anything is against the rest, who may speak over whom, make somebody call out to Pip, or add a voice | `sound-mix.md` |
 | sound, stems, music | `music.md`, `stems.md` |
 | make music react to the game, or pick which tracks are worth using as stems | `../plans/stems.md` |
 | crowd or ambient sound that follows the villagers | `crowd-ambience.md` |

@@ -12,11 +12,17 @@ const MAX_UNITS := 24
 
 static var _presets: Dictionary = {}
 static var _aliases: Dictionary = {}  # speaker name -> voice (presets.json "aliases")
+static var _levels: Dictionary = {}  # "mole/grumpy" -> dB that evens the voices out (tools/voice/level_banks.py)
 static var _banks: Dictionary = {}  # "mole/grumpy" -> {"stream": AudioStream, "units": Array}
 
 var _players: Array[AudioStreamPlayer] = []  # two, so each run fades out under the start of the next
 var _tweens: Array[Tween] = [null, null]
+var _dbs: Array[float] = [0.0, 0.0]
 var _next := 0
+var _speaking := false
+
+## Who gives way to whom, and how far the music sinks (SoundMix).
+var rank := SoundMix.Rank.OWN
 var _run := 0  # bumped on every say/stop, so an older line's timers give up
 
 const FADE_IN := 0.03
@@ -52,6 +58,9 @@ func say(speaker: String, text: String, mood := "") -> void:
 		bank = _bank(character, str(preset.get("mood", "neutral")))
 	if bank.is_empty() or bank.units.is_empty():
 		return
+	if not SoundMix.take(self):
+		return   # somebody more important is speaking: the words are up, and that will do
+	_speaking = true
 	var keep := _bank(character, "keep")
 	var rate := float(preset.get("rate", 1.0))
 	var run := _run
@@ -59,7 +68,7 @@ func say(speaker: String, text: String, mood := "") -> void:
 		if part.kept != "":
 			var unit := _kept_unit(keep, part.kept)
 			if not unit.is_empty():
-				var length := _play(keep.stream, unit.s, unit.e, 1.0)
+				var length := _play(keep, unit.s, unit.e, 1.0)
 				await get_tree().create_timer(length + 0.1 / rate).timeout
 				if run != _run or not is_inside_tree():
 					return
@@ -70,7 +79,7 @@ func say(speaker: String, text: String, mood := "") -> void:
 				for unit in _pick_phrases(bank.units, clause.letters * 0.075 / rate, clause.end == "?"):
 					if run != _run or not is_inside_tree():
 						return
-					var length := _play(bank.stream, unit.s, unit.e, randf_range(0.97, 1.03))
+					var length := _play(bank, unit.s, unit.e, randf_range(0.97, 1.03))
 					await get_tree().create_timer(length + 0.1 / rate).timeout
 			else:
 				for r in _plan(bank.units, clampi(roundi(clause.letters * SYLLABLES_PER_LETTER), 1, MAX_UNITS), clause.end):
@@ -81,11 +90,13 @@ func say(speaker: String, text: String, mood := "") -> void:
 					# A run ending a recorded phrase keeps its natural tail; one stopping mid-phrase fades
 					# out over the start of the next syllable instead of cutting at the dip.
 					var end: float = last.get("phrase_end", last.e) if last.get("last", false) else last.e + FADE_OUT * 0.5
-					var length := _play(bank.stream, first.s, end, randf_range(0.97, 1.03))
+					var length := _play(bank, first.s, end, randf_range(0.97, 1.03))
 					await get_tree().create_timer(maxf(0.05, length - OVERLAP / rate)).timeout
 			if run != _run or not is_inside_tree():
 				return
 			await get_tree().create_timer({",": 0.14, ";": 0.18, ":": 0.18}.get(clause.end, 0.28) / rate).timeout
+	if run == _run:
+		_speaking = false
 
 
 ## The text shown to the player: `text` without the braces that mark kept words.
@@ -99,12 +110,19 @@ func react(character: String, kind: String) -> void:
 	var bank := _bank(character, kind)
 	if bank.is_empty() or bank.units.is_empty():
 		return
+	if not SoundMix.take(self):
+		return
 	var unit: Dictionary = bank.units.pick_random()
-	_play(bank.stream, unit.s, unit.e, 1.0)
+	_play(bank, unit.s, unit.e, 1.0)
+
+
+func speaking() -> bool:
+	return _speaking or _players.any(func(p: AudioStreamPlayer) -> bool: return p.playing)
 
 
 func stop() -> void:
 	_run += 1
+	_speaking = false
 	for i in _players.size():
 		_fade(i, 0.0, 0.04, true)
 
@@ -117,23 +135,24 @@ func _ready() -> void:
 		_players.append(p)
 
 
-## Plays stream from `from` to `to` (seconds) on the next free player with soft edges. Returns its length.
-func _play(stream: AudioStream, from: float, to: float, pitch: float) -> float:
+## Plays the bank from `from` to `to` (seconds) on the next free player with soft edges. Returns its length.
+func _play(bank: Dictionary, from: float, to: float, pitch: float) -> float:
 	var i := _next
 	_next = 1 - _next
 	var p := _players[i]
 	if _tweens[i]:
 		_tweens[i].kill()
-	p.stream = stream
+	p.stream = bank.stream
+	_dbs[i] = float(bank.get("db", 0.0)) + float(SoundMix.VOICE_DB[rank])
 	p.pitch_scale = pitch
 	p.volume_db = -60.0
 	p.play(from)
 	var length := (to - from) / pitch
 	var t := create_tween()
 	_tweens[i] = t
-	t.tween_method(_set_gain.bind(p), 0.0, 1.0, FADE_IN)
+	t.tween_method(_set_gain.bind(i), 0.0, 1.0, FADE_IN)
 	t.tween_interval(maxf(0.0, length - FADE_IN - FADE_OUT))
-	t.tween_method(_set_gain.bind(p), 1.0, 0.0, FADE_OUT)
+	t.tween_method(_set_gain.bind(i), 1.0, 0.0, FADE_OUT)
 	t.tween_callback(p.stop)
 	return length
 
@@ -146,13 +165,13 @@ func _fade(i: int, to: float, time: float, then_stop: bool) -> void:
 		_tweens[i].kill()
 	var t := create_tween()
 	_tweens[i] = t
-	t.tween_method(_set_gain.bind(p), db_to_linear(p.volume_db), to, time)
+	t.tween_method(_set_gain.bind(i), db_to_linear(p.volume_db - _dbs[i]), to, time)
 	if then_stop:
 		t.tween_callback(p.stop)
 
 
-static func _set_gain(gain: float, p: AudioStreamPlayer) -> void:
-	p.volume_db = linear_to_db(maxf(gain, 0.001))
+func _set_gain(gain: float, i: int) -> void:
+	_players[i].volume_db = linear_to_db(maxf(gain, 0.001)) + _dbs[i]
 
 
 ## Splits text at punctuation into clauses: {"letters": int, "end": the punctuation mark, or "."}.
@@ -258,5 +277,11 @@ static func _bank(character: String, name: String) -> Dictionary:
 			_banks[key] = {}
 		else:
 			var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
-			_banks[key] = {"stream": load(base + ".ogg"), "units": index.units, "kind": index.get("kind", "speech")}
+			_banks[key] = {"stream": load(base + ".ogg"), "units": index.units, "kind": index.get("kind", "speech"), "db": _level(key)}
 	return _banks[key]
+
+
+static func _level(key: String) -> float:
+	if _levels.is_empty():
+		_levels = JSON.parse_string(FileAccess.get_file_as_string(ROOT + "levels.json"))
+	return float(_levels.get(key, 0.0))
