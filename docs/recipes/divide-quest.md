@@ -45,3 +45,4 @@ Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|
 - **`Node3D` as the type of a helper that owns typed arrays** (2026-12-27): setting `folk.view = []` failed at run time until `folk` was a `DivideFolk`.
 - **Don't re-bake `data/town_maps/divide.json`** (2026-12-27): it came from the user's drawing in the map page. New ways were baked from
   `tools/town_map/maps/divide_try.json` and only those entries copied in.
+- **Anything the hint line asks must change nothing** (2026-12-28): `_near()` runs every frame, and it called `_first_step()`, which also turned Pip and the camera. After the first talk both were stuck. Check: `scratch/toll_stuck/probe.tscn`.
