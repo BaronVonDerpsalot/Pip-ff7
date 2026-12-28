@@ -38,8 +38,9 @@ Settled with the user on 2026-12-28. The picture is a flat sketch for shape and 
 
 ## How capable he is
 ✓ Agreed 2026-12-28. The touchstones are Arthur in Red Dead Redemption 2 and Joel in The Last of Us, the two game characters Christine has taken to most. "A bit more capable, and a bit more surprising when he's not as capable as he wishes he should be."
-- **He never fumbles anything all week:** engines, landings, supper, blankets. He is good with his hands and bad at saying he's scared.
-- **So the times he can't do it land hard.** He goes quiet about Lowmere. After the Clog he reaches for the stick with a broken wing.
+- ✓ **He fumbles things, and he's wonderful about it.** This replaces "he never fumbles anything all week". The user: "He deals with failure in a fantastic way; graceful, kind natured, earnest, quick to fix it, honourable, forthright, and brave to own up and deal with the fallout."
+- **New: he owns up to everything within a minute, except one thing.** That's Lowmere, and it's why he goes quiet about it. Telling Pip the truth at the goodbye is the bravest thing he does.
+- **Two things he can't put right.** Lowmere, until he goes back. And after the Clog, when he reaches for the stick with a broken wing.
 - **He still lives,** which neither of those two can promise.
 
 ## What he is to Pip
@@ -105,10 +106,10 @@ These are extras for whoever wanders, and nothing depends on them. One short sce
 | Place | What he's up to |
 | --- | --- |
 | The Divide | At home in the garage. Helps Pip build a kart, and offers a driving lesson. Something under a sheet in the corner is "a shelf". |
-| Croaksworth's Reach | Has landed on the Archduke's hedge, and is paying for it by listening to all his titles. |
-| Spawnbury's Strand | Bringing back the Duchess's lampshade. His propeller blew it off. |
+| Croaksworth's Reach | Has landed on the Archduke's hedge. **New:** he knocked and owned up before anybody had noticed. Now he's replanting it himself, and politely listening to all the titles. |
+| Spawnbury's Strand | Bringing back the Duchess's lampshade, which his propeller blew off. **New:** he's mended it. "That was my propeller, ma'am. I'm sorry, and I've fixed it." |
 | The Court Gala | The only guest both cousins invited. He stands on the mud exactly halfway between the parties, and he's there all day before the marshmallows. |
-| Floating Market | Landed on it by mistake. Then it moved. He can't swim, so he's shopping until it moves back. |
+| Floating Market | Landed on it by mistake. Then it moved, and he can't swim. **New:** he came down on somebody's stall, so he's spending the day working behind it. |
 | Bell Tower Quay | Sets his watch by the tide bell. A good place for the rowing lesson. |
 | Sunken Quarter | Won't come down the steps. Goes quiet if anybody says "Lowmere". |
 | Cypress Banks | Having supper with the old frog on the porch, who is the great-aunt. She still has his eggshell. |
