@@ -17,6 +17,7 @@ const TIDE_MARK := 0.84              ## a hand over the high tide: wood below it
 var dressing: TownDressing
 var grass: TownGrass
 var sounds: PlaceSounds
+var air: Look3DAtmosphere            ## the clear haze, the blue sky and the paper grain, always on (the user, 28 Dec 2026)
 var _paint_ground: ShaderMaterial
 var _paint_rock: ShaderMaterial
 var _boards: PlankWays
@@ -50,7 +51,7 @@ func _raise() -> void:
 	add_child(grass)
 	if gently:
 		for j in ground.joins:   # where he will come in; the rest grows once he is here
-			while not grass.grown(j["at"]):
+			while not grass.grown(j["at"], TownGrass.REACH):
 				await _breath()
 				grass.tick(j["at"], 1500)
 	else:
@@ -58,6 +59,15 @@ func _raise() -> void:
 	await _breath()
 	_build_sounds()
 	await _breath()
+	if not gently:   # one built next door opens its own when Pip comes in
+		_open_air()
+
+
+func _open_air() -> void:
+	air = Look3DAtmosphere.new()
+	air.name = "Atmosphere"
+	air.pale_below = true
+	add_child(air)
 
 
 func _light() -> void:
@@ -121,15 +131,17 @@ func _dress_space(mi: MeshInstance3D, s: Dictionary) -> void:
 	_wood(self, _boards.deck(s, 0.09 if box.size.x > box.size.y else PI * 0.5 + 0.09))
 
 
-func _dress_rock(mi: MeshInstance3D, part: String) -> void:
+func _dress_rock(mi: MeshInstance3D, part: String, rock: TownRock) -> void:
 	match part:
 		"turf":
 			mi.material_override = _paint_ground
-		"brook", "fall":
+		"fall":
+			mi.mesh = null   # the flat one is the grey town's
+			mi.add_child(TownFall.new(rock, ground))
+		"brook":
 			var m := ShaderMaterial.new()
 			m.shader = FALLING
 			m.set_shader_parameter("paint", PAINT)
-			m.set_shader_parameter("falling", 1.0 if part == "fall" else 0.0)
 			mi.material_override = m
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_:
@@ -250,11 +262,16 @@ func _tuck() -> void:
 	super()
 	if _sea != null:
 		_sea.visible = false
+	if air != null:
+		air.rest(true)
 
 
 func _untuck() -> void:
 	super()
 	_sea.visible = true
+	if air == null:
+		_open_air()
+	air.rest(false)
 
 
 # --- Sounds -----------------------------------------------------------------------------------------------------------------------------------

@@ -186,7 +186,7 @@ func _thing(mesh: Mesh, colour: Color, at: Vector3, turn := Vector3.ZERO, parent
 	mi.position = at
 	mi.rotation = turn
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = 60.0
+	mi.visibility_range_end = 60.0 * Quality.reach()
 	parent.add_child(mi)
 	return mi
 
@@ -218,7 +218,6 @@ func _board(words: String, at: Vector3, turn: float, wide := 1.7) -> Node3D:
 	_box(Vector3(wide, 0.78, 0.07), Color("efe2bd"), Vector3(0, 1.45, 0.05), Vector3(0, 0, 0.03), s)
 	var l := Label3D.new()
 	l.text = words
-	l.font = UIStyle.menu_font()
 	l.font_size = 44
 	l.pixel_size = 0.0036
 	l.width = wide / 0.0036 * 0.9
@@ -228,6 +227,7 @@ func _board(words: String, at: Vector3, turn: float, wide := 1.7) -> Node3D:
 	l.modulate = Color("4a2c22")
 	l.position = Vector3(0, 1.45, 0.095)
 	l.rotation.z = 0.03
+	UIStyle.paint_sign(l, "notice")
 	s.add_child(l)
 	return s
 

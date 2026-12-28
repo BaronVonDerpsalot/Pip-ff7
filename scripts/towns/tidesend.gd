@@ -11,8 +11,10 @@ extends Node3D
 const JOINS := "res://data/town_maps/joins.json"
 const KEY := "tidesend"          ## in GameState.towns: {"at": district id}
 const FIRST := "divide"
-const NEAR := 95.0               ## metres from a way out at which the district beyond it is begun
+const NEAR := 95.0               ## metres from a way out at which the district beyond it is begun, on the lower quality tiers
 const FAR := 140.0               ## and at which it is put away again
+const NEAR_ONE := 160.0          ## the most the better tiers make of NEAR, in a district with one way out
+const NEAR_TWO := 120.0          ## and in one with two: short of half its length, so that only one neighbour stands at a time
 const HURRY := 14.0              ## this near the seam and still nothing there: more of each frame goes into it
 const SLICE := 6                 ## milliseconds a frame for building, and for putting away
 const HURRY_SLICE := 24
@@ -178,7 +180,7 @@ func _physics_process(_delta: float) -> void:
 	var ground: TownGround = here.get("ground")
 	if next == null:
 		for w: Dictionary in _ways_out(here_id):
-			if at.distance_to(ground.join(w["exit"])["at"]) < NEAR and not bool(here.get("held")):
+			if at.distance_to(ground.join(w["exit"])["at"]) < _near() and not bool(here.get("held")):
 				_begin(w)
 				return
 		return
@@ -187,9 +189,9 @@ func _physics_process(_delta: float) -> void:
 	var far := at.distance_to(j["at"])
 	if not ready_next:
 		if is_instance_valid(next):
-			next.set("slice", HURRY_SLICE if in_way.x > TownGround.MARGIN - HURRY and far < NEAR else SLICE)
+			next.set("slice", HURRY_SLICE if in_way.x > TownGround.MARGIN - HURRY and far < _near() else SLICE)
 		return
-	if far > FAR:
+	if far > maxf(FAR, _near() + 20.0):
 		_put_away()
 		return
 	var beyond: TownGround = next.get("ground")
@@ -197,10 +199,15 @@ func _physics_process(_delta: float) -> void:
 		next.call("water_is", ground.tide, ground.level)
 	var no: String = here.call("kept_in")
 	here.call("open_seam", _way["exit"], no == "")
-	if no != "" and in_way.x > TownGround.MARGIN - 2.0 and far < NEAR:
+	if no != "" and in_way.x > TownGround.MARGIN - 2.0 and far < _near():
 		here.call("say", no)
 	if in_way.x > TownGround.MARGIN + OVER and in_way.y < float(j["half"]) + 2.0 and bool(here.call("at_ease")):
 		_cross()
+
+
+## The trees of the next district all stand up at once, so where the machine can take it they do that further off.
+func _near() -> float:
+	return minf(NEAR * Quality.reach(), NEAR_ONE if _ways_out(here_id).size() < 2 else NEAR_TWO)
 
 
 func _begin(way: Dictionary) -> void:
@@ -532,6 +539,7 @@ func _shots(dir: String) -> void:
 	var cam: Camera3D = here.get("cam")
 	here.set_process(false)
 	(cam.get_world_3d().environment as Environment).fog_enabled = false
+	(here.get("air") as Look3DAtmosphere).rest(true)
 	cam.position = Vector3(120, 190, 190)
 	cam.look_at(Vector3(120, 0, 66), Vector3.UP)
 	await here.call("_snap", dir, "8_above")

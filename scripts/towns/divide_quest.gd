@@ -195,13 +195,13 @@ func _build_levers() -> void:
 		folk._box(Vector3(0.05, 0.34, 1.1), Color("efe2bd"), Vector3(109.42, y + 1.72, l[2]), Vector3.ZERO, self)
 		var word := Label3D.new()
 		word.text = l[1]
-		word.font = UIStyle.menu_font()
 		word.font_size = 60
 		word.pixel_size = 0.0042
 		word.outline_size = 0
 		word.modulate = Color("4a2c22")
 		word.position = Vector3(109.385, y + 1.72, l[2])
 		word.rotation.y = -PI * 0.5
+		UIStyle.paint_sign(word, "shop")
 		add_child(word)
 
 
@@ -633,7 +633,7 @@ func _print(mesh: Mesh, paint: Material, at: Vector2, dir: Vector2) -> void:
 	mi.position = Vector3(at.x, ground.stand(at, -INF) + 0.035, at.y)
 	mi.rotation.y = atan2(-dir.x, -dir.y)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = 45.0
+	mi.visibility_range_end = 45.0 * Quality.reach()
 	_prints.add_child(mi)
 
 

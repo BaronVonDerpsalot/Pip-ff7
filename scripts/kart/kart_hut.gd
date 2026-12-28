@@ -125,12 +125,12 @@ func _build(words: String) -> void:
 		bar.rotation.y = turn
 	var l := Label3D.new()
 	l.text = words
-	l.font = UIStyle.menu_font()
 	l.font_size = 72
 	l.pixel_size = 0.0058
 	l.outline_size = 0
 	l.modulate = Color("5b2a20")
 	l.position = Vector3(-0.6, 2.86, z + 0.25)
+	UIStyle.paint_sign(l, "shop")
 	add_child(l)
 
 

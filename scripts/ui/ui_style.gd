@@ -12,6 +12,16 @@ const THEME_PATH := "res://assets/ui/ui_theme.tres"
 
 const MENU_FONT_PATH := "res://assets/fonts/fredoka/Fredoka.ttf"
 
+## Lettering on signs in the world from The Divide on (the user, 28 Dec 2026: hand drawn and fancy; the first part keeps its own): `place` carved names of places and roads,
+## `shop` a painter's board or banner, `notice` a neat pen, `scrawl` whoever had a brush. Each with how much heavier than the font's own weight.
+const SIGN_FONTS := {
+	"place": ["res://assets/fonts/uncialantiqua/UncialAntiqua-Regular.ttf", 0.0],
+	"shop": ["res://assets/fonts/macondo/Macondo-Regular.ttf", 0.9],
+	"notice": ["res://assets/fonts/fondamento/Fondamento-Regular.ttf", 0.5],
+	"scrawl": ["res://assets/fonts/patrickhand/PatrickHand-Regular.ttf", 0.5],
+}
+
+static var _sign_fonts := {}
 static var _theme: Theme
 static var _menu_theme: Theme
 static var _menu_font: Font
@@ -35,6 +45,27 @@ static func menu_font() -> Font:
 		v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 500}
 		_menu_font = v
 	return _menu_font
+
+
+## The lettering of a sign: one of SIGN_FONTS.
+static func sign_font(kind := "notice") -> Font:
+	if not _sign_fonts.has(kind):
+		var v := FontVariation.new()
+		v.base_font = load(SIGN_FONTS[kind][0]) as Font
+		v.variation_embolden = SIGN_FONTS[kind][1]
+		_sign_fonts[kind] = v
+	return _sign_fonts[kind]
+
+
+## Letters a sign that has its words and sizes already. Words that would come out wider than in the menus' font, which the boards were cut
+## for, are made that much smaller.
+static func paint_sign(l: Label3D, kind := "notice") -> Label3D:
+	l.font = sign_font(kind)
+	if l.autowrap_mode == TextServer.AUTOWRAP_OFF:
+		var wide := l.font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x
+		var room := menu_font().get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x * 1.06
+		l.pixel_size *= minf(1.0, room / maxf(wide, 1.0))
+	return l
 
 
 ## The UI theme with Fredoka as its font: for the pause menu and other windows that aren't dialogue.

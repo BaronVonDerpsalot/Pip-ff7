@@ -7,12 +7,18 @@ extends CanvasLayer
 const LOOKS := {
 	"day": {"wash": Color.WHITE, "haze": Color(0.93, 0.89, 0.77), "sky_low": Color(0.80, 0.86, 0.80), "sky_high": Color(0.47, 0.67, 0.73),
 			"cloud_lit": Color(1.0, 0.965, 0.88), "cloud_shade": Color(0.79, 0.80, 0.80), "swamp_near": Color(0.66, 0.70, 0.57), "swamp_far": Color(0.80, 0.81, 0.69),
+			"back_color_top": Color(0.12, 0.40, 0.66), "back_color_bottom": Color(0.34, 0.75, 0.92), "cloud_color_bright": Color.WHITE, "cloud_color_dark": Color(0.8, 0.9, 1.0),
+			"hor_color_mix": Color(1, 1, 1, 0.125), "hor_color_add": Color(1, 1, 1, 0.125),
 			"sun": Color("ffe6bb"), "ambient": Color("e6e4f0"), "strength": Vector3(0.60, 0.42, 1.0)},
 	"dusk": {"wash": Color(0.95, 0.83, 0.86), "haze": Color(1.0, 0.76, 0.50), "sky_low": Color(0.98, 0.68, 0.50), "sky_high": Color(0.46, 0.46, 0.70),
 			"cloud_lit": Color(1.0, 0.74, 0.52), "cloud_shade": Color(0.62, 0.46, 0.58), "swamp_near": Color(0.46, 0.42, 0.42), "swamp_far": Color(0.78, 0.56, 0.44),
+			"back_color_top": Color(0.30, 0.32, 0.60), "back_color_bottom": Color(0.96, 0.60, 0.44), "cloud_color_bright": Color(1.0, 0.70, 0.50), "cloud_color_dark": Color(0.70, 0.48, 0.60),
+			"hor_color_mix": Color(1.0, 0.76, 0.50, 0.4), "hor_color_add": Color(1.0, 0.7, 0.4, 0.06),
 			"sun": Color("ffa25e"), "ambient": Color("a893cc"), "strength": Vector3(0.52, 0.44, 0.80)},
 	"night": {"wash": Color(0.80, 0.86, 1.0), "haze": Color(0.20, 0.24, 0.38), "sky_low": Color(0.20, 0.25, 0.42), "sky_high": Color(0.07, 0.09, 0.22),
 			"cloud_lit": Color(0.24, 0.29, 0.46), "cloud_shade": Color(0.12, 0.15, 0.29), "swamp_near": Color(0.08, 0.10, 0.17), "swamp_far": Color(0.14, 0.17, 0.28),
+			"back_color_top": Color(0.05, 0.07, 0.19), "back_color_bottom": Color(0.16, 0.21, 0.38), "cloud_color_bright": Color(0.20, 0.25, 0.42), "cloud_color_dark": Color(0.10, 0.13, 0.26),
+			"hor_color_mix": Color(0.20, 0.24, 0.38, 0.3), "hor_color_add": Color(0.2, 0.24, 0.38, 0.05),
 			"sun": Color("93a4e0"), "ambient": Color("6272b4"), "strength": Vector3(0.10, 0.24, 0.30)},
 }
 
@@ -71,5 +77,7 @@ func _mix(t: float, from: Dictionary, to: Dictionary) -> void:
 	for m: ShaderMaterial in [env.sky.sky_material, water]:
 		for k: String in SKY:
 			m.set_shader_parameter(k, _now[k])
+	for k in Look3DAtmosphere.SKY_LIGHT:   # its sky stands in for the town's own
+		(env.sky.sky_material as ShaderMaterial).set_shader_parameter(k, _now[k])
 	for k: String in TEA:
 		water.set_shader_parameter(k, Color((TEA[k] as Color) * how.z, 1.0))

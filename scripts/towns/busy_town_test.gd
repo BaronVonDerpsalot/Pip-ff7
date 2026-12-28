@@ -1,20 +1,23 @@
 extends "res://scripts/towns/the_divide.gd"
-## The Divide on the day the gate comes down, to see what a full town costs (THE-350): the real map, eight shared blocks, the whole town out
-## of doors, and grass and reeds. Debug only: F1, Fights and minigames, "The Divide, busy". Talk works as in the plain one. Nobody has lines.
+## The Divide on its festival day, and what a full town costs (THE-350, THE-358): the real map, eight shared blocks, stalls on every square with
+## most of the 450 villagers round them (the user, 28 Dec 2026: "400, maybe 500"), and grass and reeds. Debug only: F1, Fights and minigames, "The Divide, busy". Talk works as in the plain one. Nobody has lines.
 ##   godot --headless --path . res://scenes/grey/busy_town_test.tscn -- --check    PASS or FAIL
 ##   ... -- --shot=<dir>                                                           pictures (needs a display)
 
 const MORE := "res://assets/houses/tenement_test/"
 const TALLER: Array[String] = ["tenement_5x5", "tenement_3x10", "tenement_4x7", "tenement_5x3"]
 const BLOCKS := 8
-const FOLK := 180
+const FOLK := 450
+const AT_A_STALL := 10       ## and one who keeps it. Everybody else strolls
 const UPSTAIRS := 2          ## neighbours out on each block's walkways
 const MOST := 600
-const GRASS := {"Grass: normal": 3.0, "Grass: thick": 7.0, "Grass: none": 0.0}
+const GRASS := {"Grass: thick": 7.0, "Grass: thin": 3.0, "Grass: none": 0.0}
 
 var crowd: TownCrowd
+var fair: FestivalStalls
 var panel: StressPanel
 var _grass_button: Button
+var _round_stalls := 0
 
 
 func _ready() -> void:
@@ -24,7 +27,16 @@ func _ready() -> void:
 	crowd = TownCrowd.new(ground)
 	add_child(crowd)
 	crowd.add_upstairs(_houses.climbs, UPSTAIRS)
+	for s in fair.stalls:
+		crowd.gather(s["at"], s["out"], AT_A_STALL)
+	_round_stalls = crowd._due.size()
 	crowd.add(FOLK - crowd._due.size())
+
+
+func _housed() -> void:
+	super()
+	fair = FestivalStalls.new(ground, dressing)   # before anything solid is made of the plots
+	add_child(fair)
 
 
 func _peopled() -> bool:
@@ -43,7 +55,7 @@ func _build_words() -> void:
 	panel.unseen = func() -> int: return grass.in_view(cam) if grass != null else 0
 	add_child(panel)
 	panel.button("20 more villagers here", more_folk)
-	_grass_button = panel.button("Grass: normal", next_grass)
+	_grass_button = panel.button("Grass: thick", next_grass)
 	panel.button("Find the limit", find_limit)
 	panel.button("Go to the tenement test", func() -> void: get_tree().change_scene_to_file("res://scenes/grey/tenement_test.tscn"))
 
@@ -94,6 +106,11 @@ func _check(_only := "") -> void:
 	_check_climbs()
 	crowd.hurry()
 	_ok(crowd.folk.size() == FOLK, "%d of %d villagers are out" % [crowd.folk.size(), FOLK])
+	_ok(fair.stalls.size() >= 16 and _round_stalls >= 220, "%d of them are round %d stalls" % [_round_stalls, fair.stalls.size()])
+	var shut := 0
+	for s in fair.stalls:
+		shut += 1 if dressing.off_lap(s["at"]) < TownDressing.ROAD or dressing.houses._off_paths(s["at"]) < 2.0 else 0
+	_ok(shut == 0, "no stall stands in a street or on the lap (%d do)" % shut)
 	more_folk()
 	crowd.hurry()
 	_ok(crowd.folk.size() == FOLK + 20, "and 20 more come when asked")
@@ -131,7 +148,7 @@ func _check(_only := "") -> void:
 func _shots(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	crowd.hurry()
-	var views := [["arrive", _first_step(), INF], ["landing", Vector2(62, 200), 0.3], ["landing2", Vector2(50, 184), -1.8], ["street", Vector2(37, 125), 0.25], ["quay", Vector2(156, 176), 0.6], ["bluff", Vector2(120, 78), -0.4]]
+	var views := [["arrive", _first_step(), INF], ["landing", Vector2(66, 204), 0.6], ["landing2", Vector2(50, 184), -1.8], ["drain_head", Vector2(88, 45), 0.2], ["street", Vector2(37, 125), 0.25], ["quay", Vector2(156, 176), 0.6], ["bluff", Vector2(120, 78), -0.4]]
 	for v: Array in views:
 		put_pip(v[1])
 		if v[2] != INF:

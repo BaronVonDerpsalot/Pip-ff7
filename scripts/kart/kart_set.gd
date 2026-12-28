@@ -203,12 +203,12 @@ func _gantry() -> void:
 func _words(parent: Node3D, text: String, at: Vector3) -> void:
 	var words := Label3D.new()
 	words.text = text
-	words.font = UIStyle.menu_font()
 	words.font_size = 96
 	words.pixel_size = 0.0055
 	words.modulate = CREAM
 	words.outline_size = 0
 	words.position = at
+	UIStyle.paint_sign(words, "shop")
 	parent.add_child(words)
 
 

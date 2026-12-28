@@ -382,7 +382,6 @@ func _signs() -> void:
 func _card(text: String, at: Vector3, from: float) -> void:
 	var l := Label3D.new()
 	l.text = text
-	l.font = UIStyle.menu_font()
 	l.font_size = 64
 	l.outline_size = 18
 	l.pixel_size = 0.008
@@ -391,6 +390,7 @@ func _card(text: String, at: Vector3, from: float) -> void:
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.visibility_range_end = from
 	l.position = at
+	UIStyle.paint_sign(l, "place")
 	l.add_to_group(CARDS)
 	add_child(l)
 
@@ -508,7 +508,7 @@ func _line(a: Vector3, b: Vector3, dip: float, longest := INF) -> void:
 	mmi.multimesh = mm
 	mmi.material_override = _cloth
 	mmi.custom_aabb = mm.get_aabb().grow(1.0)
-	mmi.visibility_range_end = 130.0
+	mmi.visibility_range_end = 130.0 * Quality.reach()
 	add_child(mmi)
 
 
@@ -645,7 +645,7 @@ func _show(mesh: Mesh, mat: Material, from := 0.0, shade := false) -> MeshInstan
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if from > 0.0 and mesh.get_aabb().size.length() < 60.0:
-		mi.visibility_range_end = from
+		mi.visibility_range_end = from * Quality.reach()
 	add_child(mi)
 	return mi
 
@@ -679,5 +679,5 @@ func _many(mesh: Mesh, mat: Material, at: Array[Transform3D], from: float, more:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mmi.custom_aabb = mm.get_aabb().grow(1.5)
 		if from > 0.0:
-			mmi.visibility_range_end = from + CELL * 0.5
+			mmi.visibility_range_end = from * Quality.reach() + CELL * 0.5
 		add_child(mmi)

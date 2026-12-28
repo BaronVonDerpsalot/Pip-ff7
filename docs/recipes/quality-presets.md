@@ -27,6 +27,8 @@ Max is the look the game was built with and changes nothing. Each tier below onl
 | Ink outlines drawn out to (when on) | 45 m | 45 m | 45 m | none |
 | Camera far plane | as scene | 100% | 75% | 55% |
 | Mesh level of detail (switch-over) | 1 | 1.5 | 3 | 6 |
+| Tidesend's fine models, ropes, washing and grass drawn out to (`Quality.reach`) | 2.4x | 1.7x | 1x | 1x |
+| Tidesend's grass, tufts a square metre (`Quality.grass`) | 7 | 5 | 3 | 3 |
 | Texture sharpness (mip bias) | 0 | 0 | +0.5 | +1 |
 
 Texture sizes don't change with the tier: model pictures are packed for the card on every tier instead (`loading.md`, "Model pictures").
