@@ -1,4 +1,4 @@
-# Side quests: a reason to do them
+# Side quests, shops and battles: a reason to do them
 
 Proposed 2026-12-28 for the user to mark up (THE-379). **Nothing here is agreed, and nothing is built from it before his yes.** He reads and edits it as a Claude Doc, which wins where the two differ: https://claude.ai/artifact/LA6qN6VQbkzHpkahQMUnNJ
 
@@ -7,6 +7,7 @@ What he asked for: DECISIONS, 2026-12-28. How quests work today: `../recipes/que
 ## Why Pip would bother
 
 - **Pebbles**, and a shop to spend them in.
+- **Gear for fights.** The roads have trouble on them, so what he owns matters.
 - **Something you can't buy.** Every side quest also gives him one thing of its own: a cap, a rubber ring, a kite for the kart.
 - **People remember.** Whoever he helps greets him differently afterwards, and turns up in the crowd at the big moments.
 
@@ -16,12 +17,34 @@ What he asked for: DECISIONS, 2026-12-28. How quests work today: `../recipes/que
 
 | On the cart | For example | Pebbles |
 | --- | --- | --- |
+| Things to bonk with | A wet fish, a frying pan, somebody's umbrella | 30 to 80 |
+| Clothes | A colander: the first hit of every fight bounces off it | 30 to 80 |
+| Accessories | A clothes peg for his nose: bad smells can't touch him | 30 to 80 |
 | Silly and cheap | A pinch of something that turns Pip's farts pink, green or orange for the day (never purple, that's the murk's) | 10 |
-| Things to wear | A tea cosy, a colander, an enormous bow tie | 30 to 60 |
 | For his corner at Tad's | A rug, a jar lamp, a very bad painting of a boat | 40 to 80 |
 | The one to save up for | A magnificent hat, on the top shelf from the first day | 200 |
 
-Finishing everything in Wickwater pays about 600 pebbles, and the only thing to buy there is a sash for 20. Nothing in The Divide pays any yet, so its quests and washing game would start to.
+Finishing everything in Wickwater pays about 600 pebbles, and the only thing to buy there is a sash for 20. Nothing in The Divide pays any yet, so its quests and washing game would start to. A fight pays roughly 5 to 30. All the prices are first guesses.
+
+## Battles
+
+**Most of it already exists.** The turn-based fights are in the game's code, with Firefly beside Pip and about 60 foes written. As of Christmas Day you hadn't played one, because only the debug menu opens them. The timed fart and the foes turning green aren't built yet.
+
+**Where they happen**
+
+- **On the roads between districts.** You picked this on Christmas Day: foes Pip can see, so he can fight, sneak past or run. Damage carries along the road, and the game saves at the gate.
+- **In the bad corners of some districts,** never the streets where people live. In Tidesend that's the Sunken Quarter, the far end of Bell Tower Quay, and the Clog in the Sluice Works. The Divide stays safe.
+- **They come back,** and ordinary ones never get harder to match him. So if Christine wants to stay on one road until she flattens everything, she can.
+
+**What Pip takes in: three things**
+
+1. **Something to bonk with.** It shows in his hand.
+2. **Clothes.** They show on him.
+3. **One accessory.**
+
+Each has one trick you can say in a sentence, and no numbers to compare. He still gets stronger by levelling up.
+
+**Farts aren't for sale.** He learns those from the story, a couple in each region, so a new one is always an event.
 
 ## Spotting somebody in trouble
 
@@ -54,25 +77,32 @@ The pause menu's Quests page already lists every quest Pip has taken on, and you
 ## Where I'd push back
 
 1. **Don't sell kart parts.** On the racing page we agreed most of them come from people Pip has helped. If they're on a shelf, helping is worth less.
-2. **Nothing on the cart makes Pip better at anything.** Otherwise Christine buys the useful one and not the funny one.
-3. **Six first, then lots.** Once these feel right, new ones are mostly words and a place to stand.
-4. **Never two people shouting at once.** Red Dead has miles between strangers, and The Divide has streets.
+2. **Let him look how she likes.** Once clothes do something in a fight, Christine will wear the useful hat and not the funny one. So he can use one and show another.
+3. **Play one fight before we build around them.** Shops, gear and roads all lean on fights being fun, and nobody knows yet if they are.
+4. **Side quests never need a fight.** Some people just want to help a snail.
+5. **Six first, then lots.** Once these feel right, new ones are mostly words and a place to stand.
+6. **Never two people shouting at once.** Red Dead has miles between strangers, and The Divide has streets.
 
 ## The order I'd build it in
 
-1. Posy's cart, her quest and the shop, with pebbles paid in The Divide.
-2. The shouting, the handkerchiefs and the list. The Divide gets a minimap, marks and a trail here too.
-3. The other five quests, after you've read their lines.
+1. **You play one fight as it is now,** on the PC. It costs nothing, and it decides how much of the rest is worth doing.
+2. **One road with fights on it.** I'd use the new road out of The Divide instead of the Wickwater one we'd planned, so everything new is in one place.
+3. **Posy's cart, her quest and the first gear,** with pebbles paid in The Divide.
+4. **The shouting, the handkerchiefs and the list.** The Divide gets a minimap, marks and a trail here too.
+5. **The other five quests,** after you've read their lines.
+6. **The bad corners,** as each district gets built.
 
 It starts once The Divide is joined to the next district, because that work is changing how quests are saved. The models would be made without spending credits.
 
 ## What I need from you
 
+- [ ] **Play one fight on the PC.** F1, then Minigames and fights, then Fight the murk blob. Is there something in it?
+- [ ] **Is the first road the one out of The Divide?** The plan until now was Organ Courtyard to Reed Row in Wickwater.
 - [ ] **Is this the right stuff to sell?** What would Christine save up for?
 - [ ] **One travelling cart, or a different shop in each town?** I'd go for the cart.
-- [ ] **Which of the six stay?**
+- [ ] **Which of the six side quests stay?**
 - [ ] **Should the cart visit Wickwater as well?** I'd say yes, once it works in The Divide, because that's where Christine's pebbles are.
-- [ ] **Can this skip the polish limit?** There are 13 unfinished polish jobs and the limit is 5. Your OK for The Divide doesn't cover a shop and a list that every district uses.
+- [ ] **Can this skip the polish limit?** There are 13 unfinished polish jobs and the limit is 5. On Christmas Day you chose to finish three before starting the first road with fights.
 
 ## For whoever builds it
 Not in the doc.
@@ -82,3 +112,5 @@ Not in the doc.
 - **The 600** is quests 230, minigames 165, rooms about 180, the well 30 and the first bin 25, added up from the code on 28 Dec, not from a playthrough.
 - **Marks** come from `WorldMapData.quest_markers()` and `scripts/quest_guide.gd`, which The Divide doesn't use. It has only `DivideQuest._build_strip`'s line of text, so the map, marks and trail have to be brought in.
 - **Tried already:** farting, knocking on doors, the tide levers and climbing are all in The Divide. The walk home is `scripts/quest_followers.gd`'s idea, in Wickwater only.
+- **Fights:** the system is `battle-design.md` and `battle-roster.md`, the roads `roads-with-battles.md` (THE-276, THE-148). Its 14 tests passed again on 28 Dec. What it lacks: a fight opening on
+  top of a town, health carried over, `data/battle/` in the export presets, and any idea of gear. Pip's bonk has nothing in his hand yet.
