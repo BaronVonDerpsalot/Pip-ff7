@@ -7,6 +7,7 @@ Needs `pip install bpy pillow` (Python 3.13), or run it inside Blender: blender 
   python3 tools/plank_kit/build.py street --out=/tmp/k       every house in the skins and places street.gd shows
   python3 tools/plank_kit/build.py game                      the ones the game uses, into assets/houses/tidesend/
   python3 tools/plank_kit/build.py doors                     only where the game models' front doors are, into kit.json (needs no bpy)
+  python3 tools/plank_kit/build.py tad                       Tad Fairweather's plane and home, into assets/houses/tad/ (they wear the town's picture)
   python3 tools/plank_kit/build.py tenements                 the tenement in eight sizes, into assets/houses/tenement_test/
   python3 tools/plank_kit/build.py tenement --out=/tmp/k --floors=5 --doors=10
 
@@ -20,7 +21,7 @@ except ImportError:
     bpy = None                                     # only `doors` can do without it
 from mathutils import Vector
 
-import atlas, houses, models, parts, waterside
+import atlas, houses, models, parts, tad, waterside
 
 # the street's houses: file name -> model and settings
 STREET = {
@@ -226,6 +227,12 @@ def tenements(out):
         f.write('{\n\t"models": {\n' + ",\n".join(f"\t\t{json.dumps(k)}: {json.dumps(v)}" for k, v in found.items()) + "\n\t}\n}\n")
 
 
+def tads(out):
+    os.makedirs(out, exist_ok=True)
+    for name, make in tad.TAD.items():
+        export_game(make(), name, out)
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     opt = dict(a[2:].split("=", 1) for a in args if a.startswith("--"))
@@ -238,6 +245,8 @@ def main():
         return doors(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tidesend"))))
     if names == ["tenements"]:
         return tenements(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tenement_test"))))
+    if names == ["tad"]:
+        return tads(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tad"))))
     out = os.path.abspath(opt.get("out", "/tmp/plank_kit"))
     os.makedirs(out, exist_ok=True)
     picture = atlas.paint(os.path.join(out, "plank_kit.png"))

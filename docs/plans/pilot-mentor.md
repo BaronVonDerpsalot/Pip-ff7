@@ -144,9 +144,9 @@ It's always "this fine mornin'", whatever time it is. That greeting is the one P
 
 ## For whoever builds it
 - His lines for The Divide are agreed and written: `lines/tad.txt`, Day 1 included. Day 2's are waiting for the user. Where they differ from the samples above, that file wins.
-- Nothing here is approved to build, model or pay for. In The Divide he'd need one character model, a plane and a babble voice.
+- Tad himself isn't approved to model or pay for yet. In The Divide he'd need one character model and a babble voice.
 - Day 1 belongs to the Jammed Gate quest (`scripts/towns/divide_quest.gd`): the flypast adds to `dv_arrive`, the landing comes after `dv_drain`, and the bed comes after `dv_gate_cousins` and before `dv_morning_after`. Those are agreed scenes, so get a yes on the lines first.
-- Every night needs to see his face and the inside of the boat. In the garage today he is only a pair of feet.
+- The plane, the inside of the boat, the bed and Firefly's shelf are built (THE-362; `../recipes/plank-kit.md`, "Tad's plane and home"). He isn't: in the garage he is only a pair of feet, and every night needs to see his face.
 - The day moving on by quests is built for Wickwater (DECISIONS, 2026-12-23, THE-289).
 - Pip at rest: `../recipes/pip-loops.md`, and `rest on` in a cutscene. Never asleep (DECISIONS, 2026-12-23).
 - The garage itself (parts, how a kart is built) is designed on the racing page, `tidesend-racing.md`. This page only says whose it is and why. That page has him lend Pip a red kart and explain each part in his own words, so those lines are his to be written.

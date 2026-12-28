@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Inside Tad Fairweather's garage (THE-361): the kart turns on a stand with Pip sat in it, and he picks a body, wheels, an exhaust, one
 ## silly thing and a colour out of what he has been given (KartParts). Up and down pick which, left and right change it, Talk is done, Fart
 ## tries the engine. Nothing is kept until he is done. It is a small world of its own (a SubViewport), so any scene can open one: add it, wait for `closed`.
-## Stand-ins until Tad has a model (THE-362): he is under his plane with his feet sticking out, and the plane is boxes.
+## The boat and the plane are TadHome. Until Tad has a model (THE-362) he is under the plane with his feet sticking out.
 
 signal closed
 
@@ -12,12 +12,12 @@ const ROWS: Array[String] = ["body", "wheels", "exhaust", "top", "colour"]
 const MET := "tad_met"               ## flags
 const SHOWN_ROUND := "tad_garage"
 const SEAT := "tad_seat"
+const MEASURED := "tad_measured"      ## Pip has been measured for "a shelf" (dv_tad_measure); whoever plays Day 1 sets these two
+const BED := "tad_bed"               ## and given his bed (dv_tad_bed)
 const STAND := Vector3(1.05, 0.22, 0.0)
 const EYE := Vector3(0.1, 1.65, 3.8)
 const LOOK := Vector3(0.1, 0.66, 0.0)
 const GUARD := 0.3                   ## seconds before a press counts, so that the one that opened it doesn't
-const PLANE := Color("9c3b2c")
-const GREENS := Color("4a5a3c")
 
 var build := {}
 var row := 0
@@ -30,6 +30,7 @@ var _body := KartBody.new()          ## what the kart thinks it is doing: a boos
 var _turn := 0.6
 var _show := 0.0                     ## seconds of showing off left
 var _age := 0.0
+var home: TadHome                    ## the inside of the boat, and the plane
 var _world: Node3D
 var _stand: Node3D
 var _cam: Camera3D
@@ -358,11 +359,6 @@ func _sound(stream: AudioStream, volume_db: float, pitch := 1.0) -> void:
 
 # --- The inside of an upturned boat ------------------------------------------------------------------------------------------------------------------
 
-const HALF := 4.4
-const HIGH := 4.3
-const NEAR := 5.5
-const FAR := -9.5
-
 func _build_world() -> void:
 	var holder := SubViewportContainer.new()
 	holder.stretch = true
@@ -376,30 +372,14 @@ func _build_world() -> void:
 	holder.add_child(sub)
 	_world = Node3D.new()
 	sub.add_child(_world)
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("f3e6c2")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("f1dfc8")
-	env.ambient_light_energy = 0.42
-	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	var we := WorldEnvironment.new()
-	we.environment = env
-	_world.add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48, 32, 0)
-	sun.light_color = Color("ffe9c4")
-	sun.light_energy = 0.62
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 16.0
-	_world.add_child(sun)
+	home = TadHome.new()
+	_world.add_child(home)
+	home.make_bed(shelf_so_far())
 	_cam = Camera3D.new()
 	_cam.fov = 50.0
 	_world.add_child(_cam)
 	_cam.make_current()
-	_shell()
-	_plane()
-	_clutter()
+	_under_the_plane()
 	var post := Node3D.new()   # what the kart stands on
 	post.position = Vector3(STAND.x, 0, STAND.z)
 	_world.add_child(post)
@@ -416,68 +396,15 @@ func _build_world() -> void:
 	_stand.add_child(_cloud)
 
 
-func _arch(a: float, out: float, z: float) -> Vector3:
-	return Vector3(-cos(a) * (HALF + out), pow(sin(a), 0.75) * (HIGH + out), z)
+## "The shelf": under its sheet once he has measured Pip for it, and Pip's own bed from the first night on (lines/tad.txt, Day 1).
+static func shelf_so_far() -> TadHome.Bed:
+	if GameState.get_flag(BED) == true:
+		return TadHome.Bed.MADE
+	return TadHome.Bed.SHEET if GameState.get_flag(MEASURED) == true else TadHome.Bed.NONE
 
 
-func _shell() -> void:
-	var hull := Node3D.new()
-	_world.add_child(hull)
-	const PLANKS := 16
-	for k in PLANKS:
-		var a := PI * k / PLANKS
-		var b := PI * (k + 1) / PLANKS
-		var rows: Array[PackedVector3Array] = [PackedVector3Array([_arch(b, -0.05, FAR), _arch(b, -0.05, NEAR)]), PackedVector3Array([_arch(a, 0, FAR), _arch(a, 0, NEAR)])]
-		KartModel._loft(hull, rows, Color("6e4a37") if k % 2 == 0 else Color("7c5540"), false)
-	var z := FAR + 0.3
-	while z < NEAR:   # her ribs
-		for k in 12:
-			var a := _arch(PI * k / 12.0, -0.12, z)
-			var b := _arch(PI * (k + 1) / 12.0, -0.12, z)
-			var rib := KartModel._box(hull, Vector3(0.2, 0.2, a.distance_to(b) + 0.06), (a + b) * 0.5, Color("553728"))
-			rib.basis = Basis.looking_at(b - a, Vector3.BACK)
-		z += 1.7
-	for i in 18:
-		KartModel._box(hull, Vector3(0.49, 0.1, NEAR - FAR), Vector3(-4.25 + i * 0.5, -0.05, (NEAR + FAR) * 0.5), Color("8a6a4c") if i % 2 == 0 else Color("937354"))
-	KartModel._melt(hull)
-	(hull.get_child(-1) as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # the light comes through her
-	# the open end, and the mudflats beyond
-	var out := Node3D.new()
-	_world.add_child(out)
-	KartModel._box(out, Vector3(40, 0.1, 14), Vector3(0, -0.12, FAR - 7.2), Color("a08a68"))
-	KartModel._box(out, Vector3(60, 0.1, 10), Vector3(0, -0.10, FAR - 18), Color("b9c4ae"))
-	for i in 7:
-		KartModel._box(out, Vector3(1.4 + i % 3, 1.0 + (i * 5) % 4 * 0.5, 1.0), Vector3(-10 + i * 3.4, 0.5, FAR - 23), Color("c9b594"))
-	KartModel._melt(out)
-	((out.get_child(-1) as MeshInstance3D).material_override as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-
-
-## The Second Opinion, in boxes until she has a model, and whoever is under her.
-func _plane() -> void:
-	var p := Node3D.new()
-	p.position = Vector3(1.0, 0.0, -5.0)
-	p.rotation.y = 0.5
-	_world.add_child(p)
-	var skin: Array[PackedVector3Array] = []
-	for r: Array in [[1.75, 0.30], [1.70, 0.44], [1.1, 0.52], [0.0, 0.52], [-1.4, 0.36], [-2.6, 0.16]]:
-		skin.append(KartModel._ring(Vector3(0, 1.35 + (0.12 if r[0] < -1.0 else 0.0), r[0]), Vector3.FORWARD, Vector3.RIGHT, r[1], 12))
-	KartModel._loft(p, skin, PLANE)
-	KartModel._drum(p, 0.30, 0.08, Vector3(0, 1.35, 1.76), KartModel.IRON).rotation.x = PI / 2.0
-	KartModel._box(p, Vector3(5.6, 0.09, 0.95), Vector3(0, 2.45, 0.75), PLANE)
-	KartModel._box(p, Vector3(5.0, 0.09, 0.9), Vector3(0, 0.98, 0.6), PLANE)
-	for side: float in [-1.0, 1.0]:
-		KartModel._box(p, Vector3(0.5, 0.1, 0.97), Vector3(side * 2.2, 2.45, 0.75), KartModel.CREAM)
-		for z: float in [0.4, 1.0]:
-			KartModel._box(p, Vector3(0.05, 1.45, 0.05), Vector3(side * 1.9, 1.7, z), KartModel.PALE_WOOD)
-			KartModel._box(p, Vector3(0.05, 0.75, 0.05), Vector3(side * 0.4, 2.1, z), KartModel.PALE_WOOD)
-		KartModel._drum(p, 0.32, 0.12, Vector3(side * 0.75, 0.32, 0.95), KartModel.DARK).rotation.z = PI / 2.0
-		KartModel._box(p, Vector3(0.06, 0.8, 0.06), Vector3(side * 0.6, 0.65, 0.95), KartModel.IRON).rotation.z = side * -0.35
-	KartModel._box(p, Vector3(1.7, 0.06, 0.5), Vector3(0, 1.5, -2.45), PLANE)
-	KartModel._box(p, Vector3(0.06, 0.8, 0.5), Vector3(0, 1.9, -2.5), KartModel.CREAM)
-	KartModel._ball(p, 0.13, Vector3(0, 1.35, 1.85), KartModel.BRASS)
-	KartModel._box(p, Vector3(0.16, 2.1, 0.05), Vector3(0, 1.35, 1.9), KartModel.PALE_WOOD).rotation.z = 0.5
-	KartModel._melt(p)
-	# Tad: two yellow legs in turned-up trousers
+## Whoever is under the Second Opinion: two yellow legs in turned-up trousers.
+func _under_the_plane() -> void:
 	for side: float in [-1.0, 1.0]:
 		var leg := Node3D.new()
 		leg.position = Vector3(-0.5 + side * 0.19, 0.12, -2.55)
@@ -494,33 +421,3 @@ func _plane() -> void:
 		KartModel._box(leg, Vector3(0.07, 0.07, 0.16), Vector3(0, -0.02, 0.72), Color("e0a13a"))
 		KartModel._melt(leg)
 		_feet.append(leg)
-
-
-## A heap of bits down both sides. None of them is a part he can win: those aren't here until he brings them.
-func _clutter() -> void:
-	var heap := Node3D.new()
-	_world.add_child(heap)
-	KartModel._box(heap, Vector3(0.9, 0.1, 3.4), Vector3(3.6, 0.95, -0.8), KartModel.PALE_WOOD)
-	for z: float in [-2.3, 0.7]:
-		KartModel._box(heap, Vector3(0.7, 0.95, 0.12), Vector3(3.6, 0.47, z), KartModel.WOOD)
-	for i in 4:
-		KartModel._drum(heap, 0.10 + 0.02 * (i % 2), 0.22 + 0.05 * (i % 3), Vector3(3.55, 1.12, -2.0 + i * 0.42), [GREENS, KartModel.CREAM, KartModel.IRON, PLANE][i])
-	KartModel._box(heap, Vector3(0.45, 0.26, 0.6), Vector3(3.6, 1.13, 0.2), GREENS)
-	for i in 5:
-		var w := KartModel._drum(heap, 0.42 - i * 0.03, 0.2, Vector3(3.25, 0.1 + i * 0.2, 1.7), KartModel.DARK)
-		w.rotation.y = i
-		KartModel._drum(heap, 0.15, 0.21, Vector3(3.25, 0.1 + i * 0.2, 1.7), KartModel.CREAM)
-	var prop := KartModel._box(heap, Vector3(0.16, 2.2, 0.07), Vector3(-3.35, 1.1, -2.6), KartModel.PALE_WOOD)
-	prop.rotation = Vector3(0, 0.6, -0.28)
-	for i in 3:
-		KartModel._box(heap, Vector3(0.8, 0.6, 0.7), Vector3(-3.2 + 0.1 * i, 0.3 + (0.6 if i == 2 else 0.0), -4.2 + (i % 2) * 0.85), KartModel.WOOD if i % 2 == 0 else KartModel.PALE_WOOD).rotation.y = i * 0.3
-	KartModel._melt(heap)
-	for at: Vector3 in [Vector3(-1.6, 3.1, -2.2), Vector3(2.5, 2.9, -0.6), Vector3(-0.4, 3.3, -6.5)]:   # lamps on the ribs
-		var lamp := Node3D.new()
-		lamp.position = at
-		_world.add_child(lamp)
-		KartModel._box(lamp, Vector3(0.02, 1.0, 0.02), Vector3(0, 0.6, 0), KartModel.DARK)
-		KartModel._drum(lamp, 0.12, 0.05, Vector3(0, 0.16, 0), KartModel.IRON)
-		KartModel._melt(lamp)
-		var glass := KartModel._ball(lamp, 0.13, Vector3.ZERO, Color("ffd98a"))
-		(glass.material_override as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

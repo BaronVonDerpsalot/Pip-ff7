@@ -1,0 +1,22 @@
+{
+	"no": 233,
+	"who": "me",
+	"title": "Tad's biplane and the inside of his boat",
+	"look": [
+		"Go into Tad's garage, the upturned boat on your right. Does it feel like somebody lives there?",
+		"His red biplane is behind the kart: two seats, three lamps, patches. Is she the plane you had in your head?",
+		"Pip's bed is on the left behind the rocking chair, with Firefly's shelf over it. This visit pretends the first night has happened.",
+		"Build a kart and race it. Is everything in the garage still where your thumbs expect it?"
+	],
+	"pr": 820,
+	"card": "THE-362",
+	"added": "2026-12-28",
+	"order": 26,
+	"jump": {
+		"scene": "res://scenes/grey/the_divide.tscn",
+		"flags": {
+			"tad_measured": true,
+			"tad_bed": true
+		}
+	}
+}

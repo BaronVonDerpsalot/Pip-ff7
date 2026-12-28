@@ -84,7 +84,23 @@ places a house by hand: redraw the map, bake it, and it fills itself.
   triangle for triangle people cost more than houses. These villagers have no routines, quests or talk, which come on top.
 - **The light has to add up to one** (sun 0.62, ambient 0.44, linear). At 0.9 with the filmic curve the paint washed out to white.
 
+## Tad's plane and home (THE-362)
+`tools/plank_kit/tad.py`, made by `build.py tad` into `assets/houses/tad/`: the biplane, her propeller, and the inside of the upturned boat with
+its doors, furniture, chair, lamp, Pip's bed (blanket and dust sheet apart) and Firefly's shelf. They wear the town's picture, so there is nothing else to import.
+- **`TadPlane`** (`scripts/kart/tad_plane.gd`) flies towards +z. `revs` turns the propeller (`IDLE`, `FULL`), `roll` and `pitch` lean her, `tip_wings()` is
+  the flypast's hello, and `parked` sits her on her tail. Hang whoever is flying on `body`: Pip at `FRONT`, Tad at `BACK`.
+- **`TadHome`** (`tad_home.gd`) is a small world with its own light, for a SubViewport. `make_bed()` is how far "the shelf" has got, `night()` shuts the
+  doors and lights his lamp, `lamp = TadHome.LOW` turns it down. `SPOTS` and `WALKS` are where people can stand and walk: `only=tad_home` fails if
+  furniture gets in a rooster's way. The kart garage shows it by day, and goes by the flags `tad_measured` and `tad_bed`, which nothing sets yet.
+- `KartHut.light_window(true)` lights his window from outside, for the last shot of the first night.
+- Pictures: `res://scratch/kart/tad.tscn -- <dir> [names]`, and `flypast.tscn -- <dir>` for the flypast over The Divide, as frames.
+- `tad.py` is written in the game's axes (`G(x, up, towards you)`), so a place in it is the same place in the scripts.
+
 ## Gotchas
+- **A room is seen from inside** (2026-12-28): draw only the side of each board that faces in, and leave it out of the ink (`k.bare`), or its line shows
+  from behind. Then the camera can also look in from outside, through the hull.
+- **Compatibility lays a sun with shadows on more strongly than Forward+** (2026-12-28): the same 0.6 washed cream to white and turned brick red orange.
+  `TadHome.night()` gives it 0.36 there.
 - **Budgets:** houses are 2,200 to 7,800 triangles and the grand house 9,100, against 8,000 for a house and 12,000 for a landmark.
   The big blocks are 11,000 to 15,700, over the landmark budget: four stand in a town, and `far` is a third of that. `k.thrift` takes the bend
   out of short boards, which cut them by a sixth.

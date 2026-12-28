@@ -1,7 +1,7 @@
 # Everything Tad Fairweather says in The Divide (THE-360), from docs/plans/pilot-mentor.md. Same format as lines/slice.txt.
 # How he talks: docs/plans/voice-sheet.md, "Tad Fairweather". The user said yes to all of these on 2026-12-27.
-# Played so far, by scripts/kart/kart_garage.gd (THE-361): dv_tad and everything under "The garage". The rest waits for his model,
-# plane and voice (THE-362): in the garage he is a pair of feet under the plane. Brainstorm wording, not canon.
+# Played so far, by scripts/kart/kart_garage.gd (THE-361): dv_tad and everything under "The garage". The rest waits for his model
+# and voice (THE-362): in the garage he is a pair of feet under the plane. Brainstorm wording, not canon.
 #
 # Pip can meet him in any order, so every talk stands alone. The end of a name says when it plays, as in lines/divide.txt:
 #   dv_tad           the first talk                      dv_tad_1, _2     small talk on later visits, true before and after the bridge
@@ -172,7 +172,7 @@ Tad: It lights up when you go round a corner sideways. I can't tell you why. I o
 
 # --- Day 1: the flypast, the shelf and the bed (agreed by the user on 2026-12-27) ---------------------------------------
 # On the main path, so nobody can miss them, except dv_tad_sheet. The days: docs/plans/pilot-mentor.md, "The seven days".
-# None of it plays yet: it needs his model, the plane and the inside of the boat (THE-362). Pip never sleeps: he rests his eyes, leaf up.
+# None of it plays yet: it needs his model (THE-362). The plane, the room and the bed are ready: docs/recipes/plank-kit.md. Pip never sleeps: he rests his eyes, leaf up.
 
 == dv_tad_flypast
 # Joins the end of dv_arrive, straight after "He waves at ducks." As the plane tips, everything slows for a second and the camera goes in

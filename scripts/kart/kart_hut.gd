@@ -6,11 +6,20 @@ extends Node3D
 const LONG := 11.0           ## metres, bow to stern
 const WIDE := 5.6
 const TALL := 3.5
+const WINDOW := Vector3(-3.4, 1.95, WIDE * 0.5 - 0.42)
 const HULL := Color("8d5a45")
 const HULL_2 := Color("a06b50")
 
 var _at := Vector2.ZERO
 var _out := Vector2.ZERO     ## the way the door faces
+var _pane: StandardMaterial3D
+
+
+## His window. The first night ends on it: dark mud, and one light (lines/tad.txt, dv_tad_bed).
+func light_window(on: bool) -> void:
+	if _pane != null:
+		_pane.albedo_color = Color("ffd27a") if on else Color("3d5a5e")
+		_pane.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if on else BaseMaterial3D.SHADING_MODE_PER_PIXEL
 
 
 ## Makes room for it among the houses: call it before they are made solid.
@@ -92,12 +101,22 @@ func _build(words: String) -> void:
 		tyre.rotation.x = w[3]
 		var hub := KartModel._drum(self, float(w[2]) * 0.45, 0.24, Vector3(w[0], w[1], z - 0.1), KartModel.CREAM)
 		hub.rotation.x = w[3]
+	var frame := KartModel._drum(self, 0.42, 0.14, WINDOW, KartModel.CREAM)   # a round window, over the wheels
+	frame.rotation.x = PI * 0.5 - 0.42
 	KartModel._drum(self, 0.06, 5.4, Vector3(4.6, 2.7, 0.6), KartModel.WOOD)
 	for i in 4:
 		var ring := KartModel._drum(self, 0.26 - i * 0.045, 0.45, Vector3(4.85 + i * 0.42, 5.2 - i * i * 0.05, 0.6), Color("9c3b2c") if i % 2 == 0 else KartModel.CREAM)
 		ring.rotation.z = PI * 0.5 - i * 0.12
 	KartModel._melt(self)
 	(get_child(-1) as MeshInstance3D).visibility_range_end = 160.0
+	var pane := KartModel._drum(self, 0.32, 0.16, WINDOW, Color("3d5a5e"))
+	pane.rotation.x = PI * 0.5 - 0.42
+	pane.visibility_range_end = 160.0
+	_pane = pane.material_override.duplicate()
+	pane.material_override = _pane
+	for turn: float in [0.0, PI * 0.5]:
+		var bar := KartModel._box(pane, Vector3(0.05, 0.02, 0.62), Vector3(0, 0.085, 0), KartModel.CREAM)
+		bar.rotation.y = turn
 	var l := Label3D.new()
 	l.text = words
 	l.font = UIStyle.menu_font()
