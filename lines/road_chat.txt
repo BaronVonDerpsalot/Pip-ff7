@@ -325,8 +325,8 @@ Firefly: No. I'm trying not to feel judged.
 
 == at_crossing
 at: Reed Row Crossing
-Pip: There's ways to go EVERYWHERE.
-Firefly: There are four. You can have any of them.
+Pip: There's FOUR ways to go.
+Firefly: You can have any of them.
 Pip: Any? With nobody clanging?
 
 == at_lily
@@ -508,7 +508,7 @@ Firefly: They polish themselves, I believe. Professionally.
 
 == near_donkey
 near: donkey
-Pip: Donkey's filled that vat eleventy thousand times.
+Pip: Donkey filled that vat four thousand times.
 Firefly: And this one's having a soak.
 Pip: I hope somebody's running Donkey a bath.
 
@@ -867,11 +867,10 @@ Firefly: A real one. With an end on it.
 
 == home_sum
 home
-Firefly: One, two, three, four, five.
-Pip: What are you counting?
-Firefly: Us. It still comes to five.
-Pip: Even from HERE?
-Firefly: Even from here.
+Pip: One, two, three, four, five.
+Firefly: What are you counting?
+Pip: Us. It still comes to five.
+Firefly: It does. Even from here.
 
 == home_joke
 home
@@ -1039,8 +1038,7 @@ Firefly: She did. I can hear these from here.
 when: flag:tadpoles_returned + !ch:wk_murk
 Pip: We took them HOME, Firefly.
 Firefly: We did.
-Pip: They've got LOADS more tadpoles than yesterday!
-Firefly: Three more. Yes.
+Pip: That's three more than yesterday!
 
 == did_bunting_ask
 when: flag:bunting_asked + !flag:bunting_returned
@@ -1066,7 +1064,7 @@ Pip: Owl's going to be so proud.
 
 == did_tiptoe
 when: flag:tiptoe_done + !ch:wk_murk
-Pip: Badger got his pots past his own nose. I got mine past a BOG ORGAN.
+Pip: Badger got four pots past his own nose. I got mine past a BOG ORGAN.
 Firefly: I'd tell him that quite gently.
 
 == did_barrow
@@ -1158,8 +1156,7 @@ Pip: Nobody's EVER done what I told them!
 == just_tadpole_two
 first
 when: flag:tadpoles_found:2 + !flag:tadpoles_found:3
-Firefly: That's two of them.
-Pip: And they're singing different BITS!
+Pip: Two! And they're singing different bits!
 Firefly: Don't conduct. You'll walk into a hedge.
 Pip: Worth it.
 
@@ -1194,8 +1191,8 @@ Firefly: It isn't... Yes. One bunt. Five to go.
 == just_bunting_three
 first
 when: flag:bunting_found:3 + !flag:bunting_found:4
-Pip: Look at all my bunts! I'm wearing them.
-Firefly: That's half of them. You look like a very small shop opening.
+Pip: That's half the bunts. I'm wearing them.
+Firefly: You look like a very small shop opening.
 
 == just_bunting_tree
 first

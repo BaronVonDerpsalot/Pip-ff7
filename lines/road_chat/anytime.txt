@@ -138,7 +138,7 @@ Pip: You have to mean it with your FEET.
 == ay_hoi_3
 when: flag:chat_ay_hoi_2
 Firefly: ...Hoiii.
-Pip: That was your LONGEST one! You're getting really good!
+Pip: That was THREE i's! You're getting really good!
 Firefly: Nobody was listening, were they?
 Pip: Only everybody!
 
@@ -291,7 +291,7 @@ Firefly: You'll be more of you.
 Pip: They should WARN people.
 
 == ay_think_left
-Pip: Why have I got more hands than tummies?
+Pip: Why have I got two hands and only one tummy?
 Firefly: So one can point while the other one's busy.
 
 == ay_think_road
@@ -576,7 +576,7 @@ Firefly: I knew what you were like in there. Nobody told me what you'd be like o
 == ay_food_flavour
 Pip: What flavour would I be?
 Firefly: You'd be the one people point at and say "what's THAT?"
-Pip: And then they'd have ANOTHER one.
+Pip: And then they'd have TWO.
 
 == ay_food_soup
 Pip: Soup's just a drink that's gone WRONG.
@@ -611,7 +611,7 @@ Firefly: The cone?
 Pip: Somebody was washing up, and they thought: NO.
 
 == ay_food_share
-Pip: I got one EACH! This one's yours.
+Pip: I got two! One's yours.
 Firefly: You know I can't eat a whole ice cream.
 Pip: I know. But it's still YOURS. I'll just look after it, in my mouth.
 
@@ -676,7 +676,7 @@ Firefly: Perhaps it heard it was nice there.
 light: day + golden
 Pip: That cloud looks like a pie.
 Firefly: They all look like pies to you.
-Pip: That one looks like MORE pie.
+Pip: That one looks like TWO pies.
 
 == ay_weather_cloud_me
 light: day + golden
@@ -740,8 +740,8 @@ Firefly: You'd stop to look at something. I'd stop to wait for you.
 Pip: So SNAIL would! FINALLY!
 
 == ay_count_steps
-Pip: One, two, nine, lots.
-Firefly: There are some numbers in between, you know.
+Pip: One, two, three, four, lots.
+Firefly: There are some numbers after four, you know.
 Pip: I've seen them. They're just lots with NAMES.
 
 == ay_dare

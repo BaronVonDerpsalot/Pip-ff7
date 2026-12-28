@@ -32,6 +32,7 @@ written.
   Hardly ever call him bald or weird: Tad's "bald as an egg" (`dv_tad_night_6`) is the one, and it's enough.
 - **Doesn't do numbers (the user, 2026-12-28):** he has to be told how many, says it back, and then forgets it.
   **Firefly does all his counting, in every scene (the user, 2026-12-28)**: she counts out his pebbles and says how many there are, and he says "LOADS".
+  That goes for anything written from The Divide on. The lines before it stay as they are, counting and all.
   He may say back a number he has just been told. Left to himself he makes one up, very confidently, and it needn't exist: "sevenhundredfiftyteen". Somebody else says the real one. The exception is Tad's
   three steps (say so, say sorry, get the glue), which he learned by heart.
 - **Range:** the joke is in his confidence, never in his feelings. When something is sad he goes quiet and simple

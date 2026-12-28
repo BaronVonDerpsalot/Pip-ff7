@@ -247,7 +247,7 @@ near: still
 Firefly: We can stop as long as you like, you know.
 Pip: As long as I LIKE?
 Firefly: Nobody's got a whistle.
-Pip: ...I'd like fiveteen more seconds, please.
+Pip: ...I'd like four more seconds, please.
 
 == do_still_shadow
 near: still
@@ -292,7 +292,7 @@ Pip: You could lose it in that FIELD.
 near: high
 Pip: I can see EVERYBODY'S tea!
 Firefly: That's their business, Pip.
-Pip: He's having SECONDS!
+Pip: He's having TWO!
 
 == do_high_road
 near: high
@@ -439,8 +439,8 @@ Firefly: I'd like to be able to blink.
 
 == do_spree_4
 near: spree
-Pip: I did ANOTHER one!
-Firefly: That's three. It's a set. People pay for a set.
+Pip: That's THREE!
+Firefly: It's a set. People pay for a set.
 
 == do_spree_5
 near: spree

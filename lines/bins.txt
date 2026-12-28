@@ -8,7 +8,7 @@
 Pip [sad]: Ugh. Why am I always the one with my arm in a bin?
 Pip [sad]: Nobody's looking. Quick, in and out.
 (Rummage, rummage, squelch.)
-Pip [happy]: Oh! Bog mint, and a pocketful of pebbles! Somebody threw away good stuff!
+Pip [happy]: Oh! Two sprigs of bog mint and a pocketful of pebbles! Somebody threw away good stuff!
 (Pip pockets 2 bog mint and 25 pebbles.)
 Pip [happy]: Fine. That one was worth it. Don't tell anyone.
 
@@ -19,7 +19,7 @@ Pip [happy]: Fine. That one was worth it. Don't tell anyone.
 Pip [sad]: Another bin. Is this what I do now? Bin dipping?
 
 == bin_grumble_2
-Pip [sad]: I've had to wash my arm AGAIN. Dustbin raiding is not a hobby. It's a problem.
+Pip [sad]: This is the second time I've had to wash my arm. Dustbin raiding is not a hobby. It's a problem.
 
 == bin_grumble_3
 Pip [angry]: Why do we keep doing this?! I am a hero! Heroes do not dive into rubbish!

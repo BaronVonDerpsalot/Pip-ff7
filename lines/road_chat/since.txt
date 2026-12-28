@@ -36,7 +36,7 @@ Firefly: I saw. He got as far as the door handles.
 
 == sn_yarn
 when: flag:hat_given
-Pip: All those balls of blue, and now there's MORE scarf!
+Pip: Three balls of blue, and now there's MORE scarf!
 Firefly: It'll reach whoever it's for before they've even set off.
 
 == sn_flannel
