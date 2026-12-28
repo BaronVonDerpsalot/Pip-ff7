@@ -1,10 +1,20 @@
 extends Node
 ## A fight standing on the real Strand road (BattleStage): checks and pictures of its moments. `--only=1` picks the clearing;
 ## `--end=ran` or `--end=lost` leaves the fight that way instead of winning it.
-##   xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 res://scratch/road_fights/in3d.tscn -- --only=1 --pics=/tmp/in3d
+##   xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://scratch/road_fights/in3d.tscn -- --only=1 --pics=/tmp/in3d
 
 var dir := ""
 var bad := 0
+var held: TurnFight = null   ## nobody in this one takes a turn by himself
+
+
+func _process(_delta: float) -> void:
+	if held != null and is_instance_valid(held):
+		held._queue.clear()
+		held.ff_atb = 0.0
+		for f in held.foes:
+			f.atb = 0.0
+
 
 
 func ok(good: bool, what: String) -> void:
@@ -15,10 +25,21 @@ func ok(good: bool, what: String) -> void:
 func snap(named: String) -> void:
 	if dir == "":
 		return
-	await RenderingServer.frame_post_draw
+	# Drawing is off between pictures (it is most of the time a run takes here); it needs --fixed-fps.
+	RenderingServer.render_loop_enabled = true
+	for i in 2:
+		await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled = false
 	var img := get_viewport().get_texture().get_image()
 	img.resize(1280, 720, Image.INTERPOLATE_LANCZOS)
 	img.save_png(dir.path_join(named + ".png"))
+
+
+## Several pictures of one move, `gap` seconds apart.
+func strip(named: String, count: int, gap: float) -> void:
+	for i in count:
+		await snap("%s_%d" % [named, i])
+		await wait(gap)
 
 
 func wait(seconds: float) -> void:
@@ -55,6 +76,7 @@ func _run() -> void:
 	load("res://scripts/towns/tidesend.gd").set("start_district", j["district"])
 	SaveGame.place_at(j["scene"], Vector3(j["at"][0], 0.0, j["at"][1]), j["heading"])
 	tree.change_scene_to_file(j["scene"])
+	RenderingServer.render_loop_enabled = false
 	var road: RoadFoes = null
 	while road == null or road.foes.is_empty() or not road._on:
 		await tree.process_frame
@@ -90,9 +112,13 @@ func _run() -> void:
 	fight._choose_command("Bonk")
 	await snap("2_target")
 	fight._choose()
-	await wait(0.55)
-	await snap("3_bonk")
+	await wait(0.1)
+	held = fight
+	await wait(0.2)
+	await strip("3_bonk", 6, 0.1)
 	await wait(2.0)
+	ok(fight._stage.push < 0.03, "the camera is back where it was after his bonk")
+	ok(fight._pip_sprite.position.distance_to(TurnFight.PIP_AT) < 1.0, "and so is he")
 	fight._busy = true
 	fight.menu = TurnFight.Menu.NONE
 	fight._show_menus()
@@ -101,10 +127,31 @@ func _run() -> void:
 	await snap("4_fart")
 	await wait(1.0)
 	var foe: BattleFoe = fight._alive()[0]
-	fight._foe_turn(foe)
-	await wait(0.75)
-	await snap("5_foe_turn")
-	await wait(2.5)
+	var blow: Dictionary = {}
+	for m: Dictionary in foe.data["moves"]:
+		if String(m.get("kind", "lunge")) == "lunge" and BattleData.range_of(m["dmg"]).y > 0 and blow.is_empty():
+			blow = m.duplicate()
+	for lands: bool in [true, false]:
+		blow["hit"] = 1.0 if lands else 0.0
+		fight.light = 0   # so it goes for Pip
+		fight._queue.clear()
+		fight._busy = true
+		fight.menu = TurnFight.Menu.NONE
+		fight._show_menus()
+		var hp := fight.pip_hp
+		fight._foe_move(foe, blow)
+		while foe.sprite.position.distance_to(foe.at) < 50.0:
+			await get_tree().process_frame
+		await strip("5_hit" if lands else "5_miss", 9, 0.06)
+		await wait(2.0)
+		ok((fight.pip_hp < hp) == lands, "a blow that %s" % ("lands hurts" if lands else "misses does not"))
+		ok(foe.sprite.position.distance_to(foe.at) < 1.0 and fight._pip_sprite.position.distance_to(TurnFight.PIP_AT) < 1.0
+				and fight._stage.push < 0.03, "and everybody, the camera too, is back in place")
+	fight.light = 5
+	fight.defending = true
+	await wait(0.4)
+	await snap("5_braced")
+	fight.defending = false
 	fight._apply_to_pip("murky")
 	await wait(1.0)
 	await snap("6_murky")
@@ -113,12 +160,12 @@ func _run() -> void:
 	for g in fight._alive():
 		g.hp = 1
 		fight._hurt_foe(g, 5)
-	await wait(0.45)
-	await snap("7_faint")
+	await strip("7_burst", 6, 0.12)
 	fight._busy = false
+	held = null
 	while not fight._waiting_for_a:
 		await tree.process_frame
-	await snap("8_victory")
+	await strip("8_victory", 4, 0.7)
 	Combat.autopilot = true
 	while tree.paused or ScreenChanger.busy:
 		await tree.process_frame

@@ -3,6 +3,8 @@ extends Node
 ## A battle on top of the town (THE-276): the murk swirls in, the town stops, TurnFight plays in it or over it,
 ## and it closes back to the same step. Nothing is loaded again. `await RoadFight.open(...)` gives how it ended.
 
+const UNEVEN := 0.35   ## metres up or down within five of him
+
 var battle: TurnFight
 
 
@@ -17,6 +19,22 @@ static func open(tree: SceneTree, group: String, first := "", place := {}) -> St
 	var result: String = await fight._play(group, first, place)
 	fight.queue_free()
 	return result
+
+
+## A `place` right where Pip is standing in a town of the new game ("hide" is him alone), or {} anywhere else, and where the
+## ground is too uneven for everybody to stand on.
+static func here(scene: Node) -> Dictionary:
+	var town := scene.get("here") as Node3D if scene != null else null
+	if town == null or town.get("ground") == null or town.get("pip") == null:
+		return {}
+	var pip: Node3D = town.get("pip")
+	var stand := func(at: Vector2) -> float: return town.get("ground").call("stand", at)
+	var at := Vector2(pip.position.x, pip.position.z)
+	for i in 24:
+		var near := at + Vector2.from_angle(TAU * i / 12.0) * (2.5 if i < 12 else 5.0)
+		if absf(float(stand.call(near)) - float(stand.call(at))) > UNEVEN:
+			return {}
+	return {"ground": stand, "at": at, "hide": [pip]}
 
 
 func _play(group: String, first: String, place: Dictionary) -> String:

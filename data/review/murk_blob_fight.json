@@ -1,25 +1,30 @@
 {
 	"no": 236,
-	"parked": "passed 28 Dec",
 	"who": "me",
 	"stop": "road",
 	"first": 1,
-	"title": "A first fight: the murk blob",
+	"title": "The first fight, on the road, with proper movement",
 	"look": [
-		"The blob's first move now always blinds Pip: does the card tell you what you need?",
-		"To see any other effect, press Y, pick it and press A.",
-		"Every other foe on the road is in 3D now; this one still stands on its painting until you've judged those."
+		"Walk up to the big blob ahead: its first move blinds Pip, and this fight is on the real road now too.",
+		"New in every road fight: the camera moves in on a blow, blobs gather themselves, leap and burst, and Pip reels, ducks and braces. Too much, too little?",
+		"Win it: the camera comes round and he dances over the results."
 	],
-	"card": "THE-148",
+	"card": "THE-151",
 	"added": "2026-12-28",
 	"order": -300,
 	"jump": {
-		"scene": "res://scenes/combat/turn_based.tscn",
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			66,
+			33
+		],
+		"heading": 1.91,
 		"flags": {
 			"firefly_joined": true,
 			"battle_opens_with": "Murk spit"
 		}
 	},
-	"rev": 3,
-	"pr": 891
+	"rev": 4,
+	"pr": 911
 }

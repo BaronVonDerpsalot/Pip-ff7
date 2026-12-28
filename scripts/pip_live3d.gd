@@ -30,9 +30,9 @@ const CAMERA_DISTANCE := 20.94
 const FEET_BELOW_CENTRE := 2.308
 
 ## Frames per second of each loop, as the sprite sheets play them (tools/build_pip_frames.gd).
-const FPS := {"idle": 8.0, "walk": 9.0, "run": 12.0, "creep": 7.0}
+const FPS := {"idle": 8.0, "walk": 9.0, "run": 12.0, "creep": 7.0, "dance": 12.0}
 ## The action in the .glb that each gait loops. A gait whose action is missing from the .glb plays the walk.
-const GAIT_CLIPS := {"idle": "pip_idle", "walk": "pip_walk", "run": "pip_run", "creep": "pip_creep"}
+const GAIT_CLIPS := {"idle": "pip_idle", "walk": "pip_walk", "run": "pip_run", "creep": "pip_creep", "dance": "pip_dance"}
 ## The frame (of 8) on which each moving loop puts his left foot down; the right one lands half a loop later. PipLoops' loops
 ## all start with it.
 const FOOTFALLS := {"pip_walk": 0, "pip_run": 0, "pip_creep": 0}
@@ -91,6 +91,7 @@ var _toon_mats: Array[ShaderMaterial] = []
 var face: PipFace
 var _rest_pose: PipRestPose
 var _talk_pose: PipTalkPose
+var _fight_pose: PipFightPose
 ## Which rest pose Pip wants him in; he eases into it (and back out of it) on his own.
 var rest := Rest.STAND
 var _leaf: PipLeaf
@@ -178,6 +179,15 @@ func talk_pose() -> PipTalkPose:
 	return _talk_pose
 
 
+## The layer a battle knocks him about with (PipFightPose), made the first time somebody asks.
+func fight_pose() -> PipFightPose:
+	if _fight_pose == null:
+		_fight_pose = PipFightPose.new()
+		var skeletons := _model.find_children("*", "Skeleton3D", true, false)
+		(self if skeletons.is_empty() else skeletons[0]).add_child(_fight_pose)
+	return _fight_pose
+
+
 ## His model, to stand in a world of somebody else's (BattleStage). step() still moves it; his own viewport stops drawing.
 func take_out() -> Node3D:
 	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -225,8 +235,9 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 		_clip = clip
 		_time = 0.0
 	_time += delta * fps
-	# The moving loops are 8 drawings each, at 24 to the second in the clip; standing is one long breath, shown at its own pace.
-	_play(clip, floorf(_time) / (float(FPS["idle"]) if clip == "pip_idle" else CLIP_FPS))
+	# The moving loops are 8 drawings each, at 24 to the second in the clip; standing is one long breath and his
+	# dance is seconds long, both shown at their own pace.
+	_play(clip, floorf(_time) / (float(FPS[gait]) if clip == "pip_dance" else float(FPS["idle"]) if clip == "pip_idle" else CLIP_FPS))
 	if face:
 		face.strength = 1.0
 		if not _leaf.on:

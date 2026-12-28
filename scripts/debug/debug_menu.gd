@@ -1196,9 +1196,13 @@ func _fart_rows() -> Array[Dictionary]:
 
 func _battle_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = [
-		_button("Fight the murk blob", "Swirls into the turn-based battle, and comes back here afterwards.",
+		_button("Fight the murk blob", "Swirls into the turn-based battle, and comes back here afterwards. In The Divide and on the road it is fought where Pip stands, if the ground there is flat.",
 				func() -> void:
 					var scene := get_tree().current_scene
+					if scene.get("here") is Node3D:   # The Divide and the road: on top of the town, which is still there after
+						close()
+						RoadFight.open(get_tree(), "murk_blob", "", RoadFight.here(scene))
+						return
 					Combat.return_to = scene.scene_file_path if scene is Screen else ""
 					close()
 					ScreenChanger.go(Combat.TURN_SCENE, &"", ScreenChanger.Style.MURK_SWIRL)),
