@@ -1,6 +1,6 @@
 # Stems: how the music reacts
 
-The Divide's split song (THE-365, 2026-12-27) and its kart race's song (THE-366, 2026-12-28) are built; how they work: `../recipes/music.md`. The rest is proposed, for the user to correct (THE-367). He has asked for stems to be used heavily, for races and minigames to have their own music, and for some klezmer. Apart from those two, the ideas below are suggestions until he says yes. Hear most of them on one of his own tracks: https://claude.ai/artifact/PFan6E9Z7K7PwSEzbTjhC6 (private, because it holds Uppbeat audio). He reads and edits this page as a Claude Doc: https://claude.ai/artifact/M732ZMXbtb5aEBHipjPMam
+The Divide's split song (THE-365, 2026-12-27; replaced on 2026-12-28 by a song for each bank) and its kart race's song (THE-366, 2026-12-28) are built; how they work: `../recipes/music.md`. The rest is proposed, for the user to correct (THE-367). He has asked for stems to be used heavily, for races and minigames to have their own music, and for some klezmer. Apart from those two, the ideas below are suggestions until he says yes. Hear most of them on one of his own tracks: https://claude.ai/artifact/PFan6E9Z7K7PwSEzbTjhC6 (private, because it holds Uppbeat audio). He reads and edits this page as a Claude Doc: https://claude.ai/artifact/M732ZMXbtb5aEBHipjPMam
 
 **In one line:** the music is a band that lives in the town. It plays more when things go right, loses players when they go wrong, and the whole band together is saved for the moments that earned it.
 

@@ -92,11 +92,34 @@ func test_the_band_stops_and_comes_back() -> void:
 
 
 func test_the_two_banks() -> void:
-	var west := DivideMusic.halves(DivideMusic.WEST_X)
-	var east := DivideMusic.halves(DivideMusic.EAST_X)
-	var mid := DivideMusic.halves((DivideMusic.WEST_X + DivideMusic.EAST_X) / 2.0)
-	check(west == Vector2(1, 0) and east == Vector2(0, 1), "each bank has only its own half: %s %s" % [west, east])
-	check(mid.x > 0.3 and mid.y > 0.3, "and out in the middle there is some of both: %s" % mid)
+	var w := DivideMusic.WEST
+	var e := DivideMusic.EAST
+	check(DivideMusic.bank(Vector2(80, 188)) == w and DivideMusic.bank(Vector2(154, 176)) == e, "the ferry goes from one bank's songs to the other's")
+	check(DivideMusic.bank(Vector2(86, 22)) == w and DivideMusic.bank(Vector2(110, 74)) == e, "and so do the two ends of the drain, up by the bluff")
+	check(DivideMusic.bank(Vector2(121, 206), w) == w and DivideMusic.bank(Vector2(113, 206), e) == e, "a few steps past the middle of the bridge change nothing")
+	check(DivideMusic.bank(Vector2(126, 206), w) == e and DivideMusic.bank(Vector2(108, 206), e) == w, "the far end of it does")
+
+
+func test_a_bank_picks_its_song_up_where_it_left_off() -> void:
+	var a := "res://assets/music/estuary/track.json"
+	var b := "res://assets/music/lotis/track.json"
+	var music := Music.new()
+	add_child(music)
+	check(not music.swap_pool(["res://local_music/tracks/nothing/track.json"]), "a pool with nothing here says so")
+	music.swap_pool([a], 0.1)
+	await get_tree().create_timer(1.2).timeout
+	var was := music.music_time()
+	music.swap_pool([b], 0.1)
+	check(music.track_path == b, "the other bank's song is on")
+	await get_tree().create_timer(0.4).timeout
+	music.swap_pool([a], 0.1)
+	check(music.track_path == a and absf(music._player.get_playback_position() - was) < 0.3, "back again, from where it was: %.2f s, not %.2f" % [was, music._player.get_playback_position()])
+	music._pool_left = 0.0
+	await frames(2)
+	check(music.resting, "it rests as any pool does")
+	music.swap_pool([b], 0.1)
+	check(not music.resting and music.track_path == b, "and crossing ends the rest")
+	music.free()
 
 
 func test_the_band_grows_up_the_field() -> void:

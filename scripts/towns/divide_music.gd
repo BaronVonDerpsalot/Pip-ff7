@@ -1,17 +1,24 @@
 class_name DivideMusic
 extends Node
-## The Divide's song (THE-365, docs/plans/stems.md): one track, split between the two banks. The Archduke's has the beat
-## and the low end and no tune; the Duchess's has the tune and nothing under it. The whole band plays while a cousin's
-## swirl is out, and for good once the bridge is down. On top of that the drums step back while somebody talks, murk
-## muffles it, and too many farts in company stop it dead. The track is private: without it this does nothing.
+## The Divide's music (docs/recipes/music.md, "The Divide's two banks"): each cousin's bank has songs of its own, French for the
+## Duchess and Indian for the Archduke. They are different songs, so they change over as Pip crosses the water and never play
+## together. On top of that the music steps back while somebody talks, murk muffles it, too many farts in company stop it
+## dead, and Tad's evening has songs for the dark. The tracks are private: without them this does nothing.
 
-const TRACK := "divide"           ## in screen_music.json, both the track and the pool of one that rests it now and then
-## Metres across the town where it is only the west's half, and only the east's.
-const WEST_X := 70.0
-const EAST_X := 126.0
+## Pools in screen_music.json. To swap a song, change its line there.
+const WEST := "divide_archduke"
+const EAST := "divide_duchess"
+const EVENING := "uppbeat_night"
+## The middle of the water, in metres across the town: it bends, so further out at the ferry and the bridge than up by the bluff.
+const MID_X := Vector2(100.0, 117.0)
+const MID_Z := Vector2(130.0, 180.0)
+const GIVE := 7.0                ## metres past the middle before the other bank's song comes in, so that standing on the bridge doesn't flap it
+const FADE := 3.0                ## seconds from one bank's song to the other's
 const TALK := {"beat": 0.06, "low": 0.45, "body": 0.65, "tune": 0.35}
+const TALK_WHOLE := {"*": 0.45}  ## for a whole recording, which has no parts to pick from
 ## The tune goes first, and what is left sounds like next door.
 const MURK := {"tune": 0.15, "body": 0.5, "beat": 0.25}
+const MURK_WHOLE := {"*": 0.6}
 const MURK_HZ := 650.0
 const MURK_NEAR := 6.0           ## metres from the gate's murk where the band has sunk all the way in
 const MURK_FAR := 17.0           ## and where it starts to
@@ -31,8 +38,8 @@ var _clear := 0.0
 var _farts: Array[float] = []
 var _clock := 0.0
 var _stopped := -STOP_AGAIN
-var _raced := false              ## a race has had the music, and hasn't given it back
-var _down := false               ## the bridge has landed, and the band has been told
+var _side := ""                  ## the bank he was last on: WEST or EAST
+var _on := ""                    ## the pool that has the music, or "" when something else has had it
 
 
 func _init(of_town: Node3D) -> void:
@@ -41,70 +48,69 @@ func _init(of_town: Node3D) -> void:
 
 
 func _ready() -> void:
-	if not FileAccess.file_exists(ScreenMusic.data().get("tracks", {}).get(TRACK, "")):
+	if ScreenMusic.here(WEST).is_empty() and ScreenMusic.here(EAST).is_empty() and ScreenMusic.here(EVENING).is_empty():
 		set_process(false)
 		return
-	ScreenMusic.play(self, TRACK)
 	var folk: DivideFolk = town.get("folk")
 	folk.farted.connect(_farted)
 	folk.swirled.connect(_swirled)
-	_down = _bridge() >= 1.0
 
 
-## How much of each half is heard at `x`: x is the west's share, y the east's. In the middle there is a little of both.
-static func halves(x: float) -> Vector2:
-	var across := inverse_lerp(WEST_X, EAST_X, x)
-	return Vector2(smoothstep(0.0, 1.0, (0.72 - across) / 0.5), smoothstep(0.0, 1.0, (across - 0.28) / 0.5))
+## He has walked back in from the next district, which has had the music.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_ENABLED:
+		_on = ""
+
+
+## Which bank's songs are heard at `at`, given which it was a moment ago.
+static func bank(at: Vector2, was := "") -> String:
+	var past := at.x - lerpf(MID_X.x, MID_X.y, clampf(inverse_lerp(MID_Z.x, MID_Z.y, at.y), 0.0, 1.0))
+	if was == "" or absf(past) > GIVE:
+		return WEST if past < 0.0 else EAST
+	return was
 
 
 func _process(delta: float) -> void:
 	_clock += delta
 	_grudge = maxf(0.0, _grudge - delta)
 	_clear = maxf(0.0, _clear - delta)
-	var music := Music.current()
 	var folk: DivideFolk = town.get("folk")
-	if music == null or folk == null:
+	if folk == null:
 		return
-	if folk.away != _raced:
-		_raced = folk.away
-		if not _raced:
-			ScreenMusic.play(self, TRACK)   # the race may have brought a song of its own (KartMusic)
+	if folk.away:   # a race. It may have a song of its own (KartMusic), else this one plays on
+		_on = ""
+		return
+	_home()
+	var music := Music.current()
+	if music == null:
+		return
 	var talking := folk.talking or DialogueBox.is_open(get_tree())
 	_nice = _nice and folk.talking
-	_banks(music, folk)
+	var whole := music.track != null and music.track.parts.is_empty()
+	var bridge := float(town.get("_down"))   # 0 jammed to 1 lying flat
+	if bridge > 0.0 and bridge < 1.0:
+		if music.resting:
+			music.wake_pool()
+		music.shape("bridge", {"*": 0.2}, "now", 0.5)   # everybody holds their breath while it falls
 	if talking and not _nice and _grudge <= 0.0:
-		music.shape("talk", TALK)
+		music.shape("talk", TALK_WHOLE if whole else TALK)
 	if _grudge > 0.0:
-		music.shape("grudge", MURK, "now", 1.0, MURK_HZ)
+		music.shape("grudge", MURK_WHOLE if whole else MURK, "now", 1.0, MURK_HZ)
 	elif not talking:
 		_gate_murk(music)
 
 
-func _banks(music: Music, folk: DivideFolk) -> void:
-	var bridge := _bridge()
-	if bridge < 1.0:
-		_down = false
-	if folk.away:   # a race, which borrows the bridge. Without a song of its own it gets this one's engine room
-		_down = GameState.get_flag(DivideFolk.BRIDGE)
-		music.shape("banks", {} if _down else {"east": 0.0})
-	elif _nice:
-		music.shape("banks", {}, "now", 0.3)
-	elif bridge >= 1.0:
-		# the first bar after it lands, the whole band
-		music.shape("banks", {}, "now" if _down else "bar", 0.3)
-		_down = true
-	elif bridge > 0.0:
-		if music.resting:
-			music.wake_pool()
-		music.shape("banks", {"*": 0.2}, "now", 0.5)   # everybody holds their breath while it falls
-	else:
-		var share := halves((town.get("pip") as Node3D).position.x)
-		music.shape("banks", {"west": share.x, "east": share.y}, "now", 1.0)
-
-
-## How far down the bridge is, 0 jammed to 1 lying flat. Opening or shutting it is all or nothing for the song.
-func _bridge() -> float:
-	return float(town.get("_down"))
+## Sees that the bank he is on has the music, or the evening. A pool with nothing on this machine leaves on what is on.
+func _home() -> void:
+	var pip: Vector3 = (town.get("pip") as Node3D).position
+	_side = bank(Vector2(pip.x, pip.z), _side)
+	var quest: DivideQuest = town.get("quest")
+	var want := EVENING if quest != null and quest.tad.dusk.look != "day" else _side
+	if want != _on:
+		_on = want
+		var songs := ScreenMusic.here(want)
+		if not songs.is_empty():
+			Music.ensure(self).swap_pool(songs, FADE)
 
 
 ## The murk on the jammed gate gets into the music as he comes near it. A fart clears it for a while.
@@ -120,8 +126,9 @@ func _gate_murk(music: Music) -> void:
 	if deep <= 0.0:
 		return
 	var gains := {}
-	for part: String in MURK:
-		gains[part] = lerpf(1.0, MURK[part], deep)
+	var murky: Dictionary = MURK_WHOLE if music.track != null and music.track.parts.is_empty() else MURK
+	for part: String in murky:
+		gains[part] = lerpf(1.0, murky[part], deep)
 	music.shape("murk", gains, "now", 1.5, exp(lerpf(log(Music.OPEN_HZ), log(MURK_HZ), deep)))
 
 

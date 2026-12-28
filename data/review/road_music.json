@@ -1,0 +1,30 @@
+{
+	"no": 251,
+	"who": "me",
+	"stop": "road",
+	"ask": "fights",
+	"new": true,
+	"first": 3,
+	"title": "Your Uppbeat songs on the road and in its fights",
+	"look": [
+		"Walk the road for a few minutes: a song plays right through, rests about half a minute, then another comes. Do any not belong?",
+		"Fight two blobs. Each fight picks one of four songs, never the same twice running.",
+		"These are whole recordings, so the song goes quieter and duller when it's going badly, and like a heartbeat through a wall when both sides are nearly out. Good enough, or should they be split into instruments?"
+	],
+	"pr": 917,
+	"card": "THE-151",
+	"added": "2026-12-28",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			60,
+			36
+		],
+		"heading": 1.91,
+		"flags": {
+			"firefly_joined": true
+		}
+	}
+}

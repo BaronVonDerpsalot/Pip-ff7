@@ -2,13 +2,15 @@ class_name FightMusic
 extends RefCounted
 ## The music of a fight, which follows how it is going: even, well, badly, or down to the wire (both sides nearly
 ## out). The change lands on a beat. TurnFight calls follow() every frame. The track is OWN if that is on this
-## machine, else the stand-in. How to put a new one in: docs/recipes/music.md, "Fight music".
+## machine, else the stand-in. The road's fights (RoadFight) take turns with the tracks of ROAD instead, if any are here.
+## How to put a new one in: docs/recipes/music.md, "Fight music".
 
 const EVEN := "even"
 const WELL := "well"
 const BADLY := "badly"
 const WIRE := "wire"
 const OWN := "res://local_music/tracks/fight/track.json"
+const ROAD := "uppbeat_fight"     ## a pool in screen_music.json
 const STAND_IN := "res://assets/music/olympus/fight.json"
 
 ## Both sides at or under this much health: down to the wire.
@@ -26,30 +28,47 @@ const PARTS := {
 	BADLY: {"beat": 0.4, "tune": 0.0, "lead": 0.0},
 	WIRE: {"body": 0.0, "tune": 0.0, "lead": 0.0},
 }
+## A whole recording has no jobs to share out, so it is turned down and muffled instead: [share, low-pass in Hz, 0 for none].
+const WHOLE := {EVEN: [0.8, 0.0], WELL: [1.0, 0.0], BADLY: [0.7, 1500.0], WIRE: [0.85, 520.0]}
+
+static var _last := ""           ## the road's last one, so that two fights running don't sound the same
 
 var state := EVEN
 var _music: Music
 var _set := ""
+var _path := ""
 
 
 static func track() -> String:
 	return OWN if FileAccess.file_exists(OWN) else STAND_IN
 
 
+## The track for the next fight on the road.
+static func road_track() -> String:
+	var here := ScreenMusic.here(ROAD)
+	if here.size() > 1:
+		here.erase(_last)
+	_last = here.pick_random() if not here.is_empty() else ""
+	return _last if _last != "" else track()
+
+
 func _init(music: Music) -> void:
 	_music = music
-	_music.borrow(track())
+	_path = road_track() if Combat.on_top else track()
+	_music.borrow(_path)
 
 
 ## Every frame of the fight: `pip` and `foes` are how much health each side has left, 0 to 1.
 func follow(pip: float, foes: float) -> void:
 	state = how(pip, foes, state)
-	if _music.track == null or _music.track_path != track():
+	if _music.track == null or _music.track_path != _path:
 		return
 	if _music.track.mood_index(state) >= 0:
 		if _set != state:
 			_music.set_mood(state, "beat" if _set != "" else "now")
 			_set = state
+	elif _music.track.parts.is_empty():
+		_music.shape("fight", {"*": WHOLE[state][0]}, "beat", 2.0, WHOLE[state][1])
 	else:
 		_music.shape("fight", PARTS[state], "beat", 2.0)
 

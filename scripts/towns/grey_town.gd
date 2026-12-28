@@ -72,6 +72,8 @@ func _ready() -> void:
 		visible = false
 	await _raise()
 	_begin()
+	if not gently:
+		ScreenMusic.apply(self)   # a district listed there has music of its own; one built next door waits for wake()
 	built = true
 
 
@@ -1086,6 +1088,7 @@ func wake(from: Dictionary) -> void:
 	_after_tide()
 	cam.make_current()
 	_follow(0.0)
+	ScreenMusic.apply(self)
 
 
 ## What the water has to do here, when it stands at `now`.
