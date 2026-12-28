@@ -10,7 +10,9 @@ const LINES := "res://lines/tad.txt"
 const FLAGS := {"dv_tad": KartGarage.MET, "dv_tad_garage": KartGarage.SHOWN_ROUND, "dv_tad_seat": KartGarage.SEAT, "dv_tad_sheet": KartGarage.LOOKED,
 		"dv_tad_firefly": KartGarage.LAMPS, "dv_tad_2": KartGarage.NAMED, "dv_tad_measure": KartGarage.MEASURED, "dv_tad_bed": KartGarage.BED}
 const HIS: Array[String] = ["dv_tad", "dv_tad_garage", "dv_tad_seat", "dv_tad_sheet", "dv_tad_firefly", "dv_tad_2"]
-const SMALL: Array[String] = ["dv_tad_1", "dv_tad_3", "dv_tad_4", "dv_tad_murk", "dv_tad_5", "dv_tad_6", "dv_tad_7"]
+## His small talk, the most timely first. `ready_for` says what has to have happened, and he tells one new thing a visit.
+const SMALL: Array[String] = ["dv_tad_1", "dv_tad_after", "dv_tad_murk", "dv_tad_5", "dv_tad_7", "dv_tad_6", "dv_tad_4", "dv_tad_3"]
+const ANOTHER_VISIT := 25.0            ## metres: once Pip has been this far from him, coming back is a new visit
 
 const OVER := 5.2                      ## seconds she takes to go over
 const WINK_AT := 0.43                  ## how far along that is when everything slows
@@ -31,7 +33,9 @@ var dusk: TownDusk
 var rest: PipRester                    ## the Pip who walks about, lying down
 var plane: TadPlane
 var pilot: Tad
-var out := false                       ## he stands by his boat
+var out := false                       ## he is home: he stands by his boat, and the garage is open
+var _had_one := false                  ## he has told Pip something new this visit
+var _last := ""                        ## of his small talk
 var _face: PipFace
 var _engine: AudioStreamPlayer3D
 var _box: DialogueBox
@@ -56,6 +60,8 @@ func _ready() -> void:
 	var model := (town.get("_anim") as Node).get_parent() as Node3D
 	_face = PipFace.wake(model)
 	rest = PipRester.give(model)
+	if heard("dv_tad_measure"):
+		_comes_home()
 	if evening():
 		_evening_falls(0.0)
 
@@ -72,6 +78,9 @@ func evening() -> bool:
 func _told(id: String) -> void:
 	if FLAGS.has(id):
 		GameState.set_flag(FLAGS[id])
+	if SMALL.has(id) or id == "dv_tad_evening":
+		_had_one = true
+		_last = id
 
 
 ## The garage's flags as the story has them, when the story is read back.
@@ -115,11 +124,20 @@ func _process(_delta: float) -> void:
 		for id in HIS:
 			if GameState.get_flag(FLAGS[id]) == true and not heard(id):
 				folk.heard[id] = 1
+				_had_one = true
 		quest.keep()
 	_indoors = inside
-	if not out and heard("dv_tad_flypast") and not folk.talking and not folk.away and not _in_sight(him()["stops"][0]["at"]):
-		out = true
-		him().erase("gone")
+	var door: Vector3 = him()["stops"][0]["at"]
+	if not out and heard("dv_tad_measure") and plane == null and not folk.talking and not folk.away and not _in_sight(door):
+		_comes_home()
+	if _had_one and (folk._pip.global_position - door).length() > ANOTHER_VISIT:
+		_had_one = false
+
+
+## Until he has landed, met Pip and flown back there is nobody at the boat, and its doors are shut.
+func _comes_home() -> void:
+	out = true
+	him().erase("gone")
 
 
 ## Could Pip see somebody turn up there?
@@ -134,9 +152,41 @@ func small_talk() -> String:
 		return "dv_tad"
 	if evening() and not heard("dv_tad_evening"):
 		return "dv_tad_evening"
-	if ground.freed and not heard("dv_tad_after"):
-		return "dv_tad_after"
-	return SMALL[folk._round("tad", SMALL.size())]
+	if evening():
+		return "dv_tad_evening"
+	var told := SMALL.filter(heard)
+	if not _had_one or told.is_empty():
+		for id in SMALL:
+			if not heard(id) and ready_for(id):
+				return id
+	return _last if told.has(_last) else told[-1]   # nothing new, so the last thing again
+
+
+## Has the story got to where this one belongs? The rest is kept for later.
+func ready_for(id: String) -> bool:
+	var over := quest.done and not evening()
+	match id:
+		"dv_tad_after", "dv_tad_2":
+			return over
+		"dv_tad_murk":
+			return quest.held or quest.done    # Pip has seen it on the gate
+		"dv_tad_5", "dv_tad_firefly":
+			return quest.flooded or quest.done   # the sea is back over his runway
+		"dv_tad_7":
+			var race := town.get("race") as KartTown
+			return race != null and race.memory.races > 0
+		"dv_tad_6":
+			return quest.sign_said != ""
+		"dv_tad_4":
+			return quest.washed > 0
+		"dv_tad_3":   # when they know each other
+			return over and heard("dv_tad_7") and heard("dv_tad_6") and heard("dv_tad_4")
+	return true
+
+
+## What he doesn't bring up in the garage yet.
+func not_yet() -> Array[String]:
+	return (["dv_tad_sheet", "dv_tad_firefly", "dv_tad_2"] as Array[String]).filter(func(id: String) -> bool: return _had_one or not ready_for(id))
 
 
 # --- Making things happen --------------------------------------------------------------------------------------------------------------
@@ -787,5 +837,45 @@ func race_day(on: bool) -> void:
 func wipe() -> void:
 	forget()
 	out = false
+	_had_one = false
+	_last = ""
+	him()["gone"] = true
 	dusk.turn("day")
 	_no_plane()
+
+
+## He isn't home before he has met Pip, however often Pip talks to him he only tells one new thing a visit, and nothing comes before its time.
+func check(ok: Callable) -> void:
+	var race := town.get("race") as KartTown
+	var races := race.memory.races
+	race.memory.races = 0
+	quest._wipe()
+	folk.heard["dv_tad_flypast"] = 1
+	_process(0.0)
+	ok.call(not out and him().has("gone") and not race.garage_open(), "straight after the flypast he isn't by his boat, and the garage is shut")
+	folk.heard["dv_tad"] = 1
+	folk.heard["dv_tad_measure"] = 1
+	_comes_home()
+	ok.call(race.garage_open(), "once he has landed and flown back, the garage is open")
+	var steps: Array[Array] = [
+			["the empty harbour", func() -> void: quest.drained = true, ["dv_tad_1"]],
+			["the tide in", func() -> void: quest.flooded = true, ["dv_tad_5"]],
+			["the murk", func() -> void: quest.held = true, ["dv_tad_murk"]],
+			["the evening", func() -> void: quest.done = true, ["dv_tad_evening"]],
+			["the morning", func() -> void: folk.heard["dv_tad_bed"] = 1, ["dv_tad_after"]],
+			["the sign", func() -> void: quest.sign_said = "x", ["dv_tad_6"]],
+			["the washing", func() -> void: quest.washed = 1, ["dv_tad_4"]],
+			["a race", func() -> void: race.memory.races = 1, ["dv_tad_7"]],
+			["nothing more", func() -> void: pass, ["dv_tad_3"]]]
+	var wrong := PackedStringArray()
+	for s in steps:
+		(s[1] as Callable).call()
+		_had_one = false
+		var from := folk.said.size()
+		for i in 6:   # spamming him
+			await folk.talk(him())
+		var got := folk.said.slice(from)
+		if got.any(func(id: String) -> bool: return id != s[2][0]):
+			wrong.append("%s: %s" % [s[0], got])
+	ok.call(wrong.is_empty(), "six words with him at each step of the story give one new talk, the right one. %s" % ", ".join(wrong))
+	race.memory.races = races

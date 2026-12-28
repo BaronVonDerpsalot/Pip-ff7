@@ -26,6 +26,7 @@ const GUARD := 0.3                   ## seconds before a press counts, so that t
 var build := {}
 var row := 0
 var busy := false                    ## somebody is talking
+var not_yet: Array[String] = []      ## talks he keeps for later
 var quick := false                   ## for tests: conversations are over at once
 var said := ""                       ## the last of Tad's conversations or lines, by name
 var kart: KartModel
@@ -93,11 +94,11 @@ func _welcome() -> void:
 		GameState.set_flag(SHOWN_ROUND)
 		await _talk("dv_tad_garage")
 		return
-	if shelf_so_far() == TadHome.Bed.SHEET and GameState.get_flag(LOOKED) != true:
+	if shelf_so_far() == TadHome.Bed.SHEET and GameState.get_flag(LOOKED) != true and not not_yet.has("dv_tad_sheet"):
 		await _about("dv_tad_sheet", LOOKED, Vector3(-0.4, 1.35, -1.5), Vector3(-3.5, 0.55, -4.1))
-	elif GameState.get_flag(LAMPS) != true:
+	elif GameState.get_flag(LAMPS) != true and not not_yet.has("dv_tad_firefly"):
 		await _about("dv_tad_firefly", LAMPS, Vector3(-1.9, 2.2, -1.2), Vector3(1.3, 1.25, -5.4))
-	elif GameState.get_flag(NAMED) != true:
+	elif GameState.get_flag(NAMED) != true and not not_yet.has("dv_tad_2"):
 		await _about("dv_tad_2", NAMED, Vector3(-1.9, 1.5, -2.6), Vector3(1.0, 1.25, -5.8))
 	if is_inside_tree():
 		_line("dv_tad_garage")

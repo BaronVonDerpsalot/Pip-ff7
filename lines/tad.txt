@@ -4,7 +4,7 @@
 # Day 2 onwards waits to be built. Scenes are staged on how a line begins, so after changing one, run the check in docs/recipes/divide-quest.md.
 #
 # Pip can meet him in any order, so every talk stands alone. The end of a name says when it plays, as in lines/divide.txt:
-#   dv_tad           the first talk                      dv_tad_1, _2     small talk on later visits, true before and after the bridge
+#   dv_tad           the first talk                      dv_tad_1, _2     small talk, each when the story gets to it (TadDay.ready_for)
 #   dv_tad_after     once the bridge is down             anything else says so in a comment above it
 
 # --- Meeting him --------------------------------------------------------------------------------------------------------

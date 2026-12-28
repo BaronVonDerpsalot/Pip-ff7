@@ -60,6 +60,11 @@ static func garage(id: String) -> Dictionary:
 	return (JSON.parse_string(FileAccess.get_file_as_string(KartCourse.FOLDER + id + "_race.json")) as Dictionary).get("garage", {})
 
 
+## Is he home? The town knows; one that doesn't say has it open.
+func garage_open() -> bool:
+	return not town.has_method("tad_home") or bool(town.call("tad_home"))
+
+
 func near_garage(at: Vector3) -> bool:
 	return _hut.near(at)
 
@@ -75,8 +80,13 @@ func talked(_id: String) -> void:
 func open_garage(then := Callable()) -> void:
 	if building != null or starting or game != null:
 		return
+	if not garage_open():
+		town.call("say", "The doors are shut. There's nobody home.")
+		return
 	town.set("held", true)
 	building = KartGarage.new()
+	if town.has_method("tad_not_yet"):
+		building.not_yet = town.call("tad_not_yet")
 	add_child(building)
 	building.closed.connect(func() -> void:
 		building.queue_free()
@@ -182,12 +192,17 @@ func ask() -> void:
 	rows[3].pressed.connect(func() -> void:
 		MinigameAssist.set_easy(not MinigameAssist.easy(), get_tree())
 		name_them.call())
-	rows[4].text = "Tad's garage"
-	rows[4].pressed.connect(func() -> void:
-		_close()
-		open_garage(ask))
-	rows[5].text = "Not now"
-	rows[5].pressed.connect(func() -> void:
+	var no := rows[5]
+	if garage_open():
+		rows[4].text = "Tad's garage"
+		rows[4].pressed.connect(func() -> void:
+			_close()
+			open_garage(ask))
+	else:
+		no = rows[4]
+		(rows.pop_back() as Button).free()
+	no.text = "Not now"
+	no.pressed.connect(func() -> void:
 		_close()
 		town.set("held", false))
 	for i in rows.size():
@@ -296,6 +311,7 @@ func _turn_tide(to: String, at_once: bool) -> void:
 
 
 func _process(_delta: float) -> void:
+	_hut.open_doors(garage_open())
 	if game != null and not starting:
 		_film()
 

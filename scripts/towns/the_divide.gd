@@ -71,6 +71,15 @@ func _peopled() -> bool:
 	return true
 
 
+## Tad's garage is shut until he has met Pip and flown back to it (KartTown).
+func tad_home() -> bool:
+	return quest == null or quest.tad.out and quest.tad.heard("dv_tad_measure")
+
+
+func tad_not_yet() -> Array[String]:
+	return quest.tad.not_yet() if quest != null else [] as Array[String]
+
+
 func _near() -> String:
 	if folk != null and not folk.near(pip.position, true).is_empty():
 		return "folk"

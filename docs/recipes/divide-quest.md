@@ -14,6 +14,11 @@ The Divide's main quest (THE-368), out of `docs/plans/divide-story.md`. Later Ti
   out of the mud, dusk once the gate is down, the cousins on the bridge, and Tad fetching Pip home. `evening()` holds the quest open until the bed.
 - `scripts/towns/tad_bedtime.gd`: the night indoors, in the real `TadHome`. `scripts/towns/town_dusk.gd`: day, dusk and night over any grey town.
 
+## Tad's talk comes with the story
+- `TadDay.SMALL` and `ready_for`: each talk waits for its moment (the sea coming back, the murk, the bridge, the sign, the washing, a race), and he tells
+  one new thing a visit. A visit ends once Pip has been 25 m away. With nothing new he says the last thing again. A new talk needs a line in both.
+- He isn't at his boat, and its doors are shut, until he has landed, met Pip and flown home (`tad_home`). The race starter leaves the garage off his list until then.
+
 ## A day ends at bed, not on a clock
 - Dusk falls when the main quest is done and stays until Pip has a word with either cousin. Everything else still works in the evening.
 - A save from before Tad, with the quest finished, goes back to the empty harbour with the handle still in the mud, so nobody misses him.
