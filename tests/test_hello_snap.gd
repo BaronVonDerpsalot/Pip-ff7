@@ -72,9 +72,11 @@ func test_answering_a_near_miss_costs_a_lolly() -> void:
 	check(await _until(["open"]), "the first card should be a hello")
 	_game.answer()
 	for i in 100:
-		check(await _until(["open", "showing"]), "no next card")
-		if _game.get("_state") == "showing":
+		var dealt := await _until(["open", "showing"])
+		check(dealt, "no next card")
+		if not dealt or _game.get("_state") == "showing":
 			break
+		_game.set("_score", 0)   # else one time in 126 it deals nothing but hellos, and he wins before a near miss
 		_game.answer()
 	_game.answer()
 	check(_game.get("_lollies") == _game.LOLLIES - 1, "answering a near miss should cost a lolly")
