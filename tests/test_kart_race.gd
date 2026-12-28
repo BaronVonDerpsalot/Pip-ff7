@@ -56,7 +56,13 @@ func test_race_for_fun_puts_no_flag_up() -> void:
 	var town := (load("res://scenes/grey/the_divide.tscn") as PackedScene).instantiate()
 	tree.root.add_child(town)
 	var host: KartTown = town.race
+	var had := [GameState.get_flag(KartGarage.SHOWN_ROUND), GameState.get_flag(KartGarage.SEAT)]
+	GameState.set_flag(KartGarage.SHOWN_ROUND, false)
+	GameState.set_flag(KartGarage.SEAT, false)
+	check(not host.farts_fitted() and not KartTown.garage_known(), "Tad's work is in before he has done it")
 	host.ask()
+	for b in host._ask.find_children("*", "Button", true, false):
+		check((b as Button).text != "Tad's garage", "the menu gives the garage away")
 	var buttons := host._ask.find_children("*", "Button", true, false)
 	check((buttons[0] as Button).text == "Race for fun", "no race for fun")
 	if not host.knows_sides():
@@ -80,6 +86,10 @@ func test_race_for_fun_puts_no_flag_up() -> void:
 		game.plan = "low"
 		game.begin()
 		check(game.racers[0].side == "", "Pip was given a side")
+		check(not game.farts, "the kart farts before Tad has fitted it")
+		game.body.tank = 1.0
+		game._fart()
+		check(game.body.boost <= 0.0, "it boosted anyway")
 		for r in game.racers:
 			check(not KartRace.mates(r.side, ""), "somebody is on his side")
 		_drive(game, "low")
@@ -87,6 +97,8 @@ func test_race_for_fun_puts_no_flag_up() -> void:
 		MinigameLink.leave()
 	check(host.game == null and not town.held, "the town wasn't given back")
 	town.free()
+	GameState.set_flag(KartGarage.SHOWN_ROUND, had[0] == true)
+	GameState.set_flag(KartGarage.SEAT, had[1] == true)
 	GameState.towns.erase(KartMemory.KEY)
 
 

@@ -21,6 +21,7 @@ const WRONG_WAY_AFTER := 1.0
 var course_id := "grey_lap"
 var ground := Callable()
 var autopilot := false
+var farts := true           ## off where nobody has fitted the engine for them yet (The Divide, before Tad's seat)
 
 var course: KartCourse
 var body := KartBody.new()
@@ -250,6 +251,8 @@ func _say(words: String) -> void:
 
 
 func _fart() -> void:
+	if not farts:
+		return
 	if not body.fart():
 		if body.boost <= 0.0:
 			_sound(_tone(120.0, 0.12), -10.0)
@@ -411,7 +414,7 @@ static func _puff(colour: Color, amount: int, life: float, size: float) -> CPUPa
 
 ## The phone's buttons say what they do here, and go back to their own words afterwards.
 func _name_touch(on: bool) -> void:
-	var words := {&"talk": "Go", &"fart": "Boost", &"run_toggle": "Drift"}
+	var words := {&"talk": "Go", &"fart": "Boost" if farts else "", &"run_toggle": "Drift"}   # no words, no button drawn
 	for t in get_tree().root.find_children("*", "TouchControls", true, false):
 		for b: Dictionary in (t as TouchControls).buttons:
 			if on and words.has(b["action"]):
@@ -426,13 +429,15 @@ func _keys() -> void:
 	var pad := not Input.get_connected_joypads().is_empty()
 	_hud_keys.modulate.a = 1.0
 	if _touch:
-		_hud_keys.text = "It goes by itself. Steer with the stick, pull back to brake.\nHold Drift round a bend to fill the tank, tap Boost to spend it."
+		_hud_keys.text = "It goes by itself. Steer with the stick, pull back to brake.\n" + ("Hold Drift round a bend to fill the tank, tap Boost to spend it." if farts else "Hold Drift to get round the tight bends.")
 		_card_keys.text = "Go: race again"
 		return
 	var fart := GameSettings.binding_name(&"fart", pad)
 	var drift := GameSettings.pad_button_name(JOY_BUTTON_RIGHT_SHOULDER) if pad else "Shift"
 	var go := GameSettings.pad_button_name(JOY_BUTTON_A) if pad else "Up or Space"
 	_hud_keys.text = "%s to go, down to brake. Hold %s round a bend to drift and fill the tank.\n%s spends it." % [go, drift, fart]
+	if not farts:
+		_hud_keys.text = "%s to go, down to brake. Hold %s to drift round a bend." % [go, drift]
 	_card_keys.text = "%s to race again      Hold %s to leave" % ["A" if pad else "Space", "B" if pad else "Esc"]
 
 
@@ -453,16 +458,19 @@ func _build_hud() -> void:
 	back.position = Vector2(760, 970)
 	back.size = Vector2(400, 34)
 	_hud.add_child(back)
+	back.visible = farts
 	_tank_fill = ColorRect.new()
 	_tank_fill.position = Vector2(762, 972)
 	_tank_fill.size = Vector2(0, 30)
 	_hud.add_child(_tank_fill)
+	_tank_fill.visible = farts
 	for i in [1, 2]:
 		var mark := ColorRect.new()
 		mark.color = Color(0, 0, 0, 0.55)
 		mark.position = Vector2(762 + 396.0 * KartBody.BOOST_COST * i, 972)
 		mark.size = Vector2(4, 30)
 		_hud.add_child(mark)
+		mark.visible = farts
 	_card = Control.new()
 	_card.size = Vector2(1920, 1080)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
