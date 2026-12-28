@@ -52,6 +52,7 @@ says steps can overlap. Anything over one session inside a step is still cut int
 ### 2. The story on one page
 - The part's six beats: arrive, learn, prepare, turn, cost, finale (`story-weaving.md`, sections 1 to 3).
 - Every quest gets one line: its giver, its one job, where it goes, what it pays. Start from `../plans/main-quest-chain.md`.
+- Side quests get a line each in their own district's story page (step 5), not here, unless one crosses the whole part.
 - Every minigame gets one line too: who hosts it, and why Pip would play it.
 - If the part has days, say which main quests fall on which, and check no quest needs a place that opens later.
 - Say what the last part leaves open for this one, and what this one plants for the next.
@@ -92,9 +93,24 @@ Everything in it, to the standard Christine would get. The order The Divide took
 4. **The lines**, and what people wear. The user reads them before they go in.
 5. **The people** (`town-folk.md`). Doors that don't open still answer a knock.
 6. **The minigame or race, and the quest** (`kart.md`, `divide-quest.md`).
+   **Then its side quests**, which belong to the district like its houses do (see "Side quests" below).
 7. **The song**, reacting to what the quest does (`../plans/stems.md`).
 - Anything to buy for the whole part is costed from this district, with a yes before spending (`CLAUDE.md`, "Money").
 - **Gate:** the user has played it start to end and says it is ready to copy, and its polish cards are closed or put off by him.
+
+#### Side quests
+The user, 2026-12-28, wants a lot more of these, "RDR2 style (ie someone calling for help from the side of the road)", and named three things
+missing: a reason to do them, givers who look different from everybody else, and a way to hold and track several. The rest here is suggested.
+- **Leave places for them on the map** (step 3): a spot beside a road or a piece of landscape where somebody could be in trouble.
+- **Pip comes across them.** He hears or sees the trouble before any mark shows, and walking past is fine.
+- **Small:** one job, close by, a few minutes. A mix of quick ones that end on the spot and a few that go in the log.
+- **Each pays in something Pip can use or show**, besides pebbles, and somebody remembers it afterwards.
+- **Three shared pieces come first**, built once for every district: something to spend pebbles on, a look for the givers, and one quest log.
+  Until they exist, a new side quest repeats the same three gaps. What Wickwater has of each on 28 Dec:
+  - Spending: quests, minigames and bins pay pebbles, and the only thing for sale is the marshal's sash, at 20, which
+    then sits in his items. The user thinks shops may need building (28 Dec).
+  - Givers: a gold **!** overhead, the same for main and side quests. Nothing about the person themselves is different.
+  - Tracking: the log lists every live quest and any one can be followed (`quests.md`). The Divide's quest isn't in it (step 6).
 
 ### 6. The rest of the town, grey and joined up
 - Draw and walk the other districts (steps 3 and 4), all of them grey before any more are dressed, so the walks across town are known.
@@ -117,7 +133,7 @@ Everything in it, to the standard Christine would get. The order The Divide took
 - **Gate:** the bot finishes it from the last part's save, and the user has played it through once.
 
 ### 8. The set pieces
-- Minigames, side quests and bosses, each as its own staged build. Minigames are 3D from the start.
+- Minigames, bosses and any side quest that crosses districts, each as its own staged build. Minigames are 3D from the start.
 - **The first boss is built properly before anyone writes a boss recipe**, and that recipe is then written from it (the user agreed,
   2026-12-26). Until then: `../plans/battle-design.md`, `../plans/battle-roster.md` and `battle-data.md`. The user had not yet
   played a fight on 25 Dec (`../plans/roads-with-battles.md`), so let them play one in plain form before dressing it.
