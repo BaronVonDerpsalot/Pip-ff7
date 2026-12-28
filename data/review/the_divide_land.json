@@ -1,20 +1,17 @@
 {
 	"no": 239,
-	"parked": "waiting on a fix: the lookout bench and finding the reed isles",
 	"who": "me",
 	"stop": "divide_land",
 	"first": 7,
 	"title": "The Divide's cliff, cave, ponds and estuary",
 	"look": [
-		"Run up Lookout Climb behind Quay Steps and sit by the bench. Is the view worth the walk?",
-		"Go through the cave to the waterfall and back. Too dark, too long, or does the camera ever fight you?",
-		"The tide is out: hop the reed isles west of Tanners' Back. Then pull Flood at the winch house and look at the estuary high.",
-		"Does the new land feel like it was always there, or dropped in?"
+		"You're by a new Reed Isles board (there's a second at the south end). With the tide out, can you find your way onto the isles from it?",
+		"Run up Lookout Climb behind Quay Steps and sit on the bench. How are the sit and the chat with Firefly?"
 	],
 	"pr": 862,
 	"card": "THE-377",
 	"added": "2026-12-28",
-	"order": 22,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"towns": {
@@ -38,7 +35,15 @@
 				}
 			}
 		},
-		"district": "the_divide"
+		"district": "the_divide",
+		"at": [
+			25,
+			149
+		],
+		"told": true
 	},
-	"rev": 2
+	"rev": 3,
+	"new": true,
+	"hint": "can you find the reed isles now, and is the bench worth sitting on?",
+	"ask": "divide"
 }

@@ -29,6 +29,11 @@ var done := false                    ## the bridge is down
 var morning := false                 ## the footprints have been seen
 var sign_said := ""                  ## which words Pip gave Cuthbert
 var washed := 0                      ## goes at Get the Washing In
+var put_drain := false               ## the handle is in its lever at the winch house, pulled or not
+var put_flood := false
+var put_hold := false
+var wobbled := false                 ## a toot at the hinges has only wobbled the murk
+var stinks := false                  ## Pip knows Stink cloud, out of Tolliver's soup
 
 var town: Node3D
 var folk: DivideFolk
@@ -62,6 +67,7 @@ func _ready() -> void:
 	_build_levers()
 	_build_mud_handle()
 	_find_boat()
+	_point_to_the_isles()
 	_build_strip()
 	_show()
 	add_child(tad)
@@ -69,7 +75,7 @@ func _ready() -> void:
 
 # --- Remembering ------------------------------------------------------------------------------------------------------------------
 
-const KEPT: Array[String] = ["has_drain", "has_flood", "has_hold", "owned_up", "drained", "flooded", "held", "done", "morning", "sign_said", "washed"]
+const KEPT: Array[String] = ["has_drain", "has_flood", "has_hold", "owned_up", "drained", "flooded", "held", "done", "morning", "sign_said", "washed", "put_drain", "put_flood", "put_hold", "wobbled", "stinks"]
 
 
 func recall() -> void:
@@ -92,6 +98,9 @@ func _before_tad() -> void:
 		folk.heard.erase(id)
 	for k: String in ["has_hold", "flooded", "held", "done", "morning"]:
 		set(k, false)
+	put_hold = false
+	wobbled = false
+	stinks = false
 	sign_said = ""
 	washed = 0
 
@@ -143,7 +152,9 @@ func next_step() -> String:
 			return "Cuthbert wants to paint a true sign for the bridge."
 		return "Nettle's washing is out, and the tide's coming in." if washed == 0 else ""
 	if held:
-		return "Fart on the purple stuff."
+		return "That needs a stronger fart. Ask Mr Tolliver about the soup." if wants_soup() else "Fart on the purple stuff."
+	if not unfitted().is_empty() and folk.heard.has("dv_winch_empty"):
+		return "Put %s in at the winch house." % ("the handle" if unfitted().size() == 1 else "the handles")
 	if flooded:
 		return "Pull the Hold lever."
 	if has_hold:
@@ -176,6 +187,18 @@ func owes(id: String) -> bool:
 ## Neither cousin is waiting for Pip somewhere, or on the way back, or has something to say about a handle.
 func cousins_free() -> bool:
 	return not _waiting and _errands.is_empty() and not done and not owes("archduke") and not owes("duchess")
+
+
+## The handles he's carrying and hasn't put in their levers yet. Any goes in at any time; the gate wants all three.
+func unfitted() -> Array[String]:
+	var carried: Array[String] = []
+	if has_drain and not (put_drain or drained):
+		carried.append("drain")
+	if has_flood and not (put_flood or flooded):
+		carried.append("flood")
+	if has_hold and not (put_hold or held):
+		carried.append("hold")
+	return carried
 
 
 # --- What stands there ------------------------------------------------------------------------------------------------------------
@@ -236,6 +259,21 @@ func _build_mud_handle() -> void:
 	_in_mud.add_child(glint)
 
 
+## The Reed Hop sits behind trees and nothing said it was there: a board and a lamp at each end, by Tanners' Back.
+func _point_to_the_isles() -> void:
+	for sign: Array in [[Vector2(21.5, 151.5), Vector2(25.0, 149.0)], [Vector2(32.0, 195.5), Vector2(36.0, 190.0)]]:
+		var at: Vector2 = sign[0]
+		var to: Vector2 = (sign[1] as Vector2) - at
+		var board := folk._board("REED ISLES\nwhen the tide's out", Vector3(at.x, ground.stand(at, -INF), at.y), atan2(to.x, to.y), 2.1)
+		var back := (board.get_child(-1) as Label3D).duplicate() as Label3D   # it reads from the path either way
+		back.position.z = 0.005
+		back.rotation = Vector3(0, PI, -0.03)
+		board.add_child(back)
+		var lamp := DriftLight.glow(0.4, Color("ffd27a"))
+		lamp.position = Vector3(1.25, 1.9, 0)
+		board.add_child(lamp)
+
+
 ## The skiff out on the mud that her telescope points at, with a pennant to know it by.
 func _find_boat() -> void:
 	var houses := town.get("_houses") as PlankHouses
@@ -280,9 +318,9 @@ func _build_strip() -> void:
 ## Puts every prop as the story has it.
 func _show() -> void:
 	for id: String in _sticks:
-		var fitted: bool = {"drain": drained, "flood": flooded, "hold": held}[id]
-		(_sticks[id] as Node3D).visible = fitted
-		(_pivots[id] as Node3D).rotation.z = 1.05 if fitted else 0.32
+		var pulled: bool = {"drain": drained, "flood": flooded, "hold": held}[id]
+		(_sticks[id] as Node3D).visible = pulled or bool({"drain": put_drain, "flood": put_flood, "hold": put_hold}[id])
+		(_pivots[id] as Node3D).rotation.z = 1.05 if pulled else 0.32
 	_in_mud.visible = drained and not has_hold
 	folk.washing_is(has_drain)
 	folk.rod_is(has_flood)
@@ -316,6 +354,8 @@ func offer(what: String) -> String:
 		return "pull it out"
 	if done:
 		return "the levers"
+	if not unfitted().is_empty():
+		return "fit the handle" if unfitted().size() == 1 else "fit the handles"
 	if not folk.heard.has("dv_winch_empty") or not owned_up or (drained and not has_hold) or held:
 		return "look at the levers"
 	return "pull %s" % ("Drain" if not drained else "Flood" if not flooded else "Hold")
@@ -346,9 +386,12 @@ func _levers() -> void:
 		await folk.play("dv_winch_empty")
 		if handles() > 0:
 			await folk.play("dv_winch_early")
+		await _fit()
 		if owned_up:   # he has come with everything he needs
 			await _drain()
-	elif not owned_up or (drained and not has_hold):
+		return
+	await _fit()
+	if not owned_up or (drained and not has_hold):
 		await folk.play("dv_winch_waiting")
 	elif not drained:
 		await _drain()
@@ -372,6 +415,22 @@ func _pick_a_tide() -> void:
 	town.call("say", "")
 	_look(Vector3(103.5, 8.5, 203.0), Vector3(88, -1.0, 160))
 	await _wait(2.6)
+
+
+## Whatever he's carrying goes into its lever, and stays there.
+func _fit() -> void:
+	for id: String in unfitted():
+		set("put_" + id, true)
+		var stick: Node3D = _sticks[id]
+		stick.visible = true
+		if folk.quick:
+			continue
+		stick.position.y = 1.1
+		var t := stick.create_tween()
+		t.tween_property(stick, "position:y", 0.38, 0.35).set_ease(Tween.EASE_IN)
+		await t.finished
+		_play("res://assets/audio/rooms/knock.ogg")
+		await _wait(0.45)
 
 
 ## The handle goes in, and the lever goes over.
@@ -445,14 +504,46 @@ func _hold() -> void:
 	await folk.play("dv_gate_murk")
 
 
-func _look_at_murk() -> void:
-	var foot: Vector2 = town.get("_hinges")[0]["foot"]
-	_look(Vector3(foot.x - 6.5, 5.6, foot.y - 6.5), Vector3(foot.x + 0.6, 1.6, foot.y))
+func _look_at_murk(which := 0) -> void:
+	var foot: Vector2 = town.get("_hinges")[which]["foot"]
+	var out := -1.0 if which == 0 else 1.0   # from the bank, looking out at it
+	_look(Vector3(foot.x + out * 6.5, 5.6, foot.y - 6.5), Vector3(foot.x - out * 0.6, 1.6, foot.y))
 
 
 ## Near enough to a hinge to blow the murk off it?
 func can_free(pip: Vector3) -> bool:
 	return held and not done and (town.get("_hinges") as Array).any(func(h: Dictionary) -> bool: return (h["foot"] as Vector2).distance_to(Vector2(pip.x, pip.z)) < HINGE_REACH)
+
+
+## A toot has been tried on the murk, and it takes something stronger.
+func wants_soup() -> bool:
+	return held and not done and wobbled and not stinks
+
+
+## Halfway through the soup scene's last line, so to speak: the flag is what fights go by (Combat.farts).
+func learn_stink() -> void:
+	stinks = true
+	GameState.set_flag("fart_stink", true)
+	town.call("say", "Pip learned Stink cloud." if not folk.quick else "")
+	keep()
+
+
+## All he has is a toot: the murk wobbles, and stays where it is.
+func wobble() -> void:
+	if folk.talking or done:
+		return
+	folk.talking = true
+	folk.hush()
+	var pip: TownWalker = town.get("pip")
+	var at := Vector2(pip.position.x, pip.position.z)
+	var hinges: Array = town.get("_hinges")
+	var near := 0 if at.distance_to(hinges[0]["foot"]) < at.distance_to(hinges[1]["foot"]) else 1
+	_look_at_murk(near)
+	await folk.play("dv_gate_wobble_again" if wobbled else "dv_gate_wobble")
+	wobbled = true
+	folk.view = []
+	folk.talking = false
+	keep()
 
 
 # --- Down it comes -----------------------------------------------------------------------------------------------------------------
@@ -996,6 +1087,24 @@ func check(ok: Callable) -> void:
 		g.put_back()
 		g.queue_free()
 	ok.call(not bool(town.get("held")) and not folk.away and pip.position.distance_to(Vector3(100, 1.4, 200)) < 0.2, "and the town is as it was")
+	# one handle goes in by itself
+	_wipe()
+	has_flood = true
+	_show()
+	ok.call(offer("levers") == "fit the handle", "with only the rod, the levers will take it")
+	await use("levers")
+	ok.call(put_flood and (_sticks["flood"] as Node3D).visible and not drained and not flooded and unfitted().is_empty(), "it goes in and stays, and nothing moves yet")
+	# a toot only wobbles the murk, and Tolliver's soup is what it takes
+	await folk.talk(folk.who("tolliver"))
+	has_drain = true
+	has_hold = true
+	drained = true
+	flooded = true
+	held = true
+	await wobble()
+	ok.call(wants_soup() and not done and folk.next_for(folk.who("tolliver")) == "dv_tolliver_soup", "a toot wobbles the murk, and Tolliver has the soup")
+	await folk.talk(folk.who("tolliver"))
+	ok.call(stinks and GameState.get_flag("fart_stink") == true and folk.said.has("dv_tolliver_soup"), "the soup teaches him Stink cloud")
 
 
 ## Everything on a floor, then up.

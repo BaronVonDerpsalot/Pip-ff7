@@ -12,6 +12,8 @@ const FOV := 46.0
 const FALL := 2.4                    ## seconds it takes to come down
 
 var _down := 0.0                     ## 0 jammed, 1 lying flat
+const BENCH_HIGH := 0.5                ## its seat over the ground, and how far in front of its middle Pip perches
+const BENCH_EDGE := 0.3
 var _hinges: Array[Dictionary] = []  ## {foot, dir, swing, arm, ropes, big}
 var _wheel: Node3D
 var _jars: Array[Node3D] = []
@@ -90,6 +92,8 @@ func _near() -> String:
 		return "race"
 	if race != null and race.near_garage(pip.position):
 		return "garage"
+	if folk != null and _bench() != Vector3.INF:
+		return "bench"
 	var here := super()
 	if here in ["tide", "gate"] and folk != null:
 		if not folk.words_near(pip.position).is_empty():
@@ -105,6 +109,53 @@ func _near() -> String:
 	return here
 
 
+## The bench Pip is stood by, or INF.
+func _bench() -> Vector3:
+	for b: Vector3 in dressing.benches:
+		if pip.position.distance_to(b) < 2.0:
+			return b
+	return Vector3.INF
+
+
+## Up on the bench with his feet swinging, and a word with Firefly while he looks at it all.
+func _sit() -> void:
+	var seat := _bench()
+	if seat == Vector3.INF or folk.talking:
+		return
+	folk.talking = true
+	folk.hush()
+	var stood := pip.position
+	var pose := quest.tad.rest.pose
+	var view := Vector2(TownDressing.BENCH_VIEW.x - seat.x, TownDressing.BENCH_VIEW.y - seat.z).normalized()
+	pip.position = seat + Vector3(view.x, 0.0, view.y) * BENCH_EDGE
+	pip.look.rotation.y = atan2(view.x, view.y)
+	pose.seat = BENCH_HIGH / KartPip.SIZE
+	var out := Vector3(view.x, 0.0, view.y)
+	var side := out.cross(Vector3.UP)
+	folk.view = [seat + out * 4.2 + side * 2.6 + Vector3.UP * 2.0, seat + Vector3.UP * 0.9]
+	var kick: Tween
+	if folk.quick:
+		pose.perch = 1.0
+	else:
+		create_tween().tween_property(pose, "perch", 1.0, 0.5).set_trans(Tween.TRANS_SINE)
+		kick = create_tween().set_loops()
+		kick.tween_property(pose, "swing", 1.0, 0.7).set_trans(Tween.TRANS_SINE)
+		kick.tween_property(pose, "swing", -1.0, 0.7).set_trans(Tween.TRANS_SINE)
+		await get_tree().create_timer(0.9).timeout
+	await folk.play(folk.next_talk("dv_bench"))
+	if kick != null:
+		kick.kill()
+		var up := create_tween()
+		up.tween_property(pose, "perch", 0.0, 0.35)
+		await up.finished
+	pose.perch = 0.0
+	pose.swing = 0.0
+	pip.position = stood
+	folk.view = []
+	folk.talking = false
+	quest.keep()
+
+
 ## Under one of the raised leaves, with the gate still jammed.
 func _at_jammed_gate() -> bool:
 	var at := Vector2(pip.position.x, pip.position.z)
@@ -114,6 +165,8 @@ func _at_jammed_gate() -> bool:
 func _offer(near: String) -> String:
 	if near == "jammed":
 		return "look at the gate"
+	if near == "bench":
+		return "sit on the bench"
 	if near == "quest":
 		return quest.offer(quest.near(pip.position))
 	return {"": "", "again": "start again", "race": "the kart race", "garage": "Tad's garage", "folk": "talk", "stranger": "say hello", "door": "knock", "words": "read"}.get(near, "") if near in ["", "again", "race", "garage", "folk", "stranger", "door", "words"] else super(near)
@@ -122,8 +175,9 @@ func _offer(near: String) -> String:
 func _use() -> void:
 	match _near():
 		"": pass
-		"jammed": say("Only the murk is left on the hinges. Fart on it." if quest.held else "Jammed fast, with purple murk round both hinges. The winch house works it.")
+		"jammed": say("That needs a stronger fart. Ask Mr Tolliver about the soup." if quest.wants_soup() else "Only the murk is left on the hinges. Fart on it." if quest.held else "Jammed fast, with purple murk round both hinges. The winch house works it.")
 		"quest": quest.use(quest.near(pip.position))
+		"bench": _sit()
 		"again": quest.start_again()
 		"race": race.ask()
 		"garage": race.open_garage()
@@ -154,9 +208,15 @@ func _physics_process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("fart"):
 		var frees := quest.can_free(pip.position)
+		var strong := quest.stinks
+		folk.freeing = frees
 		await folk.let_fart()
+		folk.freeing = false
 		if frees and is_inside_tree():
-			quest.free_it()
+			if strong:
+				quest.free_it()
+			else:
+				quest.wobble()
 	elif not folk.watch(pip.position):
 		quest.watch(pip.position)
 

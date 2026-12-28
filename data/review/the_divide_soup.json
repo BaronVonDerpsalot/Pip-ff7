@@ -1,0 +1,55 @@
+{
+	"no": 253,
+	"new": true,
+	"ask": "divide",
+	"hint": "does needing a stronger fart for the gate add some pacing, or just a walk?",
+	"who": "me",
+	"stop": "divide_town",
+	"first": 17,
+	"title": "The gate needs a stronger fart",
+	"look": [
+		"Fart on the purple murk under a raised half. It should only wobble. Do you know where to go next?",
+		"Get the soup from Mr Tolliver at the toll hut. How does the scene land?",
+		"Fart on the murk again, from whichever bank you like, even beside a cousin. Does the bridge come down?"
+	],
+	"pr": 918,
+	"card": "THE-368",
+	"added": "2026-12-28",
+	"order": 1,
+	"rev": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"at": [
+			88,
+			204
+		],
+		"told": true,
+		"district": "the_divide",
+		"towns": {
+			"divide": {
+				"has_drain": true,
+				"has_flood": true,
+				"has_hold": true,
+				"owned_up": true,
+				"drained": true,
+				"flooded": true,
+				"held": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tad_flypast": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tolliver": 1,
+					"dv_winch_empty": 1,
+					"dv_hold_found": 1,
+					"dv_tad_measure": 1,
+					"dv_drain": 1,
+					"dv_flood": 1,
+					"dv_gate_murk": 1
+				}
+			}
+		}
+	}
+}

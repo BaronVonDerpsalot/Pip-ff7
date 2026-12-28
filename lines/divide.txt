@@ -930,3 +930,23 @@ Behind the door: If you're selling something, no. If you're giving something awa
 (A very long wait. Slow steps come all the way to the door.)
 Behind the door: ...I've forgotten what I came over here for.
 (Slow steps go all the way back.)
+
+# --- The lookout bench ----------------------------------------------------------------------------------------------------
+
+== dv_bench
+# The first sit at the top of Lookout Climb.
+Pip [happy]: I can see EVERYTHING!
+Firefly: Both halves of it, yes. They look much the same from here.
+Pip [happy]: Which half is ours?
+Firefly: The bit we're sat on.
+(Pip swings his feet. Firefly settles beside him, and for quite a long while she doesn't say anything at all.)
+Firefly: This is nice, Pip.
+Pip [happy]: Is it the bench?
+Firefly: It's mostly the bench.
+
+== dv_bench_again
+# Every sit after the first.
+(They sit. A long way down, the town carries on being cross, very quietly.)
+Firefly: From up here you can't hear a word of it.
+Pip [happy]: I can do a noise, if you like.
+Firefly: I'd like it enormously if you didn't.

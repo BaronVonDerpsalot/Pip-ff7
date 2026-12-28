@@ -55,3 +55,7 @@ Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|
 - **Don't re-bake `data/town_maps/divide.json`** (2026-12-27): it came from the user's drawing in the map page. New ways were baked from
   `tools/town_map/maps/divide_try.json` and only those entries copied in.
 - **Anything the hint line asks must change nothing** (2026-12-28): `_near()` runs every frame, and it called `_first_step()`, which also turned Pip and the camera. After the first talk both were stuck. Check: `scratch/toll_stuck/probe.tscn`.
+- **The gate takes two goes** (2026-12-28): a toot at a held gate only wobbles the murk (`quest.wobble`), Tolliver's `dv_tolliver_soup` teaches Stink cloud (`stinks`, and the `fart_stink` flag fights read), then a fart frees it. A review jump that wants "one fart from free" needs `"stinks": true`.
+- **A fart for the gate is nobody else's** (2026-12-28): `folk.freeing` stops a cousin standing by from taking it as a talk of their own.
+- **Handles go in one at a time** (2026-12-28): `put_drain/flood/hold`, `quest.unfitted()`. Drain still pulls with two in, or the third could never be uncovered.
+- **Checks for round two** (2026-12-28): `scratch/divide_round2/` has the causeway walk (`probe`), the two banks (`murk`, one case a run), the isles reached on foot (`isles`) and pictures of the bench and boards (`bench`).
