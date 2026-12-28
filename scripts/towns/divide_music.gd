@@ -31,6 +31,7 @@ var _clear := 0.0
 var _farts: Array[float] = []
 var _clock := 0.0
 var _stopped := -STOP_AGAIN
+var _raced := false              ## a race has had the music, and hasn't given it back
 var _down := false               ## the bridge has landed, and the band has been told
 
 
@@ -64,6 +65,10 @@ func _process(delta: float) -> void:
 	var folk: DivideFolk = town.get("folk")
 	if music == null or folk == null:
 		return
+	if folk.away != _raced:
+		_raced = folk.away
+		if not _raced:
+			ScreenMusic.play(self, TRACK)   # the race may have brought a song of its own (KartMusic)
 	var talking := folk.talking or DialogueBox.is_open(get_tree())
 	_nice = _nice and folk.talking
 	_banks(music, folk)
@@ -79,7 +84,7 @@ func _banks(music: Music, folk: DivideFolk) -> void:
 	var bridge := _bridge()
 	if bridge < 1.0:
 		_down = false
-	if folk.away:   # a race, which borrows the bridge: the engine room, and no tune. The whole band is for the real one
+	if folk.away:   # a race, which borrows the bridge. Without a song of its own it gets this one's engine room
 		_down = GameState.get_flag(DivideFolk.BRIDGE)
 		music.shape("banks", {} if _down else {"east": 0.0})
 	elif _nice:

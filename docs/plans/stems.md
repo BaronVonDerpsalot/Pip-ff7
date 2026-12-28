@@ -1,6 +1,6 @@
 # Stems: how the music reacts
 
-The Divide's split song is built (THE-365, 2026-12-27; how it works: `../recipes/music.md`). The rest is proposed, for the user to correct (THE-366, THE-367). He has asked for stems to be used heavily, for races and minigames to have their own music, and for some klezmer. Apart from The Divide, the ideas below are suggestions until he says yes. Hear most of them on one of his own tracks: https://claude.ai/artifact/PFan6E9Z7K7PwSEzbTjhC6 (private, because it holds Uppbeat audio). He reads and edits this page as a Claude Doc: https://claude.ai/artifact/M732ZMXbtb5aEBHipjPMam
+The Divide's split song (THE-365, 2026-12-27) and its kart race's song (THE-366, 2026-12-28) are built; how they work: `../recipes/music.md`. The rest is proposed, for the user to correct (THE-367). He has asked for stems to be used heavily, for races and minigames to have their own music, and for some klezmer. Apart from those two, the ideas below are suggestions until he says yes. Hear most of them on one of his own tracks: https://claude.ai/artifact/PFan6E9Z7K7PwSEzbTjhC6 (private, because it holds Uppbeat audio). He reads and edits this page as a Claude Doc: https://claude.ai/artifact/M732ZMXbtb5aEBHipjPMam
 
 **In one line:** the music is a band that lives in the town. It plays more when things go right, loses players when they go wrong, and the whole band together is saved for the moments that earned it.
 
@@ -24,10 +24,11 @@ It costs one track and no new story. Nobody has to notice how it works for the b
 | Pip helps somebody | One more instrument joins that district for good. A finished district has its whole band. |
 
 ## Races
-- **The song builds with the laps.** Drums on the start line, bass on lap one, guitar and keys on lap two, everything on the last lap, a touch faster.
-- **A boost** makes the whole band lurch. **Falling in the water** muffles it until Pip is out.
-- **Being in front adds the tune.** Drop back and it's just the engine room again, so you can hear how you're doing without looking.
-- Each race needs one track with a steady beat and five or six layers. From the 11 packs measured, Making Tracks (120 beats a minute) suits it best on paper.
+Built for The Divide's kart race (THE-366, 2026-12-28; how it works: `../recipes/music.md`, "The race's song"). Later races copy it.
+- **The band grows as Pip moves up the field.** Drums on the start line, the bass at Go, then guitar, piano and the rest for each place gained. In front, everybody plays; drop back and it's the engine room again, so you can hear how you're doing without looking.
+- **The last lap goes frantic:** the same song, a tenth faster and higher.
+- **A boost** makes the whole band lurch forward, **a spin** drags it down, and **falling in the water** muffles it until Pip is out.
+- Each race needs one track with a steady beat and five or six layers. The Divide's is Vroom Vroom Vespa (121 beats a minute); Making Tracks (120) is the next best on paper.
 
 ## Bosses
 - **The boss has stolen the band.** The fight starts muffled, with hardly any tune, and each stage Pip wins gives him an instrument back. He's winning when it starts to sound like his song.

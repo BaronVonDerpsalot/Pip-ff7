@@ -17,6 +17,7 @@
 		"festival": "res://local_music/tracks/festival/track.json",
 		"murk": "res://local_music/tracks/murk/track.json",
 		"divide": "res://local_music/tracks/divide/track.json",
+		"vespa": "res://local_music/tracks/vespa/track.json",
 		"race": "res://local_music/tracks/race/track.json",
 		"marsh_own": "res://local_music/tracks/marsh/track.json",
 		"sky": "res://local_music/tracks/sky/track.json"
