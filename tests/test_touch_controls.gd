@@ -126,6 +126,24 @@ func test_note_shows_after_a_line_and_opens_the_note() -> void:
 	touch = null
 
 
+func test_review_opens_the_list_with_no_pad() -> void:
+	var had := ReviewList.current()
+	ReviewList.install(get_tree())
+	await _frames(2)
+	touch = TouchControls.new()
+	add_child(touch)
+	touch.visible = true
+	await _frames(2)
+	await _button(ReviewList.ACTION)
+	check(ReviewList.current().page != ReviewList.Page.CLOSED, "Review doesn't open the list")
+	await _button(ReviewList.ACTION)
+	check(ReviewList.current().page == ReviewList.Page.CLOSED, "Review doesn't close it again")
+	if had == null:
+		ReviewList.current().free()
+	touch.free()
+	touch = null
+
+
 func test_talk_presses_the_button_the_stick_is_on() -> void:
 	if touch == null:
 		touch = TouchControls.new()

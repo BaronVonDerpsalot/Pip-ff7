@@ -3,7 +3,7 @@ extends CanvasLayer
 ## On-screen controls for playing on a phone or tablet (the Web build in a mobile browser). A stick on the left
 ## half walks Pip (a light push creeps, as on the pad), buttons on the right press Talk, Fart, Run and Back, and small ones
 ## at the top open the menu (which is also a minigame's pause card), ask Firefly "what now?", and, where the debug things
-## are, note a line that has just been said. At the piano's long push the arrows and letters on the screen are the
+## are, note a line that has just been said and open the review list. At the piano's long push the arrows and letters on the screen are the
 ## buttons. They drive the same input actions as the pad and keyboard, so game code never knows the difference.
 ## Hidden until the screen is first touched, or from the start on a phone's browser; the keyboard, pad and mouse
 ## work alongside them. ScreenChanger adds one at start.
@@ -28,7 +28,7 @@ const PIANO_R := 58.0
 
 ## Each button: action, label, centre, radius. "run_toggle" flips Pip between walking and running. "show" is when it is
 ## there ("" always, but not at the piano): "menu" always, "note" while there is a line to note, "piano" at the piano,
-## where the piano draws them itself.
+## where the piano draws them itself, "review" where the review list is (a debug build).
 var buttons: Array[Dictionary] = [
 	{"action": &"talk", "label": "Talk", "pos": Vector2(1690, 820), "r": 105.0},
 	{"action": &"fart", "label": "Fart", "pos": Vector2(1450, 905), "r": 85.0},
@@ -37,6 +37,7 @@ var buttons: Array[Dictionary] = [
 	{"action": &"menu", "label": "Menu", "pos": Vector2(120, 110), "r": 62.0, "show": "menu"},
 	{"action": &"what_now", "label": "Hint", "pos": Vector2(270, 110), "r": 62.0},
 	{"action": PlaytestHelper.KEY_ACTION_MARK, "label": "Note", "pos": Vector2(420, 110), "r": 62.0, "show": "note"},
+	{"action": ReviewList.ACTION, "label": "Review", "pos": Vector2(570, 110), "r": 62.0, "show": "review"},
 ]
 
 var _stick_touch := -1
@@ -50,6 +51,7 @@ var _canvas: Control
 var _piano := false
 var _note := false
 var _paused := false
+var _review := false
 
 
 func _ready() -> void:
@@ -76,8 +78,10 @@ func _process(_delta: float) -> void:
 			buttons.append({"action": action, "label": "", "pos": spots[action], "r": PIANO_R, "show": "piano"})
 	var note := DialogueNotes.can_note()
 	var paused := get_tree().paused
-	if piano == _piano and note == _note and paused == _paused:
+	var review := ReviewList.current() != null
+	if piano == _piano and note == _note and paused == _paused and review == _review:
 		return
+	_review = review
 	_piano = piano
 	_note = note
 	_paused = paused
@@ -93,6 +97,8 @@ func _shows(b: Dictionary) -> bool:
 			return true
 		"note":
 			return _note
+		"review":
+			return _review
 		"piano":
 			return _piano
 	# Nothing runs while the game is stopped, and the button sat on the pause menu's rows
