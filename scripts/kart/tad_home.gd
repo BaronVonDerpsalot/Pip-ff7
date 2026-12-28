@@ -16,6 +16,7 @@ const BED_AT := Vector3(-3.60, 0, -4.15)
 const SHELF_AT := Vector3(-4.06, 1.42, -3.55)
 const LAMP_AT := Vector3(-3.72, 0.60, -2.8)
 const CHAIR_AT := Vector3(-3.35, 0, -1.95)
+const CHAIR_TURN := 2.5                              ## it looks across at the bed
 const CHAIR_BIG := 1.15                              ## Tad is about 1 m across his wings
 const PLANE_AT := Vector3(1.55, 0, -6.0)
 const PLANE_TURN := 0.38
@@ -81,7 +82,7 @@ func _init() -> void:
 	add_child(plane)
 	var chair := TadKit.make("chair", 0.009)
 	chair.position = CHAIR_AT
-	chair.rotation.y = 2.5
+	chair.rotation.y = CHAIR_TURN
 	chair.scale = Vector3.ONE * CHAIR_BIG
 	add_child(chair)
 	_lamps()
@@ -98,6 +99,11 @@ func _process(delta: float) -> void:
 	_flame.visible = lamp > 0.01
 	_flame.scale = Vector3(1, 1.35, 1) * (0.6 + 0.4 * lamp) * flicker
 	_stove.light_energy = (0.55 if dark else 0.0) * flicker
+
+
+## Where Tad's hips go when he sits in his chair (Tad.sit), leaning back a little.
+func chair_seat() -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, CHAIR_TURN) * Basis(Vector3.RIGHT, -0.10), CHAIR_AT + Basis(Vector3.UP, CHAIR_TURN) * Vector3(0, 0.73, -0.04))
 
 
 ## How far "the shelf" has got.

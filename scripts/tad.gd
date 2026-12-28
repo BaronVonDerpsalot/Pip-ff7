@@ -1,0 +1,206 @@
+class_name Tad
+extends KitCreature
+## Tad Fairweather (THE-362, docs/plans/pilot-mentor.md): the kit creature `tad`, with what only he does.
+## `wink()` shuts his left eye. `after_clog` is how he looks once the Clog has had him: a scar, a cracked lens, and his scarf for a sling.
+## `sit(Seat.CHAIR)` or `sit(Seat.PLANE)` sits him down: put the node where his hips go (TadHome.chair_seat(), TadPlane.BACK).
+## +z is forwards. The other faces are painted by scratch/tad_look/faces.py.
+
+enum Seat { NONE, CHAIR, PLANE }
+
+const TALL := 2.0                   ## to the top of his comb, where Pip is 1.15
+const HIPS := 0.358                 ## where they are in the model's own units, and so is everything in `_cloth`
+const FACES := "res://assets/creatures/tad/skins/%s.png"
+const CREAM := Color(0.93, 0.87, 0.73)
+
+var after_clog := false:
+	set(v):
+		after_clog = v
+		_look()
+var winking := false:
+	set(v):
+		winking = v
+		_look()
+var seat := Seat.NONE
+var glance := Vector3.ZERO          ## turns his face this way (his own directions, +z ahead, +x his left); zero leaves it to the clip
+var _own_face: Texture2D
+var _sling: Node3D
+var _square := Basis.IDENTITY       ## from the model's own directions to the skeleton's
+
+
+func _init() -> void:
+	creature = "tad"
+	height = TALL
+	walking = true
+	action = "idle"
+
+
+func _build() -> void:
+	super()
+	_sling = null
+	if _body == null or _skeleton == null:
+		return
+	_own_face = _body_mats[0].get_shader_parameter("base_tex")
+	var mi := _find(_body, "MeshInstance3D") as MeshInstance3D
+	var chest := _skeleton.find_bone("Spine01")
+	for i in mi.skin.get_bind_count():
+		if mi.skin.get_bind_name(i) == &"Spine01" or mi.skin.get_bind_bone(i) == chest:
+			_square = (_skeleton.get_bone_global_rest(chest) * mi.skin.get_bind_pose(i)).basis.orthonormalized()
+			_sling = _cloth(mi.skin.get_bind_pose(i))
+			break
+	_look()
+
+
+## One slow wink. Awaitable.
+func wink(secs := 0.55) -> void:
+	winking = true
+	await get_tree().create_timer(secs).timeout
+	winking = false
+
+
+## Sits him down, or stands him up again with Seat.NONE. While he sits, the node's origin is his hips.
+func sit(where: Seat) -> void:
+	seat = where
+	if _body != null:
+		_settle()
+
+
+func _look() -> void:
+	if _body_mats.is_empty():
+		return
+	var face := ("after" if after_clog else "") + ("_wink" if after_clog and winking else "wink" if winking else "")
+	_body_mats[0].set_shader_parameter("base_tex", _own_face if face == "" else load(FACES % face))
+	if _sling != null:
+		_sling.visible = after_clog
+
+
+func _settle() -> void:
+	var drop := HIPS * _body.scale.y if seat != Seat.NONE else 0.0
+	_body.position.y = -drop
+
+
+func _pose_builds() -> void:
+	super()
+	if _skeleton == null:
+		return
+	_settle()
+	if seat != Seat.NONE:
+		var plane := seat == Seat.PLANE
+		for b: Array in [["Spine02", "Spine01"], ["Spine01", "Spine"], ["Spine", "neck"]]:   # sitting up straight
+			_point(b[0], b[1], Vector3.UP)
+		for b: String in ["neck", "Head"]:   # looking ahead, or his moustache is in the dashboard
+			var h := _skeleton.find_bone(b)
+			_skeleton.set_bone_pose_rotation(h, _skeleton.get_bone_rest(h).basis.get_rotation_quaternion())
+		for side: float in [-1.0, 1.0]:
+			var s := "Left" if side > 0.0 else "Right"
+			_point(s + "UpLeg", s + "Leg", Vector3(side * (0.10 if plane else 0.22), 0.10, 1.0))
+			_point(s + "Leg", s + "Foot", Vector3(side * 0.04, -0.5 if plane else -1.0, 1.0 if plane else 0.16))
+			_point(s + "Foot", s + "ToeBase", Vector3(side * 0.12, 0.4 if plane else -0.12, 1.0))
+			if plane:   # both wings on the stick
+				_point(s + "Arm", s + "ForeArm", Vector3(side * 0.12, -0.9, 0.42))
+				_point(s + "ForeArm", s + "Hand", Vector3(-side * 0.62, 0.10, 0.9))
+			else:       # along the arms of the chair
+				_point(s + "Arm", s + "ForeArm", Vector3(side * 0.42, -1.0, 0.12))
+				_point(s + "ForeArm", s + "Hand", Vector3(side * 0.02, -0.12, 1.0))
+		_tuck(1.0, 0.22 if plane else 0.75)
+	else:
+		_tuck(0.0, 1.0)
+	if glance != Vector3.ZERO:
+		var h := _skeleton.find_bone("Head")
+		var above := _skeleton.get_bone_global_pose(_skeleton.get_bone_parent(h)).basis.orthonormalized()
+		var turn := _square * Basis(Quaternion(Vector3.BACK, glance.normalized())) * _square.inverse()
+		_skeleton.set_bone_pose_rotation(h, (above.inverse() * turn * _skeleton.get_bone_global_rest(h).basis.orthonormalized()).get_rotation_quaternion())
+	if after_clog:
+		_point("LeftArm", "LeftForeArm", Vector3(0.10, -0.95, 0.42))
+		_point("LeftForeArm", "LeftHand", Vector3(-0.78, 0.12, 0.66))
+
+
+## His tail up against his back and drawn in to `size`, out of the way of a seat.
+func _tuck(much: float, size: float) -> void:
+	var i := _skeleton.find_bone("tail")
+	if i < 0:
+		return
+	var rest := _skeleton.get_bone_rest(i).basis
+	_skeleton.set_bone_pose_rotation(i, (rest.orthonormalized() * Basis(Vector3.RIGHT, 0.75 * much)).get_rotation_quaternion())
+	_skeleton.set_bone_pose_scale(i, rest.get_scale() * Vector3(size, minf(size * 1.3, 1.0), 1.0 - 0.55 * much))
+
+
+## Turns `bone` so the next one, `on`, is towards `way` (the model's own directions), whatever its parents are doing.
+func _point(bone: String, on: String, way: Vector3) -> void:
+	var i := _skeleton.find_bone(bone)
+	var above := _skeleton.get_bone_global_pose(_skeleton.get_bone_parent(i)).basis.orthonormalized()
+	var now := above * _skeleton.get_bone_rest(i).basis.orthonormalized()
+	var along := (now * _skeleton.get_bone_rest(_skeleton.find_bone(on)).origin).normalized()
+	var turned := Basis(Quaternion(along, (_square * way).normalized())) * now
+	_skeleton.set_bone_pose_rotation(i, (above.inverse() * turned).get_rotation_quaternion())
+
+
+## The sling: his own scarf, a hammock for the forearm and two straps round his neck. It rides on his chest.
+func _cloth(bind: Transform3D) -> Node3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(0)
+	var from := Vector3(0.205, 0.400, 0.135)     # his elbow
+	var to := Vector3(0.050, 0.425, 0.285)       # his wrist
+	var hammock: Array = []
+	for r in 9:
+		var t := r / 8.0
+		var mid := from.lerp(to, t) + Vector3(0.02, -0.008, 0.02) * sin(t * PI)
+		var fat := 0.030 + 0.034 * sin(clampf(t * 0.86 + 0.10, 0.0, 1.0) * PI)
+		hammock.append([mid, fat, fat * 1.12])
+	_tube(st, hammock, 12)
+	_tube(st, _strap([to + Vector3(0.01, 0.03, 0.0), Vector3(0.0, 0.49, 0.268), Vector3(-0.075, 0.555, 0.205), Vector3(-0.10, 0.578, 0.10), Vector3(-0.05, 0.585, 0.01)]), 8)
+	_tube(st, _strap([from + Vector3(0.0, 0.03, 0.02), Vector3(0.165, 0.49, 0.205), Vector3(0.120, 0.565, 0.17), Vector3(0.095, 0.585, 0.08), Vector3(0.04, 0.585, 0.01)]), 8)
+	st.generate_normals()
+	var piece := MeshInstance3D.new()
+	piece.mesh = st.commit()
+	var m := ShaderMaterial.new()
+	m.shader = TOON
+	m.set_shader_parameter("use_texture", false)
+	m.set_shader_parameter("base_colour", CREAM)
+	m.next_pass = _body_mats[0].next_pass
+	piece.material_override = m
+	var on := BoneAttachment3D.new()
+	on.bone_name = "Spine01"
+	_skeleton.add_child(on)
+	on.add_child(piece)
+	piece.transform = bind
+	return piece
+
+
+func _strap(through: Array[Vector3]) -> Array:
+	var c := Curve3D.new()
+	for i in through.size():
+		var lean := (through[mini(i + 1, through.size() - 1)] - through[maxi(i - 1, 0)]) / 6.0
+		c.add_point(through[i], -lean, lean)
+	var out: Array = []
+	for i in 11:
+		out.append([c.sample_baked(c.get_baked_length() * i / 10.0, true), 0.024, 0.011])
+	return out
+
+
+## A tube through `rings`, each [middle, half height, half depth], closed at both ends.
+func _tube(st: SurfaceTool, rings: Array, sides: int) -> void:
+	var loops: Array = []
+	for r in rings.size():
+		var ahead: Vector3 = ((rings[mini(r + 1, rings.size() - 1)][0] as Vector3) - (rings[maxi(r - 1, 0)][0] as Vector3)).normalized()
+		var mid: Vector3 = rings[r][0]
+		var out := (mid - Vector3(0, mid.y, 0.09)).normalized()          # away from the middle of him
+		var wide := ahead.cross(out).normalized()
+		out = wide.cross(ahead).normalized()
+		var loop: Array[Vector3] = []
+		for i in sides:
+			var a := TAU * i / sides
+			loop.append(mid + wide * cos(a) * float(rings[r][1]) + out * sin(a) * float(rings[r][2]))
+		loops.append(loop)
+	for r in loops.size() - 1:
+		for i in sides:
+			var j := (i + 1) % sides
+			for p: Vector3 in [loops[r][i], loops[r][j], loops[r + 1][i], loops[r][j], loops[r + 1][j], loops[r + 1][i]]:
+				st.add_vertex(p)
+	for end in [0, loops.size() - 1]:
+		for i in range(1, sides - 1):
+			var three: Array = [loops[end][0], loops[end][i], loops[end][i + 1]]
+			if end == 0:
+				three.reverse()
+			for p: Vector3 in three:
+				st.add_vertex(p)
