@@ -25,4 +25,6 @@ shuffled. Only a listener can confirm it.
 
 Uppbeat's licence doesn't allow redistributing its audio, so none of it goes in this public repo.
 
-Tad (THE-362) has a stand-in made the same way. Don't polish it: the user is choosing a new direction for the babble first (2026-12-28).
+Tad doesn't come from a pack: he is a Qwen3-TTS copy of a CC0 LibriVox clip (reader Tommy Hersant), reading made-up words,
+chopped and lightly re-pitched by `tools/voice/qwen_voice.py` (THE-375, the user's pick on 2026-12-28). How to give another
+character a voice this way: `docs/recipes/babble-voices.md`.

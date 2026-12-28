@@ -23,6 +23,7 @@ from scipy.signal import butter, sosfilt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_banks import load, syllables, write_bank  # noqa: E402
+from qwen_voice import VOICES  # noqa: E402  (voices built there: listed in presets, never overwritten here)
 
 SR = 48000
 NOISY = ("hurt", "death", "damage", "scream", "gasp", "laugh", "attack", "jump", "sigh", "cry", "giggle")
@@ -72,8 +73,6 @@ CAST = [
     ("tuppence", "cute", 340, 1.18, 1.3, 0.75, 0.020, [0, 3, -2, 4], {"croak": (34.0, 0.55), "gain": 0.6}),  # frog
     ("vesper", "medium", 560, 1.38, 1.1, 0.65, 0.060, [0, 5, -2, 7], {"lowpass": 6500, "wobble": (11.0, 0.4), "gain": 0.6}),  # bat
     ("gideon", "rts", 145, 0.94, 0.9, 1.20, 0.060, [0, 1, -1, -3], {"wobble": (6.5, 1.3)}),  # goat, older and deeper than Wendle
-    # Tad Fairweather, a rooster and a Southern gentleman: slow, warm, and every line walks down a step at a time
-    ("tad", "adventurer", 142, 0.97, 1.15, 1.45, 0.045, [0, 3, 1, -1, -3], {"wobble": (4.2, 0.35), "lowpass": 5200}),
 ]
 
 # Speakers with no voice of their own. Anyone in neither list (Pip) stays silent.
@@ -191,6 +190,8 @@ def main() -> None:
     for n, (name, source, f0, formant, rng_, dur, gap, tune, fx) in enumerate(CAST):
         if only and name not in only:
             continue
+        if name in VOICES:
+            continue
         rng = np.random.default_rng(n + 1)
         if source not in scraps:
             scraps[source] = pieces(packs, SOURCES[source], np.random.default_rng(list(SOURCES).index(source)))
@@ -227,7 +228,7 @@ def main() -> None:
         return
     presets = {"_how": "Written by tools/voice/pack_voices.py (change the cast there). rate: speaking speed in game. "
                        "mood: the bank used when a line gives none.",
-               "characters": {c[0]: {"rate": 1.0, "mood": "neutral"} for c in CAST},
+               "characters": {n: {"rate": 1.0, "mood": "neutral"} for n in dict.fromkeys([c[0] for c in CAST] + list(VOICES))},
                "_aliases_how": "Speaker names that borrow a voice above (scripts/babble.gd voice_of).",
                "aliases": ALIASES}
     (out / "presets.json").write_text(json.dumps(presets, indent=2) + "\n")
