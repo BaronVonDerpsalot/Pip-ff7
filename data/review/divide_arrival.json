@@ -1,6 +1,7 @@
 {
 	"no": 242,
 	"who": "me",
+
 	"first": 1,
 	"title": "Arriving in The Divide, with the story introduced",
 	"look": [
@@ -8,7 +9,7 @@
 		"Do Pip and Firefly now find the trouble out, rather than already know it?",
 		"Pip's \"eleventy names\" now follows three real ones. Does it land, or should it go?"
 	],
-	"pr": 0,
+	"pr": 879,
 	"card": "THE-363",
 	"added": "2026-12-28",
 	"order": 23,
