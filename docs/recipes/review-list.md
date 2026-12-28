@@ -29,7 +29,7 @@ back. Don't add items about the old game, and don't apply new review notes to it
 ## Waiting on a fix
 An item the user judged "needs work", or said something to fix about without a verdict, comes off the list while the fix
 is built: `"parked": "waiting on a fix: <what>"`. **The job that lands the fix** deletes that line in the same PR, bumps
-`rev`, rewrites `look` and `hint` to say what changed and ask only about that (what he already praised isn't asked again), and sets
+`rev`, sets `"new": true`, rewrites `look` and `hint` to say what changed and ask only about that (what he already praised isn't asked again), and sets
 `order` to 1. Nothing is passed until he says so.
 
 An item that jumps to The Divide can set `"told": true` in `jump`, so the walk-in story doesn't take the camera.
@@ -68,6 +68,8 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
 - `ask`: the big question it comes under on a review call (`divide`, `tad`, `race`, `fights`, `pip`, `talk`;
   `QUESTIONS` in `tools/review/spots.py`). Leave it out if it can't be judged by talking: it needs a switch, a number
   read off the screen or other hardware.
+- `new`: `true` on an item that is new, or changed since the user's last run. The call asks about these only if they are
+  playing or have played the latest version; the tidy-up after a run takes it off.
 - `hint` (optional): a few words for the call's note-taker when the title isn't enough, above all what changed in an item
   that is back after a fix.
 - `who`: who has to judge it; most pressing first by group, `order` within it.

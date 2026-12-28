@@ -1,5 +1,7 @@
 {
 	"no": 198,
+	"new": true,
+	"hint": "zooming the big map, now The Divide has one",
 	"who": "benefit",
 	"stop": "divide_town",
 	"title": "Zooming the big map",

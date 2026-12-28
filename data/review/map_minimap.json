@@ -1,5 +1,7 @@
 {
 	"no": 153,
+	"new": true,
+	"hint": "a minimap in The Divide",
 	"first": 410,
 	"who": "me",
 	"stop": "divide_town",
