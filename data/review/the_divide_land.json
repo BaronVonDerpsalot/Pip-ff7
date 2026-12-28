@@ -32,7 +32,8 @@
 					"dv_winch_empty": 1,
 					"dv_hold_found": 1,
 					"dv_tad_measure": 1,
-					"dv_drain": 1
+					"dv_drain": 1,
+					"dv_tolliver_gate": 1
 				}
 			}
 		},

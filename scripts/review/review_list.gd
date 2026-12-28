@@ -407,7 +407,7 @@ func jump(it: Dictionary, arrived := false) -> void:
 		load("res://scripts/towns/tidesend.gd").set("start_district", j["district"])
 	if at.size() == 2:
 		SaveGame.place_at(scene, Vector3(at[0], 0.0, at[1]), float(j.get("heading", 0.0)))
-	if arrived:
+	if arrived and not j.has("towns"):   # an item with its own state of the story keeps it
 		# A teleport is to look at one thing: The Divide's walk-in story is taken as told, or it takes the camera.
 		GameState.towns["divide"] = {"heard": {"dv_arrive_sight": 1, "dv_arrive": 1, "dv_arrive_quarrel": 1, "dv_arrive_after": 1,
 				"dv_tolliver_gate": 1, "dv_tad_flypast": 1}}

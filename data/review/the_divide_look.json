@@ -40,7 +40,8 @@
 					"dv_tad_measure": 1,
 					"dv_drain": 1,
 					"dv_flood": 1,
-					"dv_gate_murk": 1
+					"dv_gate_murk": 1,
+					"dv_tolliver_gate": 1
 				}
 			}
 		},
