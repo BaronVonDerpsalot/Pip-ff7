@@ -7,6 +7,8 @@ extends "res://scripts/towns/grey_town.gd"
 const GROUND := preload("res://scripts/towns/tidesend_ground.gdshader")
 const WATER := preload("res://scripts/towns/tidesend_water.gdshader")
 const SKY := preload("res://scripts/towns/tidesend_sky.gdshader")
+const ROCK := preload("res://scripts/towns/tidesend_rock.gdshader")
+const FALLING := preload("res://scripts/towns/tidesend_fall.gdshader")
 const PAINT := preload("res://assets/houses/tidesend/ground_paint_base.png")
 const HAZE := Color("ede3c4")
 const SUN := Vector3(-34, -42, 0)
@@ -16,6 +18,7 @@ var dressing: TownDressing
 var grass: TownGrass
 var sounds: PlaceSounds
 var _paint_ground: ShaderMaterial
+var _paint_rock: ShaderMaterial
 var _boards: PlankWays
 var _sea: MeshInstance3D             ## the water beyond the drawn ground
 
@@ -118,8 +121,27 @@ func _dress_space(mi: MeshInstance3D, s: Dictionary) -> void:
 	_wood(self, _boards.deck(s, 0.09 if box.size.x > box.size.y else PI * 0.5 + 0.09))
 
 
+func _dress_rock(mi: MeshInstance3D, part: String) -> void:
+	match part:
+		"turf":
+			mi.material_override = _paint_ground
+		"brook", "fall":
+			var m := ShaderMaterial.new()
+			m.shader = FALLING
+			m.set_shader_parameter("paint", PAINT)
+			m.set_shader_parameter("falling", 1.0 if part == "fall" else 0.0)
+			mi.material_override = m
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_:
+			if _paint_rock == null:
+				_paint_rock = ShaderMaterial.new()
+				_paint_rock.shader = ROCK
+				_paint_rock.set_shader_parameter("paint", PAINT)
+			mi.material_override = _paint_rock
+
+
 func _dress_way(mi: MeshInstance3D, w: Dictionary) -> void:
-	match String(w["kind"]):
+	match String(w["over"] if w["over"] != "" else w["kind"]):
 		"street":
 			mi.mesh = ground.painted(mi.mesh)
 			mi.material_override = _paint_ground
@@ -135,7 +157,7 @@ func _dress_way(mi: MeshInstance3D, w: Dictionary) -> void:
 		_:
 			mi.mesh = _boards.boards(w)
 			mi.material_override = _houses.paint("grey")
-			if w["kind"] == "bridge" and w["open"] == "":
+			if (w["kind"] == "bridge" and w["open"] == "") or w["over"] == "bridge":
 				_wood(mi, _boards.rails(w, 2.4, float(w["up"]) > 0.0), true)
 
 
@@ -158,6 +180,15 @@ func _build_water() -> void:
 	_water.material_override = m
 	_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_water)
+	if not ground.ponds.is_empty():
+		var clear := m.duplicate() as ShaderMaterial   # no tide stirs it: green and clear, where the harbour is brown
+		clear.set_shader_parameter("tea_shallow", Color("8fa06a"))
+		clear.set_shader_parameter("tea_deep", Color("2c5a55"))
+		var still := MeshInstance3D.new()
+		still.mesh = ground.still_mesh()
+		still.material_override = clear
+		still.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(still)
 	_sea = MeshInstance3D.new()
 	_sea.mesh = ground.sea_mesh()
 	_sea.material_override = m
@@ -233,6 +264,14 @@ func _sound_spots() -> Array[Dictionary]:
 		if w["kind"] == "creek":
 			for i in range(0, (w["line"] as Array).size(), 4):
 				out.append({"kind": "trickle", "at": Vector2(w["line"][i][0], w["line"][i][1]), "r": 4.0})
+	for q in ground.ponds:
+		var line: PackedVector2Array = q["line"]
+		for i in range(0, line.size(), 5):
+			out.append({"kind": "trickle" if q.has("to") else "reeds", "at": line[i], "r": 3.0})
+	for rock in ground.rocks:
+		if not rock.brook.is_empty():
+			for r: float in [3.0, 5.0, 8.0]:   # louder than any creek
+				out.append({"kind": "trickle", "at": rock.brook["to"], "r": r})
 	for w in ground.ways:
 		if w["kind"] in ["planks", "ferry"]:
 			for i in range(0, (w["line"] as PackedVector2Array).size(), 4):

@@ -20,6 +20,10 @@ const RAIL := 0.7            ## a raised path has rails this high
 const WET := 0.6             ## Pip may stand this far over the shoreline
 const TILE := 32             ## metres a side of one solid piece of the ground
 
+const RIM := 0.3             ## a pond's bank stands this far over its water, whatever the ground was,
+const RIM_RUN := 6.0         ## and is back to the ground's own height after this many metres
+const STILL_BED := -1.0      ## how deep still water gets under its own surface
+
 ## The shape of a way through to the next district (docs/recipes/district-joins.md), for any number a join leaves out. Both districts work
 ## the seam out from these alone, so each can be built without the other. `half`: metres from the middle to where the banks start; `rise`: how far the
 ## road climbs on its way to the seam; `bank` and `run`: how high the banks are, over how many metres; `keep`: how far to each side the banks go on.
@@ -40,6 +44,12 @@ var _nz := 0
 var _height := PackedFloat32Array()
 var _water := PackedFloat32Array()   ## metres inside the water; negative on land
 var _isle := PackedFloat32Array()
+var rocks: Array[TownRock] = []      ## cliffs, and the caves in them (docs/recipes/town-land.md)
+var ponds: Array[Dictionary] = []    ## water the tide never reaches: {id, name, line, h}, and {to, half} for a stream
+var _pond := PackedFloat32Array()    ## metres inside still water; negative outside it. Empty where a town has none
+var _still := PackedFloat32Array()   ## and how high that water stands
+var ways_before: Array[Dictionary] = []   ## the ways that aren't marked "late"
+var _was := []                       ## _water and _isle before the shapes marked "late"
 var _lane := PackedFloat32Array()    ## metres inside the nearest street; negative off it. Worked out when first asked for
 var _bins := {}
 
@@ -125,6 +135,11 @@ func _take(d: Dictionary) -> void:
 	var high := {}
 	for s: Dictionary in d["shapes"]:
 		var line := _points(s["line"])
+		if s.get("late", false) and _was.is_empty():   # whatever was placed by the shapes before these stays where it was
+			for w: Dictionary in d["ways"]:
+				if w["kind"] == "creek":
+					_stamp(_water, _points(w["line"]), float(w["w"]) * 0.5, 8.0)
+			_was = [_water.duplicate(), _isle.duplicate()]
 		match String(s["layer"]):
 			"water": _stamp(_water, line, 0.0, 8.0)
 			"mud": _stamp(mud, line, 0.0, 4.0)
@@ -133,11 +148,16 @@ func _take(d: Dictionary) -> void:
 				var f := _blank()
 				_stamp(f, line, 0.0, HILL_RUN + 2.0)
 				high[float(s["h"])] = f if not high.has(float(s["h"])) else _most(high[float(s["h"])], f)
+			"pond": ponds.append({"id": s["id"], "name": s["name"], "line": line, "h": float(s["h"])})
+			"cliff": rocks.append(TownRock.new(self, s))
 			"space": spaces.append({"id": s["id"], "name": s["name"], "line": line, "box": _box(line, 0.5)})
 	for w: Dictionary in d["ways"]:
 		var line := _points(w["line"])
 		if w["kind"] == "creek":
 			_stamp(_water, line, float(w["w"]) * 0.5, 8.0)
+			continue
+		if w["kind"] == "stream":
+			ponds.append({"id": w["id"], "name": w["name"], "line": line, "h": float(w["h"]), "to": float(w["to"]), "half": float(w["w"]) * 0.5})
 			continue
 		for p: Dictionary in d["pins"]:   # the roads out run on past the edge, for looks: Pip stops at the map's edge
 			if p["kind"] == "exit":
@@ -156,8 +176,9 @@ func _take(d: Dictionary) -> void:
 		var at := PackedFloat32Array([0.0])
 		for i in range(1, line.size()):
 			at.append(at[i - 1] + line[i].distance_to(line[i - 1]))
-		ways.append({"id": w["id"], "name": w["name"], "kind": w["kind"], "w": float(w["w"]), "open": w["open"], "up": float(w.get("up", 0.0)), "line": line, "at": at,
+		ways.append({"id": w["id"], "name": w["name"], "kind": w["kind"], "w": float(w["w"]), "open": w["open"], "up": float(w.get("up", 0.0)), "late": w.get("late", false), "over": w.get("over", ""), "climb": float(w.get("climb", 0.0)), "line": line, "at": at,
 				"box": _box(line, float(w["w"]) * 0.5 + 0.5)})
+	ways_before = ways.filter(func(w: Dictionary) -> bool: return not w["late"])
 	_height.resize(_nx * _nz)
 	for i in _height.size():
 		var y := LAND
@@ -174,8 +195,12 @@ func _take(d: Dictionary) -> void:
 			if out > 0.0:
 				y += pow(out, 1.3) * 0.1 * smoothstep(0.0, 6.0, -wet)
 		_height[i] = y
+	for q in ponds:
+		_fill(q)
 	for j in joins:
 		_cut(j)
+	for rock in rocks:
+		rock.lay()
 	for p: Dictionary in d["pins"]:
 		pins.append(p)
 		if p["kind"] == "building":
@@ -183,10 +208,49 @@ func _take(d: Dictionary) -> void:
 	for h: Array in d["houses"]:
 		_add_house(Vector2(h[0], h[1]), float(h[2]), float(h[3]), float(h[4]), 3.6 + fposmod(float(h[0]) * 1.7 + float(h[1]) * 2.3, 2.6), "")
 	refit()
+	for rock in rocks:
+		for w in ways:
+			if float(w["climb"]) > 0.0 and rock.inside(w["line"][-1]) > 0.0:
+				rock.climbs.append(w)
+
+
+## Water that stays put: the ground is brought to just over its surface all round, and hollowed out inside. A stream only cuts down, and stops short of a street on each side.
+func _fill(q: Dictionary) -> void:
+	var stream := q.has("to")
+	var line: PackedVector2Array = q["line"]
+	var own := _blank()
+	_stamp(own, line, float(q["half"]) if stream else 0.0, RIM_RUN)
+	if stream:   # it goes under a street through a pipe, and the street's sides stay level
+		var streets := ways.filter(func(w: Dictionary) -> bool: return w["kind"] == "street" and (w["box"] as Rect2).intersects(_box(line, RIM_RUN)))
+		for i in own.size():
+			if own[i] > 0.0:
+				var p := Vector2(i % _nx - MARGIN, i / _nx - MARGIN)
+				for w: Dictionary in streets:
+					var l: PackedVector2Array = w["line"]
+					for k in l.size() - 1:
+						own[i] = minf(own[i], p.distance_to(Geometry2D.get_closest_point_to_segment(p, l[k], l[k + 1])) - float(w["w"]) * 0.5 - 0.8)
+	if _pond.is_empty():
+		_pond = _blank()
+		_still = _blank()
+	for i in own.size():
+		var d := own[i]
+		if d <= -RIM_RUN or (_water[i] > 0.0 and not stream):
+			continue
+		var y: float = q["h"]
+		if stream:   # level, and then down to the creek over its last few metres
+			y = lerpf(q["to"], y, smoothstep(1.0, 5.0, Vector2(i % _nx - MARGIN, i / _nx - MARGIN).distance_to(line[-1])))
+		var bed := y + maxf(RIM - maxf(d, 0.0) * BANK, STILL_BED)
+		if d > 0.0:
+			_height[i] = minf(_height[i], bed) if stream else bed
+		elif not stream:
+			_height[i] = lerpf(bed, _height[i], smoothstep(0.0, RIM_RUN, -d))
+		if d > _pond[i]:
+			_pond[i] = d
+			_still[i] = y
 
 
 func _add_house(c: Vector2, w: float, d: float, a: float, h: float, named: String) -> void:
-	houses.append({"c": c, "w": w, "d": d, "a": a, "h": h, "name": named, "y": maxf(height(c), LAND if water_at(c) > 0.0 else -99.0)})
+	houses.append({"c": c, "w": w, "d": d, "a": a, "h": h, "name": named, "y": maxf(top(c), LAND if water_at(c) > 0.0 else -99.0)})
 	var r := Vector2(w, d).length() * 0.5 + 1.0
 	for x in range(floori((c.x - r) / 8.0), floori((c.x + r) / 8.0) + 1):
 		for z in range(floori((c.y - r) / 8.0), floori((c.y + r) / 8.0) + 1):
@@ -257,7 +321,7 @@ func _points(a: Array) -> PackedVector2Array:
 	return out
 
 
-func _box(line: PackedVector2Array, grow: float) -> Rect2:
+static func _box(line: PackedVector2Array, grow: float) -> Rect2:
 	var r := Rect2(line[0], Vector2.ZERO)
 	for q in line:
 		r = r.expand(q)
@@ -283,9 +347,46 @@ func height(p: Vector2) -> float:
 	return _read(_height, p)
 
 
-## Metres inside the water's edge; negative on land.
+## The same, or the top of the cliff that stands there.
+func top(p: Vector2) -> float:
+	for rock in rocks:
+		if rock.inside(p) > 0.0:
+			return rock.top(p)
+	return height(p)
+
+
+## Bare rock face, where nothing grows.
+func bare(p: Vector2) -> bool:
+	return rocks.any(func(rock: TownRock) -> bool: return rock.bare(p))
+
+
+## Metres inside the water's edge, the tide's or a pond's; negative on land.
 func water_at(p: Vector2) -> float:
-	return _read(_water, p) if _read(_isle, p) < 0.0 else -1.0
+	var wet := _read(_water, p) if _read(_isle, p) < 0.0 else -1.0
+	return wet if _pond.is_empty() else maxf(wet, _read(_pond, p))
+
+
+## The water as it was before the landscape was added, for whatever was placed by it (trees, boats) and is to stay where it was.
+func water_before(p: Vector2) -> float:
+	if _was.is_empty():
+		return water_at(p)
+	return _read(_was[0], p) if _read(_was[1], p) < 0.0 else -1.0
+
+
+## Metres from p to the edge of the nearest way marked "late".
+func off_late(p: Vector2) -> float:
+	var best := INF
+	for w in ways:
+		if w["late"]:
+			var line: PackedVector2Array = w["line"]
+			for i in line.size() - 1:
+				best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, line[i], line[i + 1])) - float(w["w"]) * 0.5)
+	return best
+
+
+## How high the still water stands at p, or -99 where there is none.
+func still_at(p: Vector2) -> float:
+	return -99.0 if _pond.is_empty() or _read(_pond, p) < 0.0 else _still[int(p.y + MARGIN) * _nx + int(p.x + MARGIN)]
 
 
 ## Metres inside the nearest street, or `earth` square: negative off it, down to -4.
@@ -364,6 +465,9 @@ func _raised(w: Dictionary) -> PackedFloat32Array:
 	var y := PackedFloat32Array()
 	for i in line.size():
 		var t := at[i] / at[-1]
+		if float(w["climb"]) > 0.0:   # up a cliff: at the top by `climb` of its length, and level from there
+			y.append(lerpf(maxf(height(line[0]), LAND), top(line[-1]) + 0.05, minf(1.0, t / float(w["climb"]))))
+			continue
 		y.append(lerpf(maxf(height(line[0]), LAND), maxf(height(line[-1]), LAND), t) + float(w["up"]) * smoothstep(0.0, 0.35, minf(t, 1.0 - t)))
 	return y
 
@@ -381,7 +485,7 @@ func _posts(w: Dictionary) -> PackedVector2Array:
 		var dir := (line[i + 1] - line[i - 1]).normalized()
 		for side: float in [-0.5, 0.5]:
 			var foot := line[i] + dir.orthogonal() * float(w["w"]) * side
-			var clear: bool = w["y"][i] - height(foot) > 1.2 and space_at(foot) < 0
+			var clear: bool = w["y"][i] - height(foot) > 1.2 and space_at(foot) < 0 and not rocks.any(func(rock: TownRock) -> bool: return rock.inside(foot) > -TownRock.OUT or rock.by_mouth(foot))
 			for other in ways:
 				clear = clear and (other == w or deck(other, foot, -0.8) == -INF)
 			if clear:
@@ -475,6 +579,12 @@ func stand(p: Vector2, from := INF) -> float:
 	var y := height(p)
 	if space_at(p) >= 0:
 		y = maxf(y, LAND + LIFT + 0.08)
+	for rock in rocks:
+		if rock.inside(p) > -TownRock.OUT:
+			if from > rock.tall - 1.8 and rock.inside(p) > 0.0:
+				y = rock.top(p)
+			elif rock.hollow(p).x > 0.0:
+				y = maxf(y, rock.hollow(p).y)
 	for w in ways:
 		if is_open(w):
 			var d := deck(w, p) + LIFT
@@ -493,12 +603,13 @@ func can_walk(p: Vector2, from := INF) -> bool:
 		for w in ways:
 			if float(w["up"]) > 0.0 and is_open(w) and _bumps(w, p, from):
 				return false
-	if water_at(p) < WET or space_at(p) >= 0:
+	var barred := rocks.any(func(rock: TownRock) -> bool: return rock.bars(p, from))
+	if not barred and (water_at(p) < WET or space_at(p) >= 0):
 		return true
 	for w in ways:
 		if is_open(w):
 			var d := deck(w, p, 0.15)
-			if d > -INF and (float(w["up"]) <= 0.0 or d <= from + TownWalker.STEP):
+			if d > -INF and (float(w["up"]) <= 0.0 or d <= from + TownWalker.STEP) and (not barred or d > height(p) + 1.0):
 				return true
 	return false
 
@@ -630,6 +741,37 @@ func water_mesh() -> ArrayMesh:
 			for k: int in [0, 1, 2, 0, 2, 3]:
 				idx.append(at[cell[k]])
 	return _wet_mesh(v, uv, idx)
+
+
+## The ponds and the streams, each at its own height. UVs as the tide's water.
+func still_mesh() -> ArrayMesh:
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var idx := PackedInt32Array()
+	var at := {}
+	var done := {}
+	for q in ponds:   # only round each: the whole ground is far too many to look at in one frame
+		var box := _box(q["line"], float(q.get("half", 0.0)) + 1.0)
+		for z in range(maxi(0, floori(box.position.y) + MARGIN), mini(_nz - 1, ceili(box.end.y) + MARGIN)):
+			for x in range(maxi(0, floori(box.position.x) + MARGIN), mini(_nx - 1, ceili(box.end.x) + MARGIN)):
+				var n := z * _nx + x
+				if not done.has(n) and maxf(maxf(_pond[n], _pond[n + 1]), maxf(_pond[n + _nx], _pond[n + _nx + 1])) > 0.0:
+					done[n] = true
+					_still_cell([n, n + 1, n + _nx + 1, n + _nx], at, v, uv, idx)
+	return _wet_mesh(v, uv, idx)
+
+
+func _still_cell(cell: Array[int], at: Dictionary, v: PackedVector3Array, uv: PackedVector2Array, idx: PackedInt32Array) -> void:
+	var y := -99.0
+	for i in cell:
+		y = maxf(y, _still[i])
+	for i in cell:
+		if not at.has(i):
+			at[i] = v.size()
+			v.append(Vector3(i % _nx - MARGIN, _still[i] if _pond[i] > -2.0 else y, i / _nx - MARGIN))
+			uv.append(Vector2(_pond[i], _height[i]))
+	for k: int in [0, 1, 2, 0, 2, 3]:
+		idx.append(at[cell[k]])
 
 
 ## The sea beyond the drawn ground, on to the haze: great sheets round it, and round `hole`, where the next district lies.

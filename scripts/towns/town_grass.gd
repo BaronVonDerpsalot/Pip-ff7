@@ -134,13 +134,13 @@ func _grow() -> void:
 			continue
 		if reeds and chance > 0.3 + 0.7 * smoothstep(-0.1, 0.1, _patches.get_noise_2dv(p * 1.7)):
 			continue
-		if ground.house_at(p, 0.15) >= 0 or ground.space_at(p) >= 0 or (_growing["ways"] as Array).any(func(w: Dictionary) -> bool: return ground.deck(w, p, -0.15) > -INF):
+		if ground.bare(p) or ground.house_at(p, 0.15) >= 0 or ground.space_at(p) >= 0 or (_growing["ways"] as Array).any(func(w: Dictionary) -> bool: return ground.deck(w, p, -0.15) > -INF):
 			continue
 		var big := rng.randf_range(1.5, 2.4) if reeds else rng.randf_range(0.7, 1.2)
 		var turn := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(minf(big, 1.2), big, minf(big, 1.2)))
 		if remember:
-			roots.append(Vector3(p.x, ground.height(p), p.y))
-		(_growing["reeds" if reeds else "grass"] as Array).append(Transform3D(turn, Vector3(p.x - from.x, ground.height(p), p.y - from.y)))
+			roots.append(Vector3(p.x, ground.top(p), p.y))
+		(_growing["reeds" if reeds else "grass"] as Array).append(Transform3D(turn, Vector3(p.x - from.x, ground.top(p), p.y - from.y)))
 	if int(_growing["left"]) > 0:
 		return
 	var made: Array[MultiMeshInstance3D] = []
