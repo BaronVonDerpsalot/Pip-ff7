@@ -25,7 +25,7 @@ const REASONS: Array[String] = ["Looks wrong", "Sounds wrong", "Feels wrong", "I
 const WORDS := {"good": "Good", "work": "Needs work", "skip": "Skipped"}
 
 ## Spots: where items are judged from, an item's "stop", and what the list calls it. One with none, or an unknown one, is
-## under OTHER. The list shows spots in the order of their most pressing item.
+## under OTHER. The list shows spots by number, which is the order to walk them in.
 const STOPS := {
 	"divide_town": "The Divide, where you arrive",
 	"tad": "Tad's garage and Posy's cart",
@@ -260,7 +260,7 @@ static func stop_name(id: String) -> String:
 	return String(STOPS.get(id, OTHER_NAME))
 
 
-## What is pending, gathered by stop: {"id", "name", "items"}. A stop's place is that of its most pressing item.
+## What is pending, gathered by stop: {"id", "name", "items"}, in spot number order.
 static func stops() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var by_id := {}
@@ -270,6 +270,7 @@ static func stops() -> Array[Dictionary]:
 			by_id[id] = {"id": id, "name": stop_name(id), "items": []}
 			out.append(by_id[id])
 		(by_id[id]["items"] as Array).append(it)
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return spot_no(a["id"]) < spot_no(b["id"]))
 	return out
 
 
@@ -407,7 +408,7 @@ func jump(it: Dictionary, arrived := false) -> void:
 		load("res://scripts/towns/tidesend.gd").set("start_district", j["district"])
 	if at.size() == 2:
 		SaveGame.place_at(scene, Vector3(at[0], 0.0, at[1]), float(j.get("heading", 0.0)))
-	if arrived and not j.has("towns"):   # an item with its own state of the story keeps it
+	if (arrived or j.get("told", false)) and not j.has("towns"):   # an item with its own state of the story keeps it
 		# A teleport is to look at one thing: The Divide's walk-in story is taken as told, or it takes the camera.
 		GameState.towns["divide"] = {"heard": {"dv_arrive_sight": 1, "dv_arrive": 1, "dv_arrive_quarrel": 1, "dv_arrive_after": 1,
 				"dv_tolliver_gate": 1, "dv_tad_flypast": 1}}
