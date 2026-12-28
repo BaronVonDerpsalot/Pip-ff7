@@ -46,7 +46,7 @@ Finishing everything in Wickwater pays about 600 pebbles, and the only thing to 
 
 It works like FF7: better gear has bigger numbers, and the shop shows what goes up or down before he pays. **New:** two numbers is plenty, and somebody who never shops can still finish the story.
 
-**Farts come from two places.** The story teaches him the ones he keeps, a couple in each region. The restaurant gives him special ones. **New:** a meal's fart lasts until he eats something else, so choosing dinner before a dangerous road is part of the fun. He only likes sweet things and gherkins, so the menu is all puddings, and one enormous gherkin.
+**Farts come from two places.** The story teaches him the ones he keeps, a couple in each region. The restaurant gives him special ones. **New:** it wears off after about three fights, and he can carry meals with him, so they're worth stocking up on before a dangerous road. He only likes sweet things and gherkins, so the menu is all puddings, and one enormous gherkin.
 
 ## Spotting somebody in trouble
 
@@ -100,7 +100,7 @@ The first two can be built side by side. The models would be made without spendi
 ## What I need from you
 
 - [ ] **Play one fight on the PC.** F1, then Minigames and fights, then Fight the murk blob. Is there something in it?
-- [ ] **Does a meal's fart wear off, or does he keep it?** I'd have it last until he eats something else.
+- [ ] **Is three fights about right for a meal?** Easiest to judge once you've played some.
 
 ## For whoever builds it
 Not in the doc.

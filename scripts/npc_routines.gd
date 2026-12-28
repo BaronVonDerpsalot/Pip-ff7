@@ -17,6 +17,8 @@ const FACE_PIP_R := 5.0         ## a story person nearer than this to Pip stops 
 const BUBBLES := 8
 const HEAR_R := 18.0            ## stall talk is only spoken this near Pip (metres), so far lines don't use up the bubbles
 const STALL_SAY_S := 2.8
+const WORDS_R := 10.0           ## talk that isn't for Pip is read this near him,
+const WORDS_REST := 4.0         ## one pair or one line of customers at a time, with this many seconds between
 const STALL_RECENT := 12        ## a line said at a stall isn't heard there again until this many others have been
 const QUEUE_MAX := 5            ## villagers in one line (the one being served counts); a sixth walks on
 const QUEUE_GAP := 0.95         ## metres between people in a line
@@ -61,6 +63,8 @@ var _clock := 0.0
 var _queues: Dictionary = {}       # "square|stall" -> {"keeper", "front", "dir", "line": Array of states, first is being served}
 var _groups: Array[Dictionary] = []   # standing groups: {"sq", "pos", "cap", "r", "members": Array of states}
 var _bubbles: Array[Label3D] = []
+var _read: Variant = null       ## whose words are up: a state, or its queue
+var _rest_till := 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -1355,19 +1359,53 @@ func _make_bubble() -> Label3D:
 	return l
 
 
+## Everybody talks, but only the nearest talk is shown, and none while somebody speaks to Pip: a street with words over every
+## head hides the ones that are for him.
 func _update_bubbles(pip: Vector2) -> void:
+	var best: Label3D = null
+	var bd := INF
+	var kept := false
 	for b in _bubbles:
+		b.visible = false
 		if not b.has_meta("owner"):
 			continue
 		var target_v: Variant = b.get_meta("target")   # a freed villager can't be cast, so test it before `as`
 		if target_v == null or not is_instance_valid(target_v as Object):
 			b.remove_meta("owner")
-			b.visible = false
 			continue
 		var target := target_v as Node3D
 		var tp := target.global_position
-		b.visible = Vector2(tp.x, tp.z).distance_to(pip) < 16.0 and target.visible
 		b.global_position = tp + Vector3(0, float(b.get_meta("height")) + 0.2, 0)
+		var d := Vector2(tp.x, tp.z).distance_to(pip)
+		if d > WORDS_R + (1.0 if _is_read(b) else 0.0) or not target.visible:
+			continue
+		if _is_read(b):
+			kept = true
+			d -= WORDS_R   # they finish what they were saying
+		if d < bd:
+			bd = d
+			best = b
+	if _read != null and not kept:
+		_read = null
+		_rest_till = _clock + WORDS_REST
+	if best == null or _clock < _rest_till or _pip_is_spoken_to():
+		return
+	_read = _talk_of(best)
+	best.visible = true
+
+
+func _talk_of(b: Label3D) -> Variant:
+	var s: Dictionary = b.get_meta("owner")
+	return s["q"] if s.get("q") is Dictionary and not (s["q"] as Dictionary).is_empty() else s
+
+
+func _is_read(b: Label3D) -> bool:
+	return _read != null and is_same(_talk_of(b), _read)
+
+
+func _pip_is_spoken_to() -> bool:
+	return SoundMix.rank_now() != SoundMix.NOBODY or (host.has_method(&"someone_speaks") and host.call(&"someone_speaks")) \
+			or (host.has_method(&"road_chatting") and host.call(&"road_chatting"))
 
 
 # --- Markers ----------------------------------------------------------------------------------------------------------
