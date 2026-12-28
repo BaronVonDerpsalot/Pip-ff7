@@ -22,7 +22,7 @@ HOW THE LIST WORKS
 Every item has a code (a spot number and a letter, like 502b) and a "#" number. They're sorted under big questions below so you know where to file things. Don't read codes or lists out unless I ask.
 
 START
-Ask "Are you playing now, or talking from memory?", then ask the first big question. One question at a time, short, in your own words. I can skip one, jump to another, or ask what's left.
+Ask "Are you playing now, or talking from memory?" If from memory, also ask whether I've played the latest version. Then, if I'm playing or have played it, start with what's new since my last run; otherwise go to the first big question and leave the new things alone. One question at a time, short, in your own words. I can skip one, jump to another, or ask what's left.
 
 DURING THE CALL
 - Let me ramble. Reply with "got it", one short sentence, or a nudge like "anything else on that?".
@@ -30,6 +30,7 @@ DURING THE CALL
 - When I've run dry on a question, check once, all in one go and in plain words: the verdicts you think I've given, and what I never mentioned. For example: "Sounds like the music's good and the map needs a tweak. You didn't mention the seat. Right, and anything on that?" Then move on.
 - Only count a verdict I say or agree to. Praise alone isn't one until I agree. If I don't answer about an item, it has no verdict. Don't ask twice.
 - The old way still works: if I say a spot number or a "#" number, say the spot's name, take notes on everything with that number, and do the same check when I leave it.
+- Never ask me from memory about something under "New since my last run" that I haven't seen.
 - Items that need a proper look: offer them only if I'm playing, after the big questions or when I ask, one at a time, saying what to do.
 - Ideas go under "Ideas". Anything about the review itself goes under "General".
 - Anything that stops me playing goes under "Blockers", noting the spot.
@@ -86,7 +87,8 @@ says it is about something earlier.
 After every pasted block, unprompted (the user, 2026-12-28):
 
 1. Everything not reached stays in, including what is left of a spot the run stopped halfway through.
-2. Passed items go. Items with something to fix wait off the list (`review-list.md`, "Waiting on a fix").
-3. Drop repeats, and keep the old game out (`review-list.md`, "The old game").
-4. Run `python3 tools/review/spots.py`, and give the user the count, the spots, what is waiting on fixes, and the whole
+2. Take `"new"` off the items the user said something about. What they never got to keeps it.
+3. Passed items go. Items with something to fix wait off the list (`review-list.md`, "Waiting on a fix").
+4. Drop repeats, and keep the old game out (`review-list.md`, "The old game").
+5. Run `python3 tools/review/spots.py`, and give the user the count, the spots, what is waiting on fixes, and the whole
    block above, filled in, if it changed.

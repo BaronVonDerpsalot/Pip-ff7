@@ -1,5 +1,7 @@
 {
 	"no": 250,
+	"new": true,
+	"hint": "the washing gives as Pip runs through it",
 	"who": "me",
 	"stop": "divide_town",
 	"title": "Running through the washing",

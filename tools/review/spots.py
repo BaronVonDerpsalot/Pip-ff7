@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prints the lists that fill the review call block (docs/recipes/review-call.md): the spots, the items under each big
-question (an item's "ask"), and those with none, which need a proper look. Codes are as the game numbers and letters them.
+question (an item's "ask"), what is new or changed since the last run ("new"), and those with none, which need a proper look. Codes are as the game numbers and letters them.
 
     python3 tools/review/spots.py
 """
@@ -40,6 +40,11 @@ def main() -> None:
     listed = sorted(items, key=lambda x: codes[x["no"]])
     print("SPOTS")
     print("\n".join("%d %s" % (numbers[s], names.get(s, "Not sorted yet")) for s in used))
+    new = [x for x in listed if x.get("new")]
+    listed = [x for x in listed if not x.get("new")]
+    if new:
+        print("\nNEW SINCE MY LAST RUN (only if I'm playing, or have played the latest version)")
+        print("\n".join(map(line, new)))
     print("\nTHE BIG QUESTIONS")
     n = 0
     for key, question in QUESTIONS.items():
