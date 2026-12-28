@@ -117,7 +117,7 @@ func test_verdicts_are_remembered() -> void:
 	check(left.size() == before - 1, "a good verdict didn't take its item off the list")
 	check(left[-1]["id"] == second["id"], "a skipped item didn't go to the bottom")
 	var again := first.duplicate()
-	again["rev"] = 2
+	again["rev"] = int(first.get("rev", 1)) + 1
 	check(ReviewList.verdict_of(again, ReviewList.results()) == "", "a new rev didn't ask again")
 	check(FileAccess.get_file_as_string(STORE + "results.md").contains(first["id"]), "results.md doesn't name the item")
 

@@ -89,6 +89,7 @@ func test_borrow_and_give_back() -> void:
 	add_child(music)
 	await frames(2)
 	var own := "res://assets/music/placeholder/track.json"
+	music.play_track(own, 0.0)
 	music.play_list([own, Combat.FIGHT_TRACK], 0.0)
 	await frames(2)
 	music.borrow(Combat.FIGHT_TRACK, 0.0)

@@ -1690,12 +1690,12 @@ func _explain(id: String, card_only := false) -> void:
 
 
 func _card(s: Dictionary) -> void:
-	var card := BattleWindow.make(Vector2(400, 190), Vector2(1120, 420))
+	var card := BattleWindow.make(Vector2(400, 180), Vector2(1120, 450))
 	_ui.add_child(card)
 	BattleWindow.text(card, Vector2(48, 24), s["name"], 54).add_theme_color_override("font_color", GOLD)
 	# Empty until they wrap: a label never gets narrower than the line it was made with.
 	var what := BattleWindow.text(card, Vector2(48, 108), "", 36)
-	var out := BattleWindow.text(card, Vector2(48, 268), "", 34)
+	var out := BattleWindow.text(card, Vector2(48, 284), "", 34)
 	out.add_theme_color_override("font_color", Color(0.75, 0.95, 0.7))
 	for label: Label in [what, out]:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1706,7 +1706,7 @@ func _card(s: Dictionary) -> void:
 	create_tween().tween_property(card, "modulate:a", 1.0, 0.2)
 	# A moment before A counts, so a press meant for the menu doesn't throw the card away unread.
 	await _pause(0.6)
-	BattleWindow.text(card, Vector2(1010, 356), "A ▶", 36).add_theme_color_override("font_color", GOLD)
+	BattleWindow.text(card, Vector2(1010, 386), "A ▶", 36).add_theme_color_override("font_color", GOLD)
 	_waiting_for_a = true
 	await _confirmed
 	_waiting_for_a = false

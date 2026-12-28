@@ -5,9 +5,9 @@
 	"first": 2,
 	"title": "Fights on the Strand road",
 	"look": [
-		"You start just before the first clearing: walk on and a murk blob comes for you. Is the fight worth having?",
-		"Past it, creep by the sleepers (Run off) or run into them. Fart as you touch one to go first.",
-		"Do three lots of foes feel right, and does being hurt from the last one matter?"
+		"Three fights in a row, each harder than the last. Do they climb at the right speed, and are the bloblings now worth a thought?",
+		"The road's own music gives way to fight music, then comes back. Does the change work?",
+		"Still good from last time: farting as you touch one to go first."
 	],
 	"pr": 870,
 	"card": "THE-276",
@@ -21,5 +21,6 @@
 			38
 		],
 		"heading": 1.91
-	}
+	},
+	"rev": 2
 }

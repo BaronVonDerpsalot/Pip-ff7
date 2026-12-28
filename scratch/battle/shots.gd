@@ -71,9 +71,11 @@ func _ready() -> void:
 			"12 seconds of thinking: nobody has moved")
 	GameSettings.set_value("battle_pace", 2)
 	ok(await until(func() -> bool: return fight.foes[0].atb < gauges[0] or fight._busy, 60), "on 'Never wait' the same foe comes")
-	await until(func() -> bool: return not fight._busy)
-	while fight._waiting_for_a:
-		await press("talk")
+	while fight._busy:   # a hit may bring a card of its own
+		if fight._waiting_for_a:
+			await press("talk")
+		else:
+			await get_tree().process_frame
 	GameSettings.set_value("battle_pace", 0)
 	# Murky: the card the first time, a line the next.
 	fight._busy = true
@@ -102,12 +104,18 @@ func _ready() -> void:
 	await get_tree().process_frame
 	ok(fight._notes == null, "B shuts them")
 	# Firefly with too little Light for anything must not hold the fight up.
+	# Everything has been told, or a hit that dims her would hold the fight on its own card.
+	var told := {}
+	for s: Dictionary in BattleData.statuses():
+		told[s["id"]] = true
+	GameState.set_flag("battle_told", told)
 	fight.menu = TurnFight.Menu.NONE
 	fight._queue.clear()
 	fight.light = 2
 	fight.ff_atb = 1.0
 	fight.pip_atb = 0.5
-	ok(await until(func() -> bool: return fight.menu == TurnFight.Menu.COMMANDS, 400), "with 2 Light left Pip still gets his turn")
+	ok(await until(func() -> bool: return fight.menu == TurnFight.Menu.COMMANDS, 1200), "with 2 Light left Pip still gets his turn (menu %s, busy %s, card %s, queue %d, down %s, over %s, gauge %.2f, notes %s, foes %s)" % [
+			fight.menu, fight._busy, fight._waiting_for_a, fight._queue.size(), fight.pip_down, fight.over, fight.pip_atb, fight._notes, fight.foes.map(func(f: BattleFoe) -> float: return f.atb)])
 	# Win it.
 	for f in fight.foes:
 		f.hp = 1

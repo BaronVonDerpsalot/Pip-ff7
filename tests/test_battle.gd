@@ -234,7 +234,7 @@ func test_foes_wait_for_the_player() -> void:
 		GameSettings.set_value("battle_pace", 0)
 		check(fight._choosing(), "foes should wait at the first window")
 		GameSettings.set_value("battle_pace", 1)
-		check(not fight._choosing(), "'Wait in lists' should not wait at the first window")
+		check(fight._choosing() == (menu == TurnFight.Menu.FIREFLY), "'Wait in lists' should wait for Firefly's list, not Pip's first window")
 	fight.menu = TurnFight.Menu.TARGET
 	check(fight._choosing(), "'Wait in lists' should wait once a target is being picked")
 	GameSettings.set_value("battle_pace", 2)
