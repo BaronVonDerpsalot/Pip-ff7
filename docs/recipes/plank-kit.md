@@ -91,7 +91,7 @@ its doors, furniture, chair, lamp, Pip's bed (blanket and dust sheet apart) and 
   the flypast's hello, and `parked` sits her on her tail. Hang whoever is flying on `body`: Pip at `FRONT`, Tad at `BACK`.
 - **`TadHome`** (`tad_home.gd`) is a small world with its own light, for a SubViewport. `make_bed()` is how far "the shelf" has got, `night()` shuts the
   doors and lights his lamp, `lamp = TadHome.LOW` turns it down. `SPOTS` and `WALKS` are where people can stand and walk: `only=tad_home` fails if
-  furniture gets in a rooster's way. The kart garage shows it by day, and goes by the flags `tad_measured` and `tad_bed`, which nothing sets yet.
+  furniture gets in the way of Tad, 1 m wide and 2 m tall with his comb. The kart garage shows it by day, and goes by the flags `tad_measured` and `tad_bed`, which nothing sets yet.
 - `KartHut.light_window(true)` lights his window from outside, for the last shot of the first night.
 - Pictures: `res://scratch/kart/tad.tscn -- <dir> [names]`, and `flypast.tscn -- <dir>` for the flypast over The Divide, as frames.
 - `tad.py` is written in the game's axes (`G(x, up, towards you)`), so a place in it is the same place in the scripts.
