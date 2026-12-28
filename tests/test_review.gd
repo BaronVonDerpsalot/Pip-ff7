@@ -179,6 +179,37 @@ func test_copied_reviews_miss_nothing() -> void:
 	DirAccess.remove_absolute(ReviewList.store.path_join("results.json"))
 
 
+## Frame rate goes with a verdict and reads in the copy; an old result without any still copies.
+func test_frame_rate_goes_with_a_verdict() -> void:
+	DirAccess.remove_absolute(ReviewList.store.path_join("results.json"))
+	var stats := FrameStats.new()
+	var now := 0
+	for i in 600:
+		now += 210000 if i == 100 else (40000 if i % 50 == 0 else 16000)
+		stats.tick(now)
+		if i == 300:   # a menu: the minute in it isn't counted
+			stats.hold()
+			now += 60000000
+	var perf := stats.summary()
+	check(perf.get("worst_ms") == 210 and int(perf.get("secs", 0)) < 15, "the worst frame or the time is wrong: %s" % perf)
+	check(int(perf.get("fps", 0)) in range(57, 63) and int(perf.get("low", 0)) in range(23, 27), "the rates are wrong: %s" % perf)
+	stats.taken = true
+	check(stats.summary() == perf, "a second verdict on the same play has no numbers")
+	stats.tick(now + 16000)
+	check(stats.summary().is_empty(), "play after a verdict didn't start afresh")
+	var items := ReviewList.items()
+	perf["on"] = FrameStats.setup(get_tree().root)
+	perf["place"] = "Somewhere"
+	ReviewList.record(items[0], "good", "", "", null, "", "", perf)
+	ReviewList.record(items[1], "good")
+	var text := ReviewList.copy_text()
+	for want: String in ["worst 210 ms at 0:0", "(setup A)", "SETUP A: ", "END: 2 of 2"]:
+		check(text.contains(want), "the copy lacks %s:\n%s" % [want, text])
+	check(text.count("(setup ") == 1, "a result without frame rate got one:\n%s" % text)
+	check(FileAccess.get_file_as_string(STORE + "results.md").contains("Somewhere: "), "results.md lacks the frame rate")
+	DirAccess.remove_absolute(ReviewList.store.path_join("results.json"))
+
+
 func test_jump_keeps_the_real_run() -> void:
 	GameState.reset()
 	GameState.set_flag("real_run_marker")
