@@ -167,7 +167,7 @@ func _player(called: String) -> AudioStreamPlayer3D:
 	p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
 	p.attenuation_filter_cutoff_hz = 20500.0
 	p.panning_strength = 0.7
-	p.bus = GameSettings.bus("Effects")
+	p.bus = GameSettings.bus(GameSettings.BEDS)
 	add_child(p)
 	return p
 

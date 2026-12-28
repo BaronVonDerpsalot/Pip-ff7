@@ -5292,7 +5292,11 @@ func npc_stand(id: String) -> Vector3:
 	return Vector3.INF
 
 
+const BARK_LINGER := 2.5   ## seconds a passer-by's words stay up once there has been time to read them
+
 var _bark_scan_t := 0.0
+var _bark_text := ""
+var _bark_left := 0.0      # of the words that are up
 var _bark_best: Dictionary = {}
 
 
@@ -5325,7 +5329,8 @@ func _update_barks() -> void:
 	if not is_same(best, _bark_target):
 		_bark_target = best
 		barks_heard += 1
-	if best.has("reacting") or (_firefly != null and _firefly.chat.talking()):   # Pip is chatting to Firefly, or this one is busy with Pip's hello (which moves the bark on once it is answered), or being sick
+		_bark_text = ""
+	if best.has("reacting") or SoundMix.wanted() or (_firefly != null and _firefly.chat.talking()):   # Pip is chatting to Firefly, or this one is busy with Pip's hello (which moves the bark on once it is answered), or being sick
 		_bark3d.visible = false
 		return
 	_bark3d.global_position = (best["pos"] as Vector3) + Vector3(0, 1.95, 0)
@@ -5334,6 +5339,13 @@ func _update_barks() -> void:
 		denial = _react.folk.grudge(best)
 	var said: String = denial if denial != "" else _talk.line_for(best, bark_id if _barks.has(bark_id) else String(best["bark"]))
 	if said == "":   # a town whose kit brings no remarks
+		_bark3d.visible = false
+		return
+	if said != _bark_text:
+		_bark_text = said
+		_bark_left = RoadChat.reading_time(said) + BARK_LINGER
+	_bark_left -= get_process_delta_time()
+	if _bark_left <= 0.0:   # said, and read: they go on standing there without it
 		_bark3d.visible = false
 		return
 	if not _bark3d.visible or _bark3d.text != said:

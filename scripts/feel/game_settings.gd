@@ -41,6 +41,7 @@ const ADDED := {&"what_now": [KEY_Y, JOY_BUTTON_Y]}
 
 ## Audio buses the game plays through, made at run time if the project has none by that name.
 const BUSES: Array[String] = ["Music", "Effects", "Voice"]
+const BEDS := "Ambience"   ## the crowd, water, wind and birds: under Effects, so its slider still has them, and SoundMix can sink them
 
 # --- The settings, with their defaults ---
 static var text_speed := 1  # index into TEXT_SPEEDS
@@ -261,6 +262,10 @@ static func _set_bus(index: int, volume: float) -> void:
 
 
 static func _add_buses() -> void:
+	if not (range(AudioServer.get_bus_effect_count(0)) as Array).any(func(i: int) -> bool: return AudioServer.get_bus_effect(0, i) is AudioEffectHardLimiter):
+		var limiter := AudioEffectHardLimiter.new()   # a bell, a fart and the band at once go past full, and crackle
+		limiter.ceiling_db = -1.0
+		AudioServer.add_bus_effect(0, limiter)
 	for bus in BUSES:
 		if AudioServer.get_bus_index(bus) >= 0:
 			continue
@@ -268,6 +273,10 @@ static func _add_buses() -> void:
 		var i := AudioServer.bus_count - 1
 		AudioServer.set_bus_name(i, bus)
 		AudioServer.set_bus_send(i, "Master")
+	if AudioServer.get_bus_index(BEDS) < 0:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, BEDS)
+		AudioServer.set_bus_send(AudioServer.bus_count - 1, "Effects")
 
 
 ## The bus a sound should play on: `name` if it exists, Master otherwise.

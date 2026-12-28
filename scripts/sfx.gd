@@ -53,7 +53,7 @@ static func loop(parent: Node, name_: String, volume_db := 0.0) -> AudioStreamPl
 	var p := AudioStreamPlayer.new()
 	p.name = "Loop_" + name_
 	p.stream = s
-	p.bus = GameSettings.bus("Effects")
+	p.bus = GameSettings.bus(GameSettings.BEDS)
 	p.volume_db = volume_db
 	p.autoplay = true
 	parent.add_child(p)
