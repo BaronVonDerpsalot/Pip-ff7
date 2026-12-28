@@ -1,14 +1,13 @@
 {
 	"no": 247,
 	"new": true,
-	"ask": "race",
-	"hint": "the lap map, and Pip standing to look in the seat",
+	"ask": "tad",
+	"hint": "Pip standing to look in the seat; you passed the lap map",
 	"who": "me",
-	"stop": "divide_race",
+	"stop": "tad",
 	"first": 9,
-	"title": "A map of the lap, and Pip gets out to see the seat",
+	"title": "Pip gets out to see the seat",
 	"look": [
-		"Race once. Does the small map on the right help, or is it in the way?",
 		"The first time Pip keeps a kart in Tad's garage he now stands beside it to look in the seat. Does that read?"
 	],
 	"card": "THE-359",
@@ -16,5 +15,6 @@
 	"order": 26,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn"
-	}
+	},
+	"rev": 2
 }

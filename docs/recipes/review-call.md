@@ -83,6 +83,15 @@ says it is about something earlier.
 - **BLOCKERS** come first. **General** notes and **IDEAS** go on the board (`CLAUDE.md`, "The board"), and are not
   started without the user's word.
 
+## When a "MY REVIEWS" block is pasted
+The review list's copy button makes one, which is how a phone's verdicts get out (`review-list.md`). Handle it like a
+pasted block of notes: **Good** is GOOD, **Needs work** is TWEAK, **Skipped** is SKIPPED. Then tidy the list.
+
+- The last line starts with `END`. Without it the paste was cut: say so before filing.
+- Each line gives the `rev` judged. If the item on main has a higher one, it has changed since: leave it on the list.
+- The phone keeps every verdict, so a later paste repeats old ones. Skip any whose item is gone or already waiting on a fix.
+- A phone build can be older than main. Screenshots stay on the phone.
+
 ## Then tidy the list for next time
 After every pasted block, unprompted (the user, 2026-12-28):
 
