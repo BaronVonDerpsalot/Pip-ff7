@@ -2,7 +2,6 @@ extends "res://scripts/towns/the_divide.gd"
 ## The Divide as it stands, straight down, and where everything is, for drawing landscape over it.  xvfb-run ... -- --out=<dir>
 ## Writes above.png (8 pixels a metre, 10 m round the map) and stands.json.
 func _ready() -> void:
-	DivideQuest.path = "user://land_%d.json" % OS.get_process_id()
 	super()
 	var out := "/tmp/dl"
 	for a in OS.get_cmdline_user_args():

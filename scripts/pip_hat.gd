@@ -3,7 +3,7 @@ extends BoneAttachment3D
 ## Tamsin's hat on Pip's head (the yarn quest, hat_yarn in lines/quests.txt): the real hat, modelled from photos of the
 ## painted Pip figure and fitted to pip_live.glb's rest pose, so it rides his head bone through every clip. Every 3D Pip
 ## that gets a face gets one (PipFace.wake, PipLive3D); it shows while the run has the item and it isn't taken off
-## (the pause menu's Items page).
+## (the pause menu's Items page). Things he has bought to wear go on with it, and one of those on his head takes its place (PipWear).
 
 const MODEL := preload("res://assets/pip/hat/pip_hat.glb")
 const ITEM := "funky_hat"
@@ -12,7 +12,7 @@ const OFF_FLAG := "funky_hat_off"
 
 
 static func worn() -> bool:
-	return GameState.has_item(ITEM) and not GameState.get_flag(OFF_FLAG, false)
+	return GameState.has_item(ITEM) and not GameState.get_flag(OFF_FLAG, false) and PipWear.on("head") == ""
 
 
 ## Where the brim sits, in the model's units: a squashed hat keeps this height and pulls the tassel down to it.
@@ -46,6 +46,7 @@ static func dress(model: Node3D, squash := 1.0) -> void:
 	hat.add_child(mesh)
 	hat.visible = worn()
 	skeleton.add_child(hat)
+	PipWear.dress(skeleton, to_model, squash)
 
 
 func _process(_delta: float) -> void:
@@ -57,14 +58,20 @@ func _process(_delta: float) -> void:
 ## Pip drawn with his own toon shader is lit by the shader, often in a viewport with no lamps at all, where a lit hat
 ## would come out black. Then the hat is drawn unlit too. Looked at here because hosts paint him after adding him.
 func _match_body() -> void:
-	for body: MeshInstance3D in get_parent().find_children("*", "MeshInstance3D", false, false):
+	if unlit_like_him(self):
+		_lit = false
+
+
+## Does that to everything hung on `on`, a bone of his. True when it was needed.
+static func unlit_like_him(on: BoneAttachment3D) -> bool:
+	for body: MeshInstance3D in on.get_parent().find_children("*", "MeshInstance3D", false, false):
 		var paint := body.get_active_material(0) as ShaderMaterial
 		if paint == null or paint.shader == null or not paint.shader.resource_path.ends_with("pip_toon.gdshader"):
 			continue
-		_lit = false
-		for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		for mi: MeshInstance3D in on.find_children("*", "MeshInstance3D", true, false):
 			for i in mi.mesh.get_surface_count():
-				var mat := mi.mesh.surface_get_material(i).duplicate() as BaseMaterial3D
+				var mat := mi.get_active_material(i).duplicate() as BaseMaterial3D
 				mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 				mi.set_surface_override_material(i, mat)
-		return
+		return true
+	return false

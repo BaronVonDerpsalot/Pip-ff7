@@ -91,6 +91,9 @@ ALIASES |= {"archduke": "marshal", "duchess": "tamsin", "tolliver": "teeterlow",
 ALIASES |= {"nettle": "tuppence", "plashett": "fenwick", "captain oakes": "hobb", "pell": "squirrel", "cuthbert": "drummer", "mudge": "tadpole"}
 ALIASES |= {"another mudge": "tadpole", "smallest mudge": "pim", "behind the door": "villager", "behind the next door": "villager"}
 
+# and Posy Pockett of the travelling shop (lines/posy.txt)
+ALIASES |= {"posy": "dorrit"}
+
 # mood: semitones, syllable length, gap between syllables, all relative to the character
 MOODS = {"neutral": (0, 1.0, 1.0), "happy": (2, 0.9, 0.8), "grumpy": (-2, 1.05, 1.2),
          "scared": (3, 0.8, 0.6), "sly": (-1, 1.15, 1.4)}

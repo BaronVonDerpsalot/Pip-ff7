@@ -95,6 +95,10 @@ Archduke: That's my bridge. It starts on my side.
 Pip [happy]: It starts on her side too!
 Archduke: No, no. That's where it stops.
 
+== dv_archduke_pays
+# Straight after the first of those: sixty pebbles (DivideFolk.PAYS).
+Archduke: Here's sixty pebbles, for mending my bridge. Tell my cousin it was a hundred.
+
 # --- Grand Duchess Spawnbury, east bank ------------------------------------------------------------------------------
 
 == dv_duchess
@@ -165,6 +169,10 @@ Duchess: That's a handle in your paw. I had it hidden where nobody would ever...
 Duchess: You'll have noticed my new bridge.
 Pip [happy]: He says it's HIS bridge!
 Duchess: He may use the far end.
+
+== dv_duchess_pays
+# Straight after the first of those: sixty-one.
+Duchess: Here's sixty-one pebbles. If my cousin asks, it was more than his.
 
 # --- Mr Tolliver, toll hut ---------------------------------------------------------------------------------------------
 
@@ -408,6 +416,10 @@ Nettle: That's the bell! It's coming up! Get the socks! Leave the crab, he can s
 == dv_nettle_won
 Nettle: You got the lot! It's all in, and it's all dry. I don't know what to do with my hands.
 (She gives Pip two socks. One's green. One's enormous.)
+
+== dv_nettle_pays
+# After the first time he saves the lot: twenty pebbles.
+Nettle: And these were in the pockets. Nobody's asked for them, and I'm not going to bring it up.
 
 == dv_nettle_some
 Nettle: Well, that's most of it. The rest is on its way out to sea. Somebody's going to find a very nice vest.

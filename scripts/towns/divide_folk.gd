@@ -12,6 +12,9 @@ const STRANGERS := 30
 const BRIDGE := "divide_bridge"          ## the flag for "the gate is down"
 const ARRIVE := Vector2(24, 226)         ## on the causeway, where the cousins see him
 const MIDDLE := 104.0                    ## west of this is the Archduke's
+const POSY_AT := Vector2(34.5, 221.5)    ## her cart, and what it faces: the causeway
+const POSY_FACES := Vector2(26, 223)
+const PAYS := {"archduke": 60, "duchess": 61}   ## for the bridge, each of them, the first time he asks after it
 const PURPLE := Color(0.50, 0.12, 0.78)
 const WOOD := Color("7d6248")
 const CHALK := Color("f6f4ec")
@@ -20,6 +23,7 @@ const LOOKS_HERE: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2,
 		["squirrel_gent", "", 1.2, 0.0], ["frog_granny", "", 0.95, 0.1]]
 
 var quest: DivideQuest                   ## set by the town
+var posy: PosyCart
 var turned := false                      ## the tide has turned since he came
 var flooded := false
 var _blocks := {}                        ## block model -> {node, trail}
@@ -54,7 +58,7 @@ func _ready() -> void:
 		_blocks[c["model"]]["trail"] = c["trail"]
 	_make_swirl()
 	bridge_moved()
-	for part: Callable in [_cousins, _landing, _fifteen, _far_bank]:
+	for part: Callable in [_cousins, _landing, _shop, _fifteen, _far_bank]:
 		await part.call()
 	await town.call("_breath")
 	person("tad", TAD, TadDay.stops(self))["gone"] = true
@@ -81,19 +85,21 @@ func side_of(n: Dictionary) -> String:
 	return n.get("side", "west" if (n["pos"] as Vector3).x < MIDDLE else "east")
 
 
-## Tad brings his own.
+## Tad brings his own, and so does Posy.
 func file_of(id: String) -> String:
-	return TadDay.LINES if id.begins_with("dv_tad") else super(id)
+	return TadDay.LINES if id.begins_with("dv_tad") else PosyCart.LINES if id.begins_with("posy_") else super(id)
 
 
-var _his := {}
+var _theirs := {}
 func has(id: String) -> bool:
-	if not id.begins_with("dv_tad"):
+	var file := file_of(id)
+	if file == lines:
 		return super(id)
-	if _his.is_empty():
-		for m in RegEx.create_from_string("(?m)^== (\\S+)").search_all(FileAccess.get_file_as_string(TadDay.LINES)):
-			_his[m.get_string(1)] = true
-	return _his.has(id)
+	if not _theirs.has(file):
+		_theirs[file] = {}
+		for m in RegEx.create_from_string("(?m)^== (\\S+)").search_all(FileAccess.get_file_as_string(file)):
+			_theirs[file][m.get_string(1)] = true
+	return (_theirs[file] as Dictionary).has(id)
 
 
 func door_talk() -> String:
@@ -281,6 +287,15 @@ func _landing() -> void:
 	var line: PackedVector2Array = ground.way("ferry")["line"]
 	await town.call("_breath")
 	person("dilly", DILLY, [_ferry_stop(line[0], line[-1])])
+
+
+## Posy's cart, in the mud by the road in: she is the first to need him (docs/plans/side-quests.md).
+func _shop() -> void:
+	posy = PosyCart.new(self, POSY_AT, POSY_FACES)
+	add_child(posy)
+	await town.call("_breath")
+	person("posy", PosyCart.WHO, posy.stops())
+	posy.stand()
 
 
 ## Dilly pulls the rope: she is aboard while it moves, and then on whichever bank it stopped at.
@@ -499,6 +514,8 @@ func next_for(n: Dictionary) -> String:
 				return "dv_oakes_floats"
 		"tad":
 			return quest.tad.small_talk()
+		"posy":
+			return posy.next_talk()
 		"cuthbert":
 			if over and heard.has("dv_cuthbert") and _sign == null:
 				return "dv_cuthbert_true_sign"
@@ -519,17 +536,17 @@ func _talk(n: Dictionary) -> void:
 		return
 	var i := -1
 	if id == "dv_mudges_rod":
-		if await _asks(id, "Grab the hook", "Not today") and quest != null:
+		if await ask(id, "Grab the hook", "Not today") and quest != null:
 			await quest.be_a_fish()
 		return
 	match n["id"]:
 		"dilly":
-			if await _asks(id, "Ride across", "Stay here"):
+			if await ask(id, "Ride across", "Stay here"):
 				(func() -> void: town.call("_ride")).call_deferred()
 			return
 		"nettle":
 			if ground.freed and quest != null:
-				if await _asks(id, "Get the washing in", "Not now"):
+				if await ask(id, "Get the washing in", "Not now"):
 					quest.get_the_washing_in.call_deferred()
 				return
 		"archduke", "duchess":
@@ -540,6 +557,14 @@ func _talk(n: Dictionary) -> void:
 				await play(id)
 				quest.caught(n)
 				return
+			if id == "dv_%s_after" % n["id"] and not heard.has("dv_%s_pays" % n["id"]):
+				await play(id)
+				await play("dv_%s_pays" % n["id"])
+				paid(PAYS[n["id"]])
+				return
+		"posy":
+			await posy.talk()
+			return
 		"cuthbert":
 			await play(id)
 			if id == "dv_cuthbert_true_sign":
@@ -551,14 +576,23 @@ func _talk(n: Dictionary) -> void:
 
 
 ## Plays a talk with a choice on its last line. True for the first of the two.
-func _asks(id: String, yes: String, no: String) -> bool:
+func ask(id: String, yes: String, no: String) -> bool:
 	var asked: Array[bool] = [false]
 	var i := await play(id, Callable(), func(box: DialogueBox) -> void:
 		var last: Dictionary = box._lines[-1]
 		if (last["choices"] as Array).is_empty():
 			asked[0] = true
-			last["choices"] = [{"text": yes, "goto": "", "canon": ""}, {"text": no, "goto": "", "canon": ""}])
+			last["choices"] = [{"text": yes, "goto": "", "canon": ""}, {"text": no, "goto": "", "canon": ""}]
+			if box._at == box._lines.size() - 1:
+				box._show())   # a talk of one line is up already, without them
 	return asked[0] and i == 0
+
+
+## Somebody has given him pebbles.
+func paid(pebbles: int) -> void:
+	Shop.pay(pebbles)
+	if not quick:
+		town.call("say", "%d pebbles! You've got %d now." % [pebbles, GameState.pebbles])
 
 
 ## Nettle has something to say about how it went.
@@ -572,6 +606,12 @@ func nettle_says(id: String) -> void:
 	if not quick:
 		frame_two(n["pos"], n)
 	await play(id)
+	if id == "dv_nettle_won":
+		if not heard.has("dv_nettle_pays"):
+			await play("dv_nettle_pays")
+			paid(20)
+		else:
+			paid(5)
 	n.erase("faces")
 	view = []
 	talking = false
@@ -721,6 +761,8 @@ func _line_to(n: Dictionary, to: Vector3) -> PackedVector3Array:
 
 
 func _takes_it_their_own_way(n: Dictionary) -> bool:
+	if n["id"] == "posy":
+		return not posy.out()
 	if n["id"] == "nettle":
 		return quest != null and not quest.has_drain and not ground.freed and absf((n["pos"] as Vector3).y - _pip.global_position.y) < SAME_FLOOR
 	return n["id"] in ["archduke", "duchess"]
@@ -733,6 +775,9 @@ func _farted_on(n: Dictionary) -> void:
 	var id: String = n["id"]
 	if id == "nettle":
 		await quest.dry_the_washing(n)
+		return
+	if id == "posy":
+		await posy.blow_out()
 		return
 	var other := "duchess" if id == "archduke" else "archduke"
 	var first := not heard.has("dv_%s_fart" % id)
@@ -856,7 +901,7 @@ func _swirl_in(n: Dictionary) -> void:
 
 ## Talks that belong to the quest and its minigame (DivideQuest): just talking to people never plays them.
 const LATER: Array[String] = ["dv_archduke_caught", "dv_duchess_caught", "dv_dilly_own_up", "dv_dilly_owned", "dv_nettle_fart", "dv_nettle_dry", "dv_nettle_bell", "dv_nettle_won",
-		"dv_nettle_some", "dv_nettle_lost", "dv_levers", "dv_start_again", "dv_mudges_reel", "dv_mudges_swap", "dv_mudges_again", "dv_winch_empty", "dv_winch_early", "dv_handle_unknown",
+		"dv_nettle_some", "dv_nettle_lost", "dv_nettle_pays", "dv_levers", "dv_start_again", "dv_mudges_reel", "dv_mudges_swap", "dv_mudges_again", "dv_winch_empty", "dv_winch_early", "dv_handle_unknown",
 		"dv_winch_waiting", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_down", "dv_gate_cousins", "dv_morning_after"]
 
 ## `ok`: (good, what). `reached`: every spot Pip can walk to, on a 1 m grid.

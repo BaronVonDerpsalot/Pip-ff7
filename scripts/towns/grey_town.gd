@@ -5,7 +5,7 @@ extends Node3D
 ##   Talk by the winch house or either end of the gate: free it, or jam it again. Talk at the ferry: ride across.
 ##   Talk anywhere else: turn the tide.
 ##   godot --headless --path . res://scenes/grey/the_divide.tscn -- --check       walks every road at every tide, PASS or FAIL
-##   ... -- --check=low,mid   or   high,freed   or   rest                          part of it, to run side by side
+##   ... -- --check=low,mid   or   high,freed   or   rest   or   land              part of it, to run side by side
 ##   ... -- --shot=<dir>                                                          pictures (needs a display)
 
 const MAP := "divide"
@@ -272,6 +272,9 @@ func _build() -> void:
 	boxes.visible = false
 	_solid(boxes)
 	_edges()
+	for rock in ground.rocks:
+		await _breath()
+		await _build_rock(rock)
 	for s in ground.spaces:
 		await _breath()
 		var square := _show_mesh(ground.space_mesh(s, Color(0.69, 0.67, 0.62)))
@@ -314,6 +317,30 @@ func _build() -> void:
 	await _breath()
 
 
+## A cliff: its face, its turf and its cave are solid, and a fence only he feels keeps him on top of it.
+func _build_rock(rock: TownRock) -> void:
+	var made: Dictionary = await _apart(rock.meshes)
+	for part: String in ["face", "turf", "cave", "brook", "fall"]:
+		if made[part] == null:
+			continue
+		await _breath()
+		var mi := _show_mesh(made[part])
+		if part in ["face", "turf", "cave"]:
+			_solid(mi)
+		_dress_rock(mi, part)
+	await _breath()
+	var fence := StaticBody3D.new()
+	fence.collision_layer = TownWalker.EDGE
+	var shape := CollisionShape3D.new()
+	shape.shape = _faces(made["wall"])
+	fence.add_child(shape)
+	add_child(fence)
+
+
+func _dress_rock(_mi: MeshInstance3D, _part: String) -> void:
+	pass
+
+
 func _land_mesh() -> ArrayMesh:
 	return ground.ground_mesh()
 
@@ -349,6 +376,8 @@ func _build_water() -> void:
 	_water.material_override = wet
 	_water.position = Vector3(ground.size.x * 0.5, ground.level, ground.size.y * 0.5)
 	add_child(_water)
+	if not ground.ponds.is_empty():
+		_show_mesh(ground.still_mesh()).material_override = wet
 
 
 ## The tide bell stands past the Bell Quay road: something tall to steer by from the first step.
@@ -1045,7 +1074,7 @@ func _reaches(a: Vector2, y: float, b: Vector2) -> float:
 		if not ground.can_walk(p, y):
 			return NAN
 		var to := ground.stand(p, y)
-		if absf(to - y) > 0.35 + a.distance_to(b) / 6.0 * 1.6:
+		if absf(to - y) > TownWalker.STEP - 0.02:
 			return NAN
 		y = to
 	return y
@@ -1149,6 +1178,8 @@ func _check(only := "") -> void:
 			_ok(wet == 0, "running at the harbour never gets his feet wet: %d of 40" % wet)
 	if only == "" or only.split(",").has("rest"):
 		await _check_rest()
+	if only == "" or only.split(",").has("land"):
+		await _check_land()
 	if _walk_n > 0:
 		print("walking costs %.3f ms a frame (%d steps)" % [_walk_us / 1000.0 / _walk_n, _walk_n])
 	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
@@ -1214,6 +1245,96 @@ func _check_rest() -> void:
 	pip.walk(Vector2.ZERO, 0.0, 1.0 / 60.0)
 	_ok(pip.position.y > low + 0.8 and off < 0.12, "a floating path lifts him with the tide: up %.2f m, never more than %.2f m out" % [pip.position.y - low, off])
 	_ok(all / float(n) < 1000.0, "a moving tide costs %.2f ms a frame, %.2f at worst" % [all / 1000.0 / n, worst / 1000.0])
+
+
+## The cliffs, the caves in them, the ponds and the isles: all of it can be reached, and none of it goes wrong when pushed.
+func _check_land() -> void:
+	ground.freed = false
+	set_tide("mid", true)
+	await _settle()
+	var here := func() -> Vector2: return Vector2(pip.position.x, pip.position.z)
+	var push := func(way: Vector2, secs: float) -> void:
+		for i in int(secs * 60.0):
+			pip.walk(way, RUN, 1.0 / 60.0)
+	for rock in ground.rocks:
+		for w in rock.climbs:
+			var line: PackedVector2Array = w["line"]
+			put_pip(line[0], 1.0)
+			var up := _run_along(line)
+			_ok(up > 0.0 and pip.position.y > rock.tall - 1.5, "%s: up in %.0f s, %.1f m over the middle tide" % [w["name"], up, pip.position.y])
+			line = line.duplicate()
+			line.reverse()
+			_ok(_run_along(line) > 0.0 and pip.position.y < rock.tall * 0.6, "and down again")
+		if not rock.cave.is_empty():
+			var line: PackedVector2Array = rock.cave["line"]
+			var tall := 0.0
+			for k in 2:
+				var from := line[0] + (line[0] - line[1]).normalized() * 1.5
+				put_pip(from, 3.0 if k == 0 else 8.0)
+				var secs := _run_along(line)
+				tall = maxf(tall, pip.position.y)
+				_ok(secs > 0.0, "the cave under %s, from end to end in %.0f s" % [rock.name, secs])
+				line = line.duplicate()
+				line.reverse()
+			_ok(tall < rock.tall - 5.0, "and he was under it all the way")
+			var stuck := 0
+			for i in range(3, line.size() - 3, 2):
+				put_pip(line[i], rock.cave["floor"][rock.cave["floor"].size() - 1 - i] + 1.0)
+				for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+					push.call(way, 0.7)
+				stuck += 0 if rock.hollow(here.call()).x > 0.0 and pip.position.y < rock.tall - 5.0 and pip.position.y > 0.5 else 1
+			_ok(stuck == 0, "running at the cave's walls never gets him through: %d" % stuck)
+		var fell := 0
+		var climbed := 0
+		var n := 0
+		for i in range(0, rock.line.size(), 3):
+			var a := rock.line[i]
+			var into := (rock.line[(i + 1) % rock.line.size()] - rock.line[i - 1]).normalized().orthogonal()
+			into = into if rock.inside(a + into * 2.0) > 0.0 else -into
+			if not Rect2(Vector2.ONE * 3.0, ground.size - Vector2.ONE * 6.0).has_point(a + into * 3.0):
+				continue
+			n += 1
+			put_pip(a + into * 3.0)
+			push.call(-into.rotated(0.3), 1.5)
+			push.call(-into.rotated(-0.6), 1.5)
+			if pip.position.y < rock.tall - 1.5 and not rock.climbs.any(func(w: Dictionary) -> bool: return ground.deck(w, here.call(), 1.5) > -INF):
+				print("  off the top at %s" % a)
+				fell += 1
+			var foot := a - into * (TownRock.OUT + 1.5)
+			if not ground.can_walk(foot, 7.0) or ground.house_at(foot, 0.6) >= 0:
+				continue
+			put_pip(foot, 7.0)
+			push.call(into, 1.5)
+			push.call(into.rotated(0.7), 1.0)
+			if pip.position.y > 9.0 or (rock.inside(here.call()) > -1.0 and rock.hollow(here.call()).x < -0.8):
+				print("  up or into the face at %s: %s" % [a, pip.position])
+				climbed += 1
+		_ok(fell == 0 and n > 5, "running at the edge from on top never sends him over: %d of %d" % [fell, n])
+		_ok(climbed == 0, "and nobody runs up its face or into it: %d" % climbed)
+	for q in ground.ponds:
+		var wet := 0
+		var line: PackedVector2Array = q["line"]
+		for i in range(0, line.size(), 4):
+			var mid := line[i]
+			if not q.has("to"):
+				mid = TownGround._box(line, 0.0).get_center()
+			for side: float in [-1.0, 1.0]:
+				var out := (line[i] - mid).normalized() if not q.has("to") else Vector2(0, side)
+				var from := line[i] + out * (float(q.get("half", 0.0)) + 3.0)
+				if not ground.can_walk(from) or ground.house_at(from, 0.6) >= 0:
+					continue
+				put_pip(from)
+				push.call(-out, 2.0)
+				wet += 1 if pip.under == _land and not ground.firm(here.call()) else 0
+		_ok(wet == 0, "running at %s never gets his feet wet: %d" % [q["name"], wet])
+	for w in ground.ways:
+		if w["late"] and w["open"] == "low":
+			_ok(not ground.is_open(w), "%s is under water at the middle tide" % w["name"])
+			set_tide("low", true)
+			await _settle()
+			put_pip(w["line"][0])
+			var secs := _run_along(w["line"])
+			_ok(secs > 0.0, "and at low tide he hops it in %.0f s" % secs)
 
 
 ## Up every stair of every shared block, along every walkway, and back down to the street.
@@ -1286,6 +1407,8 @@ func _check_levels() -> void:
 					under += 1
 				else:
 					_ok(false, "%s: under it on %s" % [w["name"], other["name"]])
+		if w["late"] and under == 0:   # nothing runs under a climb up a cliff but the way out of its cave: _check_land
+			continue
 		_ok(under > 0, "%s: he runs under it, too (%d spots)" % [w["name"], under])
 	var tower := StaticBody3D.new()
 	add_child(tower)

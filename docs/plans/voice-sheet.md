@@ -142,6 +142,7 @@ Nobody here explains the feud. They complain about one small thing it has done t
 - **Dilly Tarrow** (otter): chatty and warm, and a bit too bright about the bridge. Talks about the ferry as if it had feelings. They're hers.
 - **Orrin and Maudie Sopwell** (toads): bicker in matching sentences, with "love" on the end by habit. Alone, each goes quiet and plain.
 - **Nettle Hobday** (water vole): dry about being wet. Never stops working to talk. Too polite to mention a smell.
+- **Posy Pockett** (hedgehog, the travelling shop): a cheerful saleswoman who can't help being honest about what she sells. Rushed off her feet, never cross. She and Pip take turns with the last word. Lines: `lines/posy.txt`.
 - **Reader Plashett** (newt): announces things. When wrong, corrects the question and never himself. When right, terrified.
 - **Captain Oakes** (very old otter): few words, long looks. Says "she" and means the boat. Never sorry for herself.
 - **Pell Rafterly** (squirrel): cheerful, smug, always calling down. He thinks everyone else is the one who's stuck.

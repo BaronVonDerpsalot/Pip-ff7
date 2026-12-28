@@ -60,6 +60,7 @@ func _as_he_left_it() -> void:
 			folk._true_sign(quest.sign_said)
 	folk.flooded = folk.flooded or quest.flooded
 	folk.bridge_moved()
+	folk.posy.stand()
 	set_tide(ground.tide, true)
 	say(words)
 	_said_t = 10.0
@@ -233,13 +234,20 @@ func fall_asleep() -> void:
 	super()
 
 
-## `--check=folk`: the people. `--check=quest`: the Jammed Gate, in several orders. The roads and the rest are grey_town.gd's.
+## `--check=folk`: the people. `--check=quest`: the Jammed Gate, in several orders. `--check=shop`: Posy's cart, the shelf and being paid. The roads and the rest are grey_town.gd's.
 func _check(only := "") -> void:
 	if only == "quest":
 		await _settle()
 		folk.quick = true
 		folk.hurry()
 		await quest.check(_ok)
+		print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
+		get_tree().quit(1 if _bad > 0 else 0)
+		return
+	if only == "shop":
+		await _settle()
+		folk.hurry()
+		await folk.posy.check(_ok)
 		print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
 		get_tree().quit(1 if _bad > 0 else 0)
 		return
@@ -297,6 +305,7 @@ func _dressing_rules() -> Dictionary:
 	var ferry: PackedVector2Array = ground.way("ferry")["line"]
 	for e: Vector2 in [ferry[0], ferry[-1]]:
 		keep.append(Vector3(e.x, e.y, 5.0))
+	keep.append(Vector3(DivideFolk.POSY_AT.x, DivideFolk.POSY_AT.y, 5.5))
 	return {"lap": LAP, "keep": keep, "broad": ["w14"]}   # the Mud Cut: a race may want it wider (THE-357)
 
 
@@ -305,6 +314,7 @@ func _stand_houses() -> PlankHouses:
 	for h in _hinges:
 		ground._add_house(h["post"], 1.9, 1.9, 0.0, 9.0, "")
 	KartHut.plot(ground, KartTown.garage("divide"))
+	PosyCart.plot(ground, DivideFolk.POSY_AT, DivideFolk.POSY_FACES)
 	return kit
 
 
@@ -392,23 +402,7 @@ func _build_gate() -> void:
 
 ## Jars along both rails, dull until it is down, and then a string of lights over the water.
 func _hang_jars(swing: Node3D, big: float) -> void:
-	var glow := QuadMesh.new()
-	glow.size = Vector2(2.2, 2.2)
-	var halo := StandardMaterial3D.new()
-	halo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	halo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	halo.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	halo.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	halo.disable_fog = true
-	var soft := GradientTexture2D.new()
-	soft.fill = GradientTexture2D.FILL_RADIAL
-	soft.fill_from = Vector2(0.5, 0.5)
-	soft.fill_to = Vector2(0.5, 0.0)
-	soft.gradient = Gradient.new()
-	soft.gradient.set_color(0, Color(0.55, 0.36, 0.12))
-	soft.gradient.set_color(1, Color.BLACK)
-	halo.albedo_texture = soft
-	glow.material = halo
+	var glow := PlankHouses.halo()
 	for part in 2:   # the jars, then their light
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
