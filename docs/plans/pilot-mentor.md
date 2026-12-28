@@ -181,7 +181,7 @@ It's always "this fine mornin'", whatever time it is. That greeting is the one P
 6. **He never races, and never picks a team.** He'd win, and then he'd be in the feud. He teaches, and he cheers for everybody.
 
 ## For whoever builds it
-- His lines for The Divide are agreed and written: `lines/tad.txt`, Days 1 and 2, the lamp on Day 4, the goodbye on Day 7, and Tad and Firefly's late nights included. The flight, the marshmallows and the Clog too. Still to agree: supper on Day 3. Where they differ from the samples above, that file wins.
+- His lines for The Divide are agreed and written: `lines/tad.txt`, Days 1 and 2, the lamp on Day 4, the goodbye on Day 7, and Tad and Firefly's late nights included. The race supper, the flight, the marshmallows and the Clog too: all seven days are written. Where they differ from the samples above, that file wins.
 - Day 1 is built, and Tad is modelled (THE-362; `../recipes/divide-quest.md`). His voice is a stand-in until the user picks a direction for all the babble.
 - Day 1 belongs to the Jammed Gate quest (`scripts/towns/divide_quest.gd`): the flypast adds to `dv_arrive`, the landing comes after `dv_drain`, and the bed comes after `dv_gate_cousins` and before `dv_morning_after`. Those are agreed scenes, so get a yes on the lines first.
 - The plane, the inside of the boat, the bed and Firefly's shelf are built (THE-362; `../recipes/plank-kit.md`, "Tad's plane and home").
