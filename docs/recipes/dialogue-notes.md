@@ -9,7 +9,7 @@ Code: `scripts/debug/dialogue_notes.gd` (`DialogueNotes`).
 - **Up / down** picks what is wrong, **left / right** picks which of the last lines it was, **talk** saves and the game carries
   on where it was. **B** or **Esc** backs out. **Tab** (or the bottom row) types a few words; **Enter** saves.
 - Speech bubbles count as lines too. Race banners in karting don't, and RB stays the drift button there.
-- On a phone there is no way in yet (no touch button). Never in Christine's copy.
+- On a phone, **Note** shows at the top left while there is a line to note. Never in Christine's copy.
 
 ## Going through the notes (Claude)
 "Go through the notes" covers these: `game-notes/<start>-lines.jsonl` beside the repo, in the companion's format
