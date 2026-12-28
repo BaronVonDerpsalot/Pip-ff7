@@ -7,7 +7,12 @@ mean the same thing here: one town, its people and its stretch of the story.
 **Shown** means the repo or `DECISIONS.md` has it. **Suggested** means it is this page's advice, for the user to overrule.
 The order below is suggested as a whole: Wickwater was not built in it, and "Sooner next time" says what that cost.
 Steps 3 to 6 were rewritten on 2026-12-28 from how The Divide, Tidesend's first district, was really made. The user hasn't yet
-called The Divide ready to copy, so correct them again when he does.
+called The Divide ready to copy, so correct them again when he does ("Waiting on the user's verdict", at the end).
+
+**Picking this up from another account?** Run `/pickup`, then read the newest project update on Linear: it says where Tidesend is up to and
+what is next, because status never goes in a file. The parts of Tidesend that exist are the rows in `data/town_maps/joins.json`, and
+`scenes/grey/tidesend.tscn` plays them (`district-joins.md`). Agreed story: `../plans/divide-story.md`, `../plans/pilot-mentor.md`.
+Agreed side quests, shops, gear and fights, with their build order: `../plans/side-quests.md`.
 
 ## What a part holds
 The user, 2026-12-26: part 2 is "essentially more of the same, but with visual prop and NPC differences, more mini games,
@@ -17,7 +22,9 @@ more quests, a new set of bosses". Counts are Wickwater's on that day: a guide t
 |---|---|---|
 | Districts | 6, with 57 squares | `region-specs.md`, `scene-builder-3d.md` |
 | A look for each district, and a landmark | 6 looks; 5 made landmarks | `../plans/region-looks.md`, `../plans/district-looks.md`, `landmarks.md` |
-| Landscape of its own | hills, ponds, Lantern Lake, meadows between the squares | step 3; `town-map.md`, `village-water.md` |
+| Landscape of its own | hills, ponds, Lantern Lake, meadows between the squares | step 3; `town-land.md`, `town-map.md`, `village-water.md` |
+| Roads between the districts | streets and paths, all safe. From The Divide on, most roads have monsters | step 6; `district-joins.md`, `road-fights.md` |
+| Shops | one sash on one stall. Tidesend has a travelling cart, with specialist shops to come | `posy-shop.md`, `../plans/side-quests.md` |
 | Houses and props of its own | one shared set of houses | a kit made by script, no credits: `plank-kit.md`; bought models: `house-models.md`, `new-models.md` |
 | Story chapters | 8 | `story-weaving.md`, `story-spine.md` |
 | Quests | 8 main, 10 side | `quests.md` |
@@ -27,7 +34,7 @@ more quests, a new set of bosses". Counts are Wickwater's on that day: a guide t
 | Cinematics | one a district, plus the story's turns | `cinematics-3d.md`, `cinematic-polish.md` |
 | A finale that uses what the quests taught | the festival, the visitors, the murk | `story-weaving.md`, `murk-fight.md` |
 | Bosses | none: fights are switched off (`fights` in `lines/menu.cfg`) | none yet, see step 8 |
-| Music, place sounds, voices | a track a district, and a shared pool. The Divide's song reacts to the story, and its race has its own | `music.md`, `../plans/stems.md`, `place-sounds.md`, `voice-studio.md` |
+| Music, place sounds, voices | a track a district, and a shared pool. The Divide's song reacts to the story, and its race has its own | `music.md`, `../plans/stems.md`, `place-sounds.md`, `babble-voices.md` (a new character's voice), `sound-mix.md` (who may speak over what) |
 | Light through the day | morning to golden, then the story's own hours | `story-spine.md`, `night-look.md` |
 | Small life and jokes | wildlife, weather, bins, signs, things to poke | `wildlife.md`, `rain-shower.md`, `bins.md`, `surprises.md` |
 | Map, glossary, photo captions | its own entries in each | `map.md`, `glossary.md`, `photo-and-stats.md` |
@@ -77,8 +84,8 @@ says steps can overlap. Anything over one session inside a step is still cut int
 - Bake the map and walk it (`town-map.md`, "Walk round it"), with real physics (`TownWalker`), so paths can cross over and under.
 - The landscape is in from this step, in grey too: it decides the walks, the views and where the camera can go.
 - Put a marker where each quest stop goes and measure the walks between them. Move the stop, not the district.
-- Try it on the phone now, as a small app of just that district (`delivery.md`, "One scene as a small app"), and again after each big
-  addition. That is how the turning tide was caught stopping the phone dead, before any people or quests were in.
+- Try it on the phone now, as a small app of just that district (`delivery.md`, "One scene as a small app"). After that, phone builds are
+  made at milestones or when the user asks, never after every job (`../planning.md`, "Phone builds"). Trying it early is how the turning tide was caught stopping the phone dead, before any people or quests were in.
 - **Gate:** `--check` passes, and the user has walked it on the PC and the phone.
 
 ### 5. Finish that district, as the one the rest copy
@@ -89,6 +96,8 @@ Everything in it, to the standard Christine would get. The order The Divide took
    marks it up as a Claude Doc. Copy the shape of `../plans/divide-story.md`. **No dialogue until he says yes to it.**
 3. **The look, landscape included, and one landmark** seen from everywhere (`tidesend-look.md`). Freeing The Divide's changes the skyline.
 4. **The lines**, and what people wear. The user reads them before they go in.
+   Somebody on the main path isn't seen, and gives nothing away, before their moment in the story: their place is shut until then, and their
+   talk comes out one new thing a visit (`divide-quest.md`, "Tad's talk comes with the story").
 5. **The people** (`town-folk.md`). Doors that don't open still answer a knock.
 6. **The minigame or race, and the quest** (`kart.md`, `divide-quest.md`).
    **Then its side quests**, which belong to the district like its houses do (see "Side quests" below).
@@ -103,18 +112,20 @@ missing: a reason to do them, givers who look different from everybody else, and
 - **Pip comes across them.** He hears or sees the trouble before any mark shows, and walking past is fine.
 - **Small:** one job, close by, a few minutes. A mix of quick ones that end on the spot and a few that go in the log.
 - **Each pays in something Pip can use or show**, besides pebbles, and somebody remembers it afterwards.
-- **Three shared pieces come first**, built once for every district: something to spend pebbles on, a look for the givers, and one quest log.
-  Until they exist, a new side quest repeats the same three gaps. What Wickwater has of each on 28 Dec:
-  - Spending: quests, minigames and bins pay pebbles, and the only thing for sale is the marshal's sash, at 20, which
-    then sits in his items. The user thinks shops may need building (28 Dec).
-  - Givers: a gold **!** overhead, the same for main and side quests. Nothing about the person themselves is different.
-  - Tracking: the log lists every live quest and any one can be followed (`quests.md`). The Divide's quest isn't in it (step 6).
+- **Three shared pieces**, built once for every district. The board says which are done.
+  - Spending: Posy's cart is the first shop, and the way to add another (`posy-shop.md`). Wickwater's only thing for sale is a sash.
+  - Givers: they call out to Pip before he sees them. Posy does, and `sound-mix.md` has how (`CALL`).
+  - Tracking: the log lists every live quest and any one can be followed (`quests.md`). The Divide's quest isn't in it until the story
+    reaches Tidesend (`divide-quest.md`).
   - The agreed plan for all three: `../plans/side-quests.md` (THE-379).
 
 ### 6. The rest of the town, grey and joined up
 - Draw and walk the other districts (steps 3 and 4), all of them grey before any more are dressed, so the walks across town are known.
 - **Join each district to the last as it is drawn** (`district-joins.md`): an exit on opposite sides, a row in `joins.json`, and Pip walks through a pass between
   them with no loading screen. Put the exits on the map with that in mind in step 3. Never copy a town's script.
+- **A road with fights is a map of its own** between two districts, about a minute at a run, with three clearings for foes (`district-joins.md`,
+  "A road with fights on it"; `road-fights.md`). Its shape gets drafts and landscape like a district's. The road in from Wickwater stays safe.
+  Copy the first one only once the user has walked it.
 - Wire it into the game while it is mostly empty: the road in from the last part and the flag it sets, the way out, the map and
   district names, and `release.json`.
 - What a district remembers goes in the player's save from the start, under its own key in `GameState.towns` (`district-joins.md`, "Saving").
@@ -132,8 +143,8 @@ missing: a reason to do them, givers who look different from everybody else, and
 ### 8. The set pieces
 - Minigames, bosses and any side quest that crosses districts, each as its own staged build. Minigames are 3D from the start.
 - **The first boss is built properly before anyone writes a boss recipe**, and that recipe is then written from it (the user agreed,
-  2026-12-26). Until then: `../plans/battle-design.md`, `../plans/battle-roster.md` and `battle-data.md`. The user had not yet
-  played a fight on 25 Dec (`../plans/roads-with-battles.md`), so let them play one in plain form before dressing it.
+  2026-12-26). Until then: `../plans/battle-design.md`, `../plans/battle-roster.md` and `battle-data.md`. The first fights
+  he can walk into are on the road out of The Divide (`road-fights.md`). Wait for his verdict on those before dressing a boss.
 
 ### 9. Dress the other districts
 - One district at a time in the order of step 5, starting with its story page. What the kit, look and people recipes already do should come
@@ -181,6 +192,7 @@ And from The Divide (27 and 28 Dec), the same way:
 | Karts were tried on a grey lap first, then one whole race was built and judged before any second track | One of a new thing, proven, before a plan for many |
 | Tad went onto the main path after the quest was built, so his first day had to be threaded back through it | Settle who is on the main path in step 2 |
 | The town was drawn as streets, houses and a harbour, and the wish for ponds, cliffs and caves came once it was finished enough to walk | Landscape goes on the map before the houses (step 3) |
+| Tad's garage was open, and he told Pip everything, before the story had brought him in | Shut it until his moment, and let his talk out with the story (step 5) |
 | Pip slipped through rail corners on the first climbable buildings, and it was the user who found it | Push him off every ledge in the check, as `--check=rest` now does |
 
 From watching the first playthrough (the user, 2026-12-25), two more:
@@ -195,10 +207,25 @@ It will (the user, 2026-12-26: "I'm sure, during creation, there will be more ne
 
 If it is a change of direction rather than an extra, it needs the user's yes and a `DECISIONS.md` line first.
 
+## Waiting on the user's verdict
+Built by 28 Dec and on his review list. **Fill in the last column from his notes, with the date, and correct the step it belongs to.**
+An empty box means nobody knows yet, so don't copy that thing into a second district or road.
+
+| What | Step | His verdict |
+|---|---|---|
+| Walking from one district into the next with no loading | 6 | |
+| The road out of The Divide: its length and its three clearings | 6 | |
+| Fights on that road: foes he can see, sneaking past, the battle itself | 6, 8 | |
+| The Divide's landscape: cliff, cave, waterfall, ponds, estuary | 3 | |
+| Posy's cart: being called over, the shop, clothes on Pip | 5 | |
+| Tad's voice, and his talk coming out with the story | 5 | |
+| The sound mix: one voice at a time, music under it | 5 | |
+| The Divide as a whole: is it ready to copy? | 5 | |
+
 ## Open for the user
 Ask at step 1, once per part. Answers go in `DECISIONS.md`, not here.
 - How many bosses, and where in the story? (Tidesend has the Clog on day 6. Any others aren't settled.)
-- Are ordinary fights in this part, and only on the roads or in the town too?
+- Where are the ordinary fights? (Tidesend: most roads after The Divide, and some corners of districts, still to be chosen.)
 - What is the one thing this part has that no other does? (Tidesend: the tide, and racing.)
 - Is there somebody Pip comes home to, and does the part run in days? (Tidesend: Tad, and seven.)
 - Which old minigames come back changed, and which are new?
