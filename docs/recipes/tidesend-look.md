@@ -25,6 +25,7 @@ jar lanterns, tide marks and still tea-brown water. Everything below comes out o
 | `town_grass.gd` (`TownGrass`) | Grass and reeds round Pip, worked out on other threads. Whole tufts to 44 m, then one triangle a blade |
 | `town_fall.gd` (`TownFall`) | A waterfall's body, foam, rings, drops and mist, all by the clock |
 | `festival_stalls.gd` (`FestivalStalls`) | A festival day's stalls and flags. `TownCrowd.gather` puts the customers round each (`busy_town_test.gd`) |
+| `town_effects.gd` (`TownEffects`) | Four light effects, each with a switch in the debug menu: ripples (ponds and cave), bright edge (Pip, villagers), sun through leaves and cloth, shafts (`town_shafts.gd`) |
 | `plank_houses.gdshader` | The houses, with a stain below `tide_mark`, and `wash` to dull or tint a model |
 
 The models (cypress, moss oak, bell tower, gate, winch wheel, jar lamp, washing mast, net rack, bench, flower boat) are in
@@ -39,6 +40,9 @@ The next district stands up whole, trees and all, so `tidesend.gd` `_near` begin
 
 **No two houses alike:** `PlankHouses._age` gives each small house a state of repair (`WEAR`: paint gone, dirt, rust or moss on the roof, bleached), another house's doors and shutters, and a roof, whatever
 stands least near by. The big shared blocks keep their own paint.
+
+**Light effects are a uniform that is 0 by default.** `TownEffects.add(effect, material, uniform, full)` when the material is made is all it takes: the switches, and `town_dusk.gd`'s evening, then reach it. That is also
+how a shared shader (`pip_toon.gdshader`) can have one without the earlier areas changing.
 
 ## Gotchas
 - **Work on another thread reads copies.** The floating paths change their own dictionaries with the tide, so grass cells take what they need of `ways` and `houses` before they start.

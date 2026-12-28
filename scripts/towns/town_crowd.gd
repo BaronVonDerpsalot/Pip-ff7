@@ -211,6 +211,7 @@ func _make(path: PackedVector3Array, turn: float, clip: String, pace: float) -> 
 		body.position = path[0]
 		body.rotation.y = turn
 		add_child(body)
+		TownEffects.edge(body)
 		body.set_process(false)   # stepped from here, as often as it can be seen
 		body._process(start * 4.0)
 		folk.append({"body": body, "path": path, "at": start * (path.size() - 1), "way": 1.0, "pace": pace, "since": 0.0, "clip": clip, "on": clip, "turn": turn, "inked": true, "pos": path[0]}))

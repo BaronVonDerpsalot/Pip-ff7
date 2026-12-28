@@ -12,6 +12,7 @@ const FALLING := preload("res://scripts/towns/tidesend_fall.gdshader")
 const PAINT := preload("res://assets/houses/tidesend/ground_paint_base.png")
 const HAZE := Color("ede3c4")
 const SUN := Vector3(-34, -42, 0)
+const POND := {"tea_shallow": Color("8fa06a"), "tea_deep": Color("2c5a55")}   ## a pond's own colours by day
 const TIDE_MARK := 0.84              ## a hand over the high tide: wood below it is stained
 
 var dressing: TownDressing
@@ -20,6 +21,7 @@ var sounds: PlaceSounds
 var air: Look3DAtmosphere            ## the clear haze, the blue sky and the paper grain, always on (the user, 28 Dec 2026)
 var _paint_ground: ShaderMaterial
 var _paint_rock: ShaderMaterial
+var _pond_paint: ShaderMaterial           ## the ponds' water, if there are any
 var _boards: PlankWays
 var _sea: MeshInstance3D             ## the water beyond the drawn ground
 
@@ -74,6 +76,7 @@ func _light() -> void:
 	super()
 	var sun := get_child(0) as DirectionalLight3D
 	sun.rotation_degrees = SUN
+	TownEffects.sun_way = sun.basis.z
 	sun.light_color = Color("ffe6bb")
 	sun.light_energy = 0.6
 	var env := (get_child(1) as WorldEnvironment).environment
@@ -98,6 +101,11 @@ func _stand_houses() -> PlankHouses:
 	_boards = PlankWays.new(ground, kit.rows)
 	dressing = TownDressing.new(ground, kit, _dressing_rules())
 	return kit
+
+
+func _build_pip() -> void:
+	super()
+	TownEffects.edge(pip.look, 2.4, 0.5)   # his warm skin shows it less
 
 
 func _housed() -> void:
@@ -149,6 +157,12 @@ func _dress_rock(mi: MeshInstance3D, part: String, rock: TownRock) -> void:
 				_paint_rock = ShaderMaterial.new()
 				_paint_rock.shader = ROCK
 				_paint_rock.set_shader_parameter("paint", PAINT)
+				if not rock.brook.is_empty():
+					var pool: Vector2 = rock.brook["to"]
+					_paint_rock.set_shader_parameter("pool", Vector3(pool.x, ground.height(pool), pool.y))
+					TownEffects.add("ripples", _paint_rock, "ripples", 1.0)
+			if part == "cave":
+				mi.add_child(TownShafts.new(rock))
 			mi.material_override = _paint_rock
 
 
@@ -209,8 +223,10 @@ func _build_water() -> void:
 	add_child(_water)
 	if not ground.ponds.is_empty():
 		var clear := m.duplicate() as ShaderMaterial   # no tide stirs it: green and clear, where the harbour is brown
-		clear.set_shader_parameter("tea_shallow", Color("8fa06a"))
-		clear.set_shader_parameter("tea_deep", Color("2c5a55"))
+		clear.set_shader_parameter("tea_shallow", POND["tea_shallow"])
+		clear.set_shader_parameter("tea_deep", POND["tea_deep"])
+		_pond_paint = clear
+		TownEffects.add("ripples", clear, "ripples", 1.0)
 		var still := MeshInstance3D.new()
 		still.mesh = ground.still_mesh()
 		still.material_override = clear

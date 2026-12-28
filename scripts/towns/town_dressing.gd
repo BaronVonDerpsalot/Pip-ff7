@@ -136,8 +136,26 @@ func _materials() -> void:
 	_tree_paint = made[0]
 	_tree_paint.set_shader_parameter("wash", Vector3(0.90, 0.80, 0.86))   # the kit's leaves are garden green: a swamp's are duller
 	_tree_ink = made[1]
-	_cloth.shader = CLOTH
+	# the sun through what is thin: only leaves, by their rows of the kit's picture, and cloth; the landmarks' own cloth stays as it is
+	const THROUGH := "uniform float through = 0.0;\nuniform vec3 sun_now = vec3(1.0);\nuniform vec3 sun_way = vec3(0.0, 1.0, 0.0);\nvoid fragment() {"
+	const GLOWS := """
+	if (through > 0.0 && %s) {
+		vec3 look = (INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz;
+		float behind = smoothstep(0.0, 0.8, dot(look, sun_way));
+		float thin = mix(0.45, 1.0, pow(1.0 - abs(dot(NORMAL, VIEW)), 1.5));
+		EMISSION += ALBEDO * %s * sun_now * through * behind * thin;
+	}
+}
+
+#include "res://scripts/toon_light.gdshaderinc\""""
+	const END := "}\n\n#include \"res://scripts/toon_light.gdshaderinc\""
+	_tree_paint.shader.code = _tree_paint.shader.code.replace("void fragment() {", THROUGH).replace(END, GLOWS % ["UV.y * tall > %.1f && UV.y * tall < %.1f" % [LEAVES.x, LEAVES.y], "vec3(1.5, 1.35, 0.5)"])
+	_cloth.shader = Shader.new()
+	_cloth.shader.code = CLOTH.code.replace("void fragment() {", THROUGH).replace(END, GLOWS % ["what != ROPE", "vec3(1.1, 1.0, 0.8)"])
 	_lily.shader = LILY
+	TownEffects.add("through", _tree_paint, "through", 1.0)
+	TownEffects.add("through", _cloth, "through", 0.55)
+	TownEffects.add("through", _lily, "through", 0.8)
 
 
 ## Every frame: how far the camera is from Pip, for whatever thins out between them, and where the water is.
@@ -266,6 +284,7 @@ func _lookout(rock: TownRock, w: Dictionary) -> Vector2:
 
 func _pond_lilies(q: Dictionary, rng: RandomNumberGenerator) -> void:
 	var m := _lily.duplicate() as ShaderMaterial
+	TownEffects.add("through", m, "through", 0.8)
 	m.set_shader_parameter("level", q["h"])
 	var pads: Array[Transform3D] = []
 	var pad_more: Array[Array] = []
@@ -350,6 +369,7 @@ func _leave(what: String, p: Vector2, y: float, turn: float) -> void:
 			_stand(what, "grey", p, y, turn, 1.05, 1.2)
 
 
+const LEAVES := Vector2(1874, 1966)   ## the rows of the kit's picture that are moss and leaf (kit.json)
 const CARDS := "town_cards"   ## the names in the air, put away while a scene plays
 
 ## A signpost where each road goes out, with its name on a card you can only read from near by.

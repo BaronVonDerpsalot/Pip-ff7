@@ -9,15 +9,22 @@ uniform vec3 moss : source_color = vec3(0.42, 0.47, 0.27);
 uniform float band_mid = 0.08;
 uniform float band_lit = 0.50;
 uniform float lamp_gain = 1.0;
+uniform float ripples = 0.0;         // light thrown up by the pool under the waterfall (TownEffects)
+uniform vec3 sun_now = vec3(1.0);
+uniform vec3 pool = vec3(0.0);       // where that is, in the town's own metres
+
+#include "res://scripts/towns/tidesend_ripples.gdshaderinc"
 
 varying vec3 world;
 varying float up;
+varying vec3 faces;
 varying float indoors;               // in the cave: 1, and up to 1 more by its jars
 varying vec4 own;
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - vec3(home.x, 0.0, home.y);
 	up = NORMAL.y;
+	faces = abs(NORMAL);
 	indoors = UV.x;
 	own = COLOR;
 }
@@ -36,6 +43,14 @@ void fragment() {
 	float jar = max(indoors - 1.0, 0.0);
 	jar = floor(jar * 5.0 + brush * 0.9) / 5.0;   // in steps, like the daylight
 	EMISSION = c * (vec3(0.42, 0.42, 0.52) * min(indoors, 1.0) + vec3(6.0, 3.3, 1.3) * jar);
+	if (ripples > 0.0) {
+		float near = 1.0 - smoothstep(5.0, 24.0, distance(world, pool));
+		float much = mix(near * 0.35 * (1.0 - smoothstep(3.0, 9.0, world.y - pool.y)), 0.30 + 0.70 * near, min(indoors, 1.0));   // the cave is damp all through
+		if (much > 0.0) {
+			vec2 p = faces.y > max(faces.x, faces.z) ? world.xz : (faces.x > faces.z ? world.zy : world.xy);
+			EMISSION += (c + 0.05) * vec3(0.75, 1.0, 0.85) * sun_now * ripple_light(p * 0.9, TIME * 0.8) * much * ripples;
+		}
+	}
 	ROUGHNESS = 1.0;
 }
 

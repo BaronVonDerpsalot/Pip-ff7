@@ -7,6 +7,9 @@ uniform vec3 tint_shade : source_color = vec3(0.62, 0.58, 0.78);
 uniform float band_mid = 0.08;
 uniform float band_lit = 0.55;
 uniform float lamp_gain = 1.0;
+uniform float through = 0.0;         // the sun through them (TownEffects)
+uniform vec3 sun_now = vec3(1.0);
+uniform vec3 sun_way = vec3(0.0, 1.0, 0.0);
 varying float rim;
 
 void vertex() {
@@ -19,6 +22,8 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = COLOR.rgb * mix(1.12, 0.78, smoothstep(0.55, 1.0, rim));
+	vec3 look = (INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz;
+	EMISSION = COLOR.rgb * vec3(1.15, 1.1, 0.55) * sun_now * through * smoothstep(0.0, 0.75, dot(look, sun_way)) * mix(0.55, 1.0, rim);
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 }
 

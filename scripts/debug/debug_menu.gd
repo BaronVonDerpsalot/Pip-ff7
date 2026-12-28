@@ -863,6 +863,12 @@ func _light_rows() -> Array[Dictionary]:
 				func() -> int: return names.find(scene.get("_light_name")),
 				func(i: int) -> void: scene.call("_apply_light", names[i])))
 	rows.append_array(_fairy_rows(scene))
+	if TownEffects.any():
+		rows.append(_header("The Divide's effects"))
+		for effect: String in TownEffects.NAMES:
+			rows.append(_toggle(TownEffects.NAMES[effect][0], TownEffects.NAMES[effect][1],
+					func() -> bool: return TownEffects.on[effect],
+					func(v: bool) -> void: TownEffects.switch(effect, v)))
 	rows.append(_header("Atmosphere"))
 	var atmo := _atmosphere(scene)
 	if atmo is Look3DAtmosphere:

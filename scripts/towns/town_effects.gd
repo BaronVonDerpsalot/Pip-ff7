@@ -1,0 +1,65 @@
+class_name TownEffects
+extends RefCounted
+## Four small effects of Tidesend's, each with a switch (debug menu, "Light, sky and fog"), so that they can be compared (THE-358): wobbly light under
+## clear water, a bright edge on Pip and the villagers, the sun through leaves and cloth, and light falling into a cave. All are faked in the
+## shaders that were there already, by a uniform that is 0 everywhere else: nothing before The Divide has them.
+## Whoever makes a material tells `add`. A switch, or a change in the light, then reaches every one that is still alive.
+
+const NAMES := {
+	"ripples": ["Wobbly water light", "Bright ripples on the beds of the clear ponds, and thrown on the cave's walls and the cliff by the waterfall."],
+	"edge": ["Bright edge", "A thin bright edge on the sunny side of Pip and the villagers."],
+	"through": ["Sun through leaves", "Leaves, lily pads and washing glow when the sun is behind them."],
+	"shafts": ["Light shafts", "Beams of light falling into the cave, with dust in them. Painted cards, not real fog."],
+}
+const EDGE := Color(1.0, 0.92, 0.8)   ## the edge's colour by day
+const TOON := "res://scripts/pip_toon.gdshader"
+
+static var on := {"ripples": true, "edge": true, "through": true, "shafts": true}
+static var sun := Color.WHITE        ## how much of the day's sun there is, and its colour against the day's (TownDusk)
+static var sun_way := Vector3.UP    ## towards it (tidesend_town.gd)
+static var _all := {"ripples": [], "edge": [], "through": [], "shafts": []}   # of {m: WeakRef, name, full}
+
+
+## `m`'s uniform `name` is `full` while the effect is on, and 0 while it is off.
+static func add(effect: String, m: ShaderMaterial, name: String, full: float) -> void:
+	var list: Array = _all[effect]
+	if list.size() % 200 == 199:   # those of districts that have been put away
+		list.assign(list.filter(func(e: Dictionary) -> bool: return (e["m"] as WeakRef).get_ref() != null))
+	list.append({"m": weakref(m), "name": name, "full": full})
+	m.set_shader_parameter(name, full if on[effect] else 0.0)
+	m.set_shader_parameter("rim_colour" if effect == "edge" else "sun_now", sun * EDGE if effect == "edge" else sun)
+	if effect == "through":
+		m.set_shader_parameter("sun_way", sun_way)
+
+
+static func switch(effect: String, to: bool) -> void:
+	on[effect] = to
+	for e: Dictionary in _all[effect]:
+		var m := (e["m"] as WeakRef).get_ref() as ShaderMaterial
+		if m != null:
+			m.set_shader_parameter(e["name"], e["full"] if to else 0.0)
+
+
+static func any() -> bool:
+	return (_all["ripples"] as Array).any(func(e: Dictionary) -> bool: return (e["m"] as WeakRef).get_ref() != null)
+
+
+## The bright edge, on everything of a body's that is painted as Pip is.
+static func edge(body: Node, strong := 1.0, from := 0.62) -> void:
+	for mi: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		var paints: Array[Material] = [mi.material_override]
+		for i in mi.get_surface_override_material_count():
+			paints.append(mi.get_surface_override_material(i))
+		for m in paints:
+			if m is ShaderMaterial and (m as ShaderMaterial).shader != null and (m as ShaderMaterial).shader.resource_path == TOON:
+				(m as ShaderMaterial).set_shader_parameter("rim_step", from)
+				add("edge", m, "rim", strong)
+
+
+static func light(colour: Color) -> void:
+	sun = colour
+	for effect: String in _all:
+		for e: Dictionary in _all[effect]:
+			var m := (e["m"] as WeakRef).get_ref() as ShaderMaterial
+			if m != null:
+				m.set_shader_parameter("rim_colour" if effect == "edge" else "sun_now", colour * EDGE if effect == "edge" else colour)
