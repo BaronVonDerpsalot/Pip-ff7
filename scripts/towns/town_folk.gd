@@ -27,6 +27,7 @@ var talking := false
 var away := false            ## race day: nobody is out
 var view: Array[Vector3] = []   ## where the camera stands and what it looks at, while somebody talks. Empty: it follows Pip
 var to_read: Array[Dictionary] = []   ## signs worth stopping at: {at, talk}
+var film: Array = []         ## [Transform3D, fov]: a scene that flies the camera itself. Empty: `view` decides
 var alone := false           ## a close picture of somebody: Firefly keeps out of it
 var heard := {}              ## conversation -> times
 var puffed := false          ## the fart a talk is about to tell of has been seen already
@@ -75,7 +76,7 @@ func _ready() -> void:
 
 ## Their body as it looks before it is in the scene, and `dress` for what can only go on after.
 static func body_for(who: Dictionary) -> KitCreature:
-	var body := KitCreature.new()
+	var body := Tad.new() if who["creature"] == "tad" else KitCreature.new()
 	body.creature = who["creature"]
 	body.skin = who.get("skin", "")
 	body.height = who.get("height", 1.0)
@@ -100,7 +101,7 @@ func person(id: String, who: Dictionary, stops: Array[Dictionary]) -> Dictionary
 	var body := body_for(who)
 	body.action = stops[0].get("clip", STAND)
 	body.walking = true
-	body.scale = Vector3.ONE * SCALE
+	body.scale = Vector3.ONE * float(who.get("scale", SCALE))
 	body.position = stops[0]["at"]
 	body.rotation.y = stops[0].get("turn", 0.0)
 	add_child(body)
@@ -429,12 +430,17 @@ func _talk(n: Dictionary) -> void:
 	await play(next_talk(n["id"]))
 
 
+## Which file a conversation is in, for somebody with one of their own.
+func file_of(_id: String) -> String:
+	return lines
+
+
 ## Shows a conversation and waits for its end. `on_line` is called with (its number, its text). Returns the last choice taken, -1 for none.
 func play(id: String, on_line := Callable(), change := Callable()) -> int:
 	heard[id] = int(heard.get(id, 0)) + 1
 	said.append(id)
 	if quick:
-		var all := DialogueBox.load_conversation(id, lines)
+		var all := DialogueBox.load_conversation(id, file_of(id))
 		if all.is_empty():
 			push_error("TownFolk: nothing called %s" % id)
 		for i in all.size():
@@ -446,7 +452,7 @@ func play(id: String, on_line := Callable(), change := Callable()) -> int:
 					return 0
 		played.emit(id)
 		return -1
-	var box := DialogueBox.open(get_tree(), id, false, lines)
+	var box := DialogueBox.open(get_tree(), id, false, file_of(id))
 	if box == null:
 		return -1
 	if change.is_valid():

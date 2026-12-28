@@ -8,6 +8,7 @@ const EAST := Rect2(112, 40, 118, 180)
 const STUCK := [0.86, 0.72]          ## radians each half of the gate stands at while it is jammed
 const LEAF := 25.0                   ## metres, hinge to tip, as the model is made
 const POST_OUT := 7.2                ## from the middle of the gate to its posts
+const FOV := 46.0
 const FALL := 2.4                    ## seconds it takes to come down
 
 var _down := 0.0                     ## 0 jammed, 1 lying flat
@@ -165,6 +166,13 @@ func _follow(delta: float, now := false) -> void:
 	super(delta, now)
 	if folk == null:
 		return
+	if folk.film.size() == 2:
+		cam.transform = folk.film[0]
+		cam.fov = folk.film[1]
+		_look_in = 0.0
+		return
+	if not held:
+		cam.fov = FOV
 	if folk.view.size() == 2:
 		var want := Transform3D(Basis.IDENTITY, folk.view[0]).looking_at(folk.view[1], Vector3.UP)
 		if _look_in > 0.99 and _look_at.origin.distance_to(want.origin) > 12.0:   # too far to fly: a cut

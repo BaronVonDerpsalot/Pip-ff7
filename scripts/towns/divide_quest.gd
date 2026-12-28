@@ -35,7 +35,8 @@ var town: Node3D
 var folk: DivideFolk
 var ground: TownGround
 var game: WashingGame
-var _old := false                    ## the bridge was already down when he came
+var tad: TadDay                      ## the flypast, the landing, and home to bed (THE-362)
+var _old := false                    ## the bridge came down on a day before this one
 var _pivots := {}                    ## lever id -> what turns
 var _sticks := {}                    ## lever id -> its handle, when it has one
 var _in_mud: Node3D
@@ -55,14 +56,16 @@ func _init(for_town: Node3D, with_folk: DivideFolk) -> void:
 
 
 func _ready() -> void:
+	tad = TadDay.new(self)
 	recall()
-	_old = done
+	_old = done and not tad.evening()
 	add_child(_sound)
 	_build_levers()
 	_build_mud_handle()
 	_find_boat()
 	_build_strip()
 	_show()
+	add_child(tad)
 
 
 # --- Remembering ------------------------------------------------------------------------------------------------------------------
@@ -78,7 +81,20 @@ func recall() -> void:
 				set(k, type_convert(raw[k], typeof(get(k))))
 		for id: String in raw.get("heard", {}):
 			folk.heard[id] = int(raw["heard"][id])
+		if folk.heard.has("dv_arrive") and not folk.heard.has("dv_tad_flypast"):
+			_before_tad()
 		folk._arrived = folk.heard.has("dv_arrive")
+		tad.recall()
+
+
+## Kept from before Tad had any scenes (up to Pip Divide 12): back to the empty harbour at the latest, so that he can come.
+func _before_tad() -> void:
+	for id: String in ["dv_arrive", "dv_arrive_after", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_down", "dv_gate_cousins", "dv_morning_after"]:
+		folk.heard.erase(id)
+	for k: String in ["has_hold", "flooded", "held", "done", "morning"]:
+		set(k, false)
+	sign_said = ""
+	washed = 0
 
 
 func keep() -> void:
@@ -94,6 +110,7 @@ func keep() -> void:
 
 ## Everything as it was before he ever came.
 func forget() -> void:
+	tad.forget()
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
@@ -123,6 +140,8 @@ func stuck() -> bool:
 
 ## What to do next, for the strip at the top of the screen.
 func next_step() -> String:
+	if tad.evening():
+		return tad.next_step()
 	if done:
 		if sign_said == "":
 			return "Cuthbert wants to paint a true sign for the bridge."
@@ -390,6 +409,9 @@ func _pull_it_out() -> void:
 			t.tween_callback(func() -> void: _in_mud.visible = false)
 	await folk.play("dv_hold_found", tug)
 	has_hold = true
+	if not folk.heard.has("dv_tad_measure"):   # nobody can miss him
+		await tad.lands()
+		folk.talking = true
 
 
 func _flood() -> void:
@@ -457,6 +479,7 @@ func free_it() -> void:
 	folk.talking = false
 	_show()
 	keep()
+	tad.evening_falls()
 
 
 func _come_down() -> void:
@@ -523,6 +546,8 @@ func _cousins_meet() -> void:
 
 ## What starts by itself as he walks about. True when something did.
 func watch(pip: Vector3) -> bool:
+	if tad.watch(pip):
+		return true
 	for n: Dictionary in _errands.duplicate():
 		if (n["body"] as Node3D).position.distance_to(pip) > 24.0:
 			if folk.heard.has("dv_%s_caught" % String(n["id"]).trim_suffix("_servant")) or done:
@@ -533,7 +558,7 @@ func watch(pip: Vector3) -> bool:
 	if _waiting and owes("archduke") and folk.who("archduke")["pos"].distance_to(pip) < 4.2:
 		folk.talk(folk.who("archduke"))
 		return true
-	if _old and not morning and Vector2(pip.x, pip.z).distance_to(town.get("_hinges")[0]["foot"]) < 11.0:
+	if _old and done and not morning and Vector2(pip.x, pip.z).distance_to(town.get("_hinges")[0]["foot"]) < 11.0:
 		_morning_after()
 		return true
 	return false
@@ -894,6 +919,7 @@ func fade(to: float, secs: float) -> void:
 
 ## On race day the barriers are up and nobody is about.
 func race_day(on: bool) -> void:
+	tad.race_day(on)
 	_in_mud.visible = not on and drained and not has_hold
 	if _prints != null:
 		_prints.visible = not on
@@ -904,10 +930,10 @@ func race_day(on: bool) -> void:
 ## The whole quest in several orders, with races and tides in between, then the washing. `ok`: (good, what).
 func check(ok: Callable) -> void:
 	var orders: Array[Array] = [
-			["look", "drain", "flood", "ferry", "lever", "mud", "lever", "lever", "murk"],                  # as the story tells it
-			["flood", "drain", "ferry", "lever", "lever", "mud", "lever", "lever", "murk"],                          # never looks inside until the end
-			["murk", "mud", "lever", "ferry", "flood", "lever", "look", "drain", "murk", "lever", "ferry", "lever", "mud", "murk", "lever", "lever", "murk"],
-			["drain", "look", "race", "flood", "ferry", "race", "lever", "race", "mud", "race", "lever", "race", "lever", "race", "murk", "race"]]
+			["arrive", "tad", "look", "drain", "flood", "ferry", "lever", "down", "mud", "lever", "lever", "murk", "tad", "bed", "morning"],   # as the story tells it
+			["flood", "drain", "ferry", "lever", "lever", "mud", "lever", "lever", "murk", "arrive", "bed", "bed", "tad", "morning"],            # never looks inside until the end
+			["bed", "down", "murk", "mud", "lever", "ferry", "flood", "lever", "look", "drain", "murk", "lever", "ferry", "lever", "tad", "down", "bed", "down", "mud", "murk", "lever", "lever", "murk", "arrive", "morning", "bed", "morning"],
+			["drain", "look", "race", "flood", "ferry", "race", "lever", "race", "mud", "race", "lever", "race", "lever", "race", "murk", "race", "arrive", "race", "bed", "race", "morning"]]
 	for k in orders.size():
 		_wipe()
 		var lost := PackedStringArray()
@@ -918,8 +944,11 @@ func check(ok: Callable) -> void:
 			if tide() != "" and ground.tide != tide():
 				lost.append("%s left it %s" % [what, ground.tide])
 		ok.call(done and ground.freed and lost.is_empty(), "order %d: the bridge comes down. %s" % [k + 1, ", ".join(lost)])
-		var once: Array[String] = ["dv_nettle_fart", "dv_mudges_reel", "dv_dilly_own_up", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_down", "dv_gate_cousins"]
+		var once: Array[String] = ["dv_nettle_fart", "dv_mudges_reel", "dv_dilly_own_up", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_down", "dv_gate_cousins",
+				"dv_tad", "dv_tad_flypast", "dv_tad_runway", "dv_tad_measure", "dv_tad_whose_side", "dv_tad_fetches", "dv_tad_bed", "dv_tad_night_1", "dv_morning_after"]
 		ok.call(once.all(func(id: String) -> bool: return folk.said.count(id) == 1 or (id == "dv_gate_murk" and folk.said.has(id))), "order %d: each scene plays once" % [k + 1])
+		var day: Array[String] = ["dv_tad_runway", "dv_tad_measure", "dv_gate_cousins", "dv_tad_whose_side", "dv_tad_fetches", "dv_tad_bed", "dv_tad_night_1", "dv_morning_after"]
+		ok.call(range(1, day.size()).all(func(i: int) -> bool: return folk.said.find(day[i - 1]) < folk.said.find(day[i])) and not tad.evening() and morning, "order %d: Tad's day goes from the mud to the bed, and then it's morning" % [k + 1])
 		ok.call(folk.said.has("dv_handle_unknown") == (k in [1, 3]), "order %d: a handle he can't place yet is only puzzled over before he has seen the levers" % [k + 1])
 	# what is kept says the same when it is read again
 	path = "user://divide_quest_check.json"
@@ -979,6 +1008,9 @@ func _wipe() -> void:
 	folk.heard.clear()
 	folk.said.clear()
 	folk._turns.clear()
+	folk._arrived = false
+	_old = false
+	tad.wipe()
 	_waiting = false
 	ground.freed = false
 	folk.bridge_moved()
@@ -990,6 +1022,20 @@ func _wipe() -> void:
 func _do(what: String) -> void:
 	var pip: TownWalker = town.get("pip")
 	match what:
+		"arrive":
+			if not folk._arrived:
+				await folk.arrive()
+		"tad":
+			await folk.talk(folk.who("tad"))
+		"down":
+			pip.position = Vector3(MUD_SPOT.x - 6.0, -0.3, MUD_SPOT.y - 6.0)
+			if tad.due(pip.position):
+				await tad.lands()
+		"bed":
+			await folk.talk(folk.who("duchess"))
+		"morning":
+			pip.position = Vector3(92.8, 1.4, 205.2)
+			watch(pip.position)
 		"look", "lever":
 			if near(Vector3(108.0, 1.45, 197.1)) == "levers":
 				await use("levers")

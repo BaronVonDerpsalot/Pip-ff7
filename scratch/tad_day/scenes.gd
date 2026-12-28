@@ -1,0 +1,75 @@
+extends "res://scratch/divide_quest/scenes.gd"
+## Tad's Day 1 played for real, a picture every so often.  --fixed-fps 60 ... res://scratch/tad_day/scenes.tscn -- --out=<dir> [flypast runway evening bed dusk garage]
+## Lines are read at `READ` frames each, and only once the scene lets them be.
+const READ := 130
+var every := 40
+func flypast() -> void:
+	folk._arrived = false
+	put_pip(Vector2(24, 224)); _follow(1.0, true); await _wait_frames(10)   # and it starts by itself
+	await _roll("fly", 999)
+func runway() -> void:
+	folk.heard["dv_tad_flypast"] = 1
+	_have(["has_drain", "has_flood", "owned_up", "drained"])
+	put_pip(DivideQuest.MUD_SPOT + Vector2(-6, 0)); _follow(1.0, true); await _wait_frames(10)
+	await _roll("mud", 999)
+	for i in 6:
+		await _wait_frames(40); await _shot("mud_z%d" % i)
+func _night() -> void:
+	folk.heard["dv_tad_flypast"] = 1; folk.heard["dv_tad_measure"] = 1; folk.heard["dv_tad"] = 1
+	quest.done = true; ground.freed = true; _set_gate(1.0); folk.bridge_moved(); set_tide("mid", true); quest._show()
+	quest.tad._evening_falls(0.0)
+func dusk() -> void:
+	_night()
+	for a: Array in [[Vector2(88, 203), -PI * 0.5], [Vector2(108, 206), -PI * 0.5], [Vector2(24, 226), -PI * 0.5], [Vector2(60, 200), PI]]:
+		put_pip(a[0]); _yaw = a[1]; _follow(1.0, true); await _wait_frames(20); await _shot("dusk_%d" % int(a[0].x))
+func evening() -> void:
+	_night()
+	put_pip(Vector2(112, 206)); _yaw = -PI * 0.5; _follow(1.0, true); await _wait_frames(10)
+	folk.talk(folk.who("archduke"))
+	await _roll("eve", 999)
+	for i in 3:
+		await _wait_frames(60); await _shot("eve_z%d" % i)
+func bed() -> void:
+	_night(); await _wait_frames(5)
+	folk.talking = true
+	(func() -> void: await quest.tad._bed(); folk.talking = false).call()
+	await _roll("bed", 1500)
+	await _wait_frames(60); await _shot("bed_z")
+func garage() -> void:
+	folk.heard["dv_tad"] = 1
+	for f in ["tad_met", "tad_garage", "tad_measured"]: GameState.set_flag(f, true)
+	for i in 3:
+		race.open_garage(); await _wait_frames(30); await _shot("gar_%d_talk" % i)
+		for k in 9:
+			var box := get_tree().get_first_node_in_group("dialogue_box") as DialogueBox
+			if box != null: box._shown = 9999; box._next()
+			await _wait_frames(8)
+		await _wait_frames(30); await _shot("gar_%d" % i)
+		race.building.closed.emit(); await _wait_frames(5)
+func _roll(what: String, most: int) -> void:
+	var k := 0
+	var on := 0
+	var last := -1
+	var which := 0
+	var idle := 0
+	for f in most * 20:
+		await get_tree().process_frame
+		if f % every == every - 1:
+			await _shot("%s_%03d" % [what, k]); k += 1
+		var box := get_tree().get_first_node_in_group("dialogue_box") as DialogueBox
+		if box == null or not box.is_inside_tree() or box.is_queued_for_deletion():
+			idle += 1
+			if not folk.talking and idle > 30: return
+			continue
+		idle = 0
+		if box.get_instance_id() != which or box.at_line() != last:
+			which = box.get_instance_id(); last = box.at_line(); on = 0
+		on += 1
+		if on > READ + (260 if box.text_at(last).begins_with("(Pip walks") else 0) and box.is_processing_unhandled_input():
+			box._shown = 9999; box._text.visible_characters = -1
+			box._next()
+func hut() -> void:
+	_night(); quest.tad._morning(); await _wait_frames(30); await _shot("hut_0")
+	var b := folk.who("tad"); print("TAD ", b["pos"], " vis ", b["body"].visible, " pip ", pip.position, " yaw ", _yaw)
+	for i in 6: _yaw = i * PI / 3.0; _follow(1.0, true); await _wait_frames(10); await _shot("hut_%d" % (i + 1))
+	folk.talk(b); await _wait_frames(60); await _shot("hut_9")

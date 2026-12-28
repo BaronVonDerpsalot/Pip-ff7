@@ -91,7 +91,7 @@ its doors, furniture, chair, lamp, Pip's bed (blanket and dust sheet apart) and 
   the flypast's hello, and `parked` sits her on her tail. Hang whoever is flying on `body`: Pip at `FRONT`, Tad at `BACK`.
 - **`TadHome`** (`tad_home.gd`) is a small world with its own light, for a SubViewport. `make_bed()` is how far "the shelf" has got, `night()` shuts the
   doors and lights his lamp, `lamp = TadHome.LOW` turns it down. `SPOTS` and `WALKS` are where people can stand and walk: `only=tad_home` fails if
-  furniture gets in the way of Tad, 1 m wide and 2 m tall with his comb. The kart garage shows it by day, and goes by the flags `tad_measured` and `tad_bed`, which nothing sets yet.
+  furniture gets in the way of Tad, 1 m wide and 2 m tall with his comb. The kart garage shows it by day, and goes by the flags `tad_measured` and `tad_bed`, which `scripts/towns/tad_day.gd` sets (`divide-quest.md`).
 - **`Tad`** (`scripts/tad.gd`) is the man himself, a `KitCreature`. `wink()` shuts one eye for a moment, `after_clog` gives him the scar, the cracked lens
   and the sling, and `glance` turns his head. To seat him, add him to the chair at `TadHome.chair_seat()` with `sit(Tad.Seat.CHAIR)`, or to `body` at
   `TadPlane.BACK` with `sit(Tad.Seat.PLANE)`. Pictures: `scratch/tad_look/home.gd`; his faces are painted by `faces.py` there.

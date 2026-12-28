@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Inside Tad Fairweather's garage (THE-361): the kart turns on a stand with Pip sat in it, and he picks a body, wheels, an exhaust, one
 ## silly thing and a colour out of what he has been given (KartParts). Up and down pick which, left and right change it, Talk is done, Fart
 ## tries the engine. Nothing is kept until he is done. It is a small world of its own (a SubViewport), so any scene can open one: add it, wait for `closed`.
-## The boat and the plane are TadHome. Until Tad has a model (THE-362) he is under the plane with his feet sticking out.
+## The boat and the plane are TadHome, and Tad is by his bench. On later visits he has something to say about what is there to be seen.
 
 signal closed
 
@@ -14,7 +14,11 @@ const SHOWN_ROUND := "tad_garage"
 const SEAT := "tad_seat"
 const MEASURED := "tad_measured"      ## Pip has been measured for "a shelf" (dv_tad_measure); whoever plays Day 1 sets these two
 const BED := "tad_bed"               ## and given his bed (dv_tad_bed)
+const LOOKED := "tad_sheet"            ## he has asked what is under the sheet
+const LAMPS := "tad_lamps"             ## Tad has admired Firefly
+const NAMED := "tad_plane"             ## and said what the plane is called
 const STAND := Vector3(1.05, 0.22, 0.0)
+const TAD_AT := Vector3(2.75, 0, -1.15)
 const EYE := Vector3(0.1, 1.65, 3.8)
 const LOOK := Vector3(0.1, 0.66, 0.0)
 const GUARD := 0.3                   ## seconds before a press counts, so that the one that opened it doesn't
@@ -36,8 +40,10 @@ var _stand: Node3D
 var _cam: Camera3D
 var _close := 0.0                    ## how far the camera has gone in on the seat
 var _want_close := 0.0
-var _feet: Array[Node3D] = []
-var _tap := 0.0
+var tad: Tad
+var _tap := 0.0                      ## seconds his mouth goes on
+var _says := false
+var _aim: Array[Vector3] = []        ## a talk about something in the room: where the camera stands, and what it looks at
 var _cloud: CPUParticles3D
 var _nav := MenuNav.new()
 var _window: UIWindow
@@ -86,8 +92,23 @@ func _welcome() -> void:
 	if GameState.get_flag(SHOWN_ROUND) != true:
 		GameState.set_flag(SHOWN_ROUND)
 		await _talk("dv_tad_garage")
-	else:
+		return
+	if shelf_so_far() == TadHome.Bed.SHEET and GameState.get_flag(LOOKED) != true:
+		await _about("dv_tad_sheet", LOOKED, Vector3(-0.4, 1.35, -1.5), Vector3(-3.5, 0.55, -4.1))
+	elif GameState.get_flag(LAMPS) != true:
+		await _about("dv_tad_firefly", LAMPS, Vector3(-1.9, 2.2, -1.2), Vector3(1.3, 1.25, -5.4))
+	elif GameState.get_flag(NAMED) != true:
+		await _about("dv_tad_2", NAMED, Vector3(-1.9, 1.5, -2.6), Vector3(1.0, 1.25, -5.8))
+	if is_inside_tree():
 		_line("dv_tad_garage")
+
+
+## A few words about something in the room, once, with the camera on it.
+func _about(id: String, flag: String, eye: Vector3, at: Vector3) -> void:
+	GameState.set_flag(flag)
+	_aim = [eye, at]
+	await _talk(id)
+	_aim = []
 
 
 # --- Choosing -----------------------------------------------------------------------------------------------------------------------------
@@ -211,8 +232,11 @@ func _process(delta: float) -> void:
 	var at := EYE.lerp(STAND + Vector3(0.15, 1.65, 1.15), k)
 	_cam.transform = Transform3D(Basis.IDENTITY, at).looking_at(LOOK.lerp(STAND + Vector3(0.0, 0.25, 0.0), k), Vector3.UP)
 	_tap = maxf(_tap - delta, 0.0)
-	for i in _feet.size():
-		_feet[i].rotation.x = sin(_age * 11.0 + i * 2.0) * 0.16 if _tap > 0.0 else 0.0
+	if (_tap > 0.0) != _says:
+		_says = _tap > 0.0
+		tad.play_clip("talk" if _says else "idle")
+	if _aim.size() == 2:
+		_cam.transform = Transform3D(Basis.IDENTITY, _aim[0]).looking_at(_aim[1], Vector3.UP)
 
 
 # --- Talking ------------------------------------------------------------------------------------------------------------------------------------
@@ -379,7 +403,7 @@ func _build_world() -> void:
 	_cam.fov = 50.0
 	_world.add_child(_cam)
 	_cam.make_current()
-	_under_the_plane()
+	_stand_tad()
 	var post := Node3D.new()   # what the kart stands on
 	post.position = Vector3(STAND.x, 0, STAND.z)
 	_world.add_child(post)
@@ -403,21 +427,9 @@ static func shelf_so_far() -> TadHome.Bed:
 	return TadHome.Bed.SHEET if GameState.get_flag(MEASURED) == true else TadHome.Bed.NONE
 
 
-## Whoever is under the Second Opinion: two yellow legs in turned-up trousers.
-func _under_the_plane() -> void:
-	for side: float in [-1.0, 1.0]:
-		var leg := Node3D.new()
-		leg.position = Vector3(-0.5 + side * 0.19, 0.12, -2.55)
-		_world.add_child(leg)
-		var shin := KartModel._drum(leg, 0.05, 0.6, Vector3(0, 0, 0.35), Color("e0a13a"))
-		shin.rotation.x = PI / 2.0
-		var trouser := KartModel._drum(leg, 0.15, 0.7, Vector3(0, 0.03, -0.2), Color("7a5236"))
-		trouser.rotation.x = PI / 2.0
-		var cuff := KartModel._drum(leg, 0.17, 0.1, Vector3(0, 0.03, 0.15), Color("93694a"))
-		cuff.rotation.x = PI / 2.0
-		for toe: float in [-0.5, 0.0, 0.5]:
-			var t := KartModel._box(leg, Vector3(0.07, 0.34, 0.07), Vector3(sin(toe) * 0.16, 0.05 + cos(toe) * 0.16, 0.66), Color("e0a13a"))
-			t.rotation.z = -toe
-		KartModel._box(leg, Vector3(0.07, 0.07, 0.16), Vector3(0, -0.02, 0.72), Color("e0a13a"))
-		KartModel._melt(leg)
-		_feet.append(leg)
+## Him, by his bench, across the kart from the door.
+func _stand_tad() -> void:
+	tad = Tad.new()
+	tad.position = TAD_AT
+	tad.rotation.y = -0.45
+	_world.add_child(tad)

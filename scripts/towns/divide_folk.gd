@@ -57,6 +57,7 @@ func _ready() -> void:
 	_landing()
 	_fifteen()
 	_far_bank()
+	person("tad", TAD, TadDay.stops(self))["gone"] = true
 	var long_ones := (town.get("_houses") as PlankHouses).climbs.filter(func(c: Dictionary) -> bool: return c["model"] == "longhouse")
 	add_upstairs(long_ones, 2)
 	add(STRANGERS)
@@ -76,6 +77,21 @@ func tide_moved() -> void:
 
 func side_of(n: Dictionary) -> String:
 	return n.get("side", "west" if (n["pos"] as Vector3).x < MIDDLE else "east")
+
+
+## Tad brings his own.
+func file_of(id: String) -> String:
+	return TadDay.LINES if id.begins_with("dv_tad") else super(id)
+
+
+var _his := {}
+func has(id: String) -> bool:
+	if not id.begins_with("dv_tad"):
+		return super(id)
+	if _his.is_empty():
+		for m in RegEx.create_from_string("(?m)^== (\\S+)").search_all(FileAccess.get_file_as_string(TadDay.LINES)):
+			_his[m.get_string(1)] = true
+	return _his.has(id)
 
 
 func door_talk() -> String:
@@ -217,6 +233,7 @@ const PLASHETT := {"creature": "newt", "height": 1.0, "outfit": "beret"}
 const OAKES := {"creature": "otter", "height": 1.02, "bright": 1.25, "rich": 0.45, "outfit": "captain"}
 const PELL := {"creature": "squirrel_gent", "height": 0.95}
 const CUTHBERT := {"creature": "frog_slim", "height": 1.12, "hue": 0.93, "outfit": "beret"}
+const TAD := {"creature": "tad", "height": Tad.TALL, "scale": 1.0}   ## what he does is TadDay's
 
 func _cousins() -> void:
 	var over := Vector2(150, 190)
@@ -462,6 +479,8 @@ func next_for(n: Dictionary) -> String:
 		"oakes":
 			if (heard.has("dv_oakes") or (quest != null and quest.flooded)) and flooded and ground.tide == "high" and not heard.has("dv_oakes_floats"):
 				return "dv_oakes_floats"
+		"tad":
+			return quest.tad.small_talk()
 		"cuthbert":
 			if over and heard.has("dv_cuthbert") and _sign == null:
 				return "dv_cuthbert_true_sign"
@@ -496,6 +515,9 @@ func _talk(n: Dictionary) -> void:
 					quest.get_the_washing_in.call_deferred()
 				return
 		"archduke", "duchess":
+			if quest != null and quest.tad.evening():
+				await quest.tad.bedtime()
+				return
 			if quest != null and id.ends_with("_caught"):
 				await play(id)
 				quest.caught(n)
@@ -597,6 +619,8 @@ func arrive() -> void:
 				(town.get("_anim") as AnimationPlayer).play(PipLoops.WAVE)
 	await play("dv_arrive", shout)
 	town.set("_gait", "")   # and back to standing
+	if quest != null:
+		await quest.tad.fly_past()
 	for n in [duke, lady, who("archduke_servant"), who("duchess_servant")]:   # and off they storm
 		n.erase("faces")
 		n["until"] = 0.0
