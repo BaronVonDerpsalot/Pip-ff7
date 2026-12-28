@@ -1,7 +1,7 @@
 class_name TurnFight
 extends Node2D
 ## The battle (scenes/combat/turn_based.tscn), FF7-style: up to three foes on the left, Pip on the right (and, once
-## she has joined, Firefly hovering beside him), all live 3D on a painted backdrop, and blue windows along the
+## she has joined, Firefly hovering beside him), all live 3D on a painted backdrop (or, on a road, standing in the world itself: BattleStage), and blue windows along the
 ## bottom. Everyone has a time gauge (ATB). When Pip's is full his command window opens: Bonk, Fart (a list of
 ## fart abilities that cost FP, his fart points), Feed (Firefly's food, a fart that becomes her Light), Item, Defend and Run.
 ## When Firefly's is full her list opens: Glow, Flash, Soothe, which cost Light. She can't be knocked out: foe
@@ -125,8 +125,10 @@ var _pip_heading := PIP_FACING
 var _ff_live: CombatFoeLive3D
 var _ff_sprite: Sprite2D
 var _ff_glow: Sprite2D
+var _ff_lamp: OmniLight3D    ## her light on the ground, on a stage
 var _music: Music
 var _world: Node2D
+var _stage: BattleStage      ## the real place the fight stands in, or null over a painting
 var _ground: Node2D
 var _bubble: Sprite2D
 var _pip_stink_fx: CPUParticles2D
@@ -256,6 +258,8 @@ func _process(delta: float) -> void:
 	if Combat.autopilot and _notes == null:
 		_auto_play(delta)
 	_refresh()
+	if _stage != null:
+		_stage.sync(_world.position)
 
 
 ## The player is choosing something and the pace he picked says time stops for it.
@@ -1641,6 +1645,8 @@ func _end(result: String) -> void:
 
 func _intro() -> void:
 	for f in foes:
+		if _stage != null:
+			break   # they are already there
 		f.sprite.position = f.at + Vector2(0, 120)
 		f.sprite.modulate.a = 0.0
 		var t := create_tween()
@@ -1779,6 +1785,8 @@ func _float(at: Vector2, line: String, colour: Color, font_size := 60) -> void:
 
 ## Above a foe's head, `extra` pixels higher.
 func _head(f: BattleFoe, extra := 0.0) -> Vector2:
+	if _stage != null:
+		return _stage.over(f.at, float(f.data["size"]["height"]) * RoadFoes.PIP_TALL * 0.95) - Vector2(0, extra)
 	return f.at + Vector2(0, -f.head_height() - extra)
 
 
@@ -1802,7 +1810,7 @@ func _show_menus() -> void:
 	_cmd_win.visible = pip_window or (menu == Menu.TARGET and false)
 	_list_win.visible = picking_from_list
 	_foe_win.visible = menu == Menu.NONE or menu == Menu.TARGET
-	_help.visible = menu != Menu.NONE
+	_help.visible = menu != Menu.NONE and not _banner.visible
 	_cursor.visible = menu != Menu.NONE and menu != Menu.TARGET
 	_pointer.visible = menu == Menu.TARGET
 	_help_text.add_theme_color_override("font_color", WHITE)
@@ -1816,7 +1824,6 @@ func _show_menus() -> void:
 		var f := alive[target_index]
 		_pointer.position = _head(f, 30.0) - Vector2(30, 70)
 		_help_text.text = "%s   HP %d/%d" % [f.name, f.hp, f.max_hp]
-		_help.position.y = 650.0
 		return
 	if menu == Menu.COMMANDS or pip_window:
 		_cmd_win.size.y = 36.0 + commands.size() * ROW
@@ -1852,7 +1859,6 @@ func _show_menus() -> void:
 				help = Combat.DEFEND_HELP
 			"Run":
 				help = Combat.RUN_HELP if bool(group.get("can_run", true)) else "No running from this one."
-		_help.position.y = minf(650.0, _cmd_win.position.y - 85.0)
 		_cursor.reparent(_cmd_win, false)
 		_cursor.position = Vector2(14, 22 + cursor * ROW)
 		_help_text.text = help
@@ -1885,15 +1891,12 @@ func _show_menus() -> void:
 		var c := WHITE if can else GREY
 		_list_labels[i].add_theme_color_override("font_color", c)
 		_list_costs[i].add_theme_color_override("font_color", c)
-	# The list grows upward from the bottom of the screen, and the help line moves up out of its way.
+	# The list grows upward from the bottom of the screen, .
 	var tall := 34.0 + shown * ROW
 	_list_win.position.x = 20.0 if menu == Menu.FIREFLY else 320.0
 	_list_win.position.y = 1025.0 - tall
 	_list_win.size.y = tall
 	_list_win.queue_redraw()
-	_help.position.y = minf(650.0, _list_win.position.y - 85.0)
-	if pip_window:
-		_help.position.y = minf(_help.position.y, _cmd_win.position.y - 85.0)
 	_cursor.reparent(_list_win, false)
 	_cursor.position = Vector2(14, 22 + (sub_cursor - list_top) * ROW)
 	_help_text.text = rows[sub_cursor]["help"]
@@ -1903,6 +1906,7 @@ func _show_menus() -> void:
 
 ## Keeps the windows' numbers, gauges and status words up to date.
 func _refresh() -> void:
+	_help.visible = menu != Menu.NONE and not _banner.visible   # they share a place
 	_hp_text.text = "%d/%d" % [pip_hp, pip_max]
 	_fp_text.text = "%d/%d" % [pip_fp, fp_max]
 	_hp_bar.fraction = float(pip_hp) / pip_max
@@ -2112,6 +2116,8 @@ func _hover_firefly() -> void:
 	_ff_glow.position = Vector2(_ff_sprite.position.x, FIREFLY_AT.y - 60.0 + bob)
 	_ff_glow.scale = Vector2.ONE * (0.5 + 1.6 * k) * pulse * _ff_flare
 	_ff_glow.modulate.a = 0.12 + 0.6 * k
+	if _ff_lamp != null:
+		_ff_lamp.light_energy = 1.6 * k * pulse * _ff_flare
 	_ff_sprite.self_modulate = Color(1, 1, 1).lerp(Color(0.45, 0.45, 0.6), 1.0 if light <= 0 else 0.0)
 
 
@@ -2245,7 +2251,11 @@ func _auto_item(key: String) -> int:
 func _build() -> void:
 	_world = Node2D.new()
 	add_child(_world)
+	if not Combat.place.is_empty():
+		_stage = BattleStage.new(Combat.place)
+		add_child(_stage)
 	var bg := Sprite2D.new()
+	bg.visible = _stage == null
 	var backdrop := Combat.backdrop_for(Combat.return_to, String(group.get("backdrop", "")))
 	bg.texture = backdrop if backdrop else BG
 	bg.centered = true
@@ -2260,6 +2270,7 @@ func _build() -> void:
 	_world.add_child(bg)
 	_ground = Node2D.new()
 	_ground.draw.connect(_draw_ground.bind(_ground))
+	_ground.visible = _stage == null   # real shadows there
 	_world.add_child(_ground)
 
 	for f in foes:
@@ -2284,6 +2295,8 @@ func _build() -> void:
 	_world.add_child(_ff_glow)
 	_ff_sprite.visible = firefly
 	_ff_glow.visible = firefly
+	if _stage != null:
+		_stage_everybody()
 
 	_bubble = Sprite2D.new()
 	var rim := Gradient.new()
@@ -2392,10 +2405,11 @@ func _build() -> void:
 	_ff_time_bar.pulse_when_full = true
 	_ff_nodes = [rule, _ff_name, _ff_status, light_label, _light_text, _light_bar, time_label, _ff_time_bar]
 
-	# The command window opens over the enemy window, the list beside it, the help line above them.
-	_help = BattleWindow.make(Vector2(20, 650), Vector2(1100, 70))
+	# The command window opens over the enemy window, the list beside it. The help line is at the top, where the
+	# actions are named, so it never covers a foe.
+	_help = BattleWindow.make(Vector2(360, 24), Vector2(1200, 84))
 	_ui.add_child(_help)
-	_help_text = BattleWindow.text(_help, Vector2(30, 12), "", 32)
+	_help_text = BattleWindow.text(_help, Vector2(36, 18), "", 32)
 	_cmd_win = BattleWindow.make(Vector2(20, 735), Vector2(290, 290))
 	_ui.add_child(_cmd_win)
 	for i in 6:
@@ -2421,6 +2435,21 @@ func _build() -> void:
 	_end_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_end_win.visible = false
 	_show_menus()
+
+
+## On a road: everybody's model leaves its own little viewport and stands on the real ground.
+func _stage_everybody() -> void:
+	var foe_metres := RoadFoes.PIP_TALL / CombatFoeLive3D.PIP_UNITS
+	for f in foes:
+		_stage.add(f.live.take_out(), f.sprite, foe_metres)
+	_stage.add(_pip_live.take_out(), _pip_sprite, KartPip.SIZE)
+	var body := _stage.add(_ff_live.take_out(), _ff_sprite, foe_metres, true)
+	_ff_lamp = OmniLight3D.new()
+	_ff_lamp.light_color = Color(1.0, 0.75, 0.4)
+	_ff_lamp.omni_range = 9.0   # her own units
+	_ff_lamp.position.y = 1.2
+	body.add_child(_ff_lamp)
+	_stage.sync(Vector2.ZERO)
 
 
 ## One foe's 3D body, sprite and Stinky cloud.

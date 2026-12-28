@@ -115,6 +115,12 @@ func step(heading: Vector2, delta: float) -> void:
 	_ink_mat.set_shader_parameter("seed", boil)
 
 
+## Its model, to stand in a world of somebody else's (BattleStage). step() still moves it; its own viewport stops drawing.
+func take_out() -> Node3D:
+	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	return _pivot
+
+
 ## Plays a clip from the kit's shared set on a kit creature (looped ones loop, the rest hold their last frame).
 ## Does nothing for a plain model, whose motion is all squash and wobble.
 func play(clip: String) -> void:

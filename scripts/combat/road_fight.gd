@@ -1,23 +1,25 @@
 class_name RoadFight
 extends Node
-## A battle on top of the town (THE-276): the murk swirls in, the town stops and isn't drawn, TurnFight plays over it,
+## A battle on top of the town (THE-276): the murk swirls in, the town stops, TurnFight plays in it or over it,
 ## and it closes back to the same step. Nothing is loaded again. `await RoadFight.open(...)` gives how it ended.
 
 var battle: TurnFight
 
 
-static func open(tree: SceneTree, group: String, first := "") -> String:
+## With `place` ({"ground": Callable, "at": Vector2, "hide": Array[Node3D]}) it is fought there, in the town itself
+## (BattleStage), with the town's own Pip and foes out of the way; without one, over a painting.
+static func open(tree: SceneTree, group: String, first := "", place := {}) -> String:
 	if ScreenChanger.busy:
 		return ""
 	var fight := RoadFight.new()
 	fight.process_mode = Node.PROCESS_MODE_ALWAYS
 	tree.root.add_child(fight)
-	var result: String = await fight._play(group, first)
+	var result: String = await fight._play(group, first, place)
 	fight.queue_free()
 	return result
 
 
-func _play(group: String, first: String) -> String:
+func _play(group: String, first: String, place: Dictionary) -> String:
 	var tree := get_tree()
 	var scene := tree.current_scene
 	Combat.group = group
@@ -26,7 +28,10 @@ func _play(group: String, first: String) -> String:
 	Combat.lab = false
 	Combat.on_top = true
 	Combat.rumble(0.3, 0.6, 0.2)
+	Combat.place = place
 	var hidden: Array[CanvasLayer] = []
+	var away: Array[Node3D] = []
+	var was_cam := tree.root.get_camera_3d()
 	var had_music := is_instance_valid(Music._instance)
 	var mood := Music._instance.target if had_music else 0.0
 	var ended := [""]
@@ -37,14 +42,19 @@ func _play(group: String, first: String) -> String:
 				if layer.visible:
 					layer.visible = false
 					hidden.append(layer)
-		tree.root.disable_3d = true   # the town is kept, not drawn; the fighters have viewports of their own
-		var back := CanvasLayer.new()
-		back.layer = -1
-		var black := ColorRect.new()
-		black.color = Color.BLACK
-		black.set_anchors_preset(Control.PRESET_FULL_RECT)
-		back.add_child(black)
-		add_child(back)
+		if place.is_empty():
+			tree.root.disable_3d = true   # the town is kept, not drawn; the fighters have viewports of their own
+			var back := CanvasLayer.new()
+			back.layer = -1
+			var black := ColorRect.new()
+			black.color = Color.BLACK
+			black.set_anchors_preset(Control.PRESET_FULL_RECT)
+			back.add_child(black)
+			add_child(back)
+		for thing: Node3D in place.get("hide", []):
+			if thing.visible:
+				thing.visible = false
+				away.append(thing)
 		battle = (load(Combat.TURN_SCENE) as PackedScene).instantiate()
 		battle.fight_over.connect(func(r: String) -> void: ended[0] = r)
 		add_child(battle))
@@ -54,9 +64,15 @@ func _play(group: String, first: String) -> String:
 	var result: String = ended[0]
 	Combat.on_top = false
 	Combat.first = ""
+	Combat.place = {}
 	await ScreenChanger.swirl_through(func() -> void:
 		battle.free()
 		tree.root.disable_3d = false
+		if is_instance_valid(was_cam):
+			was_cam.make_current()
+		for thing in away:
+			if is_instance_valid(thing):
+				thing.visible = true
 		for layer in hidden:
 			if is_instance_valid(layer):
 				layer.visible = true
