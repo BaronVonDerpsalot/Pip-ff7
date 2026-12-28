@@ -79,6 +79,9 @@ func test_items_are_gathered_by_stop() -> void:
 			check(not seen.has(it["id"]), "%s is at two stops" % it["id"])
 			seen[it["id"]] = true
 	check(seen.size() == pending.size(), "%d items are at no stop" % (pending.size() - seen.size()))
+	var many: Array = [{"no": 242}, {"no": 239}, {"no": 224}, {"no": 226}, {"no": 229}]
+	check(ReviewList.numbers(many) == "242, 239, 224 +2", "a long stop's numbers: '%s'" % ReviewList.numbers(many))
+	check(ReviewList.numbers(many.slice(0, 2)) == "242, 239", "a short stop's numbers")
 	var here := {"chapter": "wk_arrive", "flags": {"lm_welcomed": true}, "at": [0, 0]}
 	check(ReviewList.covered({"chapter": "wk_arrive", "at": [10, 0]}, here), "a near item with less set up isn't here")
 	check(not ReviewList.covered({"chapter": "wk_arrive", "at": [200, 0]}, here), "a far item is here")

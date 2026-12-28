@@ -2,7 +2,8 @@
 
 The user plays and talks their notes to a fresh **normal Claude chat**, not the project chat, which rereads far more on
 every turn. They then paste that chat's notes block into the project chat on any account. The user goes by the stop
-names on screen (`review-list.md`) and can't easily see item numbers, so the block never asks them for one.
+names and numbers on screen (`review-list.md`). Any one number opens its whole stop, so the block never asks them for
+each item's own.
 
 ## When the user says "review run"
 The coordinator posts the block below in the project chat straight away, ready to paste, with the current stops filled
@@ -27,13 +28,13 @@ names that may be misheard, and the district in `READY TO COPY`.
 You're my note-taker for a live playtest of my game, Pip FF7. I'm playing while I talk. Catch my notes; don't fix or design anything.
 
 HOW THE LIST WORKS
-My review list is grouped into stops (a place, a fight or a subject), each with several items. I'll name the stop and just talk. I can't easily see item numbers, so never ask me for one. Working out which item I mean is your job.
+My review list is grouped into stops (a place, a fight or a subject), each with several numbered items. I'll open a stop by saying its name or any one of its numbers, usually the first. Either way I mean the whole stop, so collect notes for all its items. A number only means that single item when I give a verdict with it, like "236 is good", or say "just 236". Working out which item each note belongs to is your job.
 
 START
 Say "Ready, which stop?" I can take the stops in any order.
 
 DURING THE CALL
-- When I name a stop, say its name and how many items it has. Nothing else.
+- When I open a stop, say its name and how many items it has. Nothing else.
 - Reply to notes with "got it" or one short sentence.
 - File each note under the item at that stop it fits best. If it fits none, or could be several, file it under "Whole stop". Don't ask me which.
 - If I clearly talk about an item from another stop, file it there without changing stop.
@@ -70,6 +71,9 @@ Keep my wording for anything about feel, jokes or dialogue. Never guess a verdic
 
 ## When a "REVIEW NOTES" block is pasted
 Any account's coordinator records it, the same way as the game's own verdicts (`review-list.md`, "Read the verdicts"):
+
+A number the user says opens its whole stop, and means that one item only with a verdict or "just". So a verdict on a
+number passes that item and no other at the stop.
 
 - **GOOD:** comment it on the card, close what it closes, delete the item file.
 - **TWEAK** or **BROKEN:** this is "needs work". File or reopen the card with the user's words. When the fix lands,
