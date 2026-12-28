@@ -18,6 +18,11 @@ add_child(RoadFoes.new(self, [{"at": Vector2(x, y), "radius": 14.0}, ...]))
 - Stepping onto the road fills Pip up, puts Firefly with him, brings beaten foes back and autosaves at the gate. Autosaves then wait until he is off it.
 - `RoadFight.open(tree, group, first)` works from anywhere that has a town to stop: it pauses the tree and stops drawing 3D, then puts both back.
 
+The Strand road has them (`strand_road.gd`, from its map's `clearings()`), except under `-- --check`. Review item 241 drops Pip just before the first.
+
+## On the phone
+A `--only` build of Tidesend (`delivery.md`) also needs `'data/battle/*' 'data/battle/foes/*' 'data/battle/groups/*' 'assets/creatures/murk_blob/*' 'assets/combat/backdrops/marsh/*'`. Not yet tried in a build.
+
 ## Probe
 ```
 godot --headless --fixed-fps 60 --path . res://scratch/road_fights/check.tscn

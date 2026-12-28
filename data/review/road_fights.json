@@ -1,0 +1,23 @@
+{
+	"no": 241,
+	"who": "me",
+	"title": "Fights on the Strand road",
+	"look": [
+		"You start just before the first clearing: walk on and a murk blob comes for you. Is the fight worth having?",
+		"Past it, creep by the sleepers (Run off) or run into them. Fart as you touch one to go first.",
+		"Do three lots of foes feel right, and does being hurt from the last one matter?"
+	],
+	"pr": 0,
+	"card": "THE-276",
+	"added": "2026-12-28",
+	"order": 10,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			56,
+			38
+		],
+		"heading": 1.91
+	}
+}

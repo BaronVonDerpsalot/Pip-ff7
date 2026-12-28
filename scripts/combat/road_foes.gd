@@ -153,7 +153,8 @@ func _reset(f: Dictionary) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if town == null or not bool(town.get("built")) or bool(town.get("asleep")):
+	# A district being built next door is built and awake for a moment, but only Pip's own has the camera.
+	if town == null or not bool(town.get("built")) or bool(town.get("asleep")) or not (town.get("cam") as Camera3D).current:
 		return
 	if not _on:
 		_arrive()

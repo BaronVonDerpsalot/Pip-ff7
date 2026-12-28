@@ -23,6 +23,8 @@ const TRYOUT := "user://saves_tidesend/"
 
 static var _kept := {}           ## the player's own run and save folder, put back on the way out
 static var _again := false       ## this scene is only starting over
+static var start_district := ""  ## set by the review list: open in this district, on its sandbox saves rather than the try-out ones
+static var _reviewing := false
 
 var here: Node3D                 ## the district Pip is in
 var here_id := ""
@@ -43,10 +45,15 @@ var _probe := not RendererRelaunch.players_run()   ## a check or pictures: nothi
 func _ready() -> void:
 	process_physics_priority = 100   # after the districts: what is moved here has settled by the next step
 	_maps = JSON.parse_string(FileAccess.get_file_as_string(JOINS))
-	if not _probe:
+	var asked := start_district
+	start_district = ""
+	_reviewing = asked != "" or (_reviewing and SaveGame.folder == ReviewList.SANDBOX)
+	if not _probe and not _reviewing:
 		_try_out()
 	var spot := SaveGame.take_arrival(scene_file_path)
 	here_id = String((GameState.towns.get(KEY, {}) as Dictionary).get("at", FIRST))
+	if asked != "":
+		here_id = asked
 	if not (_maps["districts"] as Dictionary).has(here_id):   # a save from a district that has gone since
 		here_id = FIRST
 		spot = {}
