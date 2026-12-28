@@ -2,7 +2,7 @@
 
 How a region's 3D world is made from the map board, and how to change it. The Lantern Market test's own notes (sizes, streaming, gotchas) are in `lantern-market-3d.md`; they all still hold, because the builder is that test's machinery.
 
-Starting a new region? This is step 4 of `build-a-part.md`; do the steps before it first.
+Starting a new region? Read `build-a-part.md` first: The Divide was drawn on `town-map.md` instead, and step 6 says what is still to settle between the two.
 
 ## The pieces
 - `tools/map_board/specs/<region>.json`: the board's scene spec (districts, centre and tails, joins, gates, overworld roads; each scene's shot, kind, env and props). Written as in `region-specs.md`.
