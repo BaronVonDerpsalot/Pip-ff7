@@ -250,6 +250,64 @@ Tad: To keep.
 (Tad doesn't say a word. He takes the blanket off the bed, and puts it over him.)
 (He turns the lamp down. He doesn't turn it off.)
 
+# --- Day 2: the bed (agreed by the user on 2026-12-28) ------------------------------------------------------------------
+
+== dv_tad_floor
+# The morning after dv_tad_bed.
+Tad: How was the floor?
+Pip [happy]: It's the best floor I've ever been on!
+Tad: Thank you. I laid it myself.
+
+== dv_tad_shelf
+# The same morning.
+(There's a real shelf on the wall next to Pip's bed.)
+Tad: Now that one really is a shelf, Miss Firefly. It's for you.
+(There's a cushion on it, the size of a biscuit.)
+(Firefly glows so brightly that Tad has to look away.)
+Firefly: ...It's a good shelf.
+
+== dv_tad_ceiling
+# That evening, only if Pip hit the ceiling on the big bed in Wickwater (flag room_visitor_bonked).
+Pip [happy]: I've been on a big bed before. I hit the ceiling.
+Tad: Then I'm glad I built this one low.
+
+== dv_tad_supper
+Tad: First time I flew over town, my scarf caught on the Archduke's flagpole. I went round it eleven times.
+Pip [happy]: What did the Archduke do?
+Tad: He saluted. Every time.
+Pip [surprised]: How did you get down?
+Tad: The flagpole came with me.
+
+== dv_tad_bell
+# The second night. Pip tries the bed. He rests his eyes, leaf up: he never sleeps.
+(Pip climbs onto the bed. He sits on the very edge of it.)
+Pip [worried]: What time's the bell?
+Tad: What bell would that be?
+Pip [worried]: The getting-up bell. At the Mouldworks it rang when it was still dark. There isn't one outside. That's why I go outside.
+(Tad takes a moment.)
+Tad: There's no bell here, Young Master Pip. You get up when you're done.
+Pip [neutral]: Done with what?
+Tad: Restin' your eyes.
+(Pip lies down. A leaf comes down, and he puffs it back up again.)
+
+== dv_tad_reeds
+# Very quietly, once Pip's eyes are shut.
+Firefly: Nobody's ever made him a bed before.
+Tad: I was an egg in some reeds, Miss Firefly. Then somebody made me one. You don't forget it.
+
+== dv_tad_rested
+# The next morning.
+(It's light. It's been light for hours.)
+Pip [surprised]: Nobody rang anything!
+Tad: How did you sleep?
+Pip [happy]: I didn't! I was resting my eyes.
+Tad: I never saw a pair of eyes so rested.
+
+== dv_tad_checking
+# Any time he goes back to his bed.
+(Pip gets in. It's still exactly his size.)
+Pip [happy]: Just checking.
+
 # --- Day 4: the lamp (agreed by the user on 2026-12-28) -----------------------------------------------------------------
 # After supper, the night Tad has let Pip hold the stick. The lamp is the one that's lit in the window every night. The three steps come
 # back at the goodbye (docs/plans/pilot-mentor.md, "How capable he is"). The club is what Pip was hit with in the first game.
