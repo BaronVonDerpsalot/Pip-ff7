@@ -29,6 +29,10 @@ var spell := false
 var freed := false
 ## Its knockout is playing (or has played), so it isn't started twice.
 var fainting := false
+## How ill Pip's farts have made it: the health they have taken, as a share of all it had. The green and the bloat follow it.
+var sick := 0.0
+var _green := 0.0
+var gag := 1.5
 ## Where it stands (feet), how big it is drawn, and which way it faces.
 var at := Vector2.ZERO
 var draw_scale := 1.45

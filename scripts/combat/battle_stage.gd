@@ -18,6 +18,7 @@ const ROUND_AIM := -0.2      ## looking at this height, so he is in the top half
 const ROUND_SWAY := 24.0     ## and degrees it drifts to either side
 const PX_PER_M := 330.0      ## at Pip, for turning a shake in pixels into one in metres
 
+var cloud: FluidFartCloud    ## one for the whole fight, made while the murk still covers the screen
 var cam: Camera3D            ## the one that is seen through: it leans in and swings round
 var eye: Camera3D            ## where it starts from and comes back to. Everybody's place is worked out from here
 var focus := CENTRE          ## the spot on the screen it leans in on, which stays where it is on the screen
@@ -46,6 +47,8 @@ func _init(place: Dictionary) -> void:
 	cam.fov = FOV
 	cam.far = 900.0
 	add_child(cam)
+	cloud = FluidFartCloud.new()
+	add_child(cloud)
 
 
 func _ready() -> void:
@@ -174,8 +177,15 @@ func lift(metres: float, sprite: Sprite2D) -> void:
 	_lifts[sprite] = metres
 
 
+## A fart from `metres` above the ground at the screen's `from`, at the middle of what stands at `to`, `tall` metres high.
+func fart(from: Vector2, metres: float, to: Vector2, tall: float, size: float, dyes: Array[Color], jet: float) -> void:
+	var at := on_ground(from) + Vector3.UP * metres
+	var way := on_ground(to) + Vector3.UP * tall * 0.5 - at
+	cloud.let_fly(at, way.normalized(), size, dyes, jet, 0.7)
+
+
 ## A blob goes off: bits of it fly, and what is left lies on the ground a while.
-func burst(px: Vector2, tall: float, colour: Color) -> void:
+func burst(px: Vector2, tall: float, colour: Color, more := 1.0) -> void:
 	var at := on_ground(px)
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = colour
@@ -191,7 +201,7 @@ func burst(px: Vector2, tall: float, colour: Color) -> void:
 	bits.position = at + Vector3.UP * tall * 0.45
 	bits.one_shot = true
 	bits.explosiveness = 1.0
-	bits.amount = 26
+	bits.amount = int(26 * more)
 	bits.lifetime = 0.9
 	bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	bits.emission_sphere_radius = tall * 0.3
@@ -199,13 +209,13 @@ func burst(px: Vector2, tall: float, colour: Color) -> void:
 	bits.spread = 80.0
 	bits.gravity = Vector3.DOWN * 11.0
 	bits.initial_velocity_min = 1.8
-	bits.initial_velocity_max = 4.6
+	bits.initial_velocity_max = 4.6 * more
 	bits.scale_amount_min = 0.06
 	bits.scale_amount_max = 0.24
 	add_child(bits)
 	bits.emitting = true
 	bits.finished.connect(bits.queue_free)
-	for i in 6:
+	for i in int(6 * more):
 		var out := Vector2.from_angle(TAU * i / 6.0 + randf() * 0.8) * randf_range(0.25, 0.9) * tall
 		var here := Vector2(at.x, at.z) + (out if i > 0 else Vector2.ZERO)
 		var wide := tall * (0.9 if i == 0 else randf_range(0.2, 0.42))

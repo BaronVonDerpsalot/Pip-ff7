@@ -1,0 +1,28 @@
+{
+	"no": 254,
+	"who": "me",
+	"stop": "road",
+	"ask": "fights",
+	"new": true,
+	"title": "Toot, as a show",
+	"look": [
+		"Pick Fart, then Toot. A gold ring closes on Pip in the air: press Talk (A) as it meets the white one. Is it easy to read, and is it fun?",
+		"Do one bang on, one a bit off, and one with no press at all. Do the three feel different enough?",
+		"Keep farting on the same foe. It goes green, gags, and bursts green in the end. Sick enough?",
+		"Too fiddly? Options, Timing a fart, has a roomier ring or none.",
+		"The other farts are still plain puffs. Should they each get a show like this one?"
+	],
+	"pr": 921,
+	"card": "THE-153",
+	"added": "2026-12-28",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			56,
+			38
+		],
+		"heading": 1.91
+	}
+}

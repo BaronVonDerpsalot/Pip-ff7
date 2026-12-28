@@ -32,6 +32,15 @@ const MURK := Color(0.3, 0.14, 0.4)   ## what a blob is full of
 const PIP_FACING := Vector2(-0.8, 0.6)
 ## Firefly hovers up and to the left of Pip.
 const FIREFLY_AT := Vector2(1245, 600)
+## Toot's jump: how far to the side of the foe he hangs, in pixels, and how high, in metres.
+const TOOT_OFF := 150.0
+const TOOT_UP := 0.5
+## The cloud beside the one he lets go in town, and the seconds it pours for, by how the tap went.
+const CLOUD_SIZE := {"perfect": 1.15, "good": 0.68, "miss": 0.26}
+const CLOUD_JET := {"perfect": 0.75, "good": 0.5, "miss": 0.18}
+## A foe sick to the back teeth: its paint is multiplied by this.
+const SICK_GREEN := Color(0.9, 3.4, 0.35)
+const BILE := Color(0.42, 0.72, 0.12)
 ## Where the foes stand, by how many there are, back to front (so they're drawn in that order), and how much
 ## smaller they're drawn in a crowd.
 const FOE_SLOTS := {
@@ -133,6 +142,8 @@ var _show_card := false     ## the next explanation gets its card even if he has
 var _opening_move := ""     ## a review item's: the first foe to move does this, and it lands
 var _world: Node2D
 var _lens: Node2D            ## round _world: follows the stage's camera as it leans in
+var _flatten := -0.3         ## how flat the next hit squashes a foe
+var _ring: FartRing          ## the timed tap, while there is one
 var _stage: BattleStage      ## the real place the fight stands in, or null over a painting
 var _ground: Node2D
 var _bubble: Sprite2D
@@ -238,6 +249,8 @@ func _process(delta: float) -> void:
 	_pip_live.fight_pose().braced = defending and _pip_gait == "idle" and not pip_down
 	for f in foes:
 		f.live.step(f.facing, delta)
+		if _stage != null:
+			_look_sick(f, delta)
 		f.stink_fx.emitting = f.stinky > 0.0 and f.alive()
 	_bubble.visible = bubble > 0.0
 	_bubble.modulate.a = 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.006)
@@ -389,7 +402,7 @@ func _tick_statuses(delta: float) -> void:
 			if f.stink_tick <= 0.0:
 				f.stink_tick = Combat.STINKY_TICK
 				var r := Combat.STINKY_DMG
-				_hurt_foe(f, randi_range(r.x, r.y), Color(0.75, 0.95, 0.45), false)
+				_sicken(f, randi_range(r.x, r.y), Color(0.75, 0.95, 0.45), false)
 
 
 func _run_next() -> void:
@@ -408,6 +421,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("talk"):
 			get_viewport().set_input_as_handled()
 			_confirmed.emit()
+		return
+	if is_instance_valid(_ring) and _ring.grade == "" and event.is_action_pressed("talk"):
+		get_viewport().set_input_as_handled()
+		_ring.tap()
 		return
 	if over or Combat.autopilot:
 		return
@@ -732,8 +749,11 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 		aim = t.at
 	elif mode == "all":
 		aim = _middle_of_foes()
-	var grade := await _fart_timing(f)
-	await _fart_at(mode != "self", colour, float(Combat.GRADE_CLOUD[grade]), true, aim)
+	var grade := "good"
+	if _stage != null and id == "toot":
+		grade = await _toot(t, power)
+	else:
+		await _fart_at(mode != "self", colour, float(Combat.GRADE_CLOUD[grade]), true, aim)
 	limit = minf(limit + float(Combat.GRADE_LIMIT[grade]), 1.0)
 	if grade != "good":
 		_float(PIP_AT + Vector2(0, -380), grade.capitalize() + "!", GOLD if grade == "perfect" else GREY, 44)
@@ -753,12 +773,110 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 	_end_announce()
 
 
-## The timing hook (THE-152): a fart move is an animation with a hold at its peak, and a timed tap during the
-## hold grades it "perfect", "good" or "miss". The grade scales the damage (Combat.graded), the cloud's size and
-## the Limit bar, and reaches whatever plays the effect (`_fart_at`). Until the animations and the tap exist
-## every fart is "good"; the Options setting that turns timing off will make it so on purpose.
-func _fart_timing(_fart: Dictionary) -> String:
-	return "good"
+## Toot, on a road: he runs in, spins, jumps, stops at the top of it with his back to them, and lets go downwards when the player
+## says so. Gives back how well that was timed, as the cloud arrives; he flies home by himself.
+func _toot(t: BattleFoe, power: bool) -> String:
+	if int(GameSettings.value("fart_tap")) != 2 and Combat.first_time("tap"):
+		_end_announce()
+		await _card(BattleData.status("tap"))
+	var pose := _pip_live.fight_pose()
+	var over := t.at + Vector2(TOOT_OFF, 6.0)
+	_pip_heading = (over - PIP_AT).normalized()
+	_pip_gait = "run"
+	await _move(_pip_sprite, over + Vector2(230, 20), 0.36)
+	# Twice round on the way up, and still at the top.
+	_pip_gait = "idle"
+	var turn_speed := _pip_live.turn_speed
+	_pip_live.turn_speed = 60.0
+	_end_announce()   # its name is across the sky, where he is going
+	var from := _pip_heading.angle()
+	var to := Vector2(0.92, 0.12).angle() + TAU * 2.0
+	var up := create_tween().set_parallel()
+	up.tween_property(_pip_sprite, "position", over, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	up.tween_method(func(k: float) -> void:
+		_stage.lift(k * TOOT_UP, _pip_sprite), 0.0, 1.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	up.tween_method(func(k: float) -> void:
+		_pip_heading = Vector2.from_angle(lerpf(from, to, k)), 0.0, 1.0, 0.46).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await _pause(0.3)
+	pose.hanging = true
+	if _pip_live.face != null:
+		_pip_live.face.flash(&"puffed", 1.6)
+	await up.finished
+	var grade := await _timed_tap(_stage.over(over, TOOT_UP + 0.5))
+	pose.hanging = false
+	pose.play(&"let_go")
+	_pip_live.turn_speed = turn_speed
+	var dyes := _dyes_of(grade, power)
+	_stage.fart(over + Vector2(-26, 0), TOOT_UP + 0.28, t.at, float(t.data["size"]["height"]) * RoadFoes.PIP_TALL,
+			float(CLOUD_SIZE[grade]) * (1.25 if power else 1.0), dyes, float(CLOUD_JET[grade]))
+	_fart_sound(grade)
+	if _pip_live.face != null:
+		_pip_live.face.flash(&"worried" if grade == "miss" else &"happy", 1.4)
+	if grade == "miss":
+		Combat.rumble(0.3, 0.2, 0.2)
+	else:
+		Combat.rumble(0.9, 1.0, 0.7 if grade == "perfect" else 0.4)
+		_shake_world(16.0 if grade == "perfect" else 7.0, 0.35)
+	_toot_home(over, grade)
+	await _pause(0.16)
+	_flatten = {"perfect": -0.62, "good": -0.48, "miss": -0.1}[grade]
+	return grade
+
+
+## The fart throws him back to his place, the harder the better it was. A poor one only lets him down.
+func _toot_home(over: Vector2, grade: String) -> void:
+	var high: float = {"perfect": 1.0, "good": 0.45, "miss": 0.0}[grade]
+	var back := create_tween()
+	if grade == "miss":
+		back.tween_method(func(k: float) -> void: _stage.lift(TOOT_UP * (1.0 - k * k), _pip_sprite), 0.0, 1.0, 0.3)
+		back.tween_callback(func() -> void: _pip_live.fight_pose().play(&"reel"))
+		back.tween_interval(0.35)
+		back.tween_callback(func() -> void:
+			_pip_heading = (PIP_AT - over).normalized()
+			_pip_gait = "run")
+		back.tween_property(_pip_sprite, "position", PIP_AT, 0.4)
+	else:
+		var secs := 0.62 if grade == "perfect" else 0.5
+		back.tween_property(_pip_sprite, "position", PIP_AT, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		back.parallel().tween_method(func(k: float) -> void:
+			_stage.lift(TOOT_UP * (1.0 - k * k) + sin(k * PI) * high * 0.35, _pip_sprite), 0.0, 1.0, secs)
+	back.tween_callback(func() -> void:
+		_stage.lift(0.0, _pip_sprite)
+		_pip_gait = "idle"
+		_pip_heading = PIP_FACING)
+
+
+## The ring closes on `at` and the player taps. The setting widens it or does without; a fight that plays itself is always "good".
+func _timed_tap(at: Vector2) -> String:
+	var setting := int(GameSettings.value("fart_tap"))
+	if setting == 2:
+		await _pause(0.35)
+		return "good"
+	_ring = FartRing.new()
+	_ring.position = at
+	_ring.wide = setting == 1
+	_ring.auto = "good" if Combat.autopilot else ""
+	_world.add_child(_ring)
+	return await _ring.done
+
+
+func _dyes_of(grade: String, power: bool) -> Array[Color]:
+	if power:
+		return [Color(1.0, 0.25, 0.1), Color(1.0, 0.6, 0.1), Color(0.8, 0.1, 0.2)]
+	if grade == "perfect":
+		return [Color(1.0, 0.2, 0.75), Color(0.2, 1.0, 0.4), Color(0.25, 0.6, 1.0), Color(1.0, 0.85, 0.1), Color(0.6, 1.0, 0.1)]
+	return FluidFartCloud.GREENS
+
+
+func _fart_sound(grade: String) -> void:
+	var p := AudioStreamPlayer.new()
+	p.stream = PipSounds.fart_stream()
+	p.bus = GameSettings.bus("Effects")
+	p.pitch_scale = {"perfect": 0.72, "good": 1.0, "miss": 1.7}[grade]
+	p.volume_db = {"perfect": 3.0, "good": 0.0, "miss": -8.0}[grade]
+	add_child(p)
+	p.play()
+	p.finished.connect(p.queue_free)
 
 
 ## What a fart does to one foe it reaches, at `grade`.
@@ -767,9 +885,9 @@ func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0) -
 	var effect := String(fart["effect"])
 	match effect:
 		"damage":
-			_hurt_foe(f, roundi(Combat.graded(randi_range(r.x, r.y), grade) * mult))
+			_sicken(f, roundi(Combat.graded(randi_range(r.x, r.y), grade) * mult))
 		"stink":
-			_hurt_foe(f, roundi(Combat.graded(randi_range(r.x, r.y), grade) * mult))
+			_sicken(f, roundi(Combat.graded(randi_range(r.x, r.y), grade) * mult))
 			f.stinky = Combat.STINKY_TIME
 			f.stink_tick = Combat.STINKY_TICK
 			_float(_head(f, 80.0), _called("stinky") + "!", Color(0.75, 0.95, 0.45), 40)
@@ -777,7 +895,7 @@ func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0) -
 				await _pause(0.5)
 				await _explain("foe_stinky")
 		"squeak":
-			_hurt_foe(f, roundi(Combat.graded(randi_range(r.x, r.y), grade) * mult))
+			_sicken(f, roundi(Combat.graded(randi_range(r.x, r.y), grade) * mult))
 			if f.ready_move != "":
 				f.ready_move = ""
 				f.atb = 0.0
@@ -802,6 +920,31 @@ func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0) -
 			await _break_spell(f)
 		else:
 			_float(_head(f, 140.0), "Its eyes flicker…", Color(0.8, 0.6, 1.0), 36)
+
+
+## A fart's damage: it hurts, and it makes the foe that much greener (on a road, `_look_sick`).
+func _sicken(f: BattleFoe, dmg: int, colour := WHITE, wakes := true) -> void:
+	f.sick = minf(f.sick + float(dmg) / f.max_hp, 1.0)
+	_hurt_foe(f, dmg, colour, wakes)
+
+
+## The greener it is, the more it swells and sways, and now and then it nearly brings something up.
+func _look_sick(f: BattleFoe, delta: float) -> void:
+	f._green = move_toward(f._green, f.sick, delta * 0.9)
+	if f._green <= 0.0 or f.fainting:
+		return
+	var k := smoothstep(0.0, 0.85, f._green)
+	f.sprite.self_modulate = Color.WHITE.lerp(SICK_GREEN, k)
+	f.live.wobble = 1.0 + 1.6 * k
+	f.gag -= delta
+	if f.gag <= 0.0 and f.alive() and f.sick > 0.3 and not _busy:
+		f.gag = randf_range(2.2, 4.0)
+		var heave := create_tween()
+		for i in 2:
+			heave.tween_property(f.live, "squash", -0.2, 0.14)
+			heave.tween_property(f.live, "squash", 0.24, 0.12)
+		heave.tween_property(f.live, "squash", 0.0, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		_puff(_head(f), Vector2(0.4, -1), Color(BILE, 0.7), 6, 150.0, 25.0)
 
 
 ## Feed: Pip lets one go toward Firefly, and she gobbles the FP up as Light.
@@ -1378,8 +1521,9 @@ func _hurt_foe(f: BattleFoe, dmg: int, colour := WHITE, wakes := true) -> void:
 		_foe_faint(f)
 		return
 	var t := create_tween()
-	t.tween_property(f.live, "squash", -0.3, 0.06)
-	t.tween_property(f.live, "squash", 0.0, 0.3).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	t.tween_property(f.live, "squash", _flatten, 0.06)
+	t.tween_property(f.live, "squash", 0.0, 0.3 if _flatten > -0.4 else 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	_flatten = -0.3
 
 
 ## `wakes`: a real hit wakes him and snaps him out of a trance; Stinky's ticks don't.
@@ -1488,13 +1632,13 @@ func _foe_faint(f: BattleFoe) -> void:
 ## A blob has no way to fall over: it swells, shivers and goes off.
 func _foe_bursts(f: BattleFoe) -> void:
 	var t := create_tween()
-	t.tween_property(f.sprite, "scale", f.sprite.scale * 1.28, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(f.sprite, "scale", f.sprite.scale * (1.28 + 0.4 * f.sick), 0.3 + 0.35 * f.sick).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for i in 6:
 		t.parallel().tween_property(f.live, "squash", 0.14 if i % 2 == 0 else -0.14, 0.05).set_delay(i * 0.05)
 	await t.finished
 	f.sprite.visible = false
 	var tall := float(f.data["size"]["height"]) * RoadFoes.PIP_TALL
-	_stage.burst(f.at, tall, MURK)
+	_stage.burst(f.at, tall, MURK.lerp(BILE, smoothstep(0.2, 0.8, f.sick)), 1.0 + f.sick)
 	_shake_world(14.0, 0.3)
 	Feel.rumble(&"heavy")
 
@@ -2275,6 +2419,8 @@ func _fart_at(at_foe: bool, colour: Color, size := 1.0, turn_back := true, aim :
 	# The fart comes out at frame 8 of pip_fart (as Pip.fart_release_at).
 	await _pause(8.0 / 24.0)
 	var from := PIP_AT + Vector2(-50, -110)
+	if _stage != null:
+		_fart_sound("good")
 	if at_foe:
 		_puff(from, dir, colour, int(60 * size), 900.0 * size, 25.0)
 	else:
