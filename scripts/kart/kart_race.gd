@@ -54,6 +54,7 @@ var _quiet := 0.0
 var _hits := {}
 var _tide_due := 0.0
 var _place_label: Label
+var _map: KartMap
 var _talk: Label
 var _won_label: Label         ## what he has won for the garage
 var _talk_left := 0.0
@@ -510,6 +511,7 @@ func _places() -> void:
 	for i in by.size():
 		by[i].place = i + 1
 	_place_label.text = BarrowRace.ordinal(me.place)
+	_map.queue_redraw()
 
 
 func _remark(r: Racer, what: String, at_once := false) -> void:
@@ -588,6 +590,11 @@ func _build_more_hud() -> void:
 	_talk = _label(_hud.get_parent() as Control if _hud.get_parent() is Control else _hud, 42, Rect2(260, 312, 1400, 110))
 	if _talk.get_parent() == _hud:   # it is still wanted beside the card at the end
 		_talk.reparent(_hud.get_parent(), false)
+	_map = KartMap.new()
+	_map.position = Vector2(1590, 420)
+	_map.size = Vector2(270, 270)
+	_map.race = self
+	_hud.add_child(_map)
 	_won_label = _label(_card, 44, Rect2(260, 120, 1400, 70))
 	_won_label.add_theme_color_override("font_color", Color(1.0, 0.83, 0.45))
 	_charge_fill = ColorRect.new()

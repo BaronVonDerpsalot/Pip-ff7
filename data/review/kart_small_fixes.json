@@ -1,0 +1,17 @@
+{
+	"no": 247,
+	"who": "me",
+	"stop": "divide_race",
+	"first": 9,
+	"title": "A map of the lap, and Pip gets out to see the seat",
+	"look": [
+		"Race once. Does the small map on the right help, or is it in the way?",
+		"The first time Pip keeps a kart in Tad's garage he now stands beside it to look in the seat. Does that read?"
+	],
+	"card": "THE-359",
+	"added": "2026-12-28",
+	"order": 26,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn"
+	}
+}

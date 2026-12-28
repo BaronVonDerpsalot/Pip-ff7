@@ -2,6 +2,11 @@ extends "res://scripts/towns/the_divide.gd"
 ## Pictures of the garage: xvfb-run ... --fixed-fps 60 res://scratch/kart/garage.tscn -- <dir>   Outside, the choosing, and the talk about the seat.
 
 
+## The doors are shut until Tad has landed and measured him (THE-362); this looks at the garage, not the story.
+func tad_home() -> bool:
+	return true
+
+
 func _ready() -> void:
 	super()
 	_auto = true
