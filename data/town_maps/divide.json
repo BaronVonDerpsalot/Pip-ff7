@@ -61,7 +61,7 @@
   {"id":"xQuay","kind":"exit","name":"Bell Quay","x":230,"y":36},
   {"id":"xStrand","kind":"exit","name":"Strand","x":230,"y":154},
   {"id":"xMarket","kind":"exit","name":"Market","x":150,"y":250},
-  {"id":"b0","kind":"building","name":"Toll hut","x":32,"y":208,"w":8,"d":7,"a":-50},
+  {"id":"b0","kind":"building","name":"Toll hut","x":45.5,"y":206,"w":8,"d":7,"a":96,"fixed":true},
   {"id":"b1","kind":"building","name":"Winch house","x":114,"y":198,"w":13,"d":8,"a":2},
   {"id":"b2","kind":"building","name":"Ferryman's hut","x":90,"y":183,"w":6,"d":5,"a":60}
  ],

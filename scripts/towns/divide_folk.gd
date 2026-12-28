@@ -266,7 +266,7 @@ func _landing() -> void:
 	# the toll hut's counter, in front of its door
 	var hut := {}
 	for d in (town.get("_houses") as PlankHouses).doors:
-		if hut.is_empty() or (d["at"] as Vector3).distance_to(Vector3(32, 1.4, 208)) < (hut["at"] as Vector3).distance_to(Vector3(32, 1.4, 208)):
+		if hut.is_empty() or (d["at"] as Vector3).distance_to(Vector3(45.5, 1.4, 206)) < (hut["at"] as Vector3).distance_to(Vector3(45.5, 1.4, 206)):
 			hut = d
 	var out: Vector2 = hut["out"]
 	var door := Vector2(hut["at"].x, hut["at"].z)
