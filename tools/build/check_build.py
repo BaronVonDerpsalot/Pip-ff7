@@ -30,6 +30,7 @@ ALLOWED = [
     ("scripts/playthrough.gd", r"scenes/overworld_.*"),         # Rough run, hidden while the gate is on
     ("lines/playthrough_map.txt", r"scenes/overworld_.*"),
     ("lines/quests.txt", r"scenes/screens/.*"),                 # where the old mole quest was given; a label only
+    ("scripts/combat/combat.gd", r"scenes/combat/battle_lab.tscn"),  # the test bench, opened from the debug menu
     ("scripts/villager.gd", r"scenes/screens/wick/.*"),         # the editor's preview
     ("scripts/fakeout/fakeout.gd", r"scenes/screens/marsh.tscn"),  # release.json's start replaces it
 ]
