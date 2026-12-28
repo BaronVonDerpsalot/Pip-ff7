@@ -123,6 +123,7 @@ Driving, then boats, then flying. He counts them himself ("lesson one") whicheve
 - **Pip makes the runway.** He drains the far channel, and its flat bed is long enough to take off from. The cousins argue about which of them opened it. (That argument at the far sluice is already in the road plan.)
 - He gives Pip his flight jacket and the map, with the corner unfolded, and tells him the truth about it. He gives him the garage key as well, so Pip can still build and race whenever he comes back.
 - **Pip flies out himself,** with Firefly, and nobody in the back seat telling him what to do. It's the first time every lesson counts.
+- **Idea, for later (2026-12-28): this flight as a music video she plays.** Pip flies over something beautiful with a song on and nothing to do but fly. The user loved it. It's on THE-47 with the other music video ideas.
 - They come down in the first hedge past the mud. The plane stays in it, so the rest of the road to Tendwell is still walked, and she can't fly over the rest of the game.
 
 ## After that
