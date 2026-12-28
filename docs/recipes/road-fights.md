@@ -29,8 +29,11 @@ The Strand road has them (`strand_road.gd`, from its map's `clearings()`), excep
 - Two cameras: `eye` never moves and every place is worked out from it, `cam` is the one seen through. `lean`, `punch` and `lean_back` go straight for a spot on the screen, which stays put, and `lens()` gives the flat layer the same zoom, so puffs and numbers stay on the fighters. Screen shake off turns it off. `swing_round` is the win: `cam` leaves for the front of Pip, the flat layer fades, and the windows move to the bottom half.
 - Pip's `reel`, `duck`, `butt` and `braced` are `PipFightPose`, bent on top of his clip like `PipTalkPose`; his dance is the gait `dance`. Whether a blow lands is rolled before it starts, so whoever is missed can get out of the way.
 - A foe that lunges leaps all the way to Pip here (`_leap_at`, height by `BattleStage.lift`); over a painting it still lunges its `reach`. Blobs (foes with no kit model) burst when beaten.
+- Toot is a show here (`TurnFight._toot`): in, two spins, up, a hold with the ring (`FartRing`, pressed with `talk`), the fart, and he is blown home. The grade sets the damage (`Combat.GRADE_DAMAGE`), the cloud's size, colours and sound (`CLOUD_SIZE`, `CLOUD_JET`, `_dyes_of`, `_fart_sound`) and a little Limit. "Timing a fart" in Options widens the ring or does without. Every other fart is still a puff and always "good"; the next show is another function like `_toot`.
+- The cloud is the town's own `FluidFartCloud`, let go with `let_fly` (its own way, colours and size). `BattleStage` makes one while the murk still covers the screen, because building one is a hitch.
+- `BattleFoe.sick` is the share of a foe's health that farts have taken. `_look_sick` turns it greener, wobblier and gaggier from that, and a foe that bursts bursts as green and as big as it was sick.
 - `RoadFight.here(scene)` gives a `place` where Pip stands, if the ground is flat for five metres round; the debug menu's fight uses it.
-- Pictures and checks of one clearing: `scratch/road_fights/in3d.tscn -- --only=1 --pics=/tmp/in3d`; `--end=ran` or `--end=lost` leaves it that way. The debug menu's fight: `scratch/road_fights/debug_here.tscn`.
+- Pictures and checks of one clearing: `scratch/road_fights/in3d.tscn -- --only=1 --pics=/tmp/in3d`; `--end=ran` or `--end=lost` leaves it that way. The debug menu's fight: `scratch/road_fights/debug_here.tscn`. Toot, timed and checked: `scratch/road_fights/toot.tscn -- --only=1 --tap=perfect --pics=/tmp/toot` (or `good`, `miss`, `off`).
 
 ## On the phone
 A `--only` build of Tidesend (`delivery.md`) also needs `'data/battle/*' 'data/battle/foes/*' 'data/battle/groups/*' 'assets/creatures/murk_blob/*' 'assets/combat/backdrops/marsh/*'`. Not yet tried in a build.
@@ -43,6 +46,8 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_comp
 It runs on the grey stand-in district and ends with ten crossings of all three fights, health carried. On 2026-12-28 the autopilot won all thirty, with 33 to 64 of 72 health left.
 
 ## Gotchas
+- (2026-12-28) A probe that quits in the middle of a road fight aborts on the way out ("corrupted size vs. prev_size"). It did so before the farts too, and never when the fight is finished first. One that stays more than about 20 s on the road can print its result and then hang as it exits, fart or no fart: run it under `timeout` and go by what it printed.
+- (2026-12-28) A `FluidFartCloud` that warmed up with drawing switched off shows a grey square the first time. The cloud needs its first eight frames drawn.
 - (2026-12-28) In a cloud session `git status` can hide a new file for good: the sandbox adds files it sees untracked to its own ignore list. `data/battle/statuses.json` was left out of a merge that way. Before merging, check new files with `git ls-files <file>`, or run the tests in a clean `git worktree` of what was pushed.
 - (2026-12-28) A lambda keeps its own copy of a local: a node it makes has to go in a member variable, or it is null outside.
 - (2026-12-28) A district scene run alone answers `--shot=` itself and quits. A probe that holds one needs a different argument.

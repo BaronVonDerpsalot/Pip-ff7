@@ -5,11 +5,14 @@ extends SkeletonModifier3D
 ## bones he has, and a modifier's pose lasts one frame, so nothing builds up. Get one with PipLive3D.fight_pose().
 
 ## Seconds each one takes, from the start of it to standing again.
-const MOVES := {&"reel": 0.7, &"duck": 0.75, &"butt": 0.34}
+const MOVES := {&"reel": 0.7, &"duck": 0.75, &"butt": 0.34, &"let_go": 0.5}
 
 ## Defending: 0 to 1, eased towards while `braced`.
 var braced := false
 var _brace := 0.0
+## Hanging in the air with his bottom out, about to let one go: 0 to 1, eased towards while `hanging`.
+var hanging := false
+var _hang := 0.0
 var _move := &""
 var _gone := 0.0
 
@@ -21,6 +24,7 @@ func play(which: StringName) -> void:
 
 func _process(delta: float) -> void:
 	_brace = move_toward(_brace, 1.0 if braced else 0.0, delta / 0.18)
+	_hang = move_toward(_hang, 1.0 if hanging else 0.0, delta / 0.16)
 	if _move != &"":
 		_gone += delta
 		if _gone >= float(MOVES[_move]):
@@ -39,6 +43,14 @@ func _process_modification() -> void:
 		for side in [".L", ".R"]:   # his hands up in front of his face
 			_turn(sk, "upper_arm" + side, Vector3.RIGHT, -58.0 * b)
 			_turn(sk, "forearm" + side, Vector3.RIGHT, -62.0 * b)
+	if _hang > 0.0:
+		var h := smoothstep(0.0, 1.0, _hang)
+		_turn(sk, "spine", Vector3.RIGHT, 34.0 * h)
+		_turn(sk, "head", Vector3.RIGHT, -26.0 * h)   # looking where he isn't aiming
+		_arms_out(sk, 62.0 * h)
+		for side in [".L", ".R"]:   # knees up
+			_turn(sk, "thigh" + side, Vector3.RIGHT, -72.0 * h)
+			_turn(sk, "shin" + side, Vector3.RIGHT, 84.0 * h)
 	if _move == &"":
 		return
 	var t := _gone / float(MOVES[_move])
@@ -51,6 +63,14 @@ func _process_modification() -> void:
 			_turn(sk, "head", Vector3.BACK, 14.0 * wobble)
 			_arms_out(sk, 70.0 * on + 16.0 * wobble)
 			_turn(sk, "thigh.L", Vector3.RIGHT, -26.0 * on)
+		&"let_go":   # everything at once, out of the one end
+			var on := smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.5, 1.0, t))
+			_turn(sk, "spine", Vector3.RIGHT, -44.0 * on)
+			_turn(sk, "head", Vector3.RIGHT, -18.0 * on)
+			_arms_out(sk, 40.0 * on)
+			for side in [".L", ".R"]:
+				_turn(sk, "thigh" + side, Vector3.RIGHT, 58.0 * on)
+				_turn(sk, "shin" + side, Vector3.RIGHT, -50.0 * on)
 		&"duck":   # down and over to one side, arms out for balance
 			var on := smoothstep(0.0, 0.22, t) * (1.0 - smoothstep(0.6, 1.0, t))
 			_drop(sk, 0.3 * on)

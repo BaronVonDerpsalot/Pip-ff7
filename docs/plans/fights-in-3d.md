@@ -11,7 +11,7 @@ Stage 1 has the user's yes ("Yes, start with the road", 2026-12-28) and was judg
 ## Stages
 1. **The road fights move into the world.** Battle camera, fighters on real ground with real shadows, and every move, number and effect placed from 3D. The help line moves so it stops covering the foes. The biggest job, because the fight's movement is all written in flat screen positions. Ends with: the three Strand road fights played start to end in 3D.
 2. **Proper movement.** The camera pushes in on a hit and round on a win. Foes wind up before a blow. Murk blobs squash, burst and splat. Pip gets a hit, a dodge and a victory dance, from the clips he has.
-3. **Farts as a show.** The timed tap, the living cloud and foes going green, as `battle-design.md` section 7 has it (THE-152, THE-153). One fart end to end first.
+3. **Farts as a show.** The timed tap, the living cloud and foes going green, as `battle-design.md` section 7 has it (THE-152, THE-153). One fart end to end first: that is Toot, item 254 on the review list, and the other farts wait for how it is judged.
 4. **Everywhere else.** Fights off the road (THE-151) and in the regions use the same set-up, and the painted backdrops go. THE-39, repainting them, would be dropped.
 
 ## What it changes if picked

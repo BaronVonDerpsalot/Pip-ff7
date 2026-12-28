@@ -75,9 +75,9 @@ const LIGHT_DRAIN := 0.6
 const FLASH_KNOCKBACK := 0.7
 const FLASH_FREES := 0.5
 
-# --- Timing a fart (section 7 of the plan; the animations and the tap are THE-152) ---
+# --- Timing a fart (section 7 of the plan) ---
 
-## How a timed tap on a fart move went: "perfect", "good" or "miss". Until the tap exists every fart is "good".
+## How a timed tap on a fart move went: "perfect", "good" or "miss". Only Toot in a road fight has the tap (TurnFight._toot); the rest are "good".
 const GRADES := ["perfect", "good", "miss"]
 ## What each grade does to the damage, to the cloud's size, and to the Limit bar (as a fraction of the bar).
 const GRADE_DAMAGE := {"perfect": 1.4, "good": 1.0, "miss": 0.5}

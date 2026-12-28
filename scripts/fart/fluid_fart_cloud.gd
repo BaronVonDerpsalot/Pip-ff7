@@ -23,9 +23,15 @@ var _sim := FluidSim.new()
 var _mat := ShaderMaterial.new()
 var _quad := MeshInstance3D.new()
 var _back := Vector3.BACK
+var _from := Vector3.INF   ## where a fight's one comes out, or INF: below the middle, as in the town
 var _age := INF       # seconds since it was let go; INF between farts
 var _warm := WARM_FRAMES
 var _big := 1.0       ## beside the everyday fart
+var _source := SOURCE
+var _steps := 0
+var _lift := 0.35     ## how much of a rise the jet has
+var _jet := JET_TIME
+var _dyes: Array[Color] = GREENS
 
 
 func _ready() -> void:
@@ -64,6 +70,23 @@ func let_go(pip: Vector3, fwd: Vector3, size := 1.0) -> void:
 	_sim.clear()
 	_sim.set_asleep(false)
 	_show_age()
+
+
+## One let go in a fight: from `at`, along `way`, in colours of its own. It stands facing the camera, a little in front of `at`'s
+## own depth if `nearer` says so (metres), so it rolls over whoever it hits and not behind them.
+func let_fly(at: Vector3, way: Vector3, size: float, dyes: Array[Color], jet := JET_TIME, nearer := 0.0) -> void:
+	_dyes = dyes
+	_jet = jet
+	_lift = 0.0
+	let_go(at, -way, size)
+	var cam := get_viewport().get_camera_3d()
+	var across := cam.global_basis.x.dot(way)
+	var up := cam.global_basis.y.dot(way)
+	_source = Vector2(0.5, 0.5) - Vector2(across, -up).limit_length(1.0) * 0.2   # it starts at the side it comes from, with room to roll
+	_from = at
+	_quad.visible = false   # until the last one's picture is wiped, two steps from now
+	_steps = 0
+	position = at - (cam.global_basis.x * (_source.x - 0.5) - cam.global_basis.y * (_source.y - 0.5)) * SIZE * size + cam.global_basis.z * nearer
 
 
 func _end_warm_up() -> void:
@@ -106,15 +129,18 @@ func _on_step() -> void:
 	if _warm > 0:
 		_sim.splat(SOURCE, Vector2.ZERO, GREENS[0], 0.1)
 		return
-	if _age >= JET_TIME:
+	_steps += 1
+	if _steps == 2:
+		_quad.visible = true
+	if _age >= _jet:
 		return
 	var cam := get_viewport().get_camera_3d()
 	var dir := Vector2.ZERO
 	if cam != null:
-		var from := position - Vector3(0, (SOURCE.y - 0.5) * SIZE * _big, 0)
+		var from := position - Vector3(0, (SOURCE.y - 0.5) * SIZE * _big, 0) if _from == Vector3.INF else _from
 		dir = (cam.unproject_position(from + _back) - cam.unproject_position(from)).normalized()
-	dir = (dir + Vector2(0, -0.35)).normalized()   # texture y is down, so this lifts it
+	dir = (dir + Vector2(0, -_lift)).normalized()   # texture y is down, so this lifts it
 	var side := dir.orthogonal() * (1.0 if int(_age * 14.0) % 2 == 0 else -1.0)
 	for i in 3:
 		var d := (dir + side * randf_range(0.0, 0.9)).normalized()
-		_sim.splat(SOURCE + side * randf_range(0.0, 0.04), d * randf_range(200.0, 520.0), GREENS.pick_random(), 0.3)
+		_sim.splat(_source + side * randf_range(0.0, 0.04), d * randf_range(200.0, 520.0), _dyes.pick_random(), 0.3)

@@ -299,3 +299,26 @@ func test_dim_firefly_lets_pip_act() -> void:
 	check(fight._firefly_can_act(), "a full Firefly should act")
 	fight.queue_free()
 	await frames(2)
+
+
+func test_the_fart_tap() -> void:
+	for go: Array in [[0.0, "perfect", "perfect"], [0.07, "perfect", "perfect"], [0.11, "good", "perfect"], [0.18, "good", "good"], [0.25, "miss", "good"], [0.4, "miss", "miss"]]:
+		for side in [-1.0, 1.0]:
+			var t: float = FartRing.MEETS + side * float(go[0])
+			check(FartRing.graded_at(t) == go[1], "%.2f s off is %s" % [side * go[0], FartRing.graded_at(t)])
+			check(FartRing.graded_at(t, true) == go[2], "%.2f s off is %s when roomier" % [side * go[0], FartRing.graded_at(t, true)])
+	var got: Array[String] = []
+	for press in [true, false]:
+		var ring := FartRing.new()
+		ring.done.connect(func(how: String) -> void: got.append(how))
+		get_tree().root.add_child(ring)
+		ring.set_process(false)
+		if press:
+			ring._process(FartRing.MEETS)
+			ring.tap()
+			ring.tap()
+		else:
+			ring._process(FartRing.TIME)
+		ring.queue_free()
+	check(got == ["perfect", "miss"], "one press counts, and none is a miss: %s" % [got])
+	check(BattleData.status("tap").has("what"), "the card that explains it")

@@ -31,6 +31,14 @@ const PACE_HELP: Array[String] = [
 	"Foes keep coming whatever you are doing. For people who find kettles relaxing enough already.",
 ]
 
+## How close to the ring a fart's tap has to be (FartRing), and what each choice means.
+const FART_TAP_NAMES: Array[String] = ["Normal", "Roomier", "Off"]
+const FART_TAP_HELP: Array[String] = [
+	"Press Talk as the ring closes on Pip, for a bigger fart. Too early or too late and it's a sad one.",
+	"The same, with a good deal more room either side.",
+	"No ring. Every fart is a decent, honest fart.",
+]
+
 ## How the pad's face buttons are lettered. Only the letters shown change: a button is bound by where it sits.
 ## Auto goes by the pad's name.
 const PAD_LAYOUTS: Array[String] = ["Auto", "Xbox", "Nintendo / SNES"]
@@ -67,6 +75,7 @@ static var spoken_voices := true  # recorded speech on named characters' lines; 
 static var full_screen := false  # computers only; off keeps the window it opens in
 static var easy_minigames := false  # gentler numbers in every minigame and set piece (MinigameAssist)
 static var battle_pace := 0  # index into PACE_NAMES
+static var fart_tap := 0  # index into FART_TAP_NAMES
 static var fight_cards := {}  # the fight cards this player has had (Combat.first_time), so a run or a review that starts over doesn't show them again
 static var minimap_turns := false  # the minimap turns with Pip, so he always points up (off: north is up)
 static var camera_follow := true  # the camera eases round behind Pip as he walks (CamFollow)
@@ -95,6 +104,7 @@ static func value(setting: String) -> Variant:
 		"minimap_turns": return minimap_turns
 		"camera_follow": return camera_follow
 		"battle_pace": return battle_pace
+		"fart_tap": return fart_tap
 	push_warning("GameSettings: no setting %s" % setting)
 	return null
 
@@ -119,6 +129,7 @@ static func set_value(setting: String, to: Variant) -> void:
 		"minimap_turns": minimap_turns = to
 		"camera_follow": camera_follow = to
 		"battle_pace": battle_pace = to
+		"fart_tap": fart_tap = to
 		_: push_warning("GameSettings: no setting %s" % setting)
 
 
@@ -154,6 +165,7 @@ static func ensure() -> void:
 		minimap_turns = _read(cfg, "access", "minimap_turns", minimap_turns)
 		camera_follow = _read(cfg, "access", "camera_follow", camera_follow)
 		battle_pace = clampi(_read(cfg, "access", "battle_pace", battle_pace), 0, PACE_NAMES.size() - 1)
+		fart_tap = clampi(_read(cfg, "access", "fart_tap", fart_tap), 0, FART_TAP_NAMES.size() - 1)
 		fight_cards = _read(cfg, "told", "fight_cards", fight_cards)
 		if cfg.has_section("controls"):
 			for action: String in cfg.get_section_keys("controls"):
@@ -191,6 +203,7 @@ static func save() -> void:
 	cfg.set_value("access", "minimap_turns", minimap_turns)
 	cfg.set_value("access", "camera_follow", camera_follow)
 	cfg.set_value("access", "battle_pace", battle_pace)
+	cfg.set_value("access", "fart_tap", fart_tap)
 	cfg.set_value("told", "fight_cards", fight_cards)
 	for entry: Array in REMAPPABLE:
 		var action: StringName = entry[0]
@@ -214,6 +227,7 @@ static func reset_all() -> void:
 	camera_follow = true
 	minimap_turns = false
 	battle_pace = 0
+	fart_tap = 0
 	volume_master = 1.0
 	volume_music = 1.0
 	volume_effects = 1.0
