@@ -170,6 +170,19 @@ static func bring(district: Node3D, at: Vector3, seconds := 0.0, turn := 0.0, mu
 	return night
 
 
+func _enter_tree() -> void:
+	add_to_group(TouchControls.PIANO_GROUP)
+
+
+## For the phone's buttons (TouchControls): each lane's action and its place on the screen, while there is a game on.
+func thumb_spots() -> Dictionary:
+	var spots := {}
+	if foe != null and _state == "playing":
+		for lane in 8:
+			spots[ARROWS[lane] if lane < 4 else BUTTONS[lane - 4][0]] = lane_at(lane)
+	return spots
+
+
 static func ensure_actions() -> void:
 	for b: Array in BUTTONS:
 		if InputMap.has_action(b[0]):

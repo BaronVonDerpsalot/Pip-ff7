@@ -60,6 +60,72 @@ func test_the_stick_and_back_work_in_the_garage() -> void:
 	GameState.from_dict(kept)
 
 
+## Stands in for the piano mid-game: all TouchControls asks of it is where its lanes are.
+class FakePiano extends Node:
+	func thumb_spots() -> Dictionary:
+		return {&"move_left": Vector2(456, 868), &"piano_a": Vector2(1360, 964)}
+
+
+func test_menu_and_the_pianos_places_are_thumb_buttons() -> void:
+	GameSettings.ensure()
+	NightPiano.ensure_actions()
+	touch = TouchControls.new()
+	add_child(touch)
+	touch.visible = true
+	await _frames(2)
+	var menu: Dictionary = touch.buttons.filter(func(b: Dictionary) -> bool: return b["action"] == &"menu")[0]
+	_press(menu["pos"])
+	await _frames(2)
+	check(Input.is_action_pressed("menu"), "the Menu button doesn't press menu")
+	_press(menu["pos"], false)
+	await _frames(2)
+	var piano := FakePiano.new()
+	piano.add_to_group(TouchControls.PIANO_GROUP)
+	add_child(piano)
+	await _frames(2)
+	_press(Vector2(1360, 964))
+	await _frames(2)
+	check(Input.is_action_pressed("piano_a"), "tapping the piano's letter doesn't press it")
+	check(not Input.is_action_pressed("talk"), "Talk is still under the thumb at the piano")
+	piano.free()
+	await _frames(2)
+	check(not Input.is_action_pressed("piano_a"), "the letter stays down after the piano has gone")
+	_press(Vector2.ZERO, false)
+	touch.free()
+	touch = null
+
+
+func test_note_shows_after_a_line_and_opens_the_note() -> void:
+	DebugMenu.add_key()
+	var had := DialogueNotes.current()
+	DialogueNotes.install(self)
+	var notes := DialogueNotes.current()
+	touch = TouchControls.new()
+	add_child(touch)
+	touch.visible = true
+	await _frames(2)
+	var note: Dictionary = touch.buttons.filter(func(b: Dictionary) -> bool: return b.get("show", "") == "note")[0]
+	_press(note["pos"])
+	_press(note["pos"], false)
+	await _frames(2)
+	check(not DialogueNotes.is_open(), "Note is there with nothing said")
+	notes._add({"who": "Mole", "text": "Mind the gap.", "kind": "talk", "conversation": "", "hint": "", "mood": "", "expression": ""})
+	await _frames(2)
+	_press(note["pos"])
+	_press(note["pos"], false)
+	await _frames(2)
+	check(DialogueNotes.is_open(), "Note doesn't open the note")
+	await _button(&"cancel")
+	await _frames(2)
+	check(not DialogueNotes.is_open(), "Back doesn't close the note")
+	if had == null:
+		notes.free()
+	else:
+		notes._heard.clear()
+	touch.free()
+	touch = null
+
+
 func test_talk_presses_the_button_the_stick_is_on() -> void:
 	if touch == null:
 		touch = TouchControls.new()
