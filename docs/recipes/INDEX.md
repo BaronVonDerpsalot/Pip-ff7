@@ -60,6 +60,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | give a Tidesend district its look (ground, water, trees, washing, lanterns, haze, landmark) | `tidesend-look.md` |
 | join two Tidesend districts, change what is remembered there, or add a district to the walk | `district-joins.md` |
 | change The Divide's quest, its levers and tide, or the washing minigame | `divide-quest.md` |
+| put a shop somewhere, sell something new, give Pip something to wear or pay him pebbles; or change Posy and her cart | `posy-shop.md` |
 | put people in a Tidesend town: who stands where, talk, strangers, shut doors | `town-folk.md` |
 | make a Tidesend house, boat or dock prop out of planks and tin, by script, with no credits; or use Tad's plane, his home or Pip's bed | `plank-kit.md` |
 | use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |

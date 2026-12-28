@@ -8,6 +8,7 @@ Needs `pip install bpy pillow` (Python 3.13), or run it inside Blender: blender 
   python3 tools/plank_kit/build.py game                      the ones the game uses, into assets/houses/tidesend/
   python3 tools/plank_kit/build.py doors                     only where the game models' front doors are, into kit.json (needs no bpy)
   python3 tools/plank_kit/build.py tad                       Tad Fairweather's plane and home, into assets/houses/tad/ (they wear the town's picture)
+  python3 tools/plank_kit/build.py posy                      Posy Pockett's cart and what she sells, into assets/houses/posy/ (they wear the town's picture)
   python3 tools/plank_kit/build.py tenements                 the tenement in eight sizes, into assets/houses/tenement_test/
   python3 tools/plank_kit/build.py tenement --out=/tmp/k --floors=5 --doors=10
 
@@ -21,7 +22,7 @@ except ImportError:
     bpy = None                                     # only `doors` can do without it
 from mathutils import Vector
 
-import atlas, houses, models, parts, tad, waterside
+import atlas, houses, models, parts, posy, tad, waterside
 
 # the street's houses: file name -> model and settings
 STREET = {
@@ -158,7 +159,7 @@ def export_game(kit, name, out):
     mesh_of("ink", kit, [f for i, f in enumerate(kit.faces) if i not in kit.bare], None, None, True)
     path = os.path.join(out, name + ".glb")
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_animations=False, export_materials="NONE")
-    low = [v for v in kit.verts if -0.2 < v.z < HEAD]
+    low = [v for v in kit.verts if -0.2 < v.z < HEAD] or kit.verts
     tris = sum(len(f) - 2 for f in kit.faces)
     print(f"KIT {name}: {tris} triangles, {sum(len(kit.faces[i]) - 2 for i in far)} far off, {os.path.getsize(path) // 1024} KB")
     # Blender's y is minus Godot's z: the front is at +z there
@@ -227,9 +228,9 @@ def tenements(out):
         f.write('{\n\t"models": {\n' + ",\n".join(f"\t\t{json.dumps(k)}: {json.dumps(v)}" for k, v in found.items()) + "\n\t}\n}\n")
 
 
-def tads(out):
+def things(out, made):
     os.makedirs(out, exist_ok=True)
-    for name, make in tad.TAD.items():
+    for name, make in made.items():
         export_game(make(), name, out)
 
 
@@ -246,7 +247,9 @@ def main():
     if names == ["tenements"]:
         return tenements(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tenement_test"))))
     if names == ["tad"]:
-        return tads(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tad"))))
+        return things(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tad"))), tad.TAD)
+    if names == ["posy"]:
+        return things(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/posy"))), posy.POSY)
     out = os.path.abspath(opt.get("out", "/tmp/plank_kit"))
     os.makedirs(out, exist_ok=True)
     picture = atlas.paint(os.path.join(out, "plank_kit.png"))

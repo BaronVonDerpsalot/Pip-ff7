@@ -1,0 +1,18 @@
+{
+	"no": 236,
+	"who": "me",
+	"title": "Posy's cart and her shop",
+	"look": [
+		"In The Divide, somebody is shouting from the roof of a sunken cart beside Tad's garage. Get her out. Does the launch make you laugh?",
+		"Pick your free thing, then talk to her again and try everything on. Do the hats look right on him, and are the prices fair?",
+		"Finish the gate quest or save some washing: do the pebbles feel worth it?",
+		"Save, quit and come back: he should still be dressed."
+	],
+	"pr": 0,
+	"card": "THE-382",
+	"added": "2026-12-28",
+	"order": 23,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn"
+	}
+}
