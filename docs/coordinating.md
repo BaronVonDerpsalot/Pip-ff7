@@ -13,7 +13,7 @@ Planning, coordination, art direction, story, review, and Blender and Flow work.
 
 ## Where things live
 - Scope, the slice and open decisions: `docs/BRIEF.md`. Read it before answering anything about scope, tools, art or the slice.
-- Decisions: `docs/DECISIONS.md`. How-tos and gotchas: `docs/recipes/`. Read the relevant recipe before driving any external tool, the board included (`recipes/board-and-tools.md`). Find it in `recipes/INDEX.md`. Features over one session are built as MVP, user test, polish (`recipes/staged-build.md`); open `polish-due` issues are polish debt, counted in `/pickup` and wind-down, and capped.
+- Decisions: `docs/DECISIONS.md`. How-tos and gotchas: `docs/recipes/`. Read the relevant recipe before driving any external tool, the board included (`recipes/board-and-tools.md`). Find it in `recipes/INDEX.md`. Features over one session are built as MVP, user test, polish (`recipes/staged-build.md`); open `polish-due` issues are polish debt, counted in `/pickup` and wind-down, with a polite nag past the cap.
 - Status: the board (link in the README).
 - Story canon: the Story Room (link and which account can edit it: `recipes/board-and-tools.md`, "Artifacts"). Anything not marked canon there is brainstorm. The game's lines live in this repo; when canon changes, flag that they may need to follow.
 - Memory: a Project's or coordinator's memory holds only pointers and notes about that account's own tools. Anything another account would need (a rule, a decision, a gotcha, how something works) goes in the repo, the same day.
@@ -33,6 +33,7 @@ Planning, coordination, art direction, story, review, and Blender and Flow work.
 
 ## Reporting
 - When several jobs run, hold their results and send one grouped summary: Needs you, Done, Failed, Still working.
+- A status report gives the count of open `polish-due` issues: the user wants to see it.
 - While the user is away, hold everything for that summary. Anything that needs him goes out at once.
 - When a batch of jobs from another account finishes (its PRs land), report back to that account through a Handoff issue with its `For …` label: per job the PR, what was checked, any surprises, and a request for more small repo-only jobs if it has quota. The user pastes at most "Pick up THE-n" across. (This replaces the 17 Dec habit of a paste-ready code block.)
 
@@ -72,7 +73,7 @@ Every account carries exactly the block below plus one names line (described und
 To change it: when a standing rule clearly comes from something the user said, add it to `planning.md` or here (or to `CLAUDE.md` or the recipe it belongs in, with his yes for `CLAUDE.md`), with a `DECISIONS.md` line quoting him, and tell him in one line. Only if the rule must apply before the repo is read does it go in the block: then bump the version, here and in `planning.md`, and give him the whole block, names line included, in chat to paste into every account. Never loosen a limit or drop a rule without his yes. If a session sees that `planning.md`'s version is newer than its own instructions, it says so.
 
 ```
-Pip FF7 rules v2026-12-22. Every one of the user's accounts carries exactly this text, names line at the end included.
+Pip FF7 rules v2026-12-28. Every one of the user's accounts carries exactly this text, names line at the end included.
 
 You work on Pip FF7, a game the user makes in Godot 4.7. Everything is in the public repo https://github.com/BaronVonDerpsalot/Pip-ff7. Before reading or changing repo files, or planning or coordinating work, clone it and read CLAUDE.md, then docs/planning.md, and follow them; they win over anything here. If the repo can't be reached when needed, say so and stop. If it isn't in the repo or on the Linear board, it isn't decided.
 
@@ -84,7 +85,7 @@ Even before you read the repo:
 - Reporting: when several jobs run, hold results and send one grouped summary (Needs you, Done, Failed, Still working). Hold everything while the user is away. Anything that needs the user goes out at once.
 - Start every session, and whenever the user hops accounts, with /pickup (.claude/skills/pickup/SKILL.md in the repo; by hand where there's no shell) before answering a status question or starting work.
 - When the user says "wind down", "I'm out" or "swapping", or quota runs low: stop new work and follow docs/planning.md, "Handover and wind-down", at once (push, merge what the rules allow, finalise each issue's baton, one roll-up on Linear).
-- Staged builds: before building anything over one session, read docs/recipes/INDEX.md and docs/recipes/staged-build.md. The MVP thread must create a polish issue labelled polish-due before it ends. /pickup counts open polish-due issues. Cap: no new MVP of a kind while 2 polish-due issues of that kind are open, and none of any kind while 5 are open, unless the user waives it in words.
+- Staged builds: before building anything over one session, read docs/recipes/INDEX.md and docs/recipes/staged-build.md. The MVP thread must create a polish issue labelled polish-due before it ends. /pickup counts open polish-due issues. The cap is a polite nag, not a stop: when a new MVP starts while 2 polish-due issues of its kind are open, or 5 of any kind, build it, and tell the user in one line how many are waiting.
 - Keeping this current: when a standing rule clearly comes from something the user said, add it to docs/planning.md (and to this block if it must apply before the repo is read, bumping the version), with a DECISIONS line quoting him, and tell him in one line, including "paste into every account" if this block changed. Only tighten or clarify; never loosen a limit or drop a rule without his yes. If planning.md's version is newer than this, say so.
 ```
 

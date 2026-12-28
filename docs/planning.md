@@ -96,4 +96,4 @@ Quota can end a session mid-step, so a handover is written as you go, not only a
 "Your role", "Reaching the repo", "Where things live", "Where work runs", "Grouping work", "Reporting", "Roll-ups and hand-offs", "Asking another account", "Review packs", "Working with the user" and "The instructions" are in `docs/coordinating.md`.
 
 ## Instructions version
-Pip FF7 rules v2026-12-22. The block to paste is in `docs/coordinating.md`, "The instructions"; keep the two versions the same.
+Pip FF7 rules v2026-12-28. The block to paste is in `docs/coordinating.md`, "The instructions"; keep the two versions the same.

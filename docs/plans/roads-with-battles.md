@@ -88,6 +88,8 @@ No Meshy or RunPod in any of them. Christine's copies stay without fights until 
 5. **After that:** the Steam Baths fights (THE-149), then the land between regions (THE-145, THE-151), which reuses the way fights start here.
 
 ## The polish cap
+Since 2026-12-28 the cap stops nothing (`recipes/staged-build.md`, "Enforcement"). What follows is how it stood when this was planned.
+
 `docs/recipes/staged-build.md` allows no new first version while 5 polish issues are open, and 7 are. Stage 1 therefore needs one of these:
 - **Three closed.** Five of the seven only wait for the user to play and say yes: mushroom stacking (THE-16), stone skimming (THE-232), the lake (THE-234), skip and easy mode (THE-271) and the light in the bluebells (THE-278). The other two are the cartridge (THE-259) and the headbutting dev log (THE-265).
 - **Or the user's waiver in words** for this one piece of work, logged in DECISIONS.
