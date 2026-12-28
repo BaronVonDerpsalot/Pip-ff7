@@ -93,6 +93,8 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
 - Check it: `only=review` in the tests, then jump to it yourself.
 
 ## Read the verdicts (at every pickup, on an account that can reach the PC)
+Then tidy the list for next time (`review-call.md`, "Then tidy the list for next time").
+
 The game writes `Pip FF7/review-results/results.md` (and `results.json`, and a screenshot for each "needs work"),
 next to the repo and never in git. Run from the editor or `builds/windows/`, it finds that folder; a copy run from
 anywhere else writes to `%APPDATA%/Godot/app_userdata/Pip FF7/review/`.
