@@ -6,6 +6,8 @@ mean the same thing here: one town, its people and its stretch of the story.
 
 **Shown** means the repo or `DECISIONS.md` has it. **Suggested** means it is this page's advice, for the user to overrule.
 The order below is suggested as a whole: Wickwater was not built in it, and "Sooner next time" says what that cost.
+Steps 3 to 6 were rewritten on 2026-12-28 from how The Divide, Tidesend's first district, was really made. The user hasn't yet
+called The Divide ready to copy, so correct them again when he does.
 
 ## What a part holds
 The user, 2026-12-26: part 2 is "essentially more of the same, but with visual prop and NPC differences, more mini games,
@@ -15,7 +17,7 @@ more quests, a new set of bosses". Counts are Wickwater's on that day: a guide t
 |---|---|---|
 | Districts | 6, with 57 squares | `region-specs.md`, `scene-builder-3d.md` |
 | A look for each district, and a landmark | 6 looks; 5 made landmarks | `../plans/region-looks.md`, `../plans/district-looks.md`, `landmarks.md` |
-| Houses and props of its own | one shared set of houses | `house-models.md`, `new-models.md` |
+| Houses and props of its own | one shared set of houses | a kit made by script, no credits: `plank-kit.md`; bought models: `house-models.md`, `new-models.md` |
 | Story chapters | 8 | `story-weaving.md`, `story-spine.md` |
 | Quests | 8 main, 10 side | `quests.md` |
 | Named villagers | about 20, plus the crowd | `npc-look.md`, `npc-routines.md`, `story-3d.md` |
@@ -23,11 +25,15 @@ more quests, a new set of bosses". Counts are Wickwater's on that day: a guide t
 | Rooms to walk into | 11, each with a lost thing | `rooms.md` |
 | Cinematics | one a district, plus the story's turns | `cinematics-3d.md`, `cinematic-polish.md` |
 | A finale that uses what the quests taught | the festival, the visitors, the murk | `story-weaving.md`, `murk-fight.md` |
-| Bosses | none: fights are switched off (`fights` in `lines/menu.cfg`) | none yet, see step 7 |
-| Music, place sounds, voices | a track a district, and a shared pool | `music.md`, `place-sounds.md`, `voice-studio.md` |
+| Bosses | none: fights are switched off (`fights` in `lines/menu.cfg`) | none yet, see step 8 |
+| Music, place sounds, voices | a track a district, and a shared pool. The Divide's song reacts to the story, and its race has its own | `music.md`, `../plans/stems.md`, `place-sounds.md`, `voice-studio.md` |
 | Light through the day | morning to golden, then the story's own hours | `story-spine.md`, `night-look.md` |
 | Small life and jokes | wildlife, weather, bins, signs, things to poke | `wildlife.md`, `rain-shower.md`, `bins.md`, `surprises.md` |
 | Map, glossary, photo captions | its own entries in each | `map.md`, `glossary.md`, `photo-and-stats.md` |
+
+Tidesend adds two things Wickwater didn't have. Whether later parts get their own is the user's call each time:
+- **Somebody to come home to.** Tad Fairweather is on the main path every day, with supper and a bed (`../plans/pilot-mentor.md`).
+- **Days.** The main quests are dealt out over seven days, and a day ends when Pip goes home to bed, never on a clock.
 
 ## The order
 Each step ends at something the user can see or play. Don't start the next before its **gate** passes, except where it
@@ -36,6 +42,7 @@ says steps can overlap. Anything over one session inside a step is still cut int
 ### 1. Agree what it is
 - The user's yes to start, and the part's milestone made active, with its "Done when" rewritten for 3D (`CLAUDE.md`, "The board").
 - Count open `polish-due` cards. Over the cap, no new minigame, quest or boss can start (`staged-build.md`, "Enforcement").
+  One finished district opened eight (The Divide, by 28 Dec), so plan when they get cleared, not only when they get waived.
 - Read what is settled: `grep -n <region> docs/DECISIONS.md | cut -c1-600`, its section in `../plans/region-looks.md`, its beats
   in `docs/story/story-all.md`, and any plan that names it.
 - Put the design calls ("Open for the user", below) to the user in one go.
@@ -45,66 +52,86 @@ says steps can overlap. Anything over one session inside a step is still cut int
 - The part's six beats: arrive, learn, prepare, turn, cost, finale (`story-weaving.md`, sections 1 to 3).
 - Every quest gets one line: its giver, its one job, where it goes, what it pays. Start from `../plans/main-quest-chain.md`.
 - Every minigame gets one line too: who hosts it, and why Pip would play it.
+- If the part has days, say which main quests fall on which, and check no quest needs a place that opens later.
 - Say what the last part leaves open for this one, and what this one plants for the next.
 - **Gate:** the user reads the page and says yes. No dialogue is written yet.
 
-### 3. The map, on paper
-- First, anything whose shape decides the ground: for Tidesend, the kart lap (`../plans/kart-racing.md`, "The track comes
-  before the town") and the tide. Drive or walk it in grey boxes until it is fun, then fit the town round it.
-- Every district's shape holds a lap, whether or not it will ever have a race (`town-map.md`, "Every district holds a lap"). Firm for
+### 3. Draw the first district from above
+- Pick the one Pip arrives in. Draw it on the town map tool (`town-map.md`), from two or three rough drafts by an agent, never an
+  empty page. The user picks one, then pushes it about. The old map board stays as the story notebook (`region-specs.md`).
+- **Every district gets a shape of its own:** a horseshoe, a canal, switchbacks. Wickwater's look alike because each is a square
+  with its roads spread evenly round it. First thoughts for the rest of Tidesend: `../plans/town-map-tool.md`, "Skeletons".
+- Every shape holds a lap, whether or not it will ever have a race (`town-map.md`, "Every district holds a lap"). Firm for
   Tidesend, the default for later parts.
-- Then the districts and scenes (`region-specs.md`). All four regions already have a spec and a game-data file in
-  `tools/map_board/specs/`, written before 3D: correct them against step 2, don't start again.
-- **Gate:** `spec_check.py` and `game_check.py` pass, `tools/town_map/lap.py` passes for each district drawn on the town map, and the plan picture from `layout.py --png` looks right to the user.
+- Anything that changes the ground, such as the tide, is drawn in from the start.
+- **Gate:** the user likes the map, and `tools/town_map/lap.py` passes.
 
-### 4. The whole town, grey and walkable
-- Build it with the shared town builder (`town-builder.md`): a hand file, data, a kit and a scene. Never a copy of
-  `scripts/wickwater_3d.gd`. If the builder can't do something this part needs, add it to the builder.
-- Wire it up now, while it is empty: the road in from the last part and the flag it sets, the way out, saving and loading,
-  the map and district names, the debug menu's places, and `release.json`.
+### 4. Walk it in plain grey
+- Bake the map and walk it (`town-map.md`, "Walk round it"), with real physics (`TownWalker`), so paths can cross over and under.
 - Put a marker where each quest stop goes and measure the walks between them. Move the stop, not the district.
+- Try it on the phone now, as a small app of just that district (`delivery.md`, "One scene as a small app"), and again after each big
+  addition. That is how the turning tide was caught stopping the phone dead, before any people or quests were in.
+- **Gate:** `--check` passes, and the user has walked it on the PC and the phone.
+
+### 5. Finish that district, as the one the rest copy
+Everything in it, to the standard Christine would get. The order The Divide took, each piece its own thread:
+1. **Houses and props:** the kit, then the budget. For Tidesend's phone copy, the busiest view stays near 2 million triangles. People cost more than
+   buildings there (`plank-kit.md`, "What a phone takes").
+2. **The district's own story page:** who lives here and what they want, the quest, the minigame, the homes, the landmark. The user
+   marks it up as a Claude Doc. Copy the shape of `../plans/divide-story.md`. **No dialogue until he says yes to it.**
+3. **The look, and one landmark** seen from everywhere (`tidesend-look.md`). Freeing The Divide's changes the skyline.
+4. **The lines**, and what people wear. The user reads them before they go in.
+5. **The people** (`town-folk.md`). Doors that don't open still answer a knock.
+6. **The minigame or race, and the quest** (`kart.md`, `divide-quest.md`).
+7. **The song**, reacting to what the quest does (`../plans/stems.md`).
+- Anything to buy for the whole part is costed from this district, with a yes before spending (`CLAUDE.md`, "Money").
+- **Gate:** the user has played it start to end and says it is ready to copy, and its polish cards are closed or put off by him.
+
+### 6. The rest of the town, grey and joined up
+- Draw and walk the other districts (steps 3 and 4), all of them grey before any more are dressed, so the walks across town are known.
+- **Settle first how districts join.** The Divide is a scene of its own, on `grey_town.gd`, opened from the debug menu. It isn't on the
+  shared town builder (`town-builder.md`), which streams a whole town but only knows discs and straight streets. Choose one way
+  and prove it with two districts. Never copy a town's script.
+- Wire it into the game while it is mostly empty: the road in from the last part and the flag it sets, the way out, the map and
+  district names, and `release.json`.
+- **Move what the first district remembers into the save.** The Divide's quest and race keep their own files
+  (`user://divide_quest.json`, `user://kart_race.json`), outside the player's save, until the story reaches them.
 - Make a Windows build with it in, and run it.
-- **Gate:** the walk probes pass, the built game opens it, and the user has run about in it.
+- **Gate:** the built game goes from the last part, across every district, and back from a save, and the user has run about in it.
 
-### 5. One district, properly finished
-- Pick the one Pip arrives in. Give it everything: houses, props, look, landmark, light, sounds, a handful of named
-  villagers with plenty to say, one quest, one minigame, one room.
-- Settle here what the rest will copy: the house set, the triangle budget (`new-models.md`), the prop style, the villagers' look.
-- Cost the models for the whole part from this one, and get a yes before spending (`CLAUDE.md`, "Money").
-- **Gate:** the user has played it and said yes, and the frame rate holds on the PC (`fps-logging.md`).
-
-### 6. The story, start to end, plain
+### 7. The story, start to end, plain
 - Chapters in `lines/story.txt`, every main quest working, the finale and any boss as a rough stand-in. Text and standing
-  about is fine; a missing step is not. Steps 6 and 8 can run side by side, in different files.
+  about is fine; a missing step is not. Steps 7 and 9 can run side by side, in different files.
 - A quest is not finished without its marks, trail and map entry (`quests.md`, "Making a quest easy to spot"), and a line from
   whoever Pip just helped saying who is next (`story-spine.md`).
 - Teach the playthrough bot the part, playing it well and badly on purpose (`playthrough-bot.md`).
 - **Gate:** the bot finishes it from the last part's save, and the user has played it through once.
 
-### 7. The set pieces
+### 8. The set pieces
 - Minigames, side quests and bosses, each as its own staged build. Minigames are 3D from the start.
 - **The first boss is built properly before anyone writes a boss recipe**, and that recipe is then written from it (the user agreed,
   2026-12-26). Until then: `../plans/battle-design.md`, `../plans/battle-roster.md` and `battle-data.md`. The user had not yet
   played a fight on 25 Dec (`../plans/roads-with-battles.md`), so let them play one in plain form before dressing it.
 
-### 8. The other districts
-- One thread a district, copying step 5. Shared files (the hand file, lines files) are the clashes: one thread at a time in each.
+### 9. Dress the other districts
+- One district at a time in the order of step 5, starting with its story page. What the kit, look and people recipes already do should come
+  out by itself; what a district adds is its shape, landmark, people and quest. Shared files are the clashes: one thread at a time in each.
 - **Gate:** each district is seen by the user as it lands, not all at the end.
 
-### 9. The big moments
+### 10. The big moments
 - Staging, camera and music for the arrival, the turn, the finale and one scene a district, on top of a story that already
   works (`cinematics-3d.md`). The finale has people Pip helped in it.
 
-### 10. The life in between
+### 11. The life in between
 - More for villagers to say on a second and third visit, routines and jobs, wildlife, weather, bins, signs, things to poke,
   lost things, glossary and photo captions. This is the step to fill with whatever turns up.
 
-### 11. Try to break it
+### 12. Try to break it
 - In this order, since each makes the next cheaper: the bot, the visual sweep (`visual-sweep.md`), a read of every line by
   somebody who doesn't know the lore, loading and size (`loading.md`), then the critic (`game-critic.md`).
 - **Gate:** nothing stops, sticks or crashes, in the built game as well as the editor.
 
-### 12. Hand it over
+### 13. Hand it over
 - The user plays it start to end on the pad and works through the review list (`review-list.md`).
 - `/housekeeping`, then the ◆ sign-off, which only the user closes.
 - Open it in `release.json` (`release.md`) and send it to Christine only on the user's word (`updates.md`). Check first
@@ -117,13 +144,21 @@ What Wickwater did late, and what it cost. The history is shown; the lesson draw
 | Wickwater | So next time |
 |---|---|
 | Quests were built, then the walks were found too long. Moving stops took the main story from 9.0 to 7.5 km (22 Dec) | Measure walks in the grey town (step 4) |
-| The Windows build had no villagers in it, and nothing said so until 21 Dec | Build from the grey town on (step 4) |
+| The Windows build had no villagers in it, and nothing said so until 21 Dec | Build from the grey town on (step 6) |
 | Houses were made from words, tried from a free kit, then remade from concepts (18 to 23 Dec) | Settle the house set in one district (step 5) |
 | 28 town models were slimmed on 25 Dec, after the town was full of them | Budget before the first batch (step 5) |
-| Quests were hard to pick out until marks were added to all of them (22 Dec) | Marks are part of a quest (step 6) |
-| Nine minigames were moved from painted or flat scenes into 3D (22 and 23 Dec), and got a reason to be played after that | 3D from the start, reason written first (steps 2 and 7) |
+| Quests were hard to pick out until marks were added to all of them (22 Dec) | Marks are part of a quest (step 7) |
+| Nine minigames were moved from painted or flat scenes into 3D (22 and 23 Dec), and got a reason to be played after that | 3D from the start, reason written first (steps 2 and 8) |
 | All the dialogue was audited on 24 Dec and much of it fixed, because it leaned on lore the player hasn't met | Each line stands alone from the first draft (`npc-routines.md`, "What passers-by say") |
 | Landmarks came last, when squares were so full that one couldn't fit where it was wanted (23 Dec) | A landmark goes in before the stalls (step 5) |
+
+And from The Divide (27 and 28 Dec), the same way:
+
+| The Divide | So next time |
+|---|---|
+| Karts were tried on a grey lap first, then one whole race was built and judged before any second track | One of a new thing, proven, before a plan for many |
+| Tad went onto the main path after the quest was built, so his first day had to be threaded back through it | Settle who is on the main path in step 2 |
+| Pip slipped through rail corners on the first climbable buildings, and it was the user who found it | Push him off every ledge in the check, as `--check=rest` now does |
 
 From watching the first playthrough (the user, 2026-12-25), two more:
 - Christine talks to everyone and doesn't tire of it, so villager talk is worth more than its cost suggests.
@@ -139,8 +174,9 @@ If it is a change of direction rather than an extra, it needs the user's yes and
 
 ## Open for the user
 Ask at step 1, once per part. Answers go in `DECISIONS.md`, not here.
-- How many bosses, and where in the story?
+- How many bosses, and where in the story? (Tidesend has the Clog on day 6. Any others aren't settled.)
 - Are ordinary fights in this part, and only on the roads or in the town too?
-- What is the one thing this part has that no other does? (Tidesend's canon has the tide.)
+- What is the one thing this part has that no other does? (Tidesend: the tide, and racing.)
+- Is there somebody Pip comes home to, and does the part run in days? (Tidesend: Tad, and seven.)
 - Which old minigames come back changed, and which are new?
 - How big is it? Tidesend's plan is 8 districts and 94 scenes, against Wickwater's 6 and 76.

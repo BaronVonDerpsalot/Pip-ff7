@@ -57,7 +57,7 @@ Checked by reading the code, not by trying it.
 2. The tool, with only that district in it: drag points, tide, houses, "Walk it", undo, saving. **Gate:** he has pushed it about and likes it.
 3. The grey test: water shapes, free spaces, curved ways, plain houses, three tide levels, reached from the debug menu.
    **Gate:** he has walked round it and says it feels different from Wickwater.
-4. Then the other seven districts, each with its own skeleton, and step 3 of `../recipes/build-a-part.md` rewritten to match.
+4. Then the other seven districts, each with its own skeleton. Steps 3 to 6 of `../recipes/build-a-part.md` match this since 2026-12-28.
 
 Steps 2 and 3 have his waiver of the polish cap (DECISIONS, 2026-12-26). Step 4 doesn't.
 
