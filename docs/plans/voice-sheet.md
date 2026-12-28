@@ -29,6 +29,7 @@ written.
   example, and his kindness is never remarked on by him.
 - **Why he's strong (the user, 2026-12-28):** he's a weird, bald, farty little thing, and he's strong because he's good, and light, and
   brave like a child. Keep pushing this, but only now and then. Others say it or show it. Pip never does, because he has no idea.
+  Hardly ever call him bald or weird: Tad's "bald as an egg" (`dv_tad_night_6`) is the one, and it's enough.
 - **Range:** the joke is in his confidence, never in his feelings. When something is sad he goes quiet and simple
   ("...Okay."). He believes people about forty per cent when he's hurt.
 

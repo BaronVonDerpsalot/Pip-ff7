@@ -392,6 +392,10 @@ Firefly: ...Not tonight. But I'll ask you again.
 
 == dv_tad_night_6
 # After the Clog. Tad is in Pip's bed, and Pip is on the floor next to him.
+Tad: This whole town's been scared of that gate for months. Then along he comes, bald as an egg, smellin' like that, and walks right up to it.
+Firefly: Somebody needed help. He never got as far as being scared.
+Tad: I've known a lot of brave folks, Miss Firefly. They all had to work at it.
+(Tad shuts his eyes for a moment. His wing hurts.)
 Tad: You ought to rest, Miss Firefly.
 Firefly: I've got the door.
 Tad: He'll think this was his fault.
