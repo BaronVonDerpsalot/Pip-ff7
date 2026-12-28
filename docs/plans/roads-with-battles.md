@@ -2,7 +2,7 @@
 
 Plan of 2026-12-25 for THE-276, a proposal for the user to correct. Nothing is built. Lines marked **Decided** or **Picked** are in `docs/DECISIONS.md`. The user has said yes to building the first road once three polish issues are closed.
 
-**2026-12-28:** the user has brought battles up again, with gear, and is being asked whether the first road should be the one out of The Divide instead (`side-quests.md`, THE-379).
+**Changed 2026-12-28 (DECISIONS):** the first road is the one out of The Divide, not Organ Courtyard to Reed Row, and it no longer waits for polish issues to close. The road from Wickwater to The Divide stays safe. How fights start and what is at stake still stand; the painted look and the Wickwater road table don't apply to it (`side-quests.md`).
 
 **In short:** the long roads between Wickwater's districts get the painted trees and high camera of the land before Wickwater. Foes stand on them where Pip can see them, so he can fight, sneak past or run. Most of the battle system is already built and in the game's code. The new work is the roads' look, and starting a fight without reloading the town. One road is built first, and the user plays it before the rest.
 
