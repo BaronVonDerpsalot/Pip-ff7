@@ -337,6 +337,84 @@ Tad: It never did that before. I believe you've improved it.
 Pip [surprised]: Tad? I'm stuck to the lamp.
 Tad: That's step four.
 
+# --- Day 7: the goodbye (agreed by the user on 2026-12-28) --------------------------------------------------------------
+# In this order, from first light to take-off, on the main path. dv_tad_night_7 is that night.
+
+== dv_tad_bye_stick
+# Before anybody's up.
+(Tad is sitting in the plane, with his wing in the scarf. He reaches for the stick. His wing won't close round it.)
+Firefly: How long have you been out here?
+Tad: Since it was dark. I thought if I got an early start, it might work.
+(He tries once more.)
+Tad: ...Well. He'll have to fly her himself.
+(There's a crash from inside the boat.)
+Firefly: He's been practising.
+
+== dv_tad_bye_mending
+# The whole town is out on the mud, mending the plane.
+(Nettle is sewing odd socks onto a wing.)
+Archduke: This is my own flag. It's for the left wing. Don't tell my cousin.
+(Round the other side.)
+Duchess: This is my own flag. It's for the right wing. Don't tell my cousin.
+Pip [happy]: I won't tell EITHER of you!
+
+== dv_tad_bye_runway
+# He did it by accident on Day 1 (dv_tad_runway).
+(Pip pulls the lever. The far channel empties, long and flat and shining.)
+Pip [happy]: I made you a runway! On PURPOSE this time!
+Tad: It's the finest I ever saw. But it isn't for me, Young Master Pip.
+Pip [neutral]: Who's it for?
+(Tad doesn't answer straight away.)
+Pip [worried]: You're coming too, though.
+Tad: Not this time. I can't hold the stick, and there's only the one seat left.
+Pip [worried]: I can wait.
+Tad: I know you would. But there's folks out there who can't.
+
+== dv_tad_bye_jacket
+(Tad puts his flight jacket round Pip. The sleeves nearly reach the ground.)
+Pip [neutral]: It's too big.
+Tad: It was too big for me, when I got it.
+
+== dv_tad_bye_map
+# She asked him once before, in dv_tad_night_5. The three steps are from dv_tad_lamp, and being stuck is dv_tad_lamp_mended.
+Firefly: I said I'd ask you again. What are you frightened of?
+(Tad takes out his map, and unfolds the corner.)
+Tad: That's Lowmere. I followed the purple all the way there once. I got scared, and I turned round. I never told anybody.
+Pip [happy]: That's step one!
+Tad: So it is. And I'm sorry for it.
+Pip [happy]: That's step TWO!
+Tad: I'm still lookin' for the glue, Young Master Pip.
+Pip [happy]: You'll know when you've found it. You'll be stuck to it.
+
+== dv_tad_bye_key
+Tad: Here's the key to the garage. Your bed's in there. I'll keep it made up.
+Pip [neutral]: Who for?
+Tad: It only fits you.
+(He holds out Firefly's cushion.)
+Tad: And this is yours, Miss Firefly.
+Firefly: Leave it on the shelf. Then I'll have to come back for it.
+
+== dv_tad_bye_sky_pilot
+# The one time Pip tries the pilot voice in this game. It should be awful.
+Tad: Anybody can fly a plane. A sky pilot's the one you look up for, when you need somebody to come.
+Pip [neutral]: I've got one of those. I see her when I rest my eyes.
+Tad: Then you go and find her.
+(Pip puts on his best Tad voice.)
+Pip [happy]: Well, hi there! How are you doin' this fine MORNIN'?
+Tad: That's terrible.
+(He has to wipe his goggles.)
+Tad: Don't you ever change it.
+
+== dv_tad_bye_take_off
+# The last shot is the window, with the star from the cracked lamp in it.
+Tad: Now, where do you look?
+Pip [happy]: Where I want to go!
+(He's looking at Tad.)
+Tad: Not at me, Young Master Pip. Over there. I'll be right behind you.
+(Firefly looks at his wing. She doesn't say anything.)
+(The plane runs down the channel, wobbles, and goes up. Tad waves until it's a dot, and then for a bit longer.)
+(He goes indoors. It's the middle of the day. He lights the lamp anyway.)
+
 # --- Late nights: Tad and Firefly (agreed by the user on 2026-12-28) ----------------------------------------------------
 # One a night, once Pip's eyes are shut. The picture is the boat from outside, with its one lit window, and their voices. They're friends
 # who admire each other, not a romance. Pip never sleeps, so he hears all of it, and that only comes out in dv_tad_night_7.

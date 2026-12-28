@@ -40,7 +40,7 @@ Settled with the user on 2026-12-28. The picture is a flat sketch for shape and 
 ✓ Agreed 2026-12-28. The touchstones are Arthur in Red Dead Redemption 2 and Joel in The Last of Us, the two game characters Christine has taken to most. "A bit more capable, and a bit more surprising when he's not as capable as he wishes he should be."
 - ✓ **"A paragon of competence, but not infallible."** He's brilliant at nearly everything, so when something goes wrong it's engine trouble, freak weather or the murk, never that he's bad at it (the user, 2026-12-28).
 - ✓ **When something does go wrong, he's wonderful about it,** whoever's fault it was. The user: "He deals with failure in a fantastic way; graceful, kind natured, earnest, quick to fix it, honourable, forthright, and brave to own up and deal with the fallout."
-- **New: he owns up to everything within a minute, except one thing.** That's Lowmere, and it's why he goes quiet about it. Telling Pip the truth at the goodbye is the bravest thing he does. (Idea: Pip counts the three steps from the lamp back to him, and Tad says he's still looking for the glue. At Lowmere he finds it.)
+- **New: he owns up to everything within a minute, except one thing.** That's Lowmere, and it's why he goes quiet about it. Telling Pip the truth at the goodbye is the bravest thing he does. ✓ Pip counts the three steps from the lamp back to him, and Tad says he's still looking for the glue. (Idea: at Lowmere he finds it.)
 - **Two things he can't put right.** Lowmere, until he goes back. And after the Clog, when he reaches for the stick with a broken wing.
 - **He still lives,** which neither of those two can promise.
 
@@ -132,6 +132,7 @@ Driving, then boats, then flying. He counts them himself ("lesson one") whicheve
 - **Why he can't follow:** he can't hold the stick with a broken wing. The back seat is gone, and what's left of the plane will lift one small person. The wave has washed out the road, and he can't swim. He says he'll be right behind them. Firefly looks at the wing, and doesn't say anything.
 
 ## The goodbye
+✓ Written and agreed, 2026-12-28 ("It's perfect"): `lines/tad.txt`, `dv_tad_bye_*`. Where this list differs, that file wins.
 - **New: the garage key is also the key to his bed.** "It'll be made up."
 - **The whole town mends the plane,** in the same garage where Pip built his kart. Nettle patches it with odd socks. The Archduke gives a flag for one wing and the Duchess gives one for the other, and nobody tells either of them.
 - **Pip makes the runway.** He drains the far channel, and its flat bed is long enough to take off from. The cousins argue about which of them opened it. (That argument at the far sluice is already in the road plan.)
@@ -178,7 +179,7 @@ It's always "this fine mornin'", whatever time it is. That greeting is the one P
 6. **He never races, and never picks a team.** He'd win, and then he'd be in the feud. He teaches, and he cheers for everybody.
 
 ## For whoever builds it
-- His lines for The Divide are agreed and written: `lines/tad.txt`, Days 1 and 2, the lamp on Day 4, and Tad and Firefly's late nights included. Where they differ from the samples above, that file wins.
+- His lines for The Divide are agreed and written: `lines/tad.txt`, Days 1 and 2, the lamp on Day 4, the goodbye on Day 7, and Tad and Firefly's late nights included. Still to write: supper on Days 3 and 5, the flight and the Clog. Where they differ from the samples above, that file wins.
 - Day 1 is built, and Tad is modelled (THE-362; `../recipes/divide-quest.md`). His voice is a stand-in until the user picks a direction for all the babble.
 - Day 1 belongs to the Jammed Gate quest (`scripts/towns/divide_quest.gd`): the flypast adds to `dv_arrive`, the landing comes after `dv_drain`, and the bed comes after `dv_gate_cousins` and before `dv_morning_after`. Those are agreed scenes, so get a yes on the lines first.
 - The plane, the inside of the boat, the bed and Firefly's shelf are built (THE-362; `../recipes/plank-kit.md`, "Tad's plane and home").
