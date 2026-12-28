@@ -2,6 +2,7 @@
 With "gift" as the argument it is Christine's copy: debug tools off and her own app name.
 With "kart" it is the kart test drive, an app of its own.
 With "only <id> <name>" it is one scene as an app of its own, with the debug tools off, since what they open isn't in it."""
+import os
 import re
 import sys
 import time
@@ -21,6 +22,8 @@ def line(key):
 gift = sys.argv[1:] == ["gift"]
 kart = sys.argv[1:] == ["kart"]
 app, title = ("pipff7", "Pip FF7") if gift else ("pipff7kart", "Pip kart test") if kart else ("pipff7test", "Pip FF7 test")
+# A test copy signed with another key can't go over the one on the phone: PIP_APP and PIP_TITLE make it an app of its own
+app, title = os.environ.get("PIP_APP", app), os.environ.get("PIP_TITLE", title)
 only = sys.argv[1:2] == ["only"]
 if only:
     app, title = sys.argv[2:4]
@@ -28,6 +31,8 @@ features = 'custom_features="christmas,gift"' if gift or only else line("custom_
 include = line("include_filter")[:-1] + ', seed_save/*"'
 # slim.py has already picked the files, and Christine's list would leave out some of them (the fights, 2026-12-28)
 exclude = 'exclude_filter="tools/*"' if only else line("exclude_filter")
+if not gift and not only:   # Tidesend's road fights use a backdrop her list leaves out
+    exclude = exclude.replace("assets/combat/backdrops/*, ", "")
 number = sum(1 for b in blocks if b.startswith("[preset."))
 path.write_text(text.rstrip() + f"""
 

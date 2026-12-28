@@ -993,6 +993,8 @@ func _process(delta: float) -> void:
 	if _prompt.visible:  # the text wraps a frame after it changes, so the corner is found again each time
 		_prompt.reset_size()
 		_prompt.position = _prompt.get_viewport_rect().size - _prompt.size - Vector2(20, 20)
+		if get_tree().root.find_children("*", "TouchControls", true, false).any(func(t: Node) -> bool: return (t as TouchControls).visible):
+			_prompt.position.x = (_prompt.get_viewport_rect().size.x - _prompt.size.x) * 0.5  # Talk and Fart have that corner
 	var was := _badge.visible
 	_badge.visible = on_title and page == Page.CLOSED and item.is_empty() and takes_r3()
 	if _badge.visible and not was:
