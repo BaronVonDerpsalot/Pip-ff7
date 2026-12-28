@@ -19,6 +19,7 @@ const LAMPS := "tad_lamps"             ## Tad has admired Firefly
 const NAMED := "tad_plane"             ## and said what the plane is called
 const STAND := Vector3(1.05, 0.22, 0.0)
 const TAD_AT := Vector3(2.75, 0, -1.15)
+const LOOKING_AT := Vector3(0.2, 0.22, 0.05)   ## where Pip stands to look at the seat: on the stand, beside it
 const EYE := Vector3(0.1, 1.65, 3.8)
 const LOOK := Vector3(0.1, 0.66, 0.0)
 const GUARD := 0.3                   ## seconds before a press counts, so that the one that opened it doesn't
@@ -30,6 +31,7 @@ var not_yet: Array[String] = []      ## talks he keeps for later
 var quick := false                   ## for tests: conversations are over at once
 var said := ""                       ## the last of Tad's conversations or lines, by name
 var kart: KartModel
+var _looking: KartPip                 ## Pip, out of the kart to look at the seat
 var _was_off := false
 var _body := KartBody.new()          ## what the kart thinks it is doing: a boost, a drift
 var _turn := 0.6
@@ -169,15 +171,28 @@ func try_engine() -> void:
 
 func _explain_the_seat() -> void:
 	GameState.set_flag(SEAT)
-	kart.pip.visible = false   # he has got out to look
+	_get_out(true)
 	_want_close = 1.0
 	await _talk("dv_tad_seat", func(text: String) -> void:
 		if text.begins_with("(Pip farts"):
-			kart.pip.visible = true
+			_get_out(false)
 			_want_close = 0.0
 			_roar())
-	kart.pip.visible = true
+	_get_out(false)
 	_want_close = 0.0
+
+
+## Out of the kart and stood beside the seat to look in it, or back at the wheel.
+func _get_out(out: bool) -> void:
+	kart.pip.visible = not out
+	if out and _looking == null:
+		_looking = KartPip.new()
+		_looking.standing = true
+		_looking.position = LOOKING_AT
+		_looking.rotation.y = atan2(STAND.x - LOOKING_AT.x, STAND.z - LOOKING_AT.z)
+		_world.add_child(_looking)
+	if _looking != null:
+		_looking.visible = out
 
 
 # --- The kart -------------------------------------------------------------------------------------------------------------------------------

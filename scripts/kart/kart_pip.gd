@@ -7,6 +7,7 @@ const SIZE := 0.235         ## as in the town: 1.15 m tall
 const HIPS := 1.45          ## model units from his feet to where he sits
 
 var shock := 0.0
+var standing := false       ## on his feet beside a kart: the origin is then the floor under him
 var _model: Node3D
 var _skeleton: Skeleton3D
 var _anim: AnimationPlayer
@@ -20,7 +21,7 @@ func _ready() -> void:
 	scale = Vector3.ONE * SIZE
 	_model = PipLive3D.MODEL.instantiate() as Node3D
 	add_child(_model)
-	_model.position.y = -HIPS
+	_model.position.y = 0.0 if standing else -HIPS
 	var dresser := PipLive3D.new()
 	dresser._dress(_model)
 	_hull = dresser._hull_mat
