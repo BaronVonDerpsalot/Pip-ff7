@@ -64,7 +64,7 @@ Settled with the user on 2026-12-28. The picture is a flat sketch for shape and 
 ## The seven days
 ✓ The user wants him in it more often: "I want Christine to feel him, and to love him." ✓ Tidesend is split into days by its main quests, and the story decides how many each day gets: one each at first, two or three in the middle, Gala Day to itself, and one big thing on the last day, with no supper after it.
 
-**New: which quests go where.** Everything in this table is on the main path, and works even if she has never stopped to talk to him.
+✓ **Which quests go where** ("Perfect ordering!", 2026-12-28). Everything in this table is on the main path, and works even if she has never stopped to talk to him.
 
 | Day | Main quests | Where Tad comes in | That night |
 | --- | --- | --- | --- |
@@ -86,8 +86,8 @@ Settled with the user on 2026-12-28. The picture is a flat sketch for shape and 
 - **New: each night is about a minute,** and Pip can come back and rest his eyes at any other time.
 
 ### Two things this changes
-- **New: the drowned huts, the stilt-lickers and one race become main quests.** They were extras. The huts and the stilt-lickers both teach draining, which the Clog needs. The race counts whether she wins or loses.
-- **New: the Sluice Works has to wait for Day 4.** The wet beaver prints point there on the morning of Day 2, and Christine will want to follow them. So the road there is under water, and the only way in is by plane.
+- ✓ **The drowned huts, the stilt-lickers and one race become main quests.** They were extras. The huts and the stilt-lickers both teach draining, which the Clog needs. The race counts whether she wins or loses.
+- ✓ **The Sluice Works has to wait for Day 4.** The wet beaver prints point there on the morning of Day 2, and Christine will want to follow them. So the road there is under water, and the only way in is by plane.
 
 ## The bed
 ✓ The user's idea: Tad gives Pip the first proper bed he's ever slept in. Since the Mouldworks he's been sleeping on the floor, outside.

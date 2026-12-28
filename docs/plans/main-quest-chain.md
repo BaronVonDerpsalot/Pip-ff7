@@ -33,7 +33,7 @@ Why Pip does each quest, in one line, for the quest cards: Wickwater, because th
 
 **Added 2026-12-27:** Pip leaves Tidesend by air. Tad Fairweather, the rooster pilot, breaks his wing saving him from the Clog's wave, so Pip flies out of the far sluice himself, comes down where the mud turns to grass, and walks the rest of the road to Tendwell. Tad comes back in phase 2 at Lowmere (`pilot-mentor.md`).
 
-**Added 2026-12-27:** Tidesend runs in days split by its main quests, each ending at Tad's. Which quests fall on which day is proposed in `pilot-mentor.md`, "The seven days". It would make the drowned huts, the stilt-lickers and one race main quests.
+**Added 2026-12-27:** Tidesend runs in days split by its main quests, each ending at Tad's. Which quests fall on which day is agreed (2026-12-28): `pilot-mentor.md`, "The seven days". The drowned huts, the stilt-lickers and one race are now main quests too, and that table wins over the Tidesend row above.
 
 ## 3. The boss blocks the road, and the world keeps showing him
 The general is not met until Lowmere, but the player sees him earlier, so the end is always there:
