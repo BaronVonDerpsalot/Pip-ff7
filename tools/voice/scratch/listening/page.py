@@ -7,10 +7,10 @@ def mp3(src, raw=False):
     inp = (["-f","f32le","-ar","48000","-ac","1"] if raw else []) + ["-i", str(src)]
     b = subprocess.run(["ffmpeg","-loglevel","error",*inp,"-af","loudnorm=I=-18:TP=-2","-ar","44100","-ac","1","-b:a","96k","-f","mp3","-"],capture_output=True,check=True).stdout
     return "data:audio/mpeg;base64," + base64.b64encode(b).decode()
-A = {i: [mp3(R/f"out/now/{i}.wav"), mp3(R/f"out/qwen/{i}.wav"), mp3(R/f"out/be/{i}.f32", True), mp3(R/f"out/mid_a/{i}.wav"), mp3(R/f"out/mid_b/{i}.wav")] for i,*_ in L}
-names = ["What we have now", "1. Voice model (Qwen3-TTS)", "2. Babble Engine", "3a. Middle ground", "3b. Middle ground, choppier"]
+A = {i: [mp3(R/f"out/now/{i}.wav"), mp3(R/f"out/qwen/{i}.wav"), mp3(R/f"out/be/{i}.f32", True), mp3(R/f"out/mid2/{i}.wav")] for i,*_ in L}
+names = ["What we have now", "1. Voice model (Qwen3-TTS)", "2. Babble Engine", "3. Middle ground, take two"]
 rows = "".join(f'<li><p><b>{w.title()}</b> {html.escape(t)}</p><div>' + "".join(
-    f'<button data-i="{i}" data-v="{v}">▶ {n}</button>' for v,n in enumerate(["Now","1","2","3a","3b"])) + '</div></li>' for i,w,t,_ in L)
+    f'<button data-i="{i}" data-v="{v}">▶ {n}</button>' for v,n in enumerate(["Now","1","2","3"])) + '</div></li>' for i,w,t,_ in L)
 page = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Babble listening test</title><meta name="claude:search" content="A listening page comparing three kinds of gibberish game voices for a rooster and a firefly. Press play on each line, or play the whole chat in one style.">
 <style>:root{{--bg:#f6f1e7;--fg:#2b2620;--card:#fff;--line:#d8cfbd;--hi:#b4541f}}@media(prefers-color-scheme:dark){{:root{{--bg:#1d1b18;--fg:#ece5d8;--card:#292622;--line:#47413a;--hi:#f0954f}}}}
@@ -20,7 +20,7 @@ div{{display:flex;gap:8px;flex-wrap:wrap}}button{{font:inherit;color:var(--fg);b
 <body><main><h1>Babble listening test: Tad and Firefly</h1>
 <p>The words shown are what each line means. You should hear only gibberish.</p>
 <p><b>Play the whole chat</b></p><div>{"".join(f'<button data-all="{v}">▶ {n}</button>' for v,n in enumerate(names))}<button id="stop">■ Stop</button></div>
-<p><b>Or compare line by line</b> (Now, 1 = voice model, 2 = Babble Engine, 3 = voice model clips chopped and jumbled: 3a in longer bits, 3b shorter)</p><ul>{rows}</ul></main>
+<p><b>Or compare line by line</b> (Now, 1 = voice model, 2 = Babble Engine, 3 = one voice model voice, chopped and jumbled)</p><ul>{rows}</ul></main>
 <script>const A={json.dumps(A)},ids={json.dumps([l[0] for l in L])},p=new Audio();let run=0,on=null;
 function mark(b){{on&&on.classList.remove('on');on=b;b&&b.classList.add('on')}}
 function play(i,v){{p.src=A[i][v];return p.play().catch(()=>{{}})}}
