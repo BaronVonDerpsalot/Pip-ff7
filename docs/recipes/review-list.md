@@ -7,6 +7,11 @@ look for. V / R3 again takes the verdict (good, needs work and why, skip), then 
 of them in any order, and whatever isn't judged stays on the list. "(here)" marks what needs no second jump. Code: `scripts/review/review_list.gd`. Not in
 Christine's copy.
 
+The card hides and shows with **U**, or by holding R3. In a game opened with **Review**, R3 works from the start.
+An item's page offers **Teleport** rows for places its lines name (`ReviewList.DIVIDE_PLACES`, Wickwater's squares), and
+**Make it happen now** for what would otherwise wait on chance (`"make": "rain"` or `"clock"`). Give a new item about
+something random a way to set it off.
+
 ## Open it (the user)
 On the PC, double-click **Review** in the Pip FF7 folder (it calls `tools/review/review.bat`). It gets the latest
 main, imports, and opens the game. It never discards or overwrites local work: if it can't update, it says why in
