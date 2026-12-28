@@ -11,7 +11,6 @@ var _log: FileAccess
 
 func _ready() -> void:
 	get_viewport().disable_3d = OS.get_cmdline_user_args().has("--sound")
-	KartMemory.path = "user://race_film.json"
 	_log = FileAccess.open("/tmp/race_shares.csv", FileAccess.WRITE)
 	town = (load("res://scenes/grey/the_divide.tscn") as PackedScene).instantiate()
 	add_child(town)

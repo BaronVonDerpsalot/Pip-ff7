@@ -3,7 +3,6 @@ extends TownCrowd
 ## The people of a town from the map tool (THE-356, docs/recipes/town-folk.md): named folk with stops they go between and things to say, strangers with one
 ## line each, shut doors that answer a knock, and Pip's hellos and farts (NpcReact). A district is a script that extends this one, says who lives
 ## there and what they are doing, and picks what each says next (divide_folk.gd). TownCrowd does the walking and keeps it cheap.
-## Nothing here is saved: a town is a debug scene until the story reaches it.
 
 signal played(id: String)    ## a conversation is over
 signal farted(at: Vector2, near: int)   ## he let one go himself, with `near` of them close enough to be sick

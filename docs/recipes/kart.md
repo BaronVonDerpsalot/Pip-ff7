@@ -31,7 +31,7 @@ is under water. Whoever is still on it is washed back to the road, losing second
 - `data/kart/divide.json`: the lap, and its `cut`. Traced, not drawn by hand: after a new map bake run `scratch/kart/town_plots.tscn` (lists what is
   solid) and then `python3 scratch/kart/trace_divide.py <plots.json> <picture.png>`.
 - `kart_race.gd` (KartRace, on top of KartGame) is the race; `kart_driver.gd` how a rival thinks, working the same pedals as Pip;
-  `kart_town.gd` the starter, the choice, race day and the winner's flags; `kart_memory.gd` the grudges, in `user://kart_race.json` until the race joins the story and the save.
+  `kart_town.gd` the starter, the choice, race day and the winner's flags; `kart_memory.gd` the grudges, in the player's save (`district-joins.md`, "Saving").
 - The held drift is `KartBody.trick`, off in the test drive and switchable on the starter's card. The original numbers are untouched.
 - Another town: its two data files, and a KartTown made in its `_ready` as `the_divide.gd` does.
 

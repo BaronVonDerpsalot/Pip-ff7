@@ -3,7 +3,6 @@ extends "res://scripts/towns/the_divide.gd"
 ## Parts: washing rod ferry winch flood gate morning game. Each can run alone: what comes before it is taken as done.
 var _out := "/tmp/dq"
 func _ready() -> void:
-	DivideQuest.path = "user://dq_%d.json" % OS.get_process_id()
 	super()
 	RenderingServer.render_loop_enabled = false
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS

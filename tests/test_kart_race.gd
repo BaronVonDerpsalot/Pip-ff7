@@ -31,9 +31,7 @@ func test_a_held_drift_pushes_and_too_long_spins() -> void:
 
 
 func test_the_race_in_the_divide() -> void:
-	var kept := KartMemory.path
-	KartMemory.path = "user://kart_race_test.json"
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(KartMemory.path))
+	GameState.towns.erase(KartMemory.KEY)
 	var tree := Engine.get_main_loop() as SceneTree
 	var town := (load("res://scenes/grey/the_divide.tscn") as PackedScene).instantiate()
 	tree.root.add_child(town)
@@ -69,8 +67,7 @@ func test_the_race_in_the_divide() -> void:
 	check(not folk.away and folk.is_visible_in_tree() and not town.ground.freed, "the people or the gate aren't as they were")
 	check(host._hidden.is_empty() and host._combed.is_empty(), "something is still put away")
 	town.free()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(KartMemory.path))
-	KartMemory.path = kept
+	GameState.towns.erase(KartMemory.KEY)
 
 
 func _drive(game: KartRace, plan: String) -> void:

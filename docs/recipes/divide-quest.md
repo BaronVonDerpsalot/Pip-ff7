@@ -4,8 +4,8 @@ The Divide's main quest (THE-368), out of `docs/plans/divide-story.md`. Later Ti
 
 ## What is where
 - `scripts/towns/divide_quest.gd`: how far Pip has got, the levers, the handle in the mud, the wet footprints, the words at the top of the
-  screen (`next_step`), every quest scene, and `check()`. It keeps itself in `user://divide_quest.json`, with who has said what, until the
-  story reaches The Divide; then it belongs in GameState and `lines/quests.txt`.
+  screen (`next_step`), every quest scene, and `check()`. It keeps itself in the player's save (`GameState.towns["divide"]`), with who has said
+  what (`district-joins.md`, "Saving"). It isn't in the quest log: that waits until the story reaches Tidesend.
 - `scripts/towns/washing_game.gd`: the minigame, played on the tenement itself. Decks and stairs come from the building's own `trail`.
 - `scripts/towns/divide_folk.gd`: which talk comes next (`next_for`) and the choices on them (`_asks`). `LATER` lists talks only the quest plays.
 - `scripts/towns/the_divide.gd`: the hooks: `_near`, `_ride`, `set_tide`, `_tide_level`, `murk_blows_off`, `light_up`, `_as_he_left_it`.
@@ -26,7 +26,7 @@ The Divide's main quest (THE-368), out of `docs/plans/divide-story.md`. Later Ti
 
 ## Check it
 `godot --headless --fixed-fps 60 --path . res://scenes/grey/the_divide.tscn -- --check=quest`: four orders with races in between, each scene once,
-the memory file, the levers and mud within reach, and three players at the washing. Pictures of every line:
+what the save remembers, the levers and mud within reach, and three players at the washing. Pictures of every line:
 `scratch/divide_quest/scenes.tscn -- --out=<dir> washing|rod|ferry|winch|flood|gate|morning|game` (run the parts side by side, `--fixed-fps 60`).
 
 Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|runway|evening|bed|dusk|garage|hut`.

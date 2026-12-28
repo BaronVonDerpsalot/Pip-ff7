@@ -7,6 +7,7 @@ moment, a new item). Code: `scripts/game_state.gd`, `scripts/save_game.gd`, `scr
   / `item_count`, `has_visited`, `play_seconds`. Villagers woken (`Villager._woken`), npc flags and the quest
   log ride along (`recipes/quests.md`). Anything new a
   run must remember goes in `GameState.to_dict` and `from_dict`, with a default so older saves still load.
+- **What a map-tool town remembers** goes in `GameState.towns`, a key each. Tidesend saves to a folder of its own for now (`district-joins.md`, "Saving").
 - **Slots**: 0 is the autosave, 1 to `SaveGame.SLOTS` (3) are the player's, in `user://saves/` as `.cfg` plus
   a 320x180 `.png` picture. The first toad test's `user://save.cfg` becomes slot 1 on first read.
 - **Autosave** happens when Pip comes onto a screen through an exit (`Screen._arrive`), not when a scene is

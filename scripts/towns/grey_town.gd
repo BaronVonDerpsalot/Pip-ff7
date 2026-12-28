@@ -1,6 +1,7 @@
 extends Node3D
 ## A town from the map tool in plain grey, to walk round before anything is dressed (THE-349). Debug only: F1, Fights and
-## minigames, "The Divide", dressed by tidesend_town.gd. Nothing in the story leads here and nothing is saved.
+## minigames, "The Divide", dressed by tidesend_town.gd. Nothing in the story leads here. It runs by itself, or as one district of a town
+## joined up by tidesend.gd, which builds it behind the scenes (`gently`) and hands Pip over (docs/recipes/district-joins.md).
 ##   Talk by the winch house or either end of the gate: free it, or jam it again. Talk at the ferry: ride across.
 ##   Talk anywhere else: turn the tide.
 ##   godot --headless --path . res://scenes/grey/the_divide.tscn -- --check       walks every road at every tide, PASS or FAIL
@@ -46,14 +47,45 @@ var _auto := false
 var _hint: Label
 var _said: Label
 var _said_t := 0.0
+var joins: Array = []        ## the exits that lead into another district: {exit, and any of TownGround.PASS}. Set before it is in the scene
+var alone := true            ## the scene itself, not a district of tidesend.gd's: it answers --check and --shot
+var gently := false          ## built a little a frame, unseen, while Pip is next door. Set before it is in the scene
+var slice := 4               ## milliseconds a frame that may take
+var built := false
+var asleep := false          ## Pip is next door: only the look of it and its solid ground are here
+var home := Vector2.ZERO     ## where its own map's corner is in the scene: not zero while it is next door
+var _rest := ["", 0.0]        ## a tide, and the level it rests at
+var _slice_from := 0
+var _task := -1              ## something of its being made on another thread
+var _late: Array[Callable] = []   ## solid ground still to lay
+var _tucked: Array[CanvasLayer] = []
+var _edge: StaticBody3D
+var _shut := {}              ## exit -> the wall across its seam while there is nothing beyond
+var _painted: Array[ShaderMaterial] = []
 
 
 func _ready() -> void:
-	ground = _town()
+	if gently:
+		process_mode = PROCESS_MODE_DISABLED   # nothing of it runs, and nothing of it is solid, until it is in its place
+		visible = false
+	await _raise()
+	_begin()
+	built = true
+
+
+## Everything that stands there. A town with more to it builds the rest after this, with an `await _breath()` between the pieces.
+func _raise() -> void:
+	ground = await _apart(_town)
 	_light()
-	_build()
+	await _breath()
+	await _build()
 	_build_pip()
 	_build_words()
+
+
+func _begin() -> void:
+	if not alone:
+		return
 	if OS.has_feature("template") and ProjectSettings.get_setting("application/config/version", "") != "":
 		say(ProjectSettings.get_setting("application/config/version"))   # which build this is, on a phone
 		_said_t = 10.0
@@ -68,7 +100,7 @@ func _ready() -> void:
 
 
 func _town() -> TownGround:
-	return TownGround.read(MAP)
+	return TownGround.read(MAP, joins)
 
 
 func _light() -> void:
@@ -163,12 +195,49 @@ func _edges() -> void:
 	var body := StaticBody3D.new()
 	body.collision_layer = TownWalker.EDGE
 	add_child(body)
+	_edge = body
 	for e: Array in [[Vector3.RIGHT, 0.0], [Vector3.LEFT, -ground.size.x], [Vector3.BACK, 0.0], [Vector3.FORWARD, -ground.size.y]]:
+		var ways_out := ground.joins.filter(func(j: Dictionary) -> bool: return (j["out"] as Vector2).is_equal_approx(-Vector2(e[0].x, e[0].z)))
+		if not ways_out.is_empty():
+			_edge_with_gaps(ways_out)
+			continue
 		var shape := CollisionShape3D.new()
 		var plane := WorldBoundaryShape3D.new()
 		plane.plane = Plane(e[0], e[1])
 		shape.shape = plane
 		body.add_child(shape)
+
+
+## The same edge with a way through it: a wall to each side of the gap, one along each bank, and one across the seam until there is
+## somewhere to go.
+func _edge_with_gaps(ways_out: Array) -> void:
+	var out: Vector2 = ways_out[0]["out"]
+	var along: Vector2 = ways_out[0]["along"]
+	var cuts: Array[Vector2] = []
+	for j: Dictionary in ways_out:
+		var mid := (j["at"] as Vector2).dot(along)
+		var half := float(j["half"]) + 0.8
+		cuts.append(Vector2(mid - half, mid + half))
+		var deep := TownGround.MARGIN + 6.0
+		for side: float in [-1.0, 1.0]:
+			_wall((j["at"] as Vector2) + out * deep * 0.5 + along * side * (half + 0.5), out * deep, 1.0)
+		_shut[j["exit"]] = _wall((j["at"] as Vector2) + out * (TownGround.MARGIN + 0.5), along * half * 2.0, 1.0)
+	cuts.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	var line: float = (ways_out[0]["at"] as Vector2).dot(out)
+	var from := -400.0
+	for c: Vector2 in cuts + [Vector2(700.0, 700.0)]:
+		_wall(out * (line + 0.5) + along * (from + c.x) * 0.5, along * (c.x - from), 1.0)
+		from = c.y
+
+
+func _wall(mid: Vector2, line: Vector2, thick: float) -> CollisionShape3D:
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(line.length(), 80.0, thick)
+	shape.position = Vector3(mid.x, 20.0, mid.y)
+	shape.rotation.y = -line.angle()
+	_edge.add_child(shape)
+	return shape
 
 
 ## What a town with a look of its own does to each piece once it is solid (tidesend_town.gd). Plain grey leaves them as they are.
@@ -185,20 +254,32 @@ func _dress_way(_mi: MeshInstance3D, _w: Dictionary) -> void:
 
 
 func _build() -> void:
-	_land = _solid(_show_mesh(ground.ground_mesh()))
-	_dress_land(_land.get_parent())
-	(_land.get_parent() as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_houses = _stand_houses()
+	var land := _show_mesh(await _apart(_land_mesh))
+	_dress_land(land)
+	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_land = StaticBody3D.new()
+	land.add_child(_land)
+	for faces: PackedVector3Array in await _apart(ground.ground_faces):
+		_late.append(_lay.bind(faces))
+	if not gently:
+		_lay_all()
+	_houses = await _apart(_stand_houses)
+	_housed()
+	await _breath()
 	add_child(_houses)
-	var boxes := _show_mesh(ground.houses_mesh())   # plain boxes to bump into, the size of what now stands there
+	await _breath()
+	var boxes := _show_mesh(await _apart(ground.houses_mesh))   # plain boxes to bump into, the size of what now stands there
 	boxes.visible = false
 	_solid(boxes)
 	_edges()
 	for s in ground.spaces:
+		await _breath()
 		var square := _show_mesh(ground.space_mesh(s, Color(0.69, 0.67, 0.62)))
 		_solid(square)
+		await _breath()
 		_dress_space(square, s)
 	for w in ground.ways:
+		await _breath()
 		if w["kind"] == "ferry":
 			_boat = AnimatableBody3D.new()
 			_boat.sync_to_physics = false
@@ -211,21 +292,49 @@ func _build() -> void:
 			continue
 		if w["kind"] == "planks":
 			var faces := []
-			var mi := _show_mesh(ground.floating_mesh(w, _way_colour(w), faces))
+			var mi := _show_mesh(await _apart(ground.floating_mesh.bind(w, _way_colour(w), faces)))
 			mi.material_override = _floating()
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # its own shadow would stripe it
 			mi.extra_cull_margin = 2.0
 			_floats[w["id"]] = faces
 			_way_nodes[w["id"]] = mi
 		else:
-			_way_nodes[w["id"]] = _show_mesh(ground.way_mesh(w, _way_colour(w)))
+			_way_nodes[w["id"]] = _show_mesh(await _apart(ground.way_mesh.bind(w, _way_colour(w))))
 		_solid(_way_nodes[w["id"]])
+		await _breath()
 		_dress_way(_way_nodes[w["id"]], w)
+	await _breath()
 	_build_water()
+	await _breath()
 	_build_gate()
+	await _breath()
 	_build_tower()
 	_build_signs()
 	_after_tide()
+	await _breath()
+
+
+func _land_mesh() -> ArrayMesh:
+	return ground.ground_mesh()
+
+
+## The houses are made, and aren't in the scene yet.
+func _housed() -> void:
+	pass
+
+
+func _lay(faces: PackedVector3Array) -> void:
+	var shape := CollisionShape3D.new()
+	shape.shape = ConcavePolygonShape3D.new()
+	(shape.shape as ConcavePolygonShape3D).backface_collision = true
+	(shape.shape as ConcavePolygonShape3D).set_faces(faces)
+	_land.add_child(shape)
+
+
+func _lay_all() -> void:
+	for piece in _late:
+		piece.call()
+	_late.clear()
 
 
 func _build_water() -> void:
@@ -351,7 +460,8 @@ func _build_pip() -> void:
 	cam.fov = 46.0
 	cam.far = 900.0
 	add_child(cam)
-	cam.make_current()
+	if not gently:
+		cam.make_current()
 	_dist = ViewPrefs.camera_distance()
 	_follow(1.0, true)
 
@@ -450,7 +560,7 @@ func step(dir: Vector2, delta: float) -> void:
 		_anim.play(_gait)
 	_anim.speed_scale = gait[1]
 	for p in ground.pins:
-		if p["kind"] == "exit" and moving and at.distance_to(Vector2(p["x"], p["y"])) < 2.5:
+		if p["kind"] == "exit" and moving and ground.join(p["id"]).is_empty() and at.distance_to(Vector2(p["x"], p["y"])) < 2.5:
 			say("The way out." if p["id"] == ground.data["start"] else "%s isn't built yet." % p["name"])
 
 
@@ -493,9 +603,9 @@ func set_tide(to: String, at_once := false) -> void:
 		_after_tide()
 
 
-## Where the water goes at this tide.
+## Where the water goes at this tide: where it rests next door, if he has walked in from a place with its own idea of it.
 func _tide_level() -> float:
-	return TownGround.LEVELS[ground.tide]
+	return _rest[1] if _rest[0] == ground.tide else float(TownGround.LEVELS[ground.tide])
 
 
 func _tide_tick(delta: float) -> void:
@@ -546,7 +656,7 @@ func _shape_of(node: MeshInstance3D) -> CollisionShape3D:
 
 
 func _ashore() -> void:
-	if pip == null or held or _riding or (pip.under != null and pip.under.is_in_group("climb")):
+	if pip == null or asleep or held or _riding or (pip.under != null and pip.under.is_in_group("climb")):
 		return
 	var at := Vector2(pip.position.x, pip.position.z)
 	if ground.can_walk(at) if pip.under != _land else ground.firm(at):
@@ -682,6 +792,201 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mm := event as InputEventMouseMotion
 		_yaw = wrapf(_yaw - mm.relative.x * 0.006, -PI, PI)
 		_pitch = clampf(_pitch + mm.relative.y * 0.004, deg_to_rad(12.0), deg_to_rad(65.0))
+
+
+# --- One district of several (tidesend.gd) --------------------------------------------------------------------------------------
+
+## Lets the game have a frame, if this one has gone on long enough. Built all at once, it does nothing.
+func _breath() -> void:
+	if not gently or Time.get_ticks_msec() - _slice_from < slice:
+		return
+	_tuck()
+	await Engine.get_main_loop().process_frame   # not get_tree(): it may be taken out of the scene meanwhile, and is then freed
+	_slice_from = Time.get_ticks_msec()
+
+
+## Work that touches nothing in the scene, on another thread while it is being built gently.
+func _apart(work: Callable) -> Variant:
+	if not gently:
+		return work.call()
+	_tuck()
+	var got := []
+	_task = WorkerThreadPool.add_task(func() -> void: got.append(work.call()))
+	while not WorkerThreadPool.is_task_completed(_task):
+		await Engine.get_main_loop().process_frame
+	WorkerThreadPool.wait_for_task_completion(_task)
+	_task = -1
+	_slice_from = Time.get_ticks_msec()
+	return got[0]
+
+
+## Something of it is still being made on another thread, so it can't be freed yet.
+func busy_apart() -> bool:
+	return _task >= 0
+
+
+## Puts out of sight what shows wherever it stands: words, light and sky.
+func _tuck() -> void:
+	for l: CanvasLayer in find_children("*", "CanvasLayer", true, false):
+		if l.visible:
+			l.visible = false
+			_tucked.append(l)
+	for c in get_children():
+		if c is DirectionalLight3D:
+			(c as DirectionalLight3D).visible = false
+		elif c is WorldEnvironment and (c as WorldEnvironment).environment != null:
+			c.set_meta("kept", (c as WorldEnvironment).environment)
+			(c as WorldEnvironment).environment = null
+	if pip != null:
+		pip.visible = false
+
+
+func _untuck() -> void:
+	for l in _tucked:
+		if is_instance_valid(l):
+			l.visible = true
+	_tucked.clear()
+	for c in get_children():
+		if c is DirectionalLight3D:
+			(c as DirectionalLight3D).visible = true
+		elif c is WorldEnvironment and c.has_meta("kept"):
+			(c as WorldEnvironment).environment = c.get_meta("kept")
+			c.remove_meta("kept")
+	pip.visible = true
+
+
+## Built, and now stood next door with its corner at `at`: there to be seen and walked on, a little a frame.
+func stand_next_door(at: Vector2) -> void:
+	asleep = true
+	move_to(at)
+	_tuck()
+	for body in _bodies():
+		await _breath()
+		body.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+	while not _late.is_empty():
+		await _breath()
+		(_late.pop_front() as Callable).call()
+	visible = true
+
+
+## Everything solid but its edges, which only hold while Pip is in it.
+func _bodies() -> Array[StaticBody3D]:
+	var out: Array[StaticBody3D] = []
+	for b: StaticBody3D in find_children("*", "StaticBody3D", true, false):
+		if b != _edge:
+			out.append(b)
+	return out
+
+
+## Pip has gone next door.
+func fall_asleep() -> void:
+	asleep = true
+	for body in _bodies():
+		body.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+	process_mode = PROCESS_MODE_DISABLED
+	_tuck()
+
+
+func move_to(at: Vector2) -> void:
+	home = at
+	position = Vector3(at.x, 0, at.y)
+	for m in _paints():
+		m.set_shader_parameter("home", at)
+
+
+## Materials whose pattern lies in the world, so that it goes with the town when the town is moved.
+func _paints() -> Array[ShaderMaterial]:
+	if _painted.is_empty():
+		var seen := {}
+		for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+			var mats: Array[Material] = [g.material_override]
+			var mesh: Mesh = (g as MeshInstance3D).mesh if g is MeshInstance3D else (g as MultiMeshInstance3D).multimesh.mesh if g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null else null
+			if mesh != null and g.material_override == null:
+				for i in mesh.get_surface_count():
+					mats.append(mesh.surface_get_material(i))
+			for m in mats:
+				if m is ShaderMaterial and not seen.has(m) and (m as ShaderMaterial).shader != null:
+					seen[m] = true
+					if (m as ShaderMaterial).shader.get_shader_uniform_list().any(func(u: Dictionary) -> bool: return u["name"] == "home"):
+						_painted.append(m)
+	return _painted
+
+
+## How Pip, the camera and the water stand, for the district he is walking into.
+func hand_over() -> Dictionary:
+	return {"at": pip.position, "turn": pip.look.rotation.y, "ease": pip.look.position.y, "yaw": _yaw, "pitch": _pitch, "dist": _dist, "focus": _focus, "run": _run, "gait": _gait,
+			"clip": _anim.current_animation, "clip_at": _anim.current_animation_position if _anim.current_animation != "" else 0.0,
+			"pace": _anim.speed_scale, "tide": ground.tide, "level": ground.level, "going": _going, "rest": _tide_level()}
+
+
+## Pip has come in from next door, `from` as hand_over gives it, with its places already in this map's own metres.
+func wake(from: Dictionary) -> void:
+	asleep = false
+	process_mode = PROCESS_MODE_INHERIT
+	_untuck()
+	_run = from["run"]
+	pip.put(from["at"])
+	pip.look.rotation.y = from["turn"]
+	pip.look.position.y = from["ease"]
+	_gait = from["gait"]
+	if String(from["clip"]) != "":
+		_anim.play(from["clip"])
+		_anim.seek(from["clip_at"], true)
+	_anim.speed_scale = from["pace"]
+	_yaw = from["yaw"]
+	_pitch = from["pitch"]
+	_dist = from["dist"]
+	_focus = from["focus"]
+	_going = from["going"]
+	ground.level = from["level"]
+	ground.tide = from["tide"]
+	_rest = [from["tide"], from["rest"]]
+	if tide_wanted(ground.tide) != ground.tide:
+		set_tide(tide_wanted(ground.tide))
+	_said.text = ""
+	_after_tide()
+	cam.make_current()
+	_follow(0.0)
+
+
+## What the water has to do here, when it stands at `now`.
+func tide_wanted(now: String) -> String:
+	return now
+
+
+## Whether he may cross into the next district now, and what is said if he can't.
+func kept_in() -> String:
+	return ""
+
+
+## The water next door is where it is here.
+func water_is(tide: String, level: float) -> void:
+	ground.tide = tide
+	ground.level = level
+	_after_tide()
+
+
+## The seam at `exit` can be walked over, or can't.
+func open_seam(exit: String, on: bool) -> void:
+	(_shut[exit] as CollisionShape3D).set_deferred("disabled", on)
+
+
+## Free to walk about: he may cross into the next district, and be saved where he stands.
+func at_ease() -> bool:
+	return built and not asleep and not held and not _riding and not _auto
+
+
+## For SaveGame, through tidesend.gd: the place is in this district's own metres.
+func save_spot() -> Dictionary:
+	return {"position": pip.position, "heading": pip.look.rotation.y} if at_ease() else {}
+
+
+func place_pip(at: Vector3, turn: float) -> void:
+	var flat := Vector2(at.x, at.z)
+	put_pip(flat if ground.can_walk(flat, at.y) else _first_step(), at.y)
+	pip.look.rotation.y = turn
+	_yaw = turn + PI
+	_follow(1.0, true)
 
 
 # --- Checking it --------------------------------------------------------------------------------------------------------------

@@ -22,7 +22,7 @@ const VERSION := 1
 const RUN_TYPES := {
 	"flags": TYPE_DICTIONARY, "inventory": TYPE_DICTIONARY, "visited": TYPE_ARRAY, "woken": TYPE_ARRAY,
 	"npcs": TYPE_DICTIONARY, "quests": TYPE_DICTIONARY, "play_seconds": TYPE_FLOAT, "pebbles": TYPE_INT,
-	"party": TYPE_ARRAY, "party_stats": TYPE_DICTIONARY,
+	"party": TYPE_ARRAY, "party_stats": TYPE_DICTIONARY, "towns": TYPE_DICTIONARY,
 }
 ## The single-slot save of the first save toad test; it becomes slot 1 the first time slots are read.
 const OLD_PATH := "user://save.cfg"
