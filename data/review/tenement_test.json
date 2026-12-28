@@ -1,5 +1,6 @@
 {
 	"no": 222,
+	"hint": "press Find the limit and read out the result",
 	"who": "me",
 	"stop": "divide_tests",
 	"title": "The tenement test: how many triangles can we play with?",

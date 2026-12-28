@@ -1,5 +1,6 @@
 {
 	"no": 204,
+	"hint": "compare with Play on Direct3D 12",
 	"who": "me",
 	"stop": "menus",
 	"title": "The game on Vulkan",

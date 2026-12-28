@@ -29,7 +29,7 @@ back. Don't add items about the old game, and don't apply new review notes to it
 ## Waiting on a fix
 An item the user judged "needs work", or said something to fix about without a verdict, comes off the list while the fix
 is built: `"parked": "waiting on a fix: <what>"`. **The job that lands the fix** deletes that line in the same PR, bumps
-`rev`, rewrites `look` to say what changed and ask only about that (what he already praised isn't asked again), and sets
+`rev`, rewrites `look` and `hint` to say what changed and ask only about that (what he already praised isn't asked again), and sets
 `order` to 1. Nothing is passed until he says so.
 
 An item that jumps to The Divide can set `"told": true` in `jump`, so the walk-in story doesn't take the camera.
@@ -65,6 +65,11 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
   `data/review/`; never changed or reused (`only=review` fails on a missing or doubled one).
 - `stop`: its spot, a key of `ReviewList.STOPS`: where it is judged from. One without it is listed under "Not sorted
   yet". Spots are listed by number.
+- `ask`: the big question it comes under on a review call (`divide`, `tad`, `race`, `fights`, `pip`, `talk`;
+  `QUESTIONS` in `tools/review/spots.py`). Leave it out if it can't be judged by talking: it needs a switch, a number
+  read off the screen or other hardware.
+- `hint` (optional): a few words for the call's note-taker when the title isn't enough, above all what changed in an item
+  that is back after a fix.
 - `who`: who has to judge it; most pressing first by group, `order` within it.
   `me` needs the user (funny, sounds or feels right, taste, their PC, pad or cartridge); `benefit` Claude can check
   much of it but the user's call adds something; `probably` Claude could likely pass it from probes and screenshots;

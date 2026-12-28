@@ -1,5 +1,7 @@
 {
 	"no": 245,
+	"ask": "pip",
+	"hint": "the gold shape when a building is in the way",
 	"who": "me",
 	"stop": "divide_town",
 	"title": "Seeing Pip through the buildings",

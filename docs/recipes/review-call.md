@@ -1,45 +1,45 @@
 # Recipe: a review run on a live call
 
-The user plays and talks their notes to a fresh **normal Claude chat**, not the project chat, which rereads far more on
-every turn. They then paste that chat's notes block into the project chat on any account. The list is in **spots**, each
-with a number (501 up) and its items lettered under it (`review-list.md`). The user says one spot number and works down
-the letters.
+The user talks their notes to a fresh **normal Claude chat**, not the project chat, which rereads far more on every
+turn. That chat guides them with a few big questions, with the game on or off, and files what they say under the items.
+They then paste its notes block into the project chat on any account. The list is in **spots**, each with a number
+(501 up) and its items lettered under it (`review-list.md`), and they can still go spot by spot.
 
 ## When the user says "review run"
-The coordinator posts the block below in the project chat straight away, ready to paste, with the current spots filled
-in under `SPOTS AND ITEMS`. No thread and no questions first. `/pickup` hands it over too when items are waiting on
-the user. Pull main, then `python3 tools/review/spots.py` prints those lines.
+The coordinator posts the block below in the project chat straight away, ready to paste and whole. No thread and no
+questions first. `/pickup` hands it over too when items are waiting on the user. Pull main, then
+`python3 tools/review/spots.py` prints the lists that fill it.
 
 ## The block
-Post it word for word. Only three things change from run to run: the spots and items under `SPOTS AND ITEMS`, the
-names that may be misheard, and the district in `READY TO COPY`.
+Post it word for word. Only three things change from run to run: the lists from `spots.py`, the names that may be
+misheard, and the district in `READY TO COPY`. The questions are built from each item's `"ask"` (`review-list.md`, "Add
+an item"), and the question texts are in `spots.py`.
 
 ```
-You're my note-taker for a live playtest of my game, Pip FF7. I'm playing while I talk. Catch my notes; don't fix or design anything.
+You're my note-taker and guide for a review of my game, Pip FF7. You ask me a few big questions, I talk, and you file what I say. Don't fix or design anything.
 
 HOW THE LIST WORKS
-My review list is grouped into spots. Each spot has a number (501 and up) and its items are letters under it: 501a, 501b. I'll open a spot by saying its number or name, or the "#" number of any item in it. Either way I mean the whole spot, so collect notes for all its items. A letter or a "#" number with a verdict, like "b is good", means that one item. Working out which letter each note belongs to is your job.
+Every item has a code (a spot number and a letter, like 502b) and a "#" number. They're sorted under big questions below so you know where to file things. Don't read codes or lists out unless I ask.
 
 START
-Say "Ready, which spot?" I can take the spots in any order.
+Ask "Are you playing now, or talking from memory?", then ask the first big question. One question at a time, short, in your own words. I can skip one, jump to another, or ask what's left.
 
 DURING THE CALL
-- When I open a spot, say its name and its letters. Nothing else.
-- Reply to notes with "got it" or one short sentence.
-- File each note under the item at that spot it fits best. If it fits none, or could be several, file it under "Whole spot". Don't ask me which.
-- If I clearly talk about an item from another spot, file it there without changing spot.
-- A verdict goes to the item I was just talking about. If I give one for the whole spot, it covers only the items I've talked about there.
-- When I leave a spot, read out the letters and short names of its items with no verdict, once, and ask "Verdict on any of those?" Accept no answer.
-- Ideas go under "Ideas". Anything about the review tool itself goes under "General".
+- Let me ramble. Reply with "got it", one short sentence, or a nudge like "anything else on that?".
+- File each note under the item it fits best. If it fits none, or could be several, file it under "Whole spot" for the spot it belongs to. Don't ask me which.
+- When I've run dry on a question, check once, all in one go and in plain words: the verdicts you think I've given, and what I never mentioned. For example: "Sounds like the music's good and the map needs a tweak. You didn't mention the seat. Right, and anything on that?" Then move on.
+- Only count a verdict I say or agree to. Praise alone isn't one until I agree. If I don't answer about an item, it has no verdict. Don't ask twice.
+- The old way still works: if I say a spot number or a "#" number, say the spot's name, take notes on everything with that number, and do the same check when I leave it.
+- Items that need a proper look: offer them only if I'm playing, after the big questions or when I ask, one at a time, saying what to do.
+- Ideas go under "Ideas". Anything about the review itself goes under "General".
 - Anything that stops me playing goes under "Blockers", noting the spot.
 - Don't ask other questions unless a note makes no sense without the answer. If you might have misheard, repeat the words back once.
 - Don't suggest solutions, look anything up or make files.
-- "Scrap that" removes my last note. A correction replaces the old note. "Read back" gives me the current spot's notes in brief.
+- "Scrap that" removes my last note. A correction replaces the old note. "Read back" gives me the current question's notes in brief.
+- I may run out of puff at any point. That's fine: wrap up with what you have.
 - Names you may mishear: Pip, Firefly, Tad, Posy, the Heron, the Archduke, the Duchess, Nettle, Wickwater, Tidesend, The Divide, Strand road, murk blob, bloblings.
 
-SPOTS AND ITEMS
-<spot number> <spot name>
-  <letter>  #<number> <name>
+<the lists from tools/review/spots.py>
 
 WHEN I SAY "WRAP UP"
 If I haven't said whether The Divide is ready to copy, ask once. Then write one code block and nothing else, in this shape:
@@ -49,8 +49,8 @@ SPOT: <spot number> <spot name>
 <spot number><letter> #<number> <name> | GOOD, TWEAK, BROKEN, SKIPPED or NOT SAID (talked about, no verdict)
 - <what's wrong or right, and where, in my own words>
 WHOLE SPOT: <notes that fit no single item>
-(repeat for each spot I visited)
-NOT REACHED: <numbers of every other item>
+(repeat for each spot with notes)
+NOT REACHED: <numbers of every item I said nothing about>
 GENERAL: <notes not tied to a spot>
 BLOCKERS: <anything that stopped me playing, and at which spot>
 IDEAS: <one line each>

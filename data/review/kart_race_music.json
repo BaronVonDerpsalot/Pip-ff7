@@ -1,5 +1,7 @@
 {
 	"no": 232,
+	"ask": "race",
+	"hint": "you praised the music: anything to change?",
 	"who": "me",
 	"stop": "divide_race",
 	"first": 17,
