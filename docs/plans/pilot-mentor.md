@@ -49,7 +49,7 @@ Settled with the user on 2026-12-28. The picture is a flat sketch for shape and 
 - ✓ **He calls him "Young Master Pip"**, and never once calls him little.
 - ✓ **His boat is home.** Pip comes back to Tad after every main quest, for supper, a daft story and bed.
 - **New: Pip is good for Tad too.** Tad's family love him, but nobody has ever wanted to know how the plane works. Pip asks him about everything. Being needed is what gets Tad back to Lowmere in the end.
-- **He teaches one thing, over and over:** *look where you want to go, not at what you're scared of.* It really is how you take a corner, row past a post and land a plane.
+- **He teaches one thing, over and over:** *look where you want to go, not at what you're scared of.* ✓ On the flight he adds "even if they're the same thing" (the user's line), which is Lowmere. It really is how you take a corner, row past a post and land a plane.
 - ✓ **He's where "sky pilot" comes from.** The story notes save Pip's American pilot voice, his Southern gentleman act and those two words until a game has a plane in it. Now one does, so Pip gets all three from him, and the flight jacket too. Pip tries the voice once, at the goodbye, badly. The rest of it is saved.
 
 ## Tad and Firefly
@@ -181,7 +181,7 @@ It's always "this fine mornin'", whatever time it is. That greeting is the one P
 6. **He never races, and never picks a team.** He'd win, and then he'd be in the feud. He teaches, and he cheers for everybody.
 
 ## For whoever builds it
-- His lines for The Divide are agreed and written: `lines/tad.txt`, Days 1 and 2, the lamp on Day 4, the goodbye on Day 7, and Tad and Firefly's late nights included. The Clog on Day 6 too. Still to write: supper on Days 3 and 5, and the flight. Where they differ from the samples above, that file wins.
+- His lines for The Divide are agreed and written: `lines/tad.txt`, Days 1 and 2, the lamp on Day 4, the goodbye on Day 7, and Tad and Firefly's late nights included. The flight, the marshmallows and the Clog too. Still to agree: supper on Day 3. Where they differ from the samples above, that file wins.
 - Day 1 is built, and Tad is modelled (THE-362; `../recipes/divide-quest.md`). His voice is a stand-in until the user picks a direction for all the babble.
 - Day 1 belongs to the Jammed Gate quest (`scripts/towns/divide_quest.gd`): the flypast adds to `dv_arrive`, the landing comes after `dv_drain`, and the bed comes after `dv_gate_cousins` and before `dv_morning_after`. Those are agreed scenes, so get a yes on the lines first.
 - The plane, the inside of the boat, the bed and Firefly's shelf are built (THE-362; `../recipes/plank-kit.md`, "Tad's plane and home").

@@ -308,6 +308,32 @@ Tad: I never saw a pair of eyes so rested.
 (Pip gets in. It's still exactly his size.)
 Pip [happy]: Just checking.
 
+# --- Day 4: the flight (agreed by the user on 2026-12-28) ---------------------------------------------------------------
+
+== dv_tad_flight
+# On the way to the Sluice Works. "Even if they're the same thing" is the user's, and it's Lowmere, for both of them.
+(Pip is in the back seat. The whole town is underneath them, very small.)
+Tad: Are you comfortable back there?
+Pip [happy]: I can see our house!
+(Tad doesn't say anything for a moment.)
+Tad: So you can.
+Firefly: The purple's all going the same way. Where does it end up?
+Tad: Downhill.
+(He turns the plane round.)
+Tad: Young Master Pip, would you care to hold the stick?
+Pip [surprised]: ME?
+Tad: Look where you'd like to go, not at what you're scared of. Even if they're the same thing.
+(The plane wobbles. Then it stops wobbling.)
+Pip [neutral]: Are you helping?
+Tad: A little.
+
+== dv_tad_flight_landed
+# Later, on the ground.
+Tad: I let go of that stick at the bell tower.
+Pip [surprised]: Then who was flying it?
+Tad: You were.
+(Pip thinks about this. He farts.)
+
 # --- Day 4: the lamp (agreed by the user on 2026-12-28) -----------------------------------------------------------------
 # After supper, the night Tad has let Pip hold the stick. The lamp is the one that's lit in the window every night. The three steps come
 # back at the goodbye (docs/plans/pilot-mentor.md, "How capable he is"). The club is what Pip was hit with in the first game.
@@ -336,6 +362,22 @@ Pip [happy]: It's got a STAR in it!
 Tad: It never did that before. I believe you've improved it.
 Pip [surprised]: Tad? I'm stuck to the lamp.
 Tad: That's step four.
+
+# --- Day 5: the marshmallows (agreed by the user on 2026-12-28) ---------------------------------------------------------
+
+== dv_tad_marshmallows
+# After the Gala. Tad doesn't say yes at the end, because he never fibs about anything that matters. The next day is the Clog.
+Pip [happy]: Your cousins said you're crazy.
+Tad: Did they say it nicely?
+Pip [happy]: They both said it at the same time!
+Tad: Then that's the first thing they've agreed on in years. I'm glad I could help.
+(Pip's marshmallow is on fire.)
+Pip [neutral]: Mine's a bit done.
+Tad: That's just how I like 'em.
+(He swaps it for his own, which is perfect.)
+Pip [happy]: Can we do this every night?
+(Tad looks at the fire.)
+Tad: I'd like that very much.
 
 # --- Day 6: the Clog (agreed by the user on 2026-12-28) -----------------------------------------------------------------
 # It happens however well the fight goes, so it's never the player's fault. dv_tad_night_6 follows dv_tad_clog_bed.
