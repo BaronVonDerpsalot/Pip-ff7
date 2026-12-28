@@ -19,3 +19,13 @@ func walkin() -> void:
 			pip.walk(way.normalized(), 5.0, 1.0 / 60.0)
 			await get_tree().physics_frame
 	print("END ", pip.position, folk.heard.keys())
+	for who_: String in ["archduke", "duchess"]:   # and each cousin's side of the shouting
+		folk.heard.erase("dv_row_west"); folk.heard.erase("dv_row_east")
+		var n: Dictionary = folk.who(who_)
+		put_pip(Vector2(n["pos"].x, n["pos"].z) + Vector2(-4, 3)); _follow(1.0, true); await _wait_frames(20)
+		await _roll("row_" + who_, 999)
+	for who_: String in ["tansley", "pobble"]:
+		var n: Dictionary = folk.who(who_)
+		put_pip(Vector2(n["pos"].x, n["pos"].z) - folk.DOWN_THE_ROAD * 1.6); _follow(1.0, true); await _wait_frames(20)
+		folk.talk(n)
+		await _roll("talk_" + who_, 999)
