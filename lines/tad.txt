@@ -336,3 +336,72 @@ Pip [happy]: It's got a STAR in it!
 Tad: It never did that before. I believe you've improved it.
 Pip [surprised]: Tad? I'm stuck to the lamp.
 Tad: That's step four.
+
+# --- Late nights: Tad and Firefly (agreed by the user on 2026-12-28) ----------------------------------------------------
+# One a night, once Pip's eyes are shut. The picture is the boat from outside, with its one lit window, and their voices. They're friends
+# who admire each other, not a romance. Pip never sleeps, so he hears all of it, and that only comes out in dv_tad_night_7.
+
+== dv_tad_night_1
+# After the blanket (dv_tad_bed).
+Tad: You can put your light down, Miss Firefly. I've got the door.
+Firefly: I don't put it down.
+Tad: When did you last have a rest?
+Firefly: ...What day is it?
+
+== dv_tad_night_2
+# Straight after dv_tad_reeds. Inside, for this one: we see her glow go down.
+Firefly: If I go out, he'll be in the dark.
+Tad: There's a lamp.
+Firefly: ...I've never been in a room with a spare light before.
+(She sits down on her cushion. Very slowly, for the first time, her glow goes low.)
+
+== dv_tad_night_3
+# After the race.
+Tad: How long have you been lookin' after him?
+Firefly: Since the Mouldworks. He went over a mountain on his own, and I came after him.
+Tad: How did you find him?
+Firefly: I followed the smell.
+(Tad thinks about the smell.)
+Tad: All that way?
+Firefly: I'd told him I would.
+Tad: Does he know you're lookin' after him?
+Firefly: He thinks he's looking after me.
+
+== dv_tad_night_4
+# After the lamp (dv_tad_lamp_mended).
+Tad: He thought I was goin' to hit him.
+Firefly: He thought you had to.
+(Tad doesn't say anything for a while.)
+Tad: Did they hit you?
+Firefly: We were allowed one flicker a day. I gave him mine. They didn't care for that.
+Tad: Was it worth it?
+Firefly: Look at him.
+
+== dv_tad_night_5
+# After the marshmallows, on Gala Day.
+Firefly: He thinks I know the way.
+Tad: Don't you?
+Firefly: I'd never been anywhere. I left everybody I had, to come after him. I'm frightened all day long, Tad. I just say it drily.
+Tad: I never saw anybody better looked after.
+Firefly: What are you frightened of?
+(Tad looks at his map, and the corner that's folded under.)
+Tad: Would you care for some lemonade?
+Firefly: ...Not tonight. But I'll ask you again.
+
+== dv_tad_night_6
+# After the Clog. Tad is in Pip's bed, and Pip is on the floor next to him.
+Tad: You ought to rest, Miss Firefly.
+Firefly: I've got the door.
+Tad: He'll think this was his fault.
+Firefly: He'll think it for a while. I'll tell him every day until he stops.
+Tad: Would you do it again? That flicker?
+Firefly: Yes. Would you?
+Tad: Yes, ma'am.
+Firefly: Then that's that. Shut your eyes, Tad.
+
+== dv_tad_night_7
+# After the goodbye. Only the two of them, outside, in the dark. No supper, no lamp.
+(Firefly pulls the flight jacket over Pip. She doesn't say a word. She sits down next to him, and glows as brightly as she can.)
+(Pip's eyes are shut.)
+Pip [neutral]: You can put your light down, Firefly. I've got the door.
+(There isn't a door. She puts it down anyway.)
