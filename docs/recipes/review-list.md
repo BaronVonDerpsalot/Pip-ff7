@@ -1,7 +1,7 @@
 # Recipe: the in-game review list
 
 Anything the user has to see or hear to judge goes on a list inside the game: **V** on the keyboard, or **R3** (click
-the right stick) on the pad, after **L3 + R3** (both sticks) has unlocked the debug things for that run. The list is of **stops** (a fight, a part of town, a subject), each holding everything that can be judged there. Pick a
+the right stick) on the pad, after **L3 + R3** (both sticks) has unlocked the debug things for that run. The list is of **stops** (a fight, a part of town, a subject), each holding everything that can be judged there. Each stop's line starts with its item numbers, most pressing first ("242, 239, 224 +5"). Pick a
 stop, then an item: **Take me there** jumps with the story set up, and a small card in the bottom right says what to
 look for. V / R3 again takes the verdict (good, needs work and why, skip), then shows the rest of the stop: judge any
 of them in any order, and whatever isn't judged stays on the list. "(here)" marks what needs no second jump. Code: `scripts/review/review_list.gd`. Not in

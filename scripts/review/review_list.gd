@@ -52,6 +52,7 @@ const OTHER := "other"
 const OTHER_NAME := "Not sorted yet"
 ## A second item is "here" if it starts this near to where the last jump landed, set up the same way.
 const HERE_M := 40.0
+const NUMBERS_SHOWN := 3
 
 enum Page { CLOSED, LIST, STOP, VERDICT, REASON, NOTE }
 
@@ -210,6 +211,16 @@ static func stops() -> Array[Dictionary]:
 			out.append(by_id[id])
 		(by_id[id]["items"] as Array).append(it)
 	return out
+
+
+## A stop's numbers for its line in the list, most pressing first, which the user says on a call to open the stop:
+## "236, 241, 235", or "242, 239, 224 +5" when there are more.
+static func numbers(its: Array) -> String:
+	var out := PackedStringArray()
+	for it: Dictionary in its.slice(0, NUMBERS_SHOWN):
+		out.append(str(int(it.get("no", 0))))
+	var more := its.size() - NUMBERS_SHOWN
+	return ", ".join(out) + (" +%d" % more if more > 0 else "")
 
 
 ## Whether what `j` needs is already set up and in reach after going to `there`.
@@ -481,7 +492,7 @@ func _open(which: Page) -> void:
 					names.append("and %d more" % (its.size() - 4))
 				var skipped := its.filter(func(it: Dictionary) -> bool: return verdict_of(it, all) == "skip").size()
 				var mark := "  (%d skipped)" % skipped if skipped > 0 else ""
-				_rows.append({"text": "%s: %d%s" % [group["name"], its.size(), mark], "note": "\n".join(names),
+				_rows.append({"text": "%s  %s%s" % [numbers(its), group["name"], mark], "note": "\n".join(names),
 						"do": _open_stop.bind(group["id"]), "stop": group["id"]})
 			title = "To review: %d" % count if count > 0 else "Nothing left to review"
 			if not _kept.is_empty():
@@ -541,7 +552,7 @@ func _draw(title: String) -> void:
 		return
 	var first := clampi(_sel - ROWS_SHOWN + 1, 0, maxi(0, _rows.size() - ROWS_SHOWN))
 	for i in range(first, mini(first + ROWS_SHOWN, _rows.size())):
-		_list.add_child(_text(("►  " if i == _sel else "     ") + String(_rows[i]["text"]), 40,
+		_list.add_child(_text(("►  " if i == _sel else "     ") + String(_rows[i]["text"]), 36 if page == Page.LIST else 40,
 				Color(1.0, 0.87, 0.45) if i == _sel else Color.WHITE))
 	var note := String(_rows[_sel]["note"]) if _sel < _rows.size() else ""
 	if note != "":
