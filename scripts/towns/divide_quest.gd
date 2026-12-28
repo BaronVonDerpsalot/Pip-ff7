@@ -962,6 +962,7 @@ func check(ok: Callable) -> void:
 	forget()
 	town.set("_auto", true)
 	folk.quick = true
+	await tad.check(ok)
 	# the middle tide, jammed and not
 	_wipe()
 	town.call("set_tide", "mid", true)
@@ -1024,7 +1025,8 @@ func _do(what: String) -> void:
 			if not folk._arrived:
 				await folk.arrive()
 		"tad":
-			await folk.talk(folk.who("tad"))
+			if tad.out:   # nobody can talk to him before he is home
+				await folk.talk(folk.who("tad"))
 		"down":
 			pip.position = Vector3(MUD_SPOT.x - 6.0, -0.3, MUD_SPOT.y - 6.0)
 			if tad.due(pip.position):

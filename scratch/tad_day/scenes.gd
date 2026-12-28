@@ -73,3 +73,10 @@ func hut() -> void:
 	var b := folk.who("tad"); print("TAD ", b["pos"], " vis ", b["body"].visible, " pip ", pip.position, " yaw ", _yaw)
 	for i in 6: _yaw = i * PI / 3.0; _follow(1.0, true); await _wait_frames(10); await _shot("hut_%d" % (i + 1))
 	folk.talk(b); await _wait_frames(60); await _shot("hut_9")
+func shut() -> void:
+	folk.heard["dv_tad_flypast"] = 1
+	put_pip(Vector2(37, 224)); _yaw = 2 * PI / 3.0 + PI; _follow(1.0, true); await _wait_frames(30); await _shot("shut_0")
+	_use(); await _wait_frames(20); await _shot("shut_1")
+	race.ask(); await _wait_frames(10); await _shot("shut_2"); race._close(); held = false
+	folk.heard["dv_tad"] = 1; folk.heard["dv_tad_measure"] = 1; quest.drained = true; quest.tad._comes_home(); await _wait_frames(20); await _shot("shut_3")
+	race.ask(); await _wait_frames(10); await _shot("shut_4")

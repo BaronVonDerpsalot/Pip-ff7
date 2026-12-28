@@ -13,6 +13,8 @@ const HULL_2 := Color("a06b50")
 var _at := Vector2.ZERO
 var _out := Vector2.ZERO     ## the way the door faces
 var _pane: StandardMaterial3D
+var _open: Node3D             ## the doors, open and
+var _shut: Node3D             ## shut: one or the other shows
 
 
 ## His window. The first night ends on it: dark mud, and one light (lines/tad.txt, dv_tad_bed).
@@ -20,6 +22,12 @@ func light_window(on: bool) -> void:
 	if _pane != null:
 		_pane.albedo_color = Color("ffd27a") if on else Color("3d5a5e")
 		_pane.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if on else BaseMaterial3D.SHADING_MODE_PER_PIXEL
+
+
+func open_doors(on: bool) -> void:
+	if _open != null and _open.visible != on:
+		_open.visible = on
+		_shut.visible = not on
 
 
 ## Makes room for it among the houses: call it before they are made solid.
@@ -80,16 +88,11 @@ func _build(words: String) -> void:
 		var b := _side((i + 1) / 8.0, 0.5, 0.0)
 		var keel := KartModel._box(self, Vector3(0.2, 0.34, a.distance_to(b) + 0.05), (a + b) * 0.5 + Vector3.UP * 0.12, HULL.darkened(0.35))
 		keel.basis = Basis.looking_at(b - a, Vector3.UP)
-	# a porch in its side, with both doors open
+	# a porch in its side
 	var z := WIDE * 0.5
 	KartModel._box(self, Vector3(2.9, 2.35, 1.5), Vector3(-0.6, 1.17, z - 0.75), HULL.darkened(0.25))
 	KartModel._box(self, Vector3(3.3, 0.14, 1.9), Vector3(-0.6, 2.42, z - 0.65), KartModel.WOOD)
 	KartModel._box(self, Vector3(2.3, 2.05, 0.04), Vector3(-0.6, 1.02, z + 0.01), Color(0.07, 0.05, 0.05))
-	for side: float in [-1.0, 1.0]:
-		var door := KartModel._box(self, Vector3(1.15, 2.05, 0.08), Vector3(-0.6 + side * 1.62, 1.02, z + 0.38), Color("9c3b2c"))
-		door.rotation.y = side * -0.9
-		var bar := KartModel._box(self, Vector3(1.0, 0.14, 0.1), Vector3(-0.6 + side * 1.62, 1.02, z + 0.40), KartModel.CREAM)
-		bar.rotation = Vector3(0, side * -0.9, side * 0.9)
 	KartModel._box(self, Vector3(2.9, 0.62, 0.08), Vector3(-0.6, 2.86, z + 0.2), KartModel.CREAM)
 	# what wouldn't fit: a spare wing, wheels, and a windsock on the bow
 	var wing := KartModel._box(self, Vector3(1.0, 3.6, 0.1), Vector3(2.35, 1.62, z - 0.05), Color("9c3b2c"))
@@ -109,6 +112,9 @@ func _build(words: String) -> void:
 		ring.rotation.z = PI * 0.5 - i * 0.12
 	KartModel._melt(self)
 	(get_child(-1) as MeshInstance3D).visibility_range_end = 160.0
+	_open = _doors(1.62, z + 0.38, 0.9)
+	_shut = _doors(0.58, z + 0.08, 0.0)
+	_shut.visible = false
 	var pane := KartModel._drum(self, 0.32, 0.16, WINDOW, Color("3d5a5e"))
 	pane.rotation.x = PI * 0.5 - 0.42
 	pane.visibility_range_end = 160.0
@@ -126,6 +132,20 @@ func _build(words: String) -> void:
 	l.modulate = Color("5b2a20")
 	l.position = Vector3(-0.6, 2.86, z + 0.25)
 	add_child(l)
+
+
+## Both of them, `off` from the middle of the doorway and swung round by `turn`.
+func _doors(off: float, z: float, turn: float) -> Node3D:
+	var both := Node3D.new()
+	add_child(both)
+	for side: float in [-1.0, 1.0]:
+		var door := KartModel._box(both, Vector3(1.15, 2.05, 0.08), Vector3(-0.6 + side * off, 1.02, z), Color("9c3b2c"))
+		door.rotation.y = side * -turn
+		var bar := KartModel._box(both, Vector3(1.0, 0.14, 0.1), Vector3(-0.6 + side * off, 1.02, z + 0.02), KartModel.CREAM)
+		bar.rotation = Vector3(0, side * -turn, side * 0.9)
+	KartModel._melt(both)
+	(both.get_child(-1) as MeshInstance3D).visibility_range_end = 160.0
+	return both
 
 
 ## A spot on the hull: `t` 0 at the stern to 1 at the bow, `round_` 0 at one edge, over the keel, to 1 at the other. The edge on the
