@@ -15,7 +15,7 @@ Why and what comes later: `docs/plans/side-quests.md`.
 | The models | `tools/plank_kit/posy.py`, built free with `python3 tools/plank_kit/build.py posy` |
 
 ## Add something to sell
-1. An item in `lines/menu.cfg` with `price`, and `use = "wear"` with `on = "head"` or `"neck"` if he wears it. Add its id to the shop's `stock`.
+1. An item in `lines/menu.cfg` with `price`, and `use = "wear"`, `wear = "head"` or `"neck"` and `model` if he wears it. Add its id to the shop's `stock`.
 2. A model in `posy.py`. Clothes are drawn in `pip_live.glb`'s own units, where he is 4.8 tall and a hat's brim sits at 4.2.
 3. Its place on the shelf in `SHELF`, and what is said about it as `== posy_<id>` (one to three lines; the strip holds three).
    `== posy_sold_<id>` if she says something of its own when it goes.

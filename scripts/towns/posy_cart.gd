@@ -496,6 +496,8 @@ func _check_browse(ok: Callable) -> void:
 	await get_tree().process_frame
 	while folk.get_tree().root.find_children("*", "DialogueBox", true, false).is_empty():
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	for b: DialogueBox in folk.get_tree().root.find_children("*", "DialogueBox", true, false):
 		b.finished.emit()
 		b.queue_free()
