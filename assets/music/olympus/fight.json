@@ -1,0 +1,22 @@
+{
+	"name": "Olympus for a fight (stand-in until the real fight music)",
+	"bpm": 62,
+	"beats_per_bar": 4,
+	"loop_beats": 64,
+	"first_beat": 0.0,
+	"fade_beats": 2,
+	"stems": {
+		"ambient": "olympus_ambient.ogg",
+		"uneasy": "olympus_uneasy.ogg",
+		"alert": "olympus_alert.ogg",
+		"full": "olympus_full.ogg",
+		"heart": "olympus_heart.ogg"
+	},
+	"moods": [
+		{"name": "even", "mix": {"full": 0.85}},
+		{"name": "well", "mix": {"full": 1.0, "ambient": 1.0}},
+		{"name": "badly", "mix": {"alert": 1.0, "uneasy": 0.7}},
+		{"name": "wire", "mix": {"uneasy": 0.8, "heart": 1.0}}
+	],
+	"stingers": {}
+}

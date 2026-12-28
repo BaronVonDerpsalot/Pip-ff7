@@ -67,6 +67,7 @@ static var spoken_voices := true  # recorded speech on named characters' lines; 
 static var full_screen := false  # computers only; off keeps the window it opens in
 static var easy_minigames := false  # gentler numbers in every minigame and set piece (MinigameAssist)
 static var battle_pace := 0  # index into PACE_NAMES
+static var fight_cards := {}  # the fight cards this player has had (Combat.first_time), so a run or a review that starts over doesn't show them again
 static var minimap_turns := false  # the minimap turns with Pip, so he always points up (off: north is up)
 
 static var _loaded := false
@@ -149,6 +150,7 @@ static func ensure() -> void:
 		easy_minigames = _read(cfg, "access", "easy_minigames", easy_minigames)
 		minimap_turns = _read(cfg, "access", "minimap_turns", minimap_turns)
 		battle_pace = clampi(_read(cfg, "access", "battle_pace", battle_pace), 0, PACE_NAMES.size() - 1)
+		fight_cards = _read(cfg, "told", "fight_cards", fight_cards)
 		if cfg.has_section("controls"):
 			for action: String in cfg.get_section_keys("controls"):
 				_apply_binding_list(StringName(action), cfg.get_value("controls", action, []))
@@ -184,6 +186,7 @@ static func save() -> void:
 	cfg.set_value("access", "easy_minigames", easy_minigames)
 	cfg.set_value("access", "minimap_turns", minimap_turns)
 	cfg.set_value("access", "battle_pace", battle_pace)
+	cfg.set_value("told", "fight_cards", fight_cards)
 	for entry: Array in REMAPPABLE:
 		var action: StringName = entry[0]
 		if InputMap.has_action(action) and _differs_from_project(action):

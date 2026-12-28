@@ -126,6 +126,11 @@ static func current() -> ReviewList:
 	return _current if is_instance_valid(_current) else null
 
 
+## A review item is being played, so things made to happen on demand are allowed.
+static func reviewing() -> bool:
+	return current() != null and not current()._at_jump.is_empty()
+
+
 ## The title screen calls this as it loads: whatever the scratch run did, the real one is back before Continue.
 static func on_title() -> void:
 	if current() != null:
