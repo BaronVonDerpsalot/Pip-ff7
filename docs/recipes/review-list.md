@@ -14,7 +14,8 @@ something random a way to set it off.
 
 ## Spots, numbers and letters
 The list is grouped into **spots** (`ReviewList.STOPS`, an item's `"stop"`): things judged from about the same place.
-Each has a fixed number (`SPOT_NO`, 501 up, so no item's number is one) and its items are lettered under it by item
+They are listed by number, which is the order to walk them in: in from the causeway, north, the
+road, the test towns, then what can be judged anywhere. Each has a fixed number (`SPOT_NO`, 501 up, so no item's number is one) and its items are lettered under it by item
 number: the user says "502" and works down a, b, c. An item keeps its own `#` number, which opens its spot too. A spot
 with a place has **Teleport to this spot** (`SPOT_AT`) and a line on how to find it without knowing the names
 (`WHERE`). Teleporting in The Divide takes the walk-in story as told.
@@ -24,6 +25,14 @@ Everything before The Divide was finished and played at Christmas, and the user 
 items from this point on are excluding the old game, unless they say so specifically" (2026-12-28). Its items carry
 `"parked": "old game"`, which keeps them off the list with their files and verdicts intact; delete the line to bring one
 back. Don't add items about the old game, and don't apply new review notes to it, unless the user says so.
+
+## Waiting on a fix
+An item the user judged "needs work", or said something to fix about without a verdict, comes off the list while the fix
+is built: `"parked": "waiting on a fix: <what>"`. **The job that lands the fix** deletes that line in the same PR, bumps
+`rev`, rewrites `look` to say what changed and ask only about that (what he already praised isn't asked again), and sets
+`order` to 1. Nothing is passed until he says so.
+
+An item that jumps to The Divide can set `"told": true` in `jump`, so the walk-in story doesn't take the camera.
 
 ## Open it (the user)
 On the PC, double-click **Review** in the Pip FF7 folder (it calls `tools/review/review.bat`). It gets the latest
@@ -55,7 +64,7 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
 - `no`: the number shown beside the title, which the user reads out on a call. One more than the highest in
   `data/review/`; never changed or reused (`only=review` fails on a missing or doubled one).
 - `stop`: its spot, a key of `ReviewList.STOPS`: where it is judged from. One without it is listed under "Not sorted
-  yet". Spots are listed in the order of their most pressing item.
+  yet". Spots are listed by number.
 - `who`: who has to judge it; most pressing first by group, `order` within it.
   `me` needs the user (funny, sounds or feels right, taste, their PC, pad or cartridge); `benefit` Claude can check
   much of it but the user's call adds something; `probably` Claude could likely pass it from probes and screenshots;

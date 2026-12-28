@@ -63,7 +63,7 @@ func test_every_item_says_who_judges_it() -> void:
 		last = at
 
 
-## Every pending item is at exactly one stop, the stops run most pressing first, and a stop an item names exists.
+## Every pending item is at exactly one stop, the stops run by number, and a stop an item names exists.
 func test_items_are_gathered_by_stop() -> void:
 	for it in ReviewList.items():
 		if it.has("stop"):
@@ -72,7 +72,7 @@ func test_items_are_gathered_by_stop() -> void:
 	var seen := {}
 	var last := -1
 	for group in ReviewList.stops():
-		var at := pending.find((group["items"] as Array)[0])
+		var at := ReviewList.spot_no(group["id"])
 		check(at > last, "the stop %s is out of order" % group["id"])
 		last = at
 		for it: Dictionary in group["items"]:

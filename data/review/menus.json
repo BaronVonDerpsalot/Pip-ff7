@@ -13,14 +13,7 @@
 	"added": "2026-12-22",
 	"order": 90,
 	"jump": {
-		"chapter": "wk_arrive",
-		"flags": {
-			"lm_welcomed": true,
-			"firefly_joined": true
-		},
-		"at": [
-			0,
-			6
-		]
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"told": true
 	}
 }

@@ -69,8 +69,8 @@ that item and no other at the spot.
 says it is about something earlier.
 
 - **GOOD:** comment it on the card, close what it closes, delete the item file.
-- **TWEAK** or **BROKEN:** this is "needs work". File or reopen the card with the user's words. When the fix lands,
-  bump the item's `rev` (start at 2).
+- **TWEAK** or **BROKEN:** this is "needs work". File or reopen the card with the user's words, and take the item off
+  the list until the fix lands (`review-list.md`, "Waiting on a fix").
 - **SKIPPED**, **NOT SAID** or **NOT REACHED:** leave the item. Keep any notes under it on the card.
 - **WHOLE SPOT:** notes on a `SPOT:` that fit no one item. None of them is a verdict. File what needs work on the
   card it plainly belongs to, or on the board as for **General**.
