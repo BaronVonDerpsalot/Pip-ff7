@@ -903,6 +903,63 @@
    "optional": true,
    "par_bonus": true,
    "note": "One optional tougher fight per stretch for a side spot (THE-147 picks the spot). Par is the biome's plus lair_par_bonus."
+  },
+  {
+   "id": "road_lone_blob",
+   "name": "A lone blob on the road",
+   "foes": [
+    "murk_blob"
+   ],
+   "waypoint": "marsh",
+   "kind": "road",
+   "can_run": true,
+   "backdrop": "marsh",
+   "optional": true,
+   "proposed": true,
+   "hp_scale": 1.8,
+   "dmg_scale": 1.4,
+   "step": 1,
+   "intro": "A murk blob oozes across the road!",
+   "where": "The Strand road (scripts/combat/road_foes.gd)"
+  },
+  {
+   "id": "road_bloblings",
+   "name": "Three bloblings on the road",
+   "foes": [
+    "murk_blob_small",
+    "murk_blob_small",
+    "murk_blob_small"
+   ],
+   "waypoint": "marsh",
+   "kind": "road",
+   "can_run": true,
+   "backdrop": "marsh",
+   "optional": true,
+   "proposed": true,
+   "hp_scale": 1.5,
+   "dmg_scale": 1.2,
+   "step": 3,
+   "intro": "Three little blobs wake up cross!",
+   "where": "The Strand road (scripts/combat/road_foes.gd)"
+  },
+  {
+   "id": "road_blob_and_pup",
+   "name": "A blob and its pup",
+   "foes": [
+    "murk_blob",
+    "murk_blob_small"
+   ],
+   "waypoint": "marsh",
+   "kind": "road",
+   "can_run": true,
+   "backdrop": "marsh",
+   "optional": true,
+   "proposed": true,
+   "hp_scale": 2.0,
+   "dmg_scale": 1.4,
+   "step": 4,
+   "intro": "A murk blob, and its little one!",
+   "where": "The Strand road (scripts/combat/road_foes.gd)"
   }
  ]
 }

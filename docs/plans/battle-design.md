@@ -113,6 +113,22 @@ The usual JRPG recipe, for the user to correct:
   - Set pieces and bosses rise by half the gap between Pip's level and their par: ten levels over par meets a boss five levels up. Over-levelling always helps, but never makes a boss a walkover.
   - Rewards only grinders reach: new fart-cloud colours at level milestones, a secret over-the-top fart at a high level, and the optional lair foes (overworld side spots) tuned for an over-levelled Pip.
   - The simulator also checks a "grinder" player at par +10 and par +20.
+- **A ladder of ten steps** (proposal, 2026-12-28, after "need to work out how enemies run from easy to hard, probably quite granular difficulties for enemies"). A fight is given a step, and `scratch/battle/balance.tscn` plays it on the autopilot and says which step it really is. The autopilot plays plainly, so a thinking player does better.
+
+  | Step | A plain player loses about | Feels like | Where |
+  |---|---|---|---|
+  | 1 | under 10% of his health | a hello | the first foe of a place |
+  | 2 | 10 to 17% | a scuffle | |
+  | 3 | 17 to 25% | worth a fart | the ordinary fight early on |
+  | 4 | 25 to 33% | worth a plan | the last fight of a road |
+  | 5 | 33 to 42% | two in a row is a worry | the ordinary fight later on |
+  | 6 | 42 to 52% | wants a treat | the last fight before a boss |
+  | 7 | over 52%, still nearly always won | a proper scrap | an optional tough one |
+  | 8 | the fight, up to 1 time in 10 | a boss | |
+  | 9 | the fight, up to 1 time in 4 | a hard boss | |
+  | 10 | the fight, more often than that | a lair | for people who grind |
+
+  A road climbs as it goes and drops back a step or two at the start of the next one. The Strand road is 1, 3, 4. A fight is moved with its `hp_scale` (longer) and `dmg_scale` (hurts more) in `encounters.json`.
 - **Difficulty setting**: Story / Normal / Hard in Options, scaling foes' damage and health, changeable any time. It matters more because losing is a classic game over.
 
 ## 9. Also needed (proposal, 2026-12-17)

@@ -5,8 +5,10 @@ extends Node2D
 ## bottom. Everyone has a time gauge (ATB). When Pip's is full his command window opens: Bonk, Fart (a list of
 ## fart abilities that cost FP, his fart points), Feed (Firefly's food, a fart that becomes her Light), Item, Defend and Run.
 ## When Firefly's is full her list opens: Glow, Flash, Soothe, which cost Light. She can't be knocked out: foe
-## hits drain her Light, and at zero she dims and sits out until Pip feeds her. Time stops while someone is looking
-## down a list or choosing a target, as FF7's Wait mode. Hits Pip takes fill his Limit bar, and a full one turns
+## hits drain her Light, and at zero she dims and sits out until Pip feeds her. Foes wait while the player chooses,
+## or only in lists, or never: Options > In fights (GameSettings.battle_pace, `_choosing`). A status stops the fight
+## for a card the first time it lands and says itself in a line after that (`_explain`); Y opens the notes
+## (BattleNotes). Hits Pip takes fill his Limit bar, and a full one turns
 ## Bonk into his Limit Break. If Pip falls it's game over, back to the last save (Combat.game_over).
 ##
 ## What the foes are and do is in the data files (BattleData, `docs/recipes/battle-data.md`); the numbers that
@@ -111,6 +113,9 @@ var _zzz_tick := 0.0
 var _target_done: Callable
 var _target_back := Menu.COMMANDS
 var _auto_wait := 0.0
+## The notes are open, or asked for and waiting for the move that is playing.
+var _notes: BattleNotes
+var _want_notes := false
 var _time := 0.0
 
 var _pip_live: PipLive3D
@@ -126,10 +131,14 @@ var _ground: Node2D
 var _bubble: Sprite2D
 var _pip_stink_fx: CPUParticles2D
 var _swirl: BattleSwirl
+var _murk_fx: CPUParticles2D
+var _tune: AudioStreamPlayer
 
 var _ui: CanvasLayer
 var _banner: BattleWindow
 var _banner_text: Label
+var _hints: ButtonHints
+var _waiting_tag: Label
 var _help: BattleWindow
 var _help_text: Label
 var _pointer: Label
@@ -202,8 +211,14 @@ func _ready() -> void:
 		for f in foes:
 			f.atb = 1.0
 	_music = Music.ensure(self)
+	_music.borrow(Combat.FIGHT_TRACK)
 	_build()
 	_intro()
+
+
+func _exit_tree() -> void:
+	if Music.current() != null:
+		Music.current().give_back()
 
 
 func _process(delta: float) -> void:
@@ -217,6 +232,7 @@ func _process(delta: float) -> void:
 	_bubble.visible = bubble > 0.0
 	_bubble.modulate.a = 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.006)
 	_pip_stink_fx.emitting = pip_stinky > 0.0 and not pip_down
+	_murk_fx.emitting = murky > 0.0 and not pip_down
 	_swirl.visible = pip_hypno > 0.0
 	if firefly:
 		_ff_live.step(Vector2(-0.6, 0.8), delta)
@@ -227,17 +243,34 @@ func _process(delta: float) -> void:
 		for f in foes:
 			if f.sleepy > 0.0 and f.alive():
 				_float(_head(f) + Vector2(randf_range(10, 60), 0), "Z", Color(0.75, 0.85, 1.0), 52)
-	if not over:
-		if not _busy and (menu == Menu.NONE or menu == Menu.COMMANDS):
+	if _want_notes and not _busy and not over:
+		_open_notes()
+	if not over and _notes == null:
+		if not _busy and not _choosing():
 			_tick(delta)
 		if not _busy:
 			if _all_down() or _party_out() or ran:
 				_finish()
-			elif not _queue.is_empty():
+			elif not _queue.is_empty() and not (_choosing() and _foe_is_next()):
 				_run_next()
-	if Combat.autopilot:
+	if Combat.autopilot and _notes == null:
 		_auto_play(delta)
 	_refresh()
+
+
+## The player is choosing something and the pace he picked says time stops for it.
+func _choosing() -> bool:
+	match int(GameSettings.value("battle_pace")):
+		0:
+			return menu != Menu.NONE
+		1:
+			return menu != Menu.NONE and menu != Menu.COMMANDS
+	return false
+
+
+## A foe that was ready before the window opened waits too; Pip's and Firefly's own moves never do.
+func _foe_is_next() -> bool:
+	return _queue[0].get_method() == &"_foe_turn"
 
 
 ## Every foe is beaten or freed.
@@ -277,7 +310,7 @@ func _tick(delta: float) -> void:
 				_queue.append(_pip_hypnotised)
 			else:
 				_open_commands()
-		elif firefly and light > 0 and ff_atb >= 1.0:
+		elif firefly and light > 0 and ff_atb >= 1.0 and _firefly_can_act():
 			_open_firefly()
 	_tick_statuses(delta)
 	for f in foes:
@@ -351,7 +384,25 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_confirmed.emit()
 		return
-	if menu == Menu.NONE or over or Combat.autopilot:
+	if over or Combat.autopilot:
+		return
+	if _notes != null:
+		get_viewport().set_input_as_handled()
+		_notes.feed(event)
+		return
+	if BattleNotes.opens(event) or (event is InputEventScreenTouch and event.is_pressed()
+			and Rect2(1480, 112, 440, 70).has_point((event as InputEventScreenTouch).position)):
+		get_viewport().set_input_as_handled()
+		_want_notes = true
+		return
+	if menu == Menu.NONE:
+		return
+	if menu == Menu.FIREFLY and event.is_action_pressed("cancel"):
+		# She sits this one out, and is ready again sooner.
+		get_viewport().set_input_as_handled()
+		menu = Menu.NONE
+		ff_atb = 0.5
+		_show_menus()
 		return
 	var step := 0
 	if event.is_action_pressed("move_up") or (menu == Menu.TARGET and event.is_action_pressed("move_left")):
@@ -441,6 +492,8 @@ func _choose() -> void:
 					_commit_firefly(_firefly_move.bind(idx, null))
 		Menu.TARGET:
 			var alive := _alive()
+			if alive.is_empty():
+				return
 			_target_done.call(alive[clampi(target_index, 0, alive.size() - 1)])
 
 
@@ -533,6 +586,8 @@ func _open_commands() -> void:
 	menu = Menu.COMMANDS
 	cursor = 0
 	_show_menus()
+	if limit >= 1.0:
+		_queue.append(_explain.bind("limit", true))
 
 
 func _open_firefly() -> void:
@@ -541,6 +596,14 @@ func _open_firefly() -> void:
 	sub_cursor = 0
 	list_top = 0
 	_show_menus()
+
+
+## Whether she has the Light for anything. If not, her window stays shut, or it would hold the fight up for good.
+func _firefly_can_act() -> bool:
+	for row: Dictionary in _firefly_rows():
+		if light >= int(row["cost"]) and not (pip_down and row["effect"] == "heal"):
+			return true
+	return false
 
 
 ## Firefly's list: her moves, and with Pip down the revive treats she can waft under his nose.
@@ -651,6 +714,8 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 	if effect == "bubble":
 		bubble = Combat.BUBBLE_TIME
 		_float(PIP_AT + Vector2(0, -330), "Bubble", Color(0.6, 0.85, 1.0), 40)
+		await _pause(0.5)
+		await _explain("bubble")
 	await _pause(0.7)
 	_end_announce()
 
@@ -675,6 +740,9 @@ func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0) -
 			f.stinky = Combat.STINKY_TIME
 			f.stink_tick = Combat.STINKY_TICK
 			_float(_head(f, 80.0), "Stinky!", Color(0.75, 0.95, 0.45), 40)
+			if f.alive() and not f.spell:
+				await _pause(0.5)
+				await _explain("foe_stinky")
 		"squeak":
 			_hurt_foe(f, roundi(Combat.graded(randi_range(r.x, r.y), grade) * mult))
 			if f.ready_move != "":
@@ -692,6 +760,8 @@ func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0) -
 				_float(_head(f, 80.0), "Shrugged it off", WHITE, 40)
 			else:
 				_foe_falls_asleep(f)
+				await _pause(0.5)
+				await _explain("foe_sleepy")
 	# A big enough smell breaks the murk's spell: Stink cloud always, the others now and then.
 	if f.spell and effect != "snooze" and f.alive():
 		if effect == "stink" or randf() < Combat.UNSPELL_CHANCE:
@@ -804,7 +874,8 @@ func _throw_at(it: Dictionary, f: BattleFoe) -> void:
 		f.stopped = float(th["stop"])
 		_float(_head(f, 80.0), "Stuck fast!", GOLD, 44)
 	_flash(f.sprite, Color(1.4, 1.8, 2.2))
-	await _pause(0.8)
+	await _pause(0.6)
+	await _explain("slow" if th.has("slow") else "stopped")
 
 
 func _pip_defend() -> void:
@@ -921,7 +992,7 @@ func _firefly_move(i: int, target: BattleFoe) -> void:
 				pip_sleepy = 0.0
 				pip_hypno = 0.0
 				_pip_live.rest = PipLive3D.Rest.STAND
-				_float(PIP_AT + Vector2(0, -380), "Firefly's flash wakes him!", GOLD, 38)
+				_float(PIP_AT + Vector2(0, -380), "Firefly's flash opens his eyes!", GOLD, 38)
 		"revive":
 			Combat.use_item(String(m["item"]))
 			if pip_down:
@@ -953,6 +1024,7 @@ func _foe_turn(f: BattleFoe) -> void:
 		f.sprite.self_modulate = Color(1.2, 0.78, 0.85)
 		await _wobble(f)
 		await _pause(0.4)
+		await _explain("angry")
 		_end_announce()
 	var swollen := f.ready_move != ""
 	await _foe_move(f, f.pick_move())
@@ -980,7 +1052,8 @@ func _foe_move(f: BattleFoe, move: Dictionary) -> void:
 		st.tween_property(f.sprite, "scale", Vector2.ONE * f.draw_scale * 1.22, 0.6).set_trans(Tween.TRANS_ELASTIC)
 		await st.finished
 		_float(_head(f, 120.0), "It's swelling up!", GOLD, 40)
-		await _pause(0.8)
+		await _pause(0.6)
+		await _explain("swelling")
 		_end_announce()
 		return
 	var t := create_tween()
@@ -1010,6 +1083,9 @@ func _foe_move(f: BattleFoe, move: Dictionary) -> void:
 	elif at_firefly:
 		if dmg_range.y > 0:
 			_hurt_firefly(randi_range(dmg_range.x, dmg_range.y))
+			if light <= 0:
+				await _pause(0.6)
+				await _explain("light", true)
 	else:
 		if dmg_range.y > 0:
 			var dmg := float(randi_range(dmg_range.x, dmg_range.y))
@@ -1019,7 +1095,7 @@ func _foe_move(f: BattleFoe, move: Dictionary) -> void:
 				dmg *= 0.5
 			_hurt_pip(maxi(roundi(dmg), 1))
 		if effect != "" and not pip_down and randf() < float(move.get("chance", 1.0)):
-			_apply_to_pip(effect)
+			await _apply_to_pip(effect)
 		elif dmg_range.y == 0 and effect == "":
 			_float(PIP_AT + Vector2(0, -300), "…", WHITE)
 	_back_to_idle(f)
@@ -1053,10 +1129,14 @@ func _apply_to_pip(effect: String) -> void:
 				menu = Menu.NONE
 				pip_atb = 0.0
 				_show_menus()
+			await _pause(0.6)
+			await _explain(effect)
 		"stinky":
 			pip_stinky = Combat.STINKY_TIME
 			_pip_stink_tick = Combat.STINKY_TICK
 			_float(PIP_AT + Vector2(0, -380), "Stinky!", Color(0.75, 0.95, 0.45), 40)
+			await _pause(0.6)
+			await _explain("stinky")
 		"fp":
 			var took := mini(Combat.LICK_FP, pip_fp)
 			pip_fp -= took
@@ -1065,6 +1145,8 @@ func _apply_to_pip(effect: String) -> void:
 			if murky <= 0.0:
 				murky = Combat.MURKY_TIME
 				_float(PIP_AT + Vector2(0, -380), "Murky!", Color(0.8, 0.6, 1.0), 40)
+				await _pause(0.6)
+				await _explain("murky")
 
 
 ## A hypnotised Pip's turn: he bonks a foe, bonks himself, or just stares at the swirls.
@@ -1095,7 +1177,7 @@ func _pip_hypnotised() -> void:
 
 func _pip_wakes() -> void:
 	_pip_live.rest = PipLive3D.Rest.STAND
-	_float(PIP_AT + Vector2(0, -380), "Woke up!", WHITE, 38)
+	_float(PIP_AT + Vector2(0, -380), "Eyes open!", WHITE, 38)
 
 
 ## A cure treat: the statuses it names go (`true` means Stinky and Murky, as the first Pond mint did).
@@ -1299,6 +1381,7 @@ func _finish() -> void:
 		_end("ran")
 		return
 	if _all_down():
+		_play_victory()
 		await _pause(0.9)
 		_ground.queue_redraw()
 		if pip_down:
@@ -1326,6 +1409,20 @@ func _finish() -> void:
 		_end("lost")
 
 
+## The fight's music stops and the victory tune comes in, going round until the player has read what he won.
+func _play_victory() -> void:
+	_music.silence(0.2)
+	var stream := load(Combat.VICTORY) as AudioStreamOggVorbis
+	stream.loop = true
+	stream.loop_offset = Combat.VICTORY_LOOP
+	_tune = AudioStreamPlayer.new()
+	_tune.stream = stream
+	_tune.bus = GameSettings.bus("Music")
+	_tune.volume_db = -5.0
+	add_child(_tune)
+	_tune.play()
+
+
 ## The fight is lost: the screen goes dark. In the game that sends Pip to the last save; the lab only says so.
 func _game_over() -> void:
 	var dark := ColorRect.new()
@@ -1335,6 +1432,7 @@ func _game_over() -> void:
 	_ui.add_child(dark)
 	var fade := create_tween()
 	fade.tween_property(dark, "color:a", 0.92, 1.0)
+	_music.silence(1.0)
 	await fade.finished
 	var title := Label.new()
 	title.text = "GAME OVER"
@@ -1513,6 +1611,8 @@ func _show_end(line: String) -> void:
 ## else (and the lab, whatever happens) goes back to the screen it came from.
 func _end(result: String) -> void:
 	Combat.last_result = result
+	if _tune != null:
+		create_tween().tween_property(_tune, "volume_db", -60.0, 0.6)
 	if Combat.on_top:
 		# Damage carries along the road; after a win with him down he gets up with a little.
 		if result != "lost":
@@ -1553,6 +1653,10 @@ func _intro() -> void:
 	if Combat.first != "":
 		await _announce("Pip gets in first!" if Combat.first == "pip" else "Caught from behind!")
 		await _pause(0.8)
+	await _explain("time", true)
+	for f in foes:
+		if f.spell:
+			await _explain("foe_hypno", true)
 	_end_announce()
 	_busy = false
 
@@ -1562,12 +1666,90 @@ func _intro() -> void:
 ## The action's name in the window at the top of the screen, as FF7 shows it.
 func _announce(line: String) -> void:
 	_banner_text.text = line
+	_banner_text.add_theme_font_size_override("font_size", 40)
 	_banner.visible = true
 	await _pause(0.45)
 
 
 func _end_announce() -> void:
 	_banner.visible = false
+
+
+## What a status means, as it lands: a card that waits for A the first time in a run, one line at the top after that
+## (`card_only` leaves the line out). The words are statuses.json.
+func _explain(id: String, card_only := false) -> void:
+	var s := BattleData.status(id)
+	if Combat.first_time(id):
+		_end_announce()
+		await _card(s)
+	elif not card_only:
+		_banner_text.text = s["short"]
+		_banner_text.add_theme_font_size_override("font_size", 34)
+		_banner.visible = true
+		await _pause(1.2)
+
+
+func _card(s: Dictionary) -> void:
+	var card := BattleWindow.make(Vector2(400, 190), Vector2(1120, 420))
+	_ui.add_child(card)
+	BattleWindow.text(card, Vector2(48, 24), s["name"], 54).add_theme_color_override("font_color", GOLD)
+	# Empty until they wrap: a label never gets narrower than the line it was made with.
+	var what := BattleWindow.text(card, Vector2(48, 108), "", 36)
+	var out := BattleWindow.text(card, Vector2(48, 268), "", 34)
+	out.add_theme_color_override("font_color", Color(0.75, 0.95, 0.7))
+	for label: Label in [what, out]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.size = Vector2(1024, 0)
+	what.text = BattleData.status_words(s, "what")
+	out.text = BattleData.status_words(s, "out")
+	card.modulate.a = 0.0
+	create_tween().tween_property(card, "modulate:a", 1.0, 0.2)
+	# A moment before A counts, so a press meant for the menu doesn't throw the card away unread.
+	await _pause(0.6)
+	BattleWindow.text(card, Vector2(1010, 356), "A ▶", 36).add_theme_color_override("font_color", GOLD)
+	_waiting_for_a = true
+	await _confirmed
+	_waiting_for_a = false
+	card.queue_free()
+
+
+# --- The notes (Y) ---
+
+func _open_notes() -> void:
+	_want_notes = false
+	_notes = BattleNotes.new(_on_now())
+	_notes.closed.connect(func() -> void:
+		_notes.queue_free()
+		_notes = null)
+	_ui.add_child(_notes)
+	MenuSound.play(MenuSound.Kind.PICK)
+
+
+## Which statuses are on somebody, for the top of the notes: id -> the words for it.
+func _on_now() -> Dictionary:
+	var now := {}
+	for pair: Array in [["murky", murky], ["stinky", pip_stinky], ["sleepy", pip_sleepy], ["hypno", pip_hypno],
+			["bubble", bubble], ["protect", protect], ["haste", haste], ["regen", regen]]:
+		if pair[1] > 0.0:
+			var n := _turns_left(pair[1])
+			now[pair[0]] = "On Pip now, for about %d more turn%s" % [n, "" if n == 1 else "s"]
+	if defending:
+		now["defend"] = "On Pip now"
+	if power_up:
+		now["power"] = "On Pip now"
+	if limit >= 1.0:
+		now["limit"] = "Full now"
+	for f in _alive():
+		for pair: Array in [["swelling", f.ready_move != ""], ["angry", f.angry], ["foe_stinky", f.stinky > 0.0],
+				["foe_sleepy", f.sleepy > 0.0], ["foe_hypno", f.spell], ["slow", f.slow > 0.0], ["stopped", f.stopped > 0.0]]:
+			if pair[1]:
+				now[pair[0]] = "On the %s now" % f.name.to_lower()
+	return now
+
+
+## A status's seconds as Pip's turns, which is what the player counts in.
+static func _turns_left(seconds: float) -> int:
+	return maxi(ceili(seconds / Combat.PIP_ATB), 1)
 
 
 ## A number (or word) that pops up over someone and floats away.
@@ -1619,6 +1801,8 @@ func _show_menus() -> void:
 	_cursor.visible = menu != Menu.NONE and menu != Menu.TARGET
 	_pointer.visible = menu == Menu.TARGET
 	_help_text.add_theme_color_override("font_color", WHITE)
+	_hints.show_hints([[ButtonHints.BACK, "Let her rest"], [ButtonHints.EXTRA, "Notes"]] if menu == Menu.FIREFLY
+			else [[ButtonHints.EXTRA, "Notes"]])
 	if menu == Menu.NONE:
 		return
 	if menu == Menu.TARGET:
@@ -1728,24 +1912,25 @@ func _refresh() -> void:
 	if defending:
 		tags.append("Defend")
 	if bubble > 0.0:
-		tags.append("Bubble")
+		tags.append("Bubble %d" % _turns_left(bubble))
 	if protect > 0.0:
-		tags.append("Shield")
+		tags.append("Shield %d" % _turns_left(protect))
 	if haste > 0.0:
-		tags.append("Haste")
+		tags.append("Haste %d" % _turns_left(haste))
 	if regen > 0.0:
-		tags.append("Regen")
+		tags.append("Regen %d" % _turns_left(regen))
 	if power_up:
 		tags.append("Power up")
 	if murky > 0.0:
-		tags.append("Murky")
+		tags.append("Murky %d" % _turns_left(murky))
 	if pip_sleepy > 0.0:
-		tags.append("Sleepy")
+		tags.append("Sleepy %d" % _turns_left(pip_sleepy))
 	if pip_hypno > 0.0:
-		tags.append("Hypnotised")
+		tags.append("Hypnotised %d" % _turns_left(pip_hypno))
 	if pip_stinky > 0.0:
-		tags.append("Stinky")
+		tags.append("Stinky %d" % _turns_left(pip_stinky))
 	_pip_status.text = "  ".join(tags)
+	_waiting_tag.visible = _choosing() and not over
 	for n in _ff_nodes:
 		n.visible = firefly
 	if firefly:
@@ -1753,13 +1938,14 @@ func _refresh() -> void:
 		_light_bar.fraction = float(light) / light_max
 		_ff_time_bar.fraction = ff_atb if light > 0 else 0.0
 		_ff_name.add_theme_color_override("font_color", GOLD if menu == Menu.FIREFLY else WHITE)
-		_ff_status.text = "Dim: feed her!" if light <= 0 else ("Low" if light * 4 <= light_max else "")
+		_ff_status.text = "Dim: feed her!" if light <= 0 else "Too dim to act: feed her!" if not _firefly_can_act() else ("Low" if light * 4 <= light_max else "")
 		_light_text.add_theme_color_override("font_color", GOLD if light * 4 <= light_max else WHITE)
 	for row in _foe_rows:
 		var f: BattleFoe = row["foe"]
 		var name_label: Label = row["name"]
 		var bar: BattleBar = row["bar"]
 		bar.fraction = float(f.hp) / f.max_hp
+		(row["time"] as BattleBar).fraction = f.atb if f.alive() else 0.0
 		name_label.modulate.a = 1.0 if f.alive() else 0.35
 		var picked := menu == Menu.TARGET and _alive().size() > target_index and _alive()[target_index] == f
 		name_label.add_theme_color_override("font_color", GOLD if picked else WHITE)
@@ -2115,6 +2301,13 @@ func _build() -> void:
 	_pip_stink_fx = _stink_particles(90.0, 12, 0.6, 1.3, 0.35)
 	_pip_stink_fx.position = PIP_AT + Vector2(0, -150)
 	_world.add_child(_pip_stink_fx)
+	_murk_fx = _stink_particles(46.0, 14, 0.5, 1.1, 0.0)
+	_murk_fx.position = PIP_AT + Vector2(-15, -265)
+	var murk := Gradient.new()
+	murk.set_color(0, Color(0.3, 0.12, 0.42, 0.8))
+	murk.set_color(1, Color(0.3, 0.12, 0.42, 0.0))
+	_murk_fx.color_ramp = murk
+	_world.add_child(_murk_fx)
 	_swirl = BattleSwirl.new()
 	_swirl.position = PIP_AT + Vector2(0, -420)
 	_swirl.visible = false
@@ -2131,6 +2324,15 @@ func _build() -> void:
 	_banner_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_banner.visible = false
 
+	_hints = ButtonHints.new()
+	_hints.position = Vector2(1000, 118)
+	_hints.size = Vector2(890, 50)
+	_ui.add_child(_hints)
+	_waiting_tag = BattleWindow.text(_ui, Vector2(40, 124), "Foes are waiting for you", 32)
+	_waiting_tag.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.1))
+	_waiting_tag.add_theme_constant_override("outline_size", 10)
+	_waiting_tag.visible = false
+
 	# The bottom row: the foes on the left, the party on the right.
 	_foe_win = BattleWindow.make(Vector2(20, 770), Vector2(760, 290))
 	_ui.add_child(_foe_win)
@@ -2139,9 +2341,12 @@ func _build() -> void:
 		var label := BattleWindow.text(_foe_win, Vector2(36, y), f.name, 36)
 		var bar := BattleBar.make(_foe_win, Vector2(400, y + 14), 320, Color(0.95, 0.55, 0.75),
 				Color(0.7, 0.25, 0.55), 10)
+		# Its time gauge: who is about to act.
+		var time := BattleBar.make(_foe_win, Vector2(400, y + 32), 320, Color(1.0, 0.92, 0.5), Color(0.95, 0.7, 0.15), 5)
+		time.snap = true
 		var status := BattleWindow.text(_foe_win, Vector2(36, y + 44), "", 26)
 		status.add_theme_color_override("font_color", Color(0.8, 0.95, 0.6))
-		_foe_rows.append({"foe": f, "name": label, "bar": bar, "status": status})
+		_foe_rows.append({"foe": f, "name": label, "bar": bar, "status": status, "time": time})
 
 	var party := BattleWindow.make(Vector2(800, 770), Vector2(1100, 290))
 	_ui.add_child(party)

@@ -23,6 +23,14 @@ const TEXT_SPEED_NAMES: Array[String] = ["Slow", "Normal", "Fast", "Instant"]
 const STRENGTHS: Array[float] = [0.0, 0.5, 1.0]
 const STRENGTH_NAMES: Array[String] = ["Off", "Low", "Full"]
 
+## Whether foes wait while a fight's windows are open (TurnFight), and what each choice means.
+const PACE_NAMES: Array[String] = ["Wait for you", "Wait in lists", "Never wait"]
+const PACE_HELP: Array[String] = [
+	"Foes do nothing while you are choosing. Take as long as you like; put the kettle on.",
+	"Foes keep coming until you open a list (farts, items or a target), then they stop.",
+	"Foes keep coming whatever you are doing. For people who find kettles relaxing enough already.",
+]
+
 ## How the pad's face buttons are lettered. Only the letters shown change: a button is bound by where it sits.
 ## Auto goes by the pad's name.
 const PAD_LAYOUTS: Array[String] = ["Auto", "Xbox", "Nintendo / SNES"]
@@ -58,6 +66,7 @@ static var volume_voice := 1.0  # babble, hellos and anything spoken
 static var spoken_voices := true  # recorded speech on named characters' lines; off leaves the babble
 static var full_screen := false  # computers only; off keeps the window it opens in
 static var easy_minigames := false  # gentler numbers in every minigame and set piece (MinigameAssist)
+static var battle_pace := 0  # index into PACE_NAMES
 static var minimap_turns := false  # the minimap turns with Pip, so he always points up (off: north is up)
 
 static var _loaded := false
@@ -82,6 +91,7 @@ static func value(setting: String) -> Variant:
 		"full_screen": return full_screen
 		"easy_minigames": return easy_minigames
 		"minimap_turns": return minimap_turns
+		"battle_pace": return battle_pace
 	push_warning("GameSettings: no setting %s" % setting)
 	return null
 
@@ -104,6 +114,7 @@ static func set_value(setting: String, to: Variant) -> void:
 		"full_screen": full_screen = to
 		"easy_minigames": easy_minigames = to
 		"minimap_turns": minimap_turns = to
+		"battle_pace": battle_pace = to
 		_: push_warning("GameSettings: no setting %s" % setting)
 
 
@@ -137,6 +148,7 @@ static func ensure() -> void:
 		full_screen = _read(cfg, "display", "full_screen", full_screen)
 		easy_minigames = _read(cfg, "access", "easy_minigames", easy_minigames)
 		minimap_turns = _read(cfg, "access", "minimap_turns", minimap_turns)
+		battle_pace = clampi(_read(cfg, "access", "battle_pace", battle_pace), 0, PACE_NAMES.size() - 1)
 		if cfg.has_section("controls"):
 			for action: String in cfg.get_section_keys("controls"):
 				_apply_binding_list(StringName(action), cfg.get_value("controls", action, []))
@@ -171,6 +183,7 @@ static func save() -> void:
 	cfg.set_value("display", "full_screen", full_screen)
 	cfg.set_value("access", "easy_minigames", easy_minigames)
 	cfg.set_value("access", "minimap_turns", minimap_turns)
+	cfg.set_value("access", "battle_pace", battle_pace)
 	for entry: Array in REMAPPABLE:
 		var action: StringName = entry[0]
 		if InputMap.has_action(action) and _differs_from_project(action):
@@ -191,6 +204,7 @@ static func reset_all() -> void:
 	reduce_flashing = false
 	easy_minigames = false
 	minimap_turns = false
+	battle_pace = 0
 	volume_master = 1.0
 	volume_music = 1.0
 	volume_effects = 1.0

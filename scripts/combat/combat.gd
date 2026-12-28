@@ -97,6 +97,32 @@ const POWER_UP := 2.0
 ## Pong salts bring Pip back with this fraction of his health (the item's own "revive" says; this is the fallback).
 const REVIVE_FRACTION := 0.25
 
+# --- Explaining the fight ---
+
+## The victory tune: a fanfare, then a bit that goes round from VICTORY_LOOP seconds in (tools/music/make_victory.py).
+const VICTORY := "res://assets/music/victory/victory.ogg"
+const VICTORY_LOOP := 8.0
+const FIGHT_TRACK := "res://assets/music/olympus/track.json"
+
+
+## How many of Pip's turns a status lasts, 0 for one with no set length.
+static func turns_of(status: String) -> int:
+	var seconds: float = {"murky": MURKY_TIME, "stinky": STINKY_TIME, "foe_stinky": STINKY_TIME, "bubble": BUBBLE_TIME,
+			"sleepy": SLEEPY_TIME, "foe_sleepy": SLEEPY_TIME, "hypno": HYPNO_TIME}.get(status, 0.0)
+	return roundi(seconds / PIP_ATB)
+
+
+## Whether the player has had this status's card yet (once a run; the lab keeps its own list). Asking marks it told.
+static func first_time(status: String) -> bool:
+	var told: Dictionary = lab_told if lab else (GameState.get_flag("battle_told", {}) as Dictionary).duplicate()
+	if told.has(status):
+		return false
+	told[status] = true
+	if not lab:
+		GameState.set_flag("battle_told", told)
+	return true
+
+
 # --- Running ---
 
 ## The chance Pip gets away: this, plus RUN_PER_SECOND for each second his gauge is quicker than the foes' average,
@@ -123,7 +149,7 @@ static var on_top := false
 ## Who gets the first turn: "pip", "foes" or "" for the usual start.
 static var first := ""
 ## Which group the next fight is against (a key of BattleData's groups).
-static var group := "murk_blob"
+static var group := "road_lone_blob"
 ## Where to send Pip back to after a fight: the screen's path and where he stood.
 static var return_to := ""
 static var return_at := Vector2.ZERO
@@ -143,6 +169,7 @@ static var lab_exp := 0
 static var lab_pebbles := 0
 static var lab_bag := {}
 static var lab_keepsakes := {}
+static var lab_told := {}
 
 
 ## Swirls into a battle against `group_id` (a key of BattleData's groups); `back_to` is the screen's path, which the
@@ -289,6 +316,7 @@ static func reset_lab() -> void:
 	lab_pebbles = 0
 	lab_bag.clear()
 	lab_keepsakes.clear()
+	lab_told.clear()
 	last_rewards = {}
 	for it: Dictionary in BattleData.items():
 		lab_bag[it["id"]] = int(it["count"])

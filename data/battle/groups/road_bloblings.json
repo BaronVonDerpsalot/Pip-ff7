@@ -1,14 +1,20 @@
 {
  "name": "Three bloblings on the road",
  "foes": [
-  "murk_blob_small_p1",
-  "murk_blob_small_p1",
-  "murk_blob_small_p1"
+  "murk_blob_small_p1x15",
+  "murk_blob_small_p1x15",
+  "murk_blob_small_p1x15"
  ],
  "can_run": true,
+ "intro": "Three little blobs wake up cross!",
  "backdrop": "marsh",
  "par": 1,
  "kind": "road",
+ "waypoint": "marsh",
+ "optional": true,
  "proposed": true,
- "intro": "Three little blobs wake up cross!"
+ "where": "The Strand road (scripts/combat/road_foes.gd)",
+ "hp_scale": 1.5,
+ "dmg_scale": 1.2,
+ "step": 3
 }
