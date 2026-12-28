@@ -44,6 +44,7 @@ var _nz := 0
 var _height := PackedFloat32Array()
 var _water := PackedFloat32Array()   ## metres inside the water; negative on land
 var _isle := PackedFloat32Array()
+var _mud := PackedFloat32Array()      ## how much each spot is mud
 var rocks: Array[TownRock] = []      ## cliffs, and the caves in them (docs/recipes/town-land.md)
 var ponds: Array[Dictionary] = []    ## water the tide never reaches: {id, name, line, h}, and {to, half} for a stream
 var _pond := PackedFloat32Array()    ## metres inside still water; negative outside it. Empty where a town has none
@@ -131,7 +132,7 @@ func _take(d: Dictionary) -> void:
 	_nz = int(size.y) + MARGIN * 2 + 1
 	_water = _blank()
 	_isle = _blank()
-	var mud := _blank()
+	_mud = _blank()
 	var high := {}
 	for s: Dictionary in d["shapes"]:
 		var line := _points(s["line"])
@@ -142,7 +143,7 @@ func _take(d: Dictionary) -> void:
 			_was = [_water.duplicate(), _isle.duplicate()]
 		match String(s["layer"]):
 			"water": _stamp(_water, line, 0.0, 8.0)
-			"mud": _stamp(mud, line, 0.0, 4.0)
+			"mud": _stamp(_mud, line, 0.0, 4.0)
 			"land": _stamp(_isle, line, 0.0, 4.0)
 			"high":
 				var f := _blank()
@@ -186,7 +187,7 @@ func _take(d: Dictionary) -> void:
 			y = maxf(y, LAND + h * smoothstep(0.0, HILL_RUN, (high[h] as PackedFloat32Array)[i]))
 		var wet := _water[i]
 		if wet > 0.0:
-			y = maxf(y - wet * BANK, lerpf(BED, MUD, smoothstep(-1.0, 1.5, mud[i])))
+			y = maxf(y - wet * BANK, lerpf(BED, MUD, smoothstep(-1.0, 1.5, _mud[i])))
 			y = maxf(y, minf(0.95, 0.95 + (_isle[i] - 1.0) * 0.5))
 		else:   # low hills all round, so the land doesn't stop at the map's edge
 			var x := float(i % _nx) - MARGIN
@@ -604,7 +605,7 @@ func can_walk(p: Vector2, from := INF) -> bool:
 			if float(w["up"]) > 0.0 and is_open(w) and _bumps(w, p, from):
 				return false
 	var barred := rocks.any(func(rock: TownRock) -> bool: return rock.bars(p, from))
-	if not barred and (water_at(p) < WET or space_at(p) >= 0):
+	if not barred and (firm(p) or space_at(p) >= 0):
 		return true
 	for w in ways:
 		if is_open(w):
@@ -614,9 +615,14 @@ func can_walk(p: Vector2, from := INF) -> bool:
 	return false
 
 
-## May he stand on the bare ground here? Not in the water, nor out on the mud at low tide, which is too soft off the path.
+## May he stand on the bare ground here? Not in the water; on bare mud he may, slowly (`soft`).
 func firm(p: Vector2) -> bool:
-	return water_at(p) < WET
+	return water_at(p) < WET or soft(p)
+
+
+## Mud the tide has left bare, out past where the shore is firm: he can cross it, very slowly.
+func soft(p: Vector2) -> bool:
+	return water_at(p) >= WET and _read(_mud, p) > 0.0 and height(p) > level + 0.02
 
 
 func house_at(p: Vector2, grow := 0.0) -> int:

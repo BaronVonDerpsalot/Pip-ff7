@@ -177,6 +177,31 @@ func rails(w: Dictionary, every := 2.4, legs := true) -> ArrayMesh:
 	return _done(false)
 
 
+## What makes the rails of `w` solid: a wall along each side, left open wherever another way or a square meets it.
+func rail_walls(w: Dictionary) -> PackedVector3Array:
+	var faces := PackedVector3Array()
+	var at: PackedFloat32Array = w["at"]
+	var half := float(w["w"]) * 0.5
+	var bare := TownGround.END + half + 0.6
+	for side: float in [-1.0, 1.0]:
+		var was := Vector3.INF
+		var s := bare
+		while s <= at[-1] - bare + 0.01:
+			var here := _along(w, s)
+			var p := (here["p"] as Vector2) + (here["side"] as Vector2) * side * half
+			var foot := Vector3(p.x, float(here["y"]), p.y)
+			if ground.space_at(p) >= 0 or ground.ways.any(func(o: Dictionary) -> bool: return o["id"] != w["id"] and o["kind"] != "ferry" and ground.deck(o, p, -0.1) > -INF and absf(ground.deck(o, p, -0.1) - foot.y) < 1.0):
+				was = Vector3.INF
+			else:
+				if was != Vector3.INF:
+					var low := Vector3.DOWN * 0.1
+					var up := Vector3.UP * (TownGround.RAIL + 0.6)
+					faces.append_array([was + low, foot + low, foot + up, was + low, foot + up, was + up])
+				was = foot
+			s += 0.5
+	return faces
+
+
 ## One plank from a to b: `wide` across, `thick` deep, its broad side towards `face`.
 func beam(a: Vector3, b: Vector3, wide: float, thick: float, face: Vector3, strip: String) -> void:
 	var d := (b - a).normalized()

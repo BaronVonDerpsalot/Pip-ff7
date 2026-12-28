@@ -199,7 +199,7 @@ func _solid(node: Node3D, id: String) -> void:
 	var trail: PackedVector3Array = []
 	for p: Array in _models[id]["trail"]:
 		trail.append(node.transform * Vector3(p[0], p[1], p[2]))
-	climbs.append({"model": id, "trail": trail})
+	climbs.append({"model": id, "trail": trail, "out": node.transform.basis.z.normalized()})   # `out`: from its front wall
 
 
 ## Where a block could stand by this plot: {} if it can't. Its cost is the houses it covers and the slope it stands on.

@@ -469,7 +469,12 @@ func _freed_way() -> Dictionary:
 
 func _build_pip() -> void:
 	pip = TownWalker.new()
-	pip.may_stand = func(spot: Vector3, on: CollisionObject3D) -> bool: return on != _land or ground.firm(Vector2(spot.x, spot.z))
+	pip.may_stand = func(spot: Vector3, on: CollisionObject3D) -> bool:
+		if on != _land:
+			return true
+		var at := Vector2(spot.x, spot.z)
+		# never off a quay into the mud: it would be a drop he couldn't climb back up
+		return ground.firm(at) and not (ground.soft(at) and pip.position.y - spot.y > TownWalker.STEP + 0.15)
 	add_child(pip)
 	pip.look.scale = Vector3.ONE * KartPip.SIZE
 	_eye.shape = SphereShape3D.new()
@@ -595,11 +600,12 @@ func _hint_words() -> String:
 func step(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.15
 	var speed := (RUN if _run else WALK) if moving else 0.0
+	speed = _in_the_mud(speed, delta)
 	pip.walk(dir, speed, delta)
 	var at := Vector2(pip.position.x, pip.position.z)
 	if moving:
 		pip.look.rotation.y = lerp_angle(pip.look.rotation.y, atan2(dir.x, dir.y), minf(1.0, delta * 12.0))
-	var gait: Array = PipLoops.gait(speed / KartPip.SIZE, _run) if moving else ["pip_idle", 1.0]
+	var gait: Array = PipLoops.gait(speed / KartPip.SIZE, _run and _mired <= 0.0) if moving and speed > 0.0 else ["pip_idle", 1.0]
 	if gait[0] != _gait:
 		_gait = gait[0]
 		_anim.play(_gait)
@@ -607,6 +613,35 @@ func step(dir: Vector2, delta: float) -> void:
 	for p in ground.pins:
 		if p["kind"] == "exit" and moving and ground.join(p["id"]).is_empty() and at.distance_to(Vector2(p["x"], p["y"])) < 2.5:
 			say("The way out." if p["id"] == ground.data["start"] else "%s isn't built yet." % p["name"])
+
+
+const MUD_PACE := 0.6        ## metres a second: so slow it is almost dull
+const SUNK := 0.3            ## metres of him the mud has
+var _mired := 0.0            ## 0 on firm ground, 1 sunk in
+var _stuck_t := 0.0          ## seconds of the first floundering still to go
+
+
+## Stepping into bare mud he pitches forward, sinks to the knees and wades. Returns the pace it leaves him.
+func _in_the_mud(speed: float, delta: float) -> float:
+	var at := Vector2(pip.position.x, pip.position.z)
+	var in_it: bool = pip.under == _land and ground.soft(at)
+	if in_it and _mired <= 0.0:
+		_stuck_t = MUD_FALL
+		say("Splotch. Pip is in the mud.")
+	_stuck_t = maxf(0.0, _stuck_t - delta) if in_it else 0.0
+	_mired = move_toward(_mired, 1.0 if in_it else 0.0, delta * 2.5)
+	if pip.look.get_child_count() > 0:
+		var body := pip.look.get_child(0) as Node3D
+		var fall := sin(PI * (1.0 - _stuck_t / MUD_FALL)) if _stuck_t > 0.0 else 0.0
+		body.position.y = -(SUNK * _mired + 0.18 * fall)
+		body.rotation.x = 0.95 * fall
+		body.rotation.z = 0.11 * _mired * sin(Time.get_ticks_msec() / 260.0) if speed > 0.0 else 0.0
+	if _stuck_t > 0.0:
+		return 0.0
+	return minf(speed, MUD_PACE) if in_it else speed
+
+
+const MUD_FALL := 1.1        ## seconds flat on his face on the way in
 
 
 func _offer(near: String) -> String:

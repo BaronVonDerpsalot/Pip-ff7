@@ -7,7 +7,7 @@
 	"look": [
 		"Run up Lookout Climb behind Quay Steps and sit by the bench. Is the view worth the walk?",
 		"Go through the cave to the waterfall and back. Too dark, too long, or does the camera ever fight you?",
-		"Hop the reed isles west of Tanners' Back at low tide, then look at the estuary when it's high.",
+		"The tide is out: hop the reed isles west of Tanners' Back. Then pull Flood at the winch house and look at the estuary high.",
 		"Does the new land feel like it was always there, or dropped in?"
 	],
 	"pr": 862,
@@ -15,6 +15,28 @@
 	"added": "2026-12-28",
 	"order": 22,
 	"jump": {
-		"scene": "res://scenes/grey/tidesend.tscn"
-	}
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"towns": {
+			"divide": {
+				"has_drain": true,
+				"has_flood": true,
+				"has_hold": true,
+				"owned_up": true,
+				"drained": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tad_flypast": 1,
+					"dv_winch_empty": 1,
+					"dv_hold_found": 1,
+					"dv_tad_measure": 1,
+					"dv_drain": 1
+				}
+			}
+		},
+		"district": "the_divide"
+	},
+	"rev": 2
 }

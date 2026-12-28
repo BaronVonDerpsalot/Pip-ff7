@@ -159,6 +159,21 @@ func _dress_way(mi: MeshInstance3D, w: Dictionary) -> void:
 			mi.material_override = _houses.paint("grey")
 			if (w["kind"] == "bridge" and w["open"] == "") or w["over"] == "bridge":
 				_wood(mi, _boards.rails(w, 2.4, float(w["up"]) > 0.0), true)
+				if float(w["up"]) <= 0.0:   # a climb's are felt already (TownGround._bumps)
+					_fence(_boards.rail_walls(w))
+
+
+## A wall only Pip feels.
+func _fence(faces: PackedVector3Array) -> CollisionShape3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = TownWalker.EDGE
+	var shape := CollisionShape3D.new()
+	shape.shape = ConcavePolygonShape3D.new()
+	(shape.shape as ConcavePolygonShape3D).backface_collision = true
+	(shape.shape as ConcavePolygonShape3D).set_faces(faces)
+	body.add_child(shape)
+	add_child(body)
+	return shape
 
 
 func _wood(at: Node, mesh: Mesh, shade := false) -> MeshInstance3D:

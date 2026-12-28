@@ -97,12 +97,22 @@ func _near() -> String:
 			return "door"
 		if not folk.near(pip.position).is_empty():
 			return "stranger"
+		if _at_jammed_gate():
+			return "jammed"
 		# the water and the gate are the winch house's business, not a word anywhere's
 		return "again" if quest.begun() and Vector2(pip.position.x, pip.position.z).distance_to(_first_step()) < 4.0 else ""
 	return here
 
 
+## Under one of the raised leaves, with the gate still jammed.
+func _at_jammed_gate() -> bool:
+	var at := Vector2(pip.position.x, pip.position.z)
+	return not ground.freed and pip.position.y < TownGround.LAND + 2.0 and _hinges.any(func(h: Dictionary) -> bool: return at.distance_to(h["foot"]) < 6.0)
+
+
 func _offer(near: String) -> String:
+	if near == "jammed":
+		return "look at the gate"
 	if near == "quest":
 		return quest.offer(quest.near(pip.position))
 	return {"": "", "again": "start again", "race": "the kart race", "garage": "Tad's garage", "folk": "talk", "stranger": "say hello", "door": "knock", "words": "read"}.get(near, "") if near in ["", "again", "race", "garage", "folk", "stranger", "door", "words"] else super(near)
@@ -111,6 +121,7 @@ func _offer(near: String) -> String:
 func _use() -> void:
 	match _near():
 		"": pass
+		"jammed": say("Only the murk is left on the hinges. Fart on it." if quest.held else "Jammed fast, with purple murk round both hinges. The winch house works it.")
 		"quest": quest.use(quest.near(pip.position))
 		"again": quest.start_again()
 		"race": race.ask()
@@ -368,6 +379,15 @@ func _build_gate() -> void:
 	_unlit.set_shader_parameter("wash", Vector3(0.30, 0.42, 0.50))
 	for i in 2:
 		var h := _hinges[i]
+		# the raised leaf stops him at its hinge, not where the river does
+		var across := Vector2(-(h["dir"] as Vector2).y, (h["dir"] as Vector2).x) * (float(w["w"]) * 0.5 + 0.4)
+		var on: Vector2 = (h["foot"] as Vector2) - (h["dir"] as Vector2) * 0.7
+		var a := Vector3(on.x - across.x, float(h["y"]) - 1.0, on.y - across.y)
+		var b := Vector3(on.x + across.x, float(h["y"]) - 1.0, on.y + across.y)
+		var up := Vector3.UP * 4.0
+		var bar := _fence(PackedVector3Array([a, b, b + up, a, b + up, a + up]))
+		h["bar"] = bar
+		bar.disabled = ground.freed
 		_wood(_gate, _boards.boards(w, 0.0, h["at"]) if i == 0 else _boards.boards(w, h["at"]))
 		var dir: Vector2 = h["dir"]
 		var foot := Node3D.new()
@@ -470,6 +490,8 @@ void fragment() {
 func _show_gate() -> void:
 	if _wheel == null:
 		return
+	for h in _hinges:
+		(h["bar"] as CollisionShape3D).set_deferred("disabled", ground.freed)
 	var want := 1.0 if ground.freed else 0.0
 	if is_equal_approx(_down, want) or _riding:
 		return

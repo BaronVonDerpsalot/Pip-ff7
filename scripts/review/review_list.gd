@@ -227,7 +227,7 @@ static func numbers(its: Array) -> String:
 static func covered(j: Dictionary, there: Dictionary) -> bool:
 	if there.is_empty() or j.has("game") or there.has("game") or j.has("checks"):
 		return false
-	for key: String in ["scene", "chapter", "district", "marsh_3d", "entry"]:
+	for key: String in ["scene", "chapter", "district", "marsh_3d", "entry", "towns"]:
 		if str(j.get(key, "")) != str(there.get(key, "")):
 			return false
 	var has: Dictionary = there.get("flags", {})
@@ -323,6 +323,9 @@ static func _set_up(j: Dictionary) -> void:
 	var flags: Dictionary = j.get("flags", {})
 	for flag: String in flags:
 		GameState.flags[flag] = flags[flag]
+	var towns: Dictionary = j.get("towns", {})   # how far a town's own story has got, as a save keeps it
+	for town: String in towns:
+		GameState.towns[town] = (towns[town] as Dictionary).duplicate(true)
 	QuestLog.refresh(true)
 
 

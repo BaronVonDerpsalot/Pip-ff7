@@ -50,6 +50,8 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
   that story chapter with the earlier ones done (`lines/story.txt`); `flags` are story flags to set. A Wickwater
   jump wants `lm_welcomed` and `firefly_joined`; a Prologue one wants `prologue`.
 - `checks`: quest checks to make true that aren't flags, inside `jump`: `["wake_all:Organ"]`, `["woken:organ_1"]`.
+- `towns`: how far a town's own story has got, as a save keeps it (`{"divide": {"drained": true, "heard": {…}}}`), inside `jump`. It needs
+  `district` too: without one the town loads its own try-out save over what the jump set.
 - `quest`: the quest the item is about (or a list, in order). The strip, marks and trail follow it, side quest or not,
   until it's done. Give every item about a quest one. It goes inside `jump`, not beside it.
 - `people`: who to talk to, story id to the flag their first talk sets, `{"vesper_wick": "vesper_met"}`. Each gets a gold
