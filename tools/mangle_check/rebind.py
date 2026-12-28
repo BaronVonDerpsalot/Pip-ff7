@@ -23,6 +23,7 @@ FIX = {
     'beetle': {'parts': [(lambda x, y, z: z < -0.05, lambda x, y, z: z > 0.09, 'Spine02')], 'belly': True},
     'owl': {'parts': [(lambda x, y, z: (z < -0.12) & (y < 0.2), lambda x, y, z: z > -0.02, 'Hips')], 'belly': True},
     'bat': {'parts': [(lambda x, y, z: (abs(x) > 0.16) & (y < 0.52) & (y > 0.15), lambda x, y, z: (y > 0.6) | (abs(x) < 0.09) | (y < 0.12), 'Spine01')], 'belly': True},
+    'tad': {'parts': [(lambda x, y, z: z < -0.1, lambda x, y, z: z > -0.02, 'Hips')], 'belly': True},
     'old_mole': {'belly': True}, 'hedgehog': {'belly': True}, 'mushroom_king': {'belly': True}, 'frog': {'belly': True},
 }
 
