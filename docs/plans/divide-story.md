@@ -7,11 +7,13 @@ Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page
 ## The place
 - ✓ A crooked horseshoe of plank houses round a harbour. Pip arrives at one tip. The tide is stuck because murk has jammed the gate.
 - ✓ **Archduke Croaksworth** has the west bank, where the boats sit on mud. **Grand Duchess Spawnbury** has the east bank, where the water won't leave. Each says they outrank the other, and that the water is theirs.
-- **Pip and Firefly arrive knowing nothing**, and find it out slowly (the user, 2026-12-28), in three stops with a walk between them: the view and the half-empty harbour (`dv_arrive_sight`), the cousins and the red plane (`dv_arrive`, `dv_arrive_quarrel`), then Mr Tolliver, who explains (`dv_tolliver_gate`).
-- **Why both cousins want Pip at once:** everybody in town has picked a side, and last night's count was a tie. He's new, so he hasn't picked.
+- **Pip and Firefly arrive knowing nothing**, and find it out slowly (the user, 2026-12-28), in three stops with a walk between them: the view and the half-empty harbour (`dv_arrive_sight`), the two greeters and the red plane (`dv_arrive`, `dv_arrive_quarrel`), then Mr Tolliver, who explains (`dv_tolliver_gate`).
+- **The cousins don't come out for a stranger** (the user, 2026-12-28). Each pays a high-ranking servant to welcome people at the end of the causeway and find out whose side they're on: **Mr Tansley** in mustard, **Miss Pobble** in blue. Both welcome Pip to Tidesend, and each says that it belongs to their cousin.
+- **Why they want Pip at once:** it's their job, everybody in town has picked a side, and last night's count was a tie. He's new, so he hasn't picked. They have to write "undecided".
+- **Pip meets the cousins later, on their own banks.** The first time he comes near either, once Tolliver has explained, they're shouting across the harbour at each other (`dv_row_west`, `dv_row_east`).
 - **Why the sea can't get past a half-open gate:** what you can see is only the top. The gate that lets the sea in is underneath and shut tight. What water was left ran down to the Duchess's end, which is lower.
 - **The quarrel is explained before anything stirs it up:** the Mudge children don't offer the rod, and neither cousin catches Pip with a handle, until Tolliver has told him.
-- They greet Pip at the same moment from opposite banks, each to a different town. Pip waves to both, which is his first mistake.
+- Pip waves to both greeters, which is his first mistake.
 - **The murk has got into both cousins** (the user's idea), a subtler kind than before. They aren't mindless and their eyes don't swirl, so nobody in town can tell. It feeds their worst sides, like greed. They used to have a tense sort of agreement about the water, and now neither will hear reason.
 - **A fart only half works on them.** A wisp of purple comes off, and for a few seconds they're nearly nice to each other. Then they pick the argument back up themselves, because the grudge was always theirs, and that lets the murk back in. The first time with each cousin is a short cut scene: the swirl is seen going back in, and their eyes flash purple once, so nobody playing can miss it (the user, 2026-12-27).
 - **The townsfolk aren't infected.** They've caught it from listening. Some are suffering, and some have turned patriotic and started to hate the other side. Mostly it's petty: rival flags, refusing to say the word "east", two queues for one bakery. In one home, it hurts.
@@ -55,6 +57,8 @@ Every other door answers a knock, but stays shut.
 3. **Hold** is in the harbour mud, and Dilly knows exactly where, because she's the one who threw it in. She owns up halfway across on the ferry, and takes him to the winch house anyway. He drains the water and walks out over the mud to get it.
 4. **The gate.** He floods the harbour, and Captain Oakes's boat floats. He holds the level, and farts the murk off the hinges. Down comes the bridge.
 
+**A toot isn't enough for the murk on the hinges** (the user, 2026-12-28: "Adds some pacing"). It only wobbles. Pip needs Stink cloud, and gets it from the last pot of soup the cousins made together, which Mr Tolliver has kept under his counter (`dv_gate_wobble`, `dv_tolliver_soup`).
+
 The first two can be done in either order, even before Pip knows what the handles are for. He can try farting at either cousin when they catch him.
 
 **The ending.** Both cousins claim the bridge at once, no wiser than before. Cuthbert's true sign goes on it, and Pip chooses what it says. The Sopwells rub out their line.
@@ -63,6 +67,8 @@ The first two can be done in either order, even before Pip knows what the handle
 
 ## The minigame: Get the Washing In
 Once the tide is moving again, Nettle has washing out on every floor of the Leaning Fifteen when the bell rings and the water starts to rise. Pip races up the stairs and along the walkways grabbing it before the tide does, lowest lines first. About a minute, and it uses the climbing we already have. She wants her one dry day, and Pip gets paid in the odd socks.
+
+**The kart race and the story:** the two sides stay greyed out until Tolliver has explained and Pip has talked to both cousins (`DivideFolk.knows_sides`). Until then, and after, he can race for fun: nobody's flag goes up and the tide stays put. The greeters haven't got a box on the form for that.
 
 **Boat racing** (THE-351) is saved for later, and it may well suit The Divide when its time comes.
 

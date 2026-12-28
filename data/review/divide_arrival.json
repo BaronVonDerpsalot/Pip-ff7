@@ -1,22 +1,20 @@
 {
 	"no": 242,
-	"parked": "waiting on a fix: who greets him at the gate",
 	"who": "me",
 	"stop": "divide_town",
 	"first": 1,
-	"title": "Arriving in The Divide, slower, and why the cousins want Pip",
+	"title": "Arriving in The Divide: two paid greeters, and the cousins later",
 	"look": [
-		"Walk in from the road. It now comes in three parts with a walk between: the view, the cousins, then Mr Tolliver at the toll hut. Is that slow enough?",
-		"Is it clear why both cousins want Pip straight away, and do they read as rivals?",
-		"Does Mr Tolliver's answer about the half-open gate make sense?",
-		"In The Divide, does Firefly do all of Pip's counting, at the toll hut and everywhere else?"
+		"Walk in from the road. Two servants with forms meet Pip at the end of the causeway instead of the Archduke and the Duchess. Does that sit better?",
+		"After the toll hut, walk up to the Archduke or the Duchess: they're shouting across the harbour at each other. Do they read as rivals?",
+		"Say hello to both greeters again. Are they worth a second visit?"
 	],
-	"pr": 879,
+	"pr": 909,
 	"card": "THE-363",
 	"added": "2026-12-28",
-	"order": 23,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn"
 	},
-	"rev": 2
+	"rev": 3
 }

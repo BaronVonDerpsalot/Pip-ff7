@@ -1,7 +1,7 @@
 class_name DivideFolk
 extends TownFolk
 ## Who lives in The Divide (docs/plans/divide-story.md) and what they are up to: where each stands, what they say when, the props they need,
-## and four little scenes: both cousins greeting Pip, Tolliver's two bribes, and the purple swirl coming out of each cousin and going back in.
+## and five little scenes: the two greeters at the gate, the cousins shouting over the harbour, Tolliver's two bribes, and the purple swirl coming out of each cousin and going back in.
 ## How far Pip has got with the Jammed Gate, its levers and its other scenes are DivideQuest's; here is what each of them says and does about it.
 
 signal swirled(out: bool)                ## a cousin's swirl has come out of them, or gone back in
@@ -11,12 +11,14 @@ const STREET := "res://lines/divide_street.txt"
 const STRANGERS := 30
 const BRIDGE := "divide_bridge"          ## the flag for "the gate is down"
 const OVER_TOWN: Array[Vector3] = [Vector3(14, 5, 234), Vector3(80, 4, 185)]    ## what he sees first: the camera, and what it looks at
-const ON_LEGS: Array[Vector3] = [Vector3(20, 14, 226), Vector3(95, 0, 165)]
+const ON_LEGS: Array[Vector3] = [Vector3(124, 0.9, 193), Vector3(114.5, 1.7, 199)]   ## the winch house from the water, the one whose legs you can see
 const HALF_A_SEA: Array[Vector3] = [Vector3(60, 14, 150), Vector3(100, -1, 152)]   ## boats on the mud this side, water on the other
 const LYING_DOWN: Array[Vector3] = [Vector3(72, 6, 168), Vector3(92, -1, 150)]
 const THE_GATE: Array[Vector3] = [Vector3(78, 5, 196), Vector3(105, 8, 204)]    ## looking up, so the murk on it is behind the words: he finds that later
 const FIRST_SEEN := 27.0                ## metres from there: a few steps in from the road
-const ARRIVE := Vector2(24, 226)         ## on the causeway, where the cousins see him
+const ARRIVE := Vector2(24, 226)         ## on the causeway, a step short of the greeters
+const GATE := Vector2(25.5, 224.4)       ## between them
+const DOWN_THE_ROAD := Vector2(0.488, -0.873)
 const MIDDLE := 104.0                    ## west of this is the Archduke's
 const POSY_AT := Vector2(34.5, 221.5)    ## her cart, and what it faces: the causeway
 const POSY_FACES := Vector2(26, 223)
@@ -64,7 +66,7 @@ func _ready() -> void:
 		_blocks[c["model"]]["trail"] = c["trail"]
 	_make_swirl()
 	bridge_moved()
-	for part: Callable in [_cousins, _landing, _shop, _fifteen, _far_bank]:
+	for part: Callable in [_greeters, _cousins, _landing, _shop, _fifteen, _far_bank]:
 		await part.call()
 	await town.call("_breath")
 	person("tad", TAD, TadDay.stops(self))["gone"] = true
@@ -238,6 +240,8 @@ const DUKE := {"creature": "frog", "skin": "croaksworth", "height": 1.55, "width
 const DUKES_MAN := {"creature": "frog", "height": 1.3, "width": 0.76, "outfit": "archduke_servant", "named": false}
 const DUCHESS := {"creature": "frog", "skin": "spawnbury", "height": 1.08, "width": 1.25, "outfit": "duchess", "eyes": true}
 const DUCHESSS_MAID := {"creature": "frog", "skin": "bulratha", "height": 0.95, "width": 1.15, "outfit": "duchess_servant", "named": false}
+const TANSLEY := {"creature": "frog", "height": 1.34, "width": 0.74, "hue": 0.05, "outfit": "archduke_servant"}
+const POBBLE := {"creature": "frog", "skin": "bulratha", "height": 1.0, "width": 1.2, "bright": 1.1, "outfit": "duchess_servant"}
 const TOLLIVER := {"creature": "teeterlow", "height": 1.55, "tint": Color(0.82, 0.9, 1.0)}
 const DILLY := {"creature": "otter", "height": 1.15, "outfit": "cap"}
 const NETTLE := {"creature": "mouse_child", "height": 0.92, "bright": 1.05, "tint": Color(1.0, 0.76, 0.56), "outfit": "vole"}
@@ -260,6 +264,21 @@ func _cousins() -> void:
 	person("duchess", DUCHESS, [_stop(Vector2(151, 200), Vector2(100, 215), "talk_hip", 40.0), _stop(Vector2(151, 188), west, "argue", 30.0), _stop(Vector2(153, 174), west, STAND, 30.0)])
 	await town.call("_breath")
 	person("duchess_servant", DUCHESSS_MAID, [_stop(Vector2(153, 201.5), Vector2(151, 200), STAND, 42.0), _stop(Vector2(153, 190), Vector2(151, 188), STAND, 30.0), _stop(Vector2(155, 175.5), Vector2(153, 174), STAND, 30.0)])["side"] = "east"
+
+
+## The two who are paid to welcome people and find out whose side they're on, each with half of the way in.
+func _greeters() -> void:
+	var across := Vector2(-DOWN_THE_ROAD.y, DOWN_THE_ROAD.x)
+	var road := GATE - DOWN_THE_ROAD * 12.0
+	for g: Array in [["tansley", TANSLEY, -1.0, "west", KitOutfit.MUSTARD, "WELCOME TO TIDESEND (HIS)"], ["pobble", POBBLE, 1.0, "east", KitOutfit.BLUE, "WELCOME TO TIDESEND (HERS)"]]:
+		var out := across * float(g[2])
+		var at := GATE + out * 1.65
+		await town.call("_breath")
+		person(g[0], g[1], [_stop(at, road, STAND)])["side"] = g[3]
+		var mat := GATE + out * 0.72 - DOWN_THE_ROAD * 0.6
+		_box(Vector3(1.36, 0.04, 1.0), g[4], _on(mat) + Vector3.UP * 0.02, Vector3(0, _towards(mat, mat - DOWN_THE_ROAD), 0))
+		var post := GATE + out * 3.0 + DOWN_THE_ROAD * 1.3
+		_board(g[5], _on(post), _towards(post, road), 1.7)
 
 
 func _landing() -> void:
@@ -501,6 +520,9 @@ func next_for(n: Dictionary) -> String:
 		if id == "dilly" and quest.owned_up and not quest.has_hold:
 			return "dv_dilly_owned"
 	match id:
+		"tansley", "pobble":
+			if raced_for_fun() and heard.has("dv_" + id) and not heard.has("dv_%s_fun" % id):
+				return "dv_%s_fun" % id
 		"tolliver":
 			if not heard.has("dv_tolliver"):
 				return "dv_tolliver"
@@ -556,6 +578,10 @@ func _talk(n: Dictionary) -> void:
 			await quest.be_a_fish()
 		return
 	match n["id"]:
+		"tansley", "pobble":   # from up the road, or the other one's hat fills the picture
+			if not quick:
+				var up := GATE - DOWN_THE_ROAD * 4.4
+				view = [_on(up) + Vector3.UP * 1.9, (n["pos"] as Vector3).lerp(_pip.global_position, 0.3) + Vector3.UP * 0.75]
 		"dilly":
 			if await ask(id, "Ride across", "Stay here"):
 				(func() -> void: town.call("_ride")).call_deferred()
@@ -661,12 +687,16 @@ func watch(pip: Vector3) -> bool:
 		talking = true
 		_finish(first_sight)
 		return true
-	if not _arrived and at.distance_to(ARRIVE) < 9.0:
+	if not _arrived and at.distance_to(GATE) < 6.5:
 		arrive()
 		return true
 	if _arrived and not explained() and at.distance_to(Vector2(_counter.x, _counter.z)) < 10.0:
 		talking = true
 		_finish(toll)
+		return true
+	if _arrived and _would_row() and [who("archduke"), who("duchess")].any(func(n: Dictionary) -> bool: return (n["pos"] as Vector3).distance_to(pip) < 9.0):
+		talking = true
+		_finish(row)
 		return true
 	if _arrived and explained() and not heard.has("dv_tolliver_bribe") and _clock > (45.0 if is_inf(_bribe_ready) else _bribe_ready) and at.distance_to(Vector2(_counter.x, _counter.z)) < 9.0:
 		talking = true
@@ -698,6 +728,17 @@ func first_sight() -> void:
 ## Has Mr Tolliver said what's wrong here? Until then nothing sets the cousins on Pip. A game kept from before he did counts once the water has moved.
 func explained() -> bool:
 	return heard.has("dv_tolliver_gate") or ground.freed or (quest != null and quest.drained)
+
+
+## Does Pip know enough to take a side? The quarrel, and both cousins in person. The race asks before it offers him their colours.
+func knows_sides() -> bool:
+	return ground.freed or explained() and heard.has("dv_archduke") and heard.has("dv_duchess")
+
+
+## His last race was for nobody.
+func raced_for_fun() -> bool:
+	var race := KartMemory.recall()
+	return race.races > 0 and race.side == ""
 
 
 ## Mr Tolliver, who isn't shouting: hello, and then what happened to the water.
@@ -732,59 +773,94 @@ func toll() -> void:
 	_bribe_ready = _clock + 20.0
 
 
-## Both cousins at once from opposite banks, and what they want with him.
+## The greeters, one for each cousin, and what they want with him. The cousins themselves come later.
 func arrive() -> void:
 	_arrived = true
 	talking = true
-	var duke := who("archduke")
-	var lady := who("duchess")
-	for n in [duke, lady]:
+	var his := who("tansley")
+	var hers := who("pobble")
+	for n in [his, hers]:
 		n["faces"] = _pip
 		_show_clip(n, "wave")
-	var shout := func(i: int, _t: String) -> void:
-		if i == 0 or i == 3:
-			_close_on(duke)
-		elif i == 1 or i == 4:
-			_close_on(lady)
-		else:
-			_close_on({}, 1.2)
-			if i == 2 and not quick:
-				(town.get("_anim") as AnimationPlayer).play(PipLoops.WAVE)
-	await play("dv_arrive", shout)
+	var both := func() -> void:
+		alone = false
+		var road := -Vector3(DOWN_THE_ROAD.x, 0, DOWN_THE_ROAD.y)
+		var mid := (his["pos"] as Vector3).lerp(hers["pos"], 0.5) + Vector3.UP * 0.9
+		view = [mid + road * 5.6 + Vector3.UP * 0.7, mid]
+	var hello := func(i: int, _t: String) -> void:
+		match i:
+			0, 1:
+				both.call()
+			3:
+				_close_on(his)
+			4:
+				_close_on(hers)
+			_:
+				_close_on({}, 1.2)
+				if i == 2 and not quick:
+					(town.get("_anim") as AnimationPlayer).play(PipLoops.WAVE)
+	await play("dv_arrive", hello)
 	town.set("_gait", "")   # and back to standing
 	if quest != null:
 		await quest.tad.fly_past()
-	var row := func(i: int, _t: String) -> void:
-		if i == 0:
-			for n in [duke, lady]:
-				_show_clip(n, "argue")
-		elif i == 3:   # and now at each other
-			duke["faces"] = lady["body"]
-			lady["faces"] = duke["body"]
-		elif i == 7:
-			duke["faces"] = _pip
-			lady["faces"] = _pip
-		if i in [0, 3, 5, 8, 10]:
-			_close_on(duke)
-		elif i in [2, 4, 6, 9]:
-			_close_on(lady)
+	var ask_him := func(i: int, text: String) -> void:
+		var speaker: String = _speaker("dv_arrive_quarrel", i)
+		if speaker == "Tansley":
+			_close_on(his)
+		elif speaker == "Pobble":
+			_close_on(hers)
+		elif text.begins_with("("):
+			both.call()
 		else:
 			_close_on({}, 1.2)
-	await play("dv_arrive_quarrel", row)
-	for n in [duke, lady, who("archduke_servant"), who("duchess_servant")]:   # and off they storm
+		if text.begins_with("It only came out even"):   # and now at each other
+			his["faces"] = hers["body"]
+			hers["faces"] = his["body"]
+			_show_clip(his, "argue")
+		elif text == "NO!":
+			his["faces"] = _pip
+			hers["faces"] = _pip
+	await play("dv_arrive_quarrel", ask_him)
+	for n in [his, hers]:
 		n.erase("faces")
-		n["until"] = 0.0
-		_go_on(n)
-	var storm := func(i: int, _t: String) -> void:
-		if i == 0:
-			_close_on(duke, 1.7, true)
-		elif i == 1:
-			_close_on(lady, 1.7, true)
-		else:
-			_close_on({}, 1.2)
-	await play("dv_arrive_after", storm)
+		_show_clip(n, STAND)
+	await play("dv_arrive_after", func(_i: int, _t: String) -> void: _close_on({}, 1.2))
 	view = []
 	talking = false
+
+
+func _speaker(id: String, i: int) -> String:
+	var all := DialogueBox.load_conversation(id, lines)
+	return String(all[i].get("speaker", "")) if i < all.size() else ""
+
+
+## The cousins haven't had it out in front of Pip yet, he knows what it's about, and both are where they usually stand.
+func _would_row() -> bool:
+	return explained() and not heard.has("dv_row_west") and not heard.has("dv_row_east") and not ground.freed \
+			and (quest == null or quest.cousins_free())
+
+
+## Shouting across the harbour, as they do. Pip comes up to one of them and sees it from that side; the camera stays there.
+func row() -> void:
+	var duke := who("archduke")
+	var lady := who("duchess")
+	duke["faces"] = lady["body"]
+	lady["faces"] = duke["body"]
+	var west := (duke["pos"] as Vector3).distance_to(_pip.global_position) < (lady["pos"] as Vector3).distance_to(_pip.global_position)
+	var near_one := duke if west else lady
+	_turn_pip(near_one["pos"])
+	if west:
+		_show_clip(duke, "argue")
+	var id := "dv_row_west" if west else "dv_row_east"
+	var beat := func(i: int, _t: String) -> void:
+		if _speaker(id, i) in ["Pip", "Firefly"]:
+			_close_on({}, 1.2)
+		else:
+			_close_on(near_one, 1.15)
+	await play(id, beat)
+	for n in [duke, lady]:
+		n.erase("faces")
+		_show_clip(n, n["clip"])
 
 
 ## The camera out over the town, with nobody in particular in it.
@@ -1000,7 +1076,7 @@ func _swirl_in(n: Dictionary) -> void:
 ## Talks that belong to the quest and its minigame (DivideQuest): just talking to people never plays them.
 const LATER: Array[String] = ["dv_archduke_caught", "dv_duchess_caught", "dv_dilly_own_up", "dv_dilly_owned", "dv_nettle_fart", "dv_nettle_dry", "dv_nettle_bell", "dv_nettle_won",
 		"dv_nettle_some", "dv_nettle_lost", "dv_nettle_pays", "dv_levers", "dv_start_again", "dv_mudges_reel", "dv_mudges_swap", "dv_mudges_again", "dv_winch_empty", "dv_winch_early", "dv_handle_unknown",
-		"dv_winch_waiting", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_down", "dv_gate_cousins", "dv_morning_after"]
+		"dv_winch_waiting", "dv_row_west", "dv_row_east", "dv_tansley_fun", "dv_pobble_fun", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_wobble", "dv_gate_wobble_again", "dv_tolliver_soup", "dv_gate_down", "dv_gate_cousins", "dv_morning_after"]
 
 ## `ok`: (good, what). `reached`: every spot Pip can walk to, on a 1 m grid.
 func check(ok: Callable, reached: Dictionary) -> void:
@@ -1022,7 +1098,7 @@ func check(ok: Callable, reached: Dictionary) -> void:
 					near_enough = near_enough or (reached.has(c) and Vector2(c.x - at.x, c.y - at.z).length() < TALK - 0.3 and absf(ground.stand(Vector2(c.x, c.y), -INF) - at.y) < SAME_FLOOR)
 			if not near_enough:
 				out.append("%s at %s" % [n["id"], at.round()])
-			if at.y < TownGround.LAND + 0.4 and (ground.house_at(Vector2(at.x, at.z)) >= 0 and not n.has("mudge") and not n["id"] in ["tolliver"] or ground.water_at(Vector2(at.x, at.z)) > 0.3):
+			if at.y < TownGround.LAND + 0.4 and (ground.house_at(Vector2(at.x, at.z)) >= 0 and not n.has("mudge") and not n["id"] in ["tolliver"] or ground.water_at(Vector2(at.x, at.z)) > 0.3 and at.y - ground.height(Vector2(at.x, at.z)) < 0.5):   # on the boards over it is dry
 				out.append("%s stands in a wall or in water at %s" % [n["id"], at.round()])
 	ok.call(out.is_empty(), "Pip can walk up to all %d with a name, at every stop. %s" % [named.size(), ", ".join(out)])
 	# the talk camera, with Pip coming up from any side

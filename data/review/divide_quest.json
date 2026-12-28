@@ -1,22 +1,18 @@
 {
 	"no": 230,
-	"parked": "waiting on a fix: the legs line and the Merc from both banks",
 	"who": "me",
 	"stop": "divide_town",
 	"first": 11,
 	"title": "The Jammed Gate and Get the Washing In",
 	"look": [
-		"Play it from the causeway without being told anything. Do you always know what to do next?",
-		"Try it in the wrong order: get the washing prop and the fishing rod before you go near the winch house. Does anything stop making sense?",
-		"Pip being a fish, the harbour emptying, the gate coming down: which of them needs more?",
-		"Get the Washing In: can you always spot Pip and the washing? Too easy, too hard, too short?",
-		"Race before, during and after the quest. Is the water ever somewhere silly?"
+		"As you walk in, Pip says a house has got legs. The camera now shows him the winch house, standing in the sea on its posts. Does the line make sense now?"
 	],
 	"pr": 811,
 	"card": "THE-368",
 	"added": "2026-12-27",
-	"order": 24,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn"
-	}
+	},
+	"rev": 2
 }

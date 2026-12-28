@@ -138,6 +138,8 @@ wanted. Squirrels are never dangerous (canon). All three babble as squirrel.
 ## The Divide (Tidesend)
 Drafted 2026-12-27 for THE-353 from `divide-story.md`; the user said yes to the first lines the same day. The lines: `lines/divide.txt`.
 Only Mr Tolliver explains the feud, once, when Firefly asks where the water's gone (`dv_tolliver_gate`). Everybody else complains about one small thing it has done to their day. Any line may be the first one Pip hears.
+- **Mr Tansley** (frog in mustard, the Archduke's Head of Welcomes): eager and hard done by. Paid by the welcome, so he keeps doing it. Used to do the garden.
+- **Miss Pobble** (frog in blue, the Duchess's Head of Welcomes): dry, exact, loves a form. They aren't allowed to talk to each other, and she likes his humming.
 - **Archduke Croaksworth** (frog, west bank): a host showing off a ruin. Boasts about whatever has gone wrong. Hurt pride, never menace.
 - **Grand Duchess Spawnbury** (frog, east bank): brisk, icy, practical. Admits she has far too much of a thing, and won't part with a drop.
   Not Bulratha: no titles for Pip, no affairs of state. For both cousins, a fart brings out one true, fond memory, and then they find the insult in it.
