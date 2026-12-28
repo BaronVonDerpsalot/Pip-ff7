@@ -80,8 +80,7 @@ def places():
             ("steam", 675575, 3, 20, "highpass=f=200,lowpass=f=7000", -23),
             ("reeds", 795323, 118, 40, "highpass=f=300", -24),
             ("leaves", 865353, 0.7, 8.6, "highpass=f=200", -24),
-            ("kitchen", 456382, 5.3, 8.8, "highpass=f=80", -23),
-            ("night_crickets", 440574, 10, 30, "highpass=f=800", -26)):
+            ("kitchen", 456382, 5.3, 8.8, "highpass=f=80", -23)):
         save(level(loop(load(fsid, start, length, filt), 1.5), rms), "places/%s.ogg" % name)
     # Chaffinch, blackbird, sparrow, blackbird, chaffinch; a wood pigeon's five notes; a tawny owl calling twice; three frogs.
     for name, fsid, start, length, low in (

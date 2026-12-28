@@ -63,6 +63,11 @@ func is_empty() -> bool:
 	return squares.is_empty()
 
 
+## What draws this map: a town drawn on the map tool has its own (town_map_view.gd).
+func make_view() -> WorldMapView:
+	return WorldMapView.new()
+
+
 # --- Building ---------------------------------------------------------------------------------------------------
 
 func _build(layout: Dictionary) -> void:

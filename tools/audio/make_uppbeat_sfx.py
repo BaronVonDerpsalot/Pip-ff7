@@ -89,7 +89,6 @@ def main(src: Path, out: Path) -> None:
     save(out / "quest_complete.ogg", peak(one("game-ui-quest-complete*.mp3"), -3.0))
     save(out / "fireworks.ogg", peak(one("fireworks-display*.mp3"), -1.0))
     save(out / "marsh_frogs.ogg", looped(rms(one("frogs-croaking*.mp3"), -18.0), 1.0))
-    save(out / "night_crickets.ogg", looped(rms(one("rural-meadow-ambience*.mp3"), -26.0), 3.0))
     for kind, pattern in (("wood", "footsteps-walk-on-wooden*.mp3"), ("grass", "footsteps-walking-through*.mp3")):
         for i, take in enumerate(footfalls(one(pattern), 6)):
             name = "step_%s.ogg" % kind if i == 0 else "step_%s_%d.ogg" % (kind, i + 1)

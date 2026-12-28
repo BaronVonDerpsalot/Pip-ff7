@@ -13,6 +13,13 @@ What the player gets in the 3D districts (Wickwater and any region built by `dis
   and the two ways out of the region are arches (`_gate`) whose board names the place ahead, and the place behind on its
   back. Both are one mesh made in `scripts/district_gate.gd` (THE-285), so a new shape changes every one.
 
+## Tidesend's towns
+The Divide and the Strand road are drawn on the map tool, not built from squares, so they have their own data, drawing and
+HUD: `scripts/towns/town_map_data.gd`, `town_map_view.gd` and `town_map_hud.gd`, made by `_build_map` in `tidesend_town.gd`.
+The paper, keys, full map and pause-menu row are the same. The ground is painted from `TownGround`, so a change on the map
+tool shows without further work. No fog and no quest marks yet. The HUD stands down while a game or film has the screen.
+Check: `tools/map_probe/probe.tscn` (`-- --maps=<dir>` for pictures; `--shot` is The Divide's own flag).
+
 ## Where things come from
 - `scripts/world_map_data.gd` reads the same `data/districts/<region>.json` the builder walks, so districts, squares,
   streets, doors, signs, minigame hosts and gates can't drift from the world. Cross-district streets are found from the

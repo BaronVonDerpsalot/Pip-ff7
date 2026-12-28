@@ -12,7 +12,7 @@
 ## Change it
 - **Another square**: add its name to `TOWN`. **Another loop**: a file in `assets/audio/places/`, a line in `LOOPS`, and its spots.
 - **Another recording**: a line in `places()` in `tools/audio/make_ambience.py`, then run it on the folder of Freesound previews with `places` last, and add the source to `docs/audio/sources.md`. The wind, the Organ, the marsh frogs, the bluebells, the pot, the creaks and the tide bell are made from nothing by `tools/audio/make_place_sounds.py`.
-- **Private sounds** in `local_music/sfx/` still win for `night_crickets`, `marsh_frogs` and the steps.
+- **Private sounds** in `local_music/sfx/` still win for `marsh_frogs` and the steps. There are no crickets anywhere: the user can't bear the noise, so don't bring them back.
 
 ## Gotchas
 - **Finding a clean cut without ears** (2026-12-23): a spectrogram (`ffmpeg` `showspectrumpic`) shows voices, cars and bumps at a glance, and a 10 ms loudness curve gives each step's or call's start. The cloud needs `freesound.org` and `cdn.freesound.org` allowed.

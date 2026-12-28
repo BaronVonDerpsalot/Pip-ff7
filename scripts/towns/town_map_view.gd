@@ -1,0 +1,67 @@
+class_name TownMapView
+extends WorldMapView
+## Draws a TownMapData on the same torn paper and compass as the squares and streets: the ground as a picture, then the
+## streets, bridges and boardwalks as they were drawn on the map tool, and the houses.
+
+const ROAD := Color("f3e8c8")
+const WOOD := Color("c99a5b")
+const EARTH := Color("9b7a4e")
+
+
+func _plant() -> void:
+	pass   # a town's map has no inked trees: the water and the houses fill it
+
+
+func _draw_ink(on: CanvasItem, spare: float) -> void:
+	var town := data as TownMapData
+	var pad := Vector2.ONE * TownMapData.PAD
+	var corners := [-pad, Vector2(town.bounds.size.x + pad.x, -pad.y), town.bounds.size + pad, Vector2(-pad.x, town.bounds.size.y + pad.y)]
+	var at := PackedVector2Array()
+	for c: Vector2 in corners:
+		at.append(to_screen(c))
+	on.draw_polygon(at, PackedColorArray([Color.WHITE]), PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]),
+			town.picture())
+	for space: Dictionary in town.ground.spaces:
+		var line := _screen(space["line"])
+		if not Geometry2D.triangulate_polygon(line).is_empty():
+			on.draw_colored_polygon(line, Color(ROAD, 0.8))
+		on.draw_polyline(_closed(line), Color(INK, 0.6), 1.5, true)
+	# every outline first, so ways that meet join up without lines across them
+	for outline in [true, false]:
+		for way: Dictionary in town.ground.ways:
+			var line := _screen(way["line"])
+			var wide := clampf(float(way["w"]) * px_per_m * 0.8, 2.0, 60.0)
+			var kind := String(way["kind"])
+			if kind == "ferry" or kind == "mud path":
+				if not outline:
+					for i in line.size() - 1:
+						on.draw_dashed_line(line[i], line[i + 1], EARTH if kind == "mud path" else INK, maxf(wide * 0.45, 2.0), 7.0)
+				continue
+			var colour := ROAD if kind == "street" else WOOD
+			on.draw_polyline(line, INK if outline else colour, wide + (3.0 if outline else 0.0))
+			for end: Vector2 in [line[0], line[-1]]:
+				on.draw_circle(end, wide * 0.5 + (1.5 if outline else 0.0), INK if outline else colour)
+	for house: Dictionary in town.ground.houses:
+		var c: Vector2 = house["c"]
+		if not _inside(to_screen(c), -spare - 40.0):
+			continue
+		var half := Vector2(float(house["w"]), float(house["d"])) * 0.5
+		var roof := PackedVector2Array()
+		for q: Vector2 in [-half, Vector2(half.x, -half.y), half, Vector2(-half.x, half.y)]:
+			roof.append(to_screen(c + q.rotated(-float(house["a"]))))
+		on.draw_colored_polygon(roof, Color("b8694a"))
+		on.draw_polyline(_closed(roof), INK, 1.2, true)
+	for g: Dictionary in town.gates:
+		_gate_icon(on, to_screen(g["pos"]), false)
+	var font := get_theme_default_font()
+	for p: Dictionary in town.places:
+		_place_icon(on, to_screen(p["pos"]), "door")
+		if full:
+			_text_centred(on, font, String(p["name"]), to_screen(p["pos"]) + Vector2(0, -16), 18, INK)
+
+
+func _screen(line: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in line:
+		out.append(to_screen(p))
+	return out

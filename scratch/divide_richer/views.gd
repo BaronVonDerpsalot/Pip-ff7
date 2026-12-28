@@ -48,6 +48,8 @@ func _go(out: String, only: PackedStringArray) -> void:
 				var way := l.global_basis.z * 3.5 if l.billboard == BaseMaterial3D.BILLBOARD_DISABLED else Vector3(2.0, 0.3, 3.0)
 				views.append(["signs%d" % views.size(), p + way + Vector3(0, 0.3, 0), p])
 				print("SIGN %d %s '%s' %s" % [views.size() - 1, l.font.get_font_name() if l.font != null else "-", l.text.left(30).replace("\n", " "), l.is_visible_in_tree()])
+	if only.has("swing"):
+		await _swing(out)
 	for v: Array in views:
 		if not only.is_empty() and not only.has(v[0]) and not only.has(String(v[0]).rstrip("0123456789")):
 			continue
@@ -98,3 +100,41 @@ func _go(out: String, only: PackedStringArray) -> void:
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), grass.in_view(cam)])
 		RenderingServer.render_loop_enabled = false
 	get_tree().quit()
+
+
+## Pip through one sheet of washing, seen from the side: twelve pictures, a tenth of a second apart. And how many in the town he can reach.
+func _swing(out: String) -> void:
+	var best := {}
+	var low := 0
+	var all := 0
+	for l in dressing.washing.lines:
+		for c: Dictionary in l["cards"]:
+			if c.has("peg"):
+				continue
+			all += 1
+			var p := Vector2(c["top"].x, c["top"].z)
+			var up: float = c["top"].y - float(c["long"]) - ground.stand(p, 0.5)
+			if up < TownWashing.TALL and up > 0.2 and ground.house_at(p, 0.3) < 0:
+				low += 1
+				if c["wide"] > 1.0 and (best.is_empty() or absf(up - 0.75) < absf(float(best["up"]) - 0.75)):
+					best = c
+					best["up"] = up
+	for l in dressing.washing.lines:
+		var c: Dictionary = l["cards"][0]
+		print("LINE %d cloths at %s, their feet %.2f m up" % [l["cards"].size(), (c["top"] as Vector3).round(), c["top"].y - float(c["long"]) - ground.stand(Vector2(c["top"].x, c["top"].z), c["top"].y - 1.5)])
+	print("WASHING %d cloths, %d low enough for him, this one %.2f m up at %s" % [all, low, best.get("up", -1.0), best.get("top")])
+	set_process(false)
+	set_physics_process(false)
+	var face: Vector3 = best["face"]
+	var top: Vector3 = best["top"]
+	for i in 108:
+		var p := top + face * (-1.0 + i * 0.05)
+		pip.position = Vector3(p.x, ground.stand(Vector2(p.x, p.z), 0.5), p.z)
+		pip.look.rotation.y = atan2(face.x, face.z)
+		dressing.washing.tick(1.0 / 60.0, pip.position)
+		if i % 9 == 0:
+			cam.look_at_from_position(top + (best["across"] as Vector3) * 3.4 + face * 1.2 + Vector3(0, -0.5, 0), top + Vector3(0, -1.0, 0))
+			dressing.tick(0.5)
+			RenderingServer.render_loop_enabled = true
+			await _snap(out, "swing%02d" % (i / 9))
+			RenderingServer.render_loop_enabled = false

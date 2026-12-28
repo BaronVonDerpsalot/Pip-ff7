@@ -381,6 +381,8 @@ func _fifteen() -> void:
 		_box(Vector3(0.26, long, 0.03), cloths[i], Vector3(0, -long * 0.5, 0), Vector3.ZERO, peg)
 		_washing.append(peg)
 	washing_is(false)
+	for peg in _washing:
+		(town.get("dressing") as TownDressing).washing.add_peg(peg, town, 0.26, 0.5)
 	# the Sopwells, and the chalk line between them: over the boards, up the wall and across the clock
 	const LINE := -2.45
 	await town.call("_breath")
@@ -482,6 +484,9 @@ func _far_bank() -> void:
 func washing_is(dry: bool) -> void:
 	_prop.visible = not dry
 	for i in _washing.size():
+		_washing[i].set_meta("stiff", null)   # null takes it off
+		if dry:
+			_washing[i].set_meta("stiff", true)
 		_washing[i].rotation = Vector3(-1.25 if dry else 0.06, 0, 0.0 if dry else 0.04 * (i % 3 - 1))
 
 

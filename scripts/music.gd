@@ -399,8 +399,9 @@ func hurry(to: float, speed := 0.3) -> void:
 
 
 func _step_tempo(delta: float) -> void:
-	var held := get_tree().paused or Engine.get_process_frames() - _hurry_frame <= 2
-	tempo = move_toward(tempo, _hurry_to if held else 1.0, _hurry_speed * delta)
+	if not get_tree().paused:   # under a menu the tempo stays put: it must not climb to what the last race asked for
+		var held := Engine.get_process_frames() - _hurry_frame <= 2
+		tempo = move_toward(tempo, _hurry_to if held else 1.0, _hurry_speed * delta)
 	_player.pitch_scale = tempo
 	for p in _layers:
 		if is_instance_valid(p):
