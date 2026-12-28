@@ -7,7 +7,8 @@ extends Node3D
 const SCALE := 1.15          ## as Wickwater's kit creatures
 const WALK := 1.25           ## metres a second
 const INKED := 20.0
-const SEEN := 75.0
+const SEEN := 75.0           ## at most 1.6 times as far on the better graphics tiers
+const PERSONAL := 0.8          ## nobody stands or walks nearer than this to one who stands
 const PAIR := 1.15           ## metres between two who talk
 const MANNERS := 1.3         ## a walker waits for Pip this far off
 ## creature, skin, height in Pips, turn of its colour. Frogs first: it is their town.
@@ -21,7 +22,9 @@ var folk: Array[Dictionary] = []   ## {body, path, at, way, pace, since, clip, i
 var _due: Array[Callable] = []     ## bodies still to be made, one a frame
 var _rng := RandomNumberGenerator.new()
 var _n := 0
+var _stood := {}                   ## Vector2i -> where people stand in that square metre
 var looks: Array = LOOKS
+var _seen := SEEN * minf(Quality.reach(), 1.6)
 
 
 func _init(town: TownGround) -> void:
@@ -62,6 +65,33 @@ func add(n: int, near := Vector2.INF, within := 24.0) -> void:
 				left -= 1
 
 
+## Customers round a stall: one who keeps it, beside the counter, and `n` before it in ranks and in pairs, `out` being the way it looks. Call it
+## before `add`, so that the walkers go round them. Gives back how many found room.
+func gather(at: Vector2, out: Vector2, n: int) -> int:
+	var across := out.orthogonal()
+	var came := 0
+	var keeper := at + across * 2.0 + out * 0.7
+	if _free(keeper):
+		_stand(keeper, keeper + out)
+		came += 1
+	for tries in n * 14:
+		if came >= n:
+			break
+		var way := out.rotated(_rng.randf_range(-1.35, 1.35))
+		var p := at + way * (2.5 + 3.0 * _rng.randf() * _rng.randf())
+		if not _free(p):
+			continue
+		var to := p.direction_to(at).orthogonal() * (PAIR * 0.8 if _rng.randf() < 0.5 else -PAIR * 0.8)
+		if _rng.randf() < 0.45 and came + 2 <= n and _free(p + to):   # two who have met there
+			_stand(p, p + to)
+			_stand(p + to, p)
+			came += 2
+		else:
+			_stand(p, at)
+			came += 1
+	return came
+
+
 ## Neighbours on the long walkways of the shared blocks, `each` to a block.
 func add_upstairs(climbs: Array[Dictionary], each: int) -> void:
 	for c in climbs:
@@ -100,8 +130,14 @@ func _paved_spot(near: Vector2, within: float) -> Vector2:
 	return p if _free(p) else Vector2.INF
 
 
-## Paved, dry and clear of every house.
+## Paved, dry and clear of every house, and of everybody who stands.
 func _free(p: Vector2) -> bool:
+	var here := Vector2i(p.floor())
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			for q: Vector2 in _stood.get(here + Vector2i(x, y), []):
+				if q.distance_squared_to(p) < PERSONAL * PERSONAL:
+					return false
 	if not Rect2(Vector2.ZERO, ground.size).has_point(p) or ground.house_at(p, 0.5) >= 0:
 		return false
 	return ground.space_at(p) >= 0 or not _street_at(p).is_empty()
@@ -148,6 +184,8 @@ func _stretch(p: Vector2) -> PackedVector3Array:
 
 func _stand(p: Vector2, towards: Vector2) -> void:
 	var look := towards - p
+	var here := Vector2i(p.floor())
+	_stood[here] = (_stood.get(here, []) as Array) + [p]
 	var clip := CHAT[_rng.randi() % CHAT.size()]
 	_make(PackedVector3Array([Vector3(p.x, ground.stand(p, -INF), p.y)]), atan2(look.x, look.y), clip, 0.0)
 
@@ -193,9 +231,9 @@ func tick(delta: float, cam: Camera3D, pip: Vector3) -> void:
 				_step(f, delta)
 			_show_clip(f, "idle" if waits else String(f.get("doing", f["clip"])))
 		f["pos"] = body.position
-		body.visible = off < SEEN and not f.has("gone")
+		body.visible = off < _seen and not f.has("gone")
 		f["since"] = float(f["since"]) + delta
-		var every := 1 if off < 14.0 else (2 if off < 28.0 else 4)
+		var every := 1 if off < 14.0 else (2 if off < 28.0 else 4 if off < 60.0 else 8)
 		if not body.visible or (frame + i) % every != 0 or not cam.is_position_in_frustum(body.position + Vector3.UP * 0.6):
 			continue
 		body._process(minf(f["since"], 0.2))

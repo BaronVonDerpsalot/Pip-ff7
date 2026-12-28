@@ -832,6 +832,16 @@ func _quality_rows() -> Array[Dictionary]:
 	return rows
 
 
+## The scene's atmosphere, or that of the Tidesend district Pip is in (tidesend.gd).
+func _atmosphere(scene: Node) -> Look3DAtmosphere:
+	var here: Variant = scene.get("here")
+	for at: Node in [scene, here] if here is Node else [scene]:
+		for n in at.get_children():
+			if n is Look3DAtmosphere:
+				return n
+	return null
+
+
 func _light_rows() -> Array[Dictionary]:
 	var scene := get_tree().current_scene
 	var rows: Array[Dictionary] = []
@@ -840,12 +850,7 @@ func _light_rows() -> Array[Dictionary]:
 		return rows
 	rows.append(_header("Your saved look"))
 	rows.append(_button("Save these values as my default look", "Keeps the fog, colour, tone mapping, glow, ambient, sun, shadow distance, field of view, FXAA and atmosphere settings below, and applies them every time a 3D town loads (user://look3d.cfg).", func() -> void:
-		var atmo_node: Node = null
-		for n in scene.get_children():
-			if n is Look3DAtmosphere:
-				atmo_node = n
-				break
-		LookSaved.save(env, _first_of("DirectionalLight3D") as DirectionalLight3D, _first_of("Camera3D") as Camera3D, get_viewport(), atmo_node)
+		LookSaved.save(env, _first_of("DirectionalLight3D") as DirectionalLight3D, _first_of("Camera3D") as Camera3D, get_viewport(), _atmosphere(scene))
 		_hint.text = "Saved. These values load by themselves from now on."))
 	rows.append(_button("Forget my saved look", "Deletes the saved look, so the look everyone's copy starts with loads again next time.", func() -> void:
 		LookSaved.forget()
@@ -859,11 +864,7 @@ func _light_rows() -> Array[Dictionary]:
 				func(i: int) -> void: scene.call("_apply_light", names[i])))
 	rows.append_array(_fairy_rows(scene))
 	rows.append(_header("Atmosphere"))
-	var atmo: Node = null
-	for n in scene.get_children():
-		if n is Look3DAtmosphere:
-			atmo = n
-			break
+	var atmo := _atmosphere(scene)
 	if atmo is Look3DAtmosphere:
 		rows.append_array(_prop_rows(atmo))
 		rows.append(_button("Remove the atmosphere", "Switches every part off and puts the scene's own sky, fog and water back. The switches above turn single parts on and off live. Note: its gradient fog replaces the built-in fog while it is on.", func() -> void:

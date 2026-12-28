@@ -2,17 +2,18 @@
 	"no": 223,
 	"who": "me",
 	"stop": "divide_tests",
-	"title": "The Divide, busy: villagers, grass and eight blocks",
+	"title": "The Divide on festival day: 450 villagers and 30 stalls",
 	"look": [
-		"Run the whole horseshoe with the town out of doors. Does it stay smooth, and where does it dip?",
-		"Stand on the Landing, look at the crowd and press Find the limit. Read out the two lines it ends on.",
-		"Is this about how full a festival day should feel, or too many people? And the grass: normal or thick?"
+		"You start on the Landing, among the stalls. Does it feel like a festival: the right number of people, and are they really hanging round the stalls?",
+		"Run the whole horseshoe. Does it stay smooth, and can you always get through the crowd?",
+		"Press Find the limit and read out the two lines it ends on.",
+		"Drain Head and Strand Quay have stalls too. Anywhere too empty, or too packed to walk?"
 	],
-	"pr": 780,
-	"card": "THE-350",
-	"added": "2026-12-27",
+	"card": "THE-358",
+	"added": "2026-12-28",
 	"order": 25,
 	"jump": {
 		"scene": "res://scenes/grey/busy_town_test.tscn"
-	}
+	},
+	"rev": 2
 }

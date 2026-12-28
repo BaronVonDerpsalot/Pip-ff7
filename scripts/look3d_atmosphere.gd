@@ -13,6 +13,8 @@ extends Node
 ## wiped out the lake, lamp halos, light pools and glows (THE-240). They draw over it, unhazed; big water should be opaque.
 const FOG_PRIORITY := -100
 const OVERLAY_PRIORITY := 110
+## What the time of day may set on the sky, by its shader's names.
+const SKY_LIGHT: Array[String] = ["back_color_top", "back_color_bottom", "cloud_color_bright", "cloud_color_dark", "hor_color_mix", "hor_color_add"]
 
 @export var anime_sky := true:
 	set(v):
@@ -43,11 +45,15 @@ const OVERLAY_PRIORITY := 110
 			_paper_mat.set_shader_parameter("fibre", 0.03 * v)
 			_paper_mat.set_shader_parameter("vignette", 0.18 * v)
 @export var fog_far := 160.0
+## Tidesend's sea ends short of the horizon, where the sky's blue showed as a line.
+var pale_below := false
 @export var fog_amount := 0.55
 
 var _env: Environment
 var _on := {}   # which parts are dressed right now
 var _orig_sky: Sky
+var _orig_dome: Material      # what the sky was painted with
+static var _noises := {}      # shared, so that the next place along has its clouds at once
 var _orig_bg := Environment.BG_SKY
 var _orig_fog := true
 var _water_meshes: Array[MeshInstance3D] = []
@@ -125,6 +131,9 @@ func _exit_tree() -> void:
 
 
 func _noise(freq: float, normal := false, size := 256) -> NoiseTexture2D:
+	var key := [freq, normal, size]
+	if _noises.has(key):
+		return _noises[key]
 	var n := FastNoiseLite.new()
 	n.frequency = freq
 	n.fractal_octaves = 4
@@ -134,7 +143,15 @@ func _noise(freq: float, normal := false, size := 256) -> NoiseTexture2D:
 	t.width = size
 	t.height = size
 	t.as_normal_map = normal
+	_noises[key] = t
 	return t
+
+
+## Out of sight while its place stands next door to the one Pip is in (grey_town.gd, _tuck): the haze covers the whole picture, whoever's camera
+## it hangs on.
+func rest(on: bool) -> void:
+	if is_instance_valid(_fog_quad):
+		_fog_quad.visible = not on
 
 
 func _dress() -> void:
@@ -146,6 +163,7 @@ func _dress() -> void:
 		return
 	_env = (we[0] as WorldEnvironment).environment
 	_orig_sky = _env.sky
+	_orig_dome = _env.sky.sky_material if _env.sky != null else null
 	_orig_bg = _env.background_mode
 	_orig_fog = _env.fog_enabled
 	for part: String in ["sky", "water", "fog", "paper", "cloud"]:
@@ -187,7 +205,13 @@ func _dress_sky() -> void:
 	_sky_mat.shader = load("res://scripts/look3d_sky_anime.gdshader")
 	_sky_mat.set_shader_parameter("cloud_hor_tex", _noise(0.02))
 	_sky_mat.set_shader_parameter("sun_size", 0.012)
+	_sky_mat.set_shader_parameter("pale_below", pale_below)
 	_sky_mat.set_shader_parameter("sun_glow_size", 0.25)
+	if _orig_dome is ShaderMaterial:   # an evening that had fallen before this was dressed (town_dusk.gd)
+		for k in SKY_LIGHT:
+			var was: Variant = (_orig_dome as ShaderMaterial).get_shader_parameter(k)
+			if was != null:
+				_sky_mat.set_shader_parameter(k, was)
 	if _env.sky == null:
 		_env.sky = Sky.new()
 	_env.sky.sky_material = _sky_mat
@@ -201,6 +225,8 @@ func _undress_sky() -> void:
 	if _env == null:
 		return
 	_env.sky = _orig_sky
+	if _orig_sky != null:
+		_orig_sky.sky_material = _orig_dome
 	_env.background_mode = _orig_bg
 	_sky_mat = null
 

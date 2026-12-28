@@ -7,6 +7,8 @@ group_uniforms background;
 	uniform vec4 back_color_top : source_color = vec4(0.12, 0.40, 0.66, 1.0);
 	uniform vec4 back_color_bottom : source_color = vec4(0.34, 0.75, 0.92, 1.0);
 	
+	uniform bool pale_below = false; // Tidesend, whose sea ends short of the horizon
+	
 group_uniforms sun;	
 	uniform float sun_size : hint_range(0.0, 0.1, 0.0001) = 0.001; 
 	uniform float sun_softness : hint_range(0.0, 1.0) = 0.1;
@@ -153,6 +155,9 @@ void sky() {
 		// draw horizon color
 		sky_final.rgb = mix(sky_final.rgb, hor_color_mix.rgb, hor_color_mix.a * horizon_val_inv);
 		sky_final.rgb += hor_color_add.rgb * hor_color_add.a * horizon_val_inv;	
+	} else if (pale_below) {
+		// as pale as just above the horizon, or a blue line shows where no ground reaches
+		sky_final.rgb = mix(back_color_bottom.rgb, hor_color_mix.rgb, hor_color_mix.a) + hor_color_add.rgb * hor_color_add.a;
 	}
 	
 	// output final result

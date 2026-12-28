@@ -329,7 +329,7 @@ func _build_rock(rock: TownRock) -> void:
 		var mi := _show_mesh(made[part])
 		if part in ["face", "turf", "cave"]:
 			_solid(mi)
-		_dress_rock(mi, part)
+		_dress_rock(mi, part, rock)
 	await _breath()
 	var fence := StaticBody3D.new()
 	fence.collision_layer = TownWalker.EDGE
@@ -339,7 +339,7 @@ func _build_rock(rock: TownRock) -> void:
 	add_child(fence)
 
 
-func _dress_rock(_mi: MeshInstance3D, _part: String) -> void:
+func _dress_rock(_mi: MeshInstance3D, _part: String, _rock: TownRock) -> void:
 	pass
 
 
@@ -432,7 +432,6 @@ func _box(dims: Vector3, colour: Color, at: Node) -> MeshInstance3D:
 func _sign(text: String, at: Vector2, up: float) -> void:
 	var l := Label3D.new()
 	l.text = text
-	l.font = UIStyle.menu_font()
 	l.font_size = 64
 	l.outline_size = 18
 	l.pixel_size = 0.014
@@ -440,6 +439,7 @@ func _sign(text: String, at: Vector2, up: float) -> void:
 	l.outline_modulate = Color(1.0, 0.97, 0.88)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.position = Vector3(at.x, maxf(ground.height(at), TownGround.LAND) + up, at.y)
+	UIStyle.paint_sign(l, "place")
 	add_child(l)
 
 
@@ -1564,6 +1564,8 @@ func _shots(dir: String) -> void:
 		await _snap(dir, v[0])
 		_hint.visible = false   # on the first one only
 	cam.get_world_3d().environment.fog_enabled = false
+	for haze in cam.find_children("GradientFog", "", false, false):
+		haze.queue_free()
 	for tide in TIDES:
 		ground.freed = false
 		set_tide(tide, true)

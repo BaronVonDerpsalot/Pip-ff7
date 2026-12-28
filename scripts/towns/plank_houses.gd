@@ -10,11 +10,19 @@ const FILL := preload("res://scripts/towns/plank_houses.gdshader")
 const BIGGEST := 1.3          ## a door is 1.6 m at 1, and Pip is 1.15 m
 const SMALLEST := 0.93
 const INK := 0.028
-const NEAR := 45.0            ## further off than this: no ink, and the plainer model
+const NEAR := 45.0            ## further off than this, times Quality.reach: the plainer model. Its ink goes a little sooner
 ## At most this many of a kind in one town. The others may turn up as often as they like.
 const FEW := {"grand": 3, "lookout": 4, "boathouse": 5, "hut": 5}
+const INK_TO := 75.0          ## where a line is half a pixel wide
 const BLOCKS := 4             ## big shared blocks in one town, at most
 const APART := 34.0           ## metres between two of them
+## How a small house has been looked after: paint gone, dirt, roof gone, bleached (plank_houses.gdshader), and what its bare wood and its worst
+## tin are. The same model never stands twice in one state near by (the user, 28 Dec 2026). The big shared blocks stay as they are.
+const WEAR: Array[Array] = [[Vector4(0.0, 0.0, 0.0, -0.22), "grey", "rust"], [Vector4(0.26, 0.3, 0.26, -0.05), "grey", "rust"],
+		[Vector4(0.36, 0.55, 0.36, 0.04), "grey2", "mosstin"], [Vector4(0.52, 0.9, 0.56, 0.16), "grey2", "rust"], [Vector4(0.18, 0.75, 0.62, 0.0), "brown", "mosstin"],
+		[Vector4(0.0, 0.2, 0.3, -0.12), "grey", "mosstin"]]
+const ROOFS := {"rust": 0.0, "tealtin": 0.0, "mosstin": 0.3, "tin": 0.5}   ## and how much each is held back
+const LEAN := 0.022           ## how far the worst of them have sunk to one side, in radians
 const PROPS: Array[String] = ["barrel", "crate", "crab_pot"]
 
 var ground: TownGround
@@ -28,8 +36,10 @@ var _more: Dictionary                ## see _init
 var _shapes := {}                    ## model to its floors and rails, shared by every copy
 var _skins := {}                     ## name to material
 var _afloat_skins := {}
+var _coats := {}                     ## [skin, trimmings, wear, roof] to material
 var _meshes := {}                    ## model to [fill, ink, far]
 var _ink: ShaderMaterial
+var _near := NEAR * Quality.reach()
 var climbs: Array[Dictionary] = []   ## {model, trail}: a walk up every stair and along every walkway, and back down
 var doors: Array[Dictionary] = []    ## every front door in the kit: {at: its sill, out: the way it looks, house: the node it is on}
 var _afloat: Array[Node3D] = []
@@ -111,8 +121,9 @@ func _house(h: Dictionary) -> void:
 	var at := mid - along * (float(box[0]) + float(box[1])) * 0.5 * s - out * (float(box[2]) + float(box[3])) * 0.5 * s
 	var foot := y - 1.55 * s + 0.1 if wet else y          # on stilts its floor is 1.55 up; keep that level with the town
 	var skin := _colour(c)
-	_put(model, skin, Vector3(at.x, foot, at.y), -float(h["a"]) + (PI if back else 0.0), s)
-	placed.append({"model": model, "skin": skin, "c": mid})
+	var node := _put(model, skin, Vector3(at.x, foot, at.y), -float(h["a"]) + (PI if back else 0.0), s)
+	_age(node, model, skin, mid)
+	placed.append({"model": model, "skin": skin, "c": mid, "wear": node.get_meta("wear"), "trim": node.get_meta("trim"), "roof": node.get_meta("roof")})
 	if side > 0.0:
 		var by := front + along * (bw * s * 0.5 + 0.02)
 		for i in _rng.randi_range(1, 2):
@@ -123,6 +134,59 @@ func _house(h: Dictionary) -> void:
 	h["d"] = bd * s
 	h["y"] = y
 	h["h"] = maxf(2.5, float(_models[model]["tall"]) * s - (1.55 * s if wet else 0.0) - bd * s * 0.45)
+
+
+## Gives a house its own state of repair, and doors, shutters and a roof in some other house's colours. Drawn from where it stands and what
+## stands near, never from _rng, so that the town's plan stays as it is.
+func _age(node: Node3D, model: String, skin: String, c: Vector2) -> void:
+	var luck := RandomNumberGenerator.new()
+	luck.seed = hash(Vector2i((c * 4.0).round()))
+	var best := []
+	var cost := INF
+	for state in WEAR.size():
+		for trim: String in _skins:
+			var by := luck.randf() * 0.6
+			for p in placed:
+				if not p.has("wear"):
+					continue
+				var off := (p["c"] as Vector2).distance_to(c)
+				var kin := 1.0 if _models[p["model"]]["model"] == _models[model]["model"] else 0.35
+				by += kin * smoothstep(70.0, 10.0, off) * ((1.5 if p["wear"] == state else 0.0) + (1.0 if p["trim"] == trim else 0.0))
+			if by < cost:
+				cost = by
+				best = [state, trim]
+	cost = INF
+	for tin: String in ROOFS:
+		var by: float = luck.randf() * 0.3 + ROOFS[tin]
+		for p in placed:
+			if p.has("roof") and p["roof"] == tin:
+				by += smoothstep(60.0, 5.0, (p["c"] as Vector2).distance_to(c))
+		if by < cost:
+			cost = by
+			node.set_meta("roof", tin)
+	node.set_meta("wear", best[0])
+	node.set_meta("trim", best[1])
+	var key := [skin, best[1], best[0], node.get_meta("roof")]
+	if not _coats.has(key):
+		var m := _skins[skin].duplicate() as ShaderMaterial
+		var strips: PackedVector2Array = m.get_shader_parameter("skin")
+		var others: PackedVector2Array = (_skins[best[1]] as ShaderMaterial).get_shader_parameter("skin")
+		for i: int in [5, 6, 10]:   # door, shutters, the roof's patches (tools/plank_kit/parts.py, SLOTS)
+			strips[i] = others[i]
+		strips[9] = _strip(node.get_meta("roof"))
+		m.set_shader_parameter("skin", strips)
+		var state: Array = WEAR[best[0]]
+		m.set_shader_parameter("wear", state[0])
+		m.set_shader_parameter("bare", _strip(state[1]))
+		m.set_shader_parameter("rotten", _strip(state[2]))
+		_coats[key] = m
+	wear(node, _coats[key])
+	if best[0] == 3:
+		node.rotation.z = LEAN if luck.randf() < 0.5 else -LEAN
+
+
+func _strip(row: String) -> Vector2:
+	return Vector2(rows[row][0], rows[row][1])
 
 
 ## The long shared blocks go in first, along a street wherever one fits. The plots it covers become part of it.
@@ -501,12 +565,12 @@ func _made(model: String, skin: String) -> Node3D:
 	var whole := Node3D.new()
 	var skinned := _skins[skin] as Material
 	var fill := _part(whole, model, 0, skinned)
-	fill.visibility_range_end = NEAR
+	fill.visibility_range_end = _near
 	var line := _part(whole, model, 1, _ink)
-	line.visibility_range_end = NEAR
+	line.visibility_range_end = minf(_near, INK_TO)
 	Quality.tag_ink(line)
 	var far := _part(whole, model, 2, skinned)
-	far.visibility_range_begin = NEAR
+	far.visibility_range_begin = _near
 	var shade := _part(whole, model, 2, skinned)       # the plain one casts the shadow, near or far
 	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	return whole

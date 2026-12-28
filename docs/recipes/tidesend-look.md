@@ -22,6 +22,9 @@ jar lanterns, tide marks and still tea-brown water. Everything below comes out o
 | `tidesend_water.gdshader` | The water. Its depth comes from each corner's own height, so one stretch can stand higher than another later on |
 | `plank_ways.gd` (`PlankWays`) | Real boards on squares, bridges and floating paths, their rails and legs, and ropes |
 | `town_dressing.gd` (`TownDressing`) | Trees, things left about, signs, washing, jar strings, mooring poles, lilies, mist |
+| `town_grass.gd` (`TownGrass`) | Grass and reeds round Pip, worked out on other threads. Whole tufts to 44 m, then one triangle a blade |
+| `town_fall.gd` (`TownFall`) | A waterfall's body, foam, rings, drops and mist, all by the clock |
+| `festival_stalls.gd` (`FestivalStalls`) | A festival day's stalls and flags. `TownCrowd.gather` puts the customers round each (`busy_town_test.gd`) |
 | `plank_houses.gdshader` | The houses, with a stain below `tide_mark`, and `wash` to dull or tint a model |
 
 The models (cypress, moss oak, bell tower, gate, winch wheel, jar lamp, washing mast, net rack, bench, flower boat) are in
@@ -29,7 +32,18 @@ The models (cypress, moss oak, bell tower, gate, winch wheel, jar lamp, washing 
 
 The sounds are `PlaceSounds.in_tidesend` (`place-sounds.md`): lapping at the banks, creaking by boats and bridges, and the tide bell when the tide turns.
 
+The atmosphere (`Look3DAtmosphere`) is always on: `tidesend_town.gd` opens it, and rests its haze while the district stands next door, because the haze covers the whole picture whoever's
+camera it hangs on. `town_dusk.gd` sets its sky as well as the town's own. Signs get their letters from `UIStyle.paint_sign(label, kind)`: `place`, `shop`, `notice` or `scrawl`.
+
+The next district stands up whole, trees and all, so `tidesend.gd` `_near` begins it further off on the better tiers: up to 160 m, or 120 where there are two ways out.
+
+**No two houses alike:** `PlankHouses._age` gives each small house a state of repair (`WEAR`: paint gone, dirt, rust or moss on the roof, bleached), another house's doors and shutters, and a roof, whatever
+stands least near by. The big shared blocks keep their own paint.
+
 ## Gotchas
+- **Work on another thread reads copies.** The floating paths change their own dictionaries with the tide, so grass cells take what they need of `ways` and `houses` before they start.
+- **New luck in an old builder moves the whole town.** `_age` has a dice of its own, seeded by place: one more roll of `_rng` would re-lay every house after it.
+- **A picture tuned dark shader by shader goes white in sum.** The fall's streaks, lumps and light all add up: tune them together, on a picture.
 - **Trees thin out in a fine dither when they come between the camera and Pip** (`clear_to`). A new tall model that isn't a tree needs the same paint (`houses.wear`) or it hides him.
 - **The kit's leaf green is a garden's.** Under this warm light it goes lime, so trees wear a `wash` of 0.90, 0.80, 0.86.
 - **Hanging moss is several strips 10 to 19 cm wide.** One wide strip reads as a big leaf.

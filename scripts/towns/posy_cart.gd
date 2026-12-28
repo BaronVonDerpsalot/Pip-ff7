@@ -351,13 +351,13 @@ func browse(gift := false) -> bool:
 func _name_board() -> void:
 	var l := Label3D.new()
 	l.text = "POSY POCKETT'S"
-	l.font = UIStyle.menu_font()
 	l.font_size = 64
 	l.pixel_size = 0.0026
 	l.outline_size = 0
 	l.modulate = Color("8a2f22")
 	l.position = Vector3(0.42, 2.02, 0.80)
 	l.rotation.x = -0.32
+	UIStyle.paint_sign(l, "shop")
 	_cart.add_child(l)
 
 
