@@ -47,7 +47,7 @@ The title, pause, options and save menus share four parts (THE-253, 2026-12-22).
 ## Keys and buttons already taken
 A new trial or feature must not reuse these (checked 2026-12-10 and 2026-12-12; grep `project.godot` and `InputEventKey` before relying on the list). Game code reads actions; these are the keys behind the trials, many added at run time.
 - F keys are all taken: F1 (debug menu), F2, F3, F4, F5 (title screen), F6, F9, F10, F11, F12. F5 to F8 are also the editor's while a game runs.
-- Letters: Q fart, E talk, F walk area, C creep, G fart system, L weather, R and Tab combat spike, M moves trial (toggle), Z jump, X grab, J quest log, N quest notes, K mark, P playtest report, Y "what now?", H hide the playtest note. Esc is options and the debug menu's Back. Space and Enter talk. Keypad 1 3 7 9 and 4 6 8 2 drive the fancy-world trial.
+- Letters: Q fart, E talk, F walk area, C creep, G fart system, L weather, R and Tab combat spike, M moves trial (toggle), Z jump, X grab, J quest log, N quest notes, K mark, P playtest report, Y "what now?", H hide the playtest note, V review list, U hide the review card. Esc is options and the debug menu's Back. Space and Enter talk. Keypad 1 3 7 9 and 4 6 8 2 drive the fancy-world trial.
 - Pad: A talk, X fart, B jump, Y "what now?" (Firefly; the moves trial's scene uses it for grab), LB, L3 run, RB mark (a note on a line while somebody is talking, `dialogue-notes.md`), L3 + R3 debug unlock.
 
 ## Debug menu
