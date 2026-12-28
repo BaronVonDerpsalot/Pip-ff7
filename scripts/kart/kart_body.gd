@@ -14,12 +14,14 @@ const BRAKE := 24.0
 const COAST := 4.5
 ## Radians a second.
 const TURN := 1.55
-const TURN_DRIFT_MIN := 0.75
-const TURN_DRIFT_MAX := 2.45
+const TURN_DRIFT_MIN := 0.2    ## steering out of a drift: nearly straight
+const TURN_DRIFT_MAX := 2.6    ## steering into it
 const GRIP := 9.0
 const GRIP_DRIFT := 3.6
 const DRIFT_FROM := 8.0     ## slower than this there is no drift
 const DRIFT_DRAG := 1.6
+const HOP_SECONDS := 0.26    ## the little jump a drift begins with; the way it goes is picked as he lands
+const HOP_HEIGHT := 0.22
 ## The tank, 0 to 1.
 const TANK_DRIFT := 0.42    ## a second of drifting
 const TANK_TRICKLE := 0.035
@@ -29,10 +31,10 @@ const GRAVITY := 22.0
 const SIDE := 0.62          ## from the middle of the kart to the barrier
 
 ## The drift trick (THE-357), only while `trick` is on: let go of a drift and it farts by itself, longer for a longer
-## drift, but hold on past SPIN_AT and the kart spins. Off, none of this runs and the kart drives as it did.
+## drift. Holding on never spins the kart; it is simply full at FULL_AT.
 const CHARGED: Array[float] = [0.6, 1.25]        ## seconds of drift for a small push and a big one
 const CHARGE_BOOST: Array[float] = [0.5, 1.05]   ## seconds of boost each gives
-const SPIN_AT := 2.1
+const FULL_AT := 1.6
 const SPIN_SECONDS := 1.0
 const SHOVE_FADE := 5.0
 
@@ -50,6 +52,8 @@ var heading := 0.0
 var slide := 0.0            ## the way it is moving
 var speed := 0.0
 var drift := 0              ## -1 left, 1 right, 0 not
+var hop := 0.0              ## seconds of the drift's jump left
+var _held := false          ## the drift button, last step
 var tank := 0.5
 var boost := 0.0            ## seconds left
 var s := 0.0
@@ -83,6 +87,8 @@ func place(at_s: float, at_u := 0.0) -> void:
 	slide = heading
 	speed = 0.0
 	drift = 0
+	hop = 0.0
+	_held = false
 	boost = 0.0
 	airborne = false
 	charge = 0.0
@@ -103,6 +109,11 @@ func _ground() -> float:
 
 func forward() -> Vector2:
 	return Vector2(sin(heading), cos(heading))
+
+
+## How far off the road the drift's jump has it, for the picture.
+func lift() -> float:
+	return sin(PI * (1.0 - hop / HOP_SECONDS)) * HOP_HEIGHT if hop > 0.0 else 0.0
 
 
 ## Spends some of the tank. False if there isn't enough.
@@ -127,15 +138,19 @@ func step(delta: float, go: float, brake: float, steer: float, wants_drift: bool
 	boost = maxf(boost - delta, 0.0)
 	tank = minf(tank + TANK_TRICKLE * delta, 1.0)
 	_push(delta, go, brake)
+	hop = maxf(hop - delta, 0.0)
+	if wants_drift and not _held and speed > DRIFT_FROM and not airborne:
+		hop = HOP_SECONDS
+	_held = wants_drift
 	if not wants_drift or speed < DRIFT_FROM * 0.8 or airborne:
 		drift = 0
-	elif drift == 0 and speed > DRIFT_FROM and absf(steer) > 0.35:
+	elif drift == 0 and hop <= 0.0 and speed > DRIFT_FROM and absf(steer) > 0.35:
 		drift = int(signf(steer))
 	if trick:
 		_trick(delta, was, wants_drift)
 	var rate := 0.0
 	if drift != 0:
-		# leaning into it tightens the drift and leaning out opens it, but it never comes straight
+		# the stick draws the arc: into the drift tightens it, away from it opens it nearly straight
 		rate = drift * lerpf(TURN_DRIFT_MIN, TURN_DRIFT_MAX, (steer * drift + 1.0) * 0.5)
 		tank = minf(tank + TANK_DRIFT * delta, 1.0)
 		speed = maxf(speed - DRIFT_DRAG * delta, 0.0)
@@ -171,9 +186,7 @@ func find() -> void:
 
 func _trick(delta: float, was: int, wants_drift: bool) -> void:
 	if drift != 0:
-		charge = charge + delta if was == drift else 0.0
-		if charge > SPIN_AT:
-			spin()
+		charge = minf(charge + delta, FULL_AT) if was == drift else 0.0
 		return
 	if was != 0 and not wants_drift and charge_level() > 0:
 		var level := charge_level()

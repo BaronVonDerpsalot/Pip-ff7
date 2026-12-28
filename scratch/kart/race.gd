@@ -106,15 +106,19 @@ func _pictures(game: KartRace) -> void:
 	await _snap(dir, "grid")
 	game.set_process(false)
 	game._countdown(20.0)
+	RenderingServer.render_loop_enabled = false   # draw only what is looked at (needs --fixed-fps; drop it if the town gets GPU particles)
 	for at: String in String(opt.get("at", "40,90,190,260,330,400,470,540")).split(","):
 		while game._gone < float(at) and game.state == KartGame.State.RACE:
 			_step(game)
 			game._film(DT)
+		RenderingServer.render_loop_enabled = true
 		game.set_process(true)
 		for i in 3:
 			await get_tree().process_frame
 		await _snap(dir, "at_" + at)
+		RenderingServer.render_loop_enabled = false
 		game.set_process(false)
+	RenderingServer.render_loop_enabled = true
 	if opt.has("card"):
 		while game.state == KartGame.State.RACE:
 			_step(game)

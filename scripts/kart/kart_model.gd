@@ -609,7 +609,7 @@ func thump(hard: float) -> void:
 ## Stands the kart where `body` says. `floor_y` is the ground under it, `tilt` the road's slope ahead (radians, + is up).
 func follow(body: KartBody, steer: float, floor_y: float, tilt: float, delta: float) -> void:
 	_t += delta
-	position = Vector3(body.pos.x, body.y, body.pos.y)
+	position = Vector3(body.pos.x, body.y + body.lift(), body.pos.y)
 	rotation = Vector3.ZERO
 	_whirl = TAU * 2.0 * ease(body.spinning / KartBody.SPIN_SECONDS, 1.6) if body.spinning > 0.0 else 0.0
 	rotate_object_local(Vector3.UP, body.heading + _whirl)
@@ -626,7 +626,7 @@ func follow(body: KartBody, steer: float, floor_y: float, tilt: float, delta: fl
 		f.rotation.y = lerp_angle(f.rotation.y, -steer * 0.5 if body.drift == 0 else body.drift * 0.35, 1.0 - exp(-14.0 * delta))
 	_wheel.rotation.z = steer * 0.9
 	_play_top(body, steer, delta)
-	_shadow.position.y = floor_y - body.y + 0.04
+	_shadow.position.y = floor_y - position.y + 0.04
 	if pip != null:
 		pip.sit(delta, steer, body)
 	elif rider != null:

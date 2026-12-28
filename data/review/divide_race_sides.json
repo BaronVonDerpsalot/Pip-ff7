@@ -1,18 +1,18 @@
 {
 	"no": 228,
-	"parked": "waiting on a fix: the two sides greyed out and a race for fun",
+	"rev": 2,
 	"who": "me",
 	"stop": "divide_race",
 	"first": 8,
 	"title": "Two sides in the kart race, and the winner's tide",
 	"look": [
-		"Race once for the Archduke and once for the Duchess. Do your teammate's lines and Morris's hat come across while you're driving?",
-		"Win one, lose one, and go back to the harbour each time. Is it clear that the winning side set the water?"
+		"Talk to the race starter before you've met both cousins. Is it clear why the two sides are greyed out, and does Race for fun feel like a proper choice?",
+		"After a race for fun, talk to the two greeters at the gate. Does the story notice you belong to nobody?"
 	],
 	"pr": 806,
 	"card": "THE-359",
 	"added": "2026-12-27",
-	"order": 25,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn"
 	}
