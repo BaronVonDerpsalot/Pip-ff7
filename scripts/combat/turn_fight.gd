@@ -112,6 +112,7 @@ var _target_done: Callable
 var _target_back := Menu.COMMANDS
 var _auto_wait := 0.0
 var _time := 0.0
+var _stick_way := Vector2i.ZERO
 
 var _pip_live: PipLive3D
 var _pip_sprite: Sprite2D
@@ -174,6 +175,9 @@ func _ready() -> void:
 	light_max = Combat.light_max()
 	light = light_max if Combat.lab else int(GameState.get_flag("battle_light", light_max))
 	light = clampi(light, 0, light_max)
+	if Combat.on_top:
+		pip_hp = clampi(int(GameState.get_flag("battle_hp", pip_max)), 1, pip_max)
+		pip_fp = clampi(int(GameState.get_flag("battle_fp", fp_max)), 0, fp_max)
 	for it: Dictionary in Combat.items():
 		var n := Combat.item_count(it["id"])
 		# Only what he carries; the revive treats are Firefly's to use, from her list.
@@ -189,6 +193,15 @@ func _ready() -> void:
 		f.draw_scale = float(f.data["size"]["scale"]) * float(FOE_CROWD[ids.size()])
 		f.atb = randf_range(0.05, 0.4)
 		foes.append(f)
+	if Combat.first == "pip":
+		pip_atb = 1.0
+		for f in foes:
+			f.atb = 0.0
+	elif Combat.first == "foes":
+		pip_atb = 0.0
+		ff_atb = 0.0
+		for f in foes:
+			f.atb = 1.0
 	_music = Music.ensure(self)
 	_build()
 	_intro()
@@ -225,7 +238,29 @@ func _process(delta: float) -> void:
 				_run_next()
 	if Combat.autopilot:
 		_auto_play(delta)
+	_touch_stick()
 	_refresh()
+
+
+## The on-screen stick moves Pip's actions without pressing them as events, so the lists read it here: up and down
+## pick, left backs out of a list (there is no B on the phone).
+func _touch_stick() -> void:
+	var stick := Vector2.ZERO
+	for n in get_tree().root.get_children():
+		if n is TouchControls and (n as TouchControls).visible:
+			stick = (n as TouchControls)._stick_vec
+	var way := Vector2i(roundi(stick.x), roundi(stick.y))
+	if way == _stick_way:
+		return
+	_stick_way = way
+	if menu == Menu.NONE or over or way == Vector2i.ZERO:
+		return
+	if menu == Menu.TARGET:
+		_step_cursor(way.x if way.x != 0 else way.y)
+	elif way.y != 0:
+		_step_cursor(way.y)
+	elif way.x < 0 and menu != Menu.COMMANDS and menu != Menu.FIREFLY:
+		_back()
 
 
 ## Every foe is beaten or freed.
@@ -1501,6 +1536,14 @@ func _show_end(line: String) -> void:
 ## else (and the lab, whatever happens) goes back to the screen it came from.
 func _end(result: String) -> void:
 	Combat.last_result = result
+	if Combat.on_top:
+		# Damage carries along the road; after a win with him down he gets up with a little.
+		if result != "lost":
+			GameState.set_flag("battle_hp", maxi(pip_hp, ceili(Combat.max_hp() * Combat.REVIVE_FRACTION)))
+			GameState.set_flag("battle_fp", pip_fp)
+			GameState.set_flag("battle_light", light)
+		fight_over.emit(result)
+		return
 	fight_over.emit(result)
 	if Combat.autopilot and Combat.return_to == "":
 		# A test or a probe running the fight on its own: it stays where it is.
@@ -1530,6 +1573,9 @@ func _intro() -> void:
 	await _announce(group.get("intro", foes[0].data.get("intro", "A fight!")))
 	await _pause(0.5 + 0.18 * foes.size())
 	await _pause(0.8)
+	if Combat.first != "":
+		await _announce("Pip gets in first!" if Combat.first == "pip" else "Caught from behind!")
+		await _pause(0.8)
 	_end_announce()
 	_busy = false
 

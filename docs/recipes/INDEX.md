@@ -59,6 +59,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | make new 3D models, slim one, put them in the town, or add shared animations | `new-models.md` |
 | give a Tidesend district its look (ground, water, trees, washing, lanterns, haze, landmark) | `tidesend-look.md` |
 | join two Tidesend districts, change what is remembered there, or add a district to the walk | `district-joins.md` |
+| put foes on a road between districts, or open a battle on top of a town | `road-fights.md` |
 | change The Divide's quest, its levers and tide, or the washing minigame | `divide-quest.md` |
 | put people in a Tidesend town: who stands where, talk, strangers, shut doors | `town-folk.md` |
 | make a Tidesend house, boat or dock prop out of planks and tin, by script, with no credits; or use Tad's plane, his home or Pip's bed | `plank-kit.md` |

@@ -1,0 +1,12 @@
+{
+ "name": "A lone blob on the road",
+ "foes": [
+  "murk_blob_p1"
+ ],
+ "can_run": true,
+ "backdrop": "marsh",
+ "par": 1,
+ "kind": "road",
+ "proposed": true,
+ "intro": "A murk blob oozes across the road!"
+}
