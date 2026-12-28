@@ -39,6 +39,13 @@ A different track needs its own loop numbers (`START`, `LOOP_LEN` in `tools/musi
 - It is a pool of one (`pools` in `screen_music.json`), so it rests now and then like the town pools. `Music.wake_pool()` ends a rest when a swirl or the bridge needs the band there.
 - Check it: `scratch/divide_music/film.tscn` walks through every state (its first lines say how to run it; `-- --sound` skips the picture and takes about a minute), and `check.py` beside it fits the stems to the recording and prints what was really heard.
 
+## The race's song (private stems)
+`scripts/kart/kart_music.gd` (`KartMusic`), made by every `KartRace`, plays the track named by `music` in `data/kart/<course>_race.json`, an id in `screen_music.json`. Without the file it does nothing and the town's song plays on.
+- **To swap the song:** cut another pack, add its id to `tracks`, and change that one word. Its `track.json` needs `parts` called `beat`, `low`, `body`, `tune` and `lead` (what joins, from last place to first).
+- Vroom Vroom Vespa was made with `python3 tools/music/cut_stems.py <unpacked pack> local_music/tracks/vespa --start 4.0656 --bpm 120.6 --beats 224 --stems drums,bass,guitar,piano,other --gain piano=2,other=2.6`, then the `parts` by hand. Ready-made: project files, `music-choir-private/tracks/vespa/`.
+- `Music.hurry(to)` plays the music faster, and as much higher. Call it every frame, like `shape`. The clock counts the track's own seconds, so beats still hold.
+- Check it: `scratch/divide_music/race.tscn` races on autopilot and prints every change (`--pace=`, `--wet=`, `--sound`); `check_race.py` beside it fits the stems to the recording.
+
 ## Private sound effects (Uppbeat)
 A private sound does nothing until it is in `local_music/` on the PC: one left only in a project's files is never heard (2026-12-22).
 

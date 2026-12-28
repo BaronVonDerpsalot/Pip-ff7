@@ -85,6 +85,7 @@ func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	racers.append(pip)
 	super(p_host, p_anchor)
 	kart.fly(side_colour(pip.side))
+	add_child(KartMusic.new(self))
 
 
 func side_colour(side: String) -> Color:

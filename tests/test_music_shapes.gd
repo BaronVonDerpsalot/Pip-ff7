@@ -97,3 +97,24 @@ func test_the_two_banks() -> void:
 	var mid := DivideMusic.halves((DivideMusic.WEST_X + DivideMusic.EAST_X) / 2.0)
 	check(west == Vector2(1, 0) and east == Vector2(0, 1), "each bank has only its own half: %s %s" % [west, east])
 	check(mid.x > 0.3 and mid.y > 0.3, "and out in the middle there is some of both: %s" % mid)
+
+
+func test_the_band_grows_up_the_field() -> void:
+	var playing := func(at: int, field: int) -> int:
+		return KartMusic.band(at, field).values().count(1.0)
+	check(playing.call(4, 4) == 0 and playing.call(3, 4) == 1 and playing.call(2, 4) == 2 and playing.call(1, 4) == 3, "one more joins for each of four places")
+	check(playing.call(2, 2) == 0 and playing.call(1, 2) == 3, "and with two karts, all or nothing")
+
+
+func test_hurrying_and_settling() -> void:
+	var music := _music()
+	await frames(2)
+	for i in 60:
+		music.hurry(1.2, 4.0)
+		await get_tree().process_frame
+		if music.tempo >= 1.2:
+			break
+	check(is_equal_approx(music.tempo, 1.2) and is_equal_approx(music._player.pitch_scale, 1.2), "it speeds up, to %.2f" % music.tempo)
+	await get_tree().create_timer(0.4).timeout
+	check(is_equal_approx(music.tempo, 1.0), "and settles by itself, at %.2f" % music.tempo)
+	music.free()

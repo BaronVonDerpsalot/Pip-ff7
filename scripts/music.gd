@@ -15,6 +15,7 @@ extends Node
 ##   shape("talk", {"beat": 0.1})   call every frame while something holds true: it turns some of the layers down (and
 ##                            can muffle them) from the next beat, by job and not by file name. Any number of these
 ##                            multiply together, and each lets go by itself once it stops being called.
+##   hurry(1.1)               call every frame to play it faster (and as much higher); stop calling and it settles back.
 ##   stop_band()              everybody stops dead, then comes back one at a time, on the beat.
 ##
 ## Time comes from BeatClock (the rhythm games' clock) following the music's own player, so scheduling is
@@ -117,6 +118,11 @@ var _shapes := {}
 var _back_at := PackedFloat64Array()
 var _stopped_at := 0.0
 var _low_pass: AudioEffectLowPassFilter
+## How fast the track plays, 1 as it was made. The clock counts the track's own seconds, so beats and bars still hold.
+var tempo := 1.0
+var _hurry_to := 1.0
+var _hurry_speed := 0.3
+var _hurry_frame := -10
 
 static var _instance: Music
 
@@ -357,6 +363,23 @@ func _exit_tree() -> void:
 	_low_pass = null
 
 
+## Plays the music `to` times as fast, which raises it as much too. Call every frame; stop calling and it settles back.
+## `speed` is how quickly it gets there, in tempo a second: 0.3 takes a third of a second for a tenth faster.
+func hurry(to: float, speed := 0.3) -> void:
+	_hurry_to = clampf(to, 0.5, 2.0)
+	_hurry_speed = speed
+	_hurry_frame = Engine.get_process_frames()
+
+
+func _step_tempo(delta: float) -> void:
+	var held := get_tree().paused or Engine.get_process_frames() - _hurry_frame <= 2
+	tempo = move_toward(tempo, _hurry_to if held else 1.0, _hurry_speed * delta)
+	_player.pitch_scale = tempo
+	for p in _layers:
+		if is_instance_valid(p):
+			p.pitch_scale = tempo
+
+
 ## Everybody stops dead, at once. Those who were playing come back one at a time, `every` beats apart after `rest` beats
 ## of nothing, in the order of the track's `back_in`. The music itself runs on underneath, so they are still in time.
 func stop_band(rest := 3.0, every := 2.0) -> void:
@@ -456,6 +479,7 @@ func _start(next: MusicTrack, fade: float) -> void:
 	_pending_stingers.clear()
 	_shapes.clear()   # whoever holds one asks again next frame
 	_back_at.clear()
+	tempo = 1.0
 	level = start_mood
 	_easing_home = false
 	_last_beat = -1
@@ -627,6 +651,7 @@ func _process(delta: float) -> void:
 			HUSH_SPEED * delta)
 	_step_shapes(now, delta)
 	_step_stopped(now)
+	_step_tempo(delta)
 	_apply()
 	var master := volume_db + _duck_db + _fade_db + _hush_db
 	if _layers.is_empty():
