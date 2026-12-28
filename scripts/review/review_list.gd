@@ -129,6 +129,8 @@ var _held := -1.0  # seconds R3 has been down with a card up; under 0 it isn't
 var _followed := false  # the item's quest is still under way, so say when it's over
 var _copy_said := ""  # the heading of the page after "Copy my reviews"
 var _copy_note := ""
+var _frames := FrameStats.new()  # how the game ran since the last jump
+var _shooting := false  # a screenshot is being read back, which stalls a frame
 
 var _window: PanelContainer
 var _list: VBoxContainer
@@ -356,13 +358,16 @@ static func covered(j: Dictionary, there: Dictionary) -> bool:
 	return a.size() == b.size()
 
 
-static func record(it: Dictionary, verdict: String, reason := "", note := "", shot: Image = null, scene := "", spot := "") -> void:
+static func record(it: Dictionary, verdict: String, reason := "", note := "", shot: Image = null, scene := "", spot := "",
+		perf := {}) -> void:
 	var folder := results_dir()
 	DirAccess.make_dir_recursive_absolute(folder)
 	var all := results()
 	var entry := {"rev": int(it.get("rev", 1)), "no": int(it.get("no", 0)), "title": it.get("title", it["id"]), "verdict": verdict, "reason": reason,
 			"note": note, "at": Time.get_datetime_string_from_system(false, true), "pr": it.get("pr", ""),
 			"card": it.get("card", ""), "scene": scene, "spot": spot, "shot": ""}
+	if not perf.is_empty():
+		entry["perf"] = perf
 	if shot != null and verdict == "work":
 		var file := "%s_%s.png" % [it["id"], Time.get_datetime_string_from_system().replace(":", "-")]
 		if shot.save_png(folder.path_join(file)) == OK:
@@ -382,6 +387,9 @@ static func record(it: Dictionary, verdict: String, reason := "", note := "", sh
 				(': "%s"' % e["note"]) if e["note"] != "" else "", e["at"], str(e["pr"]).trim_suffix(".0"), e["card"],
 				(" shot: " + String(e["shot"])) if e["shot"] != "" else "",
 				(" at %s %s" % [e["scene"], e["spot"]]) if e["verdict"] == "work" else ""])
+		if e.has("perf"):
+			var p: Dictionary = e["perf"]
+			lines.append("  - %s. %s: %s." % [FrameStats.say(p), p.get("place", "?"), FrameStats.say_setup(p.get("on", {}))])
 	var md := FileAccess.open(folder.path_join("results.md"), FileAccess.WRITE)
 	if md != null:
 		md.store_string("\n".join(lines) + "\n")
@@ -462,6 +470,7 @@ static func copy_text() -> String:
 	var lines := PackedStringArray()
 	var shots := PackedStringArray()
 	var counts := {}
+	var setups := PackedStringArray()  # each said once, and lettered on the lines that had it
 	for id: String in ids:
 		var e: Dictionary = all[id]
 		var verdict := String(e.get("verdict", ""))
@@ -478,6 +487,12 @@ static func copy_text() -> String:
 			parts.append("no longer on the list")
 		elif int(now[id].get("rev", 1)) != rev:
 			parts.append("item has since changed, now rev %d" % int(now[id].get("rev", 1)))
+		if e.get("perf") is Dictionary:
+			var p: Dictionary = e["perf"]
+			var on := FrameStats.say_setup(p.get("on", {}))
+			if not setups.has(on):
+				setups.append(on)
+			parts.append("%s (setup %s)" % [FrameStats.say(p), String.chr("A".unicode_at(0) + setups.find(on))])
 		if String(e.get("shot", "")) != "":
 			parts.append("has a screenshot")
 			shots.append(name_)
@@ -486,6 +501,8 @@ static func copy_text() -> String:
 	for verdict: String in counts:
 		total.append("%d %s" % [counts[verdict], String(WORDS.get(verdict, verdict)).to_lower()])
 	lines.insert(0, "MY REVIEWS: %d%s" % [ids.size(), " (%s)" % ", ".join(total) if not total.is_empty() else ""])
+	for i in setups.size():
+		lines.append("SETUP %s: %s" % [String.chr("A".unicode_at(0) + i), setups[i]])
 	if unread != "":
 		lines.append(unread)
 	if not shots.is_empty():
@@ -533,6 +550,7 @@ func jump(it: Dictionary, arrived := false) -> void:
 	if MinigameLink.active():
 		MinigameLink.drop()
 	_keep()
+	_frames.reset()
 	item = it
 	stop = stop_of(it)
 	var j: Dictionary = it.get("jump", {})
@@ -984,7 +1002,7 @@ func _title() -> String:
 func _decide(verdict: String, reason := "", note := "") -> void:
 	var scene := get_tree().current_scene
 	record(item, verdict, reason, note, _shot, scene.scene_file_path if scene != null else "",
-			str(SaveGame.spot_of(scene).get("position", "")))
+			str(SaveGame.spot_of(scene).get("position", "")), _perf())
 	_judged[item["id"]] = verdict
 	var at := stop_of(item)
 	item = {}
@@ -993,6 +1011,33 @@ func _decide(verdict: String, reason := "", note := "") -> void:
 		_open_stop(at)
 	else:
 		_open(Page.LIST)
+
+
+## The frame rate to keep with a verdict on the item in hand: none for one only read about.
+func _perf() -> Dictionary:
+	if not _is_there(item):
+		return {}
+	var perf := _frames.summary()
+	if not perf.is_empty():
+		perf["place"] = stop_name(stop_of(item))
+		perf["on"] = FrameStats.setup(get_viewport())
+		_frames.taken = true
+	return perf
+
+
+## Counts a frame if he is playing the item: not in this list or the debug menu, nor over a loading screen.
+func _count_frame() -> void:
+	var scene := get_tree().current_scene
+	if _kept.is_empty() or page != Page.CLOSED or _shooting or ScreenChanger.busy or DebugMenu.is_showing() \
+			or scene == null or scene.scene_file_path == TITLE_SCENE:
+		_frames.hold()
+	else:
+		_frames.tick(Time.get_ticks_usec())
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
+		_frames.hold()   # time spent in another app isn't a stutter
 
 
 ## V / R3: the verdict on what's being looked at, or else the list.
@@ -1029,9 +1074,11 @@ func _toggle() -> void:
 func _take_shot() -> void:
 	_prompt.visible = false
 	if DisplayServer.get_name() != "headless":
+		_shooting = true
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		_shot = get_viewport().get_texture().get_image()
+		_shooting = false
 
 
 ## The other unjudged items of this stop that need nothing more than what is already set up.
@@ -1140,6 +1187,7 @@ func _outlined(size: int) -> Label:
 
 
 func _process(delta: float) -> void:
+	_count_frame()
 	var scene := get_tree().current_scene
 	var on_title := scene != null and scene.scene_file_path == TITLE_SCENE
 	var talking := DialogueBox.is_open(get_tree())  # it can sit where the prompt would
