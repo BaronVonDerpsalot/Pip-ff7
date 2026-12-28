@@ -66,6 +66,7 @@ An APK for a phone or a Fire TV Stick on Fire OS (THE-328): the Prologue and Wic
 - **The Divide with Tad's first day** (Pip Divide 13, 2026-12-28): on top of those, `'assets/creatures/tad/*' 'assets/creatures/tad/skins/*' 'assets/houses/tad/*'`.
 - **Tidesend, with districts joined** (Pip Divide 14, 2026-12-28): the scene is now `res://scenes/grey/tidesend.tscn`, which opens each district by a path in `joins.json`. So on top of all those, name
   each one's scene and script: `scenes/grey/the_divide.tscn scenes/grey/stand_in.tscn scripts/towns/the_divide.gd scripts/towns/stand_in.gd`.
+- **The Divide with its landscape and Posy's cart** (Pip Divide 16, 2026-12-28, about 160 MB): on top of those, `'assets/houses/posy/*' 'local_music/tracks/vespa/*'`.
 - **Pipdoku as a phone app** (2026-12-27): portrait, touch only, `scripts/pipdoku/pipdoku_app.gd` on top of the badger's sudoku.
   `build_apk.sh --portrait --only res://scenes/pipdoku/pipdoku_app.tscn pipdoku "Pipdoku <n>" <keystore> pipdoku-<n>.apk 'assets/pipdoku/*'
   'assets/audio/pip/*' assets/pip/fart.wav 'lines/*' 'assets/minigames/platformer/kenney/*.ogg*' 'assets/new_models/sym_*' 'assets/new_models/ice_cream_cone*'`.

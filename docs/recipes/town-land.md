@@ -32,3 +32,4 @@ Each is an entry in `data/town_maps/<id>.json`. The map page can't draw the ones
 - The check used to allow steps he can't really climb (0.62 m); it now uses his own.
 - Looking at the whole ground in one frame costs about 90 ms, seen as a hitch by whoever walks over from the next district. Look only round each pond.
 - The cave has no real lamps: its corners carry how near a jar is, and the shader glows by it. The jar model hangs from its top, so stand it a jar's height up.
+- `tidesend.tscn -- --check` times real loading against game seconds, so run it by itself: beside three others it runs out of time and fails with no slow frame.
