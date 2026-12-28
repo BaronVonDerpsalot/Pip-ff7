@@ -14,7 +14,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   await p.addScriptTag({ path: path.join(__dirname, 'geo.js') });
   const out = await p.evaluate(m => {
     const r = v => Math.round(v * 100) / 100, L = o => Geo.line(o).map(q => q.map(r));
-    const from = m.pins.find(q => q.id === 'xCauseway'), walks = {};
+    const from = m.pins.find(q => q.id === 'xCauseway') || m.pins.find(q => q.kind === 'exit'), walks = {};
     for (const [n, t, f] of [['low', 'low', false], ['mid', 'mid', false], ['high', 'high', false], ['freed', 'high', true]]) {
       const w = Geo.walks(Geo.ground(m, t, f), [from.x, from.y]);
       walks[n] = Object.fromEntries(m.pins.filter(q => q.kind === 'exit' && q !== from).map(q => { const k = w.to([q.x, q.y]); return [q.id, k && r(k.m)]; }));

@@ -115,13 +115,11 @@ missing: a reason to do them, givers who look different from everybody else, and
 
 ### 6. The rest of the town, grey and joined up
 - Draw and walk the other districts (steps 3 and 4), all of them grey before any more are dressed, so the walks across town are known.
-- **Settle first how districts join.** The Divide is a scene of its own, on `grey_town.gd`, opened from the debug menu. It isn't on the
-  shared town builder (`town-builder.md`), which streams a whole town but only knows discs and straight streets. Choose one way
-  and prove it with two districts. Never copy a town's script.
+- **Join each district to the last as it is drawn** (`district-joins.md`): an exit on opposite sides, a row in `joins.json`, and Pip walks through a pass between
+  them with no loading screen. Put the exits on the map with that in mind in step 3. Never copy a town's script.
 - Wire it into the game while it is mostly empty: the road in from the last part and the flag it sets, the way out, the map and
   district names, and `release.json`.
-- **Move what the first district remembers into the save.** The Divide's quest and race keep their own files
-  (`user://divide_quest.json`, `user://kart_race.json`), outside the player's save, until the story reaches them.
+- What a district remembers goes in the player's save from the start, under its own key in `GameState.towns` (`district-joins.md`, "Saving").
 - Make a Windows build with it in, and run it.
 - **Gate:** the built game goes from the last part, across every district, and back from a save, and the user has run about in it.
 

@@ -3,8 +3,7 @@ extends Node3D
 ## The Jammed Gate, The Divide's main quest (THE-368, docs/plans/divide-story.md): three handles for the winch house's levers, the harbour drained
 ## and flooded, the murk farted off the hinges, and the gate down for good as the bridge. The talks are in lines/divide.txt; which of them somebody
 ## says next is divide_folk.gd's, which asks here how far Pip has got. The first two handles come in either order, and before he knows what they are for.
-## Kept in a file of its own while The Divide is only reached from the debug menu, as the race's memory is (KartMemory). It belongs in the save
-## (GameState) once the story gets here.
+## How far he has got is kept in the player's save (GameState.towns), as the race's memory is (KartMemory).
 
 const STUCK := -0.45                 ## the water while the gate is jammed: the west bank bare mud, the east still under water
 const DECK := Vector3(107.1, 0, 197.0)
@@ -16,7 +15,7 @@ const PROP := Color("8a6a49")
 const ROD := Color("b08d4c")
 const MUDDY := Color("4d3b2a")
 
-static var path := "user://divide_quest.json"
+const KEY := "divide"
 
 # what has happened, as it is kept
 var has_drain := false               ## Nettle's prop
@@ -74,10 +73,10 @@ const KEPT: Array[String] = ["has_drain", "has_flood", "has_hold", "owned_up", "
 
 
 func recall() -> void:
-	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) and not bool(town.get("_auto")) else null
-	if raw is Dictionary:
+	var raw: Dictionary = GameState.towns.get(KEY, {})
+	if not raw.is_empty() and not bool(town.get("_auto")):
 		for k in KEPT:
-			if (raw as Dictionary).has(k):
+			if raw.has(k):
 				set(k, type_convert(raw[k], typeof(get(k))))
 		for id: String in raw.get("heard", {}):
 			folk.heard[id] = int(raw["heard"][id])
@@ -100,19 +99,16 @@ func _before_tad() -> void:
 func keep() -> void:
 	if folk.quick or bool(town.get("_auto")):
 		return
-	var all := {"heard": folk.heard}
+	var all := {"heard": folk.heard.duplicate()}
 	for k in KEPT:
 		all[k] = get(k)
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(all))
+	GameState.towns[KEY] = all
 
 
 ## Everything as it was before he ever came.
 func forget() -> void:
 	tad.forget()
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	GameState.towns.erase(KEY)
 
 
 # --- How far he has got -----------------------------------------------------------------------------------------------------------
@@ -860,7 +856,10 @@ func start_again() -> void:
 	folk.talking = false
 	if i == 0:
 		forget()
-		get_tree().reload_current_scene()
+		if get_tree().current_scene.has_method("again"):
+			get_tree().current_scene.call("again")
+		else:
+			get_tree().reload_current_scene()
 
 
 # --- Get the Washing In --------------------------------------------------------------------------------------------------------------
@@ -951,7 +950,6 @@ func check(ok: Callable) -> void:
 		ok.call(range(1, day.size()).all(func(i: int) -> bool: return folk.said.find(day[i - 1]) < folk.said.find(day[i])) and not tad.evening() and morning, "order %d: Tad's day goes from the mud to the bed, and then it's morning" % [k + 1])
 		ok.call(folk.said.has("dv_handle_unknown") == (k in [1, 3]), "order %d: a handle he can't place yet is only puzzled over before he has seen the levers" % [k + 1])
 	# what is kept says the same when it is read again
-	path = "user://divide_quest_check.json"
 	var was := {}
 	for k in KEPT:
 		was[k] = get(k)

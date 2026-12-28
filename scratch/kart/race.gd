@@ -11,8 +11,7 @@ var opt := {"plan": "turn", "cut": "never", "n": "3", "trick": "1", "pace": "1.0
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		opt[a.get_slice("=", 0)] = a.get_slice("=", 1)
-	KartMemory.path = "user://kart_race_bot.json"
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(KartMemory.path))
+	GameState.towns.erase(KartMemory.KEY)
 	town = (load("res://scenes/grey/the_divide.tscn") as PackedScene).instantiate()
 	add_child(town)
 	town.race.memory.trick = opt["trick"] == "1"

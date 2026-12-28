@@ -11,6 +11,7 @@ uniform float band_mid = 0.08;
 uniform float band_lit = 0.55;
 uniform float lamp_gain = 1.0;
 uniform float tide_mark = -99.0; // wood lower than this in the world is stained green-brown by the tide
+uniform vec2 home = vec2(0.0);   // where the town's own corner is, so that no house changes its shade when the town is moved (tidesend.gd)
 uniform vec3 wash = vec3(1.0);   // laid over all of it: an unlit jar is a dull one
 
 varying flat float tone;
@@ -25,7 +26,7 @@ void vertex() {
 		float kind = floor(rest);
 		UV.y = (skin[slot].x + kind * 46.0 + 1.0 + fract(rest) * (skin[slot].y - 2.0)) / tall;
 	}
-	vec2 at = MODEL_MATRIX[3].xz;
+	vec2 at = floor((MODEL_MATRIX[3].xz - home) * 8.0 + 0.5) * 0.125;
 	tone = 0.95 + 0.1 * fract(sin(dot(at, vec2(12.99, 78.23))) * 43758.5);   // no two quite alike
 	high = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }

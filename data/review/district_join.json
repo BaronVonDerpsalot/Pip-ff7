@@ -1,0 +1,18 @@
+{
+	"no": 235,
+	"who": "me",
+	"title": "Walking from The Divide into the next district",
+	"look": [
+		"From the Duchess's bank, take the Strand road east and keep going. Do you notice the moment you change districts?",
+		"Is the pass between the banks a nice way to leave, or too narrow or too long?",
+		"Turn back and forth in it a few times. Does the picture ever hitch or jump?",
+		"Quit next door and come back: Pip should be where you left him."
+	],
+	"pr": 853,
+	"card": "THE-378",
+	"added": "2026-12-28",
+	"order": 24,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn"
+	}
+}

@@ -14,6 +14,7 @@ var ground: TownGround
 var density := 3.0           ## tufts a square metre where it is thick
 var roots := PackedVector3Array()   ## where each tuft stands, kept only for a check (`remember`)
 var remember := false
+var _own := Rect2()          ## the drawn ground: none past it, where the next district lies
 var _cells := {}             ## Vector2i -> [MultiMeshInstance3D ...]
 var _growing := {}           ## the cell being grown: {key, rng, left, ways, grass, reeds}
 var _meshes: Array[Mesh] = []
@@ -22,6 +23,7 @@ var _patches := FastNoiseLite.new()
 
 func _init(town: TownGround) -> void:
 	ground = town
+	_own = Rect2(-Vector2.ONE * TownGround.MARGIN, town.size + Vector2.ONE * TownGround.MARGIN * 2.0)
 	name = "TownGrass"
 	_patches.frequency = 0.045
 	_patches.seed = 5
@@ -101,7 +103,7 @@ func _begin(at: Vector2, really := true) -> bool:
 		for y in range(-n, n + 1):
 			var key := here + Vector2i(x, y)
 			var d := ((Vector2(key) + Vector2(0.5, 0.5)) * CELL).distance_to(at)
-			if d < near and not _cells.has(key):
+			if d < near and not _cells.has(key) and _own.intersects(Rect2(Vector2(key) * CELL, Vector2(CELL, CELL))):
 				near = d
 				best = key
 	if best == Vector2i.MAX:
@@ -124,6 +126,8 @@ func _grow() -> void:
 		_growing["left"] = int(_growing["left"]) - 1
 		var p := from + Vector2(rng.randf(), rng.randf()) * CELL
 		var chance := rng.randf()
+		if not _own.has_point(p):
+			continue
 		var wet := ground.water_at(p)
 		var reeds := wet > REEDS.x and wet < REEDS.y
 		if not reeds and (wet >= REEDS.y or chance > 0.35 + 0.65 * smoothstep(-0.25, 0.15, _patches.get_noise_2dv(p))):

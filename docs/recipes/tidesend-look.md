@@ -11,7 +11,8 @@ jar lanterns, tide marks and still tea-brown water. Everything below comes out o
      empty: a landmark needs 13 m round it, or a cypress grows in front of it), `broad` (ways to leave 8 m clear, for a road that may be widened).
    - `_earth()`: squares of trodden earth. The others get boards.
    - **One landmark** seen from everywhere. The Divide's is the Jammed Gate: two leaves 25 m tall, shut upright, so freeing it changes the skyline.
-3. Run `-- --check` in three parts side by side, look at `-- --shot=<dir>`, and measure with the busy town (budget: about 2 million triangles in the busiest view).
+3. Join it to its neighbour, and build it so that it doesn't stop the game: `district-joins.md`.
+4. Run `-- --check` in three parts side by side, look at `-- --shot=<dir>`, and measure with the busy town (budget: about 2 million triangles in the busiest view).
 
 ## What makes what
 | File in `scripts/towns/` | Makes |
