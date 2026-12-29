@@ -11,6 +11,7 @@ extends Node3D
 const MAP := "divide"
 const ROOM := 2.4            ## metres the camera wants behind him before it swings aside
 const RUN := 6.9             ## as in Wickwater
+const WADE := 8.0             ## how fast the tide sees him back up a beach
 const WALK := 3.45
 const PITCH := 18.0
 const TIDES: Array[String] = ["low", "mid", "high"]
@@ -27,6 +28,7 @@ var _gait := ""
 var _water: MeshInstance3D
 var _way_nodes := {}
 var _floats := {}            ## way id -> its corners at the three tides
+var _up_beach := Vector2.INF  ## where the tide is walking him back to
 var _refloat := 0            ## frames since the floating paths' solid shapes last moved
 var _land: StaticBody3D      ## the bare ground, where the water's rule holds
 var _eye := PhysicsShapeQueryParameters3D.new()
@@ -276,7 +278,7 @@ func _build() -> void:
 	add_child(_houses)
 	await _breath()
 	var boxes := _show_mesh(await _apart(ground.houses_mesh))   # plain boxes to bump into, the size of what now stands there
-	boxes.visible = false
+	boxes.visible = _houses.placed.is_empty()   # in plain grey there is nothing else to see
 	_solid(boxes)
 	_edges()
 	for rock in ground.rocks:
@@ -598,6 +600,7 @@ func _physics_process(delta: float) -> void:
 	if held:
 		return
 	_tide_tick(delta)
+	_wade(delta)
 	if _auto or _riding:
 		return
 	if Input.is_action_just_pressed("run_toggle"):
@@ -779,6 +782,11 @@ func _ashore() -> void:
 	var at := Vector2(pip.position.x, pip.position.z)
 	if ground.can_walk(at) if pip.under != _land else ground.firm(at):
 		return
+	if (pip.under == _land or pip.under == null) and ground.sandy(at):
+		if _up_beach == Vector2.INF or not _dry_sand(_up_beach):
+			_up_beach = _sand_above(at)
+		if _up_beach != Vector2.INF:
+			return   # _wade takes him there
 	for r in range(1, 160):   # the nearest firm spot
 		for k in 24:
 			var p := at + Vector2.from_angle(TAU * k / 24.0) * r * 0.5
@@ -786,6 +794,44 @@ func _ashore() -> void:
 				put_pip(p)
 				say("Pip hops ashore.")
 				return
+
+
+## Sand the sea is not too deep over, with a little to spare.
+func _dry_sand(p: Vector2) -> bool:
+	return ground.can_walk(p) and ground.height(p) > ground.level - TownGround.PADDLE + 0.04
+
+
+## The nearest sand still dry that he can be walked to in a straight line, with no rock or house in between; INF if there is none.
+func _sand_above(at: Vector2) -> Vector2:
+	for r in range(1, 90):
+		for k in 32:
+			var p := at + Vector2.from_angle(TAU * k / 32.0) * r * 1.5
+			if not _dry_sand(p):
+				continue
+			var clear := true
+			for i in range(1, r + 1):
+				var q := at.lerp(p, float(i) / r)
+				if ground.house_at(q, 0.8) >= 0 or ground.rocks.any(func(rock: TownRock) -> bool: return rock.inside(q) > -TownRock.OUT):
+					clear = false
+					break
+			if clear:
+				return p
+	return Vector2.INF
+
+
+## The tide coming up a beach walks him back ahead of it, a little at a time, so that he is never lifted from one place to another.
+func _wade(delta: float) -> void:
+	if _up_beach == Vector2.INF or pip == null:
+		return
+	var at := Vector2(pip.position.x, pip.position.z)
+	if asleep or held or (pip.under != null and pip.under != _land) or _dry_sand(at):
+		_up_beach = Vector2.INF
+		return
+	at = at.move_toward(_up_beach, WADE * delta)
+	var look_y := pip.look.position.y
+	pip.put(Vector3(at.x, ground.stand(at, pip.position.y), at.y))
+	pip.look.position.y = look_y
+	say("The tide is coming in. It walks Pip back up the beach.")
 
 
 func free_gate(on: bool) -> void:

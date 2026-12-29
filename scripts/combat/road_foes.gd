@@ -13,6 +13,7 @@ const GROUPS: Array[Dictionary] = [
 	{"group": "road_lone_blob", "lone": true, "dozes": false},
 	{"group": "road_bloblings", "lone": false, "dozes": true},
 	{"group": "road_blob_and_pup", "lone": false, "dozes": false},
+	{"group": "road_hollow", "lone": false, "dozes": true},   # off the road, asleep beside something worth having
 ]
 const PIP_TALL := 1.15       ## metres (TownWalker.TALL): foe sizes are in Pip-heights
 const WANDER := 1.1          ## metres a second

@@ -1,24 +1,32 @@
 {
-	"parked": "waiting on a fix: roads of varied length with risky reasons to explore (planned with the grey districts)",
 	"no": 235,
 	"ask": "fights",
-	"hint": "walking it: its length, the clearings, the join between districts",
+	"hint": "it kept its length; new is a way round by a hollow, with a chest and two sleeping blobs",
 	"who": "me",
 	"stop": "road",
 	"first": 3,
-	"title": "The road from The Divide to the next district",
+	"title": "The Strand road, now with a risky way round",
 	"look": [
-		"From the Duchess's bank, take the Strand road east and keep going. Do you notice the moment you change districts?",
-		"Is the road long enough for fights, or does it drag? It is about a minute at a run, and drawn plain on purpose.",
-		"Are the three clearings big enough to have foes in and still get round them?",
-		"Turn back and forth in it a few times. Does the picture ever hitch or jump?",
-		"Quit next door and come back: Pip should be where you left him."
+		"At the middle clearing the road bends left and a smaller path carries straight on. It joins the road again by the far end. Do you notice it, and does it tempt you?",
+		"In the hollow two blobs sleep beside a chest. Creep past them, or fight them: they are the hardest on the road. Is it worth the risk? What should be in the chest?",
+		"The road ahead is shorter and has a fight in it too. Does choosing between them feel like a choice?"
 	],
 	"pr": 858,
 	"card": "THE-378",
 	"added": "2026-12-28",
-	"order": 24,
+	"order": 1,
 	"jump": {
-		"scene": "res://scenes/grey/tidesend.tscn"
-	}
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			112,
+			48
+		],
+		"heading": 0.4,
+		"flags": {
+			"firefly_joined": true
+		}
+	},
+	"new": true,
+	"rev": 1
 }

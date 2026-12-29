@@ -456,8 +456,8 @@ func _check() -> void:
 	var from := Time.get_ticks_msec()
 	road.append(road[-1] + (road[-1] - road[-2]).normalized() * 3.0)
 	var along := await _run(road, 90.0)
-	_ok(along["crossed"] and here_id == "stand_in", "he runs the whole road and into %s in %.0f s, slowest frame %.0f ms" % [here_id, (Time.get_ticks_msec() - from) / 1000.0, along["slowest"]])
-	if here_id == "stand_in":
+	_ok(along["crossed"] and here_id == "strand", "he runs the whole road and into %s in %.0f s, slowest frame %.0f ms" % [here_id, (Time.get_ticks_msec() - from) / 1000.0, along["slowest"]])
+	if here_id == "strand":
 		await _run(_path_to_seam(), 20.0)
 	here.call("put_pip", (here.get("ground") as TownGround).pin("xDivide"))
 	await _until(func() -> bool: return next_id == "divide" and ready_next)
@@ -532,7 +532,7 @@ func _shots(dir: String) -> void:
 	await _look(dir, "4_after_the_seam", Vector2.RIGHT)
 	var n := 5
 	for c: Dictionary in here.call("clearings"):   # each from where the road comes into it
-		var road: PackedVector2Array = (here.get("ground") as TownGround).way("The Strand road")["line"]
+		var road: PackedVector2Array = (here.get("ground") as TownGround).way("w1" if c["name"] == "The hollow" else "w0")["line"]
 		for i in road.size():
 			if road[i].distance_to(c["at"]) < c["radius"]:
 				here.call("put_pip", road[i])
@@ -542,10 +542,11 @@ func _shots(dir: String) -> void:
 	var cam: Camera3D = here.get("cam")
 	here.set_process(false)
 	(cam.get_world_3d().environment as Environment).fog_enabled = false
-	(here.get("air") as Look3DAtmosphere).rest(true)
-	cam.position = Vector3(120, 190, 190)
-	cam.look_at(Vector3(120, 0, 66), Vector3.UP)
-	await here.call("_snap", dir, "8_above")
+	if here.get("air") != null:
+		(here.get("air") as Look3DAtmosphere).rest(true)
+	cam.position = Vector3(130, 230, 220)
+	cam.look_at(Vector3(130, 0, 98), Vector3.UP)
+	await here.call("_snap", dir, "9_above")
 	get_tree().quit()
 
 

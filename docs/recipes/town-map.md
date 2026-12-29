@@ -31,6 +31,15 @@ anything. `versions/` holds the copies he kept by name. `maps/divide.json` stays
 is the scene in plain grey, and `tidesend_town.gd` dresses it (`tidesend-look.md`). It is separate from the town builder (`town-builder.md`) on purpose, so nothing in Wickwater changed. The builder takes `TownGround` over
 once he likes the layout.
 
+## A beach
+`maps/strand.json` (Spawnbury's Strand, `scripts/towns/strand.gd`) is the first. Draw a `sand` shape over the water's edge, from a few metres inland to as far out as
+the low tide should bare. `sand`, `side` and `climb` are only in the file so far: the page keeps them but can't draw them.
+- It goes down 5 cm a metre (`BEACH` in `town_ground.gd`) to a flat bottom (`FLATS`): about 4 m of dry sand at high tide, 27 m at the middle one, and all of it at low. A map with no `sand` on it is untouched.
+- He may paddle 25 cm deep (`PADDLE`) and no deeper. When the tide comes in on him it walks him back up at 8 m/s (`_wade` in `grey_town.gd`), round rock and houses, never lifting him.
+- A `land` shape out on the sand is a bar that stays dry and is only reached at low.
+- `strand.tscn -- --check=low`, `mid`, `high`, `sea` and `land` side by side take about a minute.
+- **A pier over sand** is railed; its sides are boarded down to the sand until there is room to walk under. Without the boards he walked in under a deck he couldn't step up onto.
+
 ## Every district holds a lap
 The user's rule (DECISIONS, 2026-12-27): any district's shape must be easy to turn into a racetrack. Firm for Tidesend, the default
 for later parts, and Wickwater stays as it is. It is about the shape: it doesn't mean every district gets a race.
