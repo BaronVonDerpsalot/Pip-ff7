@@ -73,8 +73,9 @@ func let_go(pip: Vector3, fwd: Vector3, size := 1.0) -> void:
 
 
 ## One let go in a fight: from `at`, along `way`, in colours of its own. It stands facing the camera, a little in front of `at`'s
-## own depth if `nearer` says so (metres), so it rolls over whoever it hits and not behind them.
-func let_fly(at: Vector3, way: Vector3, size: float, dyes: Array[Color], jet := JET_TIME, nearer := 0.0) -> void:
+## own depth if `nearer` says so (metres), so it rolls over whoever it hits and not behind them. `floor_y` is how high the ground is.
+func let_fly(at: Vector3, way: Vector3, size: float, dyes: Array[Color], jet := JET_TIME, nearer := 0.0, floor_y := -1000.0) -> void:
+	_mat.set_shader_parameter("floor_y", floor_y)
 	_dyes = dyes
 	_jet = jet
 	_lift = 0.0

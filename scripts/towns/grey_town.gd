@@ -1018,6 +1018,8 @@ func _breath() -> void:
 		return
 	_tuck()
 	await Engine.get_main_loop().process_frame   # not get_tree(): it may be taken out of the scene meanwhile, and is then freed
+	while Combat.on_top:   # nothing goes up next door in the middle of a fight
+		await Engine.get_main_loop().process_frame
 	_slice_from = Time.get_ticks_msec()
 
 

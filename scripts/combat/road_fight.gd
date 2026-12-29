@@ -69,13 +69,19 @@ func _play(group: String, first: String, place: Dictionary) -> String:
 			black.set_anchors_preset(Control.PRESET_FULL_RECT)
 			back.add_child(black)
 			add_child(back)
-		for thing: Node3D in place.get("hide", []):
+		var gone: Array = place.get("hide", []).duplicate()
+		var next_door: Node3D = scene.call("out_of_a_fight") if scene != null and scene.has_method("out_of_a_fight") else null
+		if next_door != null:
+			gone.append(next_door)
+		for thing: Node3D in gone:
 			if thing.visible:
 				thing.visible = false
 				away.append(thing)
 		battle = (load(Combat.TURN_SCENE) as PackedScene).instantiate()
 		battle.fight_over.connect(func(r: String) -> void: ended[0] = r)
-		add_child(battle))
+		add_child(battle)
+		while not battle.fit_to_see:   # it draws everything once under the murk, so nothing stops it later
+			await tree.process_frame)
 	while ended[0] == "":
 		await tree.process_frame
 	await tree.create_timer(0.3).timeout
