@@ -197,7 +197,7 @@ func _offer(near: String) -> String:
 		return "sit on the bench"
 	if near == "quest":
 		return quest.offer(quest.near(pip.position))
-	return {"": "", "again": "start again", "race": "the kart race", "garage": "Tad's garage", "folk": "talk", "stranger": "say hello", "door": "knock", "words": "read"}.get(near, "") if near in ["", "again", "race", "garage", "folk", "stranger", "door", "words"] else super(near)
+	return {"": "", "again": "start again", "race": "the kart race", "garage": "Tad's garage", "folk": "talk", "stranger": "talk", "door": "knock", "words": "read"}.get(near, "") if near in ["", "again", "race", "garage", "folk", "stranger", "door", "words"] else super(near)
 
 
 func _use() -> void:
