@@ -29,7 +29,8 @@
 					"dv_tad": 1,
 					"dv_tad_measure": 1
 				}
-			}
+			},
+			"kart": {}
 		},
 		"flags": {
 			"tad_measured": true,

@@ -58,7 +58,11 @@ var _map: KartMap
 var _talk: Label
 var _won_label: Label         ## what he has won for the garage
 var _talk_left := 0.0
-const FIRST_RACES := 0.86   ## the rivals' share of their pace before Pip has learnt a thing: steering alone wins
+## The rivals' share of their pace as the racing opens up (docs/plans/tidesend-racing.md).
+const FOR_FUN := 0.86        ## a race for fun, for good: steering alone wins it
+const IT_COUNTS := 0.94      ## for a cousin, before the hop
+const PRACTISED := 0.98      ## for a cousin, once he can hop
+var tad_home := false        ## there is a Tad at home to have watched
 const NO_SIDE := Color(0.73, 0.70, 0.64)   ## the flag of somebody racing for nobody
 var _charge_fill: ColorRect
 var _charge_was := 0
@@ -202,6 +206,12 @@ func begin() -> void:
 	_first_words()
 
 
+func rival_share() -> float:
+	if racers[0].side == "":
+		return FOR_FUN
+	return IT_COUNTS if not drifts else PRACTISED if not farts else 1.0
+
+
 ## On the grid: whoever changes sides explains himself when Pip has, or else somebody with a score to settle, or anybody.
 func _first_words() -> void:
 	var me := racers[0]
@@ -221,7 +231,8 @@ func _first_words() -> void:
 		_remark(sorest, "grudge", true)
 		return
 	var any: Racer = racers[1 + _rng.randi() % (racers.size() - 1)]
-	_remark(any, "mate_grid" if mates(any.side, me.side) else "grid", true)
+	var called := "grid_fun" if me.side == "" else "grid_fart" if farts else "grid_hop" if drifts else "grid"
+	_remark(any, "mate_grid" if mates(any.side, me.side) else called, true)
 
 
 func _process(delta: float) -> void:
@@ -296,7 +307,7 @@ func _others(dt: float) -> void:
 		r.driver.steer = move_toward(r.driver.steer, h["steer"], dt * 7.0)
 		if h["fart"] and farts:
 			r.body.fart()
-		r.body.pace *= r.driver.pace(lead, easy) * (1.0 if drifts else FIRST_RACES) if r.ended <= 0.0 else 0.6
+		r.body.pace *= r.driver.pace(lead, easy) * rival_share() if r.ended <= 0.0 else 0.6
 		var before := r.body.course.round_at(r.body.s)
 		r.body.step(dt, h["go"], h["brake"], r.driver.steer, h["drift"])
 		r.gone += wrapf(r.body.course.round_at(r.body.s) - before, -course.length * 0.5, course.length * 0.5)
@@ -559,6 +570,7 @@ func _finish() -> void:
 		memory.flags = (racers.filter(func(r: Racer) -> bool: return r.place == 1)[0] as Racer).side
 		memory.told = me.side   # here, since the grid is laid out twice before the first race
 	memory.races += 1
+	memory.sided += 1 if me.side != "" else 0
 	memory.wins += 1 if me.place == 1 else 0
 	memory.hits = _hits.duplicate()
 	var quick: float = lap_times.min()
@@ -577,6 +589,8 @@ func _finish() -> void:
 	for r: Racer in by:
 		rows.append("%s  %s%s" % [BarrowRace.ordinal(r.place), r.called, "   " + clock(r.ended) if r.ended > 0.0 else ""])
 	_card_body.text = "%s\n%s\n\nBest lap %s%s\n%s" % ["\n".join(rows), cast["sides"][memory.flags]["wins"] if me.side != "" else String(cast["say"]["fun_done"]), clock(quick), ", your quickest yet" if record else "", frame_words(frames, draws)]
+	if tad_home and KartGarage.lesson_due(memory) != "":
+		_card_body.text = "%s\n%s" % [cast["say"]["tad_watching"], _card_body.text]
 	_card_body.add_theme_font_size_override("font_size", 30)
 	var winner: Racer = by[0]
 	if winner != me:

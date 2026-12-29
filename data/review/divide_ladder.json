@@ -1,0 +1,46 @@
+{
+	"no": 256,
+	"new": true,
+	"who": "me",
+	"ask": "race",
+	"hint": "harder rivals, then the hop from Tad",
+	"stop": "divide_race",
+	"first": 10,
+	"title": "It counts: racing for a cousin, then Tad's first lesson",
+	"look": [
+		"Race for a cousin with nothing learnt yet. Is it hard to win, but not hopeless?",
+		"Then go into the garage. Tad teaches the hop and drift. Race again: does it feel like the answer to those corners?"
+	],
+	"card": "THE-359",
+	"added": "2026-12-29",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_runway": 1,
+					"dv_tad": 1,
+					"dv_tad_measure": 1,
+					"dv_archduke": 1,
+					"dv_duchess": 1,
+					"dv_tolliver": 1
+				}
+			},
+			"kart": {}
+		},
+		"flags": {
+			"tad_measured": true,
+			"tad_garage": true,
+			"tad_drift": false,
+			"tad_seat": false
+		}
+	}
+}
