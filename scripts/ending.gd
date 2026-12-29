@@ -554,7 +554,7 @@ func _build() -> void:
 	add_child(_shade)
 
 	var over := CanvasLayer.new()   # the sets bring a tilt-shift blur (TiltShift3D) that softens whatever is drawn under it
-	over.layer = TiltShift3D.LAYER + 1
+	over.layer = 2
 	add_child(over)
 	_words = Control.new()
 	_words.theme = theme   # a theme doesn't reach through a CanvasLayer

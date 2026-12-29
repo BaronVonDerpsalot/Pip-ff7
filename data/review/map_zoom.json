@@ -5,7 +5,7 @@
 	"stop": "divide_town",
 	"title": "Zooming the big map",
 	"look": [
-		"Open the map in The Divide. Left and right (or LB and RB, or the wheel) zoom in three steps.",
+		"Open the map in The Divide and zoom (left and right, LB and RB, or the wheel). Does it glide, with sharp shores all the way in?",
 		"Look about with the right stick or by dragging. Close enough?"
 	],
 	"pr": 679,
@@ -17,6 +17,5 @@
 		"district": "the_divide",
 		"told": true
 	},
-	"rev": 2,
-	"parked": "waiting on a fix: low res and snaps on zoom"
+	"rev": 3
 }

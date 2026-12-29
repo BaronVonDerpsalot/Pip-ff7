@@ -8,6 +8,11 @@ const WOOD := Color("c99a5b")
 const EARTH := Color("9b7a4e")
 
 
+func _ready() -> void:
+	super()
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # the children inherit it
+
+
 func _plant() -> void:
 	pass   # a town's map has no inked trees: the water and the houses fill it
 

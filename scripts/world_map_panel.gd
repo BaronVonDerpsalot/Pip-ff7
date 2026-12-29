@@ -18,6 +18,7 @@ const ARM := Vector2(500, 47)
 ## How many times closer than the district's fit each zoom step is. Step 0 is the whole region.
 const ZOOMS: Array[float] = [0.0, 1.0, 1.9, 3.4]
 const PAN_SPEED := 700.0   # pixels a second on the right stick
+const GLIDE := 11.0        ## how fast a zoom or a change of district settles: most of the way in a fifth of a second
 
 var data: WorldMapData
 var view: WorldMapView
@@ -27,6 +28,8 @@ var _trail := PackedVector2Array()   # the way to the quest to do now (QuestGuid
 var _sel := 0
 var _zoom := 0
 var _pan := Vector2.ZERO   # metres off the zoomed view's usual middle
+var _to_px := 0.0           ## where the view is gliding to, and 0 before the first framing
+var _to_centre := Vector2.ZERO
 var _lakes: Array = []
 var _arms: Array[Control] = []
 var _detail: RichTextLabel
@@ -205,7 +208,9 @@ func _refresh() -> void:
 
 
 ## Puts the map's view where the zoom and the pan say. Past the district's fit it closes in on Pip if he is in it.
-func _frame() -> void:
+func _frame(at_once := false) -> void:
+	var was_px := view.px_per_m
+	var was_centre := view.centre
 	var d: Dictionary = data.districts[_sel]
 	var short := String(d["short"])
 	var known := data.is_seen(short)
@@ -220,6 +225,11 @@ func _frame() -> void:
 			view.centre = _pip
 		_pan = (view.centre + _pan).clamp(data.bounds.position, data.bounds.end) - view.centre
 		view.centre += _pan
+	_to_px = view.px_per_m
+	_to_centre = view.centre
+	if not at_once and _ready_for_input:   # stay where it was, and glide there
+		view.px_per_m = was_px
+		view.centre = was_centre
 	view.queue_redraw()
 
 
@@ -231,13 +241,27 @@ func _zoom_by(step: int) -> void:
 
 
 ## A page too long for its paper rolls up by itself once there has been time to read the top, and then starts again.
+## Zooming is a glide, evenly by proportion, so in and out feel the same.
+func _glide(delta: float) -> void:
+	if _to_px <= 0.0 or (view.px_per_m == _to_px and view.centre == _to_centre):
+		return
+	var k := 1.0 - exp(-GLIDE * delta)
+	view.px_per_m = exp(lerpf(log(view.px_per_m), log(_to_px), k))
+	view.centre = view.centre.lerp(_to_centre, k)
+	if absf(view.px_per_m / _to_px - 1.0) < 0.003 and view.centre.distance_to(_to_centre) < 0.05:
+		view.px_per_m = _to_px
+		view.centre = _to_centre
+	view.queue_redraw()
+
+
 func _process(delta: float) -> void:
+	_glide(delta)
 	if _zoom > 0:
 		for pad in Input.get_connected_joypads():
 			var stick := Vector2(Input.get_joy_axis(pad, JOY_AXIS_RIGHT_X), Input.get_joy_axis(pad, JOY_AXIS_RIGHT_Y))
 			if stick.length() > 0.25:
 				_pan += stick * PAN_SPEED * delta / view.px_per_m
-				_frame()
+				_frame(true)
 	var over := _detail.get_content_height() - _detail.size.y
 	if over <= 0.0:
 		return
@@ -258,7 +282,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_zoom_by(1 if pad.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1)
 	elif drag != null and drag.button_mask & MOUSE_BUTTON_MASK_LEFT and _zoom > 0:
 		_pan -= drag.relative / view.px_per_m
-		_frame()
+		_frame(true)
 	elif event.is_action_pressed("move_up", true):
 		_sel = wrapi(_sel - 1, 0, data.districts.size())
 		_pan = Vector2.ZERO

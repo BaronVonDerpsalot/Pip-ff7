@@ -4,6 +4,8 @@ extends WorldMapData
 ## Wickwater get (docs/recipes/map.md). It is one district, found from the start, drawn from the ground Pip walks on.
 
 const PAD := 80               ## metres of country drawn round the map's edge
+const FINE := 4                ## picture pixels to a metre, so the shores stay sharp zoomed in
+const INK_WIDE := 3            ## and how many of them the inked line is
 
 var ground: TownGround
 var _picture: Texture2D
@@ -54,39 +56,72 @@ func quest_markers() -> Array[Dictionary]:
 ## The same as a texture, made the first time it is drawn.
 func picture() -> Texture2D:
 	if _picture == null:
-		_picture = ImageTexture.create_from_image(paint())
+		var img := paint().duplicate() as Image
+		img.generate_mipmaps()   # the corner map shows it smaller than it is painted
+		_picture = ImageTexture.create_from_image(img)
 	return _picture
 
 
-## The land, water, mud and cliffs, a pixel a metre, from PAD metres outside the map. Touches nothing in the scene, so a
-## town built next door paints it on another thread.
+## The land, water, mud and cliffs, FINE pixels a metre, from PAD metres outside the map. Touches nothing in the scene, so a
+## town built next door paints it on another thread. Each metre is looked at once, and only the metres along a shore are
+## looked at again pixel by pixel.
 func paint() -> Image:
 	if _painted != null:
 		return _painted
 	var w := int(bounds.size.x) + PAD * 2
 	var h := int(bounds.size.y) + PAD * 2
-	var kind := PackedByteArray()
-	kind.resize(w * h)
+	var rough := PackedByteArray()
+	rough.resize(w * h)
 	for y in h:
 		for x in w:
-			var p := Vector2(x - PAD + 0.5, y - PAD + 0.5)
-			var k := 0
-			if ground.rocks.any(func(rock: TownRock) -> bool: return rock.inside(p) > 0.0):
-				k = 3
-			elif ground.water_at(p) > 0.0:
-				k = 2 if ground._read(ground._mud, p) > 0.0 and ground.still_at(p) <= -99.0 else 1
-			kind[y * w + x] = k
+			rough[y * w + x] = _kind(Vector2(x - PAD + 0.5, y - PAD + 0.5))
 	var colours: Array[Color] = [Color(0, 0, 0, 0), Color("8fb9b4"), Color("c4ac7c"), Color("a8875c")]
-	var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+	var wide := w * FINE
+	var high := h * FINE
+	var fine := PackedByteArray()
+	fine.resize(wide * high)
+	var img := Image.create_empty(wide, high, false, Image.FORMAT_RGBA8)
+	var shores := PackedInt32Array()   # metres whose neighbours aren't all the same
 	for y in h:
 		for x in w:
-			var i := y * w + x
-			var k := kind[i]
-			var c := colours[k]
-			# an inked line along every shore and cliff edge, on the far side of it from the land
-			if k != 0 and ((x > 0 and kind[i - 1] == 0) or (x < w - 1 and kind[i + 1] == 0)
-					or (y > 0 and kind[i - w] == 0) or (y < h - 1 and kind[i + w] == 0)):
-				c = Color(WorldMapView.INK, 0.85)
-			img.set_pixel(x, y, c)
+			var k := rough[y * w + x]
+			var same := true
+			for n: Vector2i in [Vector2i(x - 1, y), Vector2i(x + 1, y), Vector2i(x, y - 1), Vector2i(x, y + 1),
+					Vector2i(x - 1, y - 1), Vector2i(x + 1, y - 1), Vector2i(x - 1, y + 1), Vector2i(x + 1, y + 1)]:
+				if n.x >= 0 and n.y >= 0 and n.x < w and n.y < h and rough[n.y * w + n.x] != k:
+					same = false
+					break
+			if not same:
+				shores.append(y * w + x)
+			if k != 0 and same:
+				img.fill_rect(Rect2i(x * FINE, y * FINE, FINE, FINE), colours[k])
+			for j in FINE:
+				for i in FINE:
+					var at := (y * FINE + j) * wide + x * FINE + i
+					fine[at] = k if same else _kind(Vector2(x - PAD + (i + 0.5) / FINE, y - PAD + (j + 0.5) / FINE))
+	var ink := Color(WorldMapView.INK, 0.85)
+	for cell in shores:
+		for j in FINE:
+			for i in FINE:
+				var px := cell % w * FINE + i
+				var py := cell / w * FINE + j
+				var at := py * wide + px
+				var k := fine[at]
+				if k == 0:
+					continue
+				# an inked line along every shore and cliff edge, on the far side of it from the land
+				var lined := (px >= INK_WIDE and fine[at - INK_WIDE] == 0) or (px < wide - INK_WIDE and fine[at + INK_WIDE] == 0) \
+						or (py >= INK_WIDE and fine[at - INK_WIDE * wide] == 0) or (py < high - INK_WIDE and fine[at + INK_WIDE * wide] == 0)
+				img.set_pixel(px, py, ink if lined else colours[k])
 	_painted = img
 	return _painted
+
+
+## 0 land, 1 water, 2 mud, 3 rock, at `p` on the map.
+func _kind(p: Vector2) -> int:
+	for rock in ground.rocks:
+		if rock.inside(p) > 0.0:
+			return 3
+	if ground.water_at(p) > 0.0:
+		return 2 if ground._read(ground._mud, p) > 0.0 and ground.still_at(p) <= -99.0 else 1
+	return 0

@@ -59,7 +59,7 @@ static func code() -> PipPresents:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var layer := CanvasLayer.new()
-	layer.layer = TiltShift3D.LAYER + 1
+	layer.layer = 2
 	add_child(layer)
 	_over = Control.new()
 	_over.set_anchors_preset(Control.PRESET_FULL_RECT)
