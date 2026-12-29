@@ -251,12 +251,18 @@ func _draw() -> void:
 			_trim_key = key
 			_trim.queue_redraw()
 	_draw_trail()
+	_draw_people()
 	for m: Dictionary in markers:
 		_quest_icon(font, to_screen(m["pos"]), String(m["kind"]))
 	_pip_icon(to_screen(pip))
 	if full:
 		_compass(self, Vector2(size.x - 92.0, 96.0), 2.4)
 		_legend(font)
+
+
+## Who is where, on a map that knows (a town's).
+func _draw_people() -> void:
+	pass
 
 
 ## Moves the inked patch so it lies where the map does now, and has it inked again when Pip nears its end or the map changes.

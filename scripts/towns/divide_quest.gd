@@ -190,6 +190,72 @@ func next_step() -> String:
 	return "Find out what's jammed the big gate. Try the winch house, by the harbour mouth."
 
 
+## Where `next_step` is sending him, for TownGuide: {at, id, kind ("step" | "talk" | "give"), hunt, side, lift}. `hunt`: something he has to find, so the
+## mark only gets him close and Firefly does the rest. `side`: there if he fancies, never the way to go.
+func targets() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var folks := func(ids: Array, kind := "talk") -> void:
+		for id: String in ids:
+			var n := folk.who(id)
+			if not n.is_empty() and not n.has("gone"):
+				out.append({"at": (n["body"] as Node3D).position, "id": id, "kind": kind})
+	var winch := {"at": Vector3(108.6, TownGround.LAND + TownGround.LIFT, 197.1), "id": "winch", "kind": "step", "lift": 3.2}
+	if tad.evening():
+		folks.call(["archduke", "duchess"])
+		return out
+	var race := town.get("race") as KartTown
+	if race != null and race.garage_open() and KartGarage.lesson_due(race.memory) != "":
+		out.append({"at": race._hut.position, "id": "garage", "kind": "step", "side": not done, "lift": 3.6})
+	if posy_in_the_mud():
+		folks.call(["posy"], "give")
+		out[-1]["side"] = true
+	if done:
+		if sign_said == "":
+			folks.call(["cuthbert"])
+		elif washed == 0:
+			folks.call(["nettle"])
+		return out
+	if held:
+		if wants_soup():
+			folks.call(["tolliver"])
+		else:
+			var i := 0
+			for h: Dictionary in town.get("_hinges"):
+				var foot: Vector2 = h["foot"]
+				out.append({"at": Vector3(foot.x, TownGround.LAND, foot.y), "id": "hinge%d" % i, "kind": "step"})
+				i += 1
+	elif (not unfitted().is_empty() and folk.heard.has("dv_winch_empty")) or flooded or has_hold:
+		out.append(winch)
+	elif drained:
+		out.append({"at": Vector3(MUD_SPOT.x, ground.height(MUD_SPOT), MUD_SPOT.y), "id": "mud", "kind": "item", "hunt": true, "lift": 1.8})
+	elif owned_up:
+		out.append(winch)
+	elif dilly_owes():
+		folks.call(["dilly"])
+	elif folk.heard.has("dv_winch_empty"):
+		if not has_drain:
+			folks.call(["nettle"], "item")
+			out[-1]["hunt"] = true
+		if not has_flood:
+			for n: Dictionary in folk.folk:
+				if n.has("mudge"):
+					out.append({"at": (n["body"] as Node3D).position, "id": "mudge", "kind": "item", "hunt": true})
+					break
+	elif not folk.heard.has("dv_arrive_after"):
+		if not folk.heard.has("dv_arrive"):
+			out.append({"at": Vector3(DivideFolk.GATE.x, ground.stand(DivideFolk.GATE, -INF), DivideFolk.GATE.y), "id": "gate", "kind": "step"})
+	elif not folk.explained():
+		folks.call(["tolliver"])
+	else:
+		out.append(winch)
+	return out
+
+
+## Posy's cart is still sunk: a fart would see to it.
+func posy_in_the_mud() -> bool:
+	return folk.posy != null and not folk.posy.out() and folk.heard.has("dv_arrive")
+
+
 ## Anything to forget?
 func begun() -> bool:
 	return folk.heard.size() > 0
@@ -346,7 +412,11 @@ func _show() -> void:
 
 
 func _process(_delta: float) -> void:
-	_strip.text = "" if folk.talking or folk.away or bool(town.get("held")) else next_step()
+	var hint := next_step()
+	var guide := town.get("guide") as TownGuide
+	if guide != null and guide.words() != "" and hint != "":
+		hint += "   (%s)" % guide.words()
+	_strip.text = "" if folk.talking or folk.away or bool(town.get("held")) else hint
 	if not folk.away and _boat != null and ground.level > ground.height(Vector2(_boat.position.x, _boat.position.z)) + 0.3:   # she bobs
 		var t := Time.get_ticks_msec() / 1000.0
 		_boat.position.y = ground.level - 0.14 + 0.07 * sin(t * 1.7)

@@ -1,0 +1,28 @@
+{
+	"no": 269,
+	"who": "me",
+	"stop": "road",
+	"title": "Pip keeps his hat and Firefly on the road",
+	"look": [
+		"You start on the Strand road out of The Divide. Is Pip still wearing his hat, and is Firefly with him?"
+	],
+	"pr": 944,
+	"added": "2026-12-29",
+	"new": true,
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			66,
+			33
+		],
+		"heading": 1.91,
+		"flags": {
+			"firefly_joined": true
+		},
+		"items": [
+			"funky_hat"
+		]
+	}
+}

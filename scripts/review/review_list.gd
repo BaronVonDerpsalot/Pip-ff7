@@ -105,6 +105,21 @@ const DIVIDE_PLACES: Array = [
 	["lily pond", "the Lily Pond", 180.0, 56.0, 0.0],
 ]
 
+## How far a town's story can be set, by name: an item's `jump.needs`, and the "Story:" rows of an item's page in The Divide. Each is added to what the
+## item already sets, so an item names what it is about and no more. `heard`: talks had; `town`: what has happened there; `flags`: story flags.
+const ARRIVED: Array[String] = ["dv_arrive_sight", "dv_arrive", "dv_arrive_quarrel", "dv_arrive_after", "dv_tad_flypast"]
+const TAD_DOWN: Array[String] = ["dv_tolliver_gate", "dv_tad_runway", "dv_tad", "dv_tad_measure"]
+const BRIDGE: Array[String] = ["dv_tolliver_gate", "dv_tad_runway", "dv_tad", "dv_tad_measure", "dv_winch_empty", "dv_hold_found", "dv_drain", "dv_flood", "dv_gate_murk"]
+const STATES := {
+	"tad_home": {"say": "Tad is at his boat, garage open", "heard": TAD_DOWN, "flags": {"tad_measured": true}},
+	"cousins_met": {"say": "You've met both cousins (they can be raced for)", "heard": ["dv_tolliver_gate", "dv_archduke", "dv_duchess"], "flags": {}},
+	"evening": {"say": "Bridge down, dusk, cousins waiting on it", "heard": BRIDGE, "flags": {"divide_bridge": true, "tad_measured": true},
+			"town": {"has_drain": true, "has_flood": true, "has_hold": true, "owned_up": true, "drained": true, "flooded": true, "held": true, "done": true}},
+	"day_after": {"say": "Bridge down and Tad's first night slept", "heard": BRIDGE + ["dv_tad_evening", "dv_tad_whose_side", "dv_tad_fetches", "dv_tad_bed", "dv_tad_night_1"],
+			"flags": {"divide_bridge": true, "tad_measured": true, "tad_bed": true},
+			"town": {"has_drain": true, "has_flood": true, "has_hold": true, "owned_up": true, "drained": true, "flooded": true, "held": true, "done": true}},
+}
+
 enum Page { CLOSED, LIST, STOP, VERDICT, REASON, NOTE, COPIED, JOT }
 
 ## Tests point this somewhere else; "" finds the Pip FF7 folder (results_dir).
@@ -620,6 +635,7 @@ func jump(it: Dictionary, arrived := false) -> void:
 	var j: Dictionary = it.get("jump", {})
 	_at_jump = j
 	SaveGame.new_game()
+	j = with_needs(j)
 	_set_up(j)
 	_show_prompt()
 	var at: Array = j.get("at", [])
@@ -641,6 +657,42 @@ func jump(it: Dictionary, arrived := false) -> void:
 		_onto_open_ground(Vector2(at[0], at[1]))
 
 
+## `j` with every state in its "needs" written into its town, flags and district.
+static func with_needs(j: Dictionary) -> Dictionary:
+	if not j.has("needs"):
+		return j
+	var out := j.duplicate(true)
+	out["district"] = out.get("district", "divide")
+	var towns: Dictionary = out.get_or_add("towns", {})
+	var divide: Dictionary = towns.get_or_add("divide", {})
+	var heard: Dictionary = divide.get_or_add("heard", {})
+	var flags: Dictionary = out.get_or_add("flags", {})
+	var needs: Array = out["needs"]
+	if needs.size() > 0:
+		for id: String in ARRIVED:
+			heard[id] = 1
+	for need: String in needs:
+		var state: Dictionary = STATES.get(need, {})
+		for id: String in state.get("heard", []):
+			heard[id] = 1
+		for key: String in state.get("town", {}):
+			divide[key] = state["town"][key]
+		for flag: String in state.get("flags", {}):
+			if not flags.has(flag):   # an item that says otherwise about one keeps its say
+				flags[flag] = state["flags"][flag]
+	return out
+
+
+## Sets the story to `need` and goes back to the item's place.
+func switch_story(it: Dictionary, need: String) -> void:
+	var there := it.duplicate(true)
+	var j: Dictionary = there.get_or_add("jump", {})
+	var needs: Array = j.get_or_add("needs", [])
+	if not needs.has(need):
+		needs.append(need)
+	await jump(there)
+
+
 static func _set_up(j: Dictionary) -> void:
 	ViewPrefs.marsh_for_now = j.get("marsh_3d", false)
 	QuestNudge.focus.assign(_quests_of(j))
@@ -659,6 +711,9 @@ static func _set_up(j: Dictionary) -> void:
 	var towns: Dictionary = j.get("towns", {})   # how far a town's own story has got, as a save keeps it
 	for town: String in towns:
 		GameState.towns[town] = (towns[town] as Dictionary).duplicate(true)
+	for thing: String in j.get("items", []):   # what has to be in his bag, such as a hat
+		if not GameState.has_item(thing):
+			GameState.add_item(thing)
 	QuestLog.refresh(true)
 
 
@@ -925,6 +980,9 @@ func _open(which: Page) -> void:
 				_rows.append({"text": "Make it happen now", "note": "Sets it off, without waiting for chance.", "do": make_happen.bind(item)})
 			for place: Dictionary in places_in(item):
 				_rows.append({"text": "Teleport: %s" % place["say"], "note": look, "do": teleport.bind(item, place)})
+			if String((item.get("jump", {}) as Dictionary).get("scene", "")) == DIVIDE:
+				for need: String in STATES:
+					_rows.append({"text": "Story: %s" % STATES[need]["say"], "note": "Starts the item again with this already done.", "do": switch_story.bind(item, need)})
 			if there:
 				_rows.append({"text": "Put it down", "note": "Takes its card away, unjudged. It stays on the list.", "do": _drop})
 			_rows.append(_jot_row())
@@ -1298,15 +1356,29 @@ func _process(delta: float) -> void:
 	_prompt.visible = shows and _hold <= 0.0
 	if _prompt.visible:  # the text wraps a frame after it changes, so the corner is found again each time
 		_prompt.reset_size()
-		_prompt.position = _prompt.get_viewport_rect().size - _prompt.size - Vector2(20, 20)
+		var screen := _prompt.get_viewport_rect().size
+		var small := _fit(_prompt, screen.y - 40.0)
+		_prompt.position = screen - _prompt.size * small - Vector2(20, 20)
 		if _on_touch():
-			_prompt.position.x = (_prompt.get_viewport_rect().size.x - _prompt.size.x) * 0.5  # Talk and Fart have that corner
+			_prompt.position.x = (screen.x - _prompt.size.x * small) * 0.5  # Talk and Fart have that corner
+	if _window.visible:
+		_window.reset_size()
+		var screen := _window.get_viewport_rect().size
+		var small := _fit(_window, screen.y - 30.0)
+		_window.position = Vector2((screen.x - _window.size.x * small) * 0.5, clampf(60.0, 15.0, maxf(15.0, screen.y - 15.0 - _window.size.y * small)))
 	var was := _badge.visible
 	_badge.visible = on_title and page == Page.CLOSED and item.is_empty() and takes_r3()
 	if _badge.visible and not was:
 		var n := pending().size()
 		_badge.text = "V / R3: %d thing%s to review" % [n, "" if n == 1 else "s"]
 		_badge.visible = n > 0
+
+
+## Shrinks a sheet that is taller than `room`, so that none of it runs off the screen. Gives back the scale.
+static func _fit(panel: Control, room: float) -> float:
+	var small := minf(1.0, room / maxf(panel.size.y, 1.0))
+	panel.scale = Vector2.ONE * small
+	return small
 
 
 ## The next stop's sheet (step 1) or the last one's (step -1), round and round.
@@ -1333,6 +1405,8 @@ func _on_moved(dir: Vector2i, _repeated: bool) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if DialogueNotes.is_open():
+		return  # typing or picking a note on a line: V, U and the pad are its, not this list's
 	var pad := event as InputEventJoypadButton
 	if page == Page.CLOSED and event.is_action_pressed(HIDE_ACTION) and not event.is_echo() and not item.is_empty():
 		_card_off = not _card_off

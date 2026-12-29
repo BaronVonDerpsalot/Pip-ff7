@@ -61,3 +61,9 @@ Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|
 - **Handles go in one at a time** (2026-12-28): `put_drain/flood/hold`, `quest.unfitted()`. Drain still pulls with two in, or the third could never be uncovered.
 - **Checks for round two** (2026-12-28): `scratch/divide_round2/` has the causeway walk (`probe`), the two banks (`murk`, one case a run), the isles reached on foot (`isles`) and pictures of the bench and boards (`bench`).
 - **A talk with a camera angle per line** (2026-12-28): the bench's `BENCH_SHOTS` in `the_divide.gd`, set from `play`'s `on_line`, so adding a line means adding a shot. `folk.cinematic` hides the corner map and `folk.firefly_at` keeps her still. See every shot: `scratch/divide_round2/talk.tscn` (press with an `InputEventAction` for `talk`).
+
+## Where to go (TownGuide, THE-362)
+`DivideQuest.targets()` says where each step of `next_step()` is, and `TownGuide` draws it: a gold mark, an arrow ahead of Pip, the
+minimap and map, and the story's people by name on the map. **A new step needs its target**, in the same order of cases as its strip
+words. `hunt: true` is for a thing to find: the mark stands a few metres off it and goes once he is near, and Firefly glows from blue
+(cold) to red (hot). `side: true` is something he may do, never where the arrow points.

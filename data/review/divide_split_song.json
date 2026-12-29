@@ -7,7 +7,7 @@
 	"title": "The Divide's two banks have their own songs",
 	"look": [
 		"You start on the Archduke's bank, which is Indian now. Take the ferry or run round to the Duchess's, which is French. Right songs, right way round?",
-		"The change comes a few steps past the middle of the water, over three seconds. Too sudden, too slow?",
+		"The change comes a few steps past the middle: one song fades out, then the other fades in, and a line says whose side you are on. Better?",
 		"Talk to somebody, and stand by the jammed gate: the music should drop back, then sink into the murk."
 	],
 	"pr": 917,
@@ -35,6 +35,5 @@
 		}
 	},
 	"hint": "new music: French on the Duchess's bank, Indian on the Archduke's",
-	"rev": 2,
-	"parked": "waiting on a fix: gentler crossover, say which side"
+	"rev": 3
 }

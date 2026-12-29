@@ -79,6 +79,7 @@ var _layers: Array[AudioStreamPlayer] = []
 ## Web only: each stem's share in dB, from _apply.
 var _layer_db: Array[float] = []
 var _requested_fade := 0.0
+var _parted := false          ## the next change goes out, then in, with no overlap
 var _driven := false
 var _easing_home := false
 ## The set mood's crossfade, in music time.
@@ -214,7 +215,8 @@ func play_pool(paths: Array, odd := "", fade := 5.0) -> void:
 
 ## Goes over to another pool, for places Pip walks to and fro between (The Divide's banks). Each picks its song up where it
 ## left off, or going back would always be the same few bars. It ends a rest: the change is there to be heard. False when none is here.
-func swap_pool(paths: Array, fade := 3.0) -> bool:
+## `parted` lets the old song fade right out before the new one comes in: two different songs crossfaded are a mess.
+func swap_pool(paths: Array, fade := 3.0, parted := false) -> bool:
 	var here: Array[String] = []
 	for path: String in paths:
 		if FileAccess.file_exists(path):
@@ -229,6 +231,7 @@ func swap_pool(paths: Array, fade := 3.0) -> bool:
 	_pool = here
 	_pool_odd = ""
 	_pool_fade = float(ScreenMusic.data().get("fade_seconds", 5.0))
+	_parted = parted
 	var was: Dictionary = _left_at.get(str(here), {})
 	if was.is_empty() or not is_node_ready():
 		_pool_play(here.pick_random(), fade)
@@ -550,13 +553,18 @@ func _start(next: MusicTrack, fade: float) -> void:
 		_player.volume_db = SILENT_DB
 		# Equal power: the old one leaves as the new one arrives, with no dip between them. (Fading in dB leaves
 		# both near silent half way, which sounds like a cut.)
-		create_tween().tween_method(func(k: float) -> void: _fade_db = _gain_db(sin(k * PI / 2.0)), 0.0, 1.0, fade)
+		var span := fade * 0.5 if _parted else fade
+		var arrive := create_tween()
+		if _parted:
+			arrive.tween_interval(span)
+		arrive.tween_method(func(k: float) -> void: _fade_db = _gain_db(sin(k * PI / 2.0)), 0.0, 1.0, span)
 		var from := db_to_linear(old.volume_db)
 		var out := old.create_tween()
-		out.tween_method(func(k: float) -> void: old.volume_db = _gain_db(from * cos(k * PI / 2.0)), 0.0, 1.0, fade)
+		out.tween_method(func(k: float) -> void: old.volume_db = _gain_db(from * cos(k * PI / 2.0)), 0.0, 1.0, span)
 		out.tween_callback(old.queue_free)
 	elif old != null:
 		old.queue_free()
+	_parted = false
 	_player.play()
 	for p in _layers.slice(1):
 		p.play()
