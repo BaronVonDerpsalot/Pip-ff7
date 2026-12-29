@@ -44,6 +44,19 @@ func _ready() -> void:
 	await _shot(dir, "mini_moved")
 	var at: Vector3 = town.get("pip").position
 	_ok(hud.view.pip.distance_to(Vector2(at.x, at.z)) < 0.2, "it follows him, at %s" % hud.view.pip)
+	var was: bool = GameSettings.value("minimap_turns")
+	GameSettings.set_value("minimap_turns", true)
+	town.set("_yaw", float(town.get("_yaw")) + PI * 0.5)
+	await _frames(120)
+	var ahead := -(town.get("cam") as Camera3D).global_basis.z
+	var up := Vector2(ahead.x, ahead.z).normalized().rotated(hud.view.turn)
+	_ok(up.distance_to(Vector2.UP) < 0.05, "turning, the camera's way is up, at %s" % up)
+	var turned: float = hud.view.turn
+	(town.get("pip").get("look") as Node3D).rotate_y(PI * 0.5)
+	await _frames(30)
+	_ok(absf(angle_difference(turned, hud.view.turn)) < 0.02, "and Pip turning on the spot leaves the map still")
+	await _shot(dir, "turned")
+	GameSettings.set_value("minimap_turns", was)
 	var started := Time.get_ticks_msec()
 	(hud.data as TownMapData)._picture = null
 	(hud.data as TownMapData)._painted = null

@@ -45,9 +45,9 @@ func _process(delta: float) -> void:
 
 func _turn_map(delta: float) -> void:
 	var on: bool = GameSettings.value("minimap_turns")
-	var facing: float = (town.get("pip").get("look") as Node3D).rotation.y
-	# Pip faces (sin y, cos y) on the ground, so y - PI puts that at the top
-	var to := lerp_angle(view.turn, facing - PI, 1.0 - exp(-10.0 * delta)) if on else 0.0
+	var ahead := -(town.get("cam") as Camera3D).global_basis.z
+	# the camera looks along (sin y, cos y) on the ground, so y - PI puts that at the top
+	var to := lerp_angle(view.turn, atan2(ahead.x, ahead.z) - PI, 1.0 - exp(-10.0 * delta)) if on else 0.0
 	if on == view.heading_up and absf(angle_difference(view.turn, to)) < 0.001:
 		return
 	view.heading_up = on

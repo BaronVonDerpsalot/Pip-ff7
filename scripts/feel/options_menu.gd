@@ -263,7 +263,7 @@ func _main_rows() -> Array[Dictionary]:
 				"say": func() -> String: return GameSettings.PACE_HELP[GameSettings.value("battle_pace")]},
 		{"name": "Timing a fart", "kind": "pick", "names": GameSettings.FART_TAP_NAMES, "setting": "fart_tap", "hint": "",
 				"say": func() -> String: return GameSettings.FART_TAP_HELP[GameSettings.value("fart_tap")]},
-		_toggle("Turning minimap", "minimap_turns", "The little map turns as Pip does, so he always points up. Off keeps north at the top."),
+		_toggle("Turning minimap", "minimap_turns", "The little map turns as you do, so the way ahead is up. Off keeps north at the top."),
 	]
 	rows.append({"name": "Reset to defaults", "kind": "button", "hint": "Every option and control back as it was.",
 			"sure": "Every option and control goes back as it was. Press again to do it.",
