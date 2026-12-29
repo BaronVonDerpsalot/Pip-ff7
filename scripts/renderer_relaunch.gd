@@ -19,6 +19,66 @@ const SCENE_ARG := "--open-scene="
 const CARD_CHECK_SECONDS := 4.0
 
 
+# --- The phone's Vulkan try-out (THE-389) ---
+# A phone runs Compatibility (OpenGL). This starts the same app once in Godot's Mobile renderer, on Vulkan, through the
+# engine's arguments, so nothing is kept: opened from its icon, the game is on OpenGL again, with the same saves. Mobile,
+# not Forward+: it is the Vulkan renderer made for phone chips, with the same light and colour and far less to carry.
+
+const PHONE_VULKAN_ARGS: Array[String] = ["--rendering-method", "mobile", "--rendering-driver", "vulkan"]
+const TRIAL_PATH := "user://vulkan_trial.cfg"
+const TRIAL_SECONDS := 15.0   ## up this long on Vulkan, and it counts as having started
+
+
+static func on_vulkan() -> bool:
+	return RenderingServer.get_current_rendering_method() != "gl_compatibility"
+
+
+## The row in Options > Picture: across to the other renderer. A phone that can't start Vulkan gets OpenGL from Godot
+## itself (rendering_device/fallback_to_opengl3).
+static func swap_phone_renderer() -> void:
+	var to_vulkan := not on_vulkan()
+	_mark("asked" if to_vulkan else "")
+	OS.create_instance(PackedStringArray(PHONE_VULKAN_ARGS) if to_vulkan else PackedStringArray())
+
+
+## What a start makes of the mark left behind: {"back": go back to OpenGL now, "mark": what to leave, "failed": Vulkan
+## was asked for and didn't come}. Android can start the app again with the old arguments (from the recent apps list), so
+## a Vulkan start that never got as far as TRIAL_SECONDS isn't tried twice.
+static func trial_step(mark: String, vulkan: bool) -> Dictionary:
+	if not vulkan:
+		return {"back": false, "mark": "failed" if mark in ["asked", "starting", "failed"] else "", "failed": mark in ["asked", "starting", "failed"]}
+	if mark == "starting":
+		return {"back": true, "mark": "failed", "failed": true}
+	return {"back": false, "mark": "starting", "failed": false}
+
+
+static func phone_vulkan_failed() -> bool:
+	return _trial_mark() == "failed"
+
+
+static func _trial_mark() -> String:
+	var cfg := ConfigFile.new()
+	return String(cfg.get_value("trial", "mark", "")) if cfg.load(TRIAL_PATH) == OK else ""
+
+
+static func _mark(mark: String) -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("trial", "mark", mark)
+	if cfg.save(TRIAL_PATH) != OK:
+		push_warning("RendererRelaunch: couldn't save %s" % TRIAL_PATH)
+
+
+static func _guard_phone(tree: SceneTree) -> bool:
+	var step := trial_step(_trial_mark(), on_vulkan())
+	_mark(step["mark"])
+	if step["back"]:
+		OS.create_instance(PackedStringArray())
+		return true
+	if on_vulkan():
+		tree.create_timer(TRIAL_SECONDS, true, false, true).timeout.connect(_mark.bind(""))
+	return false
+
+
 ## True when a relaunch would change anything: a desktop build not already in Forward+.
 static func can_relaunch() -> bool:
 	if OS.has_feature("web") or OS.has_feature("mobile"):
@@ -89,6 +149,8 @@ static func driver_for(card: String, lost: Array) -> String:
 ## Compatibility; if it came up on the wrong driver, start again on the right one. True when it is restarting. The extra
 ## argument makes sure it can only happen once.
 static func apply_choice(tree: SceneTree) -> bool:
+	if OS.has_feature("android"):
+		return _guard_phone(tree)
 	if DisplayServer.get_name() == "headless" or OS.has_feature("web") or OS.has_feature("mobile"):
 		return false
 	if RenderingServer.get_current_rendering_method() != "forward_plus":
