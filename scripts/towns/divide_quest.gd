@@ -16,6 +16,8 @@ const ROD := Color("b08d4c")
 const MUDDY := Color("4d3b2a")
 
 const KEY := "divide"
+## What each handle is called in Pip's bag (lines/menu.cfg), for as long as he is carrying it.
+const IN_BAG := {"flood": "fishing_rod", "drain": "washing_prop", "hold": "muddy_handle"}
 
 # what has happened, as it is kept
 var has_drain := false               ## Nettle's prop
@@ -105,7 +107,19 @@ func _before_tad() -> void:
 	washed = 0
 
 
+## The bag holds the handles he has and hasn't put in a lever.
+func bag() -> void:
+	var carried := unfitted()
+	for id: String in IN_BAG:
+		var item: String = IN_BAG[id]
+		if carried.has(id) and not GameState.has_item(item):
+			GameState.add_item(item)
+		elif not carried.has(id):
+			GameState.remove_item(item, GameState.item_count(item))
+
+
 func keep() -> void:
+	bag()
 	if folk.quick or bool(town.get("_auto")):
 		return
 	var all := {"heard": folk.heard.duplicate()}
@@ -118,6 +132,8 @@ func keep() -> void:
 func forget() -> void:
 	tad.forget()
 	GameState.towns.erase(KEY)
+	for item: String in IN_BAG.values():
+		GameState.remove_item(item, GameState.item_count(item))
 
 
 # --- How far he has got -----------------------------------------------------------------------------------------------------------
@@ -317,6 +333,7 @@ func _build_strip() -> void:
 
 ## Puts every prop as the story has it.
 func _show() -> void:
+	bag()
 	for id: String in _sticks:
 		var pulled: bool = {"drain": drained, "flood": flooded, "hold": held}[id]
 		(_sticks[id] as Node3D).visible = pulled or bool({"drain": put_drain, "flood": put_flood, "hold": put_hold}[id])
@@ -473,6 +490,7 @@ func _pull_it_out() -> void:
 			t.tween_callback(func() -> void: _in_mud.visible = false)
 	await folk.play("dv_hold_found", tug)
 	has_hold = true
+	bag()
 	if not folk.heard.has("dv_tad_measure"):   # nobody can miss him
 		await tad.lands()
 		folk.talking = true
@@ -1091,9 +1109,11 @@ func check(ok: Callable) -> void:
 	_wipe()
 	has_flood = true
 	_show()
+	ok.call(Inventory.held_items().has("fishing_rod") and not GameState.has_item("washing_prop"), "the rod is in his bag")
 	ok.call(offer("levers") == "fit the handle", "with only the rod, the levers will take it")
 	await use("levers")
 	ok.call(put_flood and (_sticks["flood"] as Node3D).visible and not drained and not flooded and unfitted().is_empty(), "it goes in and stays, and nothing moves yet")
+	ok.call(not GameState.has_item("fishing_rod"), "and it is out of his bag once it is in the lever")
 	# a toot only wobbles the murk, and Tolliver's soup is what it takes
 	await folk.talk(folk.who("tolliver"))
 	has_drain = true
