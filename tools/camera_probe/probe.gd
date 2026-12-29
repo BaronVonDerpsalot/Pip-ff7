@@ -25,7 +25,7 @@ func _let_go() -> void:
 
 func _ready() -> void:
 	GameSettings.ensure()
-	var follow_was: bool = GameSettings.value("camera_follow")
+	var follow_was: int = GameSettings.value("camera_follow")
 	if "--wickwater" in OS.get_cmdline_user_args():
 		await _wickwater()
 		GameSettings.set_value("camera_follow", follow_was)
@@ -71,7 +71,7 @@ func _pace(seconds: float) -> float:
 
 
 func _sprint() -> void:
-	GameSettings.set_value("camera_follow", false)
+	GameSettings.set_value("camera_follow", 0)
 	_let_go()
 	Sprint.puff = 1.0
 	Sprint.blown = false
@@ -91,7 +91,7 @@ func _sprint() -> void:
 
 func _follow() -> void:
 	_let_go()
-	GameSettings.set_value("camera_follow", true)
+	GameSettings.set_value("camera_follow", 1)
 	var help := CamFollow.new()
 	var at := Vector3.ZERO
 	var yaw := 0.0   # behind a walk towards -z
@@ -99,6 +99,22 @@ func _follow() -> void:
 		at.x += 6.9 / 60.0
 		yaw = help.turn(yaw, at, 1.0 / 60.0)
 	_ok(yaw < -0.6 and yaw > -1.3, "walking across the picture, 3 s brings it round %.0f degrees" % rad_to_deg(-yaw))
+	var last := -yaw
+	for level: int in [2, 3]:
+		GameSettings.set_value("camera_follow", level)
+		var keener := CamFollow.new()
+		var from := Vector3.ZERO
+		var round_by := 0.0
+		for i in 60:
+			from.x += 6.9 / 60.0
+			round_by = keener.turn(round_by, from, 1.0 / 60.0)
+		var full := round_by
+		for i in 120:
+			from.x += 6.9 / 60.0
+			full = keener.turn(full, from, 1.0 / 60.0)
+		_ok(-full > last and -round_by > 0.3, "%s: %.0f degrees in 1 s, %.0f in 3 s" % [GameSettings.FOLLOW_NAMES[level], rad_to_deg(-round_by), rad_to_deg(-full)])
+		last = -full
+	GameSettings.set_value("camera_follow", 1)
 	help.looked()
 	var was := yaw
 	for i in 120:
@@ -112,7 +128,7 @@ func _follow() -> void:
 		at.z += 6.9 / 60.0
 		yaw = help.turn(yaw if i > 0 else 0.0, at, 1.0 / 60.0)
 	_ok(absf(yaw) < 0.01, "walking at the camera, it stays put: %.2f" % yaw)
-	GameSettings.set_value("camera_follow", false)
+	GameSettings.set_value("camera_follow", 0)
 	for i in 180:
 		at.x += 6.9 / 60.0
 		yaw = help.turn(yaw, at, 1.0 / 60.0)

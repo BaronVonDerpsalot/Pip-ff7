@@ -78,7 +78,8 @@ static var battle_pace := 0  # index into PACE_NAMES
 static var fart_tap := 0  # index into FART_TAP_NAMES
 static var fight_cards := {}  # the fight cards this player has had (Combat.first_time), so a run or a review that starts over doesn't show them again
 static var minimap_turns := false  # the minimap turns with Pip, so he always points up (off: north is up)
-static var camera_follow := true  # the camera eases round behind Pip as he walks (CamFollow)
+static var camera_follow := 2  # how keenly the camera comes round behind Pip as he walks (CamFollow): index into FOLLOW_NAMES
+const FOLLOW_NAMES: Array[String] = ["Off", "Gentle", "Firm", "Keen"]
 
 static var _loaded := false
 
@@ -163,7 +164,8 @@ static func ensure() -> void:
 		full_screen = _read(cfg, "display", "full_screen", full_screen)
 		easy_minigames = _read(cfg, "access", "easy_minigames", easy_minigames)
 		minimap_turns = _read(cfg, "access", "minimap_turns", minimap_turns)
-		camera_follow = _read(cfg, "access", "camera_follow", camera_follow)
+		# it was an on/off switch: somebody who had turned it off keeps it off
+		camera_follow = clampi(_read(cfg, "access", "follow_level", 2 if cfg.get_value("access", "camera_follow", true) else 0), 0, FOLLOW_NAMES.size() - 1)
 		battle_pace = clampi(_read(cfg, "access", "battle_pace", battle_pace), 0, PACE_NAMES.size() - 1)
 		fart_tap = clampi(_read(cfg, "access", "fart_tap", fart_tap), 0, FART_TAP_NAMES.size() - 1)
 		fight_cards = _read(cfg, "told", "fight_cards", fight_cards)
@@ -201,7 +203,7 @@ static func save() -> void:
 	cfg.set_value("display", "full_screen", full_screen)
 	cfg.set_value("access", "easy_minigames", easy_minigames)
 	cfg.set_value("access", "minimap_turns", minimap_turns)
-	cfg.set_value("access", "camera_follow", camera_follow)
+	cfg.set_value("access", "follow_level", camera_follow)
 	cfg.set_value("access", "battle_pace", battle_pace)
 	cfg.set_value("access", "fart_tap", fart_tap)
 	cfg.set_value("told", "fight_cards", fight_cards)
@@ -224,7 +226,7 @@ static func reset_all() -> void:
 	juicy_moves = true
 	reduce_flashing = false
 	easy_minigames = false
-	camera_follow = true
+	camera_follow = 2
 	minimap_turns = false
 	battle_pace = 0
 	fart_tap = 0
