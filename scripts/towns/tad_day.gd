@@ -787,7 +787,7 @@ func _bed() -> void:
 	await _outside()
 	room = null
 	_morning()
-	await quest.fade(0.0, 1.4)
+	await _wakes()
 
 
 ## The last picture of the day: his boat, dark mud, and one lit window. They can still be heard.
@@ -844,6 +844,56 @@ func _morning() -> void:
 	town.call("_follow", 1.0, true)
 	quest._show()
 	quest.keep()
+
+
+## Pip comes out of the dark doorway into the new day, and has a yawn and a stretch.
+func _wakes() -> void:
+	var hut: KartHut = (town.get("race") as KartTown)._hut
+	var pip: TownWalker = town.get("pip")
+	var anim: AnimationPlayer = town.get("_anim")
+	var model := anim.get_parent() as Node3D
+	var held: bool = folk.talking
+	folk.talking = true   # his feet are ours until he has finished
+	var end := pip.position
+	var start := hut.global_transform * KartHut.DOORWAY
+	start.y = end.y
+	var way := end - start
+	way.y = 0.0
+	pip.put(start)
+	_turn(Vector2(end.x + way.x, end.z + way.z))
+	var dark := StandardMaterial3D.new()   # the inside of the boat, still on him
+	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dark.albedo_color = Color.BLACK
+	var had := {}
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		had[part] = part.material_overlay
+		part.material_overlay = dark
+	var side := hut.global_basis.x
+	_film(end + hut.global_basis.z * 4.6 + side * 1.6 + Vector3.UP * 1.7, start.lerp(end, 0.6) + Vector3.UP * 0.8, 40.0)
+	quest.fade(0.0, 1.2)
+	await quest._wait(0.6)
+	town.set("_gait", "pip_idle")
+	var pace := way.length() / 1.8
+	anim.play("pip_walk")
+	anim.speed_scale = PipLoops.pace("pip_walk", pace / model.global_basis.get_scale().x)
+	var walk := create_tween().set_parallel()
+	walk.tween_property(pip, "position", end, 1.8)
+	walk.tween_property(dark, "albedo_color:a", 0.0, 1.3).set_delay(0.4)
+	await walk.finished
+	for part: MeshInstance3D in had:
+		part.material_overlay = had[part]
+	pip.put(end)
+	anim.speed_scale = 1.0
+	anim.play("pip_idle")
+	_face.fidgets = true
+	_face.wander = true
+	await quest._wait(0.4)
+	_face.yawn()
+	await quest._wait(2.9)
+	folk.film = []
+	folk.talking = held
+	town.call("_follow", 1.0, true)
 
 
 func race_day(on: bool) -> void:

@@ -17,6 +17,7 @@ const MOODS := {
 	&"surprised": {"jaw": 15.0, "corner": Vector3(-0.05, 0.0, -0.01), "brow": 0.09, "lid_up": -0.12, "lid_low": -0.1, "nod": -5.0},
 	&"sad": {"corner": Vector3(0.015, 0.0, -0.06), "lip": 0.045, "brow": 0.03, "brow_turn": -24.0, "lid_up": 0.3, "nod": 9.0, "tilt": 3.0},
 	&"angry": {"corner": Vector3(-0.01, 0.0, -0.05), "lip": 0.035, "brow": -0.015, "brow_turn": 38.0, "lid_up": 0.3, "lid_low": 0.25, "nod": 7.0},
+	&"yawn": {"jaw": 17.0, "corner": Vector3(-0.045, 0.0, -0.01), "brow": 0.08, "lid_up": 0.92, "lid_low": 0.5},
 	&"puffed": {"jaw": 8.0, "corner": Vector3(0.035, 0.0, 0.035), "lid_low": 0.25, "brow": 0.05},
 	&"blow": {"jaw": 5.0, "corner": Vector3(-0.085, 0.03, 0.0), "brow": 0.03},
 	&"cheeky": {"jaw": 2.0, "corner": Vector3(0.03, 0.0, 0.025), "smirk": 0.045, "quirk": 0.075, "lid_up": 0.24, "lid_low": 0.35, "tilt": 7.0},
@@ -105,6 +106,13 @@ static func keep_still() -> void:
 static func of(model: Node) -> PipFace:
 	var found := model.find_children("*", "PipFace", true, false) if model != null else []
 	return found[0] as PipFace if not found.is_empty() else null
+
+
+## A big yawn and a stretch, while he stands: first thing in the morning.
+func yawn() -> void:
+	_pose.play(&"stretch")
+	_fidget_in = FIDGET_EVERY.y
+	flash(&"yawn", 1.9)
 
 
 ## A look that passes over his face for a moment, whatever his mood.
