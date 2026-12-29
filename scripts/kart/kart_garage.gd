@@ -52,6 +52,7 @@ var _says := false
 var _aim: Array[Vector3] = []        ## a talk about something in the room: where the camera stands, and what it looks at
 var _cloud: CPUParticles3D
 var _nav := MenuNav.new()
+var dusk := false             ## the light has gone outside. Set before it is in the scene
 var _window: UIWindow
 var _caption: UIWindow
 var _words: Label
@@ -453,6 +454,8 @@ func _build_world() -> void:
 	home = TadHome.new()
 	_world.add_child(home)
 	home.make_bed(shelf_so_far())
+	if dusk:
+		home.dusk()
 	_cam = Camera3D.new()
 	_cam.fov = 50.0
 	_world.add_child(_cam)

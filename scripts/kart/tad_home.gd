@@ -101,6 +101,18 @@ func _process(delta: float) -> void:
 	_stove.light_energy = (0.55 if dark else 0.0) * flicker
 
 
+## The doors still open and the lamps lit, on the evening outside (TownDusk's "dusk").
+func dusk() -> void:
+	night(false)
+	lamp = 0.7
+	_env.background_color = Color("f2a878")
+	_env.ambient_light_color = Color("d3b3c0")
+	_sun.light_color = Color("ffb486")
+	_sun.light_energy *= 0.8
+	_outside.albedo_color = Color(0.93, 0.62, 0.55)
+	_process(0.0)
+
+
 ## Where Tad's hips go when he sits in his chair (Tad.sit), leaning back a little.
 func chair_seat() -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, CHAIR_TURN) * Basis(Vector3.RIGHT, -0.10), CHAIR_AT + Basis(Vector3.UP, CHAIR_TURN) * Vector3(0, 0.73, -0.04))

@@ -48,6 +48,7 @@ Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|
 - **Show what they talk about** (2026-12-28): the arrival named the gate and the mud over a shot of Pip, and the user couldn't follow it. `_look_out` points the camera at a place.
 - **A shot is staged on the start of its line** (2026-12-28): `tad_day.gd` compares `text.begins_with(...)`, so rewording a first few words loses the camera move, quietly.
 - **Frame talkers 10% high** (2026-12-28): the dialogue box covers the bottom quarter, and hid Tad's beak. `_cut` does it for you.
+- **Stars and the garage at dusk** (THE-376): the stars are in `look3d_sky_anime.gdshader`, behind `stars`, which only `TownDusk` turns up, so Wickwater's sky never draws them. `KartTown` asks the town `is_evening()` and `TadHome.dusk()` lights the garage to match. Pictures: `scratch/tad_day/scenes.tscn -- --out=<dir> night|gardusk`.
 - **Night is low light, not a dark sheet** (2026-12-28): multiplying the whole picture down turned Tad's lit window blue. `TownDusk` lowers the sun and the air instead.
 - **The town's water has holes where there's land** (2026-12-27): raising `_water` over a building showed nothing. The washing game has a sheet of its own.
 - **Anything to find on a building's front goes outside the rail and unshaded** (2026-12-27): behind the rail, washing was lost among forty painted doors.

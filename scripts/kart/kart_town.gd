@@ -106,6 +106,7 @@ func open_garage(then := Callable()) -> void:
 	building = KartGarage.new()
 	if town.has_method("tad_not_yet"):
 		building.not_yet = town.call("tad_not_yet")
+	building.dusk = town.has_method("is_evening") and bool(town.call("is_evening"))
 	add_child(building)
 	building.closed.connect(func() -> void:
 		building.queue_free()
