@@ -84,7 +84,7 @@ Settled with the user on 2026-12-28. The picture is a flat sketch for shape and 
 - ✓ **A day ends when Pip goes home to bed, never on a clock.** Finishing the day's main quests makes home available, and she goes when she's ready.
 - **New: the lamp in Tad's window tells her.** The light moves on a little with each quest, the way it already does in Wickwater, and after the last one it's evening and the lamp is lit.
 - **New: the next main quest opens in the morning,** so she can't miss a night by accident.
-- **New: two quests on one day can be done in either order.** The halfway path, the Floating Market, the Sunken Quarter, Cypress Banks and any more races fit on any day.
+- **New: two quests on one day can be done in either order.** The halfway path, the Floating Market, Cypress Banks and any more races fit on any day. The Sunken Quarter opens once the bell turns the tide, from Day 4 (2026-12-29, `tidesend-districts.md`).
 - **New: each night is about a minute,** and Pip can come back and rest his eyes at any other time.
 
 ### Two things this changes
