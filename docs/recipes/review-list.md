@@ -113,6 +113,10 @@ The game writes `Pip FF7/review-results/results.md` (and `results.json`, and a s
 next to the repo and never in git. Run from the editor or `builds/windows/`, it finds that folder; a copy run from
 anywhere else writes to `%APPDATA%/Godot/app_userdata/Pip FF7/review/`.
 
+**Write a note** (on the list, a spot's sheet and an item's sheet) takes a thought that belongs to no number. It is saved
+with where he was, in `notes.json` and under "Notes" in `results.md`, and copied under `NOTES:`. File each like a General
+note (`review-call.md`): on the card it plainly belongs to, or on the board.
+
 A phone keeps them where nothing else can read them: **Copy my reviews**, near the foot of the list, copies every
 verdict and every note on a line (`dialogue-notes.md`) as text to paste into the project chat. Notes copied before are
 marked, never left out. Screenshots stay behind, and the text says which verdicts have one. While an item is in hand, the
