@@ -111,8 +111,14 @@ func _light() -> void:
 func _stand_houses() -> PlankHouses:
 	var kit := PlankHouses.new(ground, PlankHouses.KIT, {"tide_mark": TIDE_MARK}.merged(_house_rules()))
 	_boards = PlankWays.new(ground, kit.rows)
+	_boards.gaps = _rail_gaps()
 	dressing = TownDressing.new(ground, kit, _dressing_rules())
 	return kit
+
+
+## Where this district's rails are open (PlankWays.gaps).
+func _rail_gaps() -> PackedVector3Array:
+	return PackedVector3Array()
 
 
 func _build_pip() -> void:

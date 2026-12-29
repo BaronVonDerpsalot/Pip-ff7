@@ -1,12 +1,12 @@
 {
 	"no": 225,
-	"rev": 3,
+	"rev": 4,
 	"who": "me",
 	"stop": "divide_race",
 	"first": 10,
 	"title": "The kart race in The Divide",
 	"look": [
-		"Hop into a drift. Does it keep to the side you picked while you hold it, with the stick only tightening or loosening the arc? Can you hop early and pick the side late?",
+		"Hop into a drift. Full stick away should now be straight ahead, full stick in a tight corner, and it should never swing the other way, even off a wall.",
 		"Is the tiny fart on each hop small enough, and does it stay funny over three laps?"
 	],
 	"pr": 793,
@@ -37,6 +37,5 @@
 			"tad_garage": true,
 			"tad_seat": true
 		}
-	},
-	"parked": "waiting on a fix: drift arc from straight to tight, no direction change mid drift"
+	}
 }

@@ -443,6 +443,11 @@ func _stand_houses() -> PlankHouses:
 	return kit
 
 
+## Off the causeway onto the grass, for Tad's garage and Posy's cart.
+func _rail_gaps() -> PackedVector3Array:
+	return PackedVector3Array([Vector3(30.5, 222.3, 3.2)])
+
+
 ## Where the gate's two halves are hinged: the last dry spot on each side of the harbour mouth.
 func _find_hinges() -> Array[Dictionary]:
 	if not _hinges.is_empty():

@@ -61,7 +61,8 @@ var _talk_left := 0.0
 ## The rivals' share of their pace as the racing opens up (docs/plans/tidesend-racing.md).
 const FOR_FUN := 0.86        ## a race for fun, for good: steering alone wins it
 const IT_COUNTS := 0.94      ## for a cousin, before the hop
-const PRACTISED := 0.98      ## for a cousin, once he can hop
+const PRACTISED := 0.98      ## for a cousin, once he can hop: his own side's driver
+const HOPELESS := 1.2        ## and the other side's: they have practised, and only Tad can help now
 var tad_home := false        ## there is a Tad at home to have watched
 const NO_SIDE := Color(0.73, 0.70, 0.64)   ## the flag of somebody racing for nobody
 var _charge_fill: ColorRect
@@ -217,6 +218,18 @@ func rival_share() -> float:
 	return IT_COUNTS if not drifts else PRACTISED if not farts else 1.0
 
 
+## His cousin's opponents once they've practised and before Tad fits the engine (the user, 2026-12-29: that race
+## should be hopeless): flat out, never easing off for him, on easy too.
+func pace_of(r: Racer, lead: float, easy: bool) -> float:
+	if hopeless_for(r):
+		return float(r.who.get("pace", 1.0)) * HOPELESS
+	return r.driver.pace(lead, easy) * rival_share()
+
+
+func hopeless_for(r: Racer) -> bool:
+	return racers[0].side != "" and drifts and not farts and not mates(r.side, racers[0].side)
+
+
 ## On the grid: whoever changes sides explains himself when Pip has, or else somebody with a score to settle, or anybody.
 func _first_words() -> void:
 	var me := racers[0]
@@ -314,7 +327,7 @@ func _others(dt: float) -> void:
 		r.driver.steer = move_toward(r.driver.steer, h["steer"], dt * 7.0)
 		if h["fart"] and farts:
 			r.body.fart()
-		r.body.pace *= r.driver.pace(lead, easy) * rival_share() if r.ended <= 0.0 else 0.6
+		r.body.pace *= pace_of(r, lead, easy) if r.ended <= 0.0 else 0.6
 		var before := r.body.course.round_at(r.body.s)
 		r.body.step(dt, h["go"], h["brake"], r.driver.steer, h["drift"])
 		r.gone += wrapf(r.body.course.round_at(r.body.s) - before, -course.length * 0.5, course.length * 0.5)

@@ -219,9 +219,10 @@ func _bot_boost() -> String:
 
 func _bot_holds() -> bool:
 	var big := _bot_boost() == "big"
-	if body.winding:
-		return body.windup < (0.95 if big else 0.08)
-	return body.boost <= 0.0 and body.tank > (0.6 if big else 0.35) and course.bend_ahead(body.s, 30.0 if big else 26.0) < 0.05
+	if body.winding:   # never longer than the tank allows: windup stops there
+		var room := clampf((body.tank - KartBody.WIND_COST[0]) / (KartBody.WIND_COST[1] - KartBody.WIND_COST[0]), 0.0, 1.0)
+		return body.windup < minf(0.95 if big else 0.08, room - 0.01)
+	return body.boost <= 0.0 and body.tank > (0.85 if big else 0.35) and course.bend_ahead(body.s, 30.0 if big else 26.0) < 0.05
 
 
 func _countdown(delta: float) -> void:
@@ -523,10 +524,10 @@ func _build_hud() -> void:
 	_tank_fill.size = Vector2(0, 30)
 	_hud.add_child(_tank_fill)
 	_tank_fill.visible = farts
-	for i in [1, 2]:
+	for i in [1, 2]:   # three sections
 		var mark := ColorRect.new()
 		mark.color = Color(0, 0, 0, 0.55)
-		mark.position = Vector2(762 + 396.0 * KartBody.BOOST_COST * i, 972)
+		mark.position = Vector2(762 + 396.0 * i / 3.0, 972)
 		mark.size = Vector2(4, 30)
 		_hud.add_child(mark)
 		mark.visible = farts
