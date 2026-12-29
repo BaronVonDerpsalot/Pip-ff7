@@ -4,6 +4,8 @@ Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page
 
 **In one line:** two frog cousins won't share the water, so the harbour gate stays shut and the town stays in two halves, until Pip turns the gate into a bridge.
 
+**Not closed** (the user, 2026-12-28, DECISIONS): the rest of Tidesend gets built out first. The Divide stays open for more side quests, story and things in the cave or on the cliff, not yet decided.
+
 ## The place
 - ✓ A crooked horseshoe of plank houses round a harbour. Pip arrives at one tip. The tide is stuck because murk has jammed the gate.
 - ✓ **Archduke Croaksworth** has the west bank, where the boats sit on mud. **Grand Duchess Spawnbury** has the east bank, where the water won't leave. Each says they outrank the other, and that the water is theirs.

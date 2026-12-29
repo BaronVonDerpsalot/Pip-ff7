@@ -89,6 +89,10 @@ says steps can overlap. Anything over one session inside a step is still cut int
 - **Gate:** `--check` passes, and the user has walked it on the PC and the phone.
 
 ### 5. Finish that district, as the one the rest copy
+"Finish" and "ready to copy" mean that the things the rest will share are solid: joins, people, quests, speed on the phone.
+They don't close the district. It stays open for more side quests, story and places such as a cave or a cliff, added once the
+rest of the town gives a feel for the room there is (the user, 2026-12-28, DECISIONS).
+
 Everything in it, to the standard Christine would get. The order The Divide took, each piece its own thread:
 1. **Houses and props:** the kit, then the budget. For Tidesend's phone copy, the busiest view stays near 2 million triangles. People cost more than
    buildings there (`plank-kit.md`, "What a phone takes").
@@ -120,6 +124,9 @@ missing: a reason to do them, givers who look different from everybody else, and
   - The agreed plan for all three: `../plans/side-quests.md` (THE-379).
 
 ### 6. The rest of the town, grey and joined up
+The order from here (the coordinator's reading of the same line): one play-through of the first district by the user, then all
+the other districts in grey and joined up, then the main story roughly from start to end, then the extras wherever there's room.
+
 - Draw and walk the other districts (steps 3 and 4), all of them grey before any more are dressed, so the walks across town are known.
 - **Join each district to the last as it is drawn** (`district-joins.md`): an exit on opposite sides, a row in `joins.json`, and Pip walks through a pass between
   them with no loading screen. Put the exits on the map with that in mind in step 3. Never copy a town's script.
