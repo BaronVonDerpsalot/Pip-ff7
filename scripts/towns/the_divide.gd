@@ -30,7 +30,8 @@ const BENCH_HIGH := 0.5                ## its seat over the ground, and how far 
 const BENCH_EDGE := 0.3
 var _hinges: Array[Dictionary] = []  ## {foot, dir, swing, arm, ropes, big}
 var _wheel: Node3D
-var _jars: Array[Node3D] = []
+var _jars: Array = []                ## per half of the gate: its dull, lit and glow MultiMeshInstance3Ds
+var _lit_steps := 12                 ## how many pairs of jars across the bridge are lit, once it is down
 var _murk: Node3D
 var _unlit: ShaderMaterial
 var folk: DivideFolk                 ## the people (THE-356)
@@ -533,25 +534,44 @@ func _build_gate() -> void:
 	_set_gate(1.0 if ground.freed else 0.0)
 
 
-## Jars along both rails, dull until it is down, and then a string of lights over the water.
+## Jars along both rails, dull until it is down, and then a string of lights over the water. Each half keeps three sets of six pairs: dull
+## glass, lit glass and glows. The last two are in order across the bridge and the dull ones against it, so showing the first few of each
+## lights the pairs one after another from one bank to the other.
 func _hang_jars(swing: Node3D, big: float) -> void:
 	var glow := PlankHouses.halo()
-	for part in 2:   # the jars, then their light
+	var far := not _jars.is_empty()   # the second half, which is crossed from its tip back to its hinge
+	var half: Array[MultiMeshInstance3D] = []
+	for part in 3:   # dull, lit, glow
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = _houses.mesh("jar_lamp") if part == 0 else glow
+		mm.mesh = glow if part == 2 else _houses.mesh("jar_lamp")
 		mm.instance_count = 12
 		for i in 12:
-			var x := (1.6 + (i / 2) * (LEAF - 3.0) / 5.0) * big
+			var pair := 5 - i / 2 if far else i / 2
+			var x := (1.6 + pair * (LEAF - 3.0) / 5.0) * big
 			var at := Vector3(x, 1.72 + 0.7 * sin(minf(x / LEAF / big, 1.0) * PI * 0.5), (5.05 if i % 2 == 0 else -5.05))
-			mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * (1.9 if part == 0 else 1.0)), at + Vector3.DOWN * 0.45 * part))
+			mm.set_instance_transform(11 - i if part == 0 else i,
+					Transform3D(Basis().scaled(Vector3.ONE * (1.0 if part == 2 else 1.9)), at + Vector3.DOWN * (0.45 if part == 2 else 0.0)))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if part == 0:
 			mmi.material_override = _unlit
 		swing.add_child(mmi)
-		_jars.append(mmi)
+		half.append(mmi)
+	_jars.append(half)
+
+
+## Lights the first `steps` pairs of jars, counting across the bridge (12 is all of them).
+func _show_jars(steps: int) -> void:
+	for h in _jars.size():
+		var half: Array[MultiMeshInstance3D] = _jars[h]
+		var lit := clampi(steps - h * 6, 0, 6) * 2
+		half[0].multimesh.visible_instance_count = 12 - lit
+		for part in [1, 2]:
+			half[part].multimesh.visible_instance_count = lit
+			if lit > 0:
+				half[part].material_override = _houses.paint("grey") if part == 1 else null
 
 
 ## What has jammed it: murk, grown over both hinges. The quest farts it off; here it goes when the gate does.
@@ -624,17 +644,19 @@ func murk_blows_off(secs: float) -> void:
 		t.parallel().tween_property(ball, "scale", Vector3.ONE * 0.05, secs * 0.6).set_ease(Tween.EASE_IN)
 
 
-## All along the bridge, one after another, from both ends.
+## All along the bridge, one pair of jars after another, from one bank to the other. It waits for the gate to finish falling.
 func light_up(secs: float) -> void:
 	_dark = false
-	_set_gate(_down)
 	if _auto:
+		_set_gate(_down)
 		return
-	for i in _jars.size():
-		if i % 2 == 1:
-			var mm := (_jars[i] as MultiMeshInstance3D).multimesh
-			mm.visible_instance_count = 0
-			create_tween().tween_property(mm, "visible_instance_count", mm.instance_count, secs)
+	_lit_steps = 0
+	_set_gate(_down)
+	while _riding:
+		await get_tree().process_frame
+	create_tween().tween_method(func(v: float) -> void:
+		_lit_steps = ceili(v)
+		_show_jars(_lit_steps), 0.0, 12.0, secs)
 
 
 ## The gate, from jammed (0) to flat (1), with its ropes, its wheel and its lights.
@@ -650,10 +672,5 @@ func _set_gate(t: float) -> void:
 			var rope: MeshInstance3D = h["ropes"][k]
 			rope.global_transform = Transform3D(Basis.looking_at(tip - arm, Vector3.UP).scaled_local(Vector3(1, 1, arm.distance_to(tip))), (arm + tip) * 0.5)
 	_wheel.rotation.z = -t * 5.0
-	var lit := t > 0.97 and not _dark
-	for i in _jars.size():
-		if i % 2 == 0:
-			(_jars[i] as MultiMeshInstance3D).material_override = _houses.paint("grey") if lit else _unlit
-		else:
-			_jars[i].visible = lit
+	_show_jars(_lit_steps if t > 0.97 and not _dark else 0)
 	_murk.visible = t < 0.05
