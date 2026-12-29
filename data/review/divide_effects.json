@@ -5,7 +5,7 @@
 	"stop": "divide_town",
 	"title": "The Divide's four light effects, each with a switch",
 	"look": [
-		"Open the debug menu, Light, sky and fog. Under The Divide's effects there are four switches. Turn each off and on where you can see it.",
+		"Open the debug menu (on the phone, the Debug button under Menu), then Light, sky and fog. Under The Divide's effects there are four switches. Turn each off and on where you can see it.",
 		"Wobbly water light: look down into the waterfall's pool, then go into the cave beside it and look at the walls.",
 		"Light shafts: walk through that cave. Do the beams pass for real light, and are there enough of them, or too many?",
 		"Sun through leaves: walk towards the sun, with trees, washing or lily pads in front of you. Too green, or just right?",
