@@ -163,6 +163,16 @@ Tad: ...Better out than in.
 Pip [happy]: It runs on FARTS!
 Tad: I'd have got there.
 
+== dv_tad_seat_hold
+# Straight after dv_tad_seat, with Pip back at the wheel. Holding one in makes a bigger boost, and he can hardly steer while he does it, because
+# he's concentrating (the user, 2026-12-29). It waits for the kart to work that way.
+Tad: Now, you can save it up. The longer you hold it in, the harder she'll go.
+Pip [happy]: I can hold it in for AGES!
+(Pip holds it in. He goes very quiet. His eyes cross.)
+Firefly: Pip, you've stopped steering.
+Pip [worried]: I can't do BOTH!
+Tad: No, sir. It takes a fella's whole attention. So hold it where the road's straight, and let it go before the bend.
+
 == dv_tad_seat_again
 Tad: We have discussed the ventilation.
 
