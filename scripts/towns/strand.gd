@@ -343,6 +343,8 @@ func _check_sea() -> void:
 			was = _here()
 			if Engine.get_physics_frames() % 2 == 0:
 				await get_tree().physics_frame
+				if not is_inside_tree():
+					return
 		_ok(ground.can_walk(_here()) and pip.position.y > ground.level - 0.35 and jump < 0.5, "caught at %s, the tide walks him to %s, %.1f m at most at once" % [spot, _here().round(), jump])
 
 

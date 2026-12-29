@@ -2213,7 +2213,7 @@ func _flash_help(line: String) -> void:
 ## Shows whichever windows the menu state calls for, with the cursor and the help line.
 func _show_menus() -> void:
 	var picking_from_list := menu == Menu.FARTS or menu == Menu.ITEMS or menu == Menu.FIREFLY
-	var pip_window := menu == Menu.COMMANDS or menu == Menu.FARTS or menu == Menu.ITEMS
+	var pip_window := menu == Menu.COMMANDS or menu == Menu.FARTS   # the items' names are long: their list takes its room
 	_cmd_win.visible = pip_window or (menu == Menu.TARGET and false)
 	_list_win.visible = picking_from_list
 	_foe_win.visible = menu == Menu.NONE or menu == Menu.TARGET
@@ -2300,7 +2300,10 @@ func _show_menus() -> void:
 		_list_costs[i].add_theme_color_override("font_color", c)
 	# The list grows upward from the bottom of the screen, .
 	var tall := 34.0 + shown * ROW
-	_list_win.position.x = 36.0 if menu == Menu.FIREFLY else 366.0
+	_list_win.position.x = 366.0 if menu == Menu.FARTS else 36.0
+	_list_win.size.x = 408.0 if menu == Menu.FARTS else 600.0
+	for cost in _list_costs:
+		cost.position.x = _list_win.size.x - 196.0
 	_list_win.position.y = 1025.0 - tall
 	_list_win.size.y = tall
 	_list_win.queue_redraw()

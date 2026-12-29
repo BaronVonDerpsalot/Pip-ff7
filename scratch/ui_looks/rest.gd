@@ -39,6 +39,8 @@ func _run() -> void:
 	for s: Dictionary in BattleData.statuses():
 		told[s["id"]] = true
 	GameState.set_flag("battle_told", told)
+	for it: Dictionary in BattleData.items():
+		Combat.add_item(it["id"], 2)
 	Combat.group = "road_bloblings"
 	var fight := (load(Combat.TURN_SCENE) as PackedScene).instantiate() as TurnFight
 	add_child(fight)
@@ -47,6 +49,9 @@ func _run() -> void:
 	fight.menu = TurnFight.Menu.FARTS
 	fight._show_menus()
 	await _snap("fight_farts")
+	fight.menu = TurnFight.Menu.ITEMS
+	fight._show_menus()
+	await _snap("fight_items")
 	fight.menu = TurnFight.Menu.TARGET
 	fight._show_menus()
 	await _snap("fight_target")
