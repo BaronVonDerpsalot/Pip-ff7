@@ -2,21 +2,18 @@
 	"parked": "waiting on a fix: tree trunks still popping in along the bank",
 	"no": 248,
 	"ask": "divide",
-	"hint": "grass, houses, waterfall, signs and the clear blue sky",
+	"hint": "do the tree trunks along the bank still pop in?",
 	"who": "me",
 	"stop": "divide_town",
 	"title": "The Divide, richer: grass, houses, waterfall and signs",
 	"look": [
-		"Walk the harbour front and look far ahead. Does anything still pop in, and is the grass thick enough and far enough?",
-		"The clear haze, blue sky and paper grain are now always on, here and on the road. Is it the look you liked?",
-		"Look along any row of houses. Do they still read as the same building twice? Is any one too shabby or too patchy?",
-		"Go to the waterfall at the top of town. Does it have enough body, and is the splash, the mist and the rings on the pool right?",
-		"Read a few signs: road names, Posy's cart, the boards people have put up. Are the letters fancy enough, and still easy to read?"
+		"Walk along the bank and watch the tall cypresses ahead. Beyond 45 metres they had leaves and no trunk; now the trunk is always there. Does anything still pop in?"
 	],
 	"card": "THE-358",
 	"added": "2026-12-28",
-	"order": 22,
+	"order": 2,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn"
-	}
+	},
+	"rev": 2
 }
