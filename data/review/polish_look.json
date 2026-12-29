@@ -1,0 +1,41 @@
+{
+	"no": 263,
+	"who": "me",
+	"ask": "divide",
+	"hint": "the look has passed; this is its sounds, and whatever is left",
+	"stop": "divide_town",
+	"title": "Polish: The Divide's sounds by the water, and anything left in its look",
+	"look": [
+		"Stand by the harbour with the sound up: lapping water, creaking wood, the tide bell. Too loud, too quiet, or right?",
+		"Walk over shell, boards and mud. Do you miss a different footstep on each?",
+		"It is always a misty morning here, apart from Tad's evening. Would you like other times of day or weather? If nothing else bothers you, say good and the card closes."
+	],
+	"card": "THE-358",
+	"added": "2026-12-29",
+	"order": -60,
+	"new": true,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			39.5,
+			193.7
+		],
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_runway": 1,
+					"dv_tad": 1,
+					"dv_tad_measure": 1
+				}
+			}
+		},
+		"told": true
+	}
+}
