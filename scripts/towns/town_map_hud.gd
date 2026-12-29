@@ -26,7 +26,8 @@ func active() -> bool:
 	if whole != null and whole.get("here") != null and whole.get("here") != town:
 		return false
 	var cam := town.get("cam") as Camera3D
-	return not bool(town.get("asleep")) and not bool(town.get("held")) and cam != null and cam.current
+	var folk := town.get("folk") as TownFolk   # no corner map over a scene that is framing itself
+	return not bool(town.get("asleep")) and not bool(town.get("held")) and cam != null and cam.current and not (folk != null and folk.cinematic)
 
 
 func _process(delta: float) -> void:

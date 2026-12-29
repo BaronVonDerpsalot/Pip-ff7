@@ -23,6 +23,8 @@ var town: Node3D             ## the scene (grey_town.gd)
 var lines := ""              ## the file of conversations
 var react := NpcReact.new()
 var firefly: Firefly3D
+var cinematic := false             ## a scene is framing its own shots: the corner map stays out of them
+var firefly_at := Vector3.INF        ## where a scene wants her to hover, instead of at his shoulder
 var talking := false
 var away := false            ## race day: nobody is out
 var view: Array[Vector3] = []   ## where the camera stands and what it looks at, while somebody talks. Empty: it follows Pip
@@ -232,7 +234,7 @@ func tick(delta: float, cam: Camera3D, pip: Vector3) -> void:
 		var right := (view[1] - view[0]).cross(Vector3.UP).normalized()
 		side = right * (0.85 if right.dot(pip - view[1]) > 0.0 else -0.85) + Vector3.UP * 1.25
 	firefly.visible = not alone
-	firefly.fly_to(pip + side, delta, 5.0)
+	firefly.fly_to(firefly_at if firefly_at != Vector3.INF else pip + side, delta, 5.0)
 
 
 func _go_on(n: Dictionary) -> void:
