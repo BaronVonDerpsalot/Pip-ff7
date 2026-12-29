@@ -295,12 +295,147 @@ def c_fight():
     return b
 
 
+# --- Round two, glass and wood married: 4 Lantern window (blue glass in wooden frames, notes on paper) -------------
+
+D_FONTS = "family=Alegreya:wght@500;700&amp;family=Alegreya+Sans:wght@500;700&amp;family=Macondo&amp;family=Uncial+Antiqua"
+D_ROOT = "background:#141a36;font-family:'Alegreya Sans',sans-serif;font-weight:500;"
+READ = "font-family:Alegreya,serif;"
+
+
+def pane(name, x, y, w, h, t=46):
+    """A sheet of blue glass, lit from the top left, in a wooden frame."""
+    glass = at(x + t * .6, y + t * .6, w - t * 1.2, h - t * 1.2, "background:linear-gradient(118deg,rgba(150,205,255,.2) 0 16%,rgba(150,205,255,.05) 16.2% 21%,rgba(150,205,255,.14) 21.2% 25%,rgba(0,0,0,0) 25.2%),linear-gradient(168deg,rgba(48,86,160,.86),rgba(22,38,98,.91) 48%,rgba(11,17,56,.95));backdrop-filter:blur(14px)")
+    shade = at(x + t, y + t, w - 2 * t, h - 2 * t, "box-shadow:inset 0 10px 18px rgba(4,8,30,.65),inset 8px 0 14px rgba(4,8,30,.4)")
+    return glass + shade + img("f_" + name, x, y, w, h)
+
+
+def lit(x, y, w, h, turn=False):
+    """The picked row: a signpost arm with the lamp on it, and the glove."""
+    arm = img("w_arm", x, y, w, h, "filter:brightness(1.55) saturate(.95) drop-shadow(0 0 16px rgba(255,180,70,.75))" + (";transform:scaleX(-1)" if turn else ""))
+    return arm
+
+
+def d_cell(x, y, label, value, w, colour, full=1.0, h=20):
+    head = text(x, y, 34, A_SKY, label, SH) + (at(x, y - 5, w, None, f"text-align:right;font-size:42px;line-height:1.2;color:{A_INK};font-weight:700;{SH}", value) if value else "")
+    return head + bar(x, y + 48, w, h, colour, "rgba(5,10,36,.8)", full, f"border:3px solid {INK};box-shadow:0 0 0 2px #b07a45", 7)
+
+
+HP, FP, LIMIT, TIME, LIGHT = "linear-gradient(#a5e4ff,#3f8ae0)", "linear-gradient(#dcf58c,#86bd3c)", "linear-gradient(#ffb3b3,#dc4a62)", "linear-gradient(#ffe9a6,#f0b040)", "linear-gradient(#fff0a6,#ff9f36)"
+
+
+def pip_and_firefly():
+    return (at(770, 676, 600, 110, "border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,96,.5),rgba(255,196,96,0))") + at(640, 200, 440, 440, "border-radius:50%;background:radial-gradient(closest-side,rgba(255,150,40,.55),rgba(255,150,40,0))")
+            + img("pip", 895, 150, 420, None, "filter:drop-shadow(0 12px 12px rgba(4,8,30,.5))", "Pip") + img("firefly", 750, 318, 200, None, "", "Firefly"))
+
+
+def note():
+    """What to do next, on a scrap of paper."""
+    return (img("w_note", 118, 516, 640, 292, "transform:rotate(-1.4deg);filter:drop-shadow(0 8px 10px rgba(4,8,30,.5))") + nail(436, 536)
+            + at(118, 516, 640, 292, "transform:rotate(-1.4deg)", text(46, 28, 48, RUST, "What now?", SIGN) + text(46, 86, 37, INK, NUDGE, READ + "line-height:1.16;", 572)))
+
+
+def commands(rows, x, y, step, size, dim, glass=True):
+    b = ""
+    for i, c in enumerate(rows):
+        off = c in ("Save", "Feed Firefly")
+        style = f"{READ}font-weight:700;" if i == 0 else SH + ("opacity:.8;" if off else "")
+        b += text(x, y + i * step, size, INK if i == 0 else dim if off else A_INK, c, style)
+    return b
+
+
+def d_pause():
+    b = img("bg_pause", 0, 0, 1920, 1080, "filter:brightness(.66) saturate(.85)")
+    b += rope(190, 0, 54) + rope(1300, 0, 54) + rope(1566, 0, 40) + rope(1786, 0, 40)
+    b += pane("main", 60, 44, 1390, 806) + pip_and_firefly()
+    b += img("w_lid", 128, 108, 232, 232) + img("p_pip", 150, 130, 188, 188, "border-radius:50%;background:#2c4a92")
+    b += text(392, 106, 80, A_GOLD, "Pip", f"font-family:'Uncial Antiqua',serif;{SH}") + text(394, 206, 38, "#c3cce6", "Small, round, windy", SH)
+    b += d_cell(394, 262, "Wind", "30 / 30", 380, FP) + note()
+    b += pane("cmd", 1480, 28, 390, 700) + lit(1444, 56, 408, 62) + hand(1386, 58, .92, "#fffaf0", INK, "#e9b45c")
+    b += commands(CMDS, 1548, 60, 51.5, 41, A_DIM)
+    b += rope(1566, 722, 24) + rope(1786, 722, 24) + pane("small", 1480, 740, 390, 150, 34)
+    for y, k, v in ((770, "Time", "0:18"), (816, "Pebbles", "42")):
+        b += text(1536, y, 38, A_SKY, k, SH) + at(1650, y, 164, None, f"text-align:right;font-size:38px;line-height:1.2;font-weight:700;color:{A_INK};{SH}", v)
+    b += img("w_plate_help", 1190, 904, 676, 78, "filter:brightness(.72) saturate(1.1)") + at(1190, 914, 676, None, f"text-align:center;font-family:'Uncial Antiqua',serif;font-size:42px;line-height:1.2;color:{CREAM};{CARVED}", "The Divide") + nail(1222, 943) + nail(1834, 943)
+    return b + keys(A_INK, "#f1e2bb", INK, 1470, 996, SH)
+
+
+def name_plate(x, y, words, tint="filter:brightness(.72) saturate(1.1)"):
+    return img("w_plate_name", x, y, 270, 84, f"transform:rotate(-2deg);{tint}") + at(x, y + 10, 270, None, f"text-align:center;font-size:52px;line-height:1.2;color:{CREAM};transform:rotate(-2deg);{SIGN}{CARVED}", words) + nail(x + 26, y + 46) + nail(x + 244, y + 38)
+
+
+def d_talk():
+    b = img("bg_talk", 0, 0, 1920, 1080)
+    b += pane("talk", 250, 718, 1500, 326) + img("w_lid", 104, 694, 356, 356, "filter:drop-shadow(0 8px 10px rgba(4,8,30,.5))") + img("p_tad", 136, 726, 292, 292, "border-radius:50%;object-fit:cover", "Tad")
+    b += name_plate(430, 676, "Tad") + text(506, 764, 46, A_INK, SAYS, READ + SH, 1160)
+    b += lit(520, 878, 400, 62, True) + hand(478, 880, .92, "#fffaf0", INK, "#e9b45c")
+    b += text(584, 878, 46, INK, "Yes please!", READ + "font-weight:700;") + text(584, 938, 46, A_DIM, "Not today", READ + SH)
+    return b
+
+
+def d_fight():
+    b = img("bg_fight", 0, 0, 1920, 1080)
+    b += rope(620, 0, 30) + rope(1290, 0, 30) + img("w_plate_help", 480, 20, 960, 88, "filter:brightness(.72) saturate(1.1)") + at(480, 38, 960, None, f"text-align:center;font-size:40px;line-height:1.2;color:{CREAM};{READ}{CARVED}", "Headbutt. Reliable.")
+    b += pane("fight", 40, 664, 390, 392) + lit(48, 694, 390, 62, True) + hand(14, 696, .92, "#fffaf0", INK, "#e9b45c") + commands(FIGHT, 122, 697, 53, 42, A_DIM)
+    b += pane("party", 766, 768, 1130, 292)
+    b += text(832, 816, 52, A_GOLD, "Pip", SIGN + SH) + text(832, 926, 52, A_INK, "Firefly", SIGN + SH)
+    b += d_cell(1010, 820, "HP", "72/72", 206, HP) + d_cell(1242, 820, "FP", "30/30", 196, FP) + d_cell(1466, 820, "Limit", "", 156, LIMIT, 0) + d_cell(1650, 820, "Time", "", 170, TIME)
+    b += d_cell(1010, 930, "Light", "40/40", 428, LIGHT) + d_cell(1650, 930, "Time", "", 170, TIME, .7)
+    return b
+
+
+# --- Round two: 5 Night planks (the map's boards stained blue, brass edges, talk on paper) ------------------------
+
+def planks(name, x, y, w, h):
+    return img("n_" + name, x, y, w, h, "filter:brightness(.74) saturate(.95) drop-shadow(0 10px 14px rgba(4,8,30,.45))") + at(x + 16, y + 16, w - 32, h - 32, "border:4px solid #d9ab62;border-radius:10px;box-shadow:0 0 0 2px rgba(10,14,40,.8),inset 0 0 0 2px rgba(10,14,40,.8)")
+
+
+def e_pause():
+    b = img("bg_pause", 0, 0, 1920, 1080, "filter:brightness(.66) saturate(.85)")
+    b += rope(190, 0, 54) + rope(1300, 0, 54) + rope(1566, 0, 40) + rope(1786, 0, 40)
+    b += planks("main", 60, 44, 1390, 806) + pip_and_firefly()
+    b += img("w_lid", 116, 98, 232, 232) + img("p_pip", 138, 120, 188, 188, "border-radius:50%;background:#e9d9b0")
+    b += text(382, 98, 80, A_GOLD, "Pip", f"font-family:'Uncial Antiqua',serif;{SH}") + text(384, 198, 38, "#d3daee", "Small, round, windy", SH)
+    b += d_cell(384, 254, "Wind", "30 / 30", 390, FP) + note()
+    b += planks("cmd", 1480, 28, 390, 700) + lit(1444, 56, 416, 62) + hand(1386, 58, .92, "#fffaf0", INK, "#e9b45c")
+    b += commands(CMDS, 1548, 60, 51.5, 43, "#a9b4d6").replace("'Alegreya Sans'", "Alegreya")
+    b += rope(1566, 722, 24) + rope(1786, 722, 24) + planks("small", 1480, 740, 390, 150)
+    for y, k, v in ((768, "Time", "0:18"), (814, "Pebbles", "42")):
+        b += text(1520, y, 38, A_GOLD, k, SH) + at(1650, y, 180, None, f"text-align:right;font-size:38px;line-height:1.2;font-weight:700;color:{A_INK};{SH}", v)
+    b += img("w_plate_help", 1190, 904, 676, 78, "filter:brightness(.72) saturate(1.1)") + at(1190, 914, 676, None, f"text-align:center;font-family:'Uncial Antiqua',serif;font-size:42px;line-height:1.2;color:{CREAM};{CARVED}", "The Divide") + nail(1222, 943) + nail(1834, 943)
+    return b + keys(A_INK, "#f1e2bb", INK, 1470, 996, SH)
+
+
+def e_talk():
+    b = img("bg_talk", 0, 0, 1920, 1080)
+    b += img("n_talk", 250, 718, 1500, 326, "filter:brightness(.74) drop-shadow(0 10px 14px rgba(4,8,30,.45))") + img("w_sheet", 284, 748, 1432, 264)
+    for x, y in ((1722, 744), (1722, 1018)):
+        b += nail(x, y)
+    b += img("w_lid", 104, 694, 356, 356) + img("p_tad", 136, 726, 292, 292, "border-radius:50%;object-fit:cover", "Tad")
+    b += img("n_small", 430, 674, 270, 86, "transform:rotate(-2deg);filter:brightness(.8)") + at(430, 685, 270, None, f"text-align:center;font-size:52px;line-height:1.2;color:{A_GOLD};transform:rotate(-2deg);{SIGN}{SH}", "Tad") + nail(456, 722) + nail(674, 713)
+    b += text(510, 766, 46, INK, SAYS, READ, 1160)
+    b += hand(510, 882, .95, "#fffaf0", INK, "#3a5cae") + text(614, 878, 46, "#24408c", "Yes please!", READ + "font-weight:700;") + at(614, 930, 222, 4, "background:#24408c;border-radius:3px;transform:rotate(-.8deg)")
+    return b + text(614, 932, 46, FADED, "Not today", READ)
+
+
+def e_fight():
+    b = img("bg_fight", 0, 0, 1920, 1080)
+    b += rope(620, 0, 30) + rope(1290, 0, 30) + img("w_plate_help", 480, 20, 960, 88, "filter:brightness(.72) saturate(1.1)") + at(480, 38, 960, None, f"text-align:center;font-size:40px;line-height:1.2;color:{CREAM};{READ}{CARVED}", "Headbutt. Reliable.")
+    b += planks("fight", 40, 664, 390, 392) + lit(30, 690, 408, 62, True) + hand(4, 692, .92, "#fffaf0", INK, "#e9b45c") + commands(FIGHT, 112, 693, 54, 43, A_DIM)
+    b += planks("party", 766, 768, 1130, 292)
+    b += text(812, 808, 52, A_GOLD, "Pip", SIGN + SH) + text(812, 926, 52, A_INK, "Firefly", SIGN + SH)
+    b += d_cell(1000, 812, "HP", "72/72", 210, HP) + d_cell(1238, 812, "FP", "30/30", 200, FP) + d_cell(1466, 812, "Limit", "", 160, LIMIT, 0) + d_cell(1654, 812, "Time", "", 184, TIME)
+    b += d_cell(1000, 930, "Light", "40/40", 438, LIGHT) + d_cell(1654, 930, "Time", "", 184, TIME, .7)
+    return b
+
+
 out.mkdir(parents=True, exist_ok=True)
 full = lambda n: f'<img src="{urls[n]}" alt="The game today" style="display:block;width:1920px;height:1080px">'
 COLS = [("Today", "Today", [full("today_pause"), full("today_talk"), full("today_fight")], "", ""),
         ("LanternGlass", "1 Lantern glass", [a_pause(), a_talk(), a_fight()], A_FONTS, A_ROOT),
         ("WoodAndPaper", "2 Wood and paper", [b_pause(), b_talk(), b_fight()], B_FONTS, B_ROOT),
-        ("Puff", "3 Puff", [c_pause(), c_talk(), c_fight()], C_FONTS, C_ROOT)]
+        ("Puff", "3 Puff", [c_pause(), c_talk(), c_fight()], C_FONTS, C_ROOT),
+        ("LanternWindow", "4 Lantern window", [d_pause(), d_talk(), d_fight()], D_FONTS, D_ROOT),
+        ("NightPlanks", "5 Night planks", [e_pause(), e_talk(), e_fight()], D_FONTS, D_ROOT)]
 boards, notes = {}, {}
 for c, (stem, title, screens, fonts, root) in enumerate(COLS):
     notes[f"t{c}"] = {"x": c * 2000, "y": -260, "text": title, "kind": "title1", "maxW": 1920}
