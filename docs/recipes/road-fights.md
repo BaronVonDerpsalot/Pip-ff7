@@ -7,7 +7,7 @@ stake), the battle itself `battle-data.md`, the road's ground and districts `dis
 |---|---|
 | Foes: dozing, wandering, chasing, the first strike, carried health, the gate save | `scripts/combat/road_foes.gd`, constants and `GROUPS` at the top |
 | The battle over the town and back | `scripts/combat/road_fight.gd` |
-| The three groups | `road_*` in `data/battle/encounters.json`, steps 1, 3 and 4 of the ladder (`battle-data.md`, "How hard a fight is") |
+| The four groups | `road_*` in `data/battle/encounters.json`, steps 1, 3 and 4 of the ladder, and about 7 for `road_hollow`, which is off the road (won 19 of 20 at level 1, 43% of his health gone) (`battle-data.md`, "How hard a fight is") |
 
 ## Put foes on a road
 In the road's district script, once it is built:
@@ -43,7 +43,7 @@ A `--only` build of Tidesend (`delivery.md`) also needs `'data/battle/*' 'data/b
 godot --headless --fixed-fps 60 --path . res://scratch/road_fights/check.tscn
 xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 res://scratch/road_fights/check.tscn -- --pics=/tmp/road
 ```
-It runs on the grey stand-in district and ends with ten crossings of all three fights, health carried. On 2026-12-28 the autopilot won all thirty, with 33 to 64 of 72 health left.
+It runs in the grey Strand and ends with ten crossings of all three fights, health carried. On 2026-12-28 the autopilot won all thirty, with 33 to 64 of 72 health left.
 
 ## Gotchas
 - (2026-12-28) A probe that quits in the middle of a road fight aborts on the way out ("corrupted size vs. prev_size"). It did so before the farts too, and never when the fight is finished first. One that stays more than about 20 s on the road can print its result and then hang as it exits, fart or no fart: run it under `timeout` and go by what it printed.

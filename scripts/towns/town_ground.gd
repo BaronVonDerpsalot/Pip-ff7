@@ -20,6 +20,10 @@ const RAIL := 0.7            ## a raised path has rails this high
 const WET := 0.6             ## Pip may stand this far over the shoreline
 const TILE := 32             ## metres a side of one solid piece of the ground
 
+const BEACH := 0.052         ## how gently a beach goes down, metres a metre: 44 m from the top of it to the low tide's edge
+const FLATS := -0.7          ## and how low it gets: all of a beach as drawn is bare at low tide
+const PADDLE := 0.25         ## he may walk this deep in the sea on a beach
+
 const RIM := 0.3             ## a pond's bank stands this far over its water, whatever the ground was,
 const RIM_RUN := 6.0         ## and is back to the ground's own height after this many metres
 const STILL_BED := -1.0      ## how deep still water gets under its own surface
@@ -45,6 +49,7 @@ var _height := PackedFloat32Array()
 var _water := PackedFloat32Array()   ## metres inside the water; negative on land
 var _isle := PackedFloat32Array()
 var _mud := PackedFloat32Array()      ## how much each spot is mud
+var _sand := PackedFloat32Array()     ## metres inside a beach; negative off it. Empty where a town has none
 var rocks: Array[TownRock] = []      ## cliffs, and the caves in them (docs/recipes/town-land.md)
 var ponds: Array[Dictionary] = []    ## water the tide never reaches: {id, name, line, h}, and {to, half} for a stream
 var _pond := PackedFloat32Array()    ## metres inside still water; negative outside it. Empty where a town has none
@@ -133,6 +138,9 @@ func _take(d: Dictionary) -> void:
 	_water = _blank()
 	_isle = _blank()
 	_mud = _blank()
+	var beach := (d["shapes"] as Array).any(func(s: Dictionary) -> bool: return s["layer"] == "sand")
+	if beach:
+		_sand = _blank()
 	var high := {}
 	for s: Dictionary in d["shapes"]:
 		var line := _points(s["line"])
@@ -142,7 +150,8 @@ func _take(d: Dictionary) -> void:
 					_stamp(_water, _points(w["line"]), float(w["w"]) * 0.5, 8.0)
 			_was = [_water.duplicate(), _isle.duplicate()]
 		match String(s["layer"]):
-			"water": _stamp(_water, line, 0.0, 8.0)
+			"water": _stamp(_water, line, 0.0, 42.0 if beach else 8.0)   # a beach goes down by how far out it is
+			"sand": _stamp(_sand, line, 0.0, 5.0)
 			"mud": _stamp(_mud, line, 0.0, 4.0)
 			"land": _stamp(_isle, line, 0.0, 4.0)
 			"high":
@@ -187,7 +196,10 @@ func _take(d: Dictionary) -> void:
 			y = maxf(y, LAND + h * smoothstep(0.0, HILL_RUN, (high[h] as PackedFloat32Array)[i]))
 		var wet := _water[i]
 		if wet > 0.0:
+			var dry := y
 			y = maxf(y - wet * BANK, lerpf(BED, MUD, smoothstep(-1.0, 1.5, _mud[i])))
+			if beach:
+				y = lerpf(y, maxf(dry - wet * BEACH, FLATS), smoothstep(-4.0, 1.0, _sand[i]))
 			y = maxf(y, minf(0.95, 0.95 + (_isle[i] - 1.0) * 0.5))
 		else:   # low hills all round, so the land doesn't stop at the map's edge
 			var x := float(i % _nx) - MARGIN
@@ -618,7 +630,12 @@ func can_walk(p: Vector2, from := INF) -> bool:
 
 ## May he stand on the bare ground here? Not in the water; on bare mud he may, slowly (`soft`).
 func firm(p: Vector2) -> bool:
-	return water_at(p) < WET or soft(p)
+	return water_at(p) < WET or soft(p) or (sandy(p) and height(p) > level - PADDLE)
+
+
+## On a beach: sand the tide comes up over and leaves again, firm wherever it isn't too deep.
+func sandy(p: Vector2) -> bool:
+	return not _sand.is_empty() and _read(_sand, p) > 0.0 and water_at(p) >= 0.0
 
 
 ## Mud the tide has left bare, out past where the shore is firm: he can cross it, very slowly.
@@ -687,6 +704,9 @@ func _ground_arrays() -> Array:
 			v[i] = Vector3(x - MARGIN, y, z - MARGIN)
 			n[i] = Vector3(_height[z * _nx + maxi(x - 1, 0)] - _height[z * _nx + mini(x + 1, _nx - 1)], 2.0,
 					_height[maxi(z - 1, 0) * _nx + x] - _height[mini(z + 1, _nz - 1) * _nx + x]).normalized()
+			if not _sand.is_empty() and _sand[i] > -2.0 and _water[i] > 0.0:
+				c[i] = Color(0.66, 0.60, 0.48).lerp(Color(0.76, 0.71, 0.58), smoothstep(-0.2, 0.9, y))
+				continue
 			c[i] = Color(0.42, 0.37, 0.31) if y < 0.55 else (Color(0.55, 0.52, 0.44) if y < 1.15 else Color(0.49, 0.52, 0.47).lerp(Color(0.60, 0.61, 0.53), clampf((y - LAND) / 5.0, 0.0, 1.0)))
 	idx.resize((_nx - 1) * (_nz - 1) * 6)
 	var k := 0

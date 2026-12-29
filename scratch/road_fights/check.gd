@@ -1,5 +1,5 @@
 extends Node3D
-## Road foes on the grey stand-in district, which has all a road script has (docs/recipes/road-fights.md).
+## Road foes in the grey Strand, which has all a road's script has and no foes of its own (docs/recipes/road-fights.md).
 ##   godot --headless --fixed-fps 60 --path . res://scratch/road_fights/check.tscn          PASS or FAIL
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 \
 ##     res://scratch/road_fights/check.tscn -- --pics=/tmp/road      pictures
@@ -49,15 +49,13 @@ func snap(named: String) -> void:
 func _run() -> void:
 	SaveGame.folder = "user://saves_road_check/"
 	SaveGame.new_game()
-	town = (load("res://scenes/grey/stand_in.tscn") as PackedScene).instantiate()
+	town = (load("res://scenes/grey/strand.tscn") as PackedScene).instantiate()
 	town.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(town)
 	while not bool(town.get("built")):
 		await get_tree().process_frame
-	var start: Vector3 = (town.get("pip") as Node3D).position
-	var from := Vector2(start.x, start.z)
-	var mid: Vector2 = (town.get("ground") as TownGround).size * 0.5
-	var way := (mid - from).normalized()
+	var from := Vector2(60, 72)   # along Lace Backs, which is open all the way
+	var way := (Vector2(155, 79) - from).normalized()
 	for i in 3:
 		spots.append({"at": from + way * (22.0 + 30.0 * i), "radius": 14.0})
 	road = RoadFoes.new(town, spots)

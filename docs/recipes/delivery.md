@@ -67,7 +67,7 @@ An APK for a phone or a Fire TV Stick on Fire OS (THE-328): the Prologue and Wic
   Several threads make these: look in the project files' `android/` and the memory note for the next free number just before building, and never copy over a file that is there (2026-12-27: one copy replaced another's for a minute).
 - **The Divide with Tad's first day** (Pip Divide 13, 2026-12-28): on top of those, `'assets/creatures/tad/*' 'assets/creatures/tad/skins/*' 'assets/houses/tad/*'`.
 - **Tidesend, with districts joined** (Pip Divide 14, 2026-12-28): the scene is now `res://scenes/grey/tidesend.tscn`, which opens each district by a path in `joins.json`. So on top of all those, name
-  each one's scene and script: `scenes/grey/the_divide.tscn scenes/grey/strand_road.tscn scenes/grey/stand_in.tscn scripts/towns/the_divide.gd scripts/towns/strand_road.gd scripts/towns/stand_in.gd`.
+  each one's scene and script: `scenes/grey/the_divide.tscn scenes/grey/strand_road.tscn scenes/grey/strand.tscn scripts/towns/the_divide.gd scripts/towns/strand_road.gd scripts/towns/strand.gd`.
 - **The Divide with its landscape and Posy's cart** (Pip Divide 16, 2026-12-28, about 160 MB): on top of those, `'assets/houses/posy/*' 'local_music/tracks/vespa/*'`.
 - **Tidesend with its road fights** (Pip Divide 17, 2026-12-28, about 170 MB): on top of those, `'assets/creatures/murk_blob/*' 'data/battle/*' 'data/battle/foes/*' 'data/battle/groups/*' 'assets/combat/backdrops/marsh/*'
   scenes/combat/turn_based.tscn scripts/combat/turn_fight.gd 'assets/pip/live3d/*' assets/screens/marsh/marsh_willow_bg.jpg 'assets/music/olympus/*'`. To check it, run `scratch/road_fights/strand.gd` against the `.pck` (`--main-pack <pck> --script`): the

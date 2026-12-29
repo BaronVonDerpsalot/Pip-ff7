@@ -92,7 +92,7 @@ func paint() -> Image:
 			if ground.rocks.any(func(rock: TownRock) -> bool: return rock.inside(p) > 0.0):
 				k = 3
 			elif ground.water_at(p) > 0.0:
-				k = 2 if ground._read(ground._mud, p) > 0.0 and ground.still_at(p) <= -99.0 else 1
+				k = 2 if ground.sandy(p) or ground._read(ground._mud, p) > 0.0 and ground.still_at(p) <= -99.0 else 1
 			kind[y * w + x] = k
 	var colours: Array[Color] = [Color(0, 0, 0, 0), Color("8fb9b4"), Color("c4ac7c"), Color("a8875c")]
 	var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)

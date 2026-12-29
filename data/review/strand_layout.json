@@ -1,0 +1,29 @@
+{
+	"no": 270,
+	"who": "me",
+	"stop": "strand",
+	"hint": "the layout of the whole district in plain grey: sizes, walks, the tide on the beach, the barge",
+	"title": "Spawnbury's Strand, drawn plain",
+	"new": true,
+	"look": [
+		"Walk the front from end to end, then the lane behind the houses. Too big, too small, or right?",
+		"Press Talk to turn the tide. At low, go out on the sand and round the barge's stern. Does the beach feel big, and is being walked back by the tide fun or annoying?",
+		"Climb the headland, look back, and take the other stair down to the hidden cove. Is it worth finding?",
+		"Go aboard the barge by its gangplank. It is meant to be the district's landmark: does it look it from the road?"
+	],
+	"card": "THE-378",
+	"added": "2026-12-29",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand",
+		"at": [
+			18,
+			64
+		],
+		"heading": 1.57,
+		"flags": {
+			"firefly_joined": true
+		}
+	}
+}
