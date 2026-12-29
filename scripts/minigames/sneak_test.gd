@@ -6,7 +6,8 @@ extends StageGame3D
 ## The rules, all of them:
 ##   - A pool of light or a person's gaze fills the ring over Pip's head. Full, he is caught. Out of sight it empties.
 ##   - In a doorway nobody can see him.
-##   - A noise (his fart, or a board with bells) makes everything within its reach go and look where it was made, then go back.
+##   - A noise (his fart, a board with bells, a pebble where it lands) makes everything within its reach go and look where it was
+##     made, then go back. A whistle brings the nearest person only, to where he whistled.
 ##   - Caught, he is carried down one level under somebody's arm, and what he picked up on this one goes back.
 ## Lights and people are dictionaries moved by functions that touch nothing else (`_tick_light`, `_tick_guard`), so the autopilot
 ## can run copies of them ahead to see whether a dash would work; that is also how the test knows every level can be done.
@@ -18,6 +19,12 @@ const SIGHT := 6.0                 ## metres a person can see
 const SIGHT_HALF := 0.5            ## radians either side of where they look (somebody who guards one spot sees wider)
 const HEAR := {FartMoves.Level.TOOT: 5.0, FartMoves.Level.BLAST: 10.5, FartMoves.Level.MEGA: 40.0}
 const BELL_REACH := 9.0
+const WHISTLE_REACH := 8.0
+const PEBBLE_REACH := 6.5
+const THROW := 9.5                 ## metres he can throw
+const PEBBLES := 3                 ## to a level
+const WHISTLE := &"sneak_whistle"
+const PEBBLE := &"sneak_pebble"
 const LAMP := Vector3(0, 13.0, -13.5)
 const CARRIER_TALL := 1.7
 const NIGHT := Color(0.07, 0.1, 0.17)
@@ -30,7 +37,13 @@ const HID := Color(0.6, 0.85, 1.0)
 const CAUGHT_WORDS := ["I'll take that, sir. That being you.", "Down we go, sir.", "Evening, sir. Wrong floor.", "Up you come. And down you go.", "He did say nobody, sir."]
 const DOWN_WORDS := ["There we are. Mind the step.", "Same time again, sir?", "Do give my best to the bugs.", "We never saw each other."]
 const HUH_WORDS := ["What was THAT?", "Who's there?", "Good heavens.", "Was that a duck?"]
-const SNIFF_WORDS := ["Oh, that's foul.", "Nobody. Just... that.", "My eyes.", "Must be the drains."]
+const SNIFF_WORDS := {
+	"fart": ["Oh, that's foul.", "Nobody. Just... that.", "My eyes.", "Must be the drains."],
+	"bells": ["Who rang?", "Nobody. The wind, then.", "Bells don't ring themselves. Do they?"],
+	"pebble": ["A pebble. Hm.", "It's just a little stone.", "Where did YOU come from?"],
+	"whistle": ["I could have sworn...", "Nice tune, whoever you are.", "Hello? ...Bird, probably."],
+	"box": ["It's just a box.", "Hm. Box.", "I don't remember a box."],
+}
 
 @export var pip_speed := 5.4
 ## Seconds in the middle of a light, or in somebody's sight a few steps off, before he is caught.
@@ -78,6 +91,12 @@ var _bot_i := 0
 var _bot_path: PackedVector2Array
 var _bot_wait := 0.0
 var _bot_fart := -1
+var pebbles := PEBBLES
+var _solids: Array[Rect2] = []     ## what stands in the way, and in the way of seeing
+var _aiming := false
+var _aim := Vector2.ZERO           ## where a pebble would land
+var _aim_ring: MeshInstance3D
+var _whistled := 0.0               ## seconds till he can again
 
 
 # --- The set ------------------------------------------------------------------------------------------------------------------
@@ -90,7 +109,8 @@ func _build() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot="):
 			_shots.call_deferred(a.trim_prefix("--shot="))
-	_done_flag = "cypress_sneak_done"
+	_done_flag = _flag()
+	_add_actions()
 	var env := host.get("environment") as Environment
 	if env != null:
 		env.background_mode = Environment.BG_COLOR
@@ -120,24 +140,54 @@ func _build() -> void:
 	_gauge.custom_minimum_size = Vector2(420, 58)
 	_hud_layer.add_child(_gauge)
 	_gauge.position = Vector2(48, 96)
+	_aim_ring = _part(self, _ring_mesh(0.45, 0.1), Vector3.ZERO, _glow(HID))
+	_aim_ring.visible = false
 	open_level(0, false)
-	_say("The Cypress Banks sneak")
+	_say(_title())
+
+
+func _flag() -> String:
+	return "cypress_sneak_done"
+
+
+func _title() -> String:
+	return "The Cypress Banks sneak"
+
+
+func _levels() -> Array[Dictionary]:
+	return SneakLevels.LEVELS
+
+
+## Whistling and throwing have no action of their own in the project yet, so the tests bring theirs.
+static func _add_actions() -> void:
+	for a: Array in [[WHISTLE, JOY_BUTTON_Y, KEY_R], [PEBBLE, JOY_BUTTON_RIGHT_SHOULDER, KEY_T]]:
+		if InputMap.has_action(a[0]):
+			continue
+		InputMap.add_action(a[0], 0.5)
+		var pad := InputEventJoypadButton.new()
+		pad.button_index = a[1]
+		pad.device = -1
+		InputMap.action_add_event(a[0], pad)
+		var key := InputEventKey.new()
+		key.physical_keycode = a[2]
+		InputMap.action_add_event(a[0], key)
 
 
 ## Builds level `n` and stands Pip at its start, or where he is put down.
 func open_level(n: int, dropped: bool) -> void:
 	_here = 0.0
 	level = n
-	_spec = SneakLevels.LEVELS[n]
+	_spec = _levels()[n]
+	pebbles = PEBBLES
+	_aiming = false
 	if _set != null:
 		_set.queue_free()
 	for g in guards:
 		(g.body as Node).queue_free()
 	_set = Node3D.new()
 	add_child(_set)
-	_pieces = SneakLevels.pieces(_spec)
-	_build_walks()
-	_build_houses()
+	_solids.clear()
+	_build_place()
 	_make_grid()
 	_place_things()
 	lights.clear()
@@ -155,6 +205,15 @@ func open_level(n: int, dropped: bool) -> void:
 	_bot_i = _bot_from(_spec.drop) if dropped else 0
 	_bot_path = PackedVector2Array()
 	_bot_wait = 0.3
+
+
+## The walks and what stands on them: fills `_pieces` and `_solids`, and builds what is seen of them.
+func _build_place() -> void:
+	_pieces = SneakLevels.pieces(_spec)
+	for c: Array in _spec.crates:
+		_solids.append(Rect2(c[0] - 0.55, c[1] - 0.55, 1.1, 1.1))
+	_build_walks()
+	_build_houses()
 
 
 func _lit(colour: Color) -> StandardMaterial3D:
@@ -190,7 +249,7 @@ func _build_walks() -> void:
 		_part(_set, trunk, Vector3(x, 4.0, -13.0 - absf(x) * 0.1), _lit(Color(0.3, 0.3, 0.36)))
 	var way := _part(_set, _ring_mesh(0.8, 0.14), _on_walk(_spec.goal) + Vector3(0, 0.06, 0), _glow(GOLD))
 	way.name = "Goal"
-	if level == SneakLevels.LEVELS.size() - 1:
+	if level == _levels().size() - 1:
 		_box(_set, Vector3(0.9, 0.6, 0.6), _on_walk(_spec.goal) + Vector3(0.1, 0.3, 0), _glow(GOLD))
 
 
@@ -251,8 +310,8 @@ func walk_y(x: float, z: float) -> float:
 
 
 func can_stand(x: float, z: float) -> bool:
-	for c: Array in _spec.crates:
-		if absf(x - c[0]) < 0.85 and absf(z - c[1]) < 0.85:
+	for r in _solids:
+		if r.grow(0.3).has_point(Vector2(x, z)):
 			return false
 	return not is_nan(walk_y(x, z))
 
@@ -432,7 +491,7 @@ func _turn(g: Dictionary, to: Vector3, delta: float) -> void:
 
 ## How fast the ring fills for somebody standing at `at`, in rings a second (0: nobody sees him).
 func sight_of(at: Vector3, of_lights: Array[Dictionary], of_guards: Array[Dictionary]) -> float:
-	if _in_house(at) >= 0:
+	if _unseen(at):
 		return 0.0
 	var rate := 0.0
 	for l in of_lights:
@@ -451,18 +510,21 @@ func sight_of(at: Vector3, of_lights: Array[Dictionary], of_guards: Array[Dictio
 	return rate
 
 
+func _unseen(at: Vector3) -> bool:
+	return _in_house(at) >= 0
+
+
 func _behind_crate(from: Vector3, to: Vector3) -> bool:
-	for c: Array in _spec.crates:
-		var box := Rect2(c[0] - 0.55, c[1] - 0.55, 1.1, 1.1)
-		for k in range(1, 12):
-			var p := from.lerp(to, k / 12.0)
+	for box in _solids:
+		for k in range(1, 24):
+			var p := from.lerp(to, k / 24.0)
 			if box.has_point(Vector2(p.x, p.z)):
 				return true
 	return false
 
 
 func _in_house(at: Vector3) -> int:
-	for i in (_spec.houses as Array).size():
+	for i in (_spec.get("houses", []) as Array).size():
 		var h: Array = _spec.houses[i]
 		if SneakLevels.nook(h).has_point(Vector2(at.x, at.z)) and at.z < float(SneakLevels.TIER_Z[h[0]][0]) - 0.15:
 			return i
@@ -470,13 +532,14 @@ func _in_house(at: Vector3) -> int:
 
 
 ## Everything within `reach` goes to look at `at`. Returns how many heard.
-func noise(at: Vector3, reach: float, of_lights: Array[Dictionary], of_guards: Array[Dictionary]) -> int:
+func noise(at: Vector3, reach: float, of_lights: Array[Dictionary], of_guards: Array[Dictionary], what := "fart") -> int:
 	var heard := 0
 	for m: Dictionary in of_lights + of_guards:
 		if (m.at as Vector3).distance_to(at) <= reach:
 			m.state = "hear"
 			m.t = 0.0
 			m.to = at
+			m.what = what
 			heard += 1
 	return heard
 
@@ -493,6 +556,9 @@ func _talk() -> void:
 		"idle":
 			_state = "playing"
 			_say("")
+		"playing":
+			if not _busy:
+				_use()
 		"won":
 			carried_down = 0
 			_time = 0.0
@@ -506,6 +572,76 @@ func _press_event(event: InputEvent) -> void:
 	if event.is_action_pressed("fart") and _state == "playing" and not _busy:
 		_charging = true
 		_held = 0.0
+	elif event.is_action_pressed(WHISTLE) and _state == "playing" and not _busy:
+		whistle()
+	elif event.is_action_pressed(PEBBLE) and _state == "playing" and not _busy:
+		_start_aim()
+
+
+## Talk, while playing: whatever is beside him.
+func _use() -> void:
+	pass
+
+
+## The nearest person in earshot comes to where he stands. Lights don't listen to whistling.
+func whistle() -> void:
+	if _whistled > 0.0:
+		return
+	_whistled = 1.0
+	_play(preload("res://assets/devlog/audio/sfx_whistle.ogg"), 1.0, -6.0)
+	_popup("whistle", over_pip(1.7), HID)
+	_shockwave(pip_at + Vector3(0, 0.12, 0), HID, WHISTLE_REACH, 0.5)
+	var who := {}
+	for g in guards:
+		if (g.at as Vector3).distance_to(pip_at) <= WHISTLE_REACH and (who.is_empty() or g.at.distance_to(pip_at) < who.at.distance_to(pip_at)):
+			who = g
+	if not who.is_empty():
+		var one: Array[Dictionary] = [who]
+		_heard(noise(pip_at, INF, [], one, "whistle"))
+
+
+func _start_aim() -> void:
+	if pebbles <= 0:
+		_popup("no pebbles left", over_pip(1.7), Color(0.8, 0.8, 0.8))
+		return
+	_aiming = true
+	_charging = false
+	_gauge.preview_cost = 0.0
+	_aim = Vector2(pip_at.x + sin(pip_yaw) * 3.5, pip_at.z + cos(pip_yaw) * 3.5)
+
+
+## Holding the button, the stick moves where it would land; letting go throws.
+func _step_aim(delta: float) -> void:
+	var here := Vector2(pip_at.x, pip_at.z)
+	_aim += Input.get_vector("move_left", "move_right", "move_up", "move_down") * 9.0 * delta
+	_aim = here + (_aim - here).limit_length(THROW)
+	if (_aim - here).length() > 0.2:
+		pip_yaw = atan2(_aim.x - here.x, _aim.y - here.y)
+	if not autopilot and not Input.is_action_pressed(PEBBLE):
+		_aiming = false
+		throw_pebble(_aim)
+
+
+## A pebble over to `to`. It makes its noise where it lands.
+func throw_pebble(to: Vector2) -> void:
+	pebbles -= 1
+	pip_yaw = atan2(to.x - pip_at.x, to.y - pip_at.z)
+	_play(preload("res://assets/audio/skim/throw.ogg"), 1.2, -4.0)
+	var stone := SphereMesh.new()
+	stone.radius = 0.14
+	stone.height = 0.28
+	var from := pip_at + Vector3(0, 1.0, 0)
+	var y := walk_y(to.x, to.y)
+	var end := Vector3(to.x, pip_at.y if is_nan(y) else y, to.y)
+	var node := _part(_set, stone, from, _glow(Color(0.9, 0.92, 1.0)))
+	var tw := node.create_tween()   # goes with the level, so it never lands in the next one
+	tw.tween_method(func(k: float) -> void: node.position = from.lerp(end, k) + Vector3(0, sin(PI * k) * 2.2, 0), 0.0, 1.0, 0.55)
+	tw.tween_callback(func() -> void:
+		node.queue_free()
+		_play(preload("res://assets/audio/rooms/knock.ogg"), 1.5, -4.0)
+		_shockwave(end + Vector3(0, 0.12, 0), HID, PEBBLE_REACH, 0.4)
+		_popup("tock", end + Vector3(0, 0.8, 0), HID)
+		_heard(noise(end, PEBBLE_REACH, lights, guards, "pebble")))
 
 
 func _step(delta: float) -> void:
@@ -523,6 +659,9 @@ func _step(delta: float) -> void:
 		_time += delta
 		_here += delta
 		_safe = maxf(0.0, _safe - delta)
+		_whistled = maxf(0.0, _whistled - delta)
+		if _aiming:
+			_step_aim(delta)
 		if _charging:
 			_held += delta
 			_gauge.preview_cost = FartMoves.cost(FartMoves.affordable(FartMoves.level_for_hold(_held), _meter))
@@ -537,7 +676,7 @@ func _step(delta: float) -> void:
 		seen = clampf(seen + (rate if rate > 0.0 else -1.0 / calm_seconds) * delta, 0.0, 1.0)
 		if seen >= 1.0:
 			_caught()
-		elif Vector2(pip_at.x - _spec.goal[0], pip_at.z - _spec.goal[1]).length() < 0.8:
+		elif _spec.has("goal") and Vector2(pip_at.x - _spec.goal[0], pip_at.z - _spec.goal[1]).length() < 0.8:
 			_up()
 	_show(delta)
 
@@ -548,11 +687,11 @@ func _move_pip(delta: float, on: bool) -> void:
 		pip_play("pip_run", 0.8)
 		return
 	var push := Vector2.ZERO
-	if on:
+	if on and not _aiming and (autopilot or _can_move()):   # the autopilot also presses Talk to get out of things
 		push = _bot(delta) if autopilot else Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var running := push.length() > 0.15
 	if running:
-		var step := push.limit_length(1.0) * pip_speed * (0.35 if _charging else 1.0) * delta
+		var step := push.limit_length(1.0) * _pace_now() * delta
 		if can_stand(pip_at.x + step.x, pip_at.z):
 			pip_at.x += step.x
 		if can_stand(pip_at.x, pip_at.z + step.y):
@@ -568,6 +707,14 @@ func _move_pip(delta: float, on: bool) -> void:
 	var k := clampf(_held / float(FartMoves.INFO[FartMoves.Level.MEGA].hold), 0.0, 1.0) if _charging else 0.0
 	pip_tall = 1.0 - 0.14 * k
 	pip_lean = _rng.randf_range(-1, 1) * (0.015 + 0.05 * k) if _charging else 0.0
+
+
+func _can_move() -> bool:
+	return true
+
+
+func _pace_now() -> float:
+	return pip_speed * (0.35 if _charging else 1.0)
 
 
 func _touch_things() -> void:
@@ -588,7 +735,7 @@ func _touch_things() -> void:
 			_play(preload("res://assets/minigames/hello_snap/hellsbells.ogg"), 1.6, -8.0, 0.0, 0.9)
 			_shockwave(pip_at + Vector3(0, 0.12, 0), GOLD, BELL_REACH, 0.5)
 			_popup("JINGLE!", over_pip(1.7), GOLD)
-			_heard(noise(pip_at, BELL_REACH, lights, guards))
+			_heard(noise(pip_at, BELL_REACH, lights, guards, "bells"))
 		b.on = on
 
 
@@ -627,7 +774,7 @@ func _up() -> void:
 	for g in _loot:
 		if g.held:
 			loot_got["%d:%d" % [level, g.i]] = true
-	if level == SneakLevels.LEVELS.size() - 1:
+	if level == _levels().size() - 1:
 		_state = "won"
 		_charging = false
 		GameState.set_flag(_done_flag)
@@ -672,8 +819,7 @@ func _caught() -> void:
 	await _carry(pip_at.x - side * 0.4, pip_at.x - side * 0.4 + side * 4.0, pip_at.y, pip_at.z, true)
 	if _state == "leaving":
 		return
-	var down := maxi(level - 1, 0)
-	open_level(down, down < level)
+	_put_down()
 	var there := pip_at
 	seen = 0.0
 	_safe = 60.0
@@ -693,6 +839,12 @@ func _caught() -> void:
 	tw.tween_callback(func() -> void:
 		_carrier.scale = Vector3.ONE
 		_carrier.visible = _busy)
+
+
+## Opens the level he is carried down to, with him where he'll be put.
+func _put_down() -> void:
+	var down := maxi(level - 1, 0)
+	open_level(down, down < level)
 
 
 ## Walks him along x with Pip under the arm, fading out at the end or in at the start.
@@ -740,7 +892,8 @@ func _show(_delta: float) -> void:
 			g.clip = clip
 			body.play_clip(clip)
 		if g.state == "look" and not g.get("sniffed", false):
-			_popup(SNIFF_WORDS[_rng.randi() % SNIFF_WORDS.size()], g.at + Vector3(0, 2.2, 0), WATCH.lightened(0.5), 2.0)
+			var words: Array = SNIFF_WORDS[g.get("what", "fart")]
+			_popup(words[_rng.randi() % words.size()], g.at + Vector3(0, 2.2, 0), WATCH.lightened(0.5), 2.0)
 		g.sniffed = g.state == "look"
 		var fan: MeshInstance3D = g.fan
 		fan.position = g.at
@@ -756,8 +909,16 @@ func _show(_delta: float) -> void:
 		_reach_ring.position = pip_at + Vector3(0, 0.12, 0)
 		_reach_ring.scale = Vector3(r, 0.5, r)
 		_reach_mat.albedo_color = Color(FartMoves.colour(how), 0.8)
+	_aim_ring.visible = _aiming and not _busy
+	if _aiming:
+		var y := walk_y(_aim.x, _aim.y)
+		_aim_ring.position = Vector3(_aim.x, (pip_at.y if is_nan(y) else y) + 0.13, _aim.y)
 	var held := _loot.filter(func(g: Dictionary) -> bool: return g.held).size()
-	_label.text = "Level %d of %d    Shiny things: %d%s    Carried down: %d" % [level + 1, SneakLevels.LEVELS.size(), loot_got.size(), " + %d" % held if held > 0 else "", carried_down]
+	_label.text = "%s    Shiny: %d%s    Pebbles: %d    Carried down: %d" % [_where(), loot_got.size(), " + %d" % held if held > 0 else "", pebbles, carried_down]
+
+
+func _where() -> String:
+	return "Level %d of %d" % [level + 1, _levels().size()]
 
 
 ## The beam, from the lamp in the trees to the pool.
@@ -785,17 +946,25 @@ func _words() -> String:
 	var move := "the stick or D-pad" if _pad else "the arrow keys"
 	match _state:
 		"idle":
-			return "A rough grey test: is sneaking fun? Get to the gold ring at the top of each level.\nMove with %s. Hold %s and let go to fart: everyone goes to look where it was.\nDoorways hide you. Get caught and you're carried down a level, politely.\nThe green shiny things are extra. You drop them if you're caught.\n%s: start%s" \
-					% [move, _button(&"fart"), _button(&"talk"), _leave_words()]
+			return _card(move)
 		"playing":
 			return _spec.hint if _here < 12.0 else ""
 		"won":
-			var all := 0
-			for l in SneakLevels.LEVELS:
-				all += (l.loot as Array).size()
 			return "%d:%02d, carried down %s, %d of %d shiny things.\n(In the real thing it's every letter Spawnbury ever sent him, kept in order.)\n%s: again%s" \
-					% [int(_time) / 60, int(_time) % 60, "once" if carried_down == 1 else _count(carried_down, "time"), loot_got.size(), all, _button(&"talk"), _leave_words()]
+					% [int(_time) / 60, int(_time) % 60, "once" if carried_down == 1 else _count(carried_down, "time"), loot_got.size(), _all_loot(), _button(&"talk"), _leave_words()]
 	return ""
+
+
+func _all_loot() -> int:
+	var all := 0
+	for l in _levels():
+		all += (l.loot as Array).size()
+	return all
+
+
+func _card(move: String) -> String:
+	return "A rough grey test: is sneaking fun? Get to the gold ring at the top of each level.\nMove with %s. Hold %s and let go to fart: everyone goes to look where it was.\nDoorways hide you. Get caught and you're carried down a level, politely.\n%s: whistle, and the nearest one comes. Hold %s, aim, let go: throw a pebble.\nThe green shiny things are extra. You drop them if you're caught.\n%s: start%s" \
+			% [move, _button(&"fart"), _button(WHISTLE), _button(PEBBLE), _button(&"talk"), _leave_words()]
 
 
 func _draw_hud() -> void:
@@ -824,12 +993,16 @@ func _draw_hud() -> void:
 
 # --- The autopilot ------------------------------------------------------------------------------------------------------------
 
+func _stops() -> Array:
+	return _spec.bot
+
+
 ## The first of the bot's stops after the one nearest `p`.
 func _bot_from(p: Array) -> int:
 	var best := 0
 	var gap := INF
-	for i in (_spec.bot as Array).size():
-		var b: Array = _spec.bot[i]
+	for i in _stops().size():
+		var b: Array = _stops()[i]
 		if b[0] is float and Vector2(b[0] - p[0], b[1] - p[1]).length() < gap:
 			gap = Vector2(b[0] - p[0], b[1] - p[1]).length()
 			best = i
@@ -849,14 +1022,27 @@ func _bot(delta: float) -> Vector2:
 			return Vector2.ZERO if _bot_path.is_empty() else _bot(delta)
 		return d.normalized() * minf(1.0, d.length() / (pip_speed * delta))
 	_bot_wait -= delta
-	if _bot_wait > 0.0 or _bot_i >= (_spec.bot as Array).size():
+	if _bot_wait > 0.0 or _bot_i >= _stops().size():
 		return Vector2.ZERO
-	var stop: Array = _spec.bot[_bot_i]
+	var stop: Array = _stops()[_bot_i]
 	if stop[0] is String and stop[0] == "fart":
 		_bot_fart = stop[1]
 		_bot_i += 1
 		_charging = true
 		_held = 0.0
+		return Vector2.ZERO
+	if stop[0] is String and stop[0] in ["use", "whistle", "pebble", "wait"]:
+		_bot_i += 1
+		_bot_wait = 0.4
+		match String(stop[0]):
+			"use":
+				_use()
+			"whistle":
+				whistle()
+			"pebble":
+				throw_pebble(Vector2(stop[1], stop[2]))
+			"wait":
+				_bot_wait = stop[1]
 		return Vector2.ZERO
 	var to := Vector3(stop[-2], 0, stop[-1])
 	var path := route(pip_at, to)
@@ -886,7 +1072,7 @@ func dash_works(path: PackedVector2Array, most := 0.66) -> bool:
 	while not way.is_empty() or extra < 0.4:
 		if way.is_empty():
 			extra += STEP
-		var left := pip_speed * STEP * 0.95
+		var left := _pace_now() * STEP * 0.95
 		while left > 0.0 and not way.is_empty():
 			var gap := at.distance_to(way[0])
 			at = at.move_toward(way[0], left)

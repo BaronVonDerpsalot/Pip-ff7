@@ -31,9 +31,25 @@ The user's idea; the details are the coordinator's, agreed.
 - One of the cousins greedily guards a stash, with spotlights and traps. **Croaksworth is the one** (the user, 2026-12-29).
 - The camera pulls out to a fixed angle so timing can be got right. Each level up the trees is its own scene, and people's
   houses are hiding places.
-- Short and forgiving: caught, Pip is politely carried back down one level under somebody's arm. Farts work as decoys.
+- Forgiving: caught, Pip is politely carried back down one level under somebody's arm. Farts work as decoys.
 - Some good loot sits off the safe route, where getting it costs unnecessary risk.
 - The stash isn't gold. It is every letter Spawnbury ever sent him, kept in order. Both would rather die than have it known.
+
+### The bigger version: one break-in at Croaksworth's place
+The user (2026-12-29), after playing the first grey test: "I'd love to make it a properly deep game point, rather than just a
+minigame", indoors and outdoors, with closets, manholes and a box. The details are the coordinator's, agreed. How the tests are
+built: `docs/recipes/sneak.md`. Nothing is dressed until the user has judged them.
+- About 20 to 30 minutes, over a few visits. That makes it one of Tidesend's biggest districts, so it stays forgiving.
+- **Outdoors:** the banks and the walkways up the trees, with several ways up. **Indoors:** his house room by room, each with a
+  camera of its own that never moves: the kitchen, the laundry, the long gallery with the squeaky floor, the study with the
+  letters. **Underneath:** manholes and drains join the two, so a drain found outside is a short cut inside.
+- **Every hiding place has a catch.** Closet: completely safe, but he only sees out through the slats, and sometimes somebody is
+  already in there. Manhole: he pops up somewhere else, but the lid clanks. Box: he can walk in it, but has to freeze when
+  somebody looks, and a box that has moved gets a second glance. Farting inside it is a terrible idea.
+- **Distractions:** a fart brings everybody near, a whistle brings only the nearest person, and a pebble is heard where it lands.
+- **The house remembers.** Use the box too often and they start checking boxes. He learns the staff's habits and overhears them,
+  and what they say slowly gives away that the stash is letters.
+- Short cuts he has opened stay open, so being caught still costs little.
 
 ## Sunken Quarter: four set pieces and nothing else
 Beautiful first, with sad and spooky in it, and one intensely beautiful, hopeful moment. No quest marker and no jokes for a
