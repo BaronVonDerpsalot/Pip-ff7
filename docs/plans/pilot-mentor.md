@@ -72,7 +72,7 @@ Settled with the user on 2026-12-28. The picture is a flat sketch for shape and 
 | 2. The bed | The beached barge | At home, with the plane in bits | Supper, a story, and Pip tries the bed. |
 | 3. Splashing about | The drowned huts, and Pip's first race | Builds the kart with him, and cheers for everybody | Pip tells the story this time. It's about the race, and it gets bigger as it goes. |
 | 4. Up in the air | The stilt-lickers, and waking Lodgemoor | Flies Pip to the Sluice Works, and lets him hold the stick | ✓ Pip breaks the lamp, and learns what you do about it: say so, say sorry, and get the glue. |
-| 5. Gala Day | The heist at Croaksworth's (added 2026-12-29), then the Court Gala | On the mud, halfway between the two parties | Marshmallows outside the boat. He nearly tells Pip about the folded corner. |
+| 5. Gala Day | The heist at Croaksworth's (added 2026-12-29), then the Court Gala | Marshmallows outside the boat at sundown, before the parties (moved 2026-12-29). He nearly tells Pip about the folded corner. Then on the mud, halfway between the two parties | The search for Firefly ends on Tad's floor, next to the bed, with somebody's hat |
 | 6. The Clog | The Clog | Breaks his wing | Tad is in Pip's bed, with his feet sticking out of the end. Pip is on the floor next to him. "You've got a bed." / "You're IN it." |
 | 7. The goodbye | Mending the plane, and making the runway | Sends him off | No supper, and nobody to go home to. Firefly pulls the flight jacket over Pip, and doesn't say a word. ✓ Pip tells her he's got the door. |
 
@@ -115,7 +115,7 @@ These are extras for whoever wanders, and nothing depends on them. One short sce
 | The Divide | At home in the garage. Helps Pip build a kart, and offers a driving lesson. Something under a sheet in the corner is "a shelf". |
 | Croaksworth's Reach | **New:** purple gunk stopped his engine in mid-air, and he picked the Archduke's hedge to come down in, so as to miss the houses. He's apologised, he's replanting it, and he's politely listening to all the titles. |
 | Spawnbury's Strand | **New:** a freak gust sent the Duchess's lampshade into the harbour. He could blame the wind, and he doesn't. "It was my propeller it came through, ma'am. I've mended it." |
-| The Court Gala | The only guest both cousins invited. He stands on the mud exactly halfway between the parties, and he's there all day before the marshmallows. |
+| The Court Gala | The only guest both cousins invited. He stands on the mud exactly halfway between the parties, and he's there all evening, after the marshmallows. |
 | Floating Market | **New:** was mending somebody's roof when the water rose at the wrong time (the murk) and the whole market floated off. He can't swim, and he goes very quiet. |
 | Bell Tower Quay | Sets his watch by the tide bell. A good place for the rowing lesson. |
 | Sunken Quarter | Won't come down the steps. Goes quiet if anybody says "Lowmere". |
@@ -190,7 +190,7 @@ It's always "this fine mornin'", whatever time it is. That greeting is the one P
 - The day moving on by quests is built for Wickwater (DECISIONS, 2026-12-23, THE-289).
 - Pip at rest: `../recipes/pip-loops.md`, and `rest on` in a cutscene. Never asleep (DECISIONS, 2026-12-23).
 - The garage itself (parts, how a kart is built) is designed on the racing page, `tidesend-racing.md`. This page only says whose it is and why. That page has him lend Pip a red kart and explain each part in his own words, so those lines are his to be written.
-- The Gala ends with Tad and Pip toasting marshmallows at sundown, the last quiet moment before the wing (pencilled in 2026-12-27): `gala-day.md`.
+- Tad and Pip toast marshmallows at sundown, between the heist and the Gala, the last quiet moment before the wing (moved 2026-12-29): `gala-day.md`.
 - The gala line (DECISIONS, 2026-12-16) becomes family gossip about somebody Pip already knows, not news about a stranger.
 - Existing plans this changes: `main-quest-chain.md` (the road to Tendwell opens with a flight), `district-cinematics.md` 9 and 10, the overworld's far sluice and "mud to grass" beats (`ow_b1`, `ow_b2`), and the biplane row in `story-plants-payoffs.md`. Each now points here. The Story Room still needs a return file for him (`../story/RETURN.md`).
 - Story notes behind it (`../story/story-all.md`): `household_pip`, `joke_hoiiii_hello`, `the_departure_game_and_the_pilot_voiced_flying_tutorial`, `le_sky_pilot`, `firefly`, `old_mole`. Cards: THE-123, THE-136, THE-263. Racing: `tidesend-racing.md`.
