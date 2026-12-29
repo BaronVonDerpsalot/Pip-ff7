@@ -1,18 +1,15 @@
 {
-	"parked": "waiting on a fix: shows for the other farts too, and no blob ever chunders",
 	"no": 254,
 	"who": "me",
 	"stop": "road",
 	"ask": "fights",
-	"title": "Toot, as a show",
+	"title": "Toot, and blobs that chunder",
 	"look": [
-		"Pick Fart, then Toot. A gold ring closes on Pip in the air: press Talk (A) as it meets the white one. Is it easy to read, and is it fun?",
-		"Do one bang on, one a bit off, and one with no press at all. Do the three feel different enough?",
-		"Keep farting on the same foe. It goes green, gags, and bursts green in the end. Sick enough?",
-		"Too fiddly? Options, Timing a fart, has a roomier ring or none.",
-		"The other farts are still plain puffs. Should they each get a show like this one?"
+		"Toot the big blob on the road. It should bring its lunch up after every decent Toot, and again before it bursts. Enough chunder, or too much?",
+		"Then Toot one of the three little ones. One Toot finishes them, so they chunder on the way out. Can you still tell what's happening?",
+		"The shows for the other farts and the bolder cameras aren't in yet. They're next."
 	],
-	"pr": 921,
+	"pr": 965,
 	"card": "THE-153",
 	"added": "2026-12-28",
 	"order": 1,
@@ -24,5 +21,7 @@
 			38
 		],
 		"heading": 1.91
-	}
+	},
+	"rev": 2,
+	"new": true
 }

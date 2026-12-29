@@ -187,15 +187,7 @@ func fart(from: Vector2, metres: float, to: Vector2, tall: float, size: float, d
 ## A blob goes off: bits of it fly, and what is left lies on the ground a while.
 func burst(px: Vector2, tall: float, colour: Color, more := 1.0) -> void:
 	var at := on_ground(px)
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = colour
-	paint.roughness = 0.25
-	var ball := SphereMesh.new()
-	ball.radius = 0.5
-	ball.height = 1.0
-	ball.radial_segments = 12
-	ball.rings = 6
-	ball.material = paint
+	var ball := _slop(colour)
 	var bits := CPUParticles3D.new()
 	bits.mesh = ball
 	bits.position = at + Vector3.UP * tall * 0.45
@@ -219,17 +211,64 @@ func burst(px: Vector2, tall: float, colour: Color, more := 1.0) -> void:
 		var out := Vector2.from_angle(TAU * i / 6.0 + randf() * 0.8) * randf_range(0.25, 0.9) * tall
 		var here := Vector2(at.x, at.z) + (out if i > 0 else Vector2.ZERO)
 		var wide := tall * (0.9 if i == 0 else randf_range(0.2, 0.42))
-		var drop := MeshInstance3D.new()
-		drop.mesh = ball
-		drop.position = Vector3(here.x, _ground.call(here), here.y)
-		drop.scale = Vector3.ONE * 0.01
-		add_child(drop)
-		var t := drop.create_tween()
-		t.tween_interval(0.0 if i == 0 else randf_range(0.15, 0.4))
-		t.tween_property(drop, "scale", Vector3(wide, 0.07, wide), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t.tween_interval(1.6)
-		t.tween_property(drop, "scale", Vector3(wide * 0.2, 0.01, wide * 0.2), 0.9)
-		t.tween_callback(drop.queue_free)
+		_splat(ball, here, wide, 0.0 if i == 0 else randf_range(0.15, 0.4))
+
+
+## A foe `tall` metres high at the screen's `px` is sick, in an arc towards Pip. `much`: 1 is all of it, less is a dribble.
+func chunder(px: Vector2, tall: float, colour: Color, much := 1.0) -> void:
+	var at := on_ground(px)
+	var way := on_ground(TurnFight.PIP_AT) - at
+	way = Vector3(way.x, 0.0, way.z).normalized()
+	var ball := _slop(colour)
+	var bits := CPUParticles3D.new()
+	bits.mesh = ball
+	bits.position = at + Vector3.UP * tall * 0.6 + way * tall * 0.36
+	bits.one_shot = true
+	bits.amount = int(70 * much)
+	bits.lifetime = 0.55
+	bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	bits.emission_sphere_radius = tall * 0.05
+	bits.direction = way + Vector3.UP * 0.35
+	bits.spread = 9.0
+	bits.gravity = Vector3.DOWN * 9.0
+	bits.initial_velocity_min = 1.3 + 0.6 * much
+	bits.initial_velocity_max = 1.7 + 1.1 * much
+	bits.scale_amount_min = 0.05
+	bits.scale_amount_max = 0.08 + 0.1 * much
+	add_child(bits)
+	bits.emitting = true
+	bits.finished.connect(bits.queue_free)
+	for i in 1 + int(5 * much):
+		var out := at + way * tall * (0.75 + 0.18 * i * much) + way.cross(Vector3.UP) * randf_range(-0.16, 0.16) * tall * much
+		_splat(ball, Vector2(out.x, out.z), tall * randf_range(0.2, 0.34) * (0.6 + 0.4 * much), 0.35 + 0.08 * i)
+
+
+func _slop(colour: Color) -> SphereMesh:
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = colour
+	paint.roughness = 0.25
+	var ball := SphereMesh.new()
+	ball.radius = 0.5
+	ball.height = 1.0
+	ball.radial_segments = 12
+	ball.rings = 6
+	ball.material = paint
+	return ball
+
+
+## A flat blot on the ground after `wait` seconds, that dries up.
+func _splat(ball: SphereMesh, here: Vector2, wide: float, wait: float) -> void:
+	var drop := MeshInstance3D.new()
+	drop.mesh = ball
+	drop.position = Vector3(here.x, _ground.call(here), here.y)
+	drop.scale = Vector3.ONE * 0.01
+	add_child(drop)
+	var t := drop.create_tween()
+	t.tween_interval(wait)
+	t.tween_property(drop, "scale", Vector3(wide, 0.07, wide), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_interval(1.6)
+	t.tween_property(drop, "scale", Vector3(wide * 0.2, 0.01, wide * 0.2), 0.9)
+	t.tween_callback(drop.queue_free)
 
 
 # --- The screen and the ground -------------------------------------------------------------------------------------------

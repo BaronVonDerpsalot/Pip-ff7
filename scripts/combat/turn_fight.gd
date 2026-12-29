@@ -40,6 +40,8 @@ const CLOUD_SIZE := {"perfect": 1.15, "good": 0.68, "miss": 0.26}
 const CLOUD_JET := {"perfect": 0.75, "good": 0.5, "miss": 0.18}
 ## A foe sick to the back teeth: its paint is multiplied by this.
 const SICK_GREEN := Color(0.9, 3.4, 0.35)
+## How sick a foe has to be before a fart brings its lunch up (`BattleFoe.sick`). One decent Toot does it to a blobling.
+const CHUNDERS_AT := 0.25
 const BILE := Color(0.42, 0.72, 0.12)
 ## Where the foes stand, by how many there are, back to front (so they're drawn in that order), and how much
 ## smaller they're drawn in a crowd.
@@ -142,6 +144,7 @@ var _show_card := false     ## the next explanation gets its card even if he has
 var _opening_move := ""     ## a review item's: the first foe to move does this, and it lands
 var _world: Node2D
 var _lens: Node2D            ## round _world: follows the stage's camera as it leans in
+var _bursting := 0           ## foes on their way out: the win waits for the last of them
 var _flatten := -0.3         ## how flat the next hit squashes a foe
 var _ring: FartRing          ## the timed tap, while there is one
 var _stage: BattleStage      ## the real place the fight stands in, or null over a painting
@@ -272,7 +275,7 @@ func _process(delta: float) -> void:
 		if not _busy and not _choosing():
 			_tick(delta)
 		if not _busy:
-			if _all_down() or _party_out() or ran:
+			if (_all_down() and _bursting == 0) or _party_out() or ran:
 				_finish()
 			elif not _queue.is_empty() and not (_choosing() and _foe_is_next()):
 				_run_next()
@@ -764,6 +767,12 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 		targets.assign(_alive())
 	for hit_foe in targets:
 		await _fart_lands(hit_foe, f, grade, Combat.POWER_UP if power else 1.0)
+	var ill := targets.filter(func(g: BattleFoe) -> bool: return g.alive() and g.sick >= CHUNDERS_AT)
+	if _stage != null and not ill.is_empty():   # the gauges stand still for this, so it costs nobody a turn
+		await _pause(0.5)
+		for g: BattleFoe in ill:
+			_chunder(g)
+		await _pause(0.6)
 	if effect == "bubble":
 		bubble = Combat.BUBBLE_TIME
 		_float(PIP_AT + Vector2(0, -330), _called("bubble") + "!", Color(0.6, 0.85, 1.0), 40)
@@ -937,14 +946,28 @@ func _look_sick(f: BattleFoe, delta: float) -> void:
 	f.sprite.self_modulate = Color.WHITE.lerp(SICK_GREEN, k)
 	f.live.wobble = 1.0 + 1.6 * k
 	f.gag -= delta
-	if f.gag <= 0.0 and f.alive() and f.sick > 0.3 and not _busy:
+	if f.gag <= 0.0 and f.alive() and f.sick >= CHUNDERS_AT and not _busy:
 		f.gag = randf_range(2.2, 4.0)
 		var heave := create_tween()
 		for i in 2:
 			heave.tween_property(f.live, "squash", -0.2, 0.14)
 			heave.tween_property(f.live, "squash", 0.24, 0.12)
 		heave.tween_property(f.live, "squash", 0.0, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-		_puff(_head(f), Vector2(0.4, -1), Color(BILE, 0.7), 6, 150.0, 25.0)
+		_stage.chunder(f.at, _tall(f), BILE, 0.3)
+
+
+## Up it comes: a swell, a heave, and most of it over the road towards Pip.
+func _chunder(f: BattleFoe) -> void:
+	f.gag = randf_range(2.2, 4.0)
+	var heave := create_tween()
+	heave.tween_property(f.live, "squash", 0.3, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	heave.tween_callback(func() -> void: _stage.chunder(f.at, _tall(f), BILE))
+	heave.tween_property(f.live, "squash", -0.34, 0.1)
+	heave.tween_property(f.live, "squash", 0.0, 0.7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+func _tall(f: BattleFoe) -> float:
+	return float(f.data["size"]["height"]) * RoadFoes.PIP_TALL
 
 
 ## Feed: Pip lets one go toward Firefly, and she gobbles the FP up as Light.
@@ -1631,14 +1654,18 @@ func _foe_faint(f: BattleFoe) -> void:
 
 ## A blob has no way to fall over: it swells, shivers and goes off.
 func _foe_bursts(f: BattleFoe) -> void:
+	_bursting += 1
+	if f.sick >= CHUNDERS_AT:   # lunch first
+		_chunder(f)
+		await _pause(0.7)
 	var t := create_tween()
 	t.tween_property(f.sprite, "scale", f.sprite.scale * (1.28 + 0.4 * f.sick), 0.3 + 0.35 * f.sick).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for i in 6:
 		t.parallel().tween_property(f.live, "squash", 0.14 if i % 2 == 0 else -0.14, 0.05).set_delay(i * 0.05)
 	await t.finished
+	_bursting -= 1
 	f.sprite.visible = false
-	var tall := float(f.data["size"]["height"]) * RoadFoes.PIP_TALL
-	_stage.burst(f.at, tall, MURK.lerp(BILE, smoothstep(0.2, 0.8, f.sick)), 1.0 + f.sick)
+	_stage.burst(f.at, _tall(f), MURK.lerp(BILE, smoothstep(0.2, 0.8, f.sick)), 1.0 + f.sick)
 	_shake_world(14.0, 0.3)
 	Feel.rumble(&"heavy")
 
