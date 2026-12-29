@@ -14,6 +14,8 @@ const TALL := 0.8
 
 ## Her light, on FireflyFollower's scale: GLOW_DIM nearly out, GLOW_REST as usual, GLOW_FLARE right after a fart.
 var glow := FireflyFollower.GLOW_REST
+## 0 cold to 1 hot while Pip is hunting for something (TownGuide): her light goes blue to red and beats faster. Under 0: her own orange.
+var heat := -1.0
 
 ## 1 is the beetle, 0 is only her light. `wanted` picks which; set `follow_story` false to choose by `embodied`.
 var form := 0.0
@@ -37,6 +39,7 @@ var _sparks := CPUParticles3D.new()
 var _fills: Array[ShaderMaterial] = []
 var _wings: Array[ShaderMaterial] = []
 var _t := 0.0
+var _beat := 0.0
 var _was := Vector3.INF
 var _drift := Vector3.ZERO
 var _vel := Vector3.ZERO
@@ -240,11 +243,20 @@ func _process(delta: float) -> void:
 	var lit := clampf(glow / FireflyFollower.GLOW_REST, 0.0, 1.0)
 	var flare := clampf((glow - FireflyFollower.GLOW_REST) / (FireflyFollower.GLOW_FLARE - FireflyFollower.GLOW_REST), 0.0, 1.0)
 	var pulse := 1.0 + sin(_t * 3.4) * 0.06
-	_halo.modulate = Color(ORANGE, 0.95 * lit)
+	var tint := ORANGE
+	var core := Color(1.0, 0.66, 0.20)
+	if heat >= 0.0:
+		tint = Color(0.25, 0.55, 1.0).lerp(Color(1.0, 0.16, 0.05), heat)
+		core = Color(0.60, 0.80, 1.0).lerp(Color(1.0, 0.45, 0.15), heat)
+		_beat += delta * lerpf(2.5, 16.0, heat)
+		pulse = 1.0 + sin(_beat) * lerpf(0.08, 0.28, heat)
+	_light.light_color = tint.lerp(Color(1.0, 0.70, 0.32), 0.25) if heat >= 0.0 else Color(1.0, 0.70, 0.32)
+	_halo.modulate = Color(tint, 0.95 * lit)
 	_halo.scale = Vector3.ONE * (lerpf(0.4, 1.0, lit) + flare * 0.9 + _flash * 0.9) * lerpf(0.7, 1.0, form) * pulse
-	_core.modulate = Color(1.0, 0.66, 0.20, lit)
+	_core.modulate = Color(core, lit)
 	_core.scale = Vector3.ONE * (lerpf(0.5, 1.0, lit) + flare * 0.5 + _flash * 0.8) * lerpf(0.75, 1.0, form) * pulse
 	_spark.visible = form < 0.98
+	_spark.modulate = Color.WHITE if heat < 0.0 else tint.lerp(Color.WHITE, 0.3)
 	_spark.scale = Vector3.ONE * (lerpf(0.55, 1.0, lit) + flare * 0.4 + _flash * 1.4) * (1.0 - form) * (1.0 + sin(_t * 9.0) * 0.08)
 	_light.light_energy = glow * (1.5 + _flash * 2.0)
 	_sparks.emitting = lit > 0.5

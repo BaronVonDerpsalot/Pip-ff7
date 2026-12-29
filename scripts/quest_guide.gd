@@ -77,7 +77,7 @@ func setup(host: Node3D, pip: Node3D, data: WorldMapData, hud: CanvasLayer) -> v
 
 
 ## A chevron lying flat, pointing along +z: gold on a slightly bigger ink one.
-func _arrow_mesh() -> ArrayMesh:
+static func _arrow_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for layer: Array in [[INK, 0.07, 0.0], [Color("f2b31c"), 0.0, 0.02]]:

@@ -652,7 +652,7 @@ func _make_hole(at: Vector3, facing: float) -> void:
 ## The light goes, and the cousins come out on the bridge to settle where he sleeps.
 func _evening_falls(secs: float) -> void:
 	dusk.turn("dusk", secs)
-	_cousins_wait()
+	cousins_wait()
 
 
 func evening_falls() -> void:
@@ -660,7 +660,7 @@ func evening_falls() -> void:
 		_evening_falls(9.0)
 
 
-func _cousins_wait() -> void:
+func cousins_wait() -> void:
 	_put(folk.who("archduke"), MIDDLE + Vector2(-2.9, -0.7), MIDDLE + Vector2(0, -0.7), "argue")
 	_put(folk.who("duchess"), MIDDLE + Vector2(2.9, -0.7), MIDDLE + Vector2(0, -0.7), "argue")
 
@@ -686,7 +686,7 @@ func _whose_side() -> void:
 	var duke: Dictionary = folk.who("archduke")
 	var lady: Dictionary = folk.who("duchess")
 	await quest.fade(1.0, 0.35)
-	_cousins_wait()
+	cousins_wait()
 	for n: Dictionary in [duke, lady]:
 		n["faces"] = folk._pip
 	_put_pip(LIE_AT, LIE_AT + Vector2(0, -1))
