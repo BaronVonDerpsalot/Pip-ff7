@@ -32,12 +32,6 @@ const MURK := Color(0.3, 0.14, 0.4)   ## what a blob is full of
 const PIP_FACING := Vector2(-0.8, 0.6)
 ## Firefly hovers up and to the left of Pip.
 const FIREFLY_AT := Vector2(1245, 600)
-## Toot's jump: how far to the side of the foe he hangs, in pixels, and how high, in metres.
-const TOOT_OFF := 150.0
-const TOOT_UP := 0.5
-## The cloud beside the one he lets go in town, and the seconds it pours for, by how the tap went.
-const CLOUD_SIZE := {"perfect": 1.15, "good": 0.68, "miss": 0.26}
-const CLOUD_JET := {"perfect": 0.75, "good": 0.5, "miss": 0.18}
 ## A foe sick to the back teeth: its paint is multiplied by this.
 const SICK_GREEN := Color(0.9, 3.4, 0.35)
 ## How sick a foe has to be before a fart brings its lunch up (`BattleFoe.sick`). One decent Toot does it to a blobling.
@@ -137,6 +131,7 @@ var _pip_heading := PIP_FACING
 var _ff_live: CombatFoeLive3D
 var _ff_sprite: Sprite2D
 var _ff_glow: Sprite2D
+var _ff_body: Node3D         ## hers, on a stage
 var _ff_lamp: OmniLight3D    ## her light on the ground, on a stage
 var _music: Music
 var _fight_music: FightMusic
@@ -152,6 +147,10 @@ var _ground: Node2D
 var _bubble: Sprite2D
 var _pip_stink_fx: CPUParticles2D
 var _swirl: BattleSwirl
+var _shows: FartShows         ## the farts as film scenes, on a stage
+var _bubble_big := 1.0        ## how far Bubble guff's bubble has blown up, on a stage
+## Everything has been drawn once, so the murk can open (RoadFight waits for it).
+var fit_to_see := false
 var _murk_fx: CPUParticles2D
 var _tune: AudioStreamPlayer
 
@@ -255,7 +254,13 @@ func _process(delta: float) -> void:
 		if _stage != null:
 			_look_sick(f, delta)
 		f.stink_fx.emitting = f.stinky > 0.0 and f.alive()
-	_bubble.visible = bubble > 0.0
+	_bubble.visible = bubble > 0.0 and _stage == null
+	if _stage != null and fit_to_see:
+		var blown := bubble > 0.0 or _bubble_big < 1.0
+		_stage.bubble.visible = blown
+		if blown:
+			_stage.bubble.position = _stage.on_ground(_pip_sprite.position) + Vector3.UP * (0.62 + float(_stage._lifts.get(_pip_sprite, 0.0)))
+			_stage.bubble.scale = Vector3.ONE * _bubble_big
 	_bubble.modulate.a = 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.006)
 	_pip_stink_fx.emitting = pip_stinky > 0.0 and not pip_down
 	_murk_fx.emitting = murky > 0.0 and not pip_down
@@ -263,6 +268,7 @@ func _process(delta: float) -> void:
 	if firefly:
 		_ff_live.step(Vector2(-0.6, 0.8), delta)
 		_hover_firefly()
+		_ff_sprite.visible = _stage == null or _stage.film < 0.05 or _shows.hers   # out of a shot that isn't hers
 	_zzz_tick -= delta
 	if _zzz_tick <= 0.0:
 		_zzz_tick = 0.9
@@ -285,6 +291,7 @@ func _process(delta: float) -> void:
 	if _stage != null:
 		_stage.sync(_world.position)
 		_lens.transform = _stage.lens()
+		_lens.visible = _stage.film < 0.05   # it is laid out for the resting camera
 
 
 ## Health on each side, for the music. Firefly alone still counts as Pip's side being nearly done.
@@ -690,7 +697,8 @@ func _pip_bonk(target: BattleFoe) -> void:
 	_pip_heading = (t.at - PIP_AT).normalized()
 	_pip_gait = "run"
 	if _stage != null:
-		_stage.lean(t.at, 0.12, 0.38)
+		_stage.shot(_stage.by(PIP_AT, t.at, -1.3, 0.35, 0.55), _stage.by(PIP_AT, t.at, 1.5, 0.0, 0.5), 55.0, 0.0, true)
+		_stage.shot(_stage.by(bonk_at, t.at, -1.5, 0.5, 0.45), _stage.on_ground(t.at) + Vector3.UP * 0.5, 50.0, 0.4, true)
 	await _move(_pip_sprite, bonk_at, 0.38)
 	_pip_gait = "idle"
 	var hit: float = Combat.MURKY_HIT if murky > 0.0 else Combat.ATTACK["hit"]
@@ -698,6 +706,10 @@ func _pip_bonk(target: BattleFoe) -> void:
 		hit = 1.0
 	var lands := randf() < hit
 	_pip_live.fight_pose().play(&"butt")
+	if _stage != null:   # side on for the knock
+		var knock := _stage.by(t.at, PIP_AT, 0.45, 0.0, 0.5)
+		_stage.shot(_stage.by(t.at, PIP_AT, 0.7, 3.0, 0.35), knock, 42.0, 0.0, true)
+		_stage.shot(_stage.by(t.at, PIP_AT, 0.5, 2.7, 0.35), knock, 40.0, 0.8, true)
 	if not lands:
 		_foe_dodges(t)
 	var tw := create_tween()
@@ -716,6 +728,9 @@ func _pip_bonk(target: BattleFoe) -> void:
 		if _stage != null:
 			_stage.lean_back()
 	await tw.finished
+	if _stage != null:
+		await _pause(0.22)
+		_stage.home(0.5)
 	_pip_heading = (PIP_AT - t.at).normalized()
 	_pip_gait = "run"
 	await _move(_pip_sprite, PIP_AT, 0.38)
@@ -753,20 +768,18 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 	elif mode == "all":
 		aim = _middle_of_foes()
 	var grade := "good"
-	if _stage != null and id == "toot":
-		grade = await _toot(t, power)
+	if _stage != null:
+		grade = await _shows.play(id, t, _alive(), power)
 	else:
 		await _fart_at(mode != "self", colour, float(Combat.GRADE_CLOUD[grade]), true, aim)
 	limit = minf(limit + float(Combat.GRADE_LIMIT[grade]), 1.0)
-	if grade != "good":
-		_float(PIP_AT + Vector2(0, -380), grade.capitalize() + "!", GOLD if grade == "perfect" else GREY, 44)
 	var targets: Array[BattleFoe] = []
 	if mode == "one":
 		targets.append(t)
 	elif mode == "all":
 		targets.assign(_alive())
 	for hit_foe in targets:
-		await _fart_lands(hit_foe, f, grade, Combat.POWER_UP if power else 1.0)
+		await _fart_lands(hit_foe, f, grade, Combat.POWER_UP if power else 1.0, hit_foe == targets[0])
 	var ill := targets.filter(func(g: BattleFoe) -> bool: return g.alive() and g.sick >= CHUNDERS_AT)
 	if _stage != null and not ill.is_empty():   # the gauges stand still for this, so it costs nobody a turn
 		await _pause(0.5)
@@ -774,122 +787,49 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 			_chunder(g)
 		await _pause(0.6)
 	if effect == "bubble":
-		bubble = Combat.BUBBLE_TIME
+		bubble = Combat.BUBBLE_TIME * float(Combat.GRADE_DAMAGE[grade])
+		if _stage != null:
+			await _shows.curtain()
 		_float(PIP_AT + Vector2(0, -330), _called("bubble") + "!", Color(0.6, 0.85, 1.0), 40)
 		await _pause(0.5)
 		await _explain("bubble")
 	await _pause(0.7)
+	if _stage != null:
+		await _shows.curtain()
 	_end_announce()
 
 
-## Toot, on a road: he runs in, spins, jumps, stops at the top of it with his back to them, and lets go downwards when the player
-## says so. Gives back how well that was timed, as the cloud arrives; he flies home by himself.
-func _toot(t: BattleFoe, power: bool) -> String:
-	if int(GameSettings.value("fart_tap")) != 2 and Combat.first_time("tap"):
-		_end_announce()
-		await _card(BattleData.status("tap"))
-	var pose := _pip_live.fight_pose()
-	var over := t.at + Vector2(TOOT_OFF, 6.0)
-	_pip_heading = (over - PIP_AT).normalized()
-	_pip_gait = "run"
-	await _move(_pip_sprite, over + Vector2(230, 20), 0.36)
-	# Twice round on the way up, and still at the top.
-	_pip_gait = "idle"
-	var turn_speed := _pip_live.turn_speed
-	_pip_live.turn_speed = 60.0
-	_end_announce()   # its name is across the sky, where he is going
-	var from := _pip_heading.angle()
-	var to := Vector2(0.92, 0.12).angle() + TAU * 2.0
-	var up := create_tween().set_parallel()
-	up.tween_property(_pip_sprite, "position", over, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	up.tween_method(func(k: float) -> void:
-		_stage.lift(k * TOOT_UP, _pip_sprite), 0.0, 1.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	up.tween_method(func(k: float) -> void:
-		_pip_heading = Vector2.from_angle(lerpf(from, to, k)), 0.0, 1.0, 0.46).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	await _pause(0.3)
-	pose.hanging = true
-	if _pip_live.face != null:
-		_pip_live.face.flash(&"puffed", 1.6)
-	await up.finished
-	var grade := await _timed_tap(_stage.over(over, TOOT_UP + 0.5))
-	pose.hanging = false
-	pose.play(&"let_go")
-	_pip_live.turn_speed = turn_speed
-	var dyes := _dyes_of(grade, power)
-	_stage.fart(over + Vector2(-26, 0), TOOT_UP + 0.28, t.at, float(t.data["size"]["height"]) * RoadFoes.PIP_TALL,
-			float(CLOUD_SIZE[grade]) * (1.25 if power else 1.0), dyes, float(CLOUD_JET[grade]))
-	_fart_sound(grade)
-	if _pip_live.face != null:
-		_pip_live.face.flash(&"worried" if grade == "miss" else &"happy", 1.4)
-	if grade == "miss":
-		Combat.rumble(0.3, 0.2, 0.2)
-	else:
-		Combat.rumble(0.9, 1.0, 0.7 if grade == "perfect" else 0.4)
-		_shake_world(16.0 if grade == "perfect" else 7.0, 0.35)
-	_toot_home(over, grade)
-	await _pause(0.16)
-	_flatten = {"perfect": -0.62, "good": -0.48, "miss": -0.1}[grade]
-	return grade
-
-
-## The fart throws him back to his place, the harder the better it was. A poor one only lets him down.
-func _toot_home(over: Vector2, grade: String) -> void:
-	var high: float = {"perfect": 1.0, "good": 0.45, "miss": 0.0}[grade]
-	var back := create_tween()
-	if grade == "miss":
-		back.tween_method(func(k: float) -> void: _stage.lift(TOOT_UP * (1.0 - k * k), _pip_sprite), 0.0, 1.0, 0.3)
-		back.tween_callback(func() -> void: _pip_live.fight_pose().play(&"reel"))
-		back.tween_interval(0.35)
-		back.tween_callback(func() -> void:
-			_pip_heading = (PIP_AT - over).normalized()
-			_pip_gait = "run")
-		back.tween_property(_pip_sprite, "position", PIP_AT, 0.4)
-	else:
-		var secs := 0.62 if grade == "perfect" else 0.5
-		back.tween_property(_pip_sprite, "position", PIP_AT, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		back.parallel().tween_method(func(k: float) -> void:
-			_stage.lift(TOOT_UP * (1.0 - k * k) + sin(k * PI) * high * 0.35, _pip_sprite), 0.0, 1.0, secs)
-	back.tween_callback(func() -> void:
-		_stage.lift(0.0, _pip_sprite)
-		_pip_gait = "idle"
-		_pip_heading = PIP_FACING)
-
-
-## The ring closes on `at` and the player taps. The setting widens it or does without; a fight that plays itself is always "good".
-func _timed_tap(at: Vector2) -> String:
+## The ring closes on the spot `where` gives (a Callable, as the camera moves) and the player taps. The setting widens it or does without; a fight that plays itself is always "good".
+func _timed_tap(where: Callable) -> String:
 	var setting := int(GameSettings.value("fart_tap"))
 	if setting == 2:
 		await _pause(0.35)
 		return "good"
 	_ring = FartRing.new()
-	_ring.position = at
+	_ring.where = where
 	_ring.wide = setting == 1
 	_ring.auto = "good" if Combat.autopilot else ""
-	_world.add_child(_ring)
-	return await _ring.done
+	_ring.position = where.call()
+	_ui.add_child(_ring)
+	var grade: String = await _ring.done
+	if grade != "good":
+		_float(_ring.position - Vector2(0, 190), grade.capitalize() + "!", GOLD if grade == "perfect" else GREY, 56, true)
+	return grade
 
 
-func _dyes_of(grade: String, power: bool) -> Array[Color]:
-	if power:
-		return [Color(1.0, 0.25, 0.1), Color(1.0, 0.6, 0.1), Color(0.8, 0.1, 0.2)]
-	if grade == "perfect":
-		return [Color(1.0, 0.2, 0.75), Color(0.2, 1.0, 0.4), Color(0.25, 0.6, 1.0), Color(1.0, 0.85, 0.1), Color(0.6, 1.0, 0.1)]
-	return FluidFartCloud.GREENS
-
-
-func _fart_sound(grade: String) -> void:
+func _fart_sound(grade: String, pitch := 1.0) -> void:
 	var p := AudioStreamPlayer.new()
 	p.stream = PipSounds.fart_stream()
 	p.bus = GameSettings.bus("Effects")
-	p.pitch_scale = {"perfect": 0.72, "good": 1.0, "miss": 1.7}[grade]
+	p.pitch_scale = pitch * float({"perfect": 0.72, "good": 1.0, "miss": 1.7}[grade])
 	p.volume_db = {"perfect": 3.0, "good": 0.0, "miss": -8.0}[grade]
 	add_child(p)
 	p.play()
 	p.finished.connect(p.queue_free)
 
 
-## What a fart does to one foe it reaches, at `grade`.
-func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0) -> void:
+## What a fart does to one foe it reaches, at `grade`. `explains`: it says what its status is, once for everybody it reaches.
+func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0, explains := true) -> void:
 	var r := BattleData.range_of(fart.get("dmg", [0, 0]))
 	var effect := String(fart["effect"])
 	match effect:
@@ -900,7 +840,7 @@ func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0) -
 			f.stinky = Combat.STINKY_TIME
 			f.stink_tick = Combat.STINKY_TICK
 			_float(_head(f, 80.0), _called("stinky") + "!", Color(0.75, 0.95, 0.45), 40)
-			if f.alive() and not f.spell:
+			if f.alive() and not f.spell and explains:
 				await _pause(0.5)
 				await _explain("foe_stinky")
 		"squeak":
@@ -919,7 +859,7 @@ func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0) -
 			elif randf() < float(f.data.get("sleep_resist", 0.0)):
 				_float(_head(f, 80.0), "Shrugged it off", WHITE, 40)
 			else:
-				_foe_falls_asleep(f)
+				_foe_falls_asleep(f, Combat.SLEEPY_TIME * float(Combat.GRADE_DAMAGE[grade]))
 				await _pause(0.5)
 				await _explain("foe_sleepy")
 	# A big enough smell breaks the murk's spell: Stink cloud always, the others now and then.
@@ -974,7 +914,10 @@ func _tall(f: BattleFoe) -> float:
 func _pip_feed() -> void:
 	pip_fp -= Combat.FEED_FP
 	await _announce("Feed Firefly")
-	await _fart_at(true, Color(0.9, 0.95, 0.5, 0.7), 0.7, true, FIREFLY_AT + Vector2(0, -60))
+	if _stage != null:
+		await _shows.feed()
+	else:
+		await _fart_at(true, Color(0.9, 0.95, 0.5, 0.7), 0.7, true, FIREFLY_AT + Vector2(0, -60))
 	var gain := Combat.feed_gain(light, light_max)
 	var was_dim := light <= 0
 	light += gain
@@ -984,6 +927,8 @@ func _pip_feed() -> void:
 		_float(FIREFLY_AT + Vector2(0, -250), "Firefly flares back up!", WHITE, 36)
 		ff_atb = maxf(ff_atb, 0.4)
 	await _pause(0.8)
+	if _stage != null:
+		await _shows.curtain()
 	_end_announce()
 
 
@@ -1125,6 +1070,16 @@ func _pip_limit(target: BattleFoe) -> void:
 		return
 	limit = 0.0
 	await _announce(Combat.LIMIT["name"])
+	if _stage != null:
+		var each := floori(randi_range((Combat.LIMIT["dmg"] as Vector2i).x, (Combat.LIMIT["dmg"] as Vector2i).y) / 3.0)
+		await _shows.limit(t, func(_blast: int) -> BattleFoe:
+			var on := _live_target(t)
+			if on != null:
+				_hurt_foe(on, each)
+			return _live_target(t))
+		await _shows.curtain()
+		_end_announce()
+		return
 	var flash := ColorRect.new()
 	flash.color = Color(1, 1, 0.9, 0.0)
 	flash.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1149,6 +1104,28 @@ func _pip_limit(target: BattleFoe) -> void:
 	flash.queue_free()
 	await _pause(0.6)
 	_end_announce()
+
+
+## The screen goes white for a blink.
+func _white() -> void:
+	var flash := ColorRect.new()
+	flash.color = Color(1, 1, 0.9, 0.0)
+	flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(flash)
+	var t := create_tween()
+	t.tween_property(flash, "color:a", 0.5 * GameSettings.flash_colour(Color(2, 2, 2)).r / 2.0, 0.05)
+	t.tween_property(flash, "color:a", 0.0, 0.3)
+	t.tween_callback(flash.queue_free)
+
+
+## The wash of Tide-turner takes a foe's feet from under it.
+func _swept(f: BattleFoe, after: float) -> void:
+	var t := create_tween()
+	t.tween_interval(after + 0.01)
+	t.tween_property(f.sprite, "position", f.at + Vector2(-110, -10), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_method(func(k: float) -> void: _stage.lift(sin(k * PI) * 0.35, f.sprite), 0.0, 1.0, 0.3)
+	t.tween_property(f.sprite, "position", f.at, 0.5).set_trans(Tween.TRANS_SINE)
 
 
 # --- Firefly's moves ---
@@ -1262,7 +1239,7 @@ func _foe_move(f: BattleFoe, move: Dictionary) -> void:
 		_end_announce()
 		return
 	var lands := sure or randf() < float(move["hit"])
-	await _wind_up(f, dir)
+	await _wind_up(f, dir, not kind in ["cast", "spit"])
 	var effect := String(move.get("effect", ""))
 	var reach := float(move.get("reach", 170.0))
 	var dodges := not lands and not at_firefly and not pip_down and pip_sleepy <= 0.0
@@ -1313,14 +1290,21 @@ func _foe_move(f: BattleFoe, move: Dictionary) -> void:
 			_float(PIP_AT + Vector2(0, -300), "…", WHITE)
 	_back_to_idle(f)
 	await _pause(0.6)
-	if _stage != null and _stage.push > 0.02:
-		_stage.lean_back()
+	if _stage != null:
+		_stage.home()
+		if _stage.push > 0.02:
+			_stage.lean_back()
 	_end_announce()
 
 
 ## Before a blow the foe draws back and gathers itself, shaking, so it can be seen coming.
-func _wind_up(f: BattleFoe, dir: Vector2) -> void:
-	if _stage != null:
+func _wind_up(f: BattleFoe, dir: Vector2, close := false) -> void:
+	if _stage != null and close:   # from the floor in front of it
+		var tall := _tall(f)
+		var look := _stage.on_ground(f.at) + Vector3.UP * tall * 0.55
+		_stage.shot(_stage.by(f.at, PIP_AT, 1.3 + tall, 0.7, 0.2), look, 44.0, 0.0, true)
+		_stage.shot(_stage.by(f.at, PIP_AT, 0.95 + tall, 0.5, 0.2), look, 42.0, 0.55, true)
+	elif _stage != null:
 		_stage.lean(f.at, 0.09, 0.4)
 	var t := create_tween()
 	t.tween_property(f.live, "squash", -0.3, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -1336,7 +1320,13 @@ func _wind_up(f: BattleFoe, dir: Vector2) -> void:
 func _leap_at(f: BattleFoe, aim: Vector2, at_firefly: bool, dodged: bool) -> void:
 	var to := Vector2(aim.x - 60.0, PIP_AT.y - 40.0) if at_firefly else PIP_AT + Vector2(-190, -8)
 	var high := 0.7 if at_firefly else 0.42
-	_stage.lean(PIP_AT, 0.12, 0.34)
+	if at_firefly:
+		_stage.home(0.2)
+		_stage.lean(PIP_AT, 0.12, 0.34)
+	else:   # over Pip's shoulder, and here it comes
+		var look := _stage.by(PIP_AT, f.at, 1.1, 0.0, 0.6)
+		_stage.shot(_stage.by(PIP_AT, f.at, -1.7, 1.15, 1.0), look, 52.0, 0.0, true)
+		_stage.shot(_stage.by(PIP_AT, f.at, -1.2, 1.5, 0.75), _stage.by(PIP_AT, f.at, 0.3, 0.0, 0.6), 50.0, 0.5, true)
 	var there := create_tween()
 	there.tween_property(f.sprite, "position", to, 0.36)
 	there.parallel().tween_method(func(k: float) -> void:
@@ -1477,8 +1467,8 @@ func _cure_pip(cure: Variant) -> void:
 	_float(PIP_AT + Vector2(0, -380), "Fresh!", Color(0.6, 1.0, 0.8), 40)
 
 
-func _foe_falls_asleep(f: BattleFoe) -> void:
-	f.sleepy = Combat.SLEEPY_TIME
+func _foe_falls_asleep(f: BattleFoe, seconds := Combat.SLEEPY_TIME) -> void:
+	f.sleepy = seconds
 	f.atb = minf(f.atb, 0.5)
 	_float(_head(f, 80.0), _called("foe_sleepy") + "!", Color(0.75, 0.85, 1.0), 40)
 	f.live.play("sleep")
@@ -1658,16 +1648,24 @@ func _foe_bursts(f: BattleFoe) -> void:
 	if f.sick >= CHUNDERS_AT:   # lunch first
 		_chunder(f)
 		await _pause(0.7)
+	var final := _all_down()
+	if final:   # the last one of the fight goes in close-up
+		_shows.reaction(f, 0.9)
 	var t := create_tween()
 	t.tween_property(f.sprite, "scale", f.sprite.scale * (1.28 + 0.4 * f.sick), 0.3 + 0.35 * f.sick).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for i in 6:
 		t.parallel().tween_property(f.live, "squash", 0.14 if i % 2 == 0 else -0.14, 0.05).set_delay(i * 0.05)
 	await t.finished
-	_bursting -= 1
 	f.sprite.visible = false
+	if final:
+		Feel.slow(0.3, 0.6)
 	_stage.burst(f.at, _tall(f), MURK.lerp(BILE, smoothstep(0.2, 0.8, f.sick)), 1.0 + f.sick)
 	_shake_world(14.0, 0.3)
 	Feel.rumble(&"heavy")
+	if final:
+		await _pause(0.55)
+		_stage.home(0.6)
+	_bursting -= 1
 
 
 ## If the one that went was the one the pointer was on, the pointer finds another.
@@ -1974,6 +1972,10 @@ func _end(result: String) -> void:
 
 
 func _intro() -> void:
+	if _stage != null:
+		await _stage.warm()
+		_establish()
+	fit_to_see = true
 	for f in foes:
 		if _stage != null:
 			break   # they are already there
@@ -1995,6 +1997,16 @@ func _intro() -> void:
 			await _explain("foe_hypno", true)
 	_end_announce()
 	_busy = false
+
+
+## The first thing seen: close and low past the foes, and back to where the fight is watched from.
+func _establish() -> void:
+	var f := foes[foes.size() - 1]
+	var tall := _tall(f)
+	_stage.shot(_stage.by(f.at, PIP_AT, 1.5 + tall, 1.0, 0.25), _stage.on_ground(f.at) + Vector3.UP * tall * 0.6, 42.0, 0.0, true)
+	_stage.shot(_stage.by(f.at, PIP_AT, 2.4 + tall, 0.3, 0.3), _stage.on_ground(f.at) + Vector3.UP * tall * 0.6, 48.0, 1.5, true)
+	await _pause(1.5)
+	_stage.home(0.7)
 
 
 # --- Text ---
@@ -2074,9 +2086,13 @@ const CAN_HAPPEN: Array[String] = ["murky", "stinky", "sleepy", "hypno", "swelli
 		"slow", "stopped", "bubble", "protect", "haste", "regen", "power", "limit"]
 
 
-## Those of CAN_HAPPEN that this fight's foes are up to.
+const SHOW := "show_"   ## before a fart's id: play it now, known or not, for nothing
+
+
+## Every fart's show, and those of CAN_HAPPEN that this fight's foes are up to.
 func _can_happen() -> Array:
-	return CAN_HAPPEN.filter(func(id: String) -> bool:
+	var shows: Array = BattleData.farts().map(func(f: Dictionary) -> String: return SHOW + String(f["id"])) if _stage != null else []
+	return shows + CAN_HAPPEN.filter(func(id: String) -> bool:
 		return (id != "swelling" or _charger() != null) and (id != "angry" or float(_alive()[0].data["angry_at"]) > 0.0))
 
 
@@ -2101,6 +2117,15 @@ func _make_happen(id: String) -> void:
 	if alive.is_empty() or pip_down:
 		return
 	var f := alive[0]
+	if id.begins_with(SHOW):
+		var known := farts
+		farts = BattleData.farts().filter(func(g: Dictionary) -> bool: return SHOW + String(g["id"]) == id)
+		pip_fp += int(farts[0]["cost"])
+		for g in alive:   # so it lives to be looked at
+			g.hp = g.max_hp
+		await _pip_fart(0, f)
+		farts = known
+		return
 	_show_card = true
 	match id:
 		"murky", "stinky", "sleepy", "hypno":
@@ -2171,7 +2196,8 @@ static func _turns_left(seconds: float) -> int:
 
 
 ## A number (or word) that pops up over someone and floats away.
-func _float(at: Vector2, line: String, colour: Color, font_size := 60) -> void:
+## `as_seen`: `at` is where it is on the screen now, whatever the camera is doing.
+func _float(at: Vector2, line: String, colour: Color, font_size := 60, as_seen := false) -> void:
 	var label := Label.new()
 	label.text = line
 	label.add_theme_font_size_override("font_size", font_size)
@@ -2180,7 +2206,9 @@ func _float(at: Vector2, line: String, colour: Color, font_size := 60) -> void:
 	label.add_theme_constant_override("outline_size", 12)
 	label.size = Vector2(600, 90)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.position = (_stage.lens() * at if _stage != null else at) - Vector2(300, 0)
+	if _stage != null and not as_seen:
+		at = _stage.now_at(at, _nearest(at))
+	label.position = at - Vector2(300, 0)
 	_ui.add_child(label)
 	var t := label.create_tween()
 	t.tween_property(label, "position:y", label.position.y - 50, 0.18).set_ease(Tween.EASE_OUT)
@@ -2188,6 +2216,15 @@ func _float(at: Vector2, line: String, colour: Color, font_size := 60) -> void:
 	t.tween_interval(0.7)
 	t.tween_property(label, "modulate:a", 0.0, 0.35)
 	t.tween_callback(label.queue_free)
+
+
+## The feet of whoever stands nearest a spot on the resting screen.
+func _nearest(px: Vector2) -> Vector2:
+	var best := PIP_AT
+	for f in foes:
+		if absf(f.at.x - px.x) < absf(best.x - px.x):
+			best = f.at
+	return best
 
 
 ## Above a foe's head, `extra` pixels higher.
@@ -2520,6 +2557,7 @@ func _hover_firefly() -> void:
 	_ff_glow.scale = Vector2.ONE * (0.5 + 1.6 * k) * pulse * _ff_flare
 	_ff_glow.modulate.a = 0.12 + 0.6 * k
 	if _ff_lamp != null:
+		_ff_lamp.position = _ff_body.position + Vector3.UP * 1.2 * RoadFoes.PIP_TALL / CombatFoeLive3D.PIP_UNITS
 		_ff_lamp.light_energy = 1.6 * k * pulse * _ff_flare
 	_ff_sprite.self_modulate = Color(1, 1, 1).lerp(Color(0.45, 0.45, 0.6), 1.0 if light <= 0 else 0.0)
 
@@ -2703,7 +2741,7 @@ func _build() -> void:
 	if _stage != null:
 		_stage_everybody()
 
-	_bubble = Sprite2D.new()
+	_bubble = Sprite2D.new()   # over a painting; on a stage it is BattleStage.bubble
 	var rim := Gradient.new()
 	rim.offsets = PackedFloat32Array([0.0, 0.75, 0.95, 1.0])
 	rim.colors = PackedColorArray([Color(0.7, 0.9, 1, 0.05), Color(0.7, 0.9, 1, 0.15), Color(0.85, 0.95, 1, 0.6),
@@ -2844,6 +2882,8 @@ func _build() -> void:
 	_end_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_end_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_end_win.visible = false
+	if _stage != null:
+		_shows = FartShows.new(self, _stage)
 	_show_menus()
 
 
@@ -2856,9 +2896,11 @@ func _stage_everybody() -> void:
 	var body := _stage.add(_ff_live.take_out(), _ff_sprite, foe_metres, true)
 	_ff_lamp = OmniLight3D.new()
 	_ff_lamp.light_color = Color(1.0, 0.75, 0.4)
-	_ff_lamp.omni_range = 9.0   # her own units
-	_ff_lamp.position.y = 1.2
-	body.add_child(_ff_lamp)
+	_ff_lamp.omni_range = 9.0 * foe_metres
+	_ff_lamp.visible = firefly
+	_ff_body = body
+	# Not hers to take along when she is out of a shot: the ground would go dark, and be built again without a lamp on it.
+	_stage.add_child(_ff_lamp)
 	_stage.sync(Vector2.ZERO)
 
 

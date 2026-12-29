@@ -14,6 +14,7 @@ const FIRST := "divide"
 const NEAR := 95.0               ## metres from a way out at which the district beyond it is begun, on the lower quality tiers
 const FAR := 140.0               ## and at which it is put away again
 const NEAR_ONE := 160.0          ## the most the better tiers make of NEAR, in a district with one way out
+const UNSEEN := 45.0            ## how far from the join a fight can do without the neighbour
 const NEAR_TWO := 120.0          ## and in one with two: short of half its length, so that only one neighbour stands at a time
 const HURRY := 14.0              ## this near the seam and still nothing there: more of each frame goes into it
 const SLICE := 6                 ## milliseconds a frame for building, and for putting away
@@ -205,6 +206,14 @@ func _physics_process(_delta: float) -> void:
 		_cross()
 
 
+## The neighbour, when it is too far off to be missed: a fight goes without it, or a camera turned that way draws all of it.
+func out_of_a_fight() -> Node3D:
+	if next == null or not ready_next:
+		return null
+	var pip: Vector3 = (here.get("pip") as Node3D).position
+	return next if Vector2(pip.x, pip.z).distance_to((here.get("ground") as TownGround).join(_way["exit"])["at"]) > UNSEEN else null
+
+
 ## The trees of the next district all stand up at once, so where the machine can take it they do that further off.
 func _near() -> float:
 	return minf(NEAR * Quality.reach(), NEAR_ONE if _ways_out(here_id).size() < 2 else NEAR_TWO)
@@ -219,7 +228,7 @@ func _begin(way: Dictionary) -> void:
 	next = Node3D.new()   # holds the place while the scene itself is read
 	var place := next
 	ResourceLoader.load_threaded_request(path)
-	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS or Combat.on_top:
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return

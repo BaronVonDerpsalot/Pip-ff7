@@ -173,7 +173,7 @@ func _run() -> void:
 	await snap("9_back")
 	SaveGame.clear_all()
 	print("PASS all" if bad == 0 else "FAIL %d" % bad)
-	tree.quit(bad)
+	await stop(bad)
 
 
 func _leave(fight: TurnFight, how: String, road: RoadFoes, f: Dictionary, town_cam: Camera3D) -> void:
@@ -207,10 +207,21 @@ func _leave(fight: TurnFight, how: String, road: RoadFoes, f: Dictionary, town_c
 	await snap(how + "_after")
 	SaveGame.clear_all()
 	print("PASS all" if bad == 0 else "FAIL %d" % bad)
-	tree.quit(bad)
+	await stop(bad)
 
 
 func _running(fight: TurnFight) -> void:
 	while not fight.ran:
 		await fight._pip_run()
 	fight._finish()
+
+
+## The next district goes up again once the fight is over, and Godot crashes on its way out if it is stopped in the middle of that.
+static func stop(code: int) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var until := Time.get_ticks_msec() + 20000
+	for foes in tree.root.find_children("RoadFoes", "", true, false):
+		foes.process_mode = Node.PROCESS_MODE_DISABLED   # or whoever he ran from starts another fight
+	while tree.current_scene != null and tree.current_scene.get("next") != null and not bool(tree.current_scene.get("ready_next")) and Time.get_ticks_msec() < until:
+		await tree.process_frame
+	tree.quit(code)

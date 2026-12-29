@@ -1,6 +1,6 @@
 class_name FartRing
 extends Node2D
-## The timed tap of a fart (THE-152, docs/plans/battle-design.md, section 7): a ring closes on Pip while he hangs in the air,
+## The timed tap of a fart (THE-152, docs/plans/battle-design.md, section 7): a ring closes on Pip at the big moment of its show,
 ## and the player presses Talk as it meets the one round him. TurnFight adds one, passes the press on, and waits for `done`.
 
 signal done(grade: String)
@@ -18,6 +18,7 @@ const COLOURS := {"perfect": Color(1.0, 0.9, 0.4), "good": Color(0.75, 1.0, 0.45
 var wide := false
 var auto := ""                ## the fight plays itself: the grade it will get
 var grade := ""
+var where: Callable            ## gives the spot it closes on
 var _t := 0.0
 var _after := 0.0
 
@@ -40,6 +41,8 @@ func _finish(how: String) -> void:
 
 func _process(delta: float) -> void:
 	queue_redraw()
+	if where.is_valid():
+		position = where.call()
 	if grade != "":
 		_after += delta
 		if _after > 0.3:

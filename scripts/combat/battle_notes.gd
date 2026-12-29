@@ -16,7 +16,7 @@ const WHITE := Color(0.97, 0.97, 1.0)
 const GOLD := Color(1.0, 0.86, 0.35)
 const PALE := Color(0.6, 0.8, 1.0)
 const GREY := Color(0.62, 0.65, 0.78)
-const HEADS := {"pip": "Bad for Pip", "foe": "On foes", "good": "Good for Pip", "basics": "The basics"}
+const HEADS := {"pip": "Bad for Pip", "foe": "On foes", "good": "Good for Pip", "basics": "The basics", "show": "Farts, to look at"}
 
 ## One a row: a status from the file, plus "on" ("On Pip now" or ""). The first is the pace row.
 var _entries: Array[Dictionary] = []
@@ -44,6 +44,10 @@ func _init(now: Dictionary, can: Array = []) -> void:
 					var row := s.duplicate()
 					row["on"] = now.get(s["id"], "")
 					_entries.append(row)
+	for id: String in can:   # every fart's show, while reviewing
+		if id.begins_with(TurnFight.SHOW):
+			var f := BattleData.farts().filter(func(g: Dictionary) -> bool: return TurnFight.SHOW + String(g["id"]) == id)[0] as Dictionary
+			_entries.append({"id": id, "name": f["name"], "kind": "show", "on": "", "what": f["help"], "out": "Play its show now. It costs nothing and the foes get their health back first."})
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 

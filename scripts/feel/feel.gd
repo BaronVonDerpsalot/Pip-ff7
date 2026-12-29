@@ -51,6 +51,8 @@ var _t := 0.0
 var _moved_canvas := false
 var _camera: Camera2D
 var _stop_until := 0
+var _slow_until := 0
+var _slow_scale := 1.0
 var _rumble_id := 0
 
 
@@ -98,6 +100,21 @@ static func hit_stop(seconds := 0.07) -> void:
 		tree.create_timer(seconds + 0.05, true, false, true).timeout.connect(feel._end_stop)
 
 
+## Slow motion: everything runs at `scale` of its speed for `seconds` of real time. Off with the Hit-stop setting, like the
+## stop itself, and a hit-stop in the middle of one gives way to it again.
+static func slow(scale: float, seconds: float) -> void:
+	GameSettings.ensure()
+	var feel := _instance()
+	var tree := Engine.get_main_loop() as SceneTree
+	if not GameSettings.hit_stop or feel == null or tree == null:
+		return
+	feel._slow_until = Time.get_ticks_msec() + int(seconds * 1000.0)
+	feel._slow_scale = scale
+	if feel._stop_until == 0:
+		Engine.time_scale = scale
+	tree.create_timer(seconds + 0.02, true, false, true).timeout.connect(feel._end_stop)
+
+
 ## Plays a rumble profile from RUMBLES on every pad, scaled by the Rumble setting and by `scale`.
 ## A new profile replaces one still playing.
 static func rumble(profile: StringName, scale := 1.0) -> void:
@@ -131,9 +148,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	# Real time, so a hit-stop doesn't freeze the shake or its own ending.
 	var real := delta / maxf(Engine.time_scale, 0.0001)
-	if _stop_until > 0 and Time.get_ticks_msec() >= _stop_until:
-		_stop_until = 0
-		Engine.time_scale = 1.0
+	_end_stop()
 	_t += real
 	_apply_shake()
 	_trauma = maxf(_trauma - SHAKE_DECAY * real, 0.0)
@@ -190,11 +205,16 @@ func _apply_shake() -> void:
 		_moved_canvas = false
 
 
-## Ends a hit-stop once its time is up (a backstop for _process, see hit_stop).
+## Ends a hit-stop, and then slow motion, once its time is up.
 func _end_stop() -> void:
-	if _stop_until > 0 and Time.get_ticks_msec() >= _stop_until:
+	var now := Time.get_ticks_msec()
+	if _stop_until > 0 and now >= _stop_until:
 		_stop_until = 0
-		Engine.time_scale = 1.0
+		Engine.time_scale = _slow_scale if _slow_until > now else 1.0
+	if _slow_until > 0 and now >= _slow_until:
+		_slow_until = 0
+		if _stop_until == 0:
+			Engine.time_scale = 1.0
 
 
 func _play_rumble(steps: Array, strength: float) -> void:
