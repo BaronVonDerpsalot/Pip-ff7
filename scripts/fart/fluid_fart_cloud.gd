@@ -16,8 +16,10 @@ const SOURCE_HEIGHT := 0.55     ## metres above Pip's feet
 const JET_TIME := 0.7
 const LIFE := 3.6
 const FADE_TIME := 1.0
+const HANG_FADE := 1.8          ## how fast a hanging one's dye goes, so that it keeps its curls and doesn't fill up
 const WARM_FRAMES := 8          ## drawn unseen this long as the district loads, so every shader is ready
 const GREENS: Array[Color] = [Color(0.45, 0.85, 0.15), Color(0.75, 0.9, 0.2), Color(0.2, 0.65, 0.3)]
+const PURPLES: Array[Color] = [Color(0.42, 0.08, 0.68), Color(0.62, 0.2, 0.82), Color(0.2, 0.04, 0.45)]   ## the murk's
 
 var _sim := FluidSim.new()
 var _mat := ShaderMaterial.new()
@@ -32,6 +34,9 @@ var _steps := 0
 var _lift := 0.35     ## how much of a rise the jet has
 var _jet := JET_TIME
 var _dyes: Array[Color] = GREENS
+var _hanging := false   ## it stays, turning on itself, until drawn in or dropped
+var _turn := 0.0
+var _drawing: Tween
 
 
 func _ready() -> void:
@@ -60,6 +65,7 @@ func _ready() -> void:
 
 ## Lets one go behind Pip, who stands at `pip` facing `fwd`. A second one takes over from the first.
 func let_go(pip: Vector3, fwd: Vector3, size := 1.0) -> void:
+	_stop_hanging()
 	_end_warm_up()
 	_big = size
 	_mat.set_shader_parameter("big", size)
@@ -89,6 +95,64 @@ func let_fly(at: Vector3, way: Vector3, size: float, dyes: Array[Color], jet := 
 	position = at - (cam.global_basis.x * (_source.x - 0.5) - cam.global_basis.y * (_source.y - 0.5)) * SIZE * size + cam.global_basis.z * nearer
 
 
+## The murk knocked out of somebody: a purple cloud of the same stuff that hangs at `at`, turning on itself, for as long
+## as it is wanted. Move it by `position`.
+func hang(at: Vector3, size: float, dyes: Array[Color] = PURPLES) -> void:
+	_stop_hanging()
+	_end_warm_up()
+	_hanging = true
+	_sim.dissipation = HANG_FADE
+	_dyes = dyes
+	_source = Vector2(0.5, 0.5)
+	_from = at
+	_big = size
+	_mat.set_shader_parameter("big", size)
+	_mat.set_shader_parameter("rim_tint", Vector3(0.45, 0.15, 0.5))
+	_mat.set_shader_parameter("fade", 1.0)
+	position = at
+	scale = Vector3.ONE
+	_age = 0.0
+	_quad.visible = true
+	_sim.clear()
+	_sim.set_asleep(false)
+
+
+## Back to where it came from, shrinking, and gone when it gets there.
+func draw_in(to: Vector3, seconds: float) -> Tween:
+	_drawing = create_tween().set_parallel()
+	_drawing.tween_property(self, "position", to, seconds).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	_drawing.tween_property(self, "scale", Vector3.ONE * 0.12, seconds).set_ease(Tween.EASE_IN)
+	_drawing.chain().tween_callback(drop)
+	return _drawing
+
+
+## Gone at once. Harmless on one that isn't hanging.
+func drop() -> void:
+	if _hanging:
+		_stop_hanging()
+		_rest()
+
+
+func hanging() -> bool:
+	return _hanging
+
+
+func _stop_hanging() -> void:
+	if _drawing != null:
+		_drawing.kill()
+		_drawing = null
+	if not _hanging:
+		return
+	_hanging = false
+	_sim.dissipation = 0.3
+	_sim.splat_radius = 0.065
+	_dyes = GREENS
+	_source = SOURCE
+	_from = Vector3.INF
+	scale = Vector3.ONE
+	_mat.set_shader_parameter("rim_tint", Vector3(0.35, 0.45, 0.15))
+
+
 func _end_warm_up() -> void:
 	_warm = 0
 	_quad.extra_cull_margin = 0.0
@@ -102,7 +166,7 @@ func _process(delta: float) -> void:
 			_end_warm_up()
 			_rest()
 		return
-	if _age == INF:
+	if _age == INF or _hanging:
 		return
 	_age += delta
 	if _age >= LIFE:
@@ -128,6 +192,12 @@ func _show_age() -> void:
 func _on_step() -> void:
 	if _warm > 0:
 		_sim.splat(SOURCE, Vector2.ZERO, GREENS[0], 0.1)
+		return
+	if _hanging:   # three puffs going round the middle, a little inwards, so it stays one body
+		_turn += 0.19
+		for i in 3:   # three curls going round the middle, with clear gaps between them
+			var out := Vector2.from_angle(_turn + i * TAU / 3.0)
+			_sim.splat(_source + out * (0.09 + 0.03 * sin(_turn * 2.3 + i)), (out.orthogonal() + out * 0.25 * sin(_turn * 3.1)) * 190.0, _dyes[i], 0.2, 0.038)
 		return
 	_steps += 1
 	if _steps == 2:

@@ -1,0 +1,12 @@
+{
+	"no": 273,
+	"who": "me",
+	"title": "The murk comes out as a purple fart cloud",
+	"look": [
+		"At the gate, fart at one of the cousins (or anyone briefly infected).",
+		"Does what comes out of them curl like Pip's farts, in purple? It should hang beside them and then get drawn back in."
+	],
+	"card": "THE-362",
+	"added": "2026-12-29",
+	"jump": {"scene": "res://scenes/grey/tidesend.tscn", "district": "divide", "towns": {"divide": {"heard": {}}}}
+}
