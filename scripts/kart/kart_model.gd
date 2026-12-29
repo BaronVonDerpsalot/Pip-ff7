@@ -614,6 +614,9 @@ func follow(body: KartBody, steer: float, floor_y: float, tilt: float, delta: fl
 	_whirl = TAU * 2.0 * ease(body.spinning / KartBody.SPIN_SECONDS, 1.6) if body.spinning > 0.0 else 0.0
 	rotate_object_local(Vector3.UP, body.heading + _whirl)
 	rotate_object_local(Vector3.RIGHT, -tilt)
+	# a held line leans the one way however the stick is pushed, only more or less
+	if body.holds_line and body.drift != 0:
+		steer = body.drift * lerpf(0.3, 1.0, (steer * body.drift + 1.0) * 0.5)
 	_lean = lerpf(_lean, -steer * clampf(absf(body.speed) / KartBody.TOP, 0.0, 1.0) * (0.16 if body.drift != 0 else 0.07), 1.0 - exp(-9.0 * delta))
 	_squash = maxf(_squash - delta * 4.0, 0.0)
 	_body.rotation.z = _lean

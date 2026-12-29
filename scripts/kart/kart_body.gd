@@ -16,10 +16,12 @@ const COAST := 4.5
 const TURN := 1.55
 const TURN_DRIFT_MIN := 0.2    ## steering out of a drift: nearly straight
 const TURN_DRIFT_MAX := 2.6    ## steering into it
+const TURN_HELD_MIN := 0.65    ## steering out of a held line (`holds_line`): still plainly a bend, the same way
 const GRIP := 9.0
 const GRIP_DRIFT := 3.6
 const DRIFT_FROM := 8.0     ## slower than this there is no drift
 const DRIFT_DRAG := 1.6
+const HELD_FROM := 3.0      ## a held line is only lost this near to stopped
 const HOP_SECONDS := 0.26    ## the little jump a drift begins with; the way it goes is picked as he lands
 const HOP_HEIGHT := 0.22
 ## The tank, 0 to 1.
@@ -42,6 +44,7 @@ signal bumped(hard: float)
 signal let_go(level: int)   ## a drift ended with a push: 1 small, 2 big
 signal spun
 signal landed(fall: float)
+signal hopped            ## the jump a drift begins with
 
 var course: KartCourse
 ## (x, z) -> height, for the town; unset, the course's own.
@@ -61,6 +64,10 @@ var u := 0.0
 var airborne := false
 var bumps := 0
 var trick := false
+## Pip's kart in the race, as in Mario Kart 8: the side picked is kept until the button is let go, over bumps and after
+## a wall too. Off (the rivals, the test drive), a drift drops in the air or when slow and may start again the other way.
+var holds_line := false
+var can_drift := true      ## no jump and no drift at all until somebody has taught it (The Divide's first races)
 var charge := 0.0           ## seconds this drift has been held
 var spinning := 0.0         ## seconds of a spin left
 var shove := Vector2.ZERO   ## metres a second sideways from being hit by another kart
@@ -127,6 +134,7 @@ func fart() -> bool:
 
 ## `go` and `brake` are 0 to 1, `steer` -1 (left) to 1 (right).
 func step(delta: float, go: float, brake: float, steer: float, wants_drift: bool) -> void:
+	wants_drift = wants_drift and can_drift
 	if spinning > 0.0:
 		spinning = maxf(spinning - delta, 0.0)
 		go = 0.0
@@ -141,8 +149,10 @@ func step(delta: float, go: float, brake: float, steer: float, wants_drift: bool
 	hop = maxf(hop - delta, 0.0)
 	if wants_drift and not _held and speed > DRIFT_FROM and not airborne:
 		hop = HOP_SECONDS
+		hopped.emit()
 	_held = wants_drift
-	if not wants_drift or speed < DRIFT_FROM * 0.8 or airborne:
+	var kept := holds_line and drift != 0
+	if not wants_drift or speed < (HELD_FROM if kept else DRIFT_FROM * 0.8) or (airborne and not kept):
 		drift = 0
 	elif drift == 0 and hop <= 0.0 and speed > DRIFT_FROM and absf(steer) > 0.35:
 		drift = int(signf(steer))
@@ -151,7 +161,7 @@ func step(delta: float, go: float, brake: float, steer: float, wants_drift: bool
 	var rate := 0.0
 	if drift != 0:
 		# the stick draws the arc: into the drift tightens it, away from it opens it nearly straight
-		rate = drift * lerpf(TURN_DRIFT_MIN, TURN_DRIFT_MAX, (steer * drift + 1.0) * 0.5)
+		rate = drift * lerpf(TURN_HELD_MIN if holds_line else TURN_DRIFT_MIN, TURN_DRIFT_MAX, (steer * drift + 1.0) * 0.5)
 		tank = minf(tank + TANK_DRIFT * delta, 1.0)
 		speed = maxf(speed - DRIFT_DRAG * delta, 0.0)
 	else:

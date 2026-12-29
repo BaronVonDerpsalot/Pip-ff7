@@ -62,6 +62,13 @@ static func garage(id: String) -> Dictionary:
 	return (JSON.parse_string(FileAccess.get_file_as_string(KartCourse.FOLDER + id + "_race.json")) as Dictionary).get("garage", {})
 
 
+## Has Tad taught him the hop and drift? The first races are steering only. Until the story has its own moment for the
+## lesson, being shown round the garage counts, and so does the fart mod, which comes after it.
+func drift_taught() -> bool:
+	return not town.has_method("tad_home") or [KartGarage.DRIFT, KartGarage.SHOWN_ROUND, KartGarage.SEAT].any(
+			func(flag: String) -> bool: return GameState.get_flag(flag) == true)
+
+
 ## Has Pip been shown round it? Until then the menu and the winnings don't speak of it.
 static func garage_known() -> bool:
 	return GameState.get_flag(KartGarage.SHOWN_ROUND) == true
@@ -202,9 +209,11 @@ func ask() -> void:
 			b.disabled = true
 			b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(go.bind(side))
+	var taught := drift_taught()
 	var name_them := func() -> void:
-		rows[3].text = "Held drift: %s\n%s" % ["On" if memory.trick else "Off",
-				"let go for a push" if memory.trick else "drives like the test drive"]
+		if taught:
+			rows[3].text = "Held drift: %s\n%s" % ["On" if memory.trick else "Off",
+					"let go for a push" if memory.trick else "drives like the test drive"]
 		rows[4].text = "Easy mode: %s\n%s" % ["On" if MinigameAssist.easy() else "Off", "slower rivals, a hand on the wheel, no spins"]
 	name_them.call()
 	rows[3].pressed.connect(func() -> void:
@@ -223,6 +232,12 @@ func ask() -> void:
 	else:
 		no = rows[5]
 		(rows.pop_back() as Button).free()
+	if not taught:   # nothing to switch yet: the rows below close up
+		var gone := rows[3]
+		rows.remove_at(3)
+		gone.free()
+		for i in range(3, rows.size()):
+			rows[i].position.y -= 91.0
 	no.text = "Not now"
 	no.pressed.connect(func() -> void:
 		_close()
@@ -328,6 +343,7 @@ func race(with := {}) -> void:
 	game = KartRace.new()
 	game.course_id = course_id
 	game.memory = memory
+	game.drifts = drift_taught()
 	game.farts = farts_fitted()
 	game.town_ground = func(x: float, z: float) -> float: return ground.stand(Vector2(x, z), -INF)
 	game.tide = _tide
