@@ -82,6 +82,11 @@ func glided() -> bool:
 	return _glide_t >= _glide_len
 
 
+## The pause menu (GameMenu): only over a game that isn't played from the world and says so, or there is no way out of it.
+func opens_menu() -> bool:
+	return game != null and game.has_method("opens_menu") and bool(game.call("opens_menu"))
+
+
 func _exit_tree() -> void:
 	if game != null and is_instance_valid(game):
 		game.exit()
