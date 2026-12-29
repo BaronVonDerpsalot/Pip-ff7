@@ -1,19 +1,18 @@
 {
 	"no": 153,
 	"new": true,
-	"hint": "a minimap in The Divide",
+	"hint": "the turning minimap follows the camera",
 	"first": 410,
 	"who": "me",
 	"stop": "divide_town",
 	"title": "Rustic minimap and map",
 	"look": [
-		"The Divide has a minimap now, top right. Walk about: can you find your way by it? The comma key zooms it or turns it off.",
-		"Open the full map (O, Start on the pad, or Map in the pause menu). Does it show what you'd want of The Divide?"
+		"Turn on Turning minimap in Options, then look round with the right stick in The Divide. Does the map now turn with the camera, and feel right?"
 	],
 	"pr": 524,
 	"card": "THE-285",
 	"added": "2026-12-22",
-	"rev": 4,
+	"rev": 5,
 	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",

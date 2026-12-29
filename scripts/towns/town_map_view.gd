@@ -60,6 +60,17 @@ func _draw_ink(on: CanvasItem, spare: float) -> void:
 			_text_centred(on, font, String(p["name"]), to_screen(p["pos"]) + Vector2(0, -16), 18, INK)
 
 
+## On a turned map the arrow still shows which way Pip faces, which is no longer always up: the map turns with the camera.
+func _pip_icon(p: Vector2) -> void:
+	var up := heading_up
+	var dir := pip_dir
+	heading_up = false
+	pip_dir = dir.rotated(turn)
+	super(p)
+	heading_up = up
+	pip_dir = dir
+
+
 func _screen(line: PackedVector2Array) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for p in line:
