@@ -217,7 +217,12 @@ func _label(font_size: int, colour: Color) -> Label:
 
 
 func _panel_x(shown: bool) -> float:
-	return VIEW.x - PANEL_W - 30.0 if shown else VIEW.x + 20.0
+	if not shown:
+		return VIEW.x + 20.0
+	# On a phone the right of the screen is the thumb's: the panel takes the middle, between the stick and Talk.
+	var touch := get_tree().root.find_children("*", "TouchControls", true, false).any(
+			func(t: Node) -> bool: return (t as TouchControls).visible)
+	return (VIEW.x - PANEL_W) * 0.5 if touch else VIEW.x - PANEL_W - 30.0
 
 
 ## Slides the panel in (Pip stands still, the arrows drive the menu) or out (Pip walks again, the menu keeps its
