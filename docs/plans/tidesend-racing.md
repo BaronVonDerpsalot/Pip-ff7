@@ -50,6 +50,24 @@ It's two against two, and Pip makes up the numbers. These are the three you've a
 - **The Tide Cup is the big one.** It crosses several districts near the end of the region. The drowned streets are a short cut until the bell rings on the last lap and the water comes back.
 - Still to come in The Divide: a leap off the bluff, and a ghost of your best lap to race.
 
+## How the racing opens up
+The user, 2026-12-28: "The first races, being fun only, should be winnable without jumps, drifting, or farts. Then, as the opposition gets tough, tad helps pip gain the upper hand using his natural... Talents".
+
+| | When | The others | What Pip can do | What's said |
+| --- | --- | --- | --- | --- |
+| **1. For fun** | From the start | Taking it easy | Steer | `ask_fun`, `grid_fun` |
+| **2. It counts** | Pip knows the story (`DivideFolk.knows_sides`), and races for a cousin | Trying. There's a harbour riding on it | Still only steer, so it's hard to win and not impossible | `ask_counts`, once; `grid` |
+| **3. The hop** | He has finished a race for a cousin, and Tad is home: the next visit to the garage | | Hop and drift, with a very small fart on each hop | `dv_tad_race_word`, `dv_tad_hop` |
+| **4. They've practised** | His next race for a cousin | Quicker. They saw his corners | | `grid_hop` |
+| **5. The seat** | He has finished a race for a cousin since the hop: the next visit to the garage | | The big farts, for the boosts | `dv_tad_catching_up`, `dv_tad_seat` |
+| **6. All of it** | After that | As quick as they get | | `grid_fart` |
+
+- **Winning never opens anything, and losing never shuts it.** Finishing is enough.
+- **A race for fun stays easy for good,** with whatever he has learned by then, so it's the place to try things.
+- **After a race that opens a visit,** the finish card says so (`tad_watching`), or nobody would know to go. If Tad isn't home yet, it waits until he is.
+- **The garage opens as it does now,** once Tad has landed, and Pip can build there before any of this. Until the seat is done the engine only says "tk" (`dv_tad_engine_not_yet`).
+- **A save that has had something from Tad keeps it.**
+
 ## How it shows when nobody is racing
 - **Two teams, two colours:** mustard yellow and deep blue, on the servants, the drivers, the karts and the flags. One look tells you whose side anything is on.
 - **The track is part of the street:** painted posts on the bends, rope bumpers on the corners, old skid marks, lap times chalked on walls.

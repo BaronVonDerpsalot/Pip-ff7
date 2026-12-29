@@ -78,6 +78,8 @@ Settled with the user on 2026-12-28. The picture is a flat sketch for shape and 
 
 **Why it should work.** Nobody loves a character for his speeches. They love the one who's there every evening with a lamp on. Five good nights is enough to get used to it, and then the last two take it away.
 
+**Learning to race** comes in steps, from his first race for a cousin onwards: the hop, and then the seat (`tidesend-racing.md`, "How the racing opens up"). For now that all happens inside The Divide, whichever day it is.
+
 ### How a day works
 - ✓ **A day ends when Pip goes home to bed, never on a clock.** Finishing the day's main quests makes home available, and she goes when she's ready.
 - **New: the lamp in Tad's window tells her.** The light moves on a little with each quest, the way it already does in Wickwater, and after the last one it's evening and the lamp is lit.
