@@ -21,5 +21,6 @@
 			"tad_measured": true,
 			"tad_bed": true
 		}
-	}
+	},
+	"parked": "waiting on a fix: Tad not in position"
 }

@@ -1,6 +1,5 @@
 {
 	"no": 260,
-	"new": true,
 	"hint": "look in Tad's garage at dusk, then see his boat under the stars",
 	"who": "me",
 	"stop": "tad",
@@ -55,5 +54,6 @@
 			}
 		},
 		"told": true
-	}
+	},
+	"parked": "waiting on a fix: cannot find the cousins"
 }

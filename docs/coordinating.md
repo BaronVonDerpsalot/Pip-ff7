@@ -45,6 +45,7 @@ The baton, wind-down and releasing are in `planning.md`, "Handover and wind-down
   2. **Don't start without the user's word:** everything paused or waiting on a yes.
   3. **Needs the user:** questions he hasn't answered, things to judge or play.
   4. **What the coordinator keeps an eye on:** everything it is tracking in chat or memory that the next account can't see, such as a thread to wake after a merge, a bug the user mentioned, or a date.
+  - At a wind-down, also **What I recommend next**, with the reasons (`planning.md`, "Handover and wind-down").
   5. **Merged since the last one**, and **Keep these branches**.
   6. **Only in the old account:** what was moved and to where, and what still waits (`planning.md`, "Nothing left behind"). Never name a private file's contents or a key on the board.
 - **Keep it current:** the coordinator refreshes the roll-up after each batch of merges, so a swap needs only a small top-up, and a sudden cut-off loses little.

@@ -1,6 +1,5 @@
 {
 	"no": 257,
-	"new": true,
 	"who": "me",
 	"ask": "race",
 	"hint": "hold Fart for a bigger boost",
@@ -44,5 +43,6 @@
 			"tad_drift": true,
 			"tad_seat": true
 		}
-	}
+	},
+	"parked": "waiting on a fix: cannot use all 3 sections"
 }

@@ -1,6 +1,5 @@
 {
 	"no": 258,
-	"new": true,
 	"ask": "divide",
 	"who": "me",
 	"stop": "divide_town",
@@ -21,5 +20,6 @@
 		],
 		"district": "the_divide",
 		"told": true
-	}
+	},
+	"parked": "waiting on a fix: text must not blur"
 }

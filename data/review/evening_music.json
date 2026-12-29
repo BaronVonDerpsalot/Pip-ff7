@@ -3,7 +3,6 @@
 	"who": "me",
 	"stop": "tad",
 	"ask": "tad",
-	"new": true,
 	"title": "Songs for Tad's evening",
 	"look": [
 		"It's dusk already and the cousins are on the bridge. Does a darker song suit it?",
@@ -51,5 +50,6 @@
 				}
 			}
 		}
-	}
+	},
+	"parked": "waiting on a fix: cousins not on the bridge"
 }

@@ -15,5 +15,6 @@
 	"order": 25,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn"
-	}
+	},
+	"parked": "waiting on a fix: trigger Tad at his spot"
 }

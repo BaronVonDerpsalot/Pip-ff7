@@ -17,5 +17,5 @@
 		"scene": "res://scenes/grey/busy_town_test.tscn"
 	},
 	"rev": 3,
-	"new": true
+	"parked": "waiting on a fix: marked looks wrong at the festival; ask what"
 }
