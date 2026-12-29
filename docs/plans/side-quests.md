@@ -100,7 +100,7 @@ The first two can be built side by side. The models would be made without spendi
 ## What I need from you
 
 - [ ] **Play one fight on the PC.** F1, then Minigames and fights, then Fight the murk blob. Is there something in it?
-- [ ] **Is three fights about right for a meal?** Easiest to judge once you've played some.
+- [x] **Is three fights about right for a meal?** Yes, three fights (the user, 2026-12-29).
 
 ## For whoever builds it
 Not in the doc.
