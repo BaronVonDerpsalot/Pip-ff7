@@ -2,7 +2,8 @@ class_name FartShows
 extends RefCounted
 ## Every fart as a quick scene from a film, on a road (docs/recipes/road-fights.md, "Farts as a show"): black bars, cuts, a hold
 ## with the timed tap (FartRing), the cloud, and a last shot of whoever it was for. TurnFight calls `play`, does the fart's
-## damage and statuses in that last shot, and then `curtain`. A new one is a function here and a line in `play`.
+## damage and statuses in that last shot, and then `curtain`. A new one is a function here, a line in `play` and one in SHORT.
+## The whole of it plays the first time in each fight; after that it is the short one, cut in at the punchline (`_short`).
 ##
 ## Everybody still moves about the flat resting screen (BattleStage), so where Pip goes is in its pixels; where the camera goes
 ## is in the world, mostly by `BattleStage.by`: metres towards the other one, out to the near side, and up.
@@ -27,10 +28,24 @@ const GRADE_JET := {"perfect": 1.35, "good": 1.0, "miss": 0.4}
 const TOOT_OFF := 150.0
 const TOOT_UP := 0.55
 const HOME := TurnFight.PIP_AT
+## The short ones, where they start: `at` metres from the foe (and `out` to the near side), how he holds himself, his face, the
+## camera (metres towards home, out, up, and how high it looks), and then the cloud: size, seconds, how high his bottom is, pitch, `nearer`.
+const SHORT := {
+	"toot": {"hold": &"hang", "mood": &"puffed", "cloud": [0.72, 0.5, 0.28, 1.0, 0.7], "flat": -0.48},
+	"stink": {"at": 0.75, "out": 0.25, "hold": &"cock", "mood": &"cheeky", "cam": [1.7, 0.45, 0.72, 0.62], "cloud": [0.62, 0.8, 0.42, 0.62, -0.7], "flat": -0.3},
+	"squeak": {"at": 0.7, "out": 0.2, "hold": &"clench", "mood": &"worried", "cam": [1.1, 0.2, 0.85, 0.79], "cloud": [0.3, 0.3, 0.42, 2.1, -0.5], "flat": -0.5},
+	"bubble": {"hold": &"strain", "mood": &"angry", "cloud": [0.6, 0.5, 0.42, 0.85, 0.7], "flat": 0.0},
+	"snooze": {"at": 1.0, "out": 0.1, "hold": &"cradle", "mood": &"happy", "cam": [-0.2, 3.0, 0.5, 0.5], "cloud": [0.7, 0.8, 0.42, 0.78, 0.7], "flat": 0.0},
+	"rhythm": {"at": 1.5, "out": 0.15, "hold": &"tuba", "mood": &"puffed", "cam": [1.6, 1.2, 0.3, 0.55], "cloud": [0.95, 0.6, 0.42, 0.55, 0.7], "flat": -0.55},
+	"tide_turner": {"at": 1.9, "out": 0.2, "hold": &"handstand", "mood": &"puffed", "cam": [1.5, 1.3, 0.2, 0.6], "cloud": [1.1, 0.7, 0.85, 0.7, 0.7], "flat": -0.4},
+	"compost": {"at": 2.1, "out": 0.45, "hold": &"read_cocked", "mood": &"cheeky", "cam": [], "cloud": [1.1, 0.9, 0.2, 0.5, 0.7], "flat": -0.3},
+}
 const BEAT := 0.42           ## Oompah's, in seconds
 const BAR := 118.0           ## the black bars, in pixels
 
 var on := false              ## a show is playing
+var seen := {}               ## the farts whose whole show has played in this fight
+var brief := false           ## this one is the short one
 var hers := false            ## and it has Firefly in it. In any other shot she is out of the way (TurnFight._process)
 var _f: TurnFight
 var _stage: BattleStage
@@ -62,6 +77,9 @@ func play(id: String, t: BattleFoe, all: Array[BattleFoe], power: bool) -> Strin
 		_f._end_announce()
 		await _f._card(BattleData.status("tap"))
 	lights()
+	if brief:
+		return await _short(id, t, all, power)
+	seen[id] = true
 	match id:
 		"stink":
 			return await _stink(t, power)
@@ -96,8 +114,9 @@ func curtain() -> void:
 		return
 	while _f._bursting > 0:
 		await _f._pause(0.05)
-	_stage.home(0.5)
-	_bar_to(0.0, 0.35)
+	_stage.home(0.3 if brief else 0.5)
+	_bar_to(0.0, 0.2 if brief else 0.35)
+	brief = false
 	hers = false
 	if _going != null and _going.is_running():
 		await _going.finished
@@ -530,11 +549,7 @@ func _compost(all: Array[BattleFoe], power: bool) -> String:
 	_f._pip_live.rest = PipLive3D.Rest.SIT
 	await _wait(0.8)
 	_pose.hold = &"read"
-	var book := _stage.book
-	book.position = _stage.on_ground(spot) + fwd * 0.33 + Vector3.UP * 0.42
-	book.rotation = Vector3(0.0, atan2(-fwd.x, -fwd.z), 0.0)
-	book.rotate_object_local(Vector3.RIGHT, -0.3)
-	book.visible = true
+	_open_book(_stage.on_ground(spot), fwd)
 	_face(&"neutral", 2.0)
 	await _wait(0.8)
 	_pose.play(&"page")
@@ -550,7 +565,7 @@ func _compost(all: Array[BattleFoe], power: bool) -> String:
 	_pose.play(&"page")   # not a flicker
 	await _wait(0.55)
 	reaction_all(all)
-	book.visible = false
+	_stage.book.visible = false
 	_pose.hold = &""
 	_f._pip_live.rest = PipLive3D.Rest.STAND
 	_going = _f.create_tween()
@@ -562,6 +577,103 @@ func _compost(all: Array[BattleFoe], power: bool) -> String:
 	_going.tween_callback(_at_home)
 	_flat(grade, -0.3)
 	return grade
+
+
+## Any of them again in the same fight: he is there already, in the pose it is all about, and the ring is closing.
+func _short(id: String, t: BattleFoe, all: Array[BattleFoe], power: bool) -> String:
+	var s: Dictionary = SHORT.get(id, SHORT["toot"])
+	var toot: bool = s["hold"] == &"hang"
+	if t == null and toot:
+		t = all[0]
+	var to_foes := t.at if t != null else _middle(all)
+	var spot := HOME
+	if toot:
+		spot = to_foes + Vector2(TOOT_OFF, 6.0)
+	elif s.has("at"):
+		var clear := _f._tall(t) * 0.45 if t != null else 0.0
+		spot = _stage.px_of(_stage.by(to_foes, HOME, float(s["at"]) + clear, s["out"], 0.0))
+	_f._pip_sprite.position = spot   # the cut hides how he got there
+	_f._pip_heading = TurnFight.PIP_FACING if id == "bubble" else Vector2(0.92, 0.12) if toot else _way(to_foes, HOME)
+	_pose.hold = s["hold"]
+	_face(s["mood"], 1.4)
+	var ground := _stage.on_ground(spot)
+	var turn_speed := _f._pip_live.turn_speed
+	_f._pip_live.turn_speed = 60.0   # he has been standing like that all along
+	var spin: Tween = null
+	match id:
+		"bubble":
+			_stage.shot(_stage.by(HOME, to_foes, 1.5, 1.6, 0.35), _pip_mid(0.65), 46.0)
+			_stage.shot(_stage.by(HOME, to_foes, 1.7, 2.0, 0.45), _pip_mid(0.8), 48.0, 1.6)
+		"compost":
+			var fwd := (_stage.by(spot, HOME, 0.55, 0.85, 0.0) - ground).normalized()
+			_stage.shot(ground + fwd * 2.6 + Vector3.UP * 0.55, ground + Vector3.UP * 0.45 - fwd * 0.4, 40.0)
+			fwd = fwd.rotated(Vector3.UP, 0.75)
+			_f._pip_heading = Vector2(fwd.x, fwd.z)
+			_f._pip_live.rest = PipLive3D.Rest.SIT
+			_open_book(ground, fwd)
+		"tide_turner":
+			_stage.tumble(_f._pip_sprite, -PI)
+			_stage.lift(0.12, _f._pip_sprite)
+			var from := _f._pip_heading.angle()
+			spin = _f.create_tween()
+			spin.tween_method(func(a: float) -> void: _f._pip_heading = Vector2.from_angle(from + a), 0.0, TAU * 6.0, 3.0)
+	if toot:
+		_stage.lift(TOOT_UP, _f._pip_sprite)
+		_stage.shot(_stage.by(to_foes, HOME, 1.8, 1.5, 0.13), ground + Vector3.UP * (TOOT_UP + 0.25), 50.0)
+	elif not (s.get("cam", []) as Array).is_empty():
+		var c: Array = s["cam"]
+		_stage.shot(_stage.by(spot, HOME, c[0], c[1], c[2]), ground + Vector3.UP * float(c[3]), 42.0)
+		_stage.shot(_stage.by(spot, HOME, float(c[0]) * 0.85, float(c[1]) * 0.85, c[2]), ground + Vector3.UP * float(c[3]), 40.0, 1.0)
+	await _wait(0.2)   # to see where he is, before there is a ring to watch
+	if spin == null:
+		_f._pip_live.turn_speed = turn_speed
+	var grade := await _tap(0.35 if id == "compost" else 0.5)
+	_f._end_announce()
+	var cloud: Array = s["cloud"]
+	var at := _chest(t) if t != null else _pip_mid(1.2) if id == "bubble" else _stage.on_ground(to_foes) + Vector3.UP * 0.4
+	_let_go(id, grade, power, at, cloud[0], cloud[1], cloud[2], cloud[3], cloud[4])
+	if id == "bubble":
+		await _quick_bubble(grade)
+		return grade
+	if toot or id == "rhythm":
+		_pose.hold = &""
+		_pose.play(&"let_go")
+	await _wait(0.36)
+	if spin != null:
+		spin.kill()
+		_f._pip_live.turn_speed = turn_speed
+	# Whoever got it, while he slips home behind the cut.
+	if t != null:
+		reaction(t, 0.9)
+	else:
+		reaction_all(all, 0.9)
+	_stage.book.visible = false
+	_at_home()
+	_flat(grade, s["flat"])
+	if id == "tide_turner" and grade != "miss":
+		for i in all.size():
+			_f._swept(all[i], 0.05 * i)
+	return grade
+
+
+func _quick_bubble(grade: String) -> void:
+	_pose.hold = &"float"
+	_f._bubble_big = 0.05
+	var up := _f.create_tween()
+	up.tween_property(_f, "_bubble_big", {"perfect": 1.0, "good": 0.92, "miss": 0.8}[grade], 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	up.parallel().tween_method(func(k: float) -> void: _stage.lift(sin(k * PI) * 0.4, _f._pip_sprite), 0.0, 1.0, 0.6)
+	await up.finished
+	_f._bubble_big = 1.0
+	_at_home()
+
+
+## The book, open in front of him where he sits.
+func _open_book(ground: Vector3, fwd: Vector3) -> void:
+	var book := _stage.book
+	book.position = ground + fwd * 0.33 + Vector3.UP * 0.42
+	book.rotation = Vector3(0.0, atan2(-fwd.x, -fwd.z), 0.0)
+	book.rotate_object_local(Vector3.RIGHT, -0.3)
+	book.visible = true
 
 
 # --- Not from the list ---------------------------------------------------------------------------------------------------

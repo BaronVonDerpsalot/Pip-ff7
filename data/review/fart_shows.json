@@ -2,13 +2,13 @@
 	"no": 276,
 	"who": "me",
 	"ask": "fights",
-	"hint": "a little film for every fart: which are funny, which drag",
+	"hint": "a little film for every fart, and the short ones after the first: which are funny, which drag",
 	"stop": "road",
 	"title": "Every fart is a show",
 	"look": [
 		"Touch the blob ahead, press Y for the fight notes and go to the bottom: \"Farts, to look at\" plays any of them free, even ones Pip hasn't learnt.",
 		"Which make you laugh, and which fall flat?",
-		"They run 4 to 7 seconds. Which would you shorten once you've seen it ten times?",
+		"In a fight, each fart plays in full once and is about 2 seconds after that. Use the same one twice: is the short one enough, and is the ring still easy to time?",
 		"You never got a blob to chunder: fart on the same one two or three times and it should now."
 	],
 	"card": "THE-390",
@@ -26,5 +26,6 @@
 		"flags": {
 			"firefly_joined": true
 		}
-	}
+	},
+	"rev": 2
 }
