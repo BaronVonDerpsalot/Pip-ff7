@@ -78,6 +78,8 @@ func _as_he_left_it() -> void:
 			folk._true_sign(quest.sign_said)
 	folk.flooded = folk.flooded or quest.flooded
 	folk.bridge_moved()
+	if quest.tad.evening():   # they were stood before the bridge was down under them
+		quest.tad.cousins_wait()
 	folk.posy.stand()
 	set_tide(ground.tide, true)
 	say(words)

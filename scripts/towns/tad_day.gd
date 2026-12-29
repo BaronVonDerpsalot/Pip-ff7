@@ -274,16 +274,37 @@ func _make_plane() -> void:
 	plane.body.add_child(pilot)
 	pilot.position = TadPlane.BACK
 	pilot.sit(Tad.Seat.PLANE)
-	var hum := PackedFloat32Array()   # sixteen soft thumps a second, whole cycles, so it loops clean
-	for i in 11025:
-		var k := fmod(i / 11025.0 * 8.0, 1.0)
-		hum.append(sin(TAU * 74.0 * i / 22050.0) * exp(-k * 3.0) * 0.8 + sin(TAU * 148.0 * i / 22050.0) * exp(-k * 5.0) * 0.35)
 	_engine = AudioStreamPlayer3D.new()
-	_engine.stream = _wave(hum)
+	_engine.stream = _wave(_drone())
 	_engine.unit_size = 14.0
 	_engine.max_distance = 160.0
 	plane.add_child(_engine)
 	_engine.play()
+
+
+## One second of an old radial engine: a steady buzz that throbs, with the air off the propeller over it. Every pitch in it
+## goes a whole number of times into the second, so it loops without a click.
+static func _drone() -> PackedFloat32Array:
+	const RATE := 22050
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var air := PackedFloat32Array()
+	var soft := 0.0
+	for i in RATE * 2:   # twice round, so that the filter has settled where the loop joins
+		if i % RATE == 0:
+			rng.seed = 7
+		soft = lerpf(soft, rng.randf_range(-1.0, 1.0), 0.07)
+		if i >= RATE:
+			air.append(soft)
+	var out := PackedFloat32Array()
+	for i in RATE:
+		var t := TAU * i / float(RATE)
+		var buzz := 0.0
+		for h in range(1, 9):   # two sets of cylinders a little apart, which is what makes it beat
+			buzz += (sin(t * 82.0 * h) + 0.7 * sin(t * 85.0 * h + h)) / h
+		var throb := 0.8 + 0.2 * sin(t * 27.0)
+		out.append(buzz * throb * 0.16 + air[i] * throb * 0.9)
+	return out
 
 
 static func _wave(samples: PackedFloat32Array) -> AudioStreamWAV:
@@ -652,7 +673,7 @@ func _make_hole(at: Vector3, facing: float) -> void:
 ## The light goes, and the cousins come out on the bridge to settle where he sleeps.
 func _evening_falls(secs: float) -> void:
 	dusk.turn("dusk", secs)
-	_cousins_wait()
+	cousins_wait()
 
 
 func evening_falls() -> void:
@@ -660,7 +681,7 @@ func evening_falls() -> void:
 		_evening_falls(9.0)
 
 
-func _cousins_wait() -> void:
+func cousins_wait() -> void:
 	_put(folk.who("archduke"), MIDDLE + Vector2(-2.9, -0.7), MIDDLE + Vector2(0, -0.7), "argue")
 	_put(folk.who("duchess"), MIDDLE + Vector2(2.9, -0.7), MIDDLE + Vector2(0, -0.7), "argue")
 
@@ -686,7 +707,7 @@ func _whose_side() -> void:
 	var duke: Dictionary = folk.who("archduke")
 	var lady: Dictionary = folk.who("duchess")
 	await quest.fade(1.0, 0.35)
-	_cousins_wait()
+	cousins_wait()
 	for n: Dictionary in [duke, lady]:
 		n["faces"] = folk._pip
 	_put_pip(LIE_AT, LIE_AT + Vector2(0, -1))
