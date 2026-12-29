@@ -91,7 +91,7 @@ says steps can overlap. Anything over one session inside a step is still cut int
 ### 5. Finish that district, as the one the rest copy
 "Finish" and "ready to copy" mean that the things the rest will share are solid: joins, people, quests, speed on the phone.
 They don't close the district. It stays open for more side quests, story and places such as a cave or a cliff, added once the
-rest of the town gives a feel for the room there is (the user, 2026-12-28, DECISIONS).
+rest of the town gives a feel for the room there is (the user, 2026-12-29, DECISIONS).
 
 Everything in it, to the standard Christine would get. The order The Divide took, each piece its own thread:
 1. **Houses and props:** the kit, then the budget. For Tidesend's phone copy, the busiest view stays near 2 million triangles. People cost more than
