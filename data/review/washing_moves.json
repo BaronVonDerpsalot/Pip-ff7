@@ -1,6 +1,6 @@
 {
+	"parked": "waiting on a fix: the washing stays on Pip instead of sliding through him",
 	"no": 250,
-	"new": true,
 	"hint": "the washing gives as Pip runs through it",
 	"who": "me",
 	"stop": "divide_town",

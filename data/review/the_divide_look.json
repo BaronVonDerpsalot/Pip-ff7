@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: the rod shows in the inventory, and cloth stops passing through Pip when he stands under it",
 	"no": 224,
 	"who": "me",
 	"stop": "divide_town",
@@ -37,7 +38,6 @@
 		"told": true
 	},
 	"rev": 3,
-	"new": true,
 	"hint": "does one handle go in by itself, and is the way into town clear?",
 	"ask": "divide"
 }
