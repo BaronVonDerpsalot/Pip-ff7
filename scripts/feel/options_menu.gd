@@ -211,12 +211,26 @@ func _picture_rows() -> Array[Dictionary]:
 			"hint": "Softens the top and bottom of the 3D picture, like a model village. Turn it off if the game runs slowly.",
 			"read": ViewPrefs.tilt_shift,
 			"write": ViewPrefs.set_tilt_shift})
+	if OS.has_feature("android") and DebugMenu.enabled():
+		rows.append(_vulkan_row())
 	rows.append({"name": "Simple graphics", "kind": "switch",
 			"hint": "Turn this on if the game runs slowly even on Low. Colours change a little. It starts the next time the game does.",
 			"read": RendererRelaunch.simple_chosen,
 			"write": RendererRelaunch.choose_simple})
 	rows.append(_back_row("Back to Options."))
 	return rows
+
+
+## The phone's try-out of the Vulkan renderer (RendererRelaunch).
+func _vulkan_row() -> Dictionary:
+	var on := RendererRelaunch.on_vulkan()
+	var hint := "You're on Vulkan. This starts the game again on OpenGL, as does closing it and opening it from its icon." if on \
+			else "Vulkan didn't start last time, so this is OpenGL. Your saves and reviews are fine." \
+			if RendererRelaunch.phone_vulkan_failed() else \
+			"An experiment: starts the game again on Vulkan, with the same saves and reviews. It may run slower and warmer."
+	return {"name": "Back to OpenGL" if on else "Try Vulkan", "kind": "button", "hint": hint,
+			"sure": "The game restarts, and anything since your last save is lost. Press again to go.",
+			"press": RendererRelaunch.swap_phone_renderer}
 
 
 func _feel_rows() -> Array[Dictionary]:

@@ -143,6 +143,15 @@ func test_verdicts_are_remembered() -> void:
 	check(FileAccess.get_file_as_string(STORE + "results.md").contains(first["id"]), "results.md doesn't name the item")
 
 
+## The phone's Vulkan try-out never tries twice after a start that died.
+func test_a_vulkan_start_that_died_is_not_retried() -> void:
+	check(RendererRelaunch.trial_step("asked", true) == {"back": false, "mark": "starting", "failed": false}, "a first Vulkan start is turned back")
+	check(RendererRelaunch.trial_step("starting", true)["back"], "a Vulkan start that died is tried again")
+	check(RendererRelaunch.trial_step("asked", false)["failed"], "a fall back to OpenGL isn't noticed")
+	check(RendererRelaunch.trial_step("", true) == {"back": false, "mark": "starting", "failed": false}, "a later Vulkan start is turned back")
+	check(not RendererRelaunch.trial_step("", false)["failed"], "a plain OpenGL start says Vulkan failed")
+
+
 ## The phone's verdicts reach the chat only as copied text, so it holds every saved one, gone or changed items too.
 func test_copied_reviews_miss_nothing() -> void:
 	DirAccess.remove_absolute(ReviewList.store.path_join("results.json"))
@@ -173,8 +182,8 @@ func test_copied_reviews_miss_nothing() -> void:
 	DirAccess.remove_absolute(folder.path_join("2026-12-28_10-00-00-lines.jsonl"))
 	DirAccess.remove_absolute(ReviewList.store.path_join("copied_notes.json"))
 	text = ReviewList.copy_text()
-	for want: String in ["MY REVIEWS: 3", "[%s] | Needs work | Looks wrong | note: \"too dark\" | rev" % first["id"], "item has since changed",
-			"#9999 An old one [long_gone] | Skipped | rev 1 | no longer on the list", "END: 3 of 3"]:
+	for want: String in ["MY REVIEWS: 3", "[%s] | Needs work | Looks wrong | note: \"too dark\" | rev" % first["id"], "| on ", "item has since changed",
+			"#9999 An old one [long_gone] | Skipped | rev 1 | on ", "| no longer on the list", "END: 3 of 3"]:
 		check(text.contains(want), "the copy lacks %s:\n%s" % [want, text])
 	DirAccess.remove_absolute(ReviewList.store.path_join("results.json"))
 

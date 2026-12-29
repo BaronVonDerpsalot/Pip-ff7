@@ -22,6 +22,7 @@ const GROUPS: Array[String] = ["me", "benefit", "probably", "claude"]
 const GROUP_NAMES := {"first": "Most pressing, then your first hour", "me": "Needs you, 100%", "benefit": "Would benefit from you",
 		"probably": "Claude can probably do alone", "claude": "Claude can 100% do alone"}
 const REASONS: Array[String] = ["Looks wrong", "Sounds wrong", "Feels wrong", "It's broken", "Just needs work"]
+const RENDERERS := {"gl_compatibility": "OpenGL", "mobile": "Vulkan", "forward_plus": "Forward+"}
 const WORDS := {"good": "Good", "work": "Needs work", "skip": "Skipped"}
 
 ## Spots: where items are judged from, an item's "stop", and what the list calls it. One with none, or an unknown one, is
@@ -365,7 +366,8 @@ static func record(it: Dictionary, verdict: String, reason := "", note := "", sh
 	var all := results()
 	var entry := {"rev": int(it.get("rev", 1)), "no": int(it.get("no", 0)), "title": it.get("title", it["id"]), "verdict": verdict, "reason": reason,
 			"note": note, "at": Time.get_datetime_string_from_system(false, true), "pr": it.get("pr", ""),
-			"card": it.get("card", ""), "scene": scene, "spot": spot, "shot": ""}
+			"card": it.get("card", ""), "scene": scene, "spot": spot, "shot": "",
+			"renderer": RenderingServer.get_current_rendering_method()}
 	if not perf.is_empty():
 		entry["perf"] = perf
 	if shot != null and verdict == "work":
@@ -483,6 +485,8 @@ static func copy_text() -> String:
 		if String(e.get("note", "")) != "":
 			parts.append('note: "%s"' % e["note"])
 		parts.append("rev %d" % rev)
+		if String(e.get("renderer", "")) != "":
+			parts.append("on %s" % RENDERERS.get(e["renderer"], e["renderer"]))
 		if not now.has(id):
 			parts.append("no longer on the list")
 		elif int(now[id].get("rev", 1)) != rev:
