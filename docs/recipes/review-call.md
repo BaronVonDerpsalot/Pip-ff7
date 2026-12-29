@@ -91,6 +91,7 @@ pasted block of notes: **Good** is GOOD, **Needs work** is TWEAK, **Skipped** is
 - Each line gives the `rev` judged. If the item on main has a higher one, it has changed since: leave it on the list.
 - The phone keeps every verdict, so a later paste repeats old ones. Skip any whose item is gone or already waiting on a fix.
 - A phone build can be older than main. Screenshots stay on the phone.
+- Lines under `NOTES:` belong to no item. File them as **General** notes, unless already filed ("copied before").
 
 ## Then tidy the list for next time
 After every pasted block, unprompted (the user, 2026-12-28):

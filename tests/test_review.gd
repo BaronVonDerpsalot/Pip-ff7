@@ -219,6 +219,23 @@ func test_frame_rate_goes_with_a_verdict() -> void:
 	DirAccess.remove_absolute(ReviewList.store.path_join("results.json"))
 
 
+## A note that belongs to no item is copied, counted and marked once copied, with or without verdicts.
+func test_a_free_note_is_copied() -> void:
+	for file: String in ["results.json", "notes.json", "copied_notes.json"]:
+		DirAccess.remove_absolute(ReviewList.store.path_join(file))
+	ReviewList.record_note("  ")
+	check(ReviewList.free_notes().is_empty(), "a blank note was saved")
+	ReviewList.record_note("tilt shift does nothing", "in tidesend")
+	var text := ReviewList.copy_text()
+	for want: String in ["NOTES: 1 (1 new)", '"tilt shift does nothing" | in tidesend', "END: 1 of 1"]:
+		check(text.contains(want), "the copy lacks %s:\n%s" % [want, text])
+	ReviewList.record(ReviewList.items()[0], "good")
+	check(ReviewList.copy_text().contains("END: 2 of 2"), "a note and a verdict don't add up")
+	check(FileAccess.get_file_as_string(STORE + "results.md").contains("## Notes"), "results.md lacks the note")
+	for file: String in ["results.json", "notes.json"]:
+		DirAccess.remove_absolute(ReviewList.store.path_join(file))
+
+
 func test_jump_keeps_the_real_run() -> void:
 	GameState.reset()
 	GameState.set_flag("real_run_marker")
