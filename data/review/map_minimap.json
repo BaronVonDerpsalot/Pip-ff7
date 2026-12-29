@@ -1,6 +1,6 @@
 {
+	"parked": "waiting on a fix: the rotating map should follow the camera, not Pip",
 	"no": 153,
-	"new": true,
 	"hint": "a minimap in The Divide",
 	"first": 410,
 	"who": "me",
