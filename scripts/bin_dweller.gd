@@ -351,7 +351,7 @@ static func put_sign(piece: Node3D, way: Vector3) -> void:
 	board.material_override = wood
 	var words := Label3D.new()
 	words.text = "PIP"
-	words.font = UIStyle.menu_font()
+	words.font = UIStyle.board_font()
 	words.font_size = 72
 	words.outline_size = 0
 	words.pixel_size = 0.0019

@@ -248,7 +248,7 @@ func eyes(at: Vector3, apart: float, r: float, parent: Node3D = null) -> Array[N
 func words_on(text: String, at: Vector3, tall: float, parent: Node3D = null, colour := "3a2418") -> Label3D:
 	var l := Label3D.new()
 	l.text = text
-	l.font = UIStyle.menu_font()
+	l.font = UIStyle.board_font()
 	l.font_size = 64
 	l.outline_size = 0
 	l.pixel_size = tall / 64.0

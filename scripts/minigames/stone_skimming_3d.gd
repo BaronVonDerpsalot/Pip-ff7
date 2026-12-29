@@ -571,7 +571,7 @@ func _splash(at: Vector3, size: float) -> void:
 func _count(at: Vector3, n: int) -> void:
 	var tag := Label3D.new()
 	tag.text = str(n)
-	tag.font = UIStyle.menu_font()
+	tag.font = UIStyle.board_font()
 	tag.font_size = 96
 	tag.outline_size = 24
 	tag.outline_modulate = INK

@@ -17,7 +17,7 @@ extends CanvasLayer
 ## Portraits: a speaker's picture is res://assets/portraits/<speaker in snake_case>_<expression>.png
 ## (mole_worried.png), else <speaker>.png (mole.png). Until one exists the slot shows a placeholder with the
 ## speaker's initial. Narration has no portrait.
-## Font, colours and window: the UI theme (UIStyle). Alegreya here; menus use Fredoka (UIStyle.menu_theme).
+## Font, colours and window: the UI theme (UIStyle). Alegreya here; menus use Alegreya Sans (UIStyle.menu_theme).
 
 signal finished
 ## Line `index` has just come up.
@@ -56,7 +56,7 @@ var _name: Label
 var _text: Label
 var _choice_list: VBoxContainer
 var _choice_labels: Array[Label] = []
-var _hand: UICursor
+var _arm: LitArm
 var _more: UICursor
 var _pip: PipPortrait  # his living portrait, in a talk he has a line in
 var _babble: Babble  # the speaker's gibberish voice, if they have one (Babble)
@@ -234,7 +234,7 @@ func _build() -> void:
 		_window.anchor_top = 0.96
 		_window.anchor_bottom = 0.96
 		_window.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_window.custom_minimum_size.y = PORTRAIT_SIZE + UIStyle.window_padding() * 1.5
+	_window.custom_minimum_size.y = PORTRAIT_SIZE + UIStyle.window_padding() * UIStyle.PAD_TALL * 2.0
 	add_child(_window)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 30)
@@ -247,7 +247,7 @@ func _build() -> void:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 6)
 	row.add_child(column)
-	_name = UIStyle.label("", 34, "name")
+	_name = UIStyle.label("", 46, "name")
 	column.add_child(_name)
 	_text = UIStyle.label("", 0, "text")
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -257,13 +257,13 @@ func _build() -> void:
 	indent.add_theme_constant_override("margin_left", 76)
 	column.add_child(indent)
 	_choice_list = VBoxContainer.new()
-	_choice_list.add_theme_constant_override("separation", 2)
+	_choice_list.add_theme_constant_override("separation", 6)
 	indent.add_child(_choice_list)
 
-	_hand = UICursor.new()
-	_hand.shape = UICursor.Shape.HAND
-	_hand.visible = false
-	add_child(_hand)
+	_arm = LitArm.new()
+	_arm.visible = false
+	_arm.hand.clicks = true   # the only sound its choices make
+	add_child(_arm)
 	_more = UICursor.new()
 	_more.shape = UICursor.Shape.MORE
 	_more.visible = false
@@ -271,23 +271,13 @@ func _build() -> void:
 
 
 func _build_portrait() -> Control:
-	var frame := Control.new()
-	frame.custom_minimum_size = Vector2(PORTRAIT_SIZE, PORTRAIT_SIZE)
-	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	var back := ColorRect.new()
-	back.color = Color(0.0, 0.02, 0.12, 0.55)
-	back.set_anchors_preset(Control.PRESET_FULL_RECT)
-	frame.add_child(back)
+	var frame := LanternBits.portrait(PORTRAIT_SIZE)
+	_portrait_image = frame.get_node("Picture") as TextureRect
 	_portrait_initial = UIStyle.label("", 120, "dim")
 	_portrait_initial.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_portrait_initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_portrait_initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	frame.add_child(_portrait_initial)
-	_portrait_image = TextureRect.new()
-	_portrait_image.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_portrait_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_portrait_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	frame.add_child(_portrait_image)
 	return frame
 
 
@@ -322,8 +312,8 @@ func _process(delta: float) -> void:
 		_text.visible_characters = int(_shown)
 		if not _revealing():
 			_line_done()
-	if _hand.visible:
-		_place_hand()  # every frame: the window grows upwards as its choices arrive, a frame or two after they're added
+	if _arm.visible:
+		_place_arm()  # every frame: the window grows upwards as its choices arrive, a frame or two after they're added
 	if _more.visible:
 		var r := _window.get_global_rect()
 		_more.position = Vector2(r.end.x - 58, r.end.y - 46 + sin(Time.get_ticks_msec() / 160.0) * 5.0)
@@ -415,7 +405,7 @@ func _show() -> void:
 	for l in _choice_labels:
 		l.queue_free()
 	_choice_labels.clear()
-	_hand.visible = false
+	_arm.visible = false
 	_more.visible = false
 	if Babble.has_voice(line.speaker):
 		_babble.say(line.speaker, line.text, line.get("mood", ""))
@@ -441,7 +431,8 @@ func _line_done() -> void:
 	_asked_at = Time.get_ticks_msec()
 	for c: Dictionary in _choices:
 		var l := UIStyle.label(Babble.shown(c.text), 0, "text")
-		l.custom_minimum_size.x = 400
+		l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN   # the arm is as long as the words
+		l.custom_minimum_size.x = 340
 		_choice_list.add_child(l)
 		_choice_labels.append(l)
 	_show_choices()
@@ -451,12 +442,11 @@ func _show_choices() -> void:
 	for i in _choice_labels.size():
 		_choice_labels[i].add_theme_color_override("font_color", UIStyle.colour("text" if i == _choice else "dim"))
 		_choice_labels[i].text = Babble.shown(_choices[i].text) + ("   (press again)" if i == _armed else "")
-	_hand.visible = true
+	_arm.visible = true
 
 
-func _place_hand() -> void:
+func _place_arm() -> void:
 	if _choice >= _choice_labels.size() or not is_instance_valid(_choice_labels[_choice]):
 		return
 	var r := _choice_labels[_choice].get_global_rect()
-	_hand.global_position = Vector2(r.position.x - 64, r.position.y + r.size.y * 0.5 - 16)
-	_hand.size = Vector2(52, 32)
+	_arm.lay(Rect2(r.position - Vector2(48, 1), r.size + Vector2(62, 2)))

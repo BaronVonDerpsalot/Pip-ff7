@@ -166,7 +166,7 @@ func _hang_the_sheet() -> void:
 	_cloth.set_shader_parameter("wide", SHEET.x / SHEET.y)
 	_shape(plane, _cloth, SHEET_AT, 0.0, null, false).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_digit = Label3D.new()
-	_digit.font = UIStyle.menu_font()
+	_digit.font = UIStyle.board_font()
 	_digit.font_size = 300
 	_digit.pixel_size = 0.0032
 	_digit.modulate = Color(0.17, 0.12, 0.13)
@@ -331,7 +331,7 @@ func _build_card() -> void:
 	else:
 		var note := Label3D.new()
 		note.text = "The QR code goes here\n%s,\nbeside the game" % PrivateFilm.CODE
-		note.font = UIStyle.menu_font()
+		note.font = UIStyle.board_font()
 		note.font_size = 64
 		note.pixel_size = 0.001
 		note.modulate = Color(0.15, 0.12, 0.1)

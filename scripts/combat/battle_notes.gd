@@ -11,7 +11,7 @@ signal wanted(id: String)
 
 const ROWS := 11
 const ROW := 62.0
-const LIST_AT := Vector2(60, 136)
+const LIST_AT := Vector2(74, 136)
 const WHITE := Color(0.97, 0.97, 1.0)
 const GOLD := Color(1.0, 0.86, 0.35)
 const PALE := Color(0.6, 0.8, 1.0)
@@ -23,7 +23,7 @@ var _entries: Array[Dictionary] = []
 var _at := 0
 var _top := 0
 var _labels: Array[Label] = []
-var _cursor: Label
+var _cursor: LitArm
 var _head: Label
 var _title: Label
 var _what: Label
@@ -55,11 +55,13 @@ func _ready() -> void:
 	add_child(dim)
 	var list := BattleWindow.make(Vector2(100, 70), Vector2(620, 860))
 	add_child(list)
-	BattleWindow.text(list, Vector2(40, 26), "Fight notes", 48).add_theme_color_override("font_color", GOLD)
+	var top := BattleWindow.text(list, Vector2(40, 26), "Fight notes", 48)
+	top.add_theme_color_override("font_color", GOLD)
+	top.add_theme_font_override("font", UIStyle.sign_font("place"))
 	for i in ROWS:
 		_labels.append(BattleWindow.text(list, LIST_AT + Vector2(0, i * ROW), "", 38))
-	_cursor = BattleWindow.text(list, Vector2.ZERO, "▶", 36)
-	_cursor.add_theme_color_override("font_color", GOLD)
+	_cursor = LitArm.new()
+	list.add_child(_cursor)
 	var page := BattleWindow.make(Vector2(740, 70), Vector2(1080, 860))
 	add_child(page)
 	_head = BattleWindow.text(page, Vector2(56, 36), "", 32)
@@ -145,7 +147,7 @@ func _show() -> void:
 		elif idx != _at:
 			colour = GREY
 		_labels[i].add_theme_color_override("font_color", colour)
-	_cursor.position = LIST_AT + Vector2(-42, (_at - _top) * ROW)
+	_cursor.lay(Rect2(LIST_AT + Vector2(-44, (_at - _top) * ROW - 4.0), Vector2(572, 56)))
 	if _at == 0:
 		var pace: int = GameSettings.value("battle_pace")
 		_head.text = "How the fight runs"

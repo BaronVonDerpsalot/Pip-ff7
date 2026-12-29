@@ -71,14 +71,14 @@ func _build() -> void:
 	add_child(shade)
 	var title := UIStyle.label("Save" if mode == Mode.SAVE else "Load", 46, "name")
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_window(Rect2(260, 60, 260, 110)).add_child(title)
+	_window(Rect2(264, 58, 252, 110)).add_child(title)
 	_info = UIStyle.label("", 38)
 	_info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_window(Rect2(550, 60, 1110, 110)).add_child(_info)
+	_window(Rect2(562, 58, 1094, 110)).add_child(_info)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 26)
+	column.add_theme_constant_override("separation", 20)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	_window(Rect2(260, 200, 1400, 735)).add_child(column)
+	_window(Rect2(264, 220, 1392, 715)).add_child(column)
 	for info in _slots:
 		var row := _row(info)
 		column.add_child(row)
@@ -147,6 +147,7 @@ func _row(info: Dictionary) -> Control:
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	pic.texture = info.get("thumb")
 	frame.add_child(pic)
+	row.set_meta("picture", frame)
 	var words := VBoxContainer.new()
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	line.add_child(words)

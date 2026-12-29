@@ -35,7 +35,8 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	draw_rect(r.grow(2.0), Color(0.75, 0.78, 0.9))
+	draw_rect(r.grow(4.0), Color("b07a45"))
+	draw_rect(r.grow(2.5), Rustic.INK)
 	draw_rect(r, Color(0.05, 0.05, 0.12))
 	if shown <= 0.0:
 		return

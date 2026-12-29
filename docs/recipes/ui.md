@@ -5,10 +5,15 @@ How the pause menu, the dialogue box and their look fit together. Code: `scripts
 through the save slots (`recipes/saves.md`).
 
 - **One look, one file.** Every window draws from the theme `assets/ui/ui_theme.tres` (`UIStyle`): font, font
-  size, text colours (type `UIPalette`) and the window's gradient, edge and corner (type `UIWindow`). To try a
+  size, text colours (type `UIPalette`) and the window's glass and wood (type `UIWindow`). To try a
   font, open the theme in the editor and set Default Font; while the game runs, `UIStyle.set_font(font)` swaps it
-  everywhere (the font shortlist tool does this). Fonts: Alegreya for dialogue and narration (the theme's default), Fredoka for menus, buttons and minigame scores (`UIStyle.menu_theme()` for windows, `UIStyle.menu_font_on(label)` for a plain Label). Both are OFL, licences beside the fonts.
+  everywhere (the font shortlist tool does this). Fonts: Alegreya for dialogue and narration (the theme's default), Alegreya Sans for menus, buttons and minigame scores (`UIStyle.menu_theme()` for windows, `UIStyle.menu_font_on(label)` for a plain Label; DECISIONS, 2026-12-29), Fredoka for boards and labels that stand in the world (`UIStyle.board_font()`), and the place names' lettering for headings (`UIStyle.sign_font("place")`; a "name" label of 40 or more gets it by itself). All are OFL, licences beside the fonts.
   `tools/ui/make_ui_theme.gd` wrote the first version and would overwrite editor changes: don't re-run it.
+- **Lantern window** (2026-12-29, THE-402): blue glass in a wooden frame, roped at the corners from 620 x 220 up, nailed below that. `LanternPane` draws it behind both
+  `UIWindow` and `BattleWindow`; the frame stands up to 19 px outside the window's rect, so leave about 40 px between windows. `LanternBits` has what hangs on
+  them: `note` (paper), `board` (a dark plank for one line; `BattleWindow.as_board()`), `portrait` (a barrel lid) and `gauge`. The picked row is a `LitArm`: laid
+  over the row, last, it reads the screen and turns pale words to ink, so it needs a dark window behind the row. It isn't for text straight over scenery (the title uses only the glove).
+  Pictures of it all: `scratch/ui_looks/capture.tscn` and `rest.tscn`.
 - **New windows** are `UIWindow` (a PanelContainer): add children as usual. Pointers are `UICursor`, drawn
   rather than typed so a font without the glyph still works.
 - **Dialogue lines** keep the slice format (`lines/slice.txt`), plus choices: lines starting `>` straight after
@@ -37,11 +42,11 @@ through the save slots (`recipes/saves.md`).
 ## How every menu moves, points and clicks
 The title, pause, options and save menus share four parts (THE-253, 2026-12-22). Use them in any new menu:
 - `MenuNav` turns arrows, D-pad and stick into single steps, repeating while held. Call `nav.feed(event)` first, then `MenuNav.is_pick` and `is_back`, and `nav.rest()` when the menu opens or gets the player back.
-- `MenuPicker` is the gold bar and hand round the picked row (`point_at(row)`, `flash()`, `refuse()`). Leave `HAND_ROOM` free at the left of each row.
+- `MenuPicker` is the lit arm and glove over the picked row (`point_at(row)`, `flash()`, `refuse()`). Leave `HAND_ROOM` free at the left of each row, and name a picture in the row in its meta `picture`, or it is inked too.
 - `ButtonHints` names the buttons at the foot, for the pad or the keyboard, whichever was touched last. Enter/A and Esc/B work whatever is remapped.
 - `MenuSound` plays MOVE, PICK, BACK and NO: the private click if this copy has it, else CC0 sounds from the repo, on the Effects bus.
 - For a TV: text no smaller than 34, and nothing that matters outside x 54 to 1866, y 40 to 1040.
-- Check with `tools/ui/menu_probe/probe.tscn` (75 s; `-- --shots=<folder>` for pictures). The probe backs up and restores `user://settings.cfg`.
+- Check with `tools/ui/menu_probe/probe.tscn` (75 s; `-- --shots=<folder>` for pictures). Its two stick checks can fail with pictures on in the cloud, where frames are slow; believe the headless run. The probe backs up and restores `user://settings.cfg`.
 - **One push of the stick skipped several rows** (2026-12-22): `event.is_action_pressed("move_up")` is true for every stick event past the deadzone, not once a push. Read menus through `MenuNav`. The dialogue box's choices, the quest log and the map still read it straight.
 
 ## Keys and buttons already taken

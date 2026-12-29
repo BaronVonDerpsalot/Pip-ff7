@@ -1,0 +1,31 @@
+{
+	"no": 271,
+	"who": "me",
+	"ask": "fights",
+	"hint": "the new look of every menu, talk and fight window",
+	"stop": "road",
+	"title": "The new windows: glass, wood and paper",
+	"look": [
+		"Open the pause menu and go through its pages. Is it the picture you chose, and is any of it too busy?",
+		"Can you read everything from where you sit, on the lit row too?",
+		"Get into a fight: do the windows cover anything you want to see?",
+		"Do the lists feel as quick to move through as before?",
+		"The talk window, the title, options, saves, the shop and Tad's garage have it as well."
+	],
+	"card": "THE-402",
+	"added": "2026-12-29",
+	"order": -57,
+	"new": true,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			56,
+			38
+		],
+		"heading": 1.91,
+		"flags": {
+			"firefly_joined": true
+		}
+	}
+}

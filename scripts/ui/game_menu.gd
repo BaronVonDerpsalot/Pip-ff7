@@ -330,7 +330,7 @@ func _name_buttons() -> void:
 
 
 func _build_party() -> void:
-	var party := _window(Rect2(60, 60, 1390, 790))
+	var party := _window(Rect2(64, 62, 1384, 786))
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 30)
 	party.add_child(list)
@@ -347,12 +347,12 @@ func _build_party() -> void:
 	_pages.add_child(_pip)
 	_build_nudge()
 
-	var commands := _window(Rect2(1490, 60, 370, 0))
+	var commands := _window(Rect2(1494, 62, 362, 0))
 	var column := _column(commands, 6)
 	var savable := _near_save_point()
 	var names := command_names()
 	var long := names.size() > 7  # with the extras the list is squeezed to stay clear of the clock
-	column.add_theme_constant_override("separation", 2 if long else 6)
+	column.add_theme_constant_override("separation", 5 if long else 10)
 	for i in names.size():
 		var to := _page_of(i)
 		var ok := (to != Page.SAVE or savable) and (to != Page.MAP or _map_hud() != null) and (to != Page.CAMERA or _room() == null)
@@ -362,15 +362,22 @@ func _build_party() -> void:
 		_rows.append(l)
 		_enabled.append(true)  # a dim Save still opens, to say why it can't; a dim Map only buzzes
 
-	var clock := _window(Rect2(1490, 712 if long else 600, 370, 0))
+	var clock := _window(Rect2(1490, 742 if long else 640, 362, 0))
 	var c := _column(clock, 4)
-	c.add_child(_pair("Time", SaveGame.format_time(GameState.play_seconds()), 310))
-	c.add_child(_pair("Pebbles", str(GameState.pebbles), 310))
+	c.add_child(_pair("Time", SaveGame.format_time(GameState.play_seconds()), 300))
+	c.add_child(_pair("Pebbles", str(GameState.pebbles), 300))
 
-	var where := _window(Rect2(1000, 880, 860, 0))
-	var place := UIStyle.label(_place_name(), 38)
-	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var place := UIStyle.label(_place_name(), 44)
+	place.add_theme_font_override("font", UIStyle.sign_font("place"))
+	place.add_theme_color_override("font_color", Rustic.CREAM)
+	place.reset_size()
+	var where := LanternBits.board(Vector2(maxf(place.get_minimum_size().x + 120.0, 420.0), 76.0))
+	where.position = Vector2(1868.0 - where.size.x, 892.0)
+	place.size = where.size
+	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	place.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	where.add_child(place)
+	_pages.add_child(where)
 
 
 ## What to do next, in the room under the party: the quest log's own line, so nobody has to go looking for it.
@@ -378,27 +385,20 @@ func _build_nudge() -> void:
 	var words := QuestNudge.log_line()
 	if words == "" or GameState.party.size() >= SLOTS:
 		return
-	var box := VBoxContainer.new()
-	box.theme = UIStyle.menu_theme()
-	box.position = Vector2(100, 590)
-	box.size = Vector2(700, 230)
-	box.alignment = BoxContainer.ALIGNMENT_END
-	box.add_child(UIStyle.label("What now?", 36, "label"))
-	var line := UIStyle.label(words, 34)
-	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	line.custom_minimum_size.x = 700
-	box.add_child(line)
+	var lines := ceilf(UIStyle.theme().default_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 35).x / 540.0)
+	var box := LanternBits.note("What now?", words, Vector2(660, 134 + 44 * clampf(lines, 2.0, 4.0)))
+	box.position = Vector2(112, 806 - box.size.y)
 	_pages.add_child(box)
 
 
 func _member_row(id: String) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 40)
-	row.add_child(_portrait(id, 200))
+	row.add_child(_portrait(id, 226))
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	row.add_child(column)
-	column.add_child(UIStyle.label(String(Inventory.member(id, "name", id)), 48, "name"))
+	column.add_child(UIStyle.label(String(Inventory.member(id, "name", id)), 68, "name"))
 	var s: Dictionary = Inventory.stats(id)
 	if Inventory.fights():
 		column.add_child(_pair("LV", str(Inventory.member(id, "level", 1)), 220))
@@ -411,7 +411,7 @@ func _member_row(id: String) -> Control:
 
 func _build_items() -> void:
 	_title_and_info("Items")
-	var list := _window(Rect2(60, 220, 1800, 715))
+	var list := _window(Rect2(64, 242, 1792, 690))
 	var column := _column(_scroll(list), 4)
 	var held := Inventory.held_items()
 	if held.is_empty():
@@ -428,7 +428,7 @@ func _build_items() -> void:
 
 func _build_farts() -> void:
 	_title_and_info("Farts")
-	var list := _window(Rect2(60, 220, 1320, 715))
+	var list := _window(Rect2(64, 242, 1312, 690))
 	var column := _column(list, 4)
 	var level := int(Inventory.member("pip", "level", 1))
 	for id in Inventory.fart_ids():
@@ -441,7 +441,7 @@ func _build_farts() -> void:
 		_rows.append(row)
 		_enabled.append(known)
 		row.set_meta("id", id)
-	var pip := _window(Rect2(1420, 220, 440, 0))
+	var pip := _window(Rect2(1426, 242, 430, 0))
 	var c := _column(pip, 4)
 	c.add_child(UIStyle.label("Pip", 40, "name"))
 	var s: Dictionary = Inventory.stats("pip")
@@ -449,7 +449,7 @@ func _build_farts() -> void:
 
 
 func _build_status() -> void:
-	var sheet := _window(Rect2(60, 60, 1800, 875))
+	var sheet := _window(Rect2(64, 62, 1792, 868))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 60)
 	sheet.add_child(row)
@@ -690,9 +690,9 @@ func _open_slots() -> void:
 # --- Helpers ---------------------------------------------------------------------------------------------
 
 func _title_and_info(title: String) -> void:
-	var t := _window(Rect2(60, 60, 330, 130))
+	var t := _window(Rect2(64, 60, 326, 124))
 	t.add_child(UIStyle.label(title, 46, "name"))
-	var info := _window(Rect2(420, 60, 1440, 130))
+	var info := _window(Rect2(436, 60, 1420, 124))
 	_info = UIStyle.label("", 36)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -734,7 +734,7 @@ func _point(jump := false) -> void:
 
 func _window(rect: Rect2) -> UIWindow:
 	var w := UIWindow.new()
-	w.theme = UIStyle.menu_theme()  # Fredoka for the menus; the dialogue box keeps Alegreya
+	w.theme = UIStyle.menu_theme()  # the menus' own lettering; the dialogue box keeps Alegreya
 	w.position = rect.position
 	w.custom_minimum_size = rect.size
 	_pages.add_child(w)
@@ -784,36 +784,20 @@ func _gauge(what: String, now: int, top: int, colour: String, width := 520) -> V
 	box.add_child(_pair(what, "%d / %d" % [now, top], width))
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(width, 10)
+	bar.custom_minimum_size = Vector2(width, 16)
 	bar.max_value = top
 	bar.value = now
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color(0, 0, 0, 0.5)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = UIStyle.colour(colour)
-	bar.add_theme_stylebox_override("background", back)
-	bar.add_theme_stylebox_override("fill", fill)
+	LanternBits.gauge(bar, UIStyle.colour(colour))
 	box.add_child(bar)
 	return box
 
 
-## A party member's portrait (res://assets/portraits/<id>.png when it exists), or a placeholder frame.
+## A party member's portrait (res://assets/portraits/<id>.png when it exists), or an initial, in a barrel lid.
 func _portrait(id: String, side: float) -> Control:
-	var frame := Control.new()
-	frame.custom_minimum_size = Vector2(side, side)
-	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	var back := ColorRect.new()
-	back.color = Color(0.0, 0.02, 0.12, 0.55)
-	back.set_anchors_preset(Control.PRESET_FULL_RECT)
-	frame.add_child(back)
+	var frame := LanternBits.portrait(side)
 	var picture := DialogueBox.portrait_for(String(Inventory.member(id, "name", id)))
 	if picture != null:
-		var image := TextureRect.new()
-		image.texture = picture
-		image.set_anchors_preset(Control.PRESET_FULL_RECT)
-		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		frame.add_child(image)
+		(frame.get_node("Picture") as TextureRect).texture = picture
 	else:
 		var initial := UIStyle.label(String(Inventory.member(id, "name", id)).left(1), int(side * 0.6), "dim")
 		initial.set_anchors_preset(Control.PRESET_FULL_RECT)

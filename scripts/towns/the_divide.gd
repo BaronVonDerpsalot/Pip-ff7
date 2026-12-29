@@ -664,6 +664,8 @@ func light_up(secs: float) -> void:
 	_set_gate(_down)
 	while _riding:
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	create_tween().tween_method(func(v: float) -> void:
 		_lit_steps = ceili(v)
 		_show_jars(_lit_steps), 0.0, 12.0, secs)

@@ -58,6 +58,7 @@ func _ready() -> void:
 	var head := HBoxContainer.new()
 	page.add_child(head)
 	var title := _label("Quests", 54, INK)
+	title.add_theme_font_override("font", UIStyle.sign_font("place"))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	_woken_label = _label("", 30, GOLD)

@@ -447,7 +447,7 @@ func show_off(thing: Node3D) -> void:
 func words_on(words: String, at: Vector3, big := 0.0022, colour := KitForms.INK, turn := Vector3.ZERO, on: Node3D = null) -> Label3D:
 	var l := Label3D.new()
 	l.text = words
-	l.font = UIStyle.menu_font()
+	l.font = UIStyle.board_font()
 	l.font_size = 64
 	l.pixel_size = big
 	l.outline_size = 0
@@ -732,7 +732,7 @@ func bits(at: Vector3, colour: Color, count: int, life: float, big: float, forev
 func float_word(words: String, at: Vector3, colour := Color("fff1d0"), big := 0.0045) -> void:
 	var l := Label3D.new()
 	l.text = words
-	l.font = UIStyle.menu_font()
+	l.font = UIStyle.board_font()
 	l.font_size = 72
 	l.pixel_size = big
 	l.outline_size = 18

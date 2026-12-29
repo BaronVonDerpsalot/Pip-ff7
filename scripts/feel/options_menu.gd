@@ -109,13 +109,13 @@ func _ready() -> void:
 	root.add_child(dim)
 	_title = UIStyle.label("", 46, "name")
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_window(root, Rect2(60, 60, 430, 130)).add_child(_title)
+	_window(root, Rect2(64, 58, 440, 124)).add_child(_title)
 	_info = UIStyle.label("", 36)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_window(root, Rect2(520, 60, 1340, 130)).add_child(_info)
+	_window(root, Rect2(550, 58, 1306, 124)).add_child(_info)
 	_list = VBoxContainer.new()
-	_window(root, Rect2(60, 220, 1800, 715)).add_child(_list)
+	_window(root, Rect2(64, 236, 1792, 704)).add_child(_list)
 	_hints = ButtonHints.new()
 	_hints.at_foot()
 	root.add_child(_hints)
@@ -159,6 +159,8 @@ func _show_page(page: String) -> void:
 	_names.clear()
 	_values.clear()
 	_holders.clear()
+	var long := _rows.size() > 11   # squeezed, to stay above the buttons' names
+	_list.add_theme_constant_override("separation", -7 if long else 4)
 	for row in _rows:
 		var holder := MarginContainer.new()
 		holder.add_theme_constant_override("margin_left", int(MenuPicker.HAND_ROOM))
