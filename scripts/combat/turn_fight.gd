@@ -141,6 +141,7 @@ var _world: Node2D
 var _lens: Node2D            ## round _world: follows the stage's camera as it leans in
 var _bursting := 0           ## foes on their way out: the win waits for the last of them
 var _flatten := -0.3         ## how flat the next hit squashes a foe
+var _show_full := false      ## picked from the notes: the whole show, seen or not
 var _ring: FartRing          ## the timed tap, while there is one
 var _stage: BattleStage      ## the real place the fight stands in, or null over a painting
 var _ground: Node2D
@@ -747,8 +748,11 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 	if mode == "one" and t == null:
 		return
 	pip_fp -= int(f["cost"])
-	await _announce(f["name"])
 	var id: String = f["id"]
+	var brief := _stage != null and _shows.seen.has(id) and not _show_full
+	if _stage != null:
+		_shows.brief = brief
+	await _announce(f["name"], 0.0 if brief else 0.45)
 	var effect := String(f["effect"])
 	var power := power_up and effect != "bubble"
 	power_up = false
@@ -779,7 +783,7 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 	elif mode == "all":
 		targets.assign(_alive())
 	for hit_foe in targets:
-		await _fart_lands(hit_foe, f, grade, Combat.POWER_UP if power else 1.0, hit_foe == targets[0])
+		await _fart_lands(hit_foe, f, grade, Combat.POWER_UP if power else 1.0, hit_foe == targets[0], brief)
 	var ill := targets.filter(func(g: BattleFoe) -> bool: return g.alive() and g.sick >= CHUNDERS_AT)
 	if _stage != null and not ill.is_empty():   # the gauges stand still for this, so it costs nobody a turn
 		await _pause(0.5)
@@ -791,9 +795,9 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 		if _stage != null:
 			await _shows.curtain()
 		_float(PIP_AT + Vector2(0, -330), _called("bubble") + "!", Color(0.6, 0.85, 1.0), 40)
-		await _pause(0.5)
-		await _explain("bubble")
-	await _pause(0.7)
+		await _pause(0.1 if brief else 0.5)
+		await _explain("bubble", brief)
+	await _pause(0.65 if brief else 0.7)
 	if _stage != null:
 		await _shows.curtain()
 	_end_announce()
@@ -829,7 +833,7 @@ func _fart_sound(grade: String, pitch := 1.0) -> void:
 
 
 ## What a fart does to one foe it reaches, at `grade`. `explains`: it says what its status is, once for everybody it reaches.
-func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0, explains := true) -> void:
+func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0, explains := true, brief := false) -> void:
 	var r := BattleData.range_of(fart.get("dmg", [0, 0]))
 	var effect := String(fart["effect"])
 	match effect:
@@ -841,8 +845,8 @@ func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0, e
 			f.stink_tick = Combat.STINKY_TICK
 			_float(_head(f, 80.0), _called("stinky") + "!", Color(0.75, 0.95, 0.45), 40)
 			if f.alive() and not f.spell and explains:
-				await _pause(0.5)
-				await _explain("foe_stinky")
+				await _pause(0.0 if brief else 0.5)
+				await _explain("foe_stinky", brief)
 		"squeak":
 			_sicken(f, roundi(Combat.graded(randi_range(r.x, r.y), grade) * mult))
 			if f.ready_move != "":
@@ -860,8 +864,8 @@ func _fart_lands(f: BattleFoe, fart: Dictionary, grade := "good", mult := 1.0, e
 				_float(_head(f, 80.0), "Shrugged it off", WHITE, 40)
 			else:
 				_foe_falls_asleep(f, Combat.SLEEPY_TIME * float(Combat.GRADE_DAMAGE[grade]))
-				await _pause(0.5)
-				await _explain("foe_sleepy")
+				await _pause(0.0 if brief else 0.5)
+				await _explain("foe_sleepy", brief)
 	# A big enough smell breaks the murk's spell: Stink cloud always, the others now and then.
 	if f.spell and effect != "snooze" and f.alive():
 		if effect == "stink" or randf() < Combat.UNSPELL_CHANCE:
@@ -2012,11 +2016,12 @@ func _establish() -> void:
 # --- Text ---
 
 ## The action's name in the window at the top of the screen, as FF7 shows it.
-func _announce(line: String) -> void:
+func _announce(line: String, seconds := 0.45) -> void:
 	_banner_text.text = line
 	_banner_text.add_theme_font_size_override("font_size", 40)
 	_banner.visible = true
-	await _pause(0.45)
+	if seconds > 0.0:
+		await _pause(seconds)
 
 
 func _end_announce() -> void:
@@ -2123,7 +2128,9 @@ func _make_happen(id: String) -> void:
 		pip_fp += int(farts[0]["cost"])
 		for g in alive:   # so it lives to be looked at
 			g.hp = g.max_hp
+		_show_full = true
 		await _pip_fart(0, f)
+		_show_full = false
 		farts = known
 		return
 	_show_card = true

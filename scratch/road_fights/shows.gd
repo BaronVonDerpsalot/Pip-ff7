@@ -1,5 +1,6 @@
 extends "res://scratch/road_fights/hitch.gd"
 ## Every fart's show on the real road (FartShows): checks, and a sheet of pictures of each with `--pics=`. `--show=stink,squeak` picks some;
+## `--short=1` plays the short ones instead (farts only).
 ## `feed`, `limit`, `bonk`, `blow`, `start` and `last` are the rest of the fight's shots. `--tap=perfect` (or good, miss) times them. `--only=0` is the lone blob, 1 the three bloblings.
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 --resolution 640x360 res://scratch/road_fights/shows.tscn -- --show=stink --tap=perfect --pics=/tmp/shows
 
@@ -107,11 +108,19 @@ func _run() -> void:
 						await tree.process_frame
 			_:
 				act = fight._make_happen.bind(TurnFight.SHOW + id)
+				if args.get("short", "") != "":   # as it is from the second time in a fight
+					fight.farts = BattleData.farts().filter(func(g: Dictionary) -> bool: return g["id"] == id)
+					fight.pip_fp = 30
+					fp = 30 - int(fight.farts[0]["cost"])
+					fight._shows.seen[id] = true
+					act = fight._pip_fart.bind(0, foe)
 		var seconds := await film(id, act)
 		await wait(0.7)
 		while Engine.time_scale < 1.0:   # slow motion runs on the real clock
 			await tree.process_frame
 		print("SHOW %s took %.1f s of game time" % [id, seconds])
+		if args.get("short", "") != "":
+			ok(seconds < 2.6, "%s: the short one is short" % id)
 		if id == "last":
 			continue
 		if id == "limit":
