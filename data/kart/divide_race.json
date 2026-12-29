@@ -15,6 +15,8 @@
 		"ask_champion": "Your side won last time, so those are your flags. Who are you racing for today?",
 		"ask_lost": "Those are the other side's flags. Do you want to race again and take them down?",
 		"bell": "The bell! The tide's coming in!",
+		"ask_counts": "This one counts. The winners get the flags and the harbour, so nobody's going to be nice about it.",
+		"tad_watching": "Tad was watching from the fence. He'd like a word, in his garage.",
 		"ask_fun": "Four karts, three laps round the harbour. Want a go?",
 		"fun_done": "Just for fun, so no flags go up.",
 		"not_met": "You haven't met them both yet"
@@ -25,6 +27,9 @@
 			"pace": 0.985, "blocks": 0.9, "shoves": 0.5, "slips": 1.0, "slip": "wide", "cut": "behind", "drifts": false,
 			"lines": {
 				"grid": "I'm going to drive right in front of you. All day.",
+				"grid_fun": "It's only for fun, so I'll only get in your way a bit.",
+				"grid_hop": "I saw you hopping. I've made my kart wider.",
+				"grid_fart": "I'm staying in front of you. I've smelled what it's like behind.",
 				"grudge": "You knocked me about last race. I counted.",
 				"hit": "Oi! I'm driving here!",
 				"hits": "That was the front of my kart. Did you like it?",
@@ -43,6 +48,9 @@
 			"pace": 1.0, "blocks": 0.1, "shoves": 0.25, "slips": 1.25, "slip": "spin", "cut": "always", "drifts": true, "kart": {"exhaust": "tuba"},
 			"lines": {
 				"grid": "Watch me on the corners. Everybody watches me on the corners.",
+				"grid_fun": "I'm not even trying today. This is just how I look.",
+				"grid_hop": "You stole my corners. I've got new ones.",
+				"grid_fart": "I've put a scarf on. It's for the smell. It also looks wonderful.",
 				"grudge": "You bumped me last race, in front of people.",
 				"hit": "My paintwork!",
 				"hits": "Sorry! I was looking at myself in the water.",
@@ -62,6 +70,9 @@
 			"lines": {
 				"swaps": "You picked {his}, so I'm driving for {theirs}. Hold on, I've got the wrong hat on.",
 				"grid": "I've never crashed. I've never come higher than third, either.",
+				"grid_fun": "I like these ones. Nobody shouts.",
+				"grid_hop": "I practised all night. I'm sorry about what's going to happen.",
+				"grid_fart": "I've brought a peg for my nose. Hab a dice race.",
 				"grudge": "You bumped me last race. I've been practising bumping you back.",
 				"hit": "Please don't do that.",
 				"hits": "I bumped somebody! I've never bumped anybody!",
