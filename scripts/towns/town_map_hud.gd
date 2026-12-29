@@ -14,6 +14,7 @@ func setup_town(of: Node3D, id: String, named: String) -> void:
 	for j: Dictionary in of.get("joins"):
 		ways_out.append(String(maps["districts"][String(j["to"])]["name"]))
 	data = TownMapData.of(of.get("ground") as TownGround, id, named, ways_out)
+	(data as TownMapData).town = of
 	_build_view([])
 	_apply_zoom()
 	_follow(true)
@@ -41,6 +42,11 @@ func _process(delta: float) -> void:
 	if on:
 		_follow(false)
 		_turn_map(delta)
+		_tick -= delta
+		if _tick <= 0.0:
+			_tick = 0.35
+			view.markers = data.quest_markers()
+			view.queue_redraw()
 
 
 func _turn_map(delta: float) -> void:

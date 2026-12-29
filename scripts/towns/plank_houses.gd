@@ -47,7 +47,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 ## `folder`: another set of models, with a kit.json of its own (scripts/towns/tenement_test.gd). The colours stay the kit's.
-## `more`: shared blocks from a second set beside the first ({folder, models}), and room for more of them ({blocks, apart}).
+## `more`: no moored boats or no jar lamps ({boats, lamps}: false), and shared blocks from a second set beside the first ({folder, models}), and room for more of them ({blocks, apart}).
 func _init(town: TownGround, folder := KIT, more := {}) -> void:
 	_folder = folder
 	_more = more
@@ -82,7 +82,8 @@ func _init(town: TownGround, folder := KIT, more := {}) -> void:
 	for h in ground.houses:
 		if not h.has("block"):
 			_house(h)
-	_boats()
+	if _more.get("boats", true):
+		_boats()
 	if _more.get("lamps", true):
 		_lamps()
 	tide_moved()

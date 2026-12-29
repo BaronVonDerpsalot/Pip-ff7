@@ -1,7 +1,7 @@
 # Recipe: joining one Tidesend district to the next (THE-378)
 
 How Pip walks from one district into another with no loading screen. For any town drawn on the map tool (`town-map.md`); Wickwater streams its own way
-(`scene-builder-3d.md`). Proved on 2026-12-28 with The Divide and a plain grey stand-in, in the cloud. The user has not yet walked it on the PC or the phone.
+(`scene-builder-3d.md`). The walk today is The Divide, the Strand road and Spawnbury's Strand (plain grey since 2026-12-29). Proved in the cloud. The user has not yet walked it on the PC or the phone.
 
 ## How it works
 - **Each district stays a map and a scene of its own.** `scripts/towns/tidesend.gd` (`scenes/grey/tidesend.tscn`) holds the one Pip is in. When he comes
@@ -19,9 +19,10 @@ and race all work in the map's own metres. Loading a district behind a fade was 
 ## A road with fights on it
 The pass alone is 56 m, 8 s of running, which is no room for a fight. So a road is **a map of its own between two districts**, joined at both ends
 like any other: `scripts/towns/strand_road.gd`, map `strand_road`. About 330 m of track, 48 s at a run without the passes, 56 with. The user is happy with its length (DECISIONS, 2026-12-29); its bends they haven't mentioned. Still drawn plain.
+- **Each road gets a reason to leave it** (the user, 2026-12-29). Here it is "The way round": 241 m from the middle clearing by the hollow, back in past the far clearing. The hollow holds a chest (pin `loot`; what is in it isn't chosen) and the road's hardest fight, asleep: creep to the chest, or fight. Going round also misses the third fight.
 - Its two ways out must be over 235 m apart in a straight line, so that the district behind is put away before the one ahead is begun.
 - **Clearings** are the spaces on its map, 25 to 30 m across: `clearings()` gives them to the fights, nearest The Divide first. Move one on the map and what stands in it moves too.
-- **Hills** 17 m high are too steep to climb; at 15 and under he walks over them and past everything.
+- **Hills** hold him in because `_hill_stop()` in `strand_road.gd` lets him go no more than 4 m up one. Steepness alone doesn't: going slantwise he gets up 17 m (2026-12-29). `strand_road.tscn -- --check` runs him at them from everywhere.
 - To change its length or bends, edit `tools/town_map/maps/strand_road.json` (or draw it in the map tool) and bake it. Nothing else has to change.
 
 ## Join two districts
@@ -55,17 +56,16 @@ A cliff or a creek may run off a map's edge anywhere the pass isn't: `keep` says
 - Progress from before (up to Pip Divide 13) is brought over once.
 - `the_divide.tscn` by itself is for checks: it saves nothing. Play `tidesend.tscn`.
 
-## Still to do when a real second district goes in
+## Still to do before the Strand is dressed
 - Firefly stays behind when the next district has no people of its own.
 - The Divide's dusk (Tad's evening) belongs to The Divide, so the pass is shut until Pip has been to bed. The hour should belong to the whole town.
 - The Divide's song plays on next door.
-- Throw the stand-in away: `scripts/towns/stand_in.gd`, its scene, its two maps and its rows in `joins.json`.
 
 ## Gotchas
 - **A sleeping body falls out of the physics** (2026-12-28): a node that isn't processed takes its solid shapes with it, unless `disable_mode` is `KEEP_ACTIVE`. The map's
   edges are left that way on purpose, or the neighbour's edge would stop him.
 - **Moved solid ground is only there from the next step** (2026-12-28): `tidesend.gd` runs after the districts for that reason. Any earlier and he drops through.
 - **A pattern drawn from world position jumps when a town is moved:** give the shader a `home` uniform and `move_to` fills it in.
-- **`--fixed-fps` hides long frames:** time the building without it.
+- **`--fixed-fps` hides long frames:** time the building without it. `tidesend.tscn -- --check` fails under it too, because he outruns the building.
 
 - What goes with Pip (his hat and bought things, Firefly) is not carried across a seam: each district builds its own Pip and its own her. `scratch/tidesend_wear/probe.tscn` walks him out and back and says what he has on either side (29 Dec: the Strand road had neither).

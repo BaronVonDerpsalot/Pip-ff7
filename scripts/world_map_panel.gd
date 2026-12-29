@@ -185,7 +185,7 @@ func _refresh() -> void:
 			text += "\n[color=#9a3a22]Gates lead to:[/color] %s\n" % ", ".join(links)
 		var q := ""
 		for m: Dictionary in view.markers:
-			if m["district"] == short:
+			if m["district"] == short and m["text"] != "":
 				q += "\n  • %s" % String(m["text"])
 		if q != "":
 			text += "\n[color=#8a5a00]Quests here:[/color]%s\n" % q

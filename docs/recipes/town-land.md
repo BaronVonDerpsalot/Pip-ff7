@@ -15,6 +15,8 @@ Each is an entry in `data/town_maps/<id>.json`. The map page can't draw the ones
 | shape on `cliff` *, with `h` | a block of rock with turf on top at `h`. Optional `cave` {w, tall, line} right through it, and `brook` {w, line, to} over its edge |
 | way with `climb` * (0 to 1) | a boardwalk up a cliff: at the top by that share of its length |
 | way with `over: "bridge"` * | a street that is now over water: planks, rails and piles |
+| shape on `sand` *, over the edge of the `water` | a beach (`town-map.md`, "A beach") |
+| `side` * (1 or -1) on a street | houses on that side only |
 | `late: true` * | added after the district was dressed: every tree and boat that isn't in its way stays where it stood |
 
 ## Adding some to a district that is already built

@@ -39,6 +39,18 @@ func test_items_point_somewhere_real() -> void:
 			check(j["chapter"] in chapters, "%s: no chapter %s" % [id, j["chapter"]])
 
 
+## "needs" names a state the list knows, and the state really is written into what the jump sets up.
+func test_what_an_item_needs_can_be_set() -> void:
+	for it in ReviewList.items(true):
+		var j: Dictionary = it.get("jump", {})
+		for need: String in j.get("needs", []):
+			check(ReviewList.STATES.has(need), "%s: nothing called \"%s\" (ReviewList.STATES)" % [it["id"], need])
+	var set_up := ReviewList.with_needs({"needs": ["cousins_met", "tad_home"], "flags": {"tad_measured": false}})
+	var heard: Dictionary = set_up["towns"]["divide"]["heard"]
+	check(heard.has("dv_duchess") and heard.has("dv_tad_measure") and heard.has("dv_arrive"), "needs: %s" % [heard.keys()])
+	check(set_up["district"] == "divide" and set_up["flags"]["tad_measured"] == false, "needs: an item keeps its own flags")
+
+
 ## The user reads the number out on a call, so every item has one of its own that never changes.
 func test_every_item_has_its_own_number() -> void:
 	var seen := {}

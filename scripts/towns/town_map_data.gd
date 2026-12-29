@@ -8,6 +8,7 @@ const FINE := 4                ## picture pixels to a metre, so the shores stay 
 const INK_WIDE := 3            ## and how many of them the inked line is
 
 var ground: TownGround
+var town: Node3D              ## the district: its `guide` says where the marks and people are
 var _picture: Texture2D
 var _painted: Image
 
@@ -50,7 +51,24 @@ func discover_at(_p: Vector2) -> String:
 
 
 func quest_markers() -> Array[Dictionary]:
-	return []
+	var guide := _guide()
+	if guide != null:
+		return guide.markers
+	var none: Array[Dictionary] = []
+	return none
+
+
+## The story's people and where they are now: {pos, name}.
+func people() -> Array[Dictionary]:
+	var guide := _guide()
+	if guide != null:
+		return guide.people
+	var none: Array[Dictionary] = []
+	return none
+
+
+func _guide() -> TownGuide:
+	return town.get("guide") as TownGuide if is_instance_valid(town) else null
 
 
 ## The same as a texture, made the first time it is drawn.
@@ -123,5 +141,5 @@ func _kind(p: Vector2) -> int:
 		if rock.inside(p) > 0.0:
 			return 3
 	if ground.water_at(p) > 0.0:
-		return 2 if ground._read(ground._mud, p) > 0.0 and ground.still_at(p) <= -99.0 else 1
+		return 2 if ground.sandy(p) or ground._read(ground._mud, p) > 0.0 and ground.still_at(p) <= -99.0 else 1
 	return 0

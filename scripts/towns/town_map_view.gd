@@ -65,6 +65,17 @@ func _draw_ink(on: CanvasItem, spare: float) -> void:
 			_text_centred(on, font, String(p["name"]), to_screen(p["pos"]) + Vector2(0, -16), 18, INK)
 
 
+## The person finder: who they are, wherever they are now. Over the ink, so it moves when they do.
+func _draw_people() -> void:
+	var font := get_theme_default_font()
+	for who: Dictionary in (data as TownMapData).people():
+		var at := to_screen(who["pos"])
+		draw_circle(at, 6.0 if full else 4.0, Color("2f8f6b"))
+		draw_arc(at, 6.0 if full else 4.0, 0.0, TAU, 14, INK, 1.4)
+		if full:
+			_text_centred(self, font, String(who["name"]), at + Vector2(0, 17), 19, Color("14523c"))
+
+
 ## On a turned map the arrow still shows which way Pip faces, which is no longer always up: the map turns with the camera.
 func _pip_icon(p: Vector2) -> void:
 	var up := heading_up

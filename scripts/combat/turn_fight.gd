@@ -185,7 +185,7 @@ var _cmd_labels: Array[Label] = []
 var _list_win: BattleWindow
 var _list_labels: Array[Label] = []
 var _list_costs: Array[Label] = []
-var _cursor: Label
+var _cursor: LitArm
 var _end_win: BattleWindow
 var _end_text: Label
 
@@ -2213,7 +2213,7 @@ func _flash_help(line: String) -> void:
 ## Shows whichever windows the menu state calls for, with the cursor and the help line.
 func _show_menus() -> void:
 	var picking_from_list := menu == Menu.FARTS or menu == Menu.ITEMS or menu == Menu.FIREFLY
-	var pip_window := menu == Menu.COMMANDS or menu == Menu.FARTS or menu == Menu.ITEMS
+	var pip_window := menu == Menu.COMMANDS or menu == Menu.FARTS   # the items' names are long: their list takes its room
 	_cmd_win.visible = pip_window or (menu == Menu.TARGET and false)
 	_list_win.visible = picking_from_list
 	_foe_win.visible = menu == Menu.NONE or menu == Menu.TARGET
@@ -2267,7 +2267,7 @@ func _show_menus() -> void:
 			"Run":
 				help = Combat.RUN_HELP if bool(group.get("can_run", true)) else "No running from this one."
 		_cursor.reparent(_cmd_win, false)
-		_cursor.position = Vector2(14, 22 + cursor * ROW)
+		_cursor.lay(Rect2(26, 14 + cursor * ROW, _cmd_win.size.x - 40.0, ROW - 6.0))
 		_help_text.text = help
 		return
 	var rows: Array = farts if menu == Menu.FARTS else (ff_rows if menu == Menu.FIREFLY else item_rows)
@@ -2300,12 +2300,15 @@ func _show_menus() -> void:
 		_list_costs[i].add_theme_color_override("font_color", c)
 	# The list grows upward from the bottom of the screen, .
 	var tall := 34.0 + shown * ROW
-	_list_win.position.x = 20.0 if menu == Menu.FIREFLY else 365.0
+	_list_win.position.x = 366.0 if menu == Menu.FARTS else 36.0
+	_list_win.size.x = 408.0 if menu == Menu.FARTS else 600.0
+	for cost in _list_costs:
+		cost.position.x = _list_win.size.x - 196.0
 	_list_win.position.y = 1025.0 - tall
 	_list_win.size.y = tall
 	_list_win.queue_redraw()
 	_cursor.reparent(_list_win, false)
-	_cursor.position = Vector2(14, 22 + (sub_cursor - list_top) * ROW)
+	_cursor.lay(Rect2(26, 14 + (sub_cursor - list_top) * ROW, _list_win.size.x - 40.0, ROW - 6.0))
 	_help_text.text = rows[sub_cursor]["help"]
 	if rows.size() > LIST_ROWS:
 		_help_text.text += "   (%d/%d)" % [sub_cursor + 1, rows.size()]
@@ -2736,7 +2739,7 @@ func _build() -> void:
 	_ui = CanvasLayer.new()
 	add_child(_ui)
 
-	_banner = BattleWindow.make(Vector2(360, 24), Vector2(1200, 84))
+	_banner = BattleWindow.make(Vector2(360, 28), Vector2(1200, 80)).as_board()
 	_ui.add_child(_banner)
 	_banner_text = BattleWindow.text(_banner, Vector2.ZERO, "", 40)
 	_banner_text.size = _banner.size
@@ -2754,24 +2757,25 @@ func _build() -> void:
 	_waiting_tag.visible = false
 
 	# The bottom row: the foes on the left, the party on the right.
-	_foe_win = BattleWindow.make(Vector2(20, 770), Vector2(760, 290))
+	_foe_win = BattleWindow.make(Vector2(36, 762), Vector2(724, 286))
 	_ui.add_child(_foe_win)
 	for f in foes:
 		var y := 16.0 + f.slot * 88.0
 		var label := BattleWindow.text(_foe_win, Vector2(36, y), f.name, 36)
-		var bar := BattleBar.make(_foe_win, Vector2(400, y + 14), 320, Color(0.95, 0.55, 0.75),
+		var bar := BattleBar.make(_foe_win, Vector2(396, y + 14), 290, Color(0.95, 0.55, 0.75),
 				Color(0.7, 0.25, 0.55), 10)
 		# Its time gauge: who is about to act.
-		var time := BattleBar.make(_foe_win, Vector2(400, y + 32), 320, Color(1.0, 0.92, 0.5), Color(0.95, 0.7, 0.15), 5)
+		var time := BattleBar.make(_foe_win, Vector2(396, y + 34), 290, Color(1.0, 0.92, 0.5), Color(0.95, 0.7, 0.15), 5)
 		time.snap = true
 		var status := BattleWindow.text(_foe_win, Vector2(36, y + 44), "", 26)
 		status.add_theme_color_override("font_color", Color(0.8, 0.95, 0.6))
 		_foe_rows.append({"foe": f, "name": label, "bar": bar, "status": status, "time": time})
 
-	var party := BattleWindow.make(Vector2(800, 770), Vector2(1100, 290))
+	var party := BattleWindow.make(Vector2(796, 762), Vector2(1088, 286))
 	_party_win = party
 	_ui.add_child(party)
 	_pip_name = BattleWindow.text(party, Vector2(36, 12), "Pip", 44)
+	_pip_name.add_theme_font_override("font", UIStyle.sign_font("place"))
 	_pip_status = BattleWindow.text(party, Vector2(36, 100), "", 28)
 	_pip_status.add_theme_color_override("font_color", Color(0.75, 0.9, 1.0))
 	BattleWindow.text(party, Vector2(200, 22), "HP", 30).add_theme_color_override("font_color", PALE)
@@ -2785,16 +2789,17 @@ func _build() -> void:
 	_limit_bar.pulse_when_full = true
 	_limit_bar.shown = 0.0
 	BattleWindow.text(party, Vector2(880, 22), "TIME", 28).add_theme_color_override("font_color", PALE)
-	_time_bar = BattleBar.make(party, Vector2(884, 78), 180, Color(1.0, 0.92, 0.5), Color(0.95, 0.7, 0.15))
+	_time_bar = BattleBar.make(party, Vector2(884, 78), 168, Color(1.0, 0.92, 0.5), Color(0.95, 0.7, 0.15))
 	_time_bar.snap = true
 	_time_bar.pulse_when_full = true
 	# Firefly's row: Light instead of health and FP.
 	var rule := ColorRect.new()
 	rule.color = Color(0.7, 0.75, 0.95, 0.35)
 	rule.position = Vector2(30, 140)
-	rule.size = Vector2(1040, 2)
+	rule.size = Vector2(1028, 2)
 	party.add_child(rule)
 	_ff_name = BattleWindow.text(party, Vector2(36, 152), "Firefly", 44)
+	_ff_name.add_theme_font_override("font", UIStyle.sign_font("place"))
 	_ff_status = BattleWindow.text(party, Vector2(36, 236), "", 28)
 	_ff_status.add_theme_color_override("font_color", Color(1.0, 0.8, 0.5))
 	var light_label := BattleWindow.text(party, Vector2(250, 162), "LIGHT", 28)
@@ -2803,30 +2808,32 @@ func _build() -> void:
 	_light_bar = BattleBar.make(party, Vector2(254, 218), 360, Color(1.0, 0.95, 0.5), Color(1.0, 0.7, 0.2))
 	var time_label := BattleWindow.text(party, Vector2(880, 162), "TIME", 28)
 	time_label.add_theme_color_override("font_color", PALE)
-	_ff_time_bar = BattleBar.make(party, Vector2(884, 218), 180, Color(1.0, 0.92, 0.5), Color(0.95, 0.7, 0.15))
+	_ff_time_bar = BattleBar.make(party, Vector2(884, 218), 168, Color(1.0, 0.92, 0.5), Color(0.95, 0.7, 0.15))
 	_ff_time_bar.snap = true
 	_ff_time_bar.pulse_when_full = true
 	_ff_nodes = [rule, _ff_name, _ff_status, light_label, _light_text, _light_bar, time_label, _ff_time_bar]
 
 	# The command window opens over the enemy window, the list beside it. The help line is at the top, where the
 	# actions are named, so it never covers a foe.
-	_help = BattleWindow.make(Vector2(360, 24), Vector2(1200, 84))
+	_help = BattleWindow.make(Vector2(360, 28), Vector2(1200, 80)).as_board()
 	_ui.add_child(_help)
-	_help_text = BattleWindow.text(_help, Vector2(36, 18), "", 32)
-	_cmd_win = BattleWindow.make(Vector2(20, 735), Vector2(335, 290))
+	_help_text = BattleWindow.text(_help, Vector2(36, 18), "", 36)
+	_help_text.size = Vector2(1128, 44)
+	_help_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cmd_win = BattleWindow.make(Vector2(36, 735), Vector2(300, 290))
 	_ui.add_child(_cmd_win)
 	for i in 6:
 		_cmd_labels.append(BattleWindow.text(_cmd_win, Vector2(70, 18 + i * ROW), "", 42))
-	_list_win = BattleWindow.make(Vector2(365, 735), Vector2(450, 290))
+	_list_win = BattleWindow.make(Vector2(366, 735), Vector2(408, 290))
 	_ui.add_child(_list_win)
 	for i in LIST_ROWS:
-		_list_labels.append(BattleWindow.text(_list_win, Vector2(60, 20 + i * ROW), "", 40))
-		var cost := BattleWindow.text(_list_win, Vector2(250, 22 + i * ROW), "", 36)
+		_list_labels.append(BattleWindow.text(_list_win, Vector2(70, 18 + i * ROW), "", 40))
+		var cost := BattleWindow.text(_list_win, Vector2(212, 22 + i * ROW), "", 34)
 		cost.size = Vector2(170, 50)
 		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_list_costs.append(cost)
-	_cursor = BattleWindow.text(_cmd_win, Vector2.ZERO, "▶", 40)
-	_cursor.add_theme_color_override("font_color", GOLD)
+	_cursor = LitArm.new()
+	_cmd_win.add_child(_cursor)
 	_pointer = BattleWindow.text(_ui, Vector2.ZERO, "▼", 72)
 	_pointer.add_theme_color_override("font_color", GOLD)
 	_pointer.visible = false

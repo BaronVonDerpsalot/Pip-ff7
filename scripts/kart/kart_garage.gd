@@ -56,6 +56,7 @@ var dusk := false             ## the light has gone outside. Set before it is in
 var _window: UIWindow
 var _caption: UIWindow
 var _words: Label
+var _arm: LitArm
 var _keys: Label
 var _values: Array[Label] = []
 var _names: Array[Label] = []
@@ -354,13 +355,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _build_words() -> void:
 	_window = _plate(Rect2(70, 70, 760, 700))
-	_label(_window, "Tad's garage", 52, Rect2(40, 26, 680, 70), "gold")
+	_label(_window, "Tad's garage", 52, Rect2(40, 26, 680, 70), "gold").add_theme_font_override("font", UIStyle.sign_font("place"))
 	for i in ROWS.size():
 		var y := 120 + i * 112
 		var called: String = "Colour" if ROWS[i] == "colour" else (KartParts.kinds()[i] as Dictionary)["name"]
-		_names.append(_label(_window, called, 30, Rect2(40, y, 400, 40), "dim"))
+		_names.append(_label(_window, called, 30, Rect2(84, y, 360, 40), "dim"))
 		_counts.append(_label(_window, "", 28, Rect2(420, y, 300, 40), "dim", HORIZONTAL_ALIGNMENT_RIGHT))
-		_values.append(_label(_window, "", 42, Rect2(40, y + 38, 680, 60)))
+		_values.append(_label(_window, "", 42, Rect2(84, y + 38, 640, 60)))
+	_arm = LitArm.new()
+	_window.get_child(0).add_child(_arm)
 	_caption = _plate(Rect2(70, 800, 1780, 150))
 	_words = _label(_caption, "", 38, Rect2(40, 20, 1700, 112))
 	_words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -378,9 +381,11 @@ func _tell() -> void:
 		var parts := KartParts.all_of(ROWS[i])
 		var have := parts.filter(KartParts.owns).size()
 		var on := i == row
+		if on:
+			_arm.lay(Rect2(_values[i].position - Vector2(44, 4), Vector2(676, 60)))
 		var called: String = KartParts.part(ROWS[i], build[ROWS[i]])["name"]
 		_values[i].text = "<  %s  >" % called if on and have > 1 else called
-		_values[i].add_theme_color_override("font_color", UIStyle.colour("gold" if on else "text"))
+		_values[i].add_theme_color_override("font_color", UIStyle.colour("text"))
 		_names[i].add_theme_color_override("font_color", UIStyle.colour("text" if on else "dim"))
 		_counts[i].text = "%d of %d found" % [have, parts.size()] if have < parts.size() else ""
 
@@ -402,7 +407,7 @@ func _label(parent: Node, text: String, font_size: int, rect: Rect2, colour := "
 	var l := UIStyle.label(text, font_size, colour)
 	UIStyle.menu_font_on(l)
 	var pad := UIStyle.window_padding()
-	l.position = rect.position - (Vector2(pad, pad * 0.75) if parent is UIWindow else Vector2.ZERO)
+	l.position = rect.position - (Vector2(pad, pad * UIStyle.PAD_TALL) if parent is UIWindow else Vector2.ZERO)
 	l.size = rect.size
 	l.horizontal_alignment = align
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

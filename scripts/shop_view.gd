@@ -21,6 +21,7 @@ var _nav := MenuNav.new()
 var _names: Array[Label] = []
 var _prices: Array[Label] = []
 var _purse: Label
+var _arm: LitArm
 var _what: Label
 var _said: Label
 var _keys: Label
@@ -135,12 +136,13 @@ func _say(id: String) -> void:
 
 
 func _tell() -> void:
+	_arm.lay(Rect2(_names[at].position - Vector2(44, 1), Vector2(676, 58)))
 	for i in stock.size():
 		var id := stock[i]
 		var here := i == at
 		_names[i].text = String(Inventory.item(id, "name", id))
 		var out_of_reach := gift and not Shop.could_be_a_gift(who, id)
-		_names[i].add_theme_color_override("font_color", UIStyle.colour("gold" if here else "dim" if out_of_reach else "text"))
+		_names[i].add_theme_color_override("font_color", UIStyle.colour("text" if here else "dim" if out_of_reach else "text"))
 		var words := str(Shop.price(id))
 		if gift:
 			words = "" if out_of_reach else "free"
@@ -149,7 +151,7 @@ func _tell() -> void:
 		elif GameState.item_count(id) > 0:
 			words = "(you've got %d)   %s" % [GameState.item_count(id), words]
 		_prices[i].text = words
-		_prices[i].add_theme_color_override("font_color", UIStyle.colour("gold" if here else "dim"))
+		_prices[i].add_theme_color_override("font_color", UIStyle.colour("text" if here else "dim"))
 	var id := stock[at]
 	_what.text = String(Inventory.item(id, "description", ""))
 	_purse.text = "Pick one, for nothing" if gift else "Pebbles: %d" % GameState.pebbles
@@ -169,11 +171,13 @@ func _yes_word() -> String:
 
 func _build() -> void:
 	var list := _plate(Rect2(70, 50, 760, 250.0 + stock.size() * ROW))   # seven things reach down to what is said about them
-	_label(list, String(Shop.about(who, "name", "")), 52, Rect2(40, 24, 680, 70), "gold")
+	_label(list, String(Shop.about(who, "name", "")), 52, Rect2(40, 24, 680, 70), "gold").add_theme_font_override("font", UIStyle.sign_font("place"))
 	for i in stock.size():
 		var y := 112.0 + i * ROW
-		_names.append(_label(list, "", 38, Rect2(40, y, 460, 60)))
-		_prices.append(_label(list, "", 34, Rect2(360, y + 3, 360, 60), "dim", HORIZONTAL_ALIGNMENT_RIGHT))
+		_names.append(_label(list, "", 38, Rect2(84, y, 440, 60)))
+		_prices.append(_label(list, "", 34, Rect2(350, y + 3, 350, 60), "dim", HORIZONTAL_ALIGNMENT_RIGHT))
+	_arm = LitArm.new()
+	list.get_child(0).add_child(_arm)
 	_what = _label(list, "", 28, Rect2(40, 118 + stock.size() * ROW, 680, 120), "dim")
 	_purse = _label(list, "", 32, Rect2(360, 36, 360, 60), "gold", HORIZONTAL_ALIGNMENT_RIGHT)
 	var under := _plate(Rect2(70, 810, 1780, 170))
@@ -201,7 +205,7 @@ func _label(parent: Node, text: String, font_size: int, rect: Rect2, colour := "
 	var l := UIStyle.label(text, font_size, colour)
 	UIStyle.menu_font_on(l)
 	var pad := UIStyle.window_padding()
-	l.position = rect.position - (Vector2(pad, pad * 0.75) if parent is UIWindow else Vector2.ZERO)
+	l.position = rect.position - (Vector2(pad, pad * UIStyle.PAD_TALL) if parent is UIWindow else Vector2.ZERO)
 	l.size = rect.size
 	l.horizontal_alignment = align
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

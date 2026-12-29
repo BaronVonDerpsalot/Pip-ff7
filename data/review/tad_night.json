@@ -1,16 +1,17 @@
 {
 	"no": 260,
-	"hint": "look in Tad's garage at dusk, then see his boat under the stars",
+	"hint": "the cousins are on the bridge deck now, marked, and on the map by name",
 	"who": "me",
 	"stop": "tad",
 	"title": "Night at Tad's: stars, and dusk in his garage",
 	"look": [
-		"You start outside Tad's boat at dusk. Go in to his garage: does it look like evening, inside and out of the big doors? It used to be broad daylight in there.",
-		"Have a word with either cousin on the bridge, and see the evening through to Pip's bed. In the last picture, of the boat with its window lit, are the stars right: too many, too few, too bright?"
+		"Open the map: the cousins and the town's people are named on it. Can you find both cousins? They were under the bridge before, and are on it now.",
+		"Go into Tad's garage at dusk: does it look like evening, inside and out of the big doors?",
+		"Have a word with either cousin and see the evening through to Pip's bed. In the last picture are the stars right: too many, too few, too bright?"
 	],
 	"card": "THE-376",
 	"added": "2026-12-29",
-	"order": 1,
+	"order": -54,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",
@@ -55,5 +56,6 @@
 		},
 		"told": true
 	},
-	"parked": "waiting on a fix: cannot find the cousins"
+	"rev": 2,
+	"new": true
 }

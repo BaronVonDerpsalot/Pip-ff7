@@ -1,8 +1,13 @@
 extends "res://scripts/towns/tidesend_town.gd"
-## The Strand road between The Divide and the next district (THE-276, docs/recipes/district-joins.md): a map of its own, joined at both ends, long
+## The Strand road between The Divide and Spawnbury's Strand (THE-276, docs/recipes/district-joins.md): a map of its own, joined at both ends, long
 ## enough for foes. Drawn plain until its shape is agreed. The clearings are the spaces on its map, so moving one there moves what stands in it.
+## The last of them, the hollow, is off the road: a longer way round, with something worth having beside whatever sleeps there.
 
 var firefly: Firefly3D   ## The Divide's is one of its people (town_folk.gd), and there is nobody out here, so the road has its own
+
+const CHEST_REACH := 2.6         ## metres from the chest at which Talk opens it
+
+var chest := Vector2.INF   ## where the hollow keeps it; INF on a map with none
 
 ## Where foes may stand, nearest The Divide first: [{name, at, radius}], in the road's own metres.
 func clearings() -> Array[Dictionary]:
@@ -43,9 +48,40 @@ func _raise() -> void:
 	_build_words()
 	_build_sounds()
 	await _build_map()
-	# The foes (road-fights.md). Not in the stand-in, and not under `-- --check`, which walks every clearing and would stop in a fight.
+	_build_chest()
+	# The foes (road-fights.md). Not in a district made from this script, and not under `-- --check`, which walks every clearing and would stop in a fight.
 	if _map_id() == "strand_road" and not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--check")):
 		add_child(RoadFoes.new(self, clearings()))
+
+
+## How far up a hill he may go, metres over the road. They look too steep, but going slantwise he could get up anything.
+func _hill_stop() -> float:
+	return 4.0
+
+
+func _build_pip() -> void:
+	super()
+	var before := pip.may_stand
+	pip.may_stand = func(spot: Vector3, on: CollisionObject3D) -> bool:
+		if on == _land and spot.y > TownGround.LAND + _hill_stop() and spot.y > pip.position.y:
+			return false
+		return bool(before.call(spot, on))
+
+
+## A plain box for now: what is in it is still to be chosen.
+func _build_chest() -> void:
+	chest = ground.pin("loot")
+	if chest == Vector2.ZERO:
+		chest = Vector2.INF
+		return
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(1.3, 0.9, 0.8)
+	body.add_child(shape)
+	body.position = Vector3(chest.x, ground.stand(chest) + 0.45, chest.y)
+	_box(Vector3(1.3, 0.9, 0.8), Color(0.62, 0.44, 0.30), body)
+	add_child(body)
 
 
 ## She keeps by his shoulder while this is the district he is in.
@@ -90,13 +126,14 @@ func _dress_way(_mi: MeshInstance3D, _w: Dictionary) -> void:
 	pass
 
 
-## Nothing here to talk to, and the water is The Divide's business.
+## Nobody here to talk to, and the water is The Divide's business.
 func _near() -> String:
-	return ""
+	return "chest" if Vector2(pip.position.x, pip.position.z).distance_to(chest) < CHEST_REACH else ""
 
 
 func _use() -> void:
-	pass
+	if _near() == "chest":
+		say("There'll be something worth having in here.")
 
 
 func _called() -> String:
@@ -104,9 +141,91 @@ func _called() -> String:
 
 
 func _hint_words() -> String:
-	return _called() + "    ·    " + TIDE_WORDS[ground.tide]
+	return _called() + "    ·    " + TIDE_WORDS[ground.tide] + ("    ·    Talk: open the chest" if _near() == "chest" else "")
 
 
+## The road, the way round, and the chest, really run; and the hills, which must hold him in.
 func _check(_only := "") -> void:
-	print("PASS nothing of its own to check")
+	await _settle()
+	var road: PackedVector2Array = ground.way("w0")["line"]
+	var side: PackedVector2Array = ground.way("w1")["line"]
+	for trip: Array in [["the road", road.slice(0, -1)], ["the way round by the hollow", side], ["the way round, backwards", _backwards(side)]]:
+		var line: PackedVector2Array = trip[1]
+		put_pip(line[0])
+		var far := 0.0
+		for i in range(1, line.size()):
+			far += line[i].distance_to(line[i - 1])
+		var t := _run_along(line)
+		_ok(t > 0.0, "%s: %.0f m in %.0f s" % [trip[0], far, t])
+	var f := _flood(_first_step())
+	for c in clearings():
+		_ok(_close_to(f, c["at"]).x >= 0, "%s can be reached" % c["name"])
+	put_pip(chest + Vector2(0, -6))
+	pip.walk(Vector2.ZERO, 0.0, 1.0 / 60.0)
+	for i in 120:
+		pip.walk(Vector2.DOWN, RUN, 1.0 / 60.0)
+	_ok(_near() == "chest", "he can stand at the chest")
+	# straight at the hills from every few metres of both ways
+	var over := 0
+	var n := 0
+	for line: PackedVector2Array in [road, side]:
+		for i in range(1, line.size() - 1):
+			for k in 8:
+				put_pip(line[i])
+				for j in 420:
+					pip.walk(Vector2.from_angle(TAU * k / 8.0), RUN, 1.0 / 60.0)
+				n += 1
+				if pip.position.y > TownGround.LAND + _hill_stop() + 0.5:
+					over += 1
+					if over % 12 == 1:
+						print("  over from %s to %s" % [line[i].round(), pip.position.round()])
+	_ok(over == 0, "nobody runs up over a hill: %d of %d" % [over, n])
+	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
+	get_tree().quit(1 if _bad > 0 else 0)
+
+
+func _shots(dir: String) -> void:
+	await _pictures(dir, [["1_first_clearing", Vector2(58, 37), Vector2(1, -0.4), "mid"], ["2_the_fork", Vector2(122, 80), Vector2(0.35, 1), "mid"], ["3_into_the_hollow", Vector2(150, 150), Vector2(1, 0.7), "mid"],
+			["4_by_the_chest", Vector2(169, 172), Vector2(1, 0.2), "mid"], ["5_round_the_hill", Vector2(228, 150), Vector2(0.7, -1), "mid"], ["6_back_on_the_road", Vector2(245, 74), Vector2(-0.2, -1), "mid"]], Vector3(130, 230, 230), Vector3(130, 0, 100))
+
+
+## Pictures from [name, where, which way he faces, tide], then the whole of it from `eye`, at each tide.
+func _pictures(dir: String, shots: Array[Array], eye: Vector3, middle: Vector3) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	RenderingServer.render_loop_enabled = false   # drawn only for the pictures themselves: needs --fixed-fps 60
+	await _settle()
+	for s in shots:
+		set_tide(s[3], true)
+		put_pip(s[1])
+		await _look_at(dir, s[0], s[2])
+	set_process(false)
+	(cam.get_world_3d().environment as Environment).fog_enabled = false
+	if air != null:
+		air.rest(true)
+	for l in find_children("*", "Label3D", true, false):
+		(l as Label3D).visibility_range_end = 0.0
+	for t: String in TIDES:
+		set_tide(t, true)
+		cam.position = eye
+		cam.look_at(middle, Vector3.UP)
+		RenderingServer.render_loop_enabled = true
+		await _snap(dir, "above_" + t)
 	get_tree().quit()
+
+
+func _look_at(dir: String, named: String, way: Vector2) -> void:
+	_yaw = atan2(-way.x, -way.y)
+	pip.look.rotation.y = atan2(way.x, way.y)
+	for i in 3:
+		await get_tree().physics_frame
+	pip.walk(Vector2.ZERO, 0.0, 1.0 / 60.0)
+	_follow(1.0, true)
+	RenderingServer.render_loop_enabled = true
+	await _snap(dir, named)
+	RenderingServer.render_loop_enabled = false
+
+
+func _backwards(line: PackedVector2Array) -> PackedVector2Array:
+	var back := line.duplicate()
+	back.reverse()
+	return back

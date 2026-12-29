@@ -3,7 +3,7 @@ extends Node
 func _ready() -> void:
 	for wait: int in [0, 1, 3, 8, 15, 25, 40, 60, 90, 130]:
 		var place: Node3D = load("res://scenes/grey/tidesend.tscn").instantiate()
-		GameState.towns["tidesend"] = {"at": "stand_in" if wait % 2 == 0 else "divide"}
+		GameState.towns["tidesend"] = {"at": "strand" if wait % 2 == 0 else "divide"}
 		add_child(place)
 		var here: Node3D = place.get("here")
 		here.call("put_pip", (here.get("ground") as TownGround).joins[0]["at"])
@@ -12,9 +12,9 @@ func _ready() -> void:
 		place.queue_free()
 		for i in 20: await get_tree().process_frame
 	print("NODES ", get_tree().get_node_count())
-	GameState.towns["tidesend"] = {"at": "stand_in"}
+	GameState.towns["tidesend"] = {"at": "strand"}
 	var last: Node3D = load("res://scenes/grey/tidesend.tscn").instantiate()
 	add_child(last)
-	(last.get("here") as Node3D).call("put_pip", Vector2(4, 52))
+	(last.get("here") as Node3D).call("put_pip", Vector2(4, 64))
 	for i in 12: await get_tree().process_frame
 	get_tree().quit()
