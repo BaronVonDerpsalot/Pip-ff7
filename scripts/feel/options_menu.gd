@@ -244,8 +244,8 @@ func _feel_rows() -> Array[Dictionary]:
 				"Pip squashes as he sets off, bounces in his stride and kicks up dust on a run."),
 		_toggle("Reduce flashing", "reduce_flashing",
 				"Bright flashes become soft tints, and blinking is held steady."),
-		_toggle("Camera follows Pip", "camera_follow",
-				"From The Divide on, the camera eases round behind Pip as he walks. Look elsewhere and it leaves you be."),
+		_pick("Camera follows Pip", GameSettings.FOLLOW_NAMES, "camera_follow",
+				"From The Divide on, how quickly the camera comes round behind Pip as he walks. Look elsewhere and it leaves you be a moment."),
 		_back_row("Back to Options."),
 	]
 

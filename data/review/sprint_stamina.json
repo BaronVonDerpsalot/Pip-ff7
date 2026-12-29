@@ -1,19 +1,19 @@
 {
-	"parked": "waiting on a fix: a stronger camera follow, with levels in the menu",
 	"no": 244,
 	"ask": "pip",
 	"who": "me",
 	"stop": "anywhere",
-	"title": "Sprint on puff, and the gentle camera follow",
+	"title": "Sprint on puff, and the camera follow",
 	"look": [
-		"On the phone, in The Divide: hold the new Sprint button (left of Back, above Fart) while you push the stick. Can your thumb live with where it is?",
-		"With sprint working: is it fast enough, and does the puff last too long or not long enough?"
+		"Walk about The Divide: the camera now comes round much faster (Firm). Right, or try Gentle and Keen in Options, Shake and feel, Camera follows Pip. Which should be the default?"
 	],
-	"rev": 2,
+	"rev": 3,
 	"card": "THE-391",
 	"added": "2026-12-28",
 	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn"
-	}
+	},
+	"new": true,
+	"hint": "camera follow levels"
 }
