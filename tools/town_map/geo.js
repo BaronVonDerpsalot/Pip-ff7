@@ -59,7 +59,7 @@ const Geo = (() => {
   function houses(m) {
     const K = 2;
     const b = bitmap(m, K, g => {
-      for (const s of m.shapes) if (s.layer === 'water' || s.layer === 'space') fill(g, s);
+      for (const s of m.shapes) if (['water', 'space', 'pond', 'cliff'].includes(s.layer)) fill(g, s);
       g.globalCompositeOperation = 'source-over';
       for (const w of m.ways) stroke(g, w, w.w + .6);
       for (const p of m.pins) if (p.kind === 'building') g.fill(new Path2D('M' + corners(p.x, p.y, p.w + 1, p.d + 1, p.a * Math.PI / 180).join('L') + 'Z'));
@@ -80,7 +80,7 @@ const Geo = (() => {
       const at = [0]; for (let i = 1; i < l.length; i++) at.push(at[i - 1] + dist(l[i], l[i - 1]));
       const L = at[at.length - 1];
       const pt = s => { let i = 1; while (i < at.length - 1 && at[i] < s) i++; const t = (s - at[i - 1]) / (at[i] - at[i - 1] || 1); return [l[i - 1][0] + (l[i][0] - l[i - 1][0]) * t, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * t]; };
-      for (const side of [1, -1]) {
+      for (const side of o.side ? [o.side] : [1, -1]) { // `side`: houses on one side of it only
         const R = rng(o.id + side);
         for (let s = 1 + R() * 3; s < L - 2;) {
           const w = 6 + R() * 4, d = 6 + R() * 2.5, gap = [.6, .6, .8, 1.2, 4][R() * 5 | 0], keep = R() < dens, off0 = .5 + R() * 1.3, tw = (R() - .5) * .17;

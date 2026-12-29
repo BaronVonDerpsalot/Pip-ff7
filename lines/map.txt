@@ -31,3 +31,6 @@ blurb: Two banks, one jammed gate, and no love lost. The Archduke has the west s
 
 == strand_road
 blurb: The road out of The Divide, along the Strand. Mind what lives on it.
+
+== strand
+blurb: One long beach, one row of nice houses, and a barge nobody will admit to. The tide decides how much of it there is.

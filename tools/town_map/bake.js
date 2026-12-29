@@ -21,7 +21,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
     }
     return { format: 1, id: m.id, town: m.town, name: m.name, size: m.size, start: from.id, walks,
       shapes: m.shapes.map(s => ({ id: s.id, layer: s.layer, name: s.name, h: s.h || 0, line: L(s) })),
-      ways: m.ways.map(w => ({ id: w.id, name: w.name, kind: w.kind, w: w.w, open: w.tide || '', up: w.up || 0, line: L(w) })),
+      ways: m.ways.map(w => ({ id: w.id, name: w.name, kind: w.kind, w: w.w, open: w.tide || '', up: w.up || 0, ...(w.climb && { climb: w.climb }), line: L(w) })),
       pins: m.pins.map(({ note, ...q }) => q),
       houses: Geo.houses(m).map(c => { const [a, b2, , d] = c, w = Geo.dist(a, b2), dp = Geo.dist(a, d); return [r((c[0][0] + c[2][0]) / 2), r((c[0][1] + c[2][1]) / 2), r(w), r(dp), r(Math.atan2(b2[1] - a[1], b2[0] - a[0]))]; }) };
   }, m);
