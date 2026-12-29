@@ -397,3 +397,335 @@ Behind the door: It's gone on a bit, hasn't it?
 Behind the door: Speak up! I'm in the cupboard!
 Pip [happy]: WHY ARE YOU IN THE CUPBOARD?
 Behind the door: It's the only bit that's level!
+
+== dv_door_47
+Behind the door: Don't mind the noise. We're moving the stairs.
+Pip [surprised]: Where to?
+Behind the door: Upstairs.
+
+== dv_door_48
+Behind the door: You knock beautifully. Have you had lessons?
+Pip [happy]: No! I just hit it!
+Behind the door: A natural.
+
+== dv_door_48b
+Behind the door: It's him! Everybody shush! Go on, love. Do the one you did before.
+(Pip knocks. There's a round of applause.)
+
+== dv_door_48c
+(Pip knocks. A bunch of flowers comes out through the letterbox.)
+
+== dv_door_49
+Behind the door: I'd let you in, but I've lent my doorknob to my sister.
+
+== dv_door_50
+Behind the door: Could you give the house a push? It's leaning on my foot.
+(Pip pushes the house.)
+Behind the door: Lovely. Now it's on the other one.
+
+== dv_door_51
+Behind the door: Is it a parcel?
+Pip [happy]: It's a Pip!
+Behind the door: I didn't order one. Is it heavy?
+Firefly: You'd be surprised.
+
+== dv_door_52
+Behind the door: I'm just the lodger. The lady who owns it's just the lodger as well. We don't know who we're paying.
+
+== dv_door_53
+Behind the door: Are you selling brushes?
+Pip [happy]: No!
+Behind the door: That's a shame. I need a brush.
+
+== dv_door_53b
+Behind the door: Are you selling brushes NOW?
+
+== dv_door_54
+Behind the door: Shall I tell you what's wrong with this door?
+Pip [happy]: What?
+Behind the door: Nothing. It's the wall that's put in wrong.
+
+== dv_door_55
+Behind the door: I've been practising being out.
+(There's no sound at all.)
+Behind the door: How was that?
+Pip [happy]: You were REALLY out!
+
+== dv_door_55b
+(Pip knocks. There's no sound at all.)
+Firefly: They've got better at it.
+
+== dv_door_55c
+(Pip knocks. There's a note on the door.)
+Firefly: "Out." It's got an arrow pointing in.
+
+== dv_door_56
+Behind the door: Which one of you ate the candle?
+Pip [surprised]: I've only just got here!
+Behind the door: That's what Brian said.
+
+== dv_door_57
+Behind the door: Hold on! I'm coming! I'm coming! I'm...
+(There are a lot of stairs. Some of them sound like a person.)
+Behind the door: ...I'm here.
+
+== dv_door_57b
+Behind the door: I've moved my bed down by the door. Go on. Knock as much as you like.
+
+== dv_door_58
+Behind the door: What's the magic word?
+Pip [happy]: ABRACADABRA!
+Behind the door: It's "please". But I did feel something.
+
+== dv_door_59
+Behind the door: You sound short.
+Pip [happy]: I'm not short! I'm far away from the top!
+
+== dv_door_60
+Behind the door: I've made too much jam.
+Pip [happy]: How much is too much?
+(Something red comes out under the door, very slowly.)
+
+== dv_door_60b
+Behind the door: Bring toast!
+
+== dv_door_60c
+Behind the door: I'm upstairs now. The jam's got the kitchen. We've agreed on that.
+
+== dv_door_61
+Behind the door: Grandad's telling a story. You've missed the first forty years.
+Pip [happy]: What's happened so far?
+Behind the door: He's just found his shoes.
+
+== dv_door_61b
+Behind the door: He's put the shoes on! We're all on the edge of our seats!
+
+== dv_door_61c
+Behind the door: They were somebody else's shoes. He's had to start again.
+
+== dv_door_62
+Behind the door: Do you want a kitten?
+Pip [happy]: YES!
+Behind the door: Well, you can't have one. I was only checking that people still do.
+
+== dv_door_63
+Behind the door: We're playing hide and seek. Have you seen Uncle Morton?
+Pip [happy]: No!
+Behind the door: Nor have we. Not since the summer.
+
+== dv_door_63b
+(Pip knocks. Something inside the barrel by the door says "Shh".)
+Pip [happy]: (whispering) You're doing REALLY well!
+
+== dv_door_64
+Behind the door: Tell me honestly. Does the front of the house look angry?
+(Pip has a good look at it.)
+Pip [happy]: It looks like it's about to sneeze!
+Behind the door: That's what I said to the builder.
+
+== dv_door_65
+Behind the door: It's a bad time. My soup's looking at me.
+Pip [surprised]: Has it got EYES?
+Behind the door: It's fish.
+
+== dv_door_65b
+Behind the door: I couldn't do it. I've put him in the sink. He's called Alan.
+
+== dv_door_66
+Behind the door: I only opened a window, and now there's a heron in the good chair.
+Pip [happy]: What's he doing?
+Behind the door: Judging the curtains.
+
+== dv_door_67
+Behind the door: Stand back! I'm going to throw my voice!
+Pip [surprised]: HELLO!?!
+Behind the door: ...I've dropped it. It's gone down the back of something.
+
+== dv_door_68
+Behind the door: Who's a clever boy, then?
+Pip [happy]: ME!
+Behind the door: I was talking to the plant. But well done.
+
+== dv_door_69
+Behind the door: I've got two left boots, and I'm going round and round the table.
+Pip [worried]: Can't you stop?
+Behind the door: I've nearly caught up with my tea.
+
+== dv_door_70
+(Somebody behind the door is singing. It's only the one note, but they mean it.)
+Pip [happy]: That's BEAUTIFUL!
+Behind the door: Wait till you hear the other one!
+
+== dv_door_70b
+(The other note.)
+Firefly: I preferred the first.
+
+== dv_door_71
+Behind the door: If you hear a bang, it's the bed. If you hear two bangs, run.
+(Bang.)
+Pip [happy]: That's just the bed!
+Firefly: Let's not wait, Pip.
+
+== dv_door_72
+Behind the door: I had a visitor once.
+Pip [happy]: Was it nice?
+Behind the door: It's going quite well so far.
+
+== dv_door_72b
+Behind the door: That's two visitors. I shall have to get a chair.
+
+== dv_door_72c
+Behind the door: I've got a chair. I've put it by the door, on my side. You sit on yours.
+(Pip sits down on the step. Nobody says anything. It's nice.)
+
+== dv_door_73
+Behind the door: I'm knitting, and I can't put it down. I've knitted myself to the table.
+
+== dv_door_73b
+Behind the door: I've given up, and I'm doing the table a cardigan.
+
+== dv_door_74
+Behind the door: Fire! No, sorry. Toast.
+
+== dv_door_74b
+Behind the door: Toast! No, sorry. Fire.
+(Sploosh.)
+Behind the door: ...Toast soup.
+
+== dv_door_75
+Behind the door: I'm having a staring match with the clock. Don't distract me.
+(Tick. Tick. Tick.)
+Behind the door: He never blinks.
+
+# --- The Archduke's bank ---------------------------------------------------------------------------------------------------
+
+== dv_door_west_1
+Behind the door: Wipe your feet!
+Pip [happy]: I'm outside!
+Behind the door: You can't be too careful. It was mud that said hello last time.
+
+== dv_door_west_2
+Behind the door: If that's the Archduke, I've already got one of his flags. I've got four. I've made a tent.
+
+== dv_door_west_2b
+Behind the door: Five flags. We've put an upstairs in the tent.
+
+== dv_door_west_3
+Behind the door: Is that a tall hat I can hear?
+Pip [happy]: It's my EARS!
+Behind the door: Then he's been outdone.
+
+== dv_door_west_4
+Behind the door: We only open for mustard.
+Pip [worried]: I don't like mustard.
+Behind the door: Between you and me, nor do I. It's his favourite, so it's all we've got.
+
+== dv_door_west_5
+Behind the door: I had a boat in the front room once. It was a very big wave, and he was a very polite captain.
+
+# --- The Duchess's bank ----------------------------------------------------------------------------------------------------
+
+== dv_door_east_1
+Behind the door: Mind the step. There's a fish on it.
+(There isn't. There's a wet patch, about the right shape.)
+Behind the door: Has he gone to work already?
+
+== dv_door_east_2
+Behind the door: Is it her Grace? I've got my lampshade on! I had it on all along!
+(Something falls off a shelf. There's a click.)
+Behind the door: ...I've put the real lamp on. It's gone very bright in here.
+
+== dv_door_east_3
+Behind the door: Don't open the letterbox!
+(Pip opens the letterbox. A jet of water hits him in the face.)
+Behind the door: That's the kettle's fault. We've plumbed it in wrong.
+
+== dv_door_east_3b
+(Pip opens the letterbox again.)
+(It's warm this time.)
+Pip [happy]: That's quite NICE!
+
+== dv_door_east_4
+Behind the door: I say, are you any good with crabs?
+Pip [happy]: I've never tried!
+Behind the door: He's got my slippers. He's wearing them.
+
+== dv_door_east_4b
+Behind the door: He's got my dressing gown now. He looks better in it.
+
+== dv_door_east_5
+Behind the door: The Duchess says that I've got to have a blue door. I'd only just painted it.
+Pip [happy]: What colour was it?
+Behind the door: Blue. Wrong blue.
+
+# --- Until the bridge comes down -------------------------------------------------------------------------------------------
+
+== dv_door_before_1
+Behind the door: One knock for the Archduke, and two for the Duchess!
+(Pip knocks a great many times, because it's fun.)
+Behind the door: ...Who's THAT for?
+
+== dv_door_before_2
+Behind the door: I'm not coming out until those two make it up.
+Pip [worried]: What if they don't?
+Behind the door: I've got a very big cheese.
+
+== dv_door_before_2b
+Behind the door: I'm still not coming out.
+Pip [happy]: How's the cheese?
+Behind the door: Smaller. I may have to forgive them by Friday.
+
+== dv_door_before_3
+Behind the door: We've drawn a line down the middle of the house, so that everybody can have a side.
+Pip [happy]: Which side's yours?
+Behind the door: The one without the toilet.
+
+== dv_door_before_3b
+Behind the door: I've swapped sides. I don't want to say why. I'm very happy.
+
+== dv_door_before_4
+Behind the door: Say something about the cousins, and I'll tell you if I agree with it.
+Pip [happy]: They've both got nice hats!
+Behind the door: ...I wasn't ready for that one.
+
+== dv_door_before_5
+Behind the door: Shh. I'm being neutral.
+Pip [happy]: What does that feel like?
+Behind the door: My legs have gone to sleep.
+
+== dv_door_before_6
+Behind the door: Have they stopped shouting yet?
+(Pip listens. A long way off, somebody is being called a puddle.)
+Pip [neutral]: No.
+Behind the door: I'll put another cake on.
+
+# --- Once the bridge is down -----------------------------------------------------------------------------------------------
+
+== dv_door_after_1
+Behind the door: Is the bridge still down?
+Pip [happy]: Yes!
+Behind the door: I'll come out, then. I'll just find my shoes. I haven't needed them for ages.
+
+== dv_door_after_1b
+Behind the door: I've found one shoe.
+
+== dv_door_after_1c
+Behind the door: I've found the other one. It's got a family of mice in it, and they've done it up lovely. I'll stay in.
+
+== dv_door_after_2
+Behind the door: You've just missed him! He's gone over the bridge to see his brother!
+Pip [happy]: That's NICE!
+Behind the door: He's taken my hat. I'm going over there next.
+
+== dv_door_after_3
+Behind the door: We rubbed out the line down the middle of the house. Now nobody knows whose the spoons are.
+Pip [happy]: They can be everybody's!
+Behind the door: ...Doris! There's a genius on the step!
+
+== dv_door_after_4
+Behind the door: I can't stop, I've got people over from the other bank! They're just like us! They've even brought the same cake!
+
+== dv_door_after_5
+Behind the door: It's gone so quiet, I can hear my own knees.
+(Creak.)
+Behind the door: That's the left one.

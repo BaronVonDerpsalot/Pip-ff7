@@ -416,7 +416,8 @@ func ids_in(file: String) -> Dictionary:
 ## `b` after it (`<prefix>12b`, then `c`) is what the same one says the next time.
 func next_short(prefix: String, tags: Array[String], teller: Dictionary) -> String:
 	var last: String = teller.get("told", "")
-	if last != "":
+	var needs := last.trim_prefix(prefix).get_slice("_", 0) if last.trim_prefix(prefix).contains("_") else ""
+	if last != "" and (needs == "" or tags.has(needs)):   # the bridge may have come down since
 		var on := last + "b" if last[-1].is_valid_int() else last.left(-1) + char(last.unicode_at(last.length() - 1) + 1)
 		if has(on):
 			teller["told"] = on
