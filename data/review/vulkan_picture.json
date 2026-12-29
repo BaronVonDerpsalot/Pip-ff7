@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: Vulkan works on the phone but feels a little choppy",
 	"no": 204,
 	"hint": "compare with Play on Direct3D 12",
 	"who": "me",
