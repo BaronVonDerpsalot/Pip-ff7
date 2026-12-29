@@ -182,6 +182,8 @@ func settle() -> void:
 	_flash = 0.0
 
 
+var watches := Vector3.INF       ## what a scene has her look at. INF: whoever is watching
+
 ## Flies her towards `target` (in the world) without a jerk: she speeds up and slows down as something with weight does,
 ## however unevenly the target moves. `quick` is how closely she keeps to it.
 func fly_to(target: Vector3, delta: float, quick := 6.0) -> void:
@@ -218,7 +220,8 @@ func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam != null:
 		var to := cam.global_position - global_position
-		_body.rotation.y = atan2(to.x, to.z) + 0.35 + sin(_t * 0.9) * 0.18
+		var way := watches - global_position if watches != Vector3.INF else to
+		_body.rotation.y = atan2(way.x, way.z) + (0.35 if watches == Vector3.INF else 0.0) + sin(_t * 0.9) * 0.18
 		var back := Vector3(to.x, 0.0, to.z).normalized() * -0.12
 		_halo.position = back
 		_spark.position = -back

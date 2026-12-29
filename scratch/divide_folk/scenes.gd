@@ -1,5 +1,5 @@
 extends "res://scripts/towns/the_divide.gd"
-## Plays the little scenes for real and takes a picture on every line.  --fixed-fps 60 ... -- --out=<dir> arrive|bribe|duke|duchess|door|talk:<who>
+## Plays the little scenes for real and takes a picture on every line.  --fixed-fps 60 ... -- --out=<dir> arrive|bribe|duke|duchess|fish|bench|door|talk:<who>
 var _out := "/tmp/sc"
 func _ready() -> void:
 	super()
@@ -26,6 +26,8 @@ func _ready() -> void:
 				_follow(1.0, true)
 				for i in 5: await get_tree().process_frame
 				folk.let_fart()
+			"fish": put_pip(Vector2(folk._rod.global_position.x, folk._rod.global_position.z) + Vector2(folk._rod.global_basis.z.x, folk._rod.global_basis.z.z) * 3.0); quest.be_a_fish()
+			"bench": var b: Vector3 = dressing.benches[0]; put_pip(Vector2(b.x + 1.0, b.z + 1.0), b.y + 1.0); _follow(1.0, true); _sit()
 			"door":
 				var d: Dictionary = _houses.doors[int(what.get_slice(":", 1))]
 				put_pip(Vector2(d["at"].x, d["at"].z) + (d["out"] as Vector2) * 1.0, d["at"].y); folk.knock(d)

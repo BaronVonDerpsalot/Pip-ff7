@@ -148,6 +148,7 @@ func _sit() -> void:
 	var side := out.cross(Vector3.UP)
 	folk.cinematic = true
 	folk.firefly_at = seat + side * 0.85 + Vector3.UP * 0.85   # she settles beside him, and stays through every angle
+	folk.firefly.watches = Vector3(TownDressing.BENCH_VIEW.x, seat.y, TownDressing.BENCH_VIEW.y)   # the view, not the camera behind her
 	folk.view = [seat + out * 4.2 + side * 2.6 + Vector3.UP * 2.0, seat + Vector3.UP * 0.9]
 	var kick: Tween
 	if folk.quick:
@@ -178,6 +179,7 @@ func _sit() -> void:
 	pose.swing = 0.0
 	pip.position = stood
 	folk.firefly_at = Vector3.INF
+	folk.firefly.watches = Vector3.INF
 	folk.cinematic = false
 	folk.view = []
 	folk.talking = false

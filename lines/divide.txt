@@ -709,8 +709,8 @@ Cuthbert: I go and stand by that sign after dinner. I just read it. Then I go ho
 
 == dv_mudges
 (Nine small frogs are sitting on the stairs, holding one fishing rod.)
-Mudge: We're fishing!
-Another Mudge: We've never caught one!
+Mudge: We've got a fishing rod!
+Another Mudge: We've never caught anything!
 Smallest Mudge: I caught a cold.
 
 == dv_mudges_rod
@@ -722,7 +722,7 @@ Another Mudge: Something BIG!
 Smallest Mudge: Are YOU big?
 
 == dv_mudges_reel
-(Pip takes hold of the hook with both paws. The line goes tight.)
+(Pip grabs the line with one paw, and holds on. It goes tight.)
 Mudge: It's a BIG one!
 Another Mudge: It's got EARS!
 Pip [happy]: Hoiiiiiii!
@@ -966,8 +966,8 @@ Nobody Else: I had a cup of tea with the one in the mustard. It turns out that w
 # The first sit at the top of Lookout Climb.
 Pip [happy]: I can see EVERYTHING!
 Firefly: Both halves of it, yes. They look much the same from here.
-Pip [happy]: Which half is ours?
-Firefly: The bit we're sat on.
+Pip [neutral]: I can't see where the middle is.
+Firefly: No. I think you've got to be down there, and cross.
 (Pip swings his feet. Firefly settles beside him, and for quite a long while she doesn't say anything at all.)
 Firefly: This is nice, Pip.
 Pip [happy]: Is it the bench?

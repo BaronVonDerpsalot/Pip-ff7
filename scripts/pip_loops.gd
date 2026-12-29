@@ -90,6 +90,7 @@ static func pace(clip: String, speed: float) -> float:
 ## His dance: DANCE_BEATS beats of the music, a half second to a beat as it is made. Four steps side to side with his arms going
 ## over, two beats of twisting, and a jump right round to land with his arms up.
 const DANCE := &"pip_dance"
+const HANG := &"pip_hang"      ## holding on to a line over his head with his left paw, legs dangling
 const WAVE := &"pip_wave"      ## both arms up, waving at two people at once
 const DANCE_BEATS := 8
 const DANCE_SAMPLES := 80
@@ -151,6 +152,7 @@ static func _make() -> AnimationLibrary:
 	for clip: String in GAITS:
 		lib.add_animation(clip, _bake(sk, stand, root, LENGTH, SAMPLES, _step_pose.bind(GAITS[clip], clip == "pip_creep")))
 	lib.add_animation(DANCE, _bake(sk, stand, root, DANCE_BEATS * 0.5, DANCE_SAMPLES, _dance_pose))
+	lib.add_animation(HANG, _bake(sk, stand, root, 1.2, 18, _hang_pose))
 	lib.add_animation(WAVE, _bake(sk, stand, root, 0.9, 18, _wave_pose))
 	lib.add_animation(&"pip_idle", _bake(sk, stand, root, IDLE_LENGTH, IDLE_SAMPLES, _idle_pose))
 	model.free()
@@ -234,6 +236,21 @@ static func _wave_pose(sk: Skeleton3D, u: float) -> void:
 		turn(sk, "forearm" + String(side[0]), Vector3.BACK, float(side[1]) * 34.0 + 26.0 * sin((u - 0.1) * TAU))
 		turn(sk, "ear_1" + String(side[0]), Vector3.BACK, float(side[1]) * 9.0 * bounce)
 	_swell(sk, "spine", Vector3(1.0 - 0.02 * bounce, 1.0 + 0.035 * bounce, 1.0 - 0.02 * bounce))
+
+
+## One moment of dangling from a line: the left arm straight up, everything else swinging under it.
+static func _hang_pose(sk: Skeleton3D, u: float) -> void:
+	var swing := sin(u * TAU)
+	_idle_pose(sk, 0.0)
+	turn(sk, "head", Vector3.BACK, -7.0)
+	turn(sk, "upper_arm.L", Vector3.BACK, 84.0)
+	turn(sk, "forearm.L", Vector3.BACK, 40.0)
+	turn(sk, "upper_arm.R", Vector3.BACK, -40.0 + 18.0 * swing)
+	turn(sk, "forearm.R", Vector3.BACK, 24.0 * sin((u - 0.1) * TAU))
+	for side: Array in [[".L", 1.0], [".R", -1.0]]:
+		turn(sk, "thigh" + String(side[0]), Vector3.RIGHT, float(side[1]) * 24.0 * swing)
+		turn(sk, "shin" + String(side[0]), Vector3.RIGHT, 18.0)
+		turn(sk, "ear_1" + String(side[0]), Vector3.BACK, float(side[1]) * 6.0 * swing)
 
 
 ## One moment of his dance, `u` through its DANCE_BEATS beats. A beat is where he is lowest: he drops onto it.
