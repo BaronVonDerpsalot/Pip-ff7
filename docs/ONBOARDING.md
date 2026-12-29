@@ -7,11 +7,12 @@ Written 2026-12-11 so a second Claude, a collaborator or any new agent starts le
 ## Where things are
 - The user works from one machine, the Spectre (DESKTOP-SS3FGNQ, Windows). "The PC" and "the laptop" are the same thing.
 - Repo on the PC: `Pip FF7\Pip-ff7\` under the user's `Projects\Personal Projects` folder. Beside it, outside git: `kept-assets\` (originals, Pip's Blender rig, music, voice takes), `builds\`, `preprocessing\` (including `_inbox`, where the dedicated Pip Chrome profile saves downloads) and `segment-env\`. Details are in the recipe that names each (`recipes/delivery.md`, `recipes/music.md`, `recipes/pip-blender.md`).
+- Two clones on the PC, sharing nothing: `Pip-ff7\` is for playing (the user's, and what the `.bat` files open); `Pip-ff7-claude\`, beside it, is for Claude to work in. Claude sessions start in `Pip-ff7-claude\` and leave `Pip-ff7\` alone unless the user asks.
 - Status board: Linear, workspace ThePipster, team THE (https://linear.app/thepipster/team/THE/all), through the Linear connector. Check it (`list_issues`) before adding an issue. Asana "Pip FF7" is a read-only archive of M0 to M7. How-to: `recipes/board-and-tools.md`.
 - Christine only ever sees finished things.
 
 ## Where threads run
-- When the user is at the PC (assume so unless he says otherwise or the device is offline), Pip game threads run there via Remote Control. **Start the session in the `Pip-ff7` repo subfolder, not the parent `Pip FF7`**: in the parent, Ziva only exposes `start_godot`. The repo folder may need adding under Desktop > Settings > Claude Code > Remote Control. The rule for when to use the PC or the cloud is in `docs/coordinating.md`, "Where work runs".
+- When the user is at the PC (assume so unless he says otherwise or the device is offline), Pip game threads run there via Remote Control. **Start the session in the `Pip-ff7-claude` repo subfolder, not the parent `Pip FF7`**: in the parent, Ziva only exposes `start_godot`. The repo folder may need adding under Desktop > Settings > Claude Code > Remote Control. The rule for when to use the PC or the cloud is in `docs/coordinating.md`, "Where work runs".
 - Cloud environment settings (network hosts, secrets) can't be edited from the mobile app. Do that with him on the laptop.
 
 ## Seeing the game from the cloud
@@ -88,7 +89,7 @@ The user moves these through his own account's environment settings.
 | Linear's GitHub integration (Linear settings, one-off) | PRs and branches show on issues; `Fixes THE-n` closes them |
 | Asana connector (optional) | Reading the M0 to M7 archive |
 | Claude in Chrome with the dedicated Pip profile | Flow, MimicPC, Filmstro; downloads go to `preprocessing\_inbox` |
-| Remote Control folder approval for the `Pip-ff7` repo folder and `kept-assets` | Running Godot and copying files on the PC |
+| Remote Control folder approval for the `Pip-ff7-claude` repo folder and `kept-assets` | Running Godot and copying files on the PC |
 | GitHub access to `BaronVonDerpsalot/Pip-ff7` | Branches, PRs, CI |
 
 ## Known gaps in each account's cloud environment (rechecked 2026-12-14)
