@@ -109,6 +109,17 @@ Everything in it, to the standard Christine would get. The order The Divide took
 - Anything to buy for the whole part is costed from this district, with a yes before spending (`CLAUDE.md`, "Money").
 - **Gate:** the user has played it start to end and says it is ready to copy, and its polish cards are closed or put off by him.
 
+#### Every house matters, at three volumes
+From The Divide on; the old game stays as it is. The user's idea (2026-12-29): with few houses, a lot of them can have somebody or
+something interesting attached. The volumes and rules are the coordinator's, agreed by the user (DECISIONS).
+- **Most houses, one small secret:** a voice, a smell, a goose. Ten seconds, asking nothing of him. Written as the district is dressed.
+- **Some, a thread to pull:** something changes over several visits.
+- **A handful, a proper story:** he gets inside, there's a side quest, and it stays different afterwards.
+- The threads and stories go in after the whole town is laid out, when the gaps are known.
+- **No markers on the small ones**, so finding them feels like being nosy.
+- **Houses know about each other**, and remember what Pip did, farts on doorsteps included.
+- The district's story page (piece 2) says which houses are which.
+
 #### Side quests
 The user, 2026-12-28, wants a lot more of these, "RDR2 style (ie someone calling for help from the side of the road)", and named three things
 missing: a reason to do them, givers who look different from everybody else, and a way to hold and track several. The rest here is suggested.
@@ -165,6 +176,7 @@ the other districts in grey and joined up, then the main story roughly from star
 ### 11. The life in between
 - More for villagers to say on a second and third visit, routines and jobs, wildlife, weather, bins, signs, things to poke,
   lost things, glossary and photo captions. This is the step to fill with whatever turns up.
+- The houses' threads go here (step 5, "Every house matters").
 
 ### 12. Try to break it
 - In this order, since each makes the next cheaper: the bot, the visual sweep (`visual-sweep.md`), a read of every line by
