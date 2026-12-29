@@ -1,0 +1,64 @@
+# What answers when Pip knocks on a shut door in The Divide (226: the user wants "a bajillion" of these). Same format as lines/divide.txt. Brainstorm wording, not canon.
+# Played by TownFolk.knock, the least heard first, so nothing comes round again until everything has been told. How the names work:
+#   dv_door_12                     any door, before and after the bridge          dv_door_12b, then c   the SAME door, the next time he knocks on it
+#   dv_door_west_1, dv_door_east_1  only on the Archduke's bank, or the Duchess's   dv_door_before_1, dv_door_after_1   only until, or once, the bridge is down
+# Any of them may be the first door he ever tries, and he may know nobody yet. A door never opens, and nobody behind one is unhappy he came.
+
+== dv_door_1
+Behind the door: Are you for the Archduke or the Duchess?
+Pip [happy]: Depends...
+Behind the door: On what?
+Pip [happy]: Who's got the most ice cream?
+Behind the door: I don't think they do ice cream.
+Pip [neutral]: Oh. Well then, I'm for them both!
+Behind the door: ...Are you ALLOWED to be for both?
+
+== dv_door_2
+Behind the door: Nobody's in!
+Pip [happy]: Okay! Bye!
+Behind the door: ...That's never worked before.
+
+== dv_door_3
+Behind the door: Is that the soup?
+Pip [happy]: It's Pip!
+Behind the door: What sort of soup is that?
+
+== dv_door_4
+(The door knocks back.)
+(Pip knocks again. The door does a better one.)
+
+== dv_door_5
+Behind the door: Push!
+(Pip pushes.)
+Behind the door: Harder!
+(Pip pushes harder.)
+Behind the door: No, it's still stuck. Thanks for trying. I've been in here since breakfast.
+
+== dv_door_6
+Behind the door: Shh! I've just got the baby off!
+Pip [happy]: (whispering) Sorry!
+(Behind the door, a baby says something that sounds like "Hoi".)
+
+== dv_door_7
+Behind the door: We're having a very quiet argument. Could you come back when it's louder?
+
+== dv_door_8
+Behind the door: Who is it?
+Pip [happy]: PIP!
+Behind the door: Pip who?
+Pip [surprised]: ...I've never needed another bit.
+
+== dv_door_9
+Behind the door: Wrong door! You want next door!
+Behind the next door: No he doesn't!
+
+== dv_door_10
+Behind the door: I can't come out. I've painted the floor, and I started at the wrong end.
+
+== dv_door_11
+Behind the door: If you're selling something, no. If you're giving something away, who is it?
+
+== dv_door_12
+(A very long wait. Slow steps come all the way to the door.)
+Behind the door: ...I've forgotten what I came over here for.
+(Slow steps go all the way back.)

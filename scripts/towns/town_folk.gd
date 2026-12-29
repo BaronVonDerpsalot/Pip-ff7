@@ -44,7 +44,6 @@ var _sets: Array[Dictionary] = []
 var _line := Label3D.new()
 var _speaking := {}          ## the stranger whose line is up
 var _line_count := {}        ## a stranger's line -> when it was last read
-var _door_deck: Array[int] = []
 var _clock := 0.0
 var _cells := {}
 var _farting := false
@@ -398,19 +397,60 @@ func next_talk(as_who: String, after := "") -> String:
 	return small[int(_turns[as_who]) % small.size()]
 
 
-var _has := {}
 func has(id: String) -> bool:
-	if _has.is_empty():
-		for m in RegEx.create_from_string("(?m)^== (\\S+)").search_all(FileAccess.get_file_as_string(lines)):
-			_has[m.get_string(1)] = true
-	return _has.has(id)
+	return ids_in(file_of(id)).has(id)
+
+
+var _ids := {}
+## Every conversation in a file, in its order.
+func ids_in(file: String) -> Dictionary:
+	if not _ids.has(file):
+		_ids[file] = {}
+		for m in RegEx.create_from_string("(?m)^== (\\S+)").search_all(FileAccess.get_file_as_string(file)):
+			_ids[file][m.get_string(1)] = true
+	return _ids[file]
+
+
+## The next of the short talks called `<prefix>12`, or `<prefix>west_3` for the ones that need one of `tags` to be so. Whatever he has heard least comes
+## first, so everything is told once before any comes round again. `teller` (a door, or somebody in the street) keeps hold of its own: one with a
+## `b` after it (`<prefix>12b`, then `c`) is what the same one says the next time.
+func next_short(prefix: String, tags: Array[String], teller: Dictionary) -> String:
+	var last: String = teller.get("told", "")
+	if last != "":
+		var on := last + "b" if last[-1].is_valid_int() else last.left(-1) + char(last.unicode_at(last.length() - 1) + 1)
+		if has(on):
+			teller["told"] = on
+			return on
+	var name_of := RegEx.create_from_string("^%s(?:([a-z]+)_)?\\d+$" % prefix)
+	var least := 1 << 30
+	var best: Array[String] = []
+	for id: String in ids_in(file_of(prefix)):
+		var m := name_of.search(id)
+		if m == null or id.trim_suffix("b") == last or (m.get_string(1) != "" and not tags.has(m.get_string(1))):
+			continue
+		var times := int(heard.get(id, 0))
+		if times < least:
+			least = times
+			best = []
+		if times == least:
+			best.append(id)
+	if best.is_empty():
+		return ""
+	teller["told"] = best[_rng.randi() % best.size()]
+	return teller["told"]
+
+
+## What is so at `x` in this town just now, for `next_short`.
+func tags_at(_at: Vector3) -> Array[String]:
+	return []
 
 
 ## Talks to `n`: a hello, then whatever `_talk` makes of it.
 func talk(n: Dictionary) -> void:
 	if talking:
 		return
-	if not n.get("named", false):
+	var short := "" if n.get("named", false) or street_talk() == "" else next_short(street_talk(), tags_at(n["pos"]), n)
+	if not n.get("named", false) and short == "":
 		react.hello(n)
 		return
 	talking = true
@@ -426,7 +466,10 @@ func talk(n: Dictionary) -> void:
 			await get_tree().create_timer(hold).timeout
 		if not is_inside_tree():
 			return
-	await _talk(n)
+	if short != "":
+		await play(short, Callable(), _named_by_kind.bind(n))
+	else:
+		await _talk(n)
 	n.erase("faces")
 	view = []
 	talking = false
@@ -434,6 +477,20 @@ func talk(n: Dictionary) -> void:
 
 func _talk(n: Dictionary) -> void:
 	await play(next_talk(n["id"]))
+
+
+## The short talks strangers have when he stops one (`next_short`). "" for a town where they only say hello.
+func street_talk() -> String:
+	return ""
+
+
+## "Neighbour" in the lines is whoever he stopped: a frog, an otter.
+func _named_by_kind(box: DialogueBox, n: Dictionary) -> void:
+	var kind := (n["body"] as KitCreature).creature.get_slice("_", 0).capitalize()
+	for l: Dictionary in box._lines:
+		if l["speaker"] == "Neighbour":
+			l["speaker"] = kind
+	box._show()
 
 
 ## Which file a conversation is in, for somebody with one of their own.
@@ -570,15 +627,9 @@ func read_out(words: Dictionary) -> void:
 	talking = false
 
 
-## The next answer from behind a door: each once before any comes round again.
-func next_door() -> String:
-	if _door_deck.is_empty():
-		var i := 1
-		while has(door_talk() + str(i)):
-			_door_deck.append(i)
-			i += 1
-		_door_deck.shuffle()
-	return door_talk() + str(_door_deck.pop_back())
+## The next answer from behind this door.
+func next_door(door: Dictionary) -> String:
+	return next_short(door_talk(), tags_at(door["at"]), door)
 
 
 func door_talk() -> String:
@@ -599,7 +650,7 @@ func knock(door: Dictionary) -> void:
 		await get_tree().create_timer(0.7).timeout
 		if not is_inside_tree():
 			return
-	await play(next_door())
+	await play(next_door(door))
 	view = []
 	talking = false
 

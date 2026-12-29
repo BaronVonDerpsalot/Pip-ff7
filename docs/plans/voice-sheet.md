@@ -139,6 +139,10 @@ wanted. Squirrels are never dangerous (canon). All three babble as squirrel.
 Drafted 2026-12-27 for THE-353 from `divide-story.md`; the user said yes to the first lines the same day. The lines: `lines/divide.txt`.
 Only Mr Tolliver explains the feud, once, when Firefly asks where the water's gone (`dv_tolliver_gate`). Everybody else complains about one small thing it has done to their day. Any line may be the first one Pip hears.
 - **Mr Tansley** (frog in mustard, the Archduke's Head of Welcomes): eager and hard done by. Paid by the welcome, so he keeps doing it. Used to do the garden.
+- **Mr Stiles** (frog in mustard, behind the Archduke): a perfect valet. Says "sir" to Pip, and reports disasters as housekeeping.
+- **Minnow** (frog in blue, behind the Duchess): cheerful about a flooded house and a hat she can't see out of.
+- **Nobody and Nobody Else** (the two who pay Mr Tolliver): both insist that they aren't there.
+- **Behind the door:** never opens, never cross that he knocked, and always in the middle of something. One idea a door.
 - **Miss Pobble** (frog in blue, the Duchess's Head of Welcomes): dry, exact, loves a form. They aren't allowed to talk to each other, and she likes his humming.
 - **Archduke Croaksworth** (frog, west bank): a host showing off a ruin. Boasts about whatever has gone wrong. Hurt pride, never menace.
 - **Grand Duchess Spawnbury** (frog, east bank): brisk, icy, practical. Admits she has far too much of a thing, and won't part with a drop.

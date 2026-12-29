@@ -1,0 +1,153 @@
+# What a stranger in The Divide says when Pip stops them and talks (226). What they call out as he goes past is lines/divide_street.txt. Brainstorm wording, not canon.
+# "Neighbour" is shown as whatever they are (Frog, Otter), so nobody says what sort of creature they are, or how old. Played by TownFolk.next_short, the least
+# heard first. Names work as in lines/divide_doors.txt: _12 anybody, _12b the same one the next time, west_, east_, before_ and after_.
+
+== dv_passing_1
+Pip [happy]: Hoiiiiiii!
+Neighbour: Do I know you?
+Pip [happy]: I'm Pip!
+Neighbour: Oh, good. I was worried that I'd forgotten.
+
+== dv_passing_1b
+Neighbour: Pip! See? I've still got it.
+
+== dv_passing_2
+Neighbour: Can you hold this for a minute?
+Pip [happy]: There's nothing there!
+Neighbour: I know. I just wanted a rest from it.
+
+== dv_passing_2b
+Neighbour: Have you still got it?
+Pip [surprised]: ...I put it down somewhere!
+Neighbour: Best place for it.
+
+== dv_passing_3
+Neighbour: I'm not lost. I've lived here all my life. I just don't know where this is.
+
+== dv_passing_4
+Pip [happy]: What's your favourite thing about living here?
+Neighbour: The stairs.
+Pip [happy]: What's the worst thing?
+Neighbour: The other stairs.
+
+== dv_passing_5
+Neighbour: Is there something on my face?
+Pip [happy]: Your nose!
+Neighbour: Is it straight?
+(Pip looks for quite a long time.)
+Pip [neutral]: It matches the houses.
+
+== dv_passing_6
+Neighbour: I'm in a terrible hurry.
+Pip [surprised]: You're standing still!
+Neighbour: I'm early for it.
+
+== dv_passing_7
+Neighbour: What's that shining thing next to you?
+Pip [happy]: That's Firefly! She's my best friend!
+Neighbour: Does she do kitchens?
+Firefly: No.
+
+== dv_passing_8
+Neighbour: I've got a splinter from every street in this town. I could find my way home by foot.
+Firefly: Most people do.
+
+== dv_passing_9
+Pip [happy]: Do you want to hear a noise I can do?
+Neighbour: Is it a nice noise?
+Firefly: It's a brave noise.
+
+== dv_passing_10
+Neighbour: Guess what I've got in my pocket.
+Pip [happy]: Ice cream!
+(The neighbour looks into the pocket for a while.)
+Neighbour: ...Not any more.
+
+== dv_passing_10b
+Neighbour: Don't look at me like that. It was a warm day, and I forgot.
+
+== dv_passing_11
+Neighbour: You're new. You're still walking upright.
+Pip [happy]: How do YOU walk?
+Neighbour: Towards the hill, mostly. The rest of the town catches up.
+
+== dv_passing_12
+Neighbour: Ask me anything about this town.
+Pip [happy]: Which house is your favourite?
+Neighbour: Anything but that. They can hear.
+
+== dv_passing_13
+Neighbour: I came out to post a letter.
+Pip [happy]: Who's it to?
+Neighbour: Me. I like getting letters.
+
+== dv_passing_14
+Neighbour: My chair's got one short leg, and my floor's got one low corner. I've been very lucky.
+
+== dv_passing_15
+Pip [happy]: Hoiiiiiii!
+Neighbour: Bless you.
+
+== dv_passing_16
+Neighbour: Don't step on that plank.
+(Pip steps over it, very carefully.)
+Pip [worried]: Is it a bad one?
+Neighbour: No, it's my favourite.
+
+== dv_passing_17
+Neighbour: I sold my ladder to next door. Now I'm up here twice as long, and I can't tell you how I did it.
+
+== dv_passing_18
+Neighbour: Shh. I'm listening to that seagull.
+Pip [happy]: What's it saying?
+Neighbour: "Chips."
+
+== dv_passing_before_1
+Neighbour: Which side are you on?
+Pip [happy]: This one! I'm standing on it!
+Neighbour: ...That's the best answer I've heard all week.
+
+== dv_passing_before_2
+Neighbour: I'm not allowed to talk to people from the other bank.
+Pip [happy]: I'm not from a bank!
+Neighbour: Oh, thank goodness. How ARE you?
+
+== dv_passing_before_3
+Neighbour: I've started a third side.
+Pip [happy]: Can I be on it?
+Neighbour: It's full. There's me, and I've brought sandwiches.
+
+== dv_passing_before_4
+Neighbour: They want us to boo at the other bank at noon. My sister's over there, so I do it in a nice voice.
+
+== dv_passing_before_5
+Pip [worried]: Is everybody cross here?
+Neighbour: Only until teatime. Then we're too hungry, and we start again in the morning.
+
+== dv_passing_west_1
+Neighbour: This is the Archduke's bank. You can tell by the hats. We've had to raise the washing lines.
+
+== dv_passing_west_2
+Neighbour: He came past this morning, the Archduke. His hat got here first.
+
+== dv_passing_east_1
+Neighbour: This is the Duchess's bank. If you see her, stand up straight. She'll know if you didn't.
+
+== dv_passing_east_2
+Neighbour: The Duchess said "good morning" to me. I've been wondering what she meant by it.
+
+== dv_passing_after_1
+Neighbour: Have you been over the bridge yet?
+Pip [happy]: LOADS!
+Neighbour: Me too. I went over to complain about something, and I came back with a cake.
+
+== dv_passing_after_2
+Neighbour: I met my own cousin on the bridge. We'd both been told not to like each other. We'd both forgotten to.
+
+== dv_passing_after_3
+Neighbour: It's so quiet since the bridge came down. I've had to start arguing with my kettle.
+
+== dv_passing_after_4
+Neighbour: Somebody said that a little fellow with big ears sorted out the gate.
+Pip [happy]: I've got big ears too!
+Firefly: Pip.

@@ -1,5 +1,5 @@
 # Everything the named folk of The Divide say (THE-353), from docs/plans/divide-story.md. Same format as lines/slice.txt.
-# How each one talks: docs/plans/voice-sheet.md, "The Divide". What strangers say in the street: lines/divide_street.txt.
+# How each one talks: docs/plans/voice-sheet.md, "The Divide". What strangers say in the street: lines/divide_street.txt, and when he stops one: lines/divide_passing.txt. Shut doors: lines/divide_doors.txt.
 # Played by scripts/towns/divide_folk.gd (docs/recipes/town-folk.md); the quest talks (its LATER list) by divide_quest.gd. Brainstorm wording, not canon.
 #
 # Pip can meet anybody in any order, so nobody mentions a thing he may not have seen. The end of a name says when it plays:
@@ -869,67 +869,96 @@ Pip [worried]: But I only just UNSTUCK it!
 Firefly: That's a beaver.
 Pip [happy]: You've still got me, though. And I've still got the sticks!
 
-# --- Shut doors ------------------------------------------------------------------------------------------------------------
-# A knock on any door that doesn't open. Each is heard once before any comes round again. True before and after the bridge.
+# --- The cousins' servants ----------------------------------------------------------------------------------------------
 
-== dv_door_1
-Behind the door: Are you for the Archduke or the Duchess?
-Pip [happy]: Depends...
-Behind the door: On what?
-Pip [happy]: Who's got the most ice cream?
-Behind the door: I don't think they do ice cream.
-Pip [neutral]: Oh. Well then, I'm for them both!
-Behind the door: ...Are you ALLOWED to be for both?
+# Mr Stiles stands behind the Archduke, and Minnow behind the Duchess. The two who pay Mr Tolliver wait near his counter, and he may not have paid
+# them any attention yet, so they never say what they're there for.
 
-== dv_door_2
-Behind the door: Nobody's in!
-Pip [happy]: Okay! Bye!
-Behind the door: ...That's never worked before.
+== dv_archduke_servant
+Pip [happy]: Hoiiiiiii!
+Stiles: Good afternoon, sir. I'm the Archduke's man. I carry his other hat.
+Pip [surprised]: Where IS it?
+Stiles: I'm wearing it, sir. It was the only way to carry it.
 
-== dv_door_3
-Behind the door: Is that the soup?
-Pip [happy]: It's Pip!
-Behind the door: What sort of soup is that?
+== dv_archduke_servant_again
+Stiles: He's said that the mud's an improvement, sir. I'm to agree with him on the hour.
+Pip [happy]: What do you do in between?
+Stiles: I wash the coat.
 
-== dv_door_4
-(The door knocks back.)
-(Pip knocks again. The door does a better one.)
+== dv_archduke_servant_1
+Stiles: I iron his boat sails every morning, sir. They've nowhere to go, but they look very smart not going there.
 
-== dv_door_5
-Behind the door: Push!
-(Pip pushes.)
-Behind the door: Harder!
-(Pip pushes harder.)
-Behind the door: No, it's still stuck. Thanks for trying. I've been in here since breakfast.
+== dv_archduke_servant_2
+Pip [happy]: Have you got a little servant who follows YOU about?
+Stiles: No, sir.
+(He looks behind him, just in case.)
 
-== dv_door_6
-Behind the door: Shh! I've just got the baby off!
-Pip [happy]: (whispering) Sorry!
-(Behind the door, a baby says something that sounds like "Hoi".)
+== dv_archduke_servant_after
+Stiles: There's water under the boats again, sir. He's asked me to tell it that it's late.
+Pip [happy]: What did it say?
+Stiles: It got my shoes, sir.
 
-== dv_door_7
-Behind the door: We're having a very quiet argument. Could you come back when it's louder?
+== dv_duchess_servant
+Pip [happy]: Hoiiiiiii! I like your lampshade!
+Minnow: Thank you. We've all got them. Hers was first, and nobody wanted her to feel silly on her own.
+Firefly: That's kind.
+Minnow: It is. I've walked into four doors.
 
-== dv_door_8
-Behind the door: Who is it?
-Pip [happy]: PIP!
-Behind the door: Pip who?
-Pip [surprised]: ...I've never needed another bit.
+== dv_duchess_servant_again
+Minnow: I do her Grace's upstairs. There isn't a downstairs. It's gone for a swim.
 
-== dv_door_9
-Behind the door: Wrong door! You want next door!
-Behind the next door: No he doesn't!
+== dv_duchess_servant_1
+Minnow: I polish the silver by holding it out of the window. The harbour does the rest.
+Pip [happy]: That's CLEVER!
+Minnow: We're down to one spoon.
 
-== dv_door_10
-Behind the door: I can't come out. I've painted the floor, and I started at the wrong end.
+== dv_duchess_servant_2
+Pip [happy]: Does your hat light up?
+Minnow: No.
+(Pip looks at Firefly. Firefly looks at the lampshade.)
+Firefly: I'm not going in there, Pip.
 
-== dv_door_11
-Behind the door: If you're selling something, no. If you're giving something away, who is it?
+== dv_duchess_servant_after
+Minnow: I found the downstairs! It was under the water the whole time.
+Pip [happy]: Was it nice to see it again?
+Minnow: There's a crab on the settee. I've brought him a cushion.
 
-== dv_door_12
-(A very long wait. Slow steps come all the way to the door.)
-Behind the door: ...I've forgotten what I came over here for.
-(Slow steps go all the way back.)
+== dv_bribe_west
+Pip [happy]: Hoiiiiiii!
+Nobody: I'm not here.
+Pip [surprised]: Where ARE you?
+Nobody: At home. With a cold.
+(He does a cough.)
+
+== dv_bribe_west_again
+Nobody: If anybody asks, I'm a post.
+Pip [happy]: You're a very good post!
+Nobody: Thank you. The hat helps.
+
+== dv_bribe_west_1
+Nobody: You see her, over there? In the blue? She's not here either.
+
+== dv_bribe_west_after
+Nobody: They've opened the bridge, and I've been told to stop standing here. I've got quite fond of it. I might do it at weekends.
+
+== dv_bribe_east
+Pip [happy]: What are you doing?
+Nobody Else: Waiting for a boat.
+Firefly: The boats are over there.
+Nobody Else: I'm waiting for it to come round the back.
+
+== dv_bribe_east_again
+Nobody Else: You haven't seen me.
+Pip [worried]: I HAVE, though.
+Nobody Else: Then you've seen somebody taller.
+
+== dv_bribe_east_1
+Nobody Else: That one in the mustard thinks that he's hidden. He's got a hat like a chimney.
+Pip [neutral]: You've got a lamp on your head.
+Nobody Else: It isn't switched on.
+
+== dv_bribe_east_after
+Nobody Else: I had a cup of tea with the one in the mustard. It turns out that we've both been the same post.
 
 # --- The lookout bench ----------------------------------------------------------------------------------------------------
 
