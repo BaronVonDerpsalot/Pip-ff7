@@ -86,6 +86,8 @@ func _raise() -> void:
 	await _build()
 	_build_pip()
 	_build_words()
+	if ground.rocks.any(func(rock: TownRock) -> bool: return not rock.cave.is_empty()):
+		add_child(CaveEcho.new(func() -> bool: return not asleep and not held and _cave_round() != null))
 
 
 func _begin() -> void:

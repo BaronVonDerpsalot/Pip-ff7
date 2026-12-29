@@ -9,6 +9,8 @@
 - **Footsteps**: `district_3d.gd`'s `_ground_kind()` says `stone`, `boards`, `dirt`, `grass`, `mud` or `water`, and `GROUNDS` in `scripts/pip_sounds.gd` says which files, pitch and loudness that is.
 - **A line that makes a sound**: `LineSounds` (`scripts/line_sounds.gd`) lists narration words and the sound that comes with them, such as the pot that rings, with the music sinking for it.
 
+- **Cave echo** (`scripts/feel/cave_echo.gd`): effects on the `Effects` bus, up while Pip is in a town's cave. Check: `tools/echo_probe/probe.tscn`.
+
 ## Change it
 - **Another square**: add its name to `TOWN`. **Another loop**: a file in `assets/audio/places/`, a line in `LOOPS`, and its spots.
 - **Another recording**: a line in `places()` in `tools/audio/make_ambience.py`, then run it on the folder of Freesound previews with `places` last, and add the source to `docs/audio/sources.md`. The wind, the Organ, the marsh frogs, the bluebells, the pot, the creaks and the tide bell are made from nothing by `tools/audio/make_place_sounds.py`.
