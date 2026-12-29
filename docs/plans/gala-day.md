@@ -10,7 +10,19 @@ Pencilled in by the user on 2026-12-27 (a yes to the shape and the order). A pla
 4. **Pass the smell.** Somebody farted. Waft it along, because whoever has it when the band stops gets the blame. It was Pip.
 5. **Toast it evenly.** Marshmallows with Tad as the sun goes down. He holds the match, Pip supplies the flame. It's the last quiet moment with him before the wing (`pilot-mentor.md`, "The wing").
 
+## The order of the day
+Agreed (the user, 2026-12-29: "That sounds like a great setup. I think it'll be fine to be packed."): the heist, sober, while the
+house gets ready for the Gala; then the Gala, with Croaksworth's sad dance; then the drinks and the search for Firefly. No game is
+cut to save time. The heist: `tidesend-districts.md`, "What leads to the heist".
+
+**A rest halfway** (the user: "Maybe we can add some kind of reprieve halfway through the day, to split it up"). Which one is open:
+- **The pie at Cypress Banks** (`district-cinematics.md`, 14), straight after the heist. Pip is already there, the old frog on the
+  porch is Tad's great-aunt, and Tad has supper with her anyway. It was drafted for the evening after the Gala, as the region's rest.
+- **The marshmallows with Tad**, moved up from the end of the night. That scene is written and agreed, and opens with "Your cousins
+  said you're crazy", which Pip only hears at the end of the Gala, so its opening would need rewriting.
+
 ## Suggested, not agreed
+- If the marshmallows stay last: the search for Firefly ends at Tad's, and they toast them there while Pip's head clears.
 - Bartle, Isolde and Morris from the kart race fill the other places, so it works for one player.
 - Win or lose, the story carries on, and any game can be skipped.
 - The cousins' gossip about the biplane (DECISIONS, 2026-12-16) comes just before the marshmallows, so Pip hears it and then goes and sits with him. Tad is already out on the mud halfway between the parties.
