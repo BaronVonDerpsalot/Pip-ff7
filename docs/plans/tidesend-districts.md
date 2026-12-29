@@ -47,6 +47,15 @@ while, and something down there that knows Pip's name.
 A district with few buildings and people can spend that budget on light, water and scenery. Water and glow aren't cheap on a
 phone, so it is a bigger budget, not an open one.
 
+## Bell Tower Quay and the Sunken Quarter: the accidental cult
+The user asked for a mystical bit; the cult is the coordinator's, agreed (2026-12-29). Nothing is built.
+- Pip rings the big bell, the tide turns, and three frogs who have never seen it done up close draw the obvious conclusion.
+- Every time he comes back there are more of them. They have robes, and a hymn that is mostly farting. He is far too polite to
+  say anything.
+- One night he follows them down to the water by candlelight, the music comes in (on the private track list, THE-369), and for a
+  minute it isn't funny at all: beautiful, a bit frightening, and they are singing to something in the Sunken Quarter that isn't him.
+- It is why somebody else rings the bell while Pip is down there. What they are really singing to is open.
+
 ## Order
 The Strand is shaped and built first (it is next in the story, and a beach is the place to get the tide right before five
 other places lean on it). Then a rough test of the sneak, the riskiest idea. The Sunken Quarter comes last.
