@@ -432,12 +432,12 @@ Tad: That's step four.
 # --- Day 5: the marshmallows (agreed by the user on 2026-12-28) ---------------------------------------------------------
 
 == dv_tad_marshmallows
-# At sundown, after the heist and BEFORE the Gala (moved 2026-12-29), so the first four lines no longer fit: docs/plans/gala-day.md.
+# At sundown, after the heist and BEFORE the Gala (moved 2026-12-29). The secret is the letters he has just found: docs/plans/tidesend-districts.md.
 # Tad doesn't say yes at the end, because he never fibs about anything that matters. The next day is the Clog.
-Pip [happy]: Your cousins said you're crazy.
-Tad: Did they say it nicely?
-Pip [happy]: They both said it at the same time!
-Tad: Then that's the first thing they've agreed on in years. I'm glad I could help.
+Pip [neutral]: Tad? If you find out a secret, and it's a nice one, do you have to tell?
+Tad: Is it yours?
+Pip [neutral]: No.
+Tad: Then you just keep it warm for 'em.
 (Pip's marshmallow is on fire.)
 Pip [neutral]: Mine's a bit done.
 Tad: That's just how I like 'em.
@@ -445,6 +445,15 @@ Tad: That's just how I like 'em.
 Pip [happy]: Can we do this every night?
 (Tad looks at the fire.)
 Tad: I'd like that very much.
+
+# --- Day 6, first thing: the toast on Tad's floor (agreed by the user on 2026-12-29) ------------------------------------
+
+== dv_tad_crazy
+# The morning after the Gala and the search for Firefly. Tad has just slid the toast over.
+Pip [happy]: Your cousins said you're crazy.
+Tad: Did they say it nicely?
+Pip [happy]: They both said it at the same time!
+Tad: Then that's the first thing they've agreed on in years. I'm glad I could help.
 
 # --- Day 6: the Clog (agreed by the user on 2026-12-28) -----------------------------------------------------------------
 # It happens however well the fight goes, so it's never the player's fault. dv_tad_night_6 follows dv_tad_clog_bed.
