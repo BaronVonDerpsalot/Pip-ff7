@@ -35,6 +35,22 @@ func bed() -> void:
 	(func() -> void: await quest.tad._bed(); folk.talking = false).call()
 	await _roll("bed", 1500)
 	await _wait_frames(60); await _shot("bed_z")
+func night() -> void:   # the last picture of the day, and the sky over the harbour
+	_night()
+	quest.tad._outside()
+	await _wait_frames(100); await _shot("night_boat")
+	quest.tad.dusk.turn("night")
+	for a: Array in [["water", Vector3(88, 6, 203), Vector3(60, 12, 190)], ["up", Vector3(24, 4, 226), Vector3(40, 16, 200)]]:
+		for box in get_tree().get_nodes_in_group("dialogue_box"): (box as Node).queue_free()
+		var c := Camera3D.new(); add_child(c); c.fov = 55; c.look_at_from_position(a[1], a[2]); c.make_current()
+		await _wait_frames(3); await _shot("night_" + String(a[0])); c.queue_free()
+func gardusk() -> void:   # Tad's garage by day, and once the light has gone
+	folk.heard["dv_tad"] = 1; folk.heard["dv_tad_measure"] = 1; folk.heard["dv_tad_bed"] = 1
+	for f in ["tad_met", "tad_garage", "tad_measured", KartGarage.SHOWN_ROUND, KartGarage.SEAT, KartGarage.DRIFT]: GameState.set_flag(f, true)
+	quest.done = true; quest.tad._comes_home(); quest.tad._had_one = true
+	for l in ["day", "dusk"]:
+		quest.tad.dusk.turn(l); race.open_garage(); await _wait_frames(40); await _shot("gar_" + l)
+		race.building.closed.emit(); await _wait_frames(5)
 func garage() -> void:
 	folk.heard["dv_tad"] = 1; folk.heard["dv_tad_measure"] = 1; quest.done = true; folk.heard["dv_tad_bed"] = 1; quest.tad._comes_home()
 	for f in ["tad_met", "tad_garage", "tad_measured"]: GameState.set_flag(f, true)

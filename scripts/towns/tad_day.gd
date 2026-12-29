@@ -787,6 +787,11 @@ func _outside() -> void:
 	var out_way := hut.global_basis.z
 	var eye := pane + out_way * 8.0 - hut.global_basis.x * 1.0 + Vector3.UP * 0.2
 	_film(eye, pane + hut.global_basis.x * 2.0 + Vector3.DOWN * 0.1, 50.0)
+	var kept_out: Array[Dictionary] = []   # a villager out for a stroll stood right in front of the lit window
+	for n in folk.folk:
+		if not n.has("gone") and (n["pos"] as Vector3).distance_to(pane) < 12.0:
+			n["gone"] = true
+			kept_out.append(n)
 	quest.fade(0.0, 1.6)
 	await quest._wait(1.8)
 	await _say("dv_tad_night_1")
@@ -794,6 +799,8 @@ func _outside() -> void:
 	await quest.fade(1.0, 1.4)
 	folk.film = []
 	folk.alone = false
+	for n in kept_out:
+		n.erase("gone")
 	hut.light_window(false)
 	_lamp.visible = false
 	(town.get("pip") as Node3D).visible = true

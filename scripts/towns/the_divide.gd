@@ -93,6 +93,11 @@ func tad_home() -> bool:
 	return quest == null or quest.tad.out and quest.tad.heard("dv_tad_measure")
 
 
+## Has the light gone? His garage looks out on it (KartTown).
+func is_evening() -> bool:
+	return quest != null and quest.tad.dusk.look != "day"
+
+
 func tad_not_yet() -> Array[String]:
 	return quest.tad.not_yet() if quest != null else [] as Array[String]
 
