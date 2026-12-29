@@ -135,7 +135,23 @@ func test_the_garage() -> void:
 	check(shut[0] == 1 and KartParts.build() == KartParts.RED, "it kept a kart he walked away from")
 	garage.finish()
 	check(shut[0] == 2 and KartParts.build()["body"] == "bathtub", "it didn't keep the kart")
-	check(garage.said == "dv_tad_seat" and garage.kart.pip.visible, "nobody explained the seat")
+	garage.try_engine()
+	check(garage.said == "dv_tad_engine_not_yet", "the engine went before Tad had done anything to the seat")
+	garage.free()
+	# Tad's two lessons, each waiting on a finished race for a cousin
+	var memory := KartMemory.recall()
+	check(KartGarage.lesson_due(memory) == "", "a lesson before any race")
+	for lesson: String in ["hop", "seat"]:
+		memory.sided += 1
+		memory.keep()
+		check(KartGarage.lesson_due(memory) == lesson, "the %s wasn't due" % lesson)
+		garage = KartGarage.new()
+		garage.quick = true
+		add_child(garage)
+		check(garage.said == ("dv_tad_hop" if lesson == "hop" else "dv_tad_seat"), "Tad didn't teach the %s, he said %s" % [lesson, garage.said])
+		check(KartGarage.lesson_due(memory) == "", "the next lesson came with no race in between")
+		if lesson == "hop":
+			garage.free()
 	garage.try_engine()
 	check(garage.said == "dv_tad_seat_again", "the ventilation came up again")
 	garage.free()

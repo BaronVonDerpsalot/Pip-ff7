@@ -11,6 +11,7 @@ var flags := ""             ## the side whose colours are up
 var told := ""              ## the side Pip was on when Morris last explained himself
 var races := 0
 var wins := 0
+var sided := 0              ## races finished for a cousin: what Tad's lessons wait on
 var hits := {}              ## rival id -> how often Pip hit it in the last race
 var best_lap := 0.0
 var trick := true           ## the held drift, as he last chose it
@@ -26,6 +27,7 @@ static func recall() -> KartMemory:
 		m.told = String(d.get("told", ""))
 		m.races = int(d.get("races", 0))
 		m.wins = int(d.get("wins", 0))
+		m.sided = int(d.get("sided", 1 if m.side != "" and m.races > 0 else 0))
 		m.hits = (d.get("hits", {}) as Dictionary).duplicate()
 		m.best_lap = float(d.get("best_lap", 0.0))
 		m.trick = bool(d.get("trick", true))
@@ -33,4 +35,4 @@ static func recall() -> KartMemory:
 
 
 func keep() -> void:
-	GameState.towns[KEY] = {"champion": champion, "side": side, "flags": flags, "told": told, "races": races, "wins": wins, "hits": hits.duplicate(), "best_lap": best_lap, "trick": trick}
+	GameState.towns[KEY] = {"champion": champion, "side": side, "flags": flags, "told": told, "races": races, "wins": wins, "sided": sided, "hits": hits.duplicate(), "best_lap": best_lap, "trick": trick}

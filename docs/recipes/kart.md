@@ -35,7 +35,8 @@ is under water. Whoever is still on it is washed back to the road, losing second
   `kart_town.gd` the starter, the choice, race day and the winner's flags; `kart_memory.gd` the grudges, in the player's save (`district-joins.md`, "Saving").
 - The held drift is `KartBody.trick`, off in the test drive and switchable on the starter's card. Pressing drift jumps (`HOP_SECONDS`) with a very small fart of Pip's own (`KartGame._toot`, his alone, no speed, there before Tad's mod), then the stick draws the arc between `TURN_DRIFT_MIN` and `MAX`; letting go pushes, and holding on never spins. Pip's kart in the race also `holds_line`: one side until the button is let go (rivals don't, so their driving is as it was).
 - The ladder: the first races are steering only (`KartGame.drifts`, rivals at `FIRST_RACES` of their pace), then Tad teaches the hop and drift
-  (`KartTown.drift_taught`; `tad_drift` waits for the story's lesson, until then being shown round counts), then the fart mod.
+  then the fart mod. Tad's two lessons play on a garage visit once `KartGarage.lesson_due` says
+  (finished races for a cousin, `KartMemory.sided`); the rivals' shares are `FOR_FUN`, `IT_COUNTS`, `PRACTISED`, then 1.
 - Before Tad has fitted the engine (the `tad_seat` flag) nobody boosts (`KartGame.farts`), and until Pip has been shown round (`tad_garage`) the menu and the winnings don't mention the garage.
 - Walkways that cross the lap are sunk for race day (`KartTown._sunk`): the tide shows and hides them itself, so `visible = false` doesn't stick.
 - Another town: its two data files, and a KartTown made in its `_ready` as `the_divide.gd` does.

@@ -11,7 +11,8 @@ const LINES := "res://lines/tad.txt"
 const ROWS: Array[String] = ["body", "wheels", "exhaust", "top", "colour"]
 const MET := "tad_met"               ## flags
 const SHOWN_ROUND := "tad_garage"
-const DRIFT := "tad_drift"         ## Tad has taught the hop and drift (nothing sets it yet: the story's lesson will)
+const DRIFT := "tad_drift"         ## Tad has taught the hop and drift
+const HOP_AT := "tad_hop_at"       ## how many races for a cousin he had finished when Tad taught him
 const SEAT := "tad_seat"
 const MEASURED := "tad_measured"      ## Pip has been measured for "a shelf" (dv_tad_measure); whoever plays Day 1 sets these two
 const BED := "tad_bed"               ## and given his bed (dv_tad_bed)
@@ -93,9 +94,26 @@ func _welcome() -> void:
 		await _talk("dv_tad")
 	if not is_inside_tree():
 		return
-	if GameState.get_flag(SHOWN_ROUND) != true:
+	var first: bool = GameState.get_flag(SHOWN_ROUND) != true
+	if first:
 		GameState.set_flag(SHOWN_ROUND)
 		await _talk("dv_tad_garage")
+		if not is_inside_tree():
+			return
+	match lesson_due(KartMemory.recall()):
+		"hop":
+			GameState.set_flag(DRIFT)
+			GameState.set_flag(HOP_AT, KartMemory.recall().sided)
+			await _talk("dv_tad_race_word")
+			if is_inside_tree():
+				await _talk("dv_tad_hop")
+			return
+		"seat":
+			await _talk("dv_tad_catching_up")
+			if is_inside_tree():
+				await _explain_the_seat()
+			return
+	if first:
 		return
 	if shelf_so_far() == TadHome.Bed.SHEET and GameState.get_flag(LOOKED) != true and not not_yet.has("dv_tad_sheet"):
 		await _about("dv_tad_sheet", LOOKED, Vector3(-0.4, 1.35, -1.5), Vector3(-3.5, 0.55, -4.1))
@@ -143,15 +161,22 @@ func change(by: int) -> void:
 		_line(to["say"])
 
 
-## Keeps this kart and goes. The first one he builds has a hole in the seat that needs explaining.
+## What Tad has to show him next, if he is home: "hop" (and the drift) once a race for a cousin is finished, then "seat"
+## (the big ones) once another is finished after that; "" nothing yet, or nothing left. Winning doesn't come into it.
+static func lesson_due(memory: KartMemory) -> String:
+	if memory.sided < 1 or GameState.get_flag(SEAT) == true:
+		return ""
+	if GameState.get_flag(DRIFT) != true:
+		return "hop"
+	var at: Variant = GameState.get_flag(HOP_AT)
+	return "seat" if memory.sided > int(at if at != null else 0) else ""
+
+
+## Keeps this kart and goes.
 func finish() -> void:
 	if busy:
 		return
 	KartParts.keep(build)
-	if GameState.get_flag(SEAT) != true:
-		await _explain_the_seat()
-		if not is_inside_tree():
-			return
 	closed.emit()
 
 
@@ -164,7 +189,7 @@ func try_engine() -> void:
 	if busy:
 		return
 	if GameState.get_flag(SEAT) != true:
-		await _explain_the_seat()
+		await _talk("dv_tad_engine_not_yet")
 		return
 	_roar()
 	_line("dv_tad_seat_again")

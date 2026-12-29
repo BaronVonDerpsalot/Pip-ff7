@@ -25,6 +25,7 @@ var _bare := {}              ## Vector2i, half a metre each -> true inside the b
 var _hidden: Array[Node3D] = []
 var _sunk: Array[Node3D] = []   ## walkways put under the world for the day: the tide shows and hides them itself, so hiding won't do
 const SUNK := 1000.0
+const COUNTS_SAID := "kart_counts_said"
 var _combed := {}            ## MultiMeshInstance3D -> the multimesh it had
 var _hut: KartHut
 var _ask: CanvasLayer
@@ -62,10 +63,9 @@ static func garage(id: String) -> Dictionary:
 	return (JSON.parse_string(FileAccess.get_file_as_string(KartCourse.FOLDER + id + "_race.json")) as Dictionary).get("garage", {})
 
 
-## Has Tad taught him the hop and drift? The first races are steering only. Until the story has its own moment for the
-## lesson, being shown round the garage counts, and so does the fart mod, which comes after it.
+## Has Tad taught him the hop and drift? Until then he only steers. A save that has the seat has had it.
 func drift_taught() -> bool:
-	return not town.has_method("tad_home") or [KartGarage.DRIFT, KartGarage.SHOWN_ROUND, KartGarage.SEAT].any(
+	return not town.has_method("tad_home") or [KartGarage.DRIFT, KartGarage.SEAT].any(
 			func(flag: String) -> bool: return GameState.get_flag(flag) == true)
 
 
@@ -171,6 +171,9 @@ func ask() -> void:
 		words = say["ask_champion"]
 	elif memory.flags != "":
 		words = say["ask_lost"]
+	if open and memory.sided == 0 and GameState.get_flag(COUNTS_SAID) != true:   # the first time it can count
+		GameState.set_flag(COUNTS_SAID)
+		words = say["ask_counts"]
 	_ask = CanvasLayer.new()
 	_ask.layer = 60
 	add_child(_ask)
@@ -224,7 +227,7 @@ func ask() -> void:
 		MinigameAssist.set_easy(not MinigameAssist.easy(), get_tree())
 		name_them.call())
 	var no := rows[6]
-	if garage_open() and garage_known():
+	if garage_open() and (garage_known() or KartGarage.lesson_due(memory) != ""):
 		rows[5].text = "Tad's garage"
 		rows[5].pressed.connect(func() -> void:
 			_close()
@@ -344,6 +347,7 @@ func race(with := {}) -> void:
 	game.course_id = course_id
 	game.memory = memory
 	game.drifts = drift_taught()
+	game.tad_home = garage_open() and town.has_method("tad_home")
 	game.farts = farts_fitted()
 	game.town_ground = func(x: float, z: float) -> float: return ground.stand(Vector2(x, z), -INF)
 	game.tide = _tide
