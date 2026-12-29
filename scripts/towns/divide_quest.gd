@@ -856,19 +856,24 @@ func be_a_fish() -> void:
 		pip.look.rotation.y = rod.rotation.y + PI * 0.5
 		var out := rod.global_basis.z
 		var side := rod.global_basis.x
-		_look(hang + side * 5.6 + out * 2.2 + Vector3.UP * 1.9, hang - out * 1.2 + Vector3.UP * 1.2)
-		anim.play(PipLoops.WAVE)
+		_look(hang + side * 4.4 + out * 1.8 + Vector3.UP * 1.9, hang - out * 0.9 + Vector3.UP * 1.3)
+		anim.play(PipLoops.HANG)
 		town.set("_gait", "pip_idle")   # or he would be put back to standing
 		for i in [1, 2]:   # the line is taut now, with him on the end of it
 			(rod.get_child(i) as Node3D).visible = false
 		var taut: MeshInstance3D = folk._box(Vector3(0.012, 1.0, 0.012), DivideFolk.CHALK, Vector3.ZERO)
-		var lift := func(up: float) -> void:
+		var bones := pip.look.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var paw := bones.find_bone("hand.L")
+		var lift := func(up: float) -> void:   # his paw is on the line, and the rest of him hangs from it
 			rod.rotation.x = -0.62 * up
 			var end := rod.global_transform * Vector3(0, 1.25, 2.0)
-			pip.position = Vector3(end.x, maxf(floor_y, end.y - 1.62), end.z)
-			var paws := pip.position + Vector3.UP * 1.22
-			taut.position = (end + paws) * 0.5
-			taut.scale.y = maxf(0.05, end.y - paws.y)
+			pip.under = null   # or he is eased up and down as if this were a step
+			pip.look.position.y = 0.0
+			var holds := bones.global_transform * bones.get_bone_global_pose(paw).origin - pip.position
+			pip.position = Vector3(end.x - holds.x, maxf(floor_y, end.y - 0.4 - holds.y), end.z - holds.z)
+			var grip := pip.position + holds
+			taut.position = (end + grip) * 0.5
+			taut.scale.y = maxf(0.05, end.y - grip.y)
 		_reel = pip.create_tween()
 		_reel.tween_interval(0.4)
 		_reel.tween_method(lift, 0.0, 0.55, 0.7).set_trans(Tween.TRANS_BACK)

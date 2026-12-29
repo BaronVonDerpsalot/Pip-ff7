@@ -1,12 +1,12 @@
 {
-	"parked": "waiting on a fix: Pip claiming half the land, Firefly facing away from the view, prettier panoramas",
 	"no": 239,
 	"who": "me",
 	"stop": "divide_land",
 	"first": 7,
 	"title": "The Divide's cliff, cave, ponds and estuary",
 	"look": [
-		"You're at the top of Lookout Climb. Sit on the bench: the camera now changes angle as Pip and Firefly talk. Does it play like a little scene?"
+		"You're at the top of Lookout Climb. Sit on the bench. Pip no longer asks which half is his: does what he says instead sound like him?",
+		"Is Firefly looking out at the view now, from the start?"
 	],
 	"pr": 862,
 	"card": "THE-377",
@@ -42,7 +42,8 @@
 		],
 		"told": true
 	},
-	"rev": 4,
-	"hint": "is the bench talk cinematic enough now?",
-	"ask": "divide"
+	"rev": 5,
+	"hint": "does Pip sound like himself, and is Firefly looking at the view?",
+	"ask": "divide",
+	"new": true
 }
