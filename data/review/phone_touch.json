@@ -1,6 +1,6 @@
 {
+	"new": true,
 	"no": 243,
-	"parked": "waiting on a fix: a way to back out of and hide the review panel on the phone",
 	"hint": "on the phone, with the pad away",
 	"stop": "anywhere",
 	"who": "me",
@@ -13,7 +13,7 @@
 	"pr": 880,
 	"card": "THE-389",
 	"added": "2026-12-28",
-	"order": -300,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"told": true

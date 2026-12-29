@@ -1,0 +1,48 @@
+{
+	"no": 257,
+	"new": true,
+	"who": "me",
+	"ask": "race",
+	"hint": "hold Fart for a bigger boost",
+	"stop": "divide_race",
+	"first": 10,
+	"title": "Hold it in: a bigger boost, but he can hardly steer",
+	"look": [
+		"In the garage first: does Tad's line about holding it in fit what then happens?",
+		"Race. Hold Fart/Boost on a straight and let go. Can you read how big it is getting?",
+		"Hold one into a bend. Is the lost steering a fair price, or just annoying?",
+		"Is a long hold worth it against several quick taps? Try the phone too."
+	],
+	"card": "THE-359",
+	"added": "2026-12-29",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_runway": 1,
+					"dv_tad": 1,
+					"dv_tad_measure": 1,
+					"dv_archduke": 1,
+					"dv_duchess": 1,
+					"dv_tolliver": 1
+				}
+			},
+			"kart": {}
+		},
+		"flags": {
+			"tad_measured": true,
+			"tad_garage": true,
+			"tad_drift": true,
+			"tad_seat": true
+		}
+	}
+}

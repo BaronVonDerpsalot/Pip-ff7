@@ -12,6 +12,7 @@ const ROWS: Array[String] = ["body", "wheels", "exhaust", "top", "colour"]
 const MET := "tad_met"               ## flags
 const SHOWN_ROUND := "tad_garage"
 const DRIFT := "tad_drift"         ## Tad has taught the hop and drift
+const HOLD_TOLD := "tad_hold_told"   ## Tad has said how to hold one in
 const HOP_AT := "tad_hop_at"       ## how many races for a cousin he had finished when Tad taught him
 const SEAT := "tad_seat"
 const MEASURED := "tad_measured"      ## Pip has been measured for "a shelf" (dv_tad_measure); whoever plays Day 1 sets these two
@@ -112,7 +113,12 @@ func _welcome() -> void:
 			await _talk("dv_tad_catching_up")
 			if is_inside_tree():
 				await _explain_the_seat()
+			if is_inside_tree():
+				await _explain_holding()
 			return
+	if GameState.get_flag(SEAT) == true and GameState.get_flag(HOLD_TOLD) != true:   # had the seat before there was holding
+		await _explain_holding()
+		return
 	if first:
 		return
 	if shelf_so_far() == TadHome.Bed.SHEET and GameState.get_flag(LOOKED) != true and not not_yet.has("dv_tad_sheet"):
@@ -206,6 +212,12 @@ func _explain_the_seat() -> void:
 			_roar())
 	_get_out(false)
 	_want_close = 0.0
+
+
+## Straights good, bends bad.
+func _explain_holding() -> void:
+	GameState.set_flag(HOLD_TOLD)
+	await _talk("dv_tad_seat_hold")
 
 
 ## Out of the kart and stood beside the seat to look in it, or back at the wheel.

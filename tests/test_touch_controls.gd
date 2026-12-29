@@ -36,7 +36,7 @@ func _frames(n: int) -> void:
 func test_the_stick_and_back_work_in_the_garage() -> void:
 	var kept := GameState.to_dict()
 	GameState.reset()
-	for f: String in [KartGarage.MET, KartGarage.SHOWN_ROUND, KartGarage.SEAT, KartGarage.LAMPS, KartGarage.NAMED]:
+	for f: String in [KartGarage.MET, KartGarage.SHOWN_ROUND, KartGarage.SEAT, KartGarage.HOLD_TOLD, KartGarage.LAMPS, KartGarage.NAMED]:
 		GameState.set_flag(f)
 	touch = TouchControls.new()
 	add_child(touch)
@@ -207,6 +207,36 @@ func test_the_review_card_hides_shows_and_can_be_put_down() -> void:
 	check(list.item.is_empty() and list.card_button() == "", "Put it down leaves the card")
 	if had == null:
 		list.free()
+	touch.free()
+	touch = null
+
+
+func test_the_debug_menu_opens_is_steered_and_closes_by_thumb() -> void:
+	touch = TouchControls.new()
+	add_child(touch)
+	touch.visible = true
+	await _frames(2)
+	await _button(DebugMenu.ACTION)
+	await _frames(2)
+	check(DebugMenu.is_showing(), "Debug doesn't open the menu")
+	var menu := DebugMenu._open
+	check(menu._panel.position.x + DebugMenu.PANEL_W < 1585.0, "the menu sits under Talk")
+	var from := menu._choice
+	_press(TouchControls.STICK_HOME)
+	_push(Vector2(0, 0.9))
+	await _frames(3)
+	_press(Vector2.ZERO, false)
+	await _frames(2)
+	check(menu._choice != from, "the stick doesn't move down the rows")
+	await _button(&"talk")
+	await _frames(3)
+	check(menu._pages.size() == 2, "Talk doesn't pick a row (%s)" % [menu._pages])
+	await _button(&"cancel")
+	await _frames(3)
+	check(menu._pages.size() == 1, "Back doesn't go back a page")
+	await _button(DebugMenu.ACTION)
+	await _frames(3)
+	check(not DebugMenu.is_open(), "Debug doesn't close the menu")
 	touch.free()
 	touch = null
 

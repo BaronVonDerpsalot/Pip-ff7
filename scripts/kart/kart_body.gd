@@ -38,6 +38,13 @@ const CHARGED: Array[float] = [0.6, 1.25]        ## seconds of drift for a small
 const CHARGE_BOOST: Array[float] = [0.5, 1.05]   ## seconds of boost each gives
 const FULL_AT := 1.6
 const SPIN_SECONDS := 1.0
+
+## Holding one in (`builds`, Pip in The Divide): hold Fart and it builds, let go and it boosts. A bigger one takes more
+## of the tank but goes much further for it, and he can hardly steer while he holds it in.
+const WIND_SECONDS := 1.4    ## to the biggest
+const WIND_COST := [0.2, 0.6]    ## of the tank, smallest and biggest
+const WIND_BOOST := [0.45, 2.55]  ## seconds: 2.25 a tankful for the smallest, 4.25 for the biggest
+const WIND_STEER := [0.65, 0.2]  ## the share of the stick left, as it starts and at its biggest
 const SHOVE_FADE := 5.0
 
 signal bumped(hard: float)
@@ -45,6 +52,7 @@ signal let_go(level: int)   ## a drift ended with a push: 1 small, 2 big
 signal spun
 signal landed(fall: float)
 signal hopped            ## the jump a drift begins with
+signal blown(size: float) ## a held one let go, 0 the smallest to 1
 
 var course: KartCourse
 ## (x, z) -> height, for the town; unset, the course's own.
@@ -67,6 +75,9 @@ var trick := false
 ## Pip's kart in the race, as in Mario Kart 8: the side picked is kept until the button is let go, over bumps and after
 ## a wall too. Off (the rivals, the test drive), a drift drops in the air or when slow and may start again the other way.
 var holds_line := false
+var builds := false        ## the fart is held and let go, not pressed
+var winding := false
+var windup := 0.0          ## 0 to 1 while winding
 var can_drift := true      ## no jump and no drift at all until somebody has taught it (The Divide's first races)
 var charge := 0.0           ## seconds this drift has been held
 var spinning := 0.0         ## seconds of a spin left
@@ -96,6 +107,8 @@ func place(at_s: float, at_u := 0.0) -> void:
 	drift = 0
 	hop = 0.0
 	_held = false
+	winding = false
+	windup = 0.0
 	boost = 0.0
 	airborne = false
 	charge = 0.0
@@ -132,6 +145,31 @@ func fart() -> bool:
 	return true
 
 
+## The Fart button while `builds`: held, it winds up as far as the tank allows; let go, it goes.
+func wind(delta: float, held: bool) -> void:
+	if not builds:
+		return
+	if spinning > 0.0:
+		winding = false
+		windup = 0.0
+	elif held and (winding or (tank >= WIND_COST[0] and boost <= 0.25)):
+		winding = true
+		var room := clampf((tank - WIND_COST[0]) / (WIND_COST[1] - WIND_COST[0]), 0.0, 1.0)
+		windup = minf(windup + delta / WIND_SECONDS, room)
+	elif winding:
+		var size := windup
+		tank = maxf(tank - wind_cost(), 0.0)
+		boost = maxf(boost, lerpf(WIND_BOOST[0], WIND_BOOST[1], size) * boost_long)
+		winding = false
+		windup = 0.0
+		blown.emit(size)
+
+
+## What the one being held would take from the tank.
+func wind_cost() -> float:
+	return lerpf(WIND_COST[0], WIND_COST[1], windup)
+
+
 ## `go` and `brake` are 0 to 1, `steer` -1 (left) to 1 (right).
 func step(delta: float, go: float, brake: float, steer: float, wants_drift: bool) -> void:
 	wants_drift = wants_drift and can_drift
@@ -158,6 +196,8 @@ func step(delta: float, go: float, brake: float, steer: float, wants_drift: bool
 		drift = int(signf(steer))
 	if trick:
 		_trick(delta, was, wants_drift)
+	if winding:   # concentrating: a drift keeps its arc, and the stick does less and less
+		steer *= lerpf(WIND_STEER[0], WIND_STEER[1], windup)
 	var rate := 0.0
 	if drift != 0:
 		# the stick draws the arc: into the drift tightens it, away from it opens it nearly straight

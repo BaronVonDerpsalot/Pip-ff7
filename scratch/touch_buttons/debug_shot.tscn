@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scratch/touch_buttons/debug_shot.gd" id="1"]
+
+[node name="CopyShot" type="Node"]
+script = ExtResource("1")
