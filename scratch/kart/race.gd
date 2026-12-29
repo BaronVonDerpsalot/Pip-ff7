@@ -50,6 +50,10 @@ func _run(game: KartRace) -> void:
 	var shifts := 0
 	var last := 0
 	var used := {}
+	var blown: Array[float] = []
+	var boosted := 0
+	var tally := func(size: float) -> void: blown.append(size)
+	game.body.blown.connect(tally)
 	var us := Time.get_ticks_usec()
 	game._countdown(20.0)
 	var where := {}
@@ -61,6 +65,7 @@ func _run(game: KartRace) -> void:
 	while game.state == KartGame.State.RACE and step < 60 * 260:
 		_step(game)
 		step += 1
+		boosted += int(game.body.boost > 0.0)
 		for r in game.racers:
 			if absf(r.body.speed) < 1.5 and r.washing <= 0.0 and game.time > 4.0:
 				stuck[r.id] = int(stuck.get(r.id, 0)) + 1
@@ -75,6 +80,8 @@ func _run(game: KartRace) -> void:
 		if game.racers[0].place != last:
 			shifts += 1
 			last = game.racers[0].place
+	game.body.blown.disconnect(tally)
+	print("  blew %d, mean size %.2f, boosting %.1f s" % [blown.size(), blown.reduce(func(a: float, b: float) -> float: return a + b, 0.0) / maxf(blown.size(), 1), boosted * DT])
 	var sum := 0.0
 	for g in gaps:
 		sum += g

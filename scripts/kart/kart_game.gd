@@ -221,7 +221,7 @@ func _bot_holds() -> bool:
 	var big := _bot_boost() == "big"
 	if body.winding:
 		return body.windup < (0.95 if big else 0.08)
-	return body.boost <= 0.0 and body.tank > (0.6 if big else 0.35) and course.bend_ahead(body.s, 14.0 if big else 26.0) < 0.05
+	return body.boost <= 0.0 and body.tank > (0.6 if big else 0.35) and course.bend_ahead(body.s, 30.0 if big else 26.0) < 0.05
 
 
 func _countdown(delta: float) -> void:

@@ -264,7 +264,9 @@ func _hands() -> Dictionary:
 		if me.driver == null:
 			me.driver = KartDriver.new(body, auto_who, 5)
 		me.driver.takes_cut = auto_who.get("cut", "never") == "always"
-		return me.driver.think(1.0 / 60.0, _seen_by(me), 0.0)
+		var asked: Dictionary = me.driver.think(1.0 / 60.0, _seen_by(me), 0.0)
+		asked["hold"] = _bot_holds()
+		return asked
 	var h := super()
 	if MinigameAssist.easy() and state == State.RACE:   # a hand on the wheel, towards the road
 		h["steer"] = clampf(lerpf(float(h["steer"]), float(body.bot()["steer"]), 0.4), -1.0, 1.0)
