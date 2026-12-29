@@ -1,0 +1,30 @@
+{
+	"no": 267,
+	"who": "me",
+	"ask": "fights",
+	"hint": "how hard the three fights are, and how plain the road is",
+	"stop": "road",
+	"title": "Polish: the Strand road's fights, one after another",
+	"look": [
+		"Fight all three groups along the road without stopping. Too easy, too hard, or right by the third?",
+		"Do they see Pip from too far off, or chase him too fast?",
+		"The road is still plain on purpose. Which would you dress first: the clearings where the fights are, or the way between?",
+		"The bolder cameras and the other farts' shows aren't in yet."
+	],
+	"card": "THE-390",
+	"added": "2026-12-29",
+	"order": -56,
+	"new": true,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			56,
+			38
+		],
+		"heading": 1.91,
+		"flags": {
+			"firefly_joined": true
+		}
+	}
+}
