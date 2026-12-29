@@ -19,15 +19,8 @@ cut to save time. The heist: `tidesend-districts.md`, "What leads to the heist".
 parties. Pip has just read something private and can't tell anyone, and Tad is somebody to sit quietly next to. So it is no longer
 how the night ends, and the four other games are at the parties, after dark. The night ends with the search for Firefly, on Tad's floor.
 
-**His lines need a new opening.** `dv_tad_marshmallows` starts with "Your cousins said you're crazy", which Pip only hears at the end
-of the Gala. Suggested, waiting for the user's yes (the rest of the scene stays word for word):
-
-    Pip [neutral]: Tad? If you find out a secret, and it's a nice one, do you have to tell?
-    Tad: Is it yours?
-    Pip [neutral]: No.
-    Tad: Then you just keep it warm for 'em.
-
-The four lines about being crazy would move to the morning after, over the toast.
+**His lines** (agreed 2026-12-29, `lines/tad.txt`): `dv_tad_marshmallows` opens with the secret Pip can't tell, and the cousins calling
+Tad crazy is `dv_tad_crazy`, the next morning over the toast.
 
 ## Suggested, not agreed
 - Bartle, Isolde and Morris from the kart race fill the other places, so it works for one player.
