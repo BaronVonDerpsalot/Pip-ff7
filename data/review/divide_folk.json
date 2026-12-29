@@ -1,5 +1,4 @@
 {
-	"parked": "waiting on a fix: everybody can be talked to where it makes sense, and many more lines for the locked doors",
 	"no": 226,
 	"ask": "divide",
 	"who": "me",
@@ -8,7 +7,8 @@
 	"title": "The people of The Divide",
 	"look": [
 		"Stop anybody in the street and talk. Do they say something worth stopping for?",
-		"Talk to the servant behind each cousin, and to the two waiting near Mr Tolliver's counter. Funny?"
+		"Talk to the servant behind each cousin, and to the two waiting near Mr Tolliver's counter. Funny?",
+		"Knock on a lot of doors, and knock on some of them again: the same house carries on where it left off. Which ones made you laugh, and which are duds?"
 	],
 	"pr": 803,
 	"card": "THE-356",
@@ -17,6 +17,6 @@
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn"
 	},
-	"rev": 2,
+	"rev": 3,
 	"new": true
 }
