@@ -62,3 +62,338 @@ Behind the door: If you're selling something, no. If you're giving something awa
 (A very long wait. Slow steps come all the way to the door.)
 Behind the door: ...I've forgotten what I came over here for.
 (Slow steps go all the way back.)
+
+== dv_door_1b
+Behind the door: It's you. I looked into the ice cream. Neither of them's got any.
+Pip [worried]: Then who's in CHARGE?
+
+== dv_door_2b
+Behind the door: We're still not in!
+Pip [happy]: When will you be back?
+Behind the door: ...Teatime?
+Pip [happy]: Okay!
+
+== dv_door_2c
+Behind the door: You've come back. We've been stood here holding our breath since you left.
+
+== dv_door_3b
+Behind the door: Is that the soup?
+Pip [happy]: It's Pip again!
+Behind the door: I'll have it. I'm not fussy any more.
+
+== dv_door_4b
+(Pip knocks. The door knocks. Pip knocks. The door does a drum solo.)
+Firefly: I think it's been waiting for you.
+
+== dv_door_5b
+Behind the door: It's you! Shall we try it again?
+(Pip pushes. Something gives.)
+Behind the door: That was the shelf.
+
+== dv_door_5c
+Behind the door: I've just seen the sign on this side. It says PULL.
+Pip [happy]: So you can come OUT!
+Behind the door: I could. I've got quite comfy.
+
+== dv_door_6b
+(Pip knocks as quietly as he can. It's still quite loud.)
+Behind the door: He's awake. He's been awake since the last time. He thinks you're wonderful.
+(A very small voice says "Hoi".)
+
+== dv_door_7b
+Behind the door: It's louder now, thank you. We're on to whose turn it is to be quiet.
+
+== dv_door_8b
+Behind the door: Who is it?
+Pip [happy]: Pip Pip!
+Behind the door: Toodle-oo!
+(Footsteps go away.)
+Pip [surprised]: ...What did I say?
+
+== dv_door_9b
+Behind the door: Still the wrong door!
+Behind the next door: Leave him ALONE, Gerald!
+
+== dv_door_10b
+Behind the door: It's nearly dry. I've had to do it again. I stood on it to see if it was dry.
+
+== dv_door_11b
+Behind the door: Did you find out who's giving things away?
+Pip [happy]: I am! I've got a stick!
+(The letterbox opens. Pip posts the stick.)
+Behind the door: ...That's a good stick.
+
+== dv_door_12b
+(Slow steps come all the way to the door.)
+Behind the door: It was a spoon! I came over here for a spoon.
+(Slow steps go all the way back.)
+Behind the door: ...There's no spoon.
+
+== dv_door_13
+Behind the door: What's the password?
+Pip [happy]: PLEASE!
+Behind the door: ...It was "haddock". But that's much nicer. I'll change it.
+
+== dv_door_13b
+Behind the door: What's the password?
+Pip [happy]: Please!
+Behind the door: It's gone back to haddock. People kept getting it right.
+
+== dv_door_13c
+Behind the door: What's the password?
+Pip [happy]: HADDOCK!
+Behind the door: Shh! Now the whole street knows. I'll have to be a trout.
+
+== dv_door_14
+Behind the door: I can see you through the keyhole.
+Pip [happy]: I can see you too!
+Behind the door: What do I look like?
+Pip [neutral]: An eye.
+
+== dv_door_14b
+Behind the door: I've brought the other eye this time.
+Pip [happy]: It's lovely! They match!
+
+== dv_door_15
+Behind the door: Knock knock.
+Pip [surprised]: That's MY bit!
+Behind the door: Who's there?
+Pip [happy]: You are!
+Behind the door: ...So I am.
+
+== dv_door_16
+(The letterbox opens. A biscuit comes out, very slowly.)
+Pip [surprised]: Firefly! The house has done a biscuit!
+
+== dv_door_16b
+(The letterbox opens. Half a biscuit comes out.)
+Behind the door: That's all there is. I got peckish.
+
+== dv_door_16c
+(The letterbox opens. A note comes out.)
+Firefly: "Please bring biscuits."
+
+== dv_door_17
+Behind the door: Are you the plumber?
+Pip [happy]: I'm Pip! I pulled out a plug once!
+Behind the door: That'll do. Ours is on the ceiling.
+
+== dv_door_18
+Behind the door: Come in, it's open!
+(Pip pushes. It isn't.)
+Behind the door: Is it not? Ah. Then how did I get in?
+
+== dv_door_18b
+Behind the door: I've been thinking about it. I believe there's a window.
+
+== dv_door_19
+Behind the door: If you're here about the smell, it's next door.
+Behind the next door: It is NOT!
+
+== dv_door_20
+Behind the door: Don't come in! I'm in the bath!
+Pip [happy]: Is it nice?
+Behind the door: It's perfect. That's why I'm not getting out for a door.
+
+== dv_door_20b
+Behind the door: I'm still in the bath. I've gone all wrinkly. I look like my own dad.
+
+== dv_door_20c
+Behind the door: The plug's gone. I'm just sat in a cold dish now. I don't want to talk about it.
+
+== dv_door_21
+Behind the door: Shhh. We're hiding.
+Pip [happy]: (whispering) Who from?
+Behind the door: Whoever it is that keeps knocking.
+
+== dv_door_21b
+Behind the door: He's back! Everybody down!
+Pip [worried]: (whispering) Shall I hide too?
+Behind the door: Quick, behind the barrel!
+(Pip crouches down. Nobody comes. It goes on for some time.)
+Firefly: Pip.
+
+== dv_door_22
+Behind the door: Which way up are you?
+Pip [happy]: This way!
+Behind the door: Lovely. I'll turn the picture round.
+
+== dv_door_23
+Behind the door: I'm not opening it. Last time I opened it, there was an outside.
+
+== dv_door_23b
+Behind the door: Is it still there?
+Pip [happy]: The outside? Yes! There's LOADS of it!
+Behind the door: I'll give it another week.
+
+== dv_door_24
+(Something heavy is dragged across the floor. Then something heavier.)
+Behind the door: Right! Who is it?
+Pip [happy]: Pip!
+Behind the door: Oh, you sound nice. That's a wardrobe wasted.
+
+== dv_door_25
+Behind the door: You'll have to shout! I've got a pie on my head!
+Pip [surprised]: WHY?
+Behind the door: There's a draught!
+
+== dv_door_25b
+Behind the door: I've eaten the hat!
+
+== dv_door_26
+Behind the door: Is it raining?
+Pip [happy]: No!
+Behind the door: Is it going to?
+(Pip looks at the sky. The sky looks at Pip.)
+Pip [neutral]: It won't say.
+
+== dv_door_27
+Behind the door: Hello?
+Pip [happy]: Hoiiiiiii!
+Behind the door: Hoiiiiiii!
+Pip [happy]: HOIIIIIII!
+Behind the door: HOIIIIIII!
+Behind the next door: Some of us are trying to have a LIE DOWN!
+
+== dv_door_27b
+Behind the door: (whispering) Hoiiiiiii.
+Pip [happy]: (whispering) Hoiiiiiii!
+
+== dv_door_28
+Behind the door: We're full.
+Pip [surprised]: Of what?
+Behind the door: Stairs, mostly.
+
+== dv_door_29
+Behind the door: You've got the wrong house. I've got the wrong house as well, but I've unpacked now.
+
+== dv_door_29b
+Behind the door: The people who live here have come home. They're ever so nice about it. I'm doing their tea.
+
+== dv_door_30
+Behind the door: I'm teaching the parrot to say "go away". Go on, Susan.
+(A long silence.)
+Behind the door: She likes you.
+
+== dv_door_30b
+Behind the door: She's said it! She said it to me, about an hour ago, and she hasn't stopped.
+
+== dv_door_31
+Behind the door: Don't lean on the wall!
+(Pip stops leaning on the wall.)
+Behind the door: Thank you. That's the bathroom back.
+
+== dv_door_32
+Behind the door: Have you come about the hole in the floor?
+Pip [happy]: What hole?
+(A very long pause. Then, from a good way further down:)
+Behind the door: That one.
+
+== dv_door_32b
+(The voice comes from under Pip's feet.)
+Behind the door: It's quite nice down here! Somebody's left a chair!
+
+== dv_door_33
+Behind the door: Is that my husband?
+Pip [happy]: No, it's Pip!
+Behind the door: Have you SEEN my husband?
+Pip [happy]: What does he look like?
+Behind the door: Surprised, mostly.
+
+== dv_door_34
+Behind the door: I'm counting the peas. Don't make me lose my place.
+Pip [happy]: How many have you got?
+Behind the door: ...One.
+
+== dv_door_34b
+Behind the door: Sevenhundredfiftyteen.
+Pip [happy]: That's the one I always get!
+
+== dv_door_35
+(A piano plays four notes. It stops. It plays the same four notes.)
+Pip [happy]: I wrote that!
+Behind the door: Then you'll know what comes next!
+Pip [surprised]: ...Four more?
+
+== dv_door_36
+Behind the door: Put it on the step, please.
+Pip [happy]: Put what on the step?
+Behind the door: Whatever you've got.
+(Pip hasn't got anything. He sits on the step.)
+Behind the door: Lovely. Thank you.
+
+== dv_door_37
+Behind the door: This is a very old door. Please knock politely.
+(Pip knocks politely.)
+Behind the door: OW.
+
+== dv_door_38
+Behind the door: Have you ever put a jumper on, and it's gone on for ever?
+Pip [worried]: Are you in one NOW?
+Behind the door: Since Tuesday.
+
+== dv_door_38b
+Behind the door: I've found a sleeve! I don't know whose it is. There was a hand in it.
+
+== dv_door_38c
+Behind the door: It was my hand. We've made friends.
+
+== dv_door_39
+Behind the door: I've got a cake in the oven. If you shut a door too hard, it goes flat.
+Pip [worried]: I only knocked on it!
+(There's a soft, sad noise, like a cushion sitting down.)
+Behind the door: ...We'll call it a biscuit.
+
+== dv_door_40
+Behind the door: Mum says she's not in.
+Pip [happy]: Okay! Tell her hello!
+Behind the door: MUM! HE SAYS HELLO!
+Behind the door: She says hello back.
+
+== dv_door_40b
+Behind the door: Mum says to say we've moved.
+Pip [happy]: Where to?
+Behind the door: MUM! WHERE HAVE WE MOVED TO?
+
+== dv_door_41
+Behind the door: Do you know anything about geese?
+Pip [happy]: They go honk!
+(HONK, says something behind the door. Something falls over.)
+Behind the door: Do you know anything ELSE about geese?
+
+== dv_door_41b
+(HONK.)
+Pip [happy]: Hoiiiiiii! Is the lady in?
+(HONK.)
+Firefly: I think it's his house now, Pip.
+
+== dv_door_42
+Behind the door: I had a dream about somebody knocking on my door.
+Pip [happy]: That was ME!
+Behind the door: You had a bigger hat.
+
+== dv_door_43
+Behind the door: We don't want any!
+Pip [happy]: Any what?
+Behind the door: ...What have you got?
+Pip [neutral]: Nothing.
+Behind the door: We'll take two.
+
+== dv_door_44
+(Nobody answers. A cat looks out of the window, and shakes its head.)
+
+== dv_door_44b
+(The cat again. It taps the glass, and points next door.)
+
+== dv_door_44c
+(The cat pulls down the blind.)
+
+== dv_door_45
+Behind the door: Is it still today?
+Pip [happy]: Yes!
+Behind the door: It's gone on a bit, hasn't it?
+
+== dv_door_46
+Behind the door: Speak up! I'm in the cupboard!
+Pip [happy]: WHY ARE YOU IN THE CUPBOARD?
+Behind the door: It's the only bit that's level!
