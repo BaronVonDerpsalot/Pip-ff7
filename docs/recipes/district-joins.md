@@ -67,3 +67,5 @@ A cliff or a creek may run off a map's edge anywhere the pass isn't: `keep` says
 - **Moved solid ground is only there from the next step** (2026-12-28): `tidesend.gd` runs after the districts for that reason. Any earlier and he drops through.
 - **A pattern drawn from world position jumps when a town is moved:** give the shader a `home` uniform and `move_to` fills it in.
 - **`--fixed-fps` hides long frames:** time the building without it.
+
+- What goes with Pip (his hat and bought things, Firefly) is not carried across a seam: each district builds its own Pip and its own her. `scratch/tidesend_wear/probe.tscn` walks him out and back and says what he has on either side (29 Dec: the Strand road had neither).

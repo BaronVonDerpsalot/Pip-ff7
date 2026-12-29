@@ -37,6 +37,7 @@ is under water. Whoever is still on it is washed back to the road, losing second
 - The ladder: the first races are steering only (`KartGame.drifts`, rivals at `FIRST_RACES` of their pace), then Tad teaches the hop and drift
   then the fart mod. Tad's two lessons play on a garage visit once `KartGarage.lesson_due` says
   (finished races for a cousin, `KartMemory.sided`); the rivals' shares are `FOR_FUN`, `IT_COUNTS`, `PRACTISED`, then 1.
+- Once he has, the boost is held (`KartBody.builds`, `wind`; `WIND_*` are the numbers): a longer hold buys more seconds per tank and takes away more of the stick. To check the balance, `scratch/kart/race.tscn` takes `boost=small|big` or `farts=0`; at 29 Dec both sizes won and beat no farts by 7 to 10 s. `KartRace`'s autopilot builds its own inputs, so any new button must be added there too, or the bot silently never presses it.
 - Before Tad has fitted the engine (the `tad_seat` flag) nobody boosts (`KartGame.farts`), and until Pip has been shown round (`tad_garage`) the menu and the winnings don't mention the garage.
 - Walkways that cross the lap are sunk for race day (`KartTown._sunk`): the tide shows and hides them itself, so `visible = false` doesn't stick.
 - Another town: its two data files, and a KartTown made in its `_ready` as `the_divide.gd` does.

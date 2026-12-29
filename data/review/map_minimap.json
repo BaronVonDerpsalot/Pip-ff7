@@ -1,6 +1,5 @@
 {
 	"no": 153,
-	"new": true,
 	"hint": "the turning minimap follows the camera",
 	"first": 410,
 	"who": "me",
@@ -18,5 +17,6 @@
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "the_divide",
 		"told": true
-	}
+	},
+	"new": true
 }

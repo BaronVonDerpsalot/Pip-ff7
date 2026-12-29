@@ -3,7 +3,7 @@ extends CanvasLayer
 ## On-screen controls for playing on a phone or tablet (the Web build in a mobile browser). A stick on the left
 ## half walks Pip (a light push creeps, as on the pad), buttons on the right press Talk, Fart, Run and Back (and hold Sprint,
 ## where he can), and small ones at the top open the menu (which is also a minigame's pause card), ask Firefly "what now?",
-## and, where the debug things are, note a line that has just been said, open the review list and hide or show its card. At the piano's long push the arrows and letters on the screen are the
+## and, where the debug things are, note a line that has just been said, open the review list and hide or show its card. A Debug button under Menu opens the debug menu (never in Christine's copy). At the piano's long push the arrows and letters on the screen are the
 ## buttons. They drive the same input actions as the pad and keyboard, so game code never knows the difference.
 ## Hidden until the screen is first touched, or from the start on a phone's browser; the keyboard, pad and mouse
 ## work alongside them. ScreenChanger adds one at start.
@@ -40,6 +40,7 @@ var buttons: Array[Dictionary] = [
 	{"action": PlaytestHelper.KEY_ACTION_MARK, "label": "Note", "pos": Vector2(420, 110), "r": 62.0, "show": "note"},
 	{"action": ReviewList.ACTION, "label": "Review", "pos": Vector2(570, 110), "r": 62.0, "show": "review"},
 	{"action": ReviewList.HIDE_ACTION, "label": "Hide", "pos": Vector2(720, 110), "r": 62.0, "show": "card"},
+	{"action": DebugMenu.ACTION, "label": "Debug", "pos": Vector2(120, 260), "r": 62.0, "show": "debug"},
 ]
 
 var _stick_touch := -1
@@ -56,6 +57,7 @@ var _paused := false
 var _review := false
 var _card := ""               ## "Hide" or "Show" while a review item is in hand
 var _sprint := false
+var _debug := false          ## the debug menu is up: only its own buttons stay
 
 
 func _ready() -> void:
@@ -86,12 +88,14 @@ func _process(_delta: float) -> void:
 	var review := list != null
 	var card := list.card_button() if list != null else ""
 	var sprint := get_tree().get_first_node_in_group(Sprint.GROUP) != null
+	var debug := DebugMenu.is_showing()
 	if piano == _piano and note == _note and paused == _paused and review == _review \
-			and card == _card and sprint == _sprint:
+			and card == _card and sprint == _sprint and debug == _debug:
 		return
 	_review = review
 	_card = card
 	_sprint = sprint
+	_debug = debug
 	for b in buttons:
 		if b.get("show", "") == "card":
 			b["label"] = card
@@ -105,9 +109,14 @@ func _process(_delta: float) -> void:
 
 
 func _shows(b: Dictionary) -> bool:
+	# The debug menu is steered with the stick, Talk and Back; the rest would sit on its rows
+	if _debug and not (b["action"] in [&"talk", &"cancel", DebugMenu.ACTION]):
+		return false
 	match String(b.get("show", "")):
 		"menu":
 			return true
+		"debug":
+			return DebugMenu.enabled() and (_debug or not _paused)
 		"note":
 			return _note
 		"review":
@@ -221,10 +230,14 @@ static func _key(code: Key, pressed: bool) -> InputEventKey:
 
 ## A button press goes through the input pipeline as an action event, so _unhandled_input sees it like a pad press.
 func _send(action: StringName, pressed: bool) -> void:
+	if action == DebugMenu.ACTION:   # it opens from any scene, and the menu itself ignores made-up actions
+		if pressed:
+			_toggle_debug()
+		return
 	if action == &"cancel":   # some screens listen for `cancel` and some for `ui_cancel`, and Esc is both
 		Input.parse_input_event(_key(KEY_ESCAPE, pressed))
 		return
-	if action == &"talk" and (_entered if not pressed else get_viewport().gui_get_focus_owner() is BaseButton):
+	if action == &"talk" and (_entered if not pressed else DebugMenu.is_showing() or get_viewport().gui_get_focus_owner() is BaseButton):
 		_entered = pressed   # a picked button in a menu is pressed with Enter, which is Talk as well
 		Input.parse_input_event(_key(KEY_ENTER, pressed))
 		return
@@ -235,6 +248,15 @@ func _send(action: StringName, pressed: bool) -> void:
 	ev.pressed = pressed
 	ev.strength = 1.0 if pressed else 0.0
 	Input.parse_input_event(ev)
+
+
+func _toggle_debug() -> void:
+	if DebugMenu.is_showing():
+		(DebugMenu._open as DebugMenu).close()
+	elif not ScreenChanger.busy and not OptionsMenu.is_open():
+		if PauseMenu.is_open:
+			PauseMenu.close()
+		DebugMenu.open(get_tree())
 
 
 func _view_size() -> Vector2:

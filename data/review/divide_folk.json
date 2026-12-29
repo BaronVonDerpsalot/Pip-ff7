@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: everybody can be talked to where it makes sense, and many more lines for the locked doors",
 	"no": 226,
 	"ask": "divide",
 	"who": "me",
@@ -6,17 +7,16 @@
 	"first": 15,
 	"title": "The people of The Divide",
 	"look": [
-		"Walk in along the causeway. Do the Archduke and the Duchess read as rivals before they say a word?",
-		"Talk to everybody in any order. Does anybody say something that makes no sense yet?",
-		"Fart beside each cousin. Can you see the purple swirl come out and go back in, with a flash in their eyes?",
-		"Wait near Mr Tolliver at the ferry. Is it plain that he's being bribed from both sides?",
-		"Knock on a few shut doors. Funny, or would you skip them?"
+		"Stop anybody in the street and talk. Do they say something worth stopping for?",
+		"Talk to the servant behind each cousin, and to the two waiting near Mr Tolliver's counter. Funny?"
 	],
 	"pr": 803,
 	"card": "THE-356",
 	"added": "2026-12-27",
-	"order": 23,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn"
-	}
+	},
+	"rev": 2,
+	"new": true
 }

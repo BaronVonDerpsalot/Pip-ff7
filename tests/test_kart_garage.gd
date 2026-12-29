@@ -148,7 +148,7 @@ func test_the_garage() -> void:
 		garage = KartGarage.new()
 		garage.quick = true
 		add_child(garage)
-		check(garage.said == ("dv_tad_hop" if lesson == "hop" else "dv_tad_seat"), "Tad didn't teach the %s, he said %s" % [lesson, garage.said])
+		check(garage.said == ("dv_tad_hop" if lesson == "hop" else "dv_tad_seat_hold"), "Tad didn't teach the %s, he said %s" % [lesson, garage.said])
 		check(KartGarage.lesson_due(memory) == "", "the next lesson came with no race in between")
 		if lesson == "hop":
 			garage.free()

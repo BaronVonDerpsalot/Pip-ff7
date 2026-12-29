@@ -490,6 +490,7 @@ func _build_pip() -> void:
 	var dresser := PipLive3D.new()
 	dresser._dress(model)
 	dresser.free()
+	PipHat.dress(model)   # his hat and anything he has bought, in every district
 	_anim = model.get_node("AnimationPlayer") as AnimationPlayer
 	PipLoops.learn(_anim)
 	_anim.play("pip_idle")
