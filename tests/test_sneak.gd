@@ -1,0 +1,126 @@
+extends SmokeTest
+## The grey Cypress Banks sneak (THE-405): every level can be done without being caught, every shiny thing can be reached, and
+## being caught carries him down a level with his hands empty.
+
+const SCENE := "res://scenes/grey/cypress_sneak.tscn"
+const STEP := 1.0 / 30.0
+
+var _arena: MinigameArena
+var _game: SneakTest
+
+
+func _open() -> void:
+	_arena = (load(SCENE) as PackedScene).instantiate()
+	add_child(_arena)
+	_game = _arena.game as SneakTest
+	await frames(2)
+	_game._talk()
+
+
+func _close() -> void:
+	_arena.queue_free()
+	await frames(2)
+	GameState.clear_flag("cypress_sneak_done")
+
+
+func test_each_level_can_be_done() -> void:
+	await _open()
+	_game.autopilot = true
+	for n in SneakLevels.LEVELS.size():
+		_game.open_level(n, false)
+		_game._state = "playing"
+		_game.set_process(false)
+		var t := 0.0
+		while t < 120.0 and _game.level == n and not _game._busy and _game._state == "playing":
+			_game._process(STEP)
+			t += STEP
+			if int(t / STEP) % 120 == 0:
+				await frames(1)
+		_game.set_process(true)
+		check(_game.carried_down == 0 and t < 120.0, "level %d can be done uncaught: %.0f s (stop %d of %d, at %s, way %s)" % [n + 1, t, _game._bot_i, (_game._spec.bot as Array).size(), _game.pip_at, _game._bot_path])
+		print("sneak: level %d, %.0f s" % [n + 1, t])
+		for i in 90:
+			if not _game._busy:
+				break
+			await get_tree().create_timer(0.05).timeout
+		_game.carried_down = 0
+	check(_game._state == "won", "and the stash is at the end of it")
+	await _close()
+
+
+func test_layouts() -> void:
+	await _open()
+	for n in SneakLevels.LEVELS.size():
+		_game.open_level(n, false)
+		var from := _game.pip_at
+		for p: Array in (_game._spec.loot as Array) + [_game._spec.goal, _game._spec.drop]:
+			check(_game.can_stand(p[0], p[1]) and _game.route(from, Vector3(p[0], 0, p[1])).size() > 1, "level %d: he can walk to %s" % [n + 1, p])
+		for h: Array in _game._spec.houses:
+			var z: float = float(SneakLevels.TIER_Z[h[0]][0]) - 0.9
+			check(_game._in_house(Vector3(h[1], 0, z)) >= 0 and _game.route(from, Vector3(h[1], 0, z)).size() > 1, "level %d: the doorway at %s hides him" % [n + 1, h[1]])
+	await _close()
+
+
+func test_caught() -> void:
+	await _open()
+	check(_arena.opens_menu(), "the pause menu opens over it, as the way out")
+	_game.open_level(1, false)
+	_game._loot[0].held = true
+	_game.pip_at = _game.guards[0].at + Vector3(-1.5, 0, 0)
+	for i in 400:
+		await get_tree().create_timer(0.03).timeout
+		if _game.carried_down > 0 and not _game._busy:
+			break
+	check(_game.carried_down == 1 and _game.level == 0, "stood in front of somebody, he is carried down a level")
+	check(_game.loot_got.is_empty(), "and what he had goes back")
+	check(Vector2(_game.pip_at.x - _game._spec.drop[0], _game.pip_at.z - _game._spec.drop[1]).length() < 0.6, "he is put down near the top of it")
+	await _close()
+
+
+func test_noise() -> void:
+	await _open()
+	_game.open_level(1, false)
+	var who: Dictionary = _game.guards[0]
+	_game.noise(_game.pip_at, 5.0, _game.lights, _game.guards)
+	check(who.state == "beat", "a toot is too quiet from the far end")
+	_game.noise(Vector3(-7.5, 0, 6.2), SneakTest.HEAR[FartMoves.Level.BLAST], _game.lights, _game.guards)
+	check(who.state == "hear", "a blast isn't")
+	for i in 300:
+		_game._tick_guard(who, STEP)
+		if who.state == "look":
+			break
+	check(who.state == "look" and (who.at as Vector3).distance_to(Vector3(-7.5, 0, 6.2)) < 0.8, "and he goes to look where it was made")
+	await _close()
+
+
+## Somebody who stands guard has to be drawn off: running for it along either edge gets him caught.
+func test_no_running_past() -> void:
+	await _open()
+	for n: int in [1, 2]:
+		_game.open_level(n, false)
+		var who: Dictionary = _game.guards[0 if n == 1 else 2]
+		var walk: Array = SneakLevels.TIER_Z[0 if n == 1 else 2]
+		for z: float in [walk[0] + 0.02, (walk[0] + walk[1]) * 0.5, walk[1] - 0.02]:
+			_game.lights.clear()
+			_game.guards.assign([who])
+			_game.pip_at = Vector3(who.at.x - 7.0, who.at.y, z)
+			check(not _game.dash_works(PackedVector2Array([Vector2(who.at.x + 2.0, z)]), 1.0), "level %d: he can't run past at z %.1f" % [n + 1, z])
+	await _close()
+
+
+## The player's own hands: walking, and a fart held and let go.
+func test_controls() -> void:
+	await _open()
+	var from := _game.pip_at.x
+	Input.action_press(&"move_right")
+	await get_tree().create_timer(0.4).timeout
+	Input.action_release(&"move_right")
+	check(_game.pip_at.x > from + 0.5, "move_right walks him right: %.1f m" % (_game.pip_at.x - from))
+	for down: bool in [true, false]:
+		var e := InputEventAction.new()
+		e.action = &"fart"
+		e.pressed = down
+		Input.parse_input_event(e)
+		await get_tree().create_timer(0.6).timeout
+	check(_game._meter.share() < 0.95 and not _game._charging, "a held fart goes off when it's let go (gas %.2f)" % _game._meter.share())
+	await _close()

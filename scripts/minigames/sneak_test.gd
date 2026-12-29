@@ -1,0 +1,943 @@
+class_name SneakTest
+extends StageGame3D
+## A rough grey test of the Cypress Banks sneak (THE-405, docs/plans/tidesend-districts.md): is it fun, before anything is built?
+## Three levels up a bank, each a scene of its own under a camera that never moves (SneakLevels has the layouts).
+##
+## The rules, all of them:
+##   - A pool of light or a person's gaze fills the ring over Pip's head. Full, he is caught. Out of sight it empties.
+##   - In a doorway nobody can see him.
+##   - A noise (his fart, or a board with bells) makes everything within its reach go and look where it was made, then go back.
+##   - Caught, he is carried down one level under somebody's arm, and what he picked up on this one goes back.
+## Lights and people are dictionaries moved by functions that touch nothing else (`_tick_light`, `_tick_guard`), so the autopilot
+## can run copies of them ahead to see whether a dash would work; that is also how the test knows every level can be done.
+##   godot --headless --path . res://tests/run_tests.tscn -- only=sneak
+##   xvfb-run -a godot --path . --rendering-method gl_compatibility res://scenes/grey/cypress_sneak.tscn -- --shot=<dir>
+
+const PIP_TALL := 1.1
+const SIGHT := 6.0                 ## metres a person can see
+const SIGHT_HALF := 0.5            ## radians either side of where they look (somebody who guards one spot sees wider)
+const HEAR := {FartMoves.Level.TOOT: 5.0, FartMoves.Level.BLAST: 10.5, FartMoves.Level.MEGA: 40.0}
+const BELL_REACH := 9.0
+const LAMP := Vector3(0, 13.0, -13.5)
+const CARRIER_TALL := 1.7
+const NIGHT := Color(0.07, 0.1, 0.17)
+const DECK := [Color(0.5, 0.5, 0.54), Color(0.57, 0.57, 0.6), Color(0.64, 0.64, 0.67)]
+const HOUSE := Color(0.42, 0.43, 0.48)
+const DARK := Color(0.13, 0.13, 0.17)
+const LIT := Color(1.0, 0.86, 0.5)
+const WATCH := Color(1.0, 0.42, 0.3)
+const HID := Color(0.6, 0.85, 1.0)
+const CAUGHT_WORDS := ["I'll take that, sir. That being you.", "Down we go, sir.", "Evening, sir. Wrong floor.", "Up you come. And down you go.", "He did say nobody, sir."]
+const DOWN_WORDS := ["There we are. Mind the step.", "Same time again, sir?", "Do give my best to the bugs.", "We never saw each other."]
+const HUH_WORDS := ["What was THAT?", "Who's there?", "Good heavens.", "Was that a duck?"]
+const SNIFF_WORDS := ["Oh, that's foul.", "Nobody. Just... that.", "My eyes.", "Must be the drains."]
+
+@export var pip_speed := 5.4
+## Seconds in the middle of a light, or in somebody's sight a few steps off, before he is caught.
+@export var light_seconds := 0.65
+@export var gaze_seconds := 0.75
+## Seconds for a full ring to empty.
+@export var calm_seconds := 1.4
+## How fast lights and people go against the numbers in SneakLevels.
+@export var pace := 1.0
+## Seconds they spend looking at where a noise was.
+@export var look_seconds := 3.5
+@export var gas_refill := 6.0
+
+var level := 0
+var lights: Array[Dictionary] = []
+var guards: Array[Dictionary] = []
+var hidden := false
+var seen := 0.0
+var carried_down := 0
+var loot_got := {}                 ## "level:index" of everything banked
+var _spec: Dictionary
+var _pieces: Array[Dictionary] = []
+var _grid := AStarGrid2D.new()
+var _set: Node3D
+var _loot: Array[Dictionary] = []   ## {at, node, held}
+var _bells: Array[Dictionary] = []  ## {rect, node, on}
+var _house_in := -1
+var _meter := GasMeter.new()
+var _gauge: GasGauge
+var _label: Label
+var _charging := false
+var _held := 0.0
+var _fart_time := 10.0
+var _time := 0.0
+var _safe := 0.0                   ## seconds nobody can catch him
+var _dark := 1.0                   ## the fade: 1 black
+var _busy := false                 ## a fade or the carrying is on
+var _carrier: KitCreature
+var _under_arm := false
+var _pip_ring: Node3D
+var _here := 0.0                    ## seconds on this level, for its hint
+var _reach_ring: MeshInstance3D
+var _reach_mat: StandardMaterial3D
+var _bot_i := 0
+var _bot_path: PackedVector2Array
+var _bot_wait := 0.0
+var _bot_fart := -1
+
+
+# --- The set ------------------------------------------------------------------------------------------------------------------
+
+func _view() -> Dictionary:
+	return {"position": Vector3(0, 18.5, 22.5), "look_at": Vector3(0, 1.9, -0.6), "fov": 36.0, "glide": 1.2}
+
+
+func _build() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shot="):
+			_shots.call_deferred(a.trim_prefix("--shot="))
+	_done_flag = "cypress_sneak_done"
+	var env := host.get("environment") as Environment
+	if env != null:
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = NIGHT
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color(0.68, 0.74, 0.92)
+		env.ambient_light_energy = 0.7
+	for n in host.get_children():
+		if n is DirectionalLight3D:
+			(n as DirectionalLight3D).light_energy = 0.3
+			(n as DirectionalLight3D).light_color = Color(0.7, 0.8, 1.0)
+	_reach_mat = _glow(Color.WHITE, true)
+	_reach_ring = _part(self, _ring_mesh(1.0, 0.03), Vector3.ZERO, _reach_mat)
+	_reach_ring.visible = false
+	_pip_ring = _part(pip, _ring_mesh(0.5 / PIP_SCALE, 0.07 / PIP_SCALE), Vector3(0, 0.12, 0), _glow(GOLD))
+	_carrier = _creature("frog", "spawnbury", CARRIER_TALL, Vector3.ZERO, 0.0, func(f: KitCreature) -> void:
+		f.action = "walk"
+		f.walking = true
+		f.hue_turn = 0.12)
+	_carrier.visible = false
+	_label = _make_label(38, 12)
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_label.position = Vector2(48, 30)
+	_hud_layer.add_child(_label)
+	_gauge = GasGauge.new()
+	_gauge.meter = _meter
+	_gauge.custom_minimum_size = Vector2(420, 58)
+	_hud_layer.add_child(_gauge)
+	_gauge.position = Vector2(48, 96)
+	open_level(0, false)
+	_say("The Cypress Banks sneak")
+
+
+## Builds level `n` and stands Pip at its start, or where he is put down.
+func open_level(n: int, dropped: bool) -> void:
+	_here = 0.0
+	level = n
+	_spec = SneakLevels.LEVELS[n]
+	if _set != null:
+		_set.queue_free()
+	for g in guards:
+		(g.body as Node).queue_free()
+	_set = Node3D.new()
+	add_child(_set)
+	_pieces = SneakLevels.pieces(_spec)
+	_build_walks()
+	_build_houses()
+	_make_grid()
+	_place_things()
+	lights.clear()
+	guards.clear()
+	for l: Dictionary in _spec.lights:
+		_add_light(l)
+	for g: Dictionary in _spec.guards:
+		_add_guard(g)
+	pip_at = _on_walk(_spec.drop if dropped else _spec.start)
+	pip_yaw = PI / 2
+	seen = 0.0
+	_charging = false
+	_meter.fill()
+	_house_in = -1
+	_bot_i = _bot_from(_spec.drop) if dropped else 0
+	_bot_path = PackedVector2Array()
+	_bot_wait = 0.3
+
+
+func _lit(colour: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = colour
+	mat.roughness = 1.0
+	return mat
+
+
+func _build_walks() -> void:
+	for t in 3:
+		var z: Array = SneakLevels.TIER_Z[t]
+		var y: float = SneakLevels.TIER_Y[t]
+		_deck(Rect2(-SneakLevels.HALF - 0.4, z[0], SneakLevels.HALF * 2.0 + 0.8, z[1] - z[0] + 0.3), y, DECK[t])
+		for k in 7:
+			_box(_set, Vector3(0.3, y + 6.0, 0.3), Vector3(-12.0 + k * 4.0, y - 0.3 - (y + 6.0) * 0.5, z[1] - 0.1), _lit(HOUSE))
+	for t in 2:   # stairs
+		var from: float = SneakLevels.TIER_Z[t][0]
+		var to: float = SneakLevels.TIER_Z[t + 1][1]
+		for k in 8:
+			var share := (k + 0.5) / 8.0
+			_box(_set, Vector3(SneakLevels.STAIR * 2.0 + 0.3, 0.3, (from - to) / 8.0 + 0.02),
+					Vector3(_spec.stairs[t], lerpf(SneakLevels.TIER_Y[t], SneakLevels.TIER_Y[t + 1], share) - 0.1, lerpf(from, to, share)), _lit(DECK[t + 1].lightened(0.18)))
+	for b: Array in _spec.balconies:
+		_deck(Rect2(float(b[1]) - 1.2, float(SneakLevels.TIER_Z[b[0]][1]), 2.4, 2.3), SneakLevels.TIER_Y[b[0]], DECK[b[0]].lightened(0.12))
+	for c: Array in _spec.crates:
+		_box(_set, Vector3(1.1, 1.3, 1.1), Vector3(c[0], walk_y(c[0], c[1]) + 0.65, c[1]), _lit(Color(0.45, 0.4, 0.36)))
+	for x: float in [-13.5, -7.5, 0.5, 7.0, 13.5]:   # the trees it all hangs on
+		var trunk := CylinderMesh.new()
+		trunk.top_radius = 0.7
+		trunk.bottom_radius = 1.3
+		trunk.height = 26.0
+		_part(_set, trunk, Vector3(x, 4.0, -13.0 - absf(x) * 0.1), _lit(Color(0.3, 0.3, 0.36)))
+	var way := _part(_set, _ring_mesh(0.8, 0.14), _on_walk(_spec.goal) + Vector3(0, 0.06, 0), _glow(GOLD))
+	way.name = "Goal"
+	if level == SneakLevels.LEVELS.size() - 1:
+		_box(_set, Vector3(0.9, 0.6, 0.6), _on_walk(_spec.goal) + Vector3(0.1, 0.3, 0), _glow(GOLD))
+
+
+func _deck(r: Rect2, y: float, colour: Color) -> void:
+	_box(_set, Vector3(r.size.x, 0.3, r.size.y), Vector3(r.get_center().x, y - 0.15, r.get_center().y), _lit(colour))
+
+
+## Grey boxes with a dark doorway to step into.
+func _build_houses() -> void:
+	for h: Array in _spec.houses:
+		var y: float = SneakLevels.TIER_Y[h[0]]
+		var z: float = SneakLevels.TIER_Z[h[0]][0]
+		var x: float = h[1]
+		var wall := _lit(HOUSE.lightened(0.12))
+		for side: float in [-1.0, 1.0]:
+			_box(_set, Vector3(0.75, 2.0, 1.9), Vector3(x + side * (SneakLevels.DOOR + 0.5), y + 1.0, z - 1.05), wall)
+			_box(_set, Vector3(0.36, 0.42, 0.04), Vector3(x + side * (SneakLevels.DOOR + 0.52), y + 1.2, z - 0.08), _glow(LIT.darkened(0.15)))
+		_box(_set, Vector3(SneakLevels.DOOR * 2.0 + 0.3, 2.0, 0.5), Vector3(x, y + 1.0, z - 1.75), _glow(DARK))
+		_box(_set, Vector3(SneakLevels.DOOR * 2.0 + 0.2, 0.02, 1.5), Vector3(x, y + 0.02, z - 0.8), _glow(DARK.lightened(0.08)))
+		_box(_set, Vector3(SneakLevels.DOOR * 2.0 + 2.2, 0.16, 0.9), Vector3(x, y + 2.08, z - 1.6), _lit(HOUSE.darkened(0.2)))
+		_box(_set, Vector3(SneakLevels.DOOR * 2.0, 0.03, 0.14), Vector3(x, y + 0.03, z + 0.05), _glow(HID))
+
+
+func _place_things() -> void:
+	_loot.clear()
+	_bells.clear()
+	for i in (_spec.loot as Array).size():
+		if loot_got.has("%d:%d" % [level, i]):
+			continue
+		var gem := SphereMesh.new()
+		gem.radius = 0.24
+		gem.height = 0.48
+		gem.radial_segments = 6
+		gem.rings = 2
+		var at := _on_walk(_spec.loot[i])
+		_loot.append({"i": i, "at": at, "held": false, "node": _part(_set, gem, at + Vector3(0, 0.6, 0), _glow(Color(0.5, 1.0, 0.75)))})
+	for b: Array in _spec.bells:
+		var y := walk_y(b[0], b[1])
+		var board := _box(_set, Vector3(b[2], 0.06, b[3]), Vector3(b[0], y + 0.03, b[1]), _lit(Color(0.75, 0.42, 0.3)))
+		for sx: float in [-0.4, 0.4]:
+			for sz: float in [-0.4, 0.4]:
+				var bell := SphereMesh.new()
+				bell.radius = 0.12
+				bell.height = 0.24
+				_part(board, bell, Vector3(sx * b[2], 0.1, sz * b[3]), _glow(GOLD))
+		_bells.append({"rect": Rect2(b[0] - b[2] * 0.5, b[1] - b[3] * 0.5, b[2], b[3]), "node": board, "on": false})
+
+
+# --- Where he can walk --------------------------------------------------------------------------------------------------------
+
+## The height of the walk at a point, NAN where there is none (or a crate stands on it).
+func walk_y(x: float, z: float) -> float:
+	for p in _pieces:
+		var r: Rect2 = p.rect
+		if r.grow(0.03).has_point(Vector2(x, z)):   # a hair over, or he sticks in the seam between two pieces
+			return lerpf(p.back, p.front, clampf((z - r.position.y) / r.size.y, 0.0, 1.0))
+	return NAN
+
+
+func can_stand(x: float, z: float) -> bool:
+	for c: Array in _spec.crates:
+		if absf(x - c[0]) < 0.85 and absf(z - c[1]) < 0.85:
+			return false
+	return not is_nan(walk_y(x, z))
+
+
+func _on_walk(p: Array) -> Vector3:
+	return Vector3(p[0], walk_y(p[0], p[1]), p[1])
+
+
+func _make_grid() -> void:
+	_grid.clear()
+	_grid.region = Rect2i(-24, -20, 49, 37)
+	_grid.cell_size = Vector2(0.5, 0.5)
+	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_grid.update()
+	for x in range(-24, 25):
+		for z in range(-20, 17):
+			var id := Vector2i(x, z)
+			_grid.set_point_solid(id, not can_stand(x * 0.5, z * 0.5))
+			for b: Array in _spec.bells:   # everyone who lives here steps round the bells
+				if absf(x * 0.5 - b[0]) < b[2] * 0.5 + 0.3 and absf(z * 0.5 - b[1]) < b[3] * 0.5 + 0.3:
+					_grid.set_point_weight_scale(id, 30.0)
+
+
+func route(from: Vector3, to: Vector3) -> PackedVector2Array:
+	return _grid.get_point_path(_cell(from), _cell(to), true)
+
+
+func _cell(p: Vector3) -> Vector2i:
+	var best := Vector2i(roundi(p.x * 2.0), roundi(p.z * 2.0)).clamp(Vector2i(-24, -20), Vector2i(24, 16))
+	if not _grid.is_point_solid(best):
+		return best
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var near := (best + Vector2i(dx, dz)).clamp(Vector2i(-24, -20), Vector2i(24, 16))
+			if not _grid.is_point_solid(near):
+				return near
+	return best
+
+
+# --- Lights and people --------------------------------------------------------------------------------------------------------
+
+func _add_light(l: Dictionary) -> void:
+	var cone := MeshInstance3D.new()
+	cone.mesh = ImmediateMesh.new()
+	var mat := _glow(Color.WHITE, true)
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cone.material_override = mat
+	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_set.add_child(cone)
+	var at := _on_walk(l.path[0])
+	lights.append({"path": l.path, "i": 0, "step": 1, "wait": float(l.hold), "speed": l.speed, "hold": l.hold, "r": l.r, "at": at, "state": "beat", "t": 0.0,
+			"to": at, "ring": _part(_set, _ring_mesh(l.r, 0.07), at, _glow(LIT)), "cone": cone, "from": Vector3(at.x * 0.5, LAMP.y, LAMP.z)})
+
+
+func _add_guard(g: Dictionary) -> void:
+	var at := _on_walk(g.path[0])
+	var body := _creature("frog", g.skin, 1.45, at, float(g.get("face", 0.0)), func(f: KitCreature) -> void:
+		f.action = "idle"
+		f.walking = true)
+	var half: float = g.get("half", SIGHT_HALF)
+	var fan := MeshInstance3D.new()
+	var im := ImmediateMesh.new()
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in 10:
+		for v: Array in [[0.0, k], [SIGHT, k + 1], [SIGHT, k]]:
+			var a := lerpf(-half, half, float(v[1]) / 10.0)
+			im.surface_set_color(Color(1, 1, 1, 0.5 if v[0] == 0.0 else 0.16))
+			im.surface_add_vertex(Vector3(sin(a) * float(v[0]), 0.09, cos(a) * float(v[0])))
+	im.surface_end()
+	fan.mesh = im
+	var mat := _glow(WATCH, true)
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	fan.material_override = mat
+	fan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_set.add_child(fan)
+	guards.append({"path": g.path, "i": 0, "step": 1, "wait": float(g.hold), "speed": g.speed, "hold": g.hold, "at": at, "yaw": float(g.get("face", 0.0)), "half": half,
+			"face": g.get("face", 0.0), "state": "beat", "t": 0.0, "to": at, "way": PackedVector2Array(), "body": body, "fan": fan, "mat": mat, "clip": ""})
+
+
+## One step of a light: along its path, or to a noise and back. Changes only `l`.
+func _tick_light(l: Dictionary, delta: float) -> void:
+	l.t += delta
+	match String(l.state):
+		"hear":   # a moment before it swings round, so whoever made the noise can get clear
+			if l.t >= 0.6:
+				l.state = "go"
+		"go":
+			if _slide(l, l.to, 7.0 * delta):
+				l.state = "look"
+				l.t = 0.0
+		"look":
+			if l.t >= look_seconds:
+				l.state = "beat"
+				l.wait = 0.0
+		"beat":
+			if l.wait > 0.0:
+				l.wait -= delta * pace
+			elif _slide(l, _on_walk(l.path[l.i]), float(l.speed) * pace * delta):
+				_next_point(l)
+
+
+func _slide(l: Dictionary, to: Vector3, step: float) -> bool:
+	var flat := Vector2(l.at.x, l.at.z).move_toward(Vector2(to.x, to.z), step)
+	var y := walk_y(flat.x, flat.y)
+	l.at = Vector3(flat.x, move_toward(l.at.y, to.y if is_nan(y) else y, step * 2.0), flat.y)
+	return flat.distance_to(Vector2(to.x, to.z)) < 0.02
+
+
+## There and back along the path.
+func _next_point(m: Dictionary) -> void:
+	m.wait = float(m.hold)
+	var n: int = (m.path as Array).size()
+	if n < 2:
+		return
+	if m.i + m.step < 0 or m.i + m.step >= n:
+		m.step = -m.step
+	m.i += m.step
+
+
+## One step of a person: the same, on foot. Changes only `g`.
+func _tick_guard(g: Dictionary, delta: float) -> void:
+	g.t += delta
+	match String(g.state):
+		"hear":
+			_turn(g, g.to, delta)
+			if g.t >= 0.8:
+				g.state = "go"
+				g.way = route(g.at, g.to)
+		"go":
+			if _walk(g, delta * 1.25):
+				g.state = "look"
+				g.t = 0.0
+		"look":   # nose down over it, then a look about at the last
+			if g.t >= look_seconds:
+				g.state = "beat"
+				g.wait = 0.0
+				g.way = PackedVector2Array()
+		"beat":
+			var to := _on_walk(g.path[g.i])
+			if Vector2(g.at.x - to.x, g.at.z - to.z).length() < 0.35:
+				if (g.path as Array).size() == 1:
+					g.yaw = rotate_toward(g.yaw, float(g.face), 4.0 * delta)
+				elif g.wait > 0.0:
+					g.wait -= delta * pace
+				else:
+					_next_point(g)
+					g.way = PackedVector2Array()
+			else:
+				if (g.way as PackedVector2Array).is_empty():
+					g.way = route(g.at, to)
+				_walk(g, delta)
+
+
+func _walk(g: Dictionary, delta: float) -> bool:
+	var way: PackedVector2Array = g.way
+	if way.is_empty():
+		return true
+	var next := way[0]
+	var here := Vector2(g.at.x, g.at.z)
+	_turn(g, Vector3(next.x, 0, next.y), delta)
+	here = here.move_toward(next, float(g.speed) * pace * delta)
+	var y := walk_y(here.x, here.y)
+	g.at = Vector3(here.x, g.at.y if is_nan(y) else y, here.y)
+	if here.distance_to(next) < 0.05:
+		way.remove_at(0)
+		g.way = way
+	return way.is_empty()
+
+
+func _turn(g: Dictionary, to: Vector3, delta: float) -> void:
+	var d := Vector2(to.x - g.at.x, to.z - g.at.z)
+	if d.length() > 0.05:
+		g.yaw = rotate_toward(g.yaw, atan2(d.x, d.y), 6.0 * delta)
+
+
+## How fast the ring fills for somebody standing at `at`, in rings a second (0: nobody sees him).
+func sight_of(at: Vector3, of_lights: Array[Dictionary], of_guards: Array[Dictionary]) -> float:
+	if _in_house(at) >= 0:
+		return 0.0
+	var rate := 0.0
+	for l in of_lights:
+		if absf(l.at.y - at.y) < 1.2 and Vector2(l.at.x - at.x, l.at.z - at.z).length() < float(l.r):
+			rate = maxf(rate, 1.0 / light_seconds)
+	for g in of_guards:
+		if absf(g.at.y - at.y) > 1.0:
+			continue
+		var d := Vector2(at.x - g.at.x, at.z - g.at.z)
+		var near := d.length() < 0.7   # he walked into them
+		if not near and (d.length() > SIGHT or absf(angle_difference(g.yaw, atan2(d.x, d.y))) > float(g.half) or _behind_crate(g.at, at)):
+			continue
+		if g.state == "look" and not near:   # nose down, eyes watering
+			continue
+		rate = maxf(rate, lerpf(3.0, 0.7, clampf(d.length() / SIGHT, 0.0, 1.0)) / gaze_seconds)
+	return rate
+
+
+func _behind_crate(from: Vector3, to: Vector3) -> bool:
+	for c: Array in _spec.crates:
+		var box := Rect2(c[0] - 0.55, c[1] - 0.55, 1.1, 1.1)
+		for k in range(1, 12):
+			var p := from.lerp(to, k / 12.0)
+			if box.has_point(Vector2(p.x, p.z)):
+				return true
+	return false
+
+
+func _in_house(at: Vector3) -> int:
+	for i in (_spec.houses as Array).size():
+		var h: Array = _spec.houses[i]
+		if SneakLevels.nook(h).has_point(Vector2(at.x, at.z)) and at.z < float(SneakLevels.TIER_Z[h[0]][0]) - 0.15:
+			return i
+	return -1
+
+
+## Everything within `reach` goes to look at `at`. Returns how many heard.
+func noise(at: Vector3, reach: float, of_lights: Array[Dictionary], of_guards: Array[Dictionary]) -> int:
+	var heard := 0
+	for m: Dictionary in of_lights + of_guards:
+		if (m.at as Vector3).distance_to(at) <= reach:
+			m.state = "hear"
+			m.t = 0.0
+			m.to = at
+			heard += 1
+	return heard
+
+
+## Nothing leads here but the review list and the debug menu, so the pause menu is the way out.
+func opens_menu() -> bool:
+	return true
+
+
+# --- Playing ------------------------------------------------------------------------------------------------------------------
+
+func _talk() -> void:
+	match _state:
+		"idle":
+			_state = "playing"
+			_say("")
+		"won":
+			carried_down = 0
+			_time = 0.0
+			loot_got.clear()
+			_state = "playing"
+			_say("")
+			open_level(0, false)
+
+
+func _press_event(event: InputEvent) -> void:
+	if event.is_action_pressed("fart") and _state == "playing" and not _busy:
+		_charging = true
+		_held = 0.0
+
+
+func _step(delta: float) -> void:
+	delta = minf(delta, 0.1)
+	_meter.refill_per_second = gas_refill
+	if not _busy:
+		_dark = move_toward(_dark, 0.0, delta * 2.5)
+	var on := _state == "playing" and not _busy
+	if _state in ["idle", "playing"]:
+		for l in lights:
+			_tick_light(l, delta)
+		for g in guards:
+			_tick_guard(g, delta)
+	if on:
+		_time += delta
+		_here += delta
+		_safe = maxf(0.0, _safe - delta)
+		if _charging:
+			_held += delta
+			_gauge.preview_cost = FartMoves.cost(FartMoves.affordable(FartMoves.level_for_hold(_held), _meter))
+			if not autopilot and not Input.is_action_pressed("fart"):
+				_release()
+		else:
+			_meter.tick(delta)
+	_move_pip(delta, on)
+	if on:
+		_touch_things()
+		var rate := 0.0 if _safe > 0.0 else sight_of(pip_at, lights, guards)
+		seen = clampf(seen + (rate if rate > 0.0 else -1.0 / calm_seconds) * delta, 0.0, 1.0)
+		if seen >= 1.0:
+			_caught()
+		elif Vector2(pip_at.x - _spec.goal[0], pip_at.z - _spec.goal[1]).length() < 0.8:
+			_up()
+	_show(delta)
+
+
+func _move_pip(delta: float, on: bool) -> void:
+	_fart_time += delta
+	if _under_arm:
+		pip_play("pip_run", 0.8)
+		return
+	var push := Vector2.ZERO
+	if on:
+		push = _bot(delta) if autopilot else Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var running := push.length() > 0.15
+	if running:
+		var step := push.limit_length(1.0) * pip_speed * (0.35 if _charging else 1.0) * delta
+		if can_stand(pip_at.x + step.x, pip_at.z):
+			pip_at.x += step.x
+		if can_stand(pip_at.x, pip_at.z + step.y):
+			pip_at.z += step.y
+		pip_at.y = walk_y(pip_at.x, pip_at.z)
+		pip_yaw = atan2(push.x, push.y)
+	if _fart_time < (0.2 if running else 0.9):
+		pip_play("pip_fart", 1.3)
+	elif running:
+		pip_play("pip_creep" if push.length() < 0.6 else "pip_run", 0.6 if _charging else 1.1)
+	else:
+		pip_play("pip_idle")
+	var k := clampf(_held / float(FartMoves.INFO[FartMoves.Level.MEGA].hold), 0.0, 1.0) if _charging else 0.0
+	pip_tall = 1.0 - 0.14 * k
+	pip_lean = _rng.randf_range(-1, 1) * (0.015 + 0.05 * k) if _charging else 0.0
+
+
+func _touch_things() -> void:
+	var inside := _in_house(pip_at)
+	hidden = inside >= 0
+	if inside >= 0 and inside != _house_in:
+		_popup(_spec.houses[inside][2], pip_at + Vector3(0, 2.6, 0), HID, 2.2)
+	_house_in = inside
+	for g in _loot:
+		if not g.held and (g.at as Vector3).distance_to(pip_at) < 0.8:
+			g.held = true
+			(g.node as Node3D).visible = false
+			_burst(pip_at + Vector3(0, 0.8, 0), Color(0.5, 1.0, 0.75))
+			_popup("Shiny!", over_pip(1.7), Color(0.5, 1.0, 0.75))
+	for b in _bells:
+		var on := (b.rect as Rect2).has_point(Vector2(pip_at.x, pip_at.z)) and absf(pip_at.y - (b.node as Node3D).position.y) < 0.5
+		if on and not b.on:
+			_play(preload("res://assets/minigames/hello_snap/hellsbells.ogg"), 1.6, -8.0, 0.0, 0.9)
+			_shockwave(pip_at + Vector3(0, 0.12, 0), GOLD, BELL_REACH, 0.5)
+			_popup("JINGLE!", over_pip(1.7), GOLD)
+			_heard(noise(pip_at, BELL_REACH, lights, guards))
+		b.on = on
+
+
+func _release() -> void:
+	_charging = false
+	_gauge.preview_cost = 0.0
+	var how := FartMoves.affordable(FartMoves.level_for_hold(_held), _meter)
+	if how == FartMoves.Level.DUD:
+		_gauge.flash_dry()
+		_popup("pfft...", over_pip(), FartMoves.colour(how))
+		return
+	_meter.spend(FartMoves.cost(how))
+	var power := FartMoves.power(how)
+	_fart_time = 0.0
+	pip_fart_again()
+	var behind := Vector3(-sin(pip_yaw), 0, -cos(pip_yaw))
+	_puff(pip_at + Vector3(0, 0.45, 0) + behind * 0.25, behind, power)
+	_shockwave(pip_at + Vector3(0, 0.12, 0), FartMoves.colour(how), HEAR[how], 0.35 + 0.3 * power)
+	_fart_sound(lerpf(1.3, 0.75, power) * _rng.randf_range(0.95, 1.05), lerpf(-8.0, 2.0, power))
+	if rumble > 0.0:
+		Feel.vibrate(0.5 * rumble * power, rumble * power, 0.1 + 0.3 * power)
+	_popup(FartMoves.fart_name(how) + "!", over_pip(1.7), FartMoves.colour(how))
+	_heard(noise(pip_at, HEAR[how], lights, guards))
+
+
+## Whoever is on foot and heard says so.
+func _heard(_count: int) -> void:
+	for g in guards:
+		if g.state == "hear" and g.t == 0.0:
+			_popup(HUH_WORDS[_rng.randi() % HUH_WORDS.size()], g.at + Vector3(0, 2.2, 0), WATCH.lightened(0.5), 1.6)
+
+
+# --- Up a level, and down one -------------------------------------------------------------------------------------------------
+
+func _up() -> void:
+	for g in _loot:
+		if g.held:
+			loot_got["%d:%d" % [level, g.i]] = true
+	if level == SneakLevels.LEVELS.size() - 1:
+		_state = "won"
+		_charging = false
+		GameState.set_flag(_done_flag)
+		_burst(over_pip(1.0), GOLD, 40, 6.0)
+		_say("The stash!")
+		return
+	_busy = true
+	_charging = false
+	await _fade(1.0)
+	if _state == "leaving":
+		return
+	open_level(level + 1, false)
+	_busy = false
+
+
+func _fade(to: float) -> void:
+	var tw := create_tween()
+	tw.tween_property(self, "_dark", to, 0.35)
+	await tw.finished
+
+
+## Under somebody's arm, down one level (the first level only has its own start), politely.
+func _caught() -> void:
+	_busy = true
+	_charging = false
+	_gauge.preview_cost = 0.0
+	carried_down += 1
+	Feel.vibrate(0.3 * rumble, 0.5 * rumble, 0.2)
+	_shockwave(pip_at + Vector3(0, 0.12, 0), WATCH, 2.0, 0.4)
+	var side := 1.0 if pip_at.x < 0.0 else -1.0
+	pip_yaw = side * PI / 2
+	_carrier.visible = true
+	_carrier.position = pip_at + Vector3(side * 1.0, 0, 0)
+	_carrier.rotation.y = -side * PI / 2
+	_carrier.play_clip("bow", 1.6)
+	var says: String = CAUGHT_WORDS[_rng.randi() % CAUGHT_WORDS.size()]
+	_popup(says, pip_at + Vector3(0, 2.7, 0), Color.WHITE, 2.4)
+	_voice.say("frog", says)
+	await get_tree().create_timer(1.1).timeout
+	_under_arm = true
+	_carrier.play_clip("walk", 1.3)
+	await _carry(pip_at.x - side * 0.4, pip_at.x - side * 0.4 + side * 4.0, pip_at.y, pip_at.z, true)
+	if _state == "leaving":
+		return
+	var down := maxi(level - 1, 0)
+	open_level(down, down < level)
+	var there := pip_at
+	seen = 0.0
+	_safe = 60.0
+	await _carry(there.x - 3.2, there.x, there.y, there.z, false)
+	if _state == "leaving":
+		return
+	_under_arm = false
+	pip_at = there
+	pip_yaw = PI / 2
+	_carrier.play_clip("bow", 1.4)
+	_popup(DOWN_WORDS[_rng.randi() % DOWN_WORDS.size()], there + Vector3(0, 2.7, 0), Color.WHITE, 2.2)
+	_safe = 1.8
+	_busy = false
+	var tw := create_tween()
+	tw.tween_interval(1.4)
+	tw.tween_property(_carrier, "scale", Vector3.ONE * 0.01, 0.25)
+	tw.tween_callback(func() -> void:
+		_carrier.scale = Vector3.ONE
+		_carrier.visible = _busy)
+
+
+## Walks him along x with Pip under the arm, fading out at the end or in at the start.
+func _carry(from: float, to: float, y: float, z: float, out: bool) -> void:
+	var seconds := 1.4
+	var yaw := PI / 2 if to > from else -PI / 2
+	_carrier.rotation.y = yaw
+	var tw := create_tween().set_parallel()
+	tw.tween_method(func(k: float) -> void:
+		var x := clampf(lerpf(from, to, k), -SneakLevels.HALF, SneakLevels.HALF)
+		_carrier.position = Vector3(x, y, z)
+		pip_yaw = yaw
+		pip_at = Vector3(x, y, z), 0.0, 1.0, seconds)
+	if out:
+		tw.tween_property(self, "_dark", 1.0, 0.45).set_delay(seconds - 0.45)
+	else:
+		tw.tween_property(self, "_dark", 0.0, 0.45)
+	await tw.finished
+
+
+func _pose_pip(delta: float) -> void:
+	if not _under_arm:
+		super(delta)
+		return
+	var ahead := Vector3(sin(pip_yaw), 0, cos(pip_yaw))
+	var arm := pip_at + Vector3(0, 0.8 + 0.05 * sin(_clock * 11.0), 0) - ahead * PIP_TALL * 0.5 + Vector3(0, 0, 0.42)
+	pip.global_position = to_global(arm)
+	pip.global_basis = global_basis * Basis(Vector3.UP, pip_yaw) * Basis(Vector3.RIGHT, PI / 2) * Basis.from_scale(_pip_size)
+
+
+# --- What is seen -------------------------------------------------------------------------------------------------------------
+
+func _show(_delta: float) -> void:
+	for l in lights:
+		(l.ring as Node3D).position = l.at + Vector3(0, 0.12, 0)
+		_draw_cone(l)
+	for g in guards:
+		var body: KitCreature = g.body
+		var bent: float = 0.35 if g.state == "look" else 0.0
+		var moved := body.position.distance_to(g.at) > 0.002
+		body.position = g.at
+		body.rotation = Vector3(bent, g.yaw, 0)
+		var clip := "walk" if moved else ("look_about" if g.state == "hear" else "idle")
+		if clip != g.clip:
+			g.clip = clip
+			body.play_clip(clip)
+		if g.state == "look" and not g.get("sniffed", false):
+			_popup(SNIFF_WORDS[_rng.randi() % SNIFF_WORDS.size()], g.at + Vector3(0, 2.2, 0), WATCH.lightened(0.5), 2.0)
+		g.sniffed = g.state == "look"
+		var fan: MeshInstance3D = g.fan
+		fan.position = g.at
+		fan.rotation.y = g.yaw
+		fan.visible = g.state != "look"
+	for x in _loot:
+		(x.node as Node3D).rotation.y = _clock * 2.0
+	_pip_ring.visible = not _under_arm
+	_reach_ring.visible = _charging and not _busy
+	if _reach_ring.visible:
+		var how := FartMoves.affordable(FartMoves.level_for_hold(_held), _meter)
+		var r: float = HEAR.get(how, 0.6)
+		_reach_ring.position = pip_at + Vector3(0, 0.12, 0)
+		_reach_ring.scale = Vector3(r, 0.5, r)
+		_reach_mat.albedo_color = Color(FartMoves.colour(how), 0.8)
+	var held := _loot.filter(func(g: Dictionary) -> bool: return g.held).size()
+	_label.text = "Level %d of %d    Shiny things: %d%s    Carried down: %d" % [level + 1, SneakLevels.LEVELS.size(), loot_got.size(), " + %d" % held if held > 0 else "", carried_down]
+
+
+## The beam, from the lamp in the trees to the pool.
+func _draw_cone(l: Dictionary) -> void:
+	var im := (l.cone as MeshInstance3D).mesh as ImmediateMesh
+	im.clear_surfaces()
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var at: Vector3 = l.at + Vector3(0, 0.11, 0)
+	for k in 28:
+		var a := Vector3(cos(TAU * k / 28.0), 0, sin(TAU * k / 28.0)) * float(l.r)
+		var b := Vector3(cos(TAU * (k + 1) / 28.0), 0, sin(TAU * (k + 1) / 28.0)) * float(l.r)
+		im.surface_set_color(Color(LIT, 0.16))
+		im.surface_add_vertex(l.from)
+		im.surface_set_color(Color(LIT, 0.03))
+		im.surface_add_vertex(at + a)
+		im.surface_add_vertex(at + b)
+		im.surface_set_color(Color(LIT, 0.6))   # the pool, bright whatever it falls on
+		im.surface_add_vertex(at)
+		im.surface_add_vertex(at + a)
+		im.surface_add_vertex(at + b)
+	im.surface_end()
+
+
+func _words() -> String:
+	var move := "the stick or D-pad" if _pad else "the arrow keys"
+	match _state:
+		"idle":
+			return "A rough grey test: is sneaking fun? Get to the gold ring at the top of each level.\nMove with %s. Hold %s and let go to fart: everyone goes to look where it was.\nDoorways hide you. Get caught and you're carried down a level, politely.\nThe green shiny things are extra. You drop them if you're caught.\n%s: start%s" \
+					% [move, _button(&"fart"), _button(&"talk"), _leave_words()]
+		"playing":
+			return _spec.hint if _here < 12.0 else ""
+		"won":
+			var all := 0
+			for l in SneakLevels.LEVELS:
+				all += (l.loot as Array).size()
+			return "%d:%02d, carried down %s, %d of %d shiny things.\n(In the real thing it's every letter Spawnbury ever sent him, kept in order.)\n%s: again%s" \
+					% [int(_time) / 60, int(_time) % 60, "once" if carried_down == 1 else _count(carried_down, "time"), loot_got.size(), all, _button(&"talk"), _leave_words()]
+	return ""
+
+
+func _draw_hud() -> void:
+	if _label == null:
+		return
+	_refresh()
+	_draw_plate(Rect2(24.0, 18.0, maxf(580.0, _label.get_minimum_size().x + 48.0), 142.0))
+	if _state == "playing" and not _busy:
+		var at := on_screen(over_pip(1.6))
+		if hidden:
+			_draw_words("hidden", at, 30, HID)
+		elif seen > 0.0:
+			_hud.draw_arc(at, 30.0, 0.0, TAU, 32, INK, 16.0)
+			_hud.draw_arc(at, 30.0, -PI / 2, -PI / 2 + TAU * seen, 32, GOLD.lerp(WATCH, seen), 10.0)
+			_draw_words("!", at + Vector2(0, 13), 38, GOLD.lerp(WATCH, seen))
+		if _charging:
+			var k := clampf(_held / float(FartMoves.INFO[FartMoves.Level.MEGA].hold), 0.0, 1.0)
+			var how := FartMoves.affordable(FartMoves.level_for_hold(_held), _meter)
+			_hud.draw_arc(at, 44.0, -PI / 2, -PI / 2 + TAU * k, 32, FartMoves.colour(how), 8.0)
+		for m: Dictionary in lights + guards:
+			if m.state in ["hear", "go"]:
+				_draw_words("?", on_screen(m.at + Vector3(0, 2.0, 0)), 54, GOLD)
+	if _dark > 0.0:
+		_hud.draw_rect(Rect2(-200, -200, SIZE.x + 400, SIZE.y + 400), Color(0.03, 0.04, 0.07, _dark))
+
+
+# --- The autopilot ------------------------------------------------------------------------------------------------------------
+
+## The first of the bot's stops after the one nearest `p`.
+func _bot_from(p: Array) -> int:
+	var best := 0
+	var gap := INF
+	for i in (_spec.bot as Array).size():
+		var b: Array = _spec.bot[i]
+		if b[0] is float and Vector2(b[0] - p[0], b[1] - p[1]).length() < gap:
+			gap = Vector2(b[0] - p[0], b[1] - p[1]).length()
+			best = i
+	return best
+
+
+## Waits somewhere safe until a dash to the next safe place would work, then makes it.
+func _bot(delta: float) -> Vector2:
+	if _charging:
+		if _held >= float(FartMoves.INFO[_bot_fart].hold) + 0.05:
+			_release()
+		return Vector2.ZERO
+	if not _bot_path.is_empty():
+		var d := _bot_path[0] - Vector2(pip_at.x, pip_at.z)
+		if d.length() < 0.16:
+			_bot_path.remove_at(0)
+			return Vector2.ZERO if _bot_path.is_empty() else _bot(delta)
+		return d.normalized() * minf(1.0, d.length() / (pip_speed * delta))
+	_bot_wait -= delta
+	if _bot_wait > 0.0 or _bot_i >= (_spec.bot as Array).size():
+		return Vector2.ZERO
+	var stop: Array = _spec.bot[_bot_i]
+	if stop[0] is String and stop[0] == "fart":
+		_bot_fart = stop[1]
+		_bot_i += 1
+		_charging = true
+		_held = 0.0
+		return Vector2.ZERO
+	var to := Vector3(stop[-2], 0, stop[-1])
+	var path := route(pip_at, to)
+	if dash_works(path):
+		_bot_path = path
+		_bot_i += 1
+	else:
+		_bot_wait = 0.15
+	return Vector2.ZERO
+
+
+## Runs copies of everybody ahead while he goes along `path`: would he get there, the ring no fuller than `most`?
+func dash_works(path: PackedVector2Array, most := 0.66) -> bool:
+	var ls: Array[Dictionary] = []
+	var gs: Array[Dictionary] = []
+	for l in lights:
+		ls.append(l.duplicate())
+	for g in guards:
+		var copy := g.duplicate()
+		copy.way = (g.way as PackedVector2Array).duplicate()
+		gs.append(copy)
+	var at := Vector2(pip_at.x, pip_at.z)
+	var ring := seen
+	var way := path.duplicate()
+	var extra := 0.0
+	const STEP := 0.05
+	while not way.is_empty() or extra < 0.4:
+		if way.is_empty():
+			extra += STEP
+		var left := pip_speed * STEP * 0.95
+		while left > 0.0 and not way.is_empty():
+			var gap := at.distance_to(way[0])
+			at = at.move_toward(way[0], left)
+			left -= gap
+			if left >= 0.0:
+				way.remove_at(0)
+		for l in ls:
+			_tick_light(l, STEP)
+		for g in gs:
+			_tick_guard(g, STEP)
+		var y := walk_y(at.x, at.y)
+		var rate := sight_of(Vector3(at.x, y, at.y), ls, gs)
+		ring = clampf(ring + (rate if rate > 0.0 else -1.0 / calm_seconds) * STEP, 0.0, 1.0)
+		if ring >= most:
+			return false
+	return true
+
+
+# --- Pictures -----------------------------------------------------------------------------------------------------------------
+
+func _shots(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	await get_tree().create_timer(2.5).timeout
+	await _snap(dir, "card")
+	_talk()
+	for n in SneakLevels.LEVELS.size():
+		open_level(n, false)
+		await get_tree().create_timer(1.5).timeout
+		_safe = 5.0
+		await _snap(dir, "level_%d" % (n + 1))
+	open_level(1, false)
+	pip_at = _on_walk([-7.5, 6.2])
+	_heard(noise(pip_at, 10.5, lights, guards))
+	_burst(pip_at, GOLD)
+	await get_tree().create_timer(0.5).timeout
+	await _snap(dir, "noise")
+	pip_at = _on_walk([-5.5, 3.6])
+	await get_tree().create_timer(2.8).timeout
+	await _snap(dir, "hidden")
+	open_level(1, false)
+	_safe = 0.0
+	pip_at = guards[0].at + Vector3(-3.0, 0, 0)
+	await get_tree().create_timer(0.35).timeout
+	await _snap(dir, "seen")
+	while not _under_arm:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.5).timeout
+	await _snap(dir, "carried")
+	get_tree().quit()
+
+
+func _snap(dir: String, title: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, title])
