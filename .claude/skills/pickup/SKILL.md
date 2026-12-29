@@ -23,7 +23,7 @@ Which account this is: `docs/planning.md`, "Which account am I".
 - **Handoff inbox:** `list_issues` with `team: "THE"`, `label:` `For A` on m35, `For B` on wgv, `For C` on hsm, open states. Each is a request from another account: do it if it's in scope, or say why not on the issue.
 - **Batons:** `list_issues` with `team: "THE"`, `state: "In Progress"`. For each, `list_comments` and find the comment that starts `Baton`. A `Released` comment newer than the claim means it is free now. No baton or claim for 12 hours means the claim has lapsed: say so, and the issue may be picked up after reading what's there.
 - **Owner User:** anything waiting on the user, listed under "Needs you".
-- **Latest roll-up:** `get_status_updates` on the Pip FF7 project; read the newest roll-up first. It says what to start, in order, what waits on the user, and what the last coordinator was keeping track of.
+- **Latest roll-up:** `get_status_updates` on the Pip FF7 project; read the newest roll-up first. It says what to start, in order, what waits on the user, and what the last coordinator was keeping track of. Check its "Only in the old account" list: fetch what was moved, and say under "Needs you" what still waits (`docs/planning.md`, "Nothing left behind").
 
 ## 3b. Polish debt
 `list_issues` with `team: "THE"`, `label: "polish-due"`, open states. List each with its age and its kind; name any
