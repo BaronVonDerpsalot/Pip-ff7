@@ -65,3 +65,17 @@ Which moments and which songs are open. Suggestions, not agreed one by one:
 6. Day 7: Tad goes.
 
 Days 2 and 3 stay small on purpose.
+
+## Looking for Firefly
+Definitely happening (the user, 2026-12-29): a homage to Red Dead Redemption 2's drunken search for Lenny, with Pip looking for
+Firefly. The music is on the private track list (Linear THE-369). Nothing is built.
+
+The working plan is the coordinator's suggestion, open to change:
+- **When:** Gala night, Day 5 (`gala-day.md`). Croaksworth's dance comes first, the sad one, then this.
+- **Why:** both cousins make their own punch and are mortally offended unless Pip toasts with theirs. Nobody has told him it's punch.
+- **It jumps about:** he's dancing, he's crying on an otter, he's in a boat, he's in a different boat.
+- **Talk only says "FIREFLY!",** in new and worse ways. Every other button still works.
+- **Everybody is Firefly:** the heron has tiny wings and a glowing bottom. So does Croaksworth. So does a bin.
+- **He walks like a shopping trolley,** and Christine steers. He can fart, and is surprised every time.
+- **The end:** she has been sitting on his head since the first toast, and has had a lovely evening. He wakes on Tad's floor,
+  next to the bed, with somebody's hat. Tad says nothing and slides over some toast.

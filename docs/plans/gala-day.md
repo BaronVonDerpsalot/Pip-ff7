@@ -19,3 +19,4 @@ Pencilled in by the user on 2026-12-27 (a yes to the shape and the order). A pla
 - **One gala or two.** The Gala is two rival parties on the same night, and Pip must turn up to both (DECISIONS, 2026-12-16). Which game is at whose party isn't decided.
 - **Time of day.** (Agreed 2026-12-28 that the marshmallows are that night's ending at Tad's, on Day 5; the games running through the afternoon is still a proposal: `pilot-mentor.md`, "The seven days".) The marshmallows are at sundown, but the parties are at night. Either the games start in the afternoon, or the marshmallows come between the games and the dancing.
 - **The Archduke dancing to her band** (`district-cinematics.md`, 8) needs a place in the order.
+- **Looking for Firefly**, the drunken search after Croaksworth's dance, is definitely in (the user, 2026-12-29). Its place against the games and the marshmallows isn't settled: `tidesend-districts.md`, "Looking for Firefly".
