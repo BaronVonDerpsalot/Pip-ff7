@@ -64,7 +64,7 @@ func _run() -> void:
 		print(("PASS " if won else "FAIL ") + "%s fought and cleared, health %d" % [f["group"], int(GameState.get_flag("battle_hp", -1))])
 	SaveGame.clear_all()
 	print("PASS all" if bad == 0 else "FAIL %d" % bad)
-	tree.quit(1 if bad > 0 else 0)
+	await preload("res://scratch/road_fights/in3d.gd").stop(1 if bad > 0 else 0)
 
 
 func _snap(dir: String, named: String) -> void:

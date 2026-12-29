@@ -1,0 +1,30 @@
+{
+	"no": 276,
+	"who": "me",
+	"ask": "fights",
+	"hint": "a little film for every fart: which are funny, which drag",
+	"stop": "road",
+	"title": "Every fart is a show",
+	"look": [
+		"Touch the blob ahead, press Y for the fight notes and go to the bottom: \"Farts, to look at\" plays any of them free, even ones Pip hasn't learnt.",
+		"Which make you laugh, and which fall flat?",
+		"They run 4 to 7 seconds. Which would you shorten once you've seen it ten times?",
+		"You never got a blob to chunder: fart on the same one two or three times and it should now."
+	],
+	"card": "THE-390",
+	"added": "2026-12-29",
+	"order": 2,
+	"new": true,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			56,
+			38
+		],
+		"heading": 1.91,
+		"flags": {
+			"firefly_joined": true
+		}
+	}
+}

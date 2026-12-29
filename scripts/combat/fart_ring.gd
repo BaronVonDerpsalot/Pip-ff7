@@ -1,6 +1,6 @@
 class_name FartRing
 extends Node2D
-## The timed tap of a fart (THE-152, docs/plans/battle-design.md, section 7): a ring closes on Pip while he hangs in the air,
+## The timed tap of a fart (THE-152, docs/plans/battle-design.md, section 7): a ring closes on Pip at the big moment of its show,
 ## and the player presses Talk as it meets the one round him. TurnFight adds one, passes the press on, and waits for `done`.
 
 signal done(grade: String)

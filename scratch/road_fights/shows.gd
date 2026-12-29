@@ -135,7 +135,7 @@ func _run() -> void:
 	RenderingServer.render_loop_enabled = true
 	await tree.process_frame
 	print("PASS all" if bad == 0 else "FAIL %d" % bad)
-	tree.quit(bad)
+	await stop(bad)
 
 
 ## Runs `act`, tapping when it is time, and takes a picture every EVERY frames. Gives back the game seconds it took.

@@ -78,7 +78,7 @@
    "what": "Every hit Pip takes fills his LIMIT bar. It's full now, so Bonk has turned into Limit: everything he's been holding in, all at once.",
    "out": "It's worth about four Bonks, and it keeps until you use it."},
   {"id": "tap", "name": "Timing a fart", "kind": "basics",
-   "what": "Pip hangs in the air and a gold ring closes on him. Press Talk (A) as it meets the white one. Bang on, and it's a monster. Miss, and it's a sad little puff for half the damage.",
+   "what": "At the big moment a gold ring closes on Pip. Press Talk (A) as it meets the white one. Bang on, and it's a monster. Miss, and it's a sad little puff for half the damage.",
    "out": "Options has a roomier ring, or none at all."},
   {"id": "first", "name": "Going first", "kind": "basics",
    "what": "Fart just as you touch a foe on the road and Pip gets the first turn. Let one run into his back and it gets the first turn instead.",

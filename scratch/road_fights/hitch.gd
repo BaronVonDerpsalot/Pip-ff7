@@ -101,4 +101,4 @@ func _run() -> void:
 		print("HITCH %-12s %3d frames, middle %4d ms, slowest %s" % [p, t.size(), by[by.size() / 2],
 				", ".join(by.slice(-3).map(func(x: float) -> String: return "%d (frame %d)" % [x, t.find(x)]))])
 	SaveGame.clear_all()
-	tree.quit()
+	await stop(0)

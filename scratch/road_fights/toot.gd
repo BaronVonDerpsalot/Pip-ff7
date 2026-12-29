@@ -136,4 +136,4 @@ func _run() -> void:
 	RenderingServer.render_loop_enabled = true
 	await tree.process_frame
 	print("PASS all" if bad == 0 else "FAIL %d" % bad)
-	tree.quit(bad)
+	await stop(bad)
