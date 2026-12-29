@@ -307,6 +307,8 @@ func test_the_fart_tap() -> void:
 			var t: float = FartRing.MEETS + side * float(go[0])
 			check(FartRing.graded_at(t) == go[1], "%.2f s off is %s" % [side * go[0], FartRing.graded_at(t)])
 			check(FartRing.graded_at(t, true) == go[2], "%.2f s off is %s when roomier" % [side * go[0], FartRing.graded_at(t, true)])
+	Engine.time_scale = 1.0   # the fights before ran fast, and the ring goes by real time
+	await get_tree().process_frame
 	var got: Array[String] = []
 	for press in [true, false]:
 		var ring := FartRing.new()

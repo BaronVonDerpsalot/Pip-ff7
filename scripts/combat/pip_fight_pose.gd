@@ -12,6 +12,7 @@ var braced := false
 var _brace := 0.0
 ## What he holds till told otherwise, for the farts' shows (FartShows): one of the names in `_held_pose`, or none.
 var hold := &""
+var gather := 0.0    ## 0 to 1: everything drawing in before the fart, on top of any of those
 var _held := {}      ## name -> 0 to 1, eased towards while it is `hold`
 var _t := 0.0
 var _move := &""
@@ -52,6 +53,12 @@ func _process_modification() -> void:
 			_turn(sk, "forearm" + side, Vector3.RIGHT, -62.0 * b)
 	for which: StringName in _held:
 		_held_pose(sk, which, smoothstep(0.0, 1.0, _held[which]))
+	if gather > 0.0:
+		if hold not in [&"hang", &"handstand", &"read_cocked"]:
+			_drop(sk, 0.12 * gather)
+		_turn(sk, "spine", Vector3.RIGHT, 13.0 * gather)
+		_turn(sk, "head", Vector3.RIGHT, -17.0 * gather)
+		_arms_out(sk, 20.0 * gather)
 	if _move == &"":
 		return
 	var t := _gone / float(MOVES[_move])
