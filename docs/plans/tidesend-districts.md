@@ -50,3 +50,18 @@ phone, so it is a bigger budget, not an open one.
 ## Order
 The Strand is shaped and built first (it is next in the story, and a beach is the place to get the tide right before five
 other places lean on it). Then a rough test of the sneak, the riskiest idea. The Sunken Quarter comes last.
+
+## A track a day
+Definitely happening (the user, 2026-12-29): Tidesend gets big moments built to proper tracks, about one a day. The scene is
+built to the song, not the song laid over the scene. The tracks are private and listed on the card (Linear THE-369). They never go
+in this repo or in a publicly shared build.
+
+Which moments and which songs are open. Suggestions, not agreed one by one:
+1. Day 1: the mist lifts and Christine sees the town.
+2. Day 4: Tad lets Pip hold the stick. Just sky.
+3. Day 5: Croaksworth alone on the dance floor, dancing to the other party's band.
+4. The Sunken Quarter: the lights come back overhead.
+5. Day 6: the Clog.
+6. Day 7: Tad goes.
+
+Days 2 and 3 stay small on purpose.
