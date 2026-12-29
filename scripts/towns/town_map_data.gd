@@ -6,6 +6,7 @@ extends WorldMapData
 const PAD := 80               ## metres of country drawn round the map's edge
 
 var ground: TownGround
+var town: Node3D              ## the district: its `guide` says where the marks and people are
 var _picture: Texture2D
 var _painted: Image
 
@@ -48,7 +49,24 @@ func discover_at(_p: Vector2) -> String:
 
 
 func quest_markers() -> Array[Dictionary]:
-	return []
+	var guide := _guide()
+	if guide != null:
+		return guide.markers
+	var none: Array[Dictionary] = []
+	return none
+
+
+## The story's people and where they are now: {pos, name}.
+func people() -> Array[Dictionary]:
+	var guide := _guide()
+	if guide != null:
+		return guide.people
+	var none: Array[Dictionary] = []
+	return none
+
+
+func _guide() -> TownGuide:
+	return town.get("guide") as TownGuide if is_instance_valid(town) else null
 
 
 ## The same as a texture, made the first time it is drawn.

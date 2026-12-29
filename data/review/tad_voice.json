@@ -6,15 +6,24 @@
 	"first": 5,
 	"title": "Tad's new voice",
 	"look": [
-		"Talk to Tad. Is it gent B, grizzled enough, and does it still sound like gibberish?",
+		"Tad is by his boat, in front of you. Talk to him. Is it gent B, grizzled enough, and does it still sound like gibberish?",
 		"Keep him talking. Do you hear snippets repeating? Is he too loud or quiet next to Firefly?"
 	],
 	"pr": 863,
 	"card": "THE-375",
 	"added": "2026-12-28",
-	"order": 25,
+	"order": 1,
 	"jump": {
-		"scene": "res://scenes/grey/tidesend.tscn"
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"needs": [
+			"tad_home"
+		],
+		"at": [
+			33,
+			226
+		]
 	},
-	"parked": "waiting on a fix: trigger Tad at his spot"
+	"rev": 2,
+	"new": true,
+	"hint": "he is at his boat now"
 }

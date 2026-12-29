@@ -39,6 +39,7 @@ var _cards_up := true
 var _look_in := 0.0                  ## how far the camera has gone over to whoever is talking
 var _look_at := Transform3D.IDENTITY
 var quest: DivideQuest               ## the Jammed Gate (THE-368)
+var guide: TownGuide                 ## the marks to where the quest wants him, and Firefly's hotter and colder
 var _dark := false                   ## the gate is down and its jars aren't lit yet
 var tune: DivideMusic                ## the song the two banks have half each of (THE-365)
 var race: KartTown                   ## the kart race, its starter and the winner's flags (THE-357)
@@ -66,6 +67,8 @@ func _raise() -> void:
 		_as_he_left_it()
 		tune = DivideMusic.new(self)
 		add_child(tune)
+		guide = TownGuide.new(self, folk, quest)
+		add_child(guide)
 
 
 ## The gate and the water as the quest has them, with no words about it.

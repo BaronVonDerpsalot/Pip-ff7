@@ -1,14 +1,14 @@
 {
 	"no": 247,
 	"ask": "tad",
-	"hint": "no farts or garage row until Tad, then Pip standing to look in the seat",
+	"hint": "both cousins count as met, so their colours can be picked",
 	"who": "me",
 	"stop": "tad",
 	"first": 9,
 	"title": "Tad's second lesson: the seat",
 	"look": [
-		"Go into the garage (the upturned boat). Tad saw you cornering and has done something to your seat: Pip stands beside the kart to look in. Does the scene read?",
-		"Race again for a cousin. The big farts are there now, and the others are at full strength. Does it feel like something Tad gave you?"
+		"Go into the garage (the upturned boat). Tad saw you cornering and has done something to your seat. Does the scene read?",
+		"Race for a cousin: ask the hedgehog with the chequered flag. Their colours are open now. Do the big farts feel like something Tad gave you?"
 	],
 	"card": "THE-359",
 	"added": "2026-12-28",
@@ -42,8 +42,12 @@
 			"tad_garage": true,
 			"tad_seat": false,
 			"tad_hop_at": 1
-		}
+		},
+		"needs": [
+			"tad_home",
+			"cousins_met"
+		]
 	},
-	"rev": 4,
-	"parked": "waiting on a fix: review tool: cannot find the cousins"
+	"rev": 5,
+	"new": true
 }
