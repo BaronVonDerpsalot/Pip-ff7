@@ -432,7 +432,8 @@ Tad: That's step four.
 # --- Day 5: the marshmallows (agreed by the user on 2026-12-28) ---------------------------------------------------------
 
 == dv_tad_marshmallows
-# After the Gala. Tad doesn't say yes at the end, because he never fibs about anything that matters. The next day is the Clog.
+# At sundown, after the heist and BEFORE the Gala (moved 2026-12-29), so the first four lines no longer fit: docs/plans/gala-day.md.
+# Tad doesn't say yes at the end, because he never fibs about anything that matters. The next day is the Clog.
 Pip [happy]: Your cousins said you're crazy.
 Tad: Did they say it nicely?
 Pip [happy]: They both said it at the same time!
@@ -602,7 +603,7 @@ Tad: Was it worth it?
 Firefly: Look at him.
 
 == dv_tad_night_5
-# After the marshmallows, on Gala Day.
+# Late on Gala Day, after the search for Firefly.
 Firefly: He thinks I know the way.
 Tad: Don't you?
 Firefly: I'd never been anywhere. I left everybody I had, to come after him. I'm frightened all day long, Tad. I just say it drily.
