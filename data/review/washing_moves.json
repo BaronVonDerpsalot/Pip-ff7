@@ -1,15 +1,13 @@
 {
 	"parked": "waiting on a fix: the washing stays on Pip instead of sliding through him",
 	"no": 250,
-	"hint": "the washing gives as Pip runs through it",
+	"hint": "does the cloth stay on Pip however long he stands there?",
 	"who": "me",
 	"stop": "divide_town",
 	"title": "Running through the washing",
 	"look": [
-		"Behind the houses below the waterfall there's a line of washing low enough to run through. Does it move like cloth when you go through it?",
-		"Stop under it, then run on. Does it lie over Pip, slide off and swing until it settles?",
-		"Fart beside it. Does it blow about, and is it funny?",
-		"Washing in yards hangs lower now, so that you can reach it. Does it ever get in your way?"
+		"Walk under the line of washing and stand still for a good while, wind and all. Does the cloth stay lying on Pip, and never pass through him?",
+		"Then walk on slowly. Does it slide off the back of his head and swing free?"
 	],
 	"card": "THE-396",
 	"added": "2026-12-28",
@@ -23,5 +21,6 @@
 		"district": "the_divide",
 		"heading": 3.1416,
 		"told": true
-	}
+	},
+	"rev": 2
 }

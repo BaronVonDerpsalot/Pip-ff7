@@ -48,6 +48,35 @@ func test_he_can_stop_under_it() -> void:
 	check(rest > 0.1 and still > 0.1 and absf(float(c["a"]) - still) < 0.01, "it doesn't lie still over him: %.2f, %.2f, %.2f" % [rest, still, c["a"]])
 
 
+func test_it_never_goes_through_him() -> void:
+	for up: float in [1.7, 2.2, 2.6]:
+		for way: float in [1.0, -1.0]:
+			var w := TownWashing.new()
+			var c := _hang(w, up, 1.6)
+			var z := -2.0
+			var deep := 0.0
+			while z < 2.5:   # on by 25 cm at a walk, then he stands there for four seconds
+				for i in 270:
+					if i < 30:
+						z += 0.25 / 30.0
+					w.tick(1.0 / 60.0, Vector3(0, 0, z * way))
+					for k in 41:   # down the cloth: how far inside him is it?
+						var at := Vector2(sin(c["a"]), -cos(c["a"])) * 1.6 * k / 40.0 + Vector2(-z * way, up)
+						deep = maxf(deep, minf(TownWashing.ROUND - absf(at.x), TownWashing.TALL - at.y))
+			check(deep < 0.06, "%.2f m of cloth inside him, hung at %.1f, going %.0f" % [deep, up, way])
+
+
+func test_the_wind_leaves_it_alone_while_it_lies_on_him() -> void:
+	var w := TownWashing.new()
+	var c := _hang(w, 2.2, 1.6)
+	for i in 120:
+		w.tick(1.0 / 60.0, Vector3(0, 0, -1.0 + minf(i * 0.05, 1.0)))
+	check(c["lain"] == 1.0, "a gust can still blow it through him")
+	for i in 900:
+		w.tick(1.0 / 60.0, Vector3(0, 0, 9))
+	check(w.moving() == 0 and c["lain"] == 0.0, "the wind never came back")
+
+
 ## One sheet 2 m wide across the x axis, its rope `up` metres over the ground.
 func _hang(w: TownWashing, up: float, long: float) -> Dictionary:
 	var mm := MultiMesh.new()

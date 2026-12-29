@@ -165,7 +165,7 @@ func _materials() -> void:
 	const SWING := """	float bent = INSTANCE_CUSTOM.w;
 	if (bent != 0.0) {
 		vec3 peg = MODEL_MATRIX[3].xyz + MODEL_MATRIX[0].xyz * (UV.x - 0.5);
-		float beside = (UV.x - COLOR.a) * size.x / 0.6;
+		float beside = (UV.x - COLOR.a) * size.x / 0.8;   // as wide as he is, with his ears
 		bent *= mix(0.45, 1.0, exp(-beside * beside)) * (0.88 + 0.24 * UV.y);
 		vec3 hang = VERTEX - peg;
 		float f = dot(hang, face);
@@ -291,7 +291,7 @@ func _landscape() -> void:
 				if ground.water_at(p) > 0.8:
 					piles.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * 1.35), Vector3(p.x, 0.0, p.y)))
 			s += 5.5
-	_many(houses.mesh("stake"), houses.paint("grey"), piles, 110.0)
+	_many(houses.mesh("stake"), houses.paint("grey"), piles, 0.0)
 	var lights: Array[Transform3D] = []
 	for rock in ground.rocks:
 		for j in rock.jars():
@@ -627,8 +627,8 @@ func _poles() -> void:
 					at.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(tall, tall * _rng.randf_range(0.93, 1.08), tall)), Vector3(p.x, 0.0, p.y)))
 			side = -side
 			s += 5.5
-	placed["stake"] = at.size()
-	_many(houses.mesh("stake"), houses.paint("grey"), at, 110.0)
+	placed["stake"] = at.size()   # never cut off by distance: they stand up out of flat water
+	_many(houses.mesh("stake"), houses.paint("grey"), at, 0.0)
 
 
 func _lilies() -> void:

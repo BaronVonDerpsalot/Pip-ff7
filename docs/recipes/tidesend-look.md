@@ -44,11 +44,13 @@ stands least near by. The big shared blocks keep their own paint.
 
 **Washing is a pendulum, not a cloth sim.** `TownWashing` works out one angle a cloth; the shader (a copy of the landmarks' `cloth.gdshader`, made in `town_dressing.gd`, so the old game's stays as it is) bends the card by it, most
 where Pip is. Lines in yards hang at `IN_YARD`, low enough to run through; those over streets stay out of reach. The small towels modelled into the houses don't move.
+While a cloth lies on Pip the wind in it is turned down (`CALM`): a gust pushes it one way only, and blew it through him. It lets go once the back of his head is out, not the front.
 
 **Light effects are a uniform that is 0 by default.** `TownEffects.add(effect, material, uniform, full)` when the material is made is all it takes: the switches, and `town_dusk.gd`'s evening, then reach it. That is also
 how a shared shader (`pip_toon.gdshader`) can have one without the earlier areas changing.
 
 ## Gotchas
+- **Look at a kit model's `far` mesh before trusting it.** Thinning it out can drop a whole part: the three cypresses had no trunk beyond 45 m, so `PlankHouses` uses their near mesh at every distance. `scratch/divide_richer/views.tscn -- --only=swap` shows each tree near and far.
 - **Work on another thread reads copies.** The floating paths change their own dictionaries with the tide, so grass cells take what they need of `ways` and `houses` before they start.
 - **New luck in an old builder moves the whole town.** `_age` has a dice of its own, seeded by place: one more roll of `_rng` would re-lay every house after it.
 - **A picture tuned dark shader by shader goes white in sum.** The fall's streaks, lumps and light all add up: tune them together, on a picture.

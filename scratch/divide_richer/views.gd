@@ -10,7 +10,7 @@ const VIEWS := [
 	["walk1", Vector2(150, 90), 2.2], ["walk2", Vector2(143, 95), 2.2], ["houses", Vector3(139, 9, 118), Vector3(160, 1, 100)], ["houses2", Vector3(172, 9, 118), Vector3(186, 2, 96)],
 	["pond", Vector3(170, 3.4, 81), Vector3(170, 0.6, 72)], ["pool", Vector3(114, 4.2, 15), Vector3(119, 0.9, 8)], ["leaves", Vector2(0, 0), 0.0],
 	["cave_in", Vector2(1, 0), 0.0], ["cave_mid", Vector2(2, 0), 0.0], ["cave_out", Vector2(3, 0), 0.0], ["face", Vector2(0, 0), 0.0], ["pip", Vector2(1, 0), 0.0], ["washing", Vector2(2, 0), 0.0],
-	["trees", Vector3(150, 9, 95), Vector3(120, 4, 200)]]
+	["bank", Vector3(120, 5, 178), Vector3(120, 4, 60)], ["bank_near", Vector3(120, 5, 140), Vector3(120, 4, 40)], ["trees", Vector3(150, 9, 95), Vector3(120, 4, 200)]]
 
 var light := ""
 
@@ -27,6 +27,8 @@ func _raise() -> void:
 		if a.begins_with("--off="):
 			for effect in a.trim_prefix("--off=").split(","):
 				TownEffects.switch(effect, false)
+		if a == "--low":
+			Quality.set_tier(Quality.Tier.LOW)
 		if a.begins_with("--light="):
 			light = a.trim_prefix("--light=")
 	_go.call_deferred(out, only)
@@ -36,6 +38,12 @@ func _go(out: String, only: PackedStringArray) -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	RenderingServer.render_loop_enabled = false   # needs --fixed-fps: only the frames that are kept are drawn
 	await _settle()
+	if OS.get_cmdline_user_args().has("--cut"):   # the posts by the water as they were, gone beyond 110 m
+		for g: MultiMeshInstance3D in dressing.find_children("*", "MultiMeshInstance3D", true, false):
+			if g.multimesh.mesh == dressing.houses.mesh("stake"):
+				g.visibility_range_end = 110.0 * Quality.reach() + TownDressing.CELL * 0.5
+	if OS.get_cmdline_user_args().has("--pops"):
+		_pops()
 	if light != "":
 		var d := TownDusk.new(self)
 		add_child(d)
@@ -50,6 +58,29 @@ func _go(out: String, only: PackedStringArray) -> void:
 				print("SIGN %d %s '%s' %s" % [views.size() - 1, l.font.get_font_name() if l.font != null else "-", l.text.left(30).replace("\n", " "), l.is_visible_in_tree()])
 	if only.has("swing"):
 		await _swing(out)
+	if only.has("under"):
+		await _swing(out, true)
+	if only.has("swap"):   # each kind of tree at the distance where the plain one takes over: the near one, then the far one
+		set_process(false)
+		set_physics_process(false)
+		var done := {}
+		for n: Node in houses_in(dressing.houses):
+			var model := String(n.get_meta("model", ""))
+			if done.has(model) or not (model.begins_with("cypress") or model.begins_with("moss_oak")):
+				continue
+			done[model] = true
+			var t := n as Node3D
+			for far: bool in [false, true]:
+				for i in 3:
+					var part := t.get_child(i) as MeshInstance3D
+					part.visibility_range_begin = 0.0
+					part.visibility_range_end = 0.0
+					part.visible = far == (i == 2)
+				cam.look_at_from_position(t.position + Vector3(0, 9, 24), t.position + Vector3(0, 6, 0))
+				dressing.tick(0.5)
+				RenderingServer.render_loop_enabled = true
+				await _snap(out, "swap_%s_%s" % [model, "far" if far else "near"])
+				RenderingServer.render_loop_enabled = false
 	for v: Array in views:
 		if not only.is_empty() and not only.has(v[0]) and not only.has(String(v[0]).rstrip("0123456789")):
 			continue
@@ -103,7 +134,8 @@ func _go(out: String, only: PackedStringArray) -> void:
 
 
 ## Pip through one sheet of washing, seen from the side: twelve pictures, a tenth of a second apart. And how many in the town he can reach.
-func _swing(out: String) -> void:
+## `stay`: he stops under it instead, and the pictures are two seconds apart, so that every gust gets its go at him.
+func _swing(out: String, stay := false) -> void:
 	var best := {}
 	var low := 0
 	var all := 0
@@ -127,14 +159,42 @@ func _swing(out: String) -> void:
 	set_physics_process(false)
 	var face: Vector3 = best["face"]
 	var top: Vector3 = best["top"]
-	for i in 108:
-		var p := top + face * (-1.0 + i * 0.05)
+	for i in (1440 if stay else 108):
+		var p := top + face * (minf(-1.0 + i * 0.05, 0.25 if i < 720 else 0.7) if stay else -1.0 + i * 0.05)
 		pip.position = Vector3(p.x, ground.stand(Vector2(p.x, p.z), 0.5), p.z)
 		pip.look.rotation.y = atan2(face.x, face.z)
 		dressing.washing.tick(1.0 / 60.0, pip.position)
-		if i % 9 == 0:
+		if i % (120 if stay else 9) == 0:
 			cam.look_at_from_position(top + (best["across"] as Vector3) * 3.4 + face * 1.2 + Vector3(0, -0.5, 0), top + Vector3(0, -1.0, 0))
 			dressing.tick(0.5)
 			RenderingServer.render_loop_enabled = true
-			await _snap(out, "swing%02d" % (i / 9))
+			await _snap(out, ("under%02d" if stay else "swing%02d") % (i / (120 if stay else 9)))
 			RenderingServer.render_loop_enabled = false
+
+
+## What comes out of nothing as he nears it: all that is cut off by distance and has no plainer stand-in, the ones that are tallest on the screen as they appear first.
+func _pops() -> void:
+	var seen := {}
+	for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		if g.visibility_range_end <= 0.0 or not g.is_visible_in_tree():
+			continue
+		var tall := g.get_aabb().size.y
+		var what := "?"
+		if g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null and (g as MultiMeshInstance3D).multimesh.mesh != null:
+			tall = (g as MultiMeshInstance3D).multimesh.mesh.get_aabb().size.y
+			what = (g as MultiMeshInstance3D).multimesh.mesh.resource_path.get_file()
+		elif g is MeshInstance3D:
+			what = (g as MeshInstance3D).mesh.resource_path.get_file()
+		var up: Node = g.get_parent()
+		var k := "%s < %s %s, %s, to %.0f m, %.1f tall" % [g.get_class(), up.get_class(), up.get_meta("model", ""), what, g.visibility_range_end, tall]
+		if not seen.has(k):
+			seen[k] = [tall / g.visibility_range_end, 0, g.global_position.round()]
+		seen[k][1] += 1
+	var order := seen.keys()
+	order.sort_custom(func(a: String, b: String) -> bool: return seen[a][0] > seen[b][0])
+	for k: String in order.slice(0, 70):
+		print("POP %.3f x%d %s %s" % [seen[k][0], seen[k][1], k, seen[k][2]])
+
+
+func houses_in(of: Node) -> Array[Node]:
+	return of.get_children().filter(func(n: Node) -> bool: return n.has_meta("model"))

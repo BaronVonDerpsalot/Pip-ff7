@@ -560,6 +560,8 @@ func _made(model: String, skin: String) -> Node3D:
 		var set_of: Array[Mesh] = []
 		for part: String in ["fill", "ink", "far"]:
 			set_of.append((scene.get_node(part) as MeshInstance3D).mesh)
+		if model.begins_with("cypress"):   # making its far one lost the whole trunk, and it popped in as he came near
+			set_of[2] = set_of[0]
 		_meshes[model] = set_of
 		scene.free()
 	var whole := Node3D.new()
