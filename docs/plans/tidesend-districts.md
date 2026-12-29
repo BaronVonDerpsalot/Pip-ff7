@@ -28,12 +28,12 @@ The user's idea ("monkey island esque"); the details are the coordinator's, agre
 
 ## Cypress Banks: the sneak
 The user's idea; the details are the coordinator's, agreed.
-- One of the cousins greedily guards a stash, with spotlights and traps. **Which cousin is still open.**
+- One of the cousins greedily guards a stash, with spotlights and traps. **Croaksworth is the one** (the user, 2026-12-29).
 - The camera pulls out to a fixed angle so timing can be got right. Each level up the trees is its own scene, and people's
   houses are hiding places.
 - Short and forgiving: caught, Pip is politely carried back down one level under somebody's arm. Farts work as decoys.
 - Some good loot sits off the safe route, where getting it costs unnecessary risk.
-- The stash isn't gold. It is every letter the other cousin ever sent, kept in order. Both would rather die than have it known.
+- The stash isn't gold. It is every letter Spawnbury ever sent him, kept in order. Both would rather die than have it known.
 
 ## Sunken Quarter: four set pieces and nothing else
 Beautiful first, with sad and spooky in it, and one intensely beautiful, hopeful moment. No quest marker and no jokes for a
