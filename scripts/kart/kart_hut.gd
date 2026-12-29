@@ -7,6 +7,7 @@ const LONG := 11.0           ## metres, bow to stern
 const WIDE := 5.6
 const TALL := 3.5
 const WINDOW := Vector3(-3.4, 1.95, WIDE * 0.5 - 0.42)
+const DOORWAY := Vector3(-0.6, 0.0, WIDE * 0.5 - 0.55)   ## just inside the porch, out of sight
 const HULL := Color("8d5a45")
 const HULL_2 := Color("a06b50")
 

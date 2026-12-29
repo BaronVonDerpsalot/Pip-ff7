@@ -62,7 +62,7 @@ Settled with the user on 2026-12-28. The picture is a flat sketch for shape and 
 - ✓ **His soft spot: he followed it once, got as far as Lowmere, and turned back.** He was frightened, and he's never told anyone. The map in his hut has one corner folded under. Ask about it and he offers you lemonade.
 
 ## The seven days
-✓ The user wants him in it more often: "I want Christine to feel him, and to love him." ✓ Tidesend is split into days by its main quests, and the story decides how many each day gets: one each at first, two or three in the middle, Gala Day to itself, and one big thing on the last day, with no supper after it.
+✓ The user wants him in it more often: "I want Christine to feel him, and to love him." ✓ Tidesend is split into days by its main quests, and the story decides how many each day gets: one each at first, two or three in the middle, Gala Day to itself (since 2026-12-29 it starts with the heist), and one big thing on the last day, with no supper after it.
 
 ✓ **Which quests go where** ("Perfect ordering!", 2026-12-28). Everything in this table is on the main path, and works even if she has never stopped to talk to him.
 
@@ -72,7 +72,7 @@ Settled with the user on 2026-12-28. The picture is a flat sketch for shape and 
 | 2. The bed | The beached barge | At home, with the plane in bits | Supper, a story, and Pip tries the bed. |
 | 3. Splashing about | The drowned huts, and Pip's first race | Builds the kart with him, and cheers for everybody | Pip tells the story this time. It's about the race, and it gets bigger as it goes. |
 | 4. Up in the air | The stilt-lickers, and waking Lodgemoor | Flies Pip to the Sluice Works, and lets him hold the stick | ✓ Pip breaks the lamp, and learns what you do about it: say so, say sorry, and get the glue. |
-| 5. Gala Day | The Court Gala | On the mud, halfway between the two parties | Marshmallows outside the boat. He nearly tells Pip about the folded corner. |
+| 5. Gala Day | The heist at Croaksworth's (added 2026-12-29), then the Court Gala | On the mud, halfway between the two parties | Marshmallows outside the boat. He nearly tells Pip about the folded corner. |
 | 6. The Clog | The Clog | Breaks his wing | Tad is in Pip's bed, with his feet sticking out of the end. Pip is on the floor next to him. "You've got a bed." / "You're IN it." |
 | 7. The goodbye | Mending the plane, and making the runway | Sends him off | No supper, and nobody to go home to. Firefly pulls the flight jacket over Pip, and doesn't say a word. ✓ Pip tells her he's got the door. |
 
@@ -84,7 +84,7 @@ Settled with the user on 2026-12-28. The picture is a flat sketch for shape and 
 - ✓ **A day ends when Pip goes home to bed, never on a clock.** Finishing the day's main quests makes home available, and she goes when she's ready.
 - **New: the lamp in Tad's window tells her.** The light moves on a little with each quest, the way it already does in Wickwater, and after the last one it's evening and the lamp is lit.
 - **New: the next main quest opens in the morning,** so she can't miss a night by accident.
-- **New: two quests on one day can be done in either order.** The halfway path, the Floating Market, Cypress Banks and any more races fit on any day. The Sunken Quarter opens once the bell turns the tide, from Day 4 (2026-12-29, `tidesend-districts.md`).
+- **New: two quests on one day can be done in either order.** The halfway path, the Floating Market, Cypress Banks (except the heist, Day 5) and any more races fit on any day. The Sunken Quarter opens once the bell turns the tide, from Day 4 (2026-12-29, `tidesend-districts.md`).
 - **New: each night is about a minute,** and Pip can come back and rest his eyes at any other time.
 
 ### Two things this changes

@@ -6,6 +6,7 @@ uniform vec2 texel;
 uniform float fade = 1.0;
 uniform float floor_y = -1000.0;   // a fight's: it thins out towards the ground here, so the ground doesn't cut it off in a line
 uniform float big = 1.0;   // beside the everyday fart
+uniform vec3 rim_tint = vec3(0.35, 0.45, 0.15);   // on the curls: the murk's is purple
 
 varying float world_y;
 
@@ -23,7 +24,7 @@ void fragment() {
 	float rim = clamp(length(vec2(gx, gy)) * 4.0, 0.0, 1.0);
 	vec3 hue = c / max(d, 0.001);
 	// soft body, brighter curling edges
-	vec3 col = hue * mix(0.55, 1.0, clamp(d, 0.0, 1.0)) + rim * vec3(0.35, 0.45, 0.15);
+	vec3 col = hue * mix(0.55, 1.0, clamp(d, 0.0, 1.0)) + rim * rim_tint;
 	float edge = 1.0 - smoothstep(0.32, 0.5, distance(UV, vec2(0.5)));
 	ALBEDO = pow(max(col, vec3(0.0)), vec3(1.6));   // the dye is picture colour; ALBEDO is linear
 	ALPHA = clamp(sqrt(smoothstep(0.0, 0.5, d)) * 0.8 + rim * 0.3, 0.0, 0.9) * edge * fade * smoothstep(floor_y, floor_y + 0.55, world_y);

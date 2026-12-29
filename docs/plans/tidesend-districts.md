@@ -12,7 +12,7 @@ Each district has one thing you can only do there.
 | Bell Tower Quay | Day 4, the stilt-lickers | **Climbs,** and rings the bell that turns the tide |
 | Sluice Works | Day 4, Lodgemoor, then the Clog | **Breaks the plumbing:** big wheels, big water, one furious old beaver. Only reachable in Tad's plane |
 | Floating Market | Any day | **Haggles by insult.** It drifts with the tide, and the shop you want is always on the other boat |
-| Cypress Banks | Any day | **Sneaks** past a cousin's traps, up the trees |
+| Cypress Banks | Any day; the heist is Day 5 | **Sneaks** past a cousin's traps, up the trees |
 | Sunken Quarter | From Day 4, low tide only | **Explores quietly** |
 
 ## The bell and the tide
@@ -31,9 +31,37 @@ The user's idea; the details are the coordinator's, agreed.
 - One of the cousins greedily guards a stash, with spotlights and traps. **Croaksworth is the one** (the user, 2026-12-29).
 - The camera pulls out to a fixed angle so timing can be got right. Each level up the trees is its own scene, and people's
   houses are hiding places.
-- Short and forgiving: caught, Pip is politely carried back down one level under somebody's arm. Farts work as decoys.
+- Forgiving: caught, Pip is politely carried back down one level under somebody's arm. Farts work as decoys.
 - Some good loot sits off the safe route, where getting it costs unnecessary risk.
 - The stash isn't gold. It is every letter Spawnbury ever sent him, kept in order. Both would rather die than have it known.
+
+### The bigger version: one break-in at Croaksworth's place
+The user (2026-12-29), after playing the first grey test: "I'd love to make it a properly deep game point, rather than just a
+minigame", indoors and outdoors, with closets, manholes and a box. The details are the coordinator's, agreed. How the tests are
+built: `docs/recipes/sneak.md`. Nothing is dressed until the user has judged them.
+- About 20 to 30 minutes, over a few visits. That makes it one of Tidesend's biggest districts, so it stays forgiving.
+- **Outdoors:** the banks and the walkways up the trees, with several ways up. **Indoors:** his house room by room, each with a
+  camera of its own that never moves: the kitchen, the laundry, the long gallery with the squeaky floor, the study with the
+  letters. **Underneath:** manholes and drains join the two, so a drain found outside is a short cut inside.
+- **Every hiding place has a catch.** Closet: completely safe, but he only sees out through the slats, and sometimes somebody is
+  already in there. Manhole: he pops up somewhere else, but the lid clanks. Box: he can walk in it, but has to freeze when
+  somebody looks, and a box that has moved gets a second glance. Farting inside it is a terrible idea.
+- **Distractions:** a fart brings everybody near, a whistle brings only the nearest person, and a pebble is heard where it lands.
+- **The house remembers.** Use the box too often and they start checking boxes. He learns the staff's habits and overhears them,
+  and what they say slowly gives away that the stash is letters.
+- Short cuts he has opened stay open, so being caught still costs little.
+
+### What leads to the heist
+Agreed (the user, 2026-12-29): the story leads here, and the heist is on Day 5, before the Gala, because Pip can't do it drunk
+and the search for Firefly is that night. So getting to the letters is part of the main path. The details are the coordinator's,
+open to change:
+- **Days 2 to 4, hints.** Spawnbury lets slip that Croaksworth has "something of mine" and won't say what. On Day 3 his staff
+  grumble about guarding it. On Day 4 Pip sees searchlights in the trees from Tad's plane. The banks and the drains are open to
+  poke about in, and any short cut opened stays open. Nothing on Day 5 needs her to have done so.
+- **Day 5, before the Gala.** Spawnbury begs Pip to get it back: she is sure Croaksworth will read it out in his toast. His house
+  is busy hanging bunting, and he is in the study practising his dance steps. About 15 minutes.
+- **The find.** Her letters, worn soft from rereading. Pip puts them back and only tells her they're safe.
+- **That night** Croaksworth dances alone to her band, and only Pip knows why. The cousins still never make up.
 
 ## Sunken Quarter: four set pieces and nothing else
 Beautiful first, with sad and spooky in it, and one intensely beautiful, hopeful moment. No quest marker and no jokes for a
@@ -80,7 +108,8 @@ Definitely happening (the user, 2026-12-29): a homage to Red Dead Redemption 2's
 Firefly. The music is on the private track list (Linear THE-369). Nothing is built.
 
 The working plan is the coordinator's suggestion, open to change:
-- **When:** Gala night, Day 5 (`gala-day.md`). Croaksworth's dance comes first, the sad one, then this.
+- **When:** Gala night, Day 5 (`gala-day.md`). The heist comes first, sober and before the Gala, then Croaksworth's dance, the sad one, then this
+  (the order agreed 2026-12-29).
 - **Why:** both cousins make their own punch and are mortally offended unless Pip toasts with theirs. Nobody has told him it's punch.
 - **It jumps about:** he's dancing, he's crying on an otter, he's in a boat, he's in a different boat.
 - **Talk only says "FIREFLY!",** in new and worse ways. Every other button still works.

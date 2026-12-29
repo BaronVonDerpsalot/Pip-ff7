@@ -16,6 +16,7 @@ const OVER_TOWN: Array[Vector3] = [Vector3(14, 5, 234), Vector3(80, 4, 185)]    
 const ON_LEGS: Array[Vector3] = [Vector3(124, 0.9, 193), Vector3(114.5, 1.7, 199)]   ## the winch house from the water, the one whose legs you can see
 const HALF_A_SEA: Array[Vector3] = [Vector3(60, 14, 150), Vector3(100, -1, 152)]   ## boats on the mud this side, water on the other
 const LYING_DOWN: Array[Vector3] = [Vector3(72, 6, 168), Vector3(92, -1, 150)]
+const MURK_SIZE := 0.55          ## the purple cloud beside a cousin, against one of Pip's farts
 const THE_GATE: Array[Vector3] = [Vector3(78, 5, 196), Vector3(105, 8, 204)]    ## looking up, so the murk on it is behind the words: he finds that later
 const FIRST_SEEN := 27.0                ## metres from there: a few steps in from the road
 const ARRIVE := Vector2(24, 226)         ## on the causeway, a step short of the greeters
@@ -42,6 +43,7 @@ var _arrived := false
 var settled := false                      ## everybody is here
 var _bribe_ready := INF
 var _swirl: MeshInstance3D
+var _murk := FluidFartCloud.new()   ## the swirl as Pip's own fart stuff, in purple; the flat one is for when that is off
 var _flash := OmniLight3D.new()
 var _flare: MeshInstance3D
 var _sign: Node3D
@@ -990,6 +992,7 @@ func _farted_on(n: Dictionary) -> void:
 			box.add_lines(DialogueBox.load_conversation("dv_fart_second", LINES))
 	await play("dv_%s_fart" % id if first else "dv_%s_fart_again" % id, act, swap)
 	_swirl.visible = false
+	_murk.drop()
 	alone = false
 	n.erase("faces")
 	view = []
@@ -1024,6 +1027,7 @@ void fragment() {
 	_swirl.material_override = m
 	_swirl.visible = false
 	add_child(_swirl)
+	add_child(_murk)   # made now, so that its shaders are ready before the first one
 	_flash.light_color = PURPLE.lightened(0.2)
 	_flash.omni_range = 3.5
 	_flash.light_energy = 0.0
@@ -1043,12 +1047,19 @@ func _swirl_out(n: Dictionary) -> void:
 		return
 	swirled.emit(true)
 	var beside := _head(n) + ((view[0] - view[1]).cross(Vector3.UP).normalized() * -0.85 if view.size() == 2 else Vector3.RIGHT)
-	_swirl.position = _head(n)
-	_swirl.scale = Vector3.ONE * 0.15
-	_swirl.visible = true
-	var t := _swirl.create_tween().set_parallel()
-	t.tween_property(_swirl, "position", beside, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_property(_swirl, "scale", Vector3.ONE, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if FluidFartCloud.enabled:
+		_murk.hang(_head(n), MURK_SIZE)
+		_murk.scale = Vector3.ONE * 0.15
+		var out := _murk.create_tween().set_parallel()
+		out.tween_property(_murk, "position", beside, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		out.tween_property(_murk, "scale", Vector3.ONE, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		_swirl.position = _head(n)
+		_swirl.scale = Vector3.ONE * 0.15
+		_swirl.visible = true
+		var t := _swirl.create_tween().set_parallel()
+		t.tween_property(_swirl, "position", beside, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_property(_swirl, "scale", Vector3.ONE, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	n["clip"] = STAND
 	(n["body"] as KitCreature).play_clip("hit")
 	get_tree().create_timer(1.0).timeout.connect(func() -> void: (n["body"] as KitCreature).play_clip("talk"))
@@ -1061,8 +1072,12 @@ func _swirl_in(n: Dictionary) -> void:
 	var body := n["body"] as KitCreature
 	var t := _swirl.create_tween()
 	t.tween_interval(0.25)
-	t.tween_property(_swirl, "position", _head(n), 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	t.parallel().tween_property(_swirl, "scale", Vector3.ONE * 0.12, 0.7).set_ease(Tween.EASE_IN)
+	if _murk.hanging():
+		t.tween_callback(func() -> void: _murk.draw_in(_head(n), 0.7))
+		t.tween_interval(0.7)
+	else:
+		t.tween_property(_swirl, "position", _head(n), 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		t.parallel().tween_property(_swirl, "scale", Vector3.ONE * 0.12, 0.7).set_ease(Tween.EASE_IN)
 	t.tween_callback(func() -> void:
 		_swirl.visible = false
 		body.show_swirl(true)
