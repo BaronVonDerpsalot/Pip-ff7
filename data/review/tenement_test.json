@@ -1,5 +1,5 @@
 {
-	"parked": "waiting on a fix: the empty middle distance with plainer far detail, and close-up models should fade in more slowly (pictures in docs/review-shots/)",
+	"parked": "waiting on a fix: an empty middle distance, maybe a one-off (reproduce first), and close-up models should fade in more slowly (pictures in docs/review-shots/)",
 	"no": 222,
 	"hint": "press Find the limit and read out the result",
 	"who": "me",
