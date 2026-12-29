@@ -18,7 +18,7 @@ and race all work in the map's own metres. Loading a district behind a fade was 
 
 ## A road with fights on it
 The pass alone is 56 m, 8 s of running, which is no room for a fight. So a road is **a map of its own between two districts**, joined at both ends
-like any other: `scripts/towns/strand_road.gd`, map `strand_road`. About 330 m of track, 48 s at a run without the passes, 56 with. Drawn plain until the user agrees its shape.
+like any other: `scripts/towns/strand_road.gd`, map `strand_road`. About 330 m of track, 48 s at a run without the passes, 56 with. The user is happy with its length (DECISIONS, 2026-12-29); its bends they haven't mentioned. Still drawn plain.
 - Its two ways out must be over 235 m apart in a straight line, so that the district behind is put away before the one ahead is begun.
 - **Clearings** are the spaces on its map, 25 to 30 m across: `clearings()` gives them to the fights, nearest The Divide first. Move one on the map and what stands in it moves too.
 - **Hills** 17 m high are too steep to climb; at 15 and under he walks over them and past everything.
