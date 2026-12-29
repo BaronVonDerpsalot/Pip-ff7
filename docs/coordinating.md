@@ -39,7 +39,7 @@ Planning, coordination, art direction, story, review, and Blender and Flow work.
 
 ## Roll-ups and hand-offs
 The baton, wind-down and releasing are in `planning.md`, "Handover and wind-down".
-- **What the user does to swap:** says "nearly there" at about 75% of the weekly quota, then "swapping" at about 85%, on the old account and `/pickup` on the new one. Nothing else: no prompts to paste, no list to repeat. Agents can't see his quota, so remind him once in a long session that those two calls leave room to finish cleanly.
+- **What the user does to swap:** says "nearly there" at about 75% of the weekly quota, works one thread at a time from about 85% (`planning.md`, "One at a time"), says "swapping" whenever ready to move on the old account and `/pickup` on the new one. Nothing else: no prompts to paste, no list to repeat. Agents can't see his quota, so remind him once in a long session that those two calls leave room to finish cleanly.
 - **The roll-up's shape:** each roll-up replaces the last, so it stands alone. It has these headings, which `/pickup` acts on:
   1. **Start these, in order:** one line per job with the card, model and effort, branch and next step, best first. Only work that could start now without asking.
   2. **Don't start without the user's word:** everything paused or waiting on a yes.
