@@ -807,7 +807,7 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 func _timed_tap(where: Callable) -> String:
 	var setting := int(GameSettings.value("fart_tap"))
 	if setting == 2:
-		await _pause(0.35)
+		await get_tree().create_timer(0.5, true, false, true).timeout
 		return "good"
 	_ring = FartRing.new()
 	_ring.where = where

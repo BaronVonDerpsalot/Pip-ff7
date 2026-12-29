@@ -40,6 +40,7 @@ func _finish(how: String) -> void:
 
 
 func _process(delta: float) -> void:
+	delta = Feel.real(delta)   # the world is in slow motion meanwhile, but his thumb isn't
 	queue_redraw()
 	if where.is_valid():
 		position = where.call()

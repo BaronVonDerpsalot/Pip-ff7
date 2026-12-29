@@ -2,13 +2,14 @@
 	"no": 276,
 	"who": "me",
 	"ask": "fights",
-	"hint": "a little film for every fart, and the short ones after the first: which are funny, which drag",
+	"hint": "the slow motion before the blow, which shows are funny, and the short ones after the first",
 	"stop": "road",
 	"title": "Every fart is a show",
 	"look": [
+		"New: everything goes slow for the punchline while the ring closes, then faster than life for the blow. Slow enough, fast enough? Is the ring still easy to time?",
 		"Touch the blob ahead, press Y for the fight notes and go to the bottom: \"Farts, to look at\" plays any of them free, even ones Pip hasn't learnt.",
 		"Which make you laugh, and which fall flat?",
-		"In a fight, each fart plays in full once and is about 2 seconds after that. Use the same one twice: is the short one enough, and is the ring still easy to time?",
+		"In a fight, each fart plays in full once and is about 2 seconds after that. Use the same one twice: is the short one enough?",
 		"You never got a blob to chunder: fart on the same one two or three times and it should now."
 	],
 	"card": "THE-390",
@@ -27,5 +28,5 @@
 			"firefly_joined": true
 		}
 	},
-	"rev": 2
+	"rev": 3
 }

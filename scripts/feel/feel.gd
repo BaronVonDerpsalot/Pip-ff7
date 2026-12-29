@@ -44,15 +44,20 @@ const SHAKE_DECAY := 2.4
 const HIT_STOP_SCALE := 0.03
 
 static var _node: Feel
+## How fast time ran when this frame's delta was measured: a hit in the middle of a frame changes Engine.time_scale under it.
+static var _frame_scale := 1.0
 
 var _trauma := 0.0
 var _noise := FastNoiseLite.new()
 var _t := 0.0
 var _moved_canvas := false
 var _camera: Camera2D
-var _stop_until := 0
-var _slow_until := 0
+var _stop_left := 0.0      ## seconds of a hit-stop to go, in real time
+var _slow_left := 0.0      ## seconds of slow (or fast) motion to go, in real time
 var _slow_scale := 1.0
+var _slow_ease := 0.0      ## and how long it takes to get there from `_slow_from`
+var _slow_from := 1.0
+var _slow_gone := 0.0
 var _rumble_id := 0
 
 
@@ -66,6 +71,11 @@ static func _instance() -> Feel:
 	_node.name = "Feel"
 	tree.root.add_child.call_deferred(_node)
 	return _node
+
+
+## This frame's `delta` in real seconds, whatever slow motion or hit-stop is on.
+static func real(delta: float) -> float:
+	return delta / maxf(_frame_scale, 0.0001)
 
 
 ## Shakes the screen. `amount` 0..1 adds to whatever shake is going (it builds up and drains away), and is
@@ -88,31 +98,34 @@ static func hit_stop(seconds := 0.07) -> void:
 	var feel := _instance()
 	if feel == null:
 		return
-	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
-	if until <= feel._stop_until:
+	if seconds <= feel._stop_left:
 		return
-	feel._stop_until = until
+	feel._stop_left = seconds
 	Engine.time_scale = HIT_STOP_SCALE
-	# Feel's _process normally ends the stop, but on first use the node joins the tree a frame late, so a real-time
-	# timer on the main loop's tree ends it too: a hit-stop can never leave the game slowed to a crawl.
-	var tree := Engine.get_main_loop() as SceneTree
-	if tree:
-		tree.create_timer(seconds + 0.05, true, false, true).timeout.connect(feel._end_stop)
 
 
 ## Slow motion: everything runs at `scale` of its speed for `seconds` of real time. Off with the Hit-stop setting, like the
-## stop itself, and a hit-stop in the middle of one gives way to it again.
-static func slow(scale: float, seconds: float) -> void:
+## stop itself, and a hit-stop in the middle of one gives way to it again. `ease`: seconds it takes to get there. Over 1 it is
+## fast motion, and a second one takes over from the first: slow for the wait, then fast for the blow.
+static func slow(scale: float, seconds: float, ease := 0.0) -> void:
 	GameSettings.ensure()
 	var feel := _instance()
-	var tree := Engine.get_main_loop() as SceneTree
-	if not GameSettings.hit_stop or feel == null or tree == null:
+	if not GameSettings.hit_stop or feel == null:
 		return
-	feel._slow_until = Time.get_ticks_msec() + int(seconds * 1000.0)
+	feel._slow_from = Engine.time_scale if feel._stop_left <= 0.0 else 1.0
+	feel._slow_left = seconds
 	feel._slow_scale = scale
-	if feel._stop_until == 0:
+	feel._slow_ease = ease
+	feel._slow_gone = 0.0
+	if feel._stop_left <= 0.0 and ease <= 0.0:
 		Engine.time_scale = scale
-	tree.create_timer(seconds + 0.02, true, false, true).timeout.connect(feel._end_stop)
+
+
+## How fast things should be going just now.
+func _slow_now() -> float:
+	if _slow_left <= 0.0:
+		return 1.0
+	return _slow_scale if _slow_gone >= _slow_ease else lerpf(_slow_from, _slow_scale, _slow_gone / _slow_ease)
 
 
 ## Plays a rumble profile from RUMBLES on every pad, scaled by the Rumble setting and by `scale`.
@@ -143,15 +156,25 @@ func _ready() -> void:
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_noise.frequency = 1.0
 	_noise.seed = randi()
+	_frame_scale = Engine.time_scale
+	get_tree().process_frame.connect(func() -> void: _frame_scale = Engine.time_scale)
 
 
 func _process(delta: float) -> void:
 	# Real time, so a hit-stop doesn't freeze the shake or its own ending.
-	var real := delta / maxf(Engine.time_scale, 0.0001)
-	_end_stop()
-	_t += real
+	var gone := real(delta)
+	if _slow_left > 0.0:
+		_slow_left -= gone
+		_slow_gone += gone
+		if _stop_left <= 0.0:
+			Engine.time_scale = _slow_now()
+	if _stop_left > 0.0:
+		_stop_left -= gone
+		if _stop_left <= 0.0:
+			Engine.time_scale = _slow_now()
+	_t += gone
 	_apply_shake()
-	_trauma = maxf(_trauma - SHAKE_DECAY * real, 0.0)
+	_trauma = maxf(_trauma - SHAKE_DECAY * gone, 0.0)
 
 
 ## What the shake last added to the 2D camera, and what it left the camera at.
@@ -203,18 +226,6 @@ func _apply_shake() -> void:
 	elif _moved_canvas:
 		viewport.canvas_transform = Transform2D.IDENTITY
 		_moved_canvas = false
-
-
-## Ends a hit-stop, and then slow motion, once its time is up.
-func _end_stop() -> void:
-	var now := Time.get_ticks_msec()
-	if _stop_until > 0 and now >= _stop_until:
-		_stop_until = 0
-		Engine.time_scale = _slow_scale if _slow_until > now else 1.0
-	if _slow_until > 0 and now >= _slow_until:
-		_slow_until = 0
-		if _stop_until == 0:
-			Engine.time_scale = 1.0
 
 
 func _play_rumble(steps: Array, strength: float) -> void:

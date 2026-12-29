@@ -715,7 +715,7 @@ func _process(delta: float) -> void:
 	_step_level(now, delta)
 	_step_duck(now, delta)
 	_hush_db = move_toward(_hush_db, _hush_to if Engine.get_process_frames() - _hush_frame <= 2 else 0.0,
-			HUSH_SPEED * delta)
+			HUSH_SPEED * Feel.real(delta))   # slow motion slows nothing you hear
 	_step_shapes(now, delta)
 	_step_stopped(now)
 	_step_tempo(delta)

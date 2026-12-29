@@ -118,7 +118,7 @@ func _run() -> void:
 		await wait(0.7)
 		while Engine.time_scale < 1.0:   # slow motion runs on the real clock
 			await tree.process_frame
-		print("SHOW %s took %.1f s of game time" % [id, seconds])
+		print("SHOW %s took %.1f s to watch" % [id, seconds])
 		if args.get("short", "") != "":
 			ok(seconds < 2.6, "%s: the short one is short" % id)
 		if id == "last":
@@ -163,7 +163,7 @@ func film(named: String, act: Callable) -> float:
 		get_tree().root.disable_3d = (frame + 1) % EVERY != 0
 		await get_tree().process_frame
 		frame += 1
-		spent += get_process_delta_time()
+		spent += Feel.real(get_process_delta_time())   # as long as it takes to watch
 		if fight._waiting_for_a:
 			fight._waiting_for_a = false
 			fight._confirmed.emit()

@@ -40,6 +40,10 @@ const SHORT := {
 	"tide_turner": {"at": 1.9, "out": 0.2, "hold": &"handstand", "mood": &"puffed", "cam": [1.5, 1.3, 0.2, 0.6], "cloud": [1.1, 0.7, 0.85, 0.7, 0.7], "flat": -0.4},
 	"compost": {"at": 2.1, "out": 0.45, "hold": &"read_cocked", "mood": &"cheeky", "cam": [], "cloud": [1.1, 0.9, 0.2, 0.5, 0.7], "flat": -0.3},
 }
+## The hold is in slow motion and the fart comes out of it faster than life: how fast the world goes in each, and for how long the second.
+const HOLD := 0.18
+const BLOW := {"perfect": 1.9, "good": 1.6}
+const BLOW_TIME := 0.26
 const BEAT := 0.42           ## Oompah's, in seconds
 const BAR := 118.0           ## the black bars, in pixels
 
@@ -52,6 +56,7 @@ var _stage: BattleStage
 var _pose: PipFightPose
 var _bars: Array[ColorRect] = []
 var _barring: Tween
+var _breath: Tween           ## what `_hold_breath` has going
 var _going: Tween            ## Pip on his way home
 
 
@@ -202,7 +207,36 @@ func _face(mood: StringName, seconds: float) -> void:
 
 ## The ring closes on him, wherever he is seen; back comes how the tap went.
 func _tap(up := 0.55) -> String:
-	return await _f._timed_tap(func() -> Vector2: return _stage.seen(_pip_mid(up)))
+	_hold_breath(FartRing.MEETS)
+	var grade: String = await _f._timed_tap(func() -> Vector2: return _stage.seen(_pip_mid(up)))
+	_breathe_out(grade)
+	return grade
+
+
+## Everything slows right down but the camera, which goes on closing in, and the music sinks away. `_breathe_out` ends it.
+func _hold_breath(seconds: float) -> void:
+	Feel.slow(HOLD, 6.0, 0.16)
+	if _breath != null:
+		_breath.kill()
+	_breath = _f.create_tween().set_parallel().set_ignore_time_scale()
+	_breath.tween_property(_stage, "squeeze", 1.0, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_breath.tween_property(_pose, "gather", 1.0, seconds).set_trans(Tween.TRANS_SINE)
+	_breath.tween_method(func(_k: float) -> void:
+		if is_instance_valid(Music._instance):
+			Music._instance.hush(-16.0), 0.0, 1.0, seconds + 0.4)   # it comes back by itself once nobody asks
+
+
+## And lets go: faster than life for a moment, then as it was. A poor one gets no such thing.
+func _breathe_out(grade: String) -> void:
+	if grade == "miss":
+		Feel.slow(1.0, 0.05)
+	else:
+		Feel.slow(BLOW[grade], BLOW_TIME)
+	if _breath != null:
+		_breath.kill()
+	_breath = _f.create_tween().set_parallel().set_ignore_time_scale()
+	_breath.tween_property(_stage, "squeeze", 0.0, 0.07)
+	_breath.tween_property(_pose, "gather", 0.0, 0.05)
 
 
 func dyes_of(id: String, grade: String, power: bool) -> Array[Color]:
@@ -226,8 +260,6 @@ func _let_go(id: String, grade: String, power: bool, to: Vector3, size: float, j
 		return
 	Combat.rumble(0.9, 1.0, 0.7 if grade == "perfect" else 0.4)
 	_f._shake_world((16.0 if grade == "perfect" else 7.0) * minf(size * 1.4, 1.3), 0.35)
-	if grade == "perfect":
-		Feel.slow(0.35, 0.4)
 
 
 func _chest(f: BattleFoe) -> Vector3:
@@ -256,6 +288,8 @@ func _at_home() -> void:
 
 ## How flat the foe goes when it lands.
 func _flat(grade: String, most: float) -> void:
+	if grade == "perfect":
+		Feel.hit_stop(0.08)
 	_f._flatten = {"perfect": most * 1.25, "good": most, "miss": -0.1}[grade]
 
 
@@ -721,8 +755,11 @@ func limit(t: BattleFoe, hit: Callable) -> void:
 	_face(&"angry", 1.3)
 	_stage.shot(_stage.by(spot, HOME, 1.35, 0.35, 0.4), _stage.on_ground(spot) + Vector3.UP * 0.65, 42.0)
 	_stage.shot(_stage.by(spot, HOME, 0.95, 0.15, 0.6), _stage.on_ground(spot) + Vector3.UP * 0.75, 38.0, 1.1)
-	_f._shake_world(8.0, 1.1)
-	await _wait(1.1)
+	_f._shake_world(8.0, 0.6)
+	await _wait(0.6)
+	_hold_breath(0.8)
+	await _f.get_tree().create_timer(0.8, true, false, true).timeout
+	_breathe_out("perfect")
 	for blast in 3:
 		var last := blast == 2
 		var look := _stage.by(t.at, HOME, 1.4, 0.0, 0.6 + 0.15 * blast)

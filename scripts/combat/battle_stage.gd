@@ -34,6 +34,7 @@ var bubble: MeshInstance3D   ## Bubble guff's, round Pip
 var book: Node3D             ## Compost cloud's
 var _now := {"from": Vector3.ZERO, "look": Vector3.FORWARD, "fov": FOV}   ## the shot there is
 var _filming: Tween
+var squeeze := 0.0           ## 0 to 1: how far the shot has closed in while everybody holds their breath
 var _kick := 0.0             ## how much of a blow is still in the shot
 var _kicking: Tween
 var _balls := {}             ## Color -> the ball its slop is made of
@@ -320,7 +321,7 @@ func _place_cam() -> void:
 		var there := Transform3D(Basis.IDENTITY, from).looking_at(_now["look"], Vector3.UP)
 		there = there.rotated_local(Vector3.BACK, deg_to_rad(sway) * sin(Time.get_ticks_msec() * 0.0026))
 		at = at.interpolate_with(there, film)
-		cam.fov = lerpf(FOV, _now["fov"], film) * (1.0 - _kick)
+		cam.fov = lerpf(FOV, _now["fov"], film) * (1.0 - _kick) * (1.0 - 0.2 * squeeze)
 	cam.global_transform = at
 
 
