@@ -1,0 +1,25 @@
+{
+	"no": 258,
+	"new": true,
+	"ask": "divide",
+	"who": "me",
+	"stop": "divide_town",
+	"title": "Tilt-shift blur in The Divide",
+	"hint": "the blur that makes it look like a model village",
+	"look": [
+		"Options, Picture, Tilt-shift blur: turn it off and on while you look across the river. Can you see the difference now, and is it too weak, too strong or right?",
+		"Walk about, talk to someone and start a race. Is Pip always sharp, and do talks and races stay sharp all over?"
+	],
+	"card": "THE-267",
+	"added": "2026-12-29",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"at": [
+			74,
+			192
+		],
+		"district": "the_divide",
+		"told": true
+	}
+}

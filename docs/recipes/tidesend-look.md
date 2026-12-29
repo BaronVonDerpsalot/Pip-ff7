@@ -50,6 +50,7 @@ While a cloth lies on Pip the wind in it is turned down (`CALM`): a gust pushes 
 how a shared shader (`pip_toon.gdshader`) can have one without the earlier areas changing.
 
 ## Gotchas
+- **`Quality.register` never runs in Tidesend's towns.** So `GreyTown` adds its own tilt-shift blur (`_blurred()` says when: not in races, games or framed talks), and the picture quality levers for resolution, edge smoothing, shadows and far plane do nothing there yet; only `reach`, `grass` and ink do. A probe's `Quality.set_tier` is saved, so the next run starts on it.
 - **Look at a kit model's `far` mesh before trusting it.** Thinning it out can drop a whole part: the three cypresses had no trunk beyond 45 m, so `PlankHouses` uses their near mesh at every distance. `scratch/divide_richer/views.tscn -- --only=swap` shows each tree near and far.
 - **Work on another thread reads copies.** The floating paths change their own dictionaries with the tide, so grass cells take what they need of `ways` and `houses` before they start.
 - **New luck in an old builder moves the whole town.** `_age` has a dice of its own, seeded by place: one more roll of `_rng` would re-lay every house after it.

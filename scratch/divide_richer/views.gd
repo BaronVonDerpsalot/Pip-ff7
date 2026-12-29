@@ -29,6 +29,14 @@ func _raise() -> void:
 				TownEffects.switch(effect, false)
 		if a == "--low":
 			Quality.set_tier(Quality.Tier.LOW)
+		if a == "--medium":   # what a phone starts on
+			Quality.set_tier(Quality.Tier.MEDIUM)
+		if a == "--max":
+			Quality.set_tier(Quality.Tier.MAX)
+		if a == "--sharp":
+			ViewPrefs._ensure()
+			ViewPrefs._tilt = false   # not saved
+			get_tree().call_group(TiltShift3D.GROUP, "refresh")
 		if a.begins_with("--light="):
 			light = a.trim_prefix("--light=")
 	_go.call_deferred(out, only)
