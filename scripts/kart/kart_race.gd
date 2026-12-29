@@ -173,6 +173,7 @@ func begin() -> void:
 	_talk.position.y = 312.0
 	body.trick = memory.trick and not MinigameAssist.easy() and drifts
 	body.holds_line = body.trick
+	body.builds = farts
 	body.can_drift = drifts
 	for r in racers:
 		if r.driver != null:
@@ -204,6 +205,10 @@ func begin() -> void:
 	_places()
 	_film(0.0)
 	_first_words()
+
+
+func _bot_boost() -> String:
+	return String(auto_who.get("boost", "small"))
 
 
 func rival_share() -> float:

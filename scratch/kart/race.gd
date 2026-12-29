@@ -25,7 +25,7 @@ func _ready() -> void:
 	var build := {}
 	for i in String(opt.get("build", "")).split(",", false).size():
 		build[["body", "wheels", "exhaust", "top", "colour"][i]] = String(opt["build"]).split(",")[i]
-	await town.race.race({"build": KartParts.RED.merged(build, true) if not build.is_empty() else {}, "plan": opt["plan"], "autopilot": true, "auto_who": {"pace": 1.0, "cut": opt["cut"], "effort": float(opt["pace"]), "drifts": opt["trick"] == "1"}})
+	await town.race.race({"build": KartParts.RED.merged(build, true) if not build.is_empty() else {}, "plan": opt["plan"], "autopilot": true, "auto_who": {"pace": 1.0, "cut": opt["cut"], "effort": float(opt["pace"]), "drifts": opt["trick"] == "1", "boost": opt.get("boost", "small")}})
 	var game: KartRace = town.race.game
 	print("lap %.0f m, cut %.0f m from %.0f for %.0f; put away %d, pulled %d" % [game.course.length, game.course.cut.length, game.course.cut.leaves, game.course.cut.spans, town.race.put_away, town.race.pulled])
 	if opt.has("shot"):

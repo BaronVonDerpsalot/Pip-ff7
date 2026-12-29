@@ -58,6 +58,8 @@ var _hud_speed: Label
 var _hud_big: Label
 var _hud_keys: Label
 var _tank_fill: ColorRect
+var _wind_fill: ColorRect
+var _wind_word: Label
 var _card: Control
 var _card_title: Label
 var _card_body: Label
@@ -81,6 +83,7 @@ func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	body.bumped.connect(_bumped)
 	body.landed.connect(_landed)
 	body.hopped.connect(_toot)
+	body.blown.connect(_blow)
 	var stage := KartSet.new()
 	add_child(stage)
 	stage.build(course, ground)
@@ -193,6 +196,7 @@ func _hands() -> Dictionary:
 	if autopilot:
 		var b := body.bot()
 		b["fart"] = body.boost <= 0.0 and body.tank > 0.6 and course.bend_ahead(body.s, 26.0) < 0.04
+		b["hold"] = _bot_holds()
 		return b
 	var down := Input.get_action_strength("move_down")
 	var go := maxf(float(Input.is_action_pressed("talk")), Input.get_action_strength("move_up"))
@@ -204,7 +208,20 @@ func _hands() -> Dictionary:
 		"steer": Input.get_axis("move_left", "move_right"),
 		"drift": Input.is_action_pressed("battle_feed") or Input.is_action_pressed("run_toggle"),
 		"fart": Input.is_action_just_pressed("fart"),
+		"hold": Input.is_action_pressed("fart"),
 	}
+
+
+## The autopilot's habit: "small" lets go at once and often, "big" saves up for the full one.
+func _bot_boost() -> String:
+	return "small"
+
+
+func _bot_holds() -> bool:
+	var big := _bot_boost() == "big"
+	if body.winding:
+		return body.windup < (0.95 if big else 0.08)
+	return body.boost <= 0.0 and body.tank > (0.6 if big else 0.35) and course.bend_ahead(body.s, 14.0 if big else 26.0) < 0.05
 
 
 func _countdown(delta: float) -> void:
@@ -224,6 +241,7 @@ func _countdown(delta: float) -> void:
 
 func _race(dt: float, hands: Dictionary) -> void:
 	var before := body.course.round_at(body.s)
+	body.wind(dt, hands.get("hold", false))
 	body.step(dt, hands["go"], hands["brake"], _steer, hands["drift"])
 	time += dt
 	lap_time += dt
@@ -256,7 +274,7 @@ func _say(words: String) -> void:
 
 
 func _fart() -> void:
-	if not farts:
+	if not farts or body.builds:
 		return
 	if not body.fart():
 		if body.boost <= 0.0:
@@ -279,11 +297,17 @@ func _toot() -> void:
 	_wisp.emitting = true
 
 
+## A held one, let go: the bigger, the lower and louder.
+func _blow(size: float) -> void:
+	_parp(lerpf(1.3, 0.7, size), lerpf(-7.0, 0.0, size))
+	_shake = maxf(_shake, size * 0.15)
+
+
 ## The sound, the shake and the green cloud of any boost.
-func _parp() -> void:
+func _parp(low := 1.0, loud := -3.0) -> void:
 	var stream := PipSounds.fart_stream()
 	if stream != null:
-		_sound(stream, -3.0, randf_range(0.92, 1.1) * float(kart.voice["pitch"]))
+		_sound(stream, loud, randf_range(0.92, 1.1) * low * float(kart.voice["pitch"]))
 	if kart.voice["wave"] != null:
 		_sound(kart.voice["wave"], -9.0)
 	Feel.rumble(&"fart")
@@ -375,6 +399,13 @@ func _dress(delta: float) -> void:
 	_hud_speed.text = "%d mph" % roundi(absf(body.speed) * 2.237)
 	_tank_fill.size.x = 396.0 * body.tank
 	_tank_fill.color = Color(0.62, 0.85, 0.3) if body.tank >= KartBody.BOOST_COST else Color(0.55, 0.5, 0.4)
+	_wind_fill.visible = body.winding
+	_wind_word.visible = body.winding
+	if body.winding:   # the end of the tank that this one would take, and what to call it
+		_wind_fill.position.x = 762.0 + 396.0 * maxf(body.tank - body.wind_cost(), 0.0)
+		_wind_fill.size.x = 396.0 * minf(body.wind_cost(), body.tank)
+		_wind_word.text = "parp" if body.windup < 0.34 else "PARRRP" if body.windup < 0.8 else "OH NO"
+		_wind_word.add_theme_font_size_override("font_size", int(lerpf(34.0, 84.0, body.windup)))
 	if state == State.RACE and time > 9.0:
 		_hud_keys.modulate.a = move_toward(_hud_keys.modulate.a, 0.0, delta)
 	var sliding := body.drift != 0 and state == State.RACE
@@ -453,13 +484,15 @@ func _keys() -> void:
 	var pad := not Input.get_connected_joypads().is_empty()
 	_hud_keys.modulate.a = 1.0
 	if _touch:
-		_hud_keys.text = "It goes by itself. Steer with the stick, pull back to brake." + ("\n" if drifts else "") + ("Hold Drift round a bend to fill the tank, tap Boost to spend it." if farts else "Hold Drift to get round the tight bends." if drifts else "")
+		_hud_keys.text = "It goes by itself. Steer with the stick, pull back to brake." + ("\n" if drifts else "") + (("Hold Drift round a bend to fill the tank. Hold Boost to build one, let go to fire it.\nHolding it in, he can hardly steer." if body.builds else "Hold Drift round a bend to fill the tank, tap Boost to spend it.") if farts else "Hold Drift to get round the tight bends." if drifts else "")
 		_card_keys.text = "Go: race again"
 		return
 	var fart := GameSettings.binding_name(&"fart", pad)
 	var drift := GameSettings.pad_button_name(JOY_BUTTON_RIGHT_SHOULDER) if pad else "Shift"
 	var go := GameSettings.pad_button_name(JOY_BUTTON_A) if pad else "Up or Space"
 	_hud_keys.text = "%s to go, down to brake. Hold %s round a bend to drift and fill the tank.\n%s spends it." % [go, drift, fart]
+	if body.builds:
+		_hud_keys.text = "%s to go, down to brake. Hold %s round a bend to drift and fill the tank.\nHold %s to build a boost, let go to fire it. Holding it in, he can hardly steer." % [go, drift, fart]
 	if not farts:
 		_hud_keys.text = "%s to go, down to brake. Hold %s to drift round a bend." % [go, drift]
 	if not drifts:
@@ -497,6 +530,14 @@ func _build_hud() -> void:
 		mark.size = Vector2(4, 30)
 		_hud.add_child(mark)
 		mark.visible = farts
+	_wind_fill = ColorRect.new()
+	_wind_fill.position = Vector2(762, 972)
+	_wind_fill.size = Vector2(0, 30)
+	_wind_fill.color = Color(0.95, 0.45, 0.15)
+	_wind_fill.visible = false
+	_hud.add_child(_wind_fill)
+	_wind_word = _label(_hud, 34, Rect2(1180, 900, 420, 110))
+	_wind_word.visible = false
 	_card = Control.new()
 	_card.size = Vector2(1920, 1080)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE

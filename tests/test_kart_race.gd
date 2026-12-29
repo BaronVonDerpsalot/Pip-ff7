@@ -81,6 +81,31 @@ func test_a_held_line_never_turns_the_other_way() -> void:
 	check(hops[0] == 1, "one press hopped %d times" % hops[0])
 
 
+func test_a_held_one_is_a_better_deal_and_costs_the_steering() -> void:
+	var course := KartCourse.read("grey_lap")
+	for i in course.halves.size():
+		course.halves[i] = 200.0
+	var per_tank := []
+	var turned := []
+	for secs: float in [0.05, 2.0]:
+		var body := KartBody.new()
+		body.course = course
+		body.place(course.start)
+		body.builds = true
+		body.tank = 1.0
+		body.speed = 15.0
+		var from := body.heading
+		for i in int(secs / DT) + 1:
+			body.wind(DT, true)
+			body.step(DT, 1.0, 0.0, 1.0, false)
+		turned.append(absf(angle_difference(from, body.heading)) / ((int(secs / DT) + 1) * DT))
+		body.wind(DT, false)
+		check(body.boost > 0.0 and not body.winding, "letting go didn't fire")
+		per_tank.append(body.boost / (1.0 - body.tank - 0.0))
+	check(per_tank[1] > per_tank[0] * 1.3, "the big one isn't the better deal: %s" % [per_tank])
+	check(turned[1] < turned[0] * 0.75, "holding it in doesn't cost the steering: %s" % [turned])
+
+
 func test_race_for_fun_puts_no_flag_up() -> void:
 	GameState.towns.erase(KartMemory.KEY)
 	var tree := Engine.get_main_loop() as SceneTree

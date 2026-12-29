@@ -6,6 +6,7 @@ extends Node3D
 const SIZE := 0.235         ## as in the town: 1.15 m tall
 const HIPS := 1.45          ## model units from his feet to where he sits
 
+var _size := Vector3.ZERO
 var shock := 0.0
 var standing := false       ## on his feet beside a kart: the origin is then the floor under him
 var _model: Node3D
@@ -43,7 +44,13 @@ func sit(delta: float, steer: float, body: KartBody) -> void:
 	shock = move_toward(shock, 0.9 if body.airborne or body.boost > 0.3 else 0.0, delta * 5.0)
 	if _hull != null:
 		_hull.set_shader_parameter("seed", floorf(_t * 4.0))
-	_model.rotation = Vector3(0.0, 0.0, _lean * 0.13)
+	# holding one in: he swells, trembles and clenches, more the bigger it is
+	var strain := 0.15 + 0.85 * body.windup if body.winding else 0.0
+	if _size == Vector3.ZERO:
+		_size = _model.scale
+	_model.scale = _size * Vector3(1.0 + 0.22 * strain, 1.0 - 0.12 * strain, 1.0 + 0.22 * strain)
+	_model.rotation = Vector3(0.0, 0.0, _lean * 0.13 + sin(_t * 47.0) * 0.07 * strain)
+	shock = maxf(shock, strain)
 	for side: float in [1.0, -1.0]:
 		var end := "L" if side > 0.0 else "R"
 		# knees up and out, feet to the pedals
