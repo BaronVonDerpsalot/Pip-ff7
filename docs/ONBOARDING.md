@@ -52,7 +52,7 @@ The rules live in `CLAUDE.md` ("Done means": show pictures) and `docs/planning.m
 - The money rule (cost it out first, the watchdog always) is in `CLAUDE.md`, "Money".
 
 ## Meshy (3D creatures, props, rigs)
-- Use the official Meshy connector on the **new** account only. Never device-login the old account again; it is spent and fully pulled (project files `creature-kit/meshy-account-1`).
+- Use the official Meshy connector on the **new** account only. Never device-login the old account again; it is spent and fully pulled (the user's PC, `../kept-assets/old-project-files-2026-12-29/creature-kit/meshy-account-1`).
 - Prices in credits: t2.5 geometry 5, n1 texture 10, rig 5, animate 3. About 300 credits remain.
 - The whole Pip 1 crew, props and 17 shared clips landed in PR 86; props were remade in PR 91. Five more props (hat, curly wig, beads, glasses, basket) are queued; resume from `creature-kit/more-props/TODO.md` in the project files. The prop fitting bench is PR 110.
 - 4K originals are on the PC in `kept-assets\creatures\originals-4k`. Files over 25 MB move through project files as split halves, then get rejoined.
