@@ -1,0 +1,41 @@
+{
+	"no": 255,
+	"new": true,
+	"who": "me",
+	"ask": "race",
+	"hint": "steering only: no drift, no boost",
+	"stop": "divide_race",
+	"first": 10,
+	"title": "The first races, as a new player meets them",
+	"look": [
+		"Race before Tad has taught you anything: no drift, no boost, no buttons for them. Is it fun on steering alone, and do you win comfortably?"
+	],
+	"card": "THE-359",
+	"added": "2026-12-29",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_runway": 1,
+					"dv_tad": 1,
+					"dv_tad_measure": 1
+				}
+			}
+		},
+		"flags": {
+			"tad_measured": true,
+			"tad_drift": false,
+			"tad_garage": false,
+			"tad_seat": false
+		}
+	}
+}

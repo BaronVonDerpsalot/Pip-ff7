@@ -58,6 +58,7 @@ var _map: KartMap
 var _talk: Label
 var _won_label: Label         ## what he has won for the garage
 var _talk_left := 0.0
+const FIRST_RACES := 0.86   ## the rivals' share of their pace before Pip has learnt a thing: steering alone wins
 const NO_SIDE := Color(0.73, 0.70, 0.64)   ## the flag of somebody racing for nobody
 var _charge_fill: ColorRect
 var _charge_was := 0
@@ -166,7 +167,12 @@ func begin() -> void:
 	_quiet = 0.0
 	order.clear()
 	_talk.position.y = 312.0
-	body.trick = memory.trick and not MinigameAssist.easy()
+	body.trick = memory.trick and not MinigameAssist.easy() and drifts
+	body.holds_line = body.trick
+	body.can_drift = drifts
+	for r in racers:
+		if r.driver != null:
+			r.body.can_drift = drifts
 	turn_tide.call("high" if plan == "high" else "low", true)
 	level = tide.call(0.0)
 	_mouth()
@@ -290,7 +296,7 @@ func _others(dt: float) -> void:
 		r.driver.steer = move_toward(r.driver.steer, h["steer"], dt * 7.0)
 		if h["fart"] and farts:
 			r.body.fart()
-		r.body.pace *= r.driver.pace(lead, easy) if r.ended <= 0.0 else 0.6
+		r.body.pace *= r.driver.pace(lead, easy) * (1.0 if drifts else FIRST_RACES) if r.ended <= 0.0 else 0.6
 		var before := r.body.course.round_at(r.body.s)
 		r.body.step(dt, h["go"], h["brake"], r.driver.steer, h["drift"])
 		r.gone += wrapf(r.body.course.round_at(r.body.s) - before, -course.length * 0.5, course.length * 0.5)

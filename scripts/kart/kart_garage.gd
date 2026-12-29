@@ -11,6 +11,7 @@ const LINES := "res://lines/tad.txt"
 const ROWS: Array[String] = ["body", "wheels", "exhaust", "top", "colour"]
 const MET := "tad_met"               ## flags
 const SHOWN_ROUND := "tad_garage"
+const DRIFT := "tad_drift"         ## Tad has taught the hop and drift (nothing sets it yet: the story's lesson will)
 const SEAT := "tad_seat"
 const MEASURED := "tad_measured"      ## Pip has been measured for "a shelf" (dv_tad_measure); whoever plays Day 1 sets these two
 const BED := "tad_bed"               ## and given his bed (dv_tad_bed)

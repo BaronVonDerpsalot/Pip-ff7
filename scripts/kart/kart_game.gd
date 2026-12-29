@@ -21,6 +21,8 @@ const WRONG_WAY_AFTER := 1.0
 var course_id := "grey_lap"
 var ground := Callable()
 var autopilot := false
+const TOOTS := 6             ## how many of the shortest takes the drift hop picks from
+var drifts := true          ## off where nobody has taught him the hop and the drift yet
 var farts := true           ## off where nobody has fitted the engine for them yet (The Divide, before Tad's seat)
 
 var course: KartCourse
@@ -63,6 +65,8 @@ var _card_keys: Label
 var _engine: AudioStreamPlayer
 var _scrub: AudioStreamPlayer
 var _cloud: CPUParticles3D
+var _wisp: CPUParticles3D     ## the drift hop's own little one
+var _toots: Array[AudioStream] = []
 var _smoke: Array[CPUParticles3D] = []
 static var best := {}                 ## course id -> the best lap this sitting, in seconds
 
@@ -76,6 +80,7 @@ func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	body.ground = ground
 	body.bumped.connect(_bumped)
 	body.landed.connect(_landed)
+	body.hopped.connect(_toot)
 	var stage := KartSet.new()
 	add_child(stage)
 	stage.build(course, ground)
@@ -260,6 +265,20 @@ func _fart() -> void:
 	_parp()
 
 
+## The very small one a drift's hop gets. It is Pip's own, so it needs nothing of Tad's and pushes nothing: the
+## shortest takes, pitched up, and a wisp.
+func _toot() -> void:
+	if _toots.is_empty():
+		_toots = PipSounds.fart_takes().duplicate()
+		_toots.sort_custom(func(a: AudioStream, b: AudioStream) -> bool: return a.get_length() < b.get_length())
+		_toots.resize(mini(_toots.size(), TOOTS))
+	if _toots.is_empty():
+		return
+	_sound(_toots.pick_random(), -13.0, randf_range(1.5, 2.0))
+	_wisp.restart()
+	_wisp.emitting = true
+
+
 ## The sound, the shake and the green cloud of any boost.
 func _parp() -> void:
 	var stream := PipSounds.fart_stream()
@@ -373,6 +392,11 @@ func _build_puffs() -> void:
 	_cloud.explosiveness = 0.2
 	_cloud.position = Vector3(0, 0.45, -0.85)
 	kart.add_child(_cloud)
+	_wisp = _puff(Color(0.62, 0.78, 0.25, 0.55), 6, 0.45, 0.12)
+	_wisp.one_shot = true
+	_wisp.explosiveness = 0.9
+	_wisp.position = _cloud.position
+	kart.add_child(_wisp)
 	for side: float in [-1.0, 1.0]:
 		var p := _puff(Color(0.93, 0.9, 0.84, 0.6), 14, 0.45, 0.16)
 		p.position = Vector3(side * 0.48, 0.1, -0.6)
@@ -414,7 +438,7 @@ static func _puff(colour: Color, amount: int, life: float, size: float) -> CPUPa
 
 ## The phone's buttons say what they do here, and go back to their own words afterwards.
 func _name_touch(on: bool) -> void:
-	var words := {&"talk": "Go", &"fart": "Boost" if farts else "", &"run_toggle": "Drift"}   # no words, no button drawn
+	var words := {&"talk": "Go", &"fart": "Boost" if farts else "", &"run_toggle": "Drift" if drifts else ""}   # no words, no button drawn
 	for t in get_tree().root.find_children("*", "TouchControls", true, false):
 		for b: Dictionary in (t as TouchControls).buttons:
 			if on and words.has(b["action"]):
@@ -429,7 +453,7 @@ func _keys() -> void:
 	var pad := not Input.get_connected_joypads().is_empty()
 	_hud_keys.modulate.a = 1.0
 	if _touch:
-		_hud_keys.text = "It goes by itself. Steer with the stick, pull back to brake.\n" + ("Hold Drift round a bend to fill the tank, tap Boost to spend it." if farts else "Hold Drift to get round the tight bends.")
+		_hud_keys.text = "It goes by itself. Steer with the stick, pull back to brake." + ("\n" if drifts else "") + ("Hold Drift round a bend to fill the tank, tap Boost to spend it." if farts else "Hold Drift to get round the tight bends." if drifts else "")
 		_card_keys.text = "Go: race again"
 		return
 	var fart := GameSettings.binding_name(&"fart", pad)
@@ -438,6 +462,8 @@ func _keys() -> void:
 	_hud_keys.text = "%s to go, down to brake. Hold %s round a bend to drift and fill the tank.\n%s spends it." % [go, drift, fart]
 	if not farts:
 		_hud_keys.text = "%s to go, down to brake. Hold %s to drift round a bend." % [go, drift]
+	if not drifts:
+		_hud_keys.text = "%s to go, down to brake. Steer." % go
 	_card_keys.text = "%s to race again      Hold %s to leave" % ["A" if pad else "Space", "B" if pad else "Esc"]
 
 

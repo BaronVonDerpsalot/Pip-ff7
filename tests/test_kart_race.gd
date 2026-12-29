@@ -50,18 +50,52 @@ func test_a_drift_jumps_and_the_stick_draws_the_arc() -> void:
 	check(turned[1.0] > turned[0.0] and turned[0.0] > turned[-1.0] and turned[-1.0] < turned[1.0] * 0.2, "the stick doesn't draw the arc: %s" % turned)
 
 
+func test_a_held_line_never_turns_the_other_way() -> void:
+	var course := KartCourse.read("grey_lap")
+	for i in course.halves.size():
+		course.halves[i] = 80.0
+	var body := KartBody.new()
+	body.course = course
+	body.place(course.start)
+	body.trick = true
+	body.holds_line = true
+	body.speed = 15.0
+	var hops := [0]
+	body.hopped.connect(func() -> void: hops[0] += 1)
+	for i in 30:   # hops with the stick straight, and waits for a side
+		body.step(DT, 1.0, 0.0, 0.0, true)
+	check(body.drift == 0, "a drift with no side picked")
+	for i in 5:
+		body.step(DT, 1.0, 0.0, 1.0, true)
+	check(body.drift == 1, "the queued drift never started")
+	for i in 60:
+		var was := body.heading
+		if i == 20:
+			body.airborne = true   # a bump
+		if i == 40:
+			body.speed = 5.0       # and a wall
+		body.step(DT, 1.0, 0.0, -1.0, true)
+		check(body.drift == 1 and angle_difference(was, body.heading) < 0.0, "it turned the other way at step %d" % i)
+	body.step(DT, 1.0, 0.0, -1.0, false)
+	check(body.drift == 0, "letting go didn't end it")
+	check(hops[0] == 1, "one press hopped %d times" % hops[0])
+
+
 func test_race_for_fun_puts_no_flag_up() -> void:
 	GameState.towns.erase(KartMemory.KEY)
 	var tree := Engine.get_main_loop() as SceneTree
 	var town := (load("res://scenes/grey/the_divide.tscn") as PackedScene).instantiate()
 	tree.root.add_child(town)
 	var host: KartTown = town.race
-	var had := [GameState.get_flag(KartGarage.SHOWN_ROUND), GameState.get_flag(KartGarage.SEAT)]
+	var had := [GameState.get_flag(KartGarage.SHOWN_ROUND), GameState.get_flag(KartGarage.SEAT), GameState.get_flag(KartGarage.DRIFT)]
+	GameState.set_flag(KartGarage.DRIFT, false)
 	GameState.set_flag(KartGarage.SHOWN_ROUND, false)
 	GameState.set_flag(KartGarage.SEAT, false)
 	check(not host.farts_fitted() and not KartTown.garage_known(), "Tad's work is in before he has done it")
+	check(not host.drift_taught(), "he drifts before anybody has taught him")
 	host.ask()
 	for b in host._ask.find_children("*", "Button", true, false):
+		check(not (b as Button).text.begins_with("Held drift"), "the menu gives the drift away")
 		check((b as Button).text != "Tad's garage", "the menu gives the garage away")
 	var buttons := host._ask.find_children("*", "Button", true, false)
 	check((buttons[0] as Button).text == "Race for fun", "no race for fun")
@@ -87,9 +121,17 @@ func test_race_for_fun_puts_no_flag_up() -> void:
 		game.begin()
 		check(game.racers[0].side == "", "Pip was given a side")
 		check(not game.farts, "the kart farts before Tad has fitted it")
+		var hops := [0]
+		game.body.hopped.connect(func() -> void: hops[0] += 1)
+		game.body.speed = 15.0
+		game.body.step(DT, 1.0, 0.0, 1.0, true)
+		check(hops[0] == 0 and game.body.drift == 0 and not game.drifts, "he hops before the lesson")
+		game.begin()
 		game.body.tank = 1.0
 		game._fart()
 		check(game.body.boost <= 0.0, "it boosted anyway")
+		game._toot()
+		check(not game._toots.is_empty() and game.body.boost <= 0.0, "no little one for the hop, or it pushed")
 		for r in game.racers:
 			check(not KartRace.mates(r.side, ""), "somebody is on his side")
 		_drive(game, "low")
@@ -99,6 +141,7 @@ func test_race_for_fun_puts_no_flag_up() -> void:
 	town.free()
 	GameState.set_flag(KartGarage.SHOWN_ROUND, had[0] == true)
 	GameState.set_flag(KartGarage.SEAT, had[1] == true)
+	GameState.set_flag(KartGarage.DRIFT, had[2] == true)
 	GameState.towns.erase(KartMemory.KEY)
 
 
