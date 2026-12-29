@@ -511,7 +511,7 @@ func _build_sign() -> void:
 	for row: Array in [["MONARCH'S", 3.28, 0.03], ["WALLOW", 2.60, -0.02]]:
 		var l := Label3D.new()
 		l.text = row[0]
-		l.font = UIStyle.menu_font()
+		l.font = UIStyle.board_font()
 		l.font_size = 96
 		l.pixel_size = 0.0046
 		l.outline_size = 14

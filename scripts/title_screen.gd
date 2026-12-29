@@ -32,6 +32,7 @@ var _choices: Array[String] = []
 
 var _choice := 0
 var _items: Array[Label] = []
+var _glove := UICursor.new()
 var _nav := MenuNav.new()
 var _hints := ButtonHints.new()
 var _swell: Tween
@@ -71,6 +72,8 @@ func _ready() -> void:
 		item.position = Vector2(LEFT, first + i * ROW)
 		item.pivot_offset = Vector2(0.0, item.size.y * 0.5)
 		_items.append(item)
+	_glove.clicks = false
+	add_child(_glove)
 	_highlight()
 	_hints.at_foot()
 	_hints.show_hints([[ButtonHints.PICK, "Choose"]])
@@ -242,14 +245,16 @@ func _label(text: String, font_size: int, colour: Color) -> Label:
 	return l
 
 
-## The picked choice is gold, arrowed and swells a little.
+## The picked choice is gold, pointed at and swells a little.
 func _highlight() -> void:
 	if _swell != null:
 		_swell.kill()
 	_swell = create_tween().set_parallel()
 	for i in _items.size():
 		var on := i == _choice
-		_items[i].text = ("›  %s" if on else "%s") % _choices[i]
+		_items[i].text = _choices[i]
+		if on:
+			_glove.position = Vector2(_items[i].position.x - 76.0, _items[i].position.y + _items[i].size.y * 0.5 - 16.0)
 		_items[i].modulate = Color(1.0, 0.86, 0.5) if on else Color(1, 1, 1, 0.85)
 		_swell.tween_property(_items[i], "scale", Vector2.ONE * (1.16 if on else 1.0), 0.12) \
 				.set_trans(Tween.TRANS_BACK if on else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

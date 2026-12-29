@@ -186,7 +186,7 @@ func _toads_room() -> void:
 	box(Vector3(0.8, 0.47, 0.05), KitForms.paint(Color("fbf3dc"), 0.0), Vector3(0.75, 1.795, z + 0.08))
 	var word := Label3D.new()
 	word.text = "NO."
-	word.font = UIStyle.menu_font()
+	word.font = UIStyle.board_font()
 	word.font_size = 96
 	word.pixel_size = 0.0036
 	word.modulate = Color("7a2f2a")

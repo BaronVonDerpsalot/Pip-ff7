@@ -152,7 +152,7 @@ func _build_parcel() -> void:
 	for side: float in [0.0, PI]:
 		var words := Label3D.new()
 		words.text = "EXPRESS"
-		words.font = UIStyle.menu_font()
+		words.font = UIStyle.board_font()
 		words.font_size = 64
 		words.outline_size = 0
 		words.pixel_size = 0.0022

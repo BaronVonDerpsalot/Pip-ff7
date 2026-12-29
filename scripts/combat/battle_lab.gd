@@ -24,7 +24,7 @@ var top := 0
 var groups: Array[String] = []
 var _rows: Array[Label] = []
 var _blurb: Label
-var _cursor: Label
+var _cursor: LitArm
 var _stats: Label
 var _bar: BattleBar
 var _bag: Label
@@ -113,7 +113,7 @@ func _show() -> void:
 		else:
 			_rows[i].text = "Start the run over"
 		_rows[i].add_theme_color_override("font_color", GOLD if idx == cursor else WHITE)
-	_cursor.position = Vector2(18, 22 + (cursor - top) * ROW)
+	_cursor.lay(Rect2(28, 11 + (cursor - top) * ROW, 574, ROW - 3.0))
 	if cursor < groups.size():
 		_blurb.text = _group_blurb(groups[cursor])
 	elif cursor == groups.size():
@@ -184,8 +184,8 @@ func _build() -> void:
 	ui.add_child(_list)
 	for i in rows:
 		_rows.append(BattleWindow.text(_list, Vector2(70, 14 + i * ROW), "", 38))
-	_cursor = BattleWindow.text(_list, Vector2.ZERO, "▶", 42)
-	_cursor.add_theme_color_override("font_color", GOLD)
+	_cursor = LitArm.new()
+	_list.add_child(_cursor)
 
 	var about := BattleWindow.make(Vector2(60, 810), Vector2(1800, 130))
 	ui.add_child(about)
