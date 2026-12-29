@@ -21,6 +21,7 @@ const REACH := 5.0
 var ground: TownGround
 var pip: TownWalker
 var cam: Camera3D
+var _blur: TiltShift3D
 var _anim: AnimationPlayer
 var _gait := ""
 var _water: MeshInstance3D
@@ -503,6 +504,8 @@ func _build_pip() -> void:
 	add_child(cam)
 	if not gently:
 		cam.make_current()
+	_blur = TiltShift3D.attach(self, cam)
+	_blur.whom = pip
 	_dist = ViewPrefs.camera_distance()
 	_follow(1.0, true)
 
@@ -587,6 +590,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_blur.ease_to(cam.current and _blurred(), delta)
 	if held:
 		_hint.text = ""
 		_said.text = ""
@@ -597,6 +601,11 @@ func _process(delta: float) -> void:
 	_hint.text = _hint_words()
 	if not _auto:
 		_follow(delta)
+
+
+## Is the camera on Pip, so that the tilt-shift blur can keep him sharp? Not in a race or a game, where he has to see what is coming.
+func _blurred() -> bool:
+	return not held
 
 
 func _hint_words() -> String:

@@ -309,6 +309,11 @@ func _follow(delta: float, now := false) -> void:
 		cam.transform = cam.transform.interpolate_with(_look_at, smoothstep(0.0, 1.0, _look_in))
 
 
+## A talk or a scene has faces near the top of the picture.
+func _blurred() -> bool:
+	return super() and (folk == null or folk.view.is_empty() and folk.film.is_empty())
+
+
 func free_gate(on: bool) -> void:
 	super(on)
 	if folk != null:
