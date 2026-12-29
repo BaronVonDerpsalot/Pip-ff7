@@ -1,5 +1,7 @@
 # Recipe: people in a town from the map tool
 
+What is behind each house is planned by district: `build-a-part.md`, step 5, "Every house matters, at three volumes".
+
 The Divide is the first (THE-356): `scripts/towns/divide_folk.gd` is the cast, on top of `scripts/towns/town_folk.gd`, which any
 later town can use. Wickwater's villagers are a different system (`npc-routines.md`).
 
