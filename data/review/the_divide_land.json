@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: Pip claiming half the land, Firefly facing away from the view, prettier panoramas",
 	"no": 239,
 	"who": "me",
 	"stop": "divide_land",
@@ -42,7 +43,6 @@
 		"told": true
 	},
 	"rev": 4,
-	"new": true,
 	"hint": "is the bench talk cinematic enough now?",
 	"ask": "divide"
 }
