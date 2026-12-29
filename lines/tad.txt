@@ -112,8 +112,45 @@ Tad: I saw that bridge come down from the air. Folks walked on from both ends an
 == dv_tad_garage
 Tad: Nobody would sell a chicken a plane, so I built mine out of bits. These are the bits left over. What are we buildin'?
 
+# How Pip learns to win (the user, 2026-12-28: "tad helps pip gain the upper hand using his natural... Talents"). The order and the moments:
+# docs/plans/tidesend-racing.md, "How the racing opens up". True whether he won or lost.
+
+== dv_tad_engine_not_yet
+# Pip tries the engine in the garage before the seat has been done.
+(Pip turns the handle. The engine says "tk".)
+Tad: She wants somethin' to run on. I've got an idea about that, but I'd like to think up a polite way to say it.
+
+== dv_tad_race_word
+# In the garage, the first visit after Pip has finished a race for one of the cousins. dv_tad_hop comes straight after.
+Tad: I was at the fence for that race, Young Master Pip.
+Pip [worried]: They all went really FAST.
+Tad: They did. When it's just for fun, nobody minds who's in front. Now there's a harbour ridin' on it.
+Firefly: He can't go any faster, Tad. I've seen him try. He leans.
+Tad: Then we'll leave the straights to them, and we'll have the corners.
+
+== dv_tad_hop
+# He learns the hop and the drift. The very small one is what every hop sounds like from now on.
+Tad: Show me how you take a corner.
+(Pip leans over as far as he'll go, and says "neeeeeowm".)
+Tad: That's a fine noise. Now, what do you do when you're happy?
+Pip [happy]: I JUMP!
+Tad: Do that. A little hop, just before the corner. Then hold on, and lean the way you'd like to go.
+(Pip hops in his seat. There's a very small "pip".)
+Firefly: Was that the kart?
+Pip [happy]: That was a little one!
+Tad: I didn't hear a thing. I heard a hop.
+Tad: She'll slide for as long as you hold her. Let go, and she'll run. Try it in a race for fun first. Nobody minds there.
+
+== dv_tad_catching_up
+# In the garage, the first visit after Pip has finished another race for a cousin, now that he can hop. dv_tad_seat comes straight after.
+Tad: That's mighty pretty cornerin'.
+Pip [happy]: Isolde says I STOLE it!
+Tad: They were all out there last night, goin' round and round with a lantern. You've got 'em worried.
+Pip [worried]: Are they going to be fast AGAIN?
+Tad: I'd say so. So I've been up half the night myself, and I've made a small... adjustment. To your seat.
+
 == dv_tad_seat
-# The first time Pip builds a kart. The hole in the seat, and Tad being too polite to explain it, are the user's.
+# Straight after dv_tad_catching_up. The hole in the seat, and Tad being too polite to explain it, are the user's.
 Pip [surprised]: There's a HOLE in the seat!
 Tad: There is. Yes. That would be for the... ventilation.
 Pip [happy]: What's ventilation?
