@@ -62,6 +62,8 @@ Checked by reading the code, not by trying it.
 Steps 2 and 3 have his waiver of the polish cap (DECISIONS, 2026-12-26). Step 4 doesn't.
 
 ## Skeletons for the other districts, as a first thought
+What each district is for is agreed: `tidesend-districts.md`.
+
 | District | Skeleton |
 |---|---|
 | Croaksworth's Reach | One stiff formal axis from gate to manor, with the drowned lanes gone crooked beside it |

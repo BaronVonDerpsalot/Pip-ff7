@@ -1,0 +1,52 @@
+# Tidesend's other seven districts: what you only do there
+
+Agreed with the user on 2026-12-29 (DECISIONS). Nothing is built. Shapes: `town-map-tool.md`, "Skeletons". Quests and days:
+`pilot-mentor.md`. One-cinematic ideas (still drafts): `district-cinematics.md`.
+
+Each district has one thing you can only do there.
+
+| District | When | What Pip does |
+|---|---|---|
+| Spawnbury's Strand | Day 2, the beached barge | **Digs.** The tide goes out and leaves things behind, some annoyed about it |
+| Croaksworth's Reach | Day 3, the drowned huts | **Behaves.** A stiff posh avenue with crooked flooded lanes beside it; farting on the lawn has consequences |
+| Bell Tower Quay | Day 4, the stilt-lickers | **Climbs,** and rings the bell that turns the tide |
+| Sluice Works | Day 4, Lodgemoor, then the Clog | **Breaks the plumbing:** big wheels, big water, one furious old beaver. Only reachable in Tad's plane |
+| Floating Market | Any day | **Haggles by insult.** It drifts with the tide, and the shop you want is always on the other boat |
+| Cypress Banks | Any day | **Sneaks** past a cousin's traps, up the trees |
+| Sunken Quarter | From Day 4, low tide only | **Explores quietly** |
+
+## The bell and the tide
+The tide turns by itself until Day 4. From then Christine turns it by ringing the bell, which links the whole town. The Sunken
+Quarter opens only after that, so she will have walked past it for days.
+
+## Floating Market: the insult game
+The user's idea ("monkey island esque"); the details are the coordinator's, agreed.
+- The local custom: nothing can be bought until it has been insulted. Politeness is suspicious and puts the price up.
+- Pip isn't a cusser, being kind. Once he knows it is the custom, and so allowed, he joins in: cautious at first, and **in the
+  end brilliant at it, sass up to his eyeballs.**
+- Lines picked up at one stall are used on the next, up to a terrifying old heron nobody has ever beaten.
+
+## Cypress Banks: the sneak
+The user's idea; the details are the coordinator's, agreed.
+- One of the cousins greedily guards a stash, with spotlights and traps. **Which cousin is still open.**
+- The camera pulls out to a fixed angle so timing can be got right. Each level up the trees is its own scene, and people's
+  houses are hiding places.
+- Short and forgiving: caught, Pip is politely carried back down one level under somebody's arm. Farts work as decoys.
+- Some good loot sits off the safe route, where getting it costs unnecessary risk.
+- The stash isn't gold. It is every letter the other cousin ever sent, kept in order. Both would rather die than have it known.
+
+## Sunken Quarter: four set pieces and nothing else
+Beautiful first, with sad and spooky in it, and one intensely beautiful, hopeful moment. No quest marker and no jokes for a
+while, and something down there that knows Pip's name.
+- **Beautiful:** the water drains out of the streets like a curtain going up.
+- **Sad:** a kitchen, table still laid.
+- **Spooky:** Pip needed the bell to get down there. While he is in, it rings again, and he isn't the one ringing it.
+- **Hopeful:** the tide comes back over a glass-roofed garden with him safe inside, and all the lights he thought were gone
+  swim overhead.
+
+A district with few buildings and people can spend that budget on light, water and scenery. Water and glow aren't cheap on a
+phone, so it is a bigger budget, not an open one.
+
+## Order
+The Strand is shaped and built first (it is next in the story, and a beach is the place to get the tide right before five
+other places lean on it). Then a rough test of the sneak, the riskiest idea. The Sunken Quarter comes last.

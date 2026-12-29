@@ -4,6 +4,8 @@
 
 **Every other entry is a draft idea for the user to pick, change or bin. Nothing there is canon, decided or built.** Written 2026-12-22 for THE-211, for after Christmas. Quoted lines are placeholder wording.
 
+For Tidesend, `tidesend-districts.md` (agreed 2026-12-29) wins where an entry here differs.
+
 22 districts: Wickwater 6, Tidesend 8, Tendwell 6, Lowmere 2. Each entry says what we see, then who is in it, what it sets up, and the beat it belongs to. Where the idea leans on something already agreed or written, the entry says so.
 
 The rules every idea keeps to:
@@ -92,7 +94,7 @@ Pip is halfway through a bargain when the tide bell rings, and every stallholder
 The tide goes out and a drowned street comes up, stair by stair, water pouring from its doorways. In the old library Firefly's light slides over a map cut into the wall, and she reads the names until she reaches the round hollow where all the streams end. She stops reading, and Pip asks what that one says.
 - **Who:** Pip, Firefly.
 - **Sets up:** Lowmere, as a place that was also a town once, and Owl's warning not to go there alone.
-- **Beat:** the first low tide visit, any time before The Clog. It leans on the letter's postscript (`main-quest-chain.md`).
+- **Beat:** the first low tide visit, between Day 4 and The Clog. It leans on the letter's postscript (`main-quest-chain.md`).
 
 ### 14. Cypress Banks: the pie goes up
 Evening, and nothing is wrong. A marsh pie goes up the cypress in a basket, past one lit window after another, and every household takes a slice and adds something of its own. At the top Pip, who can't stand savoury food, thanks everyone beautifully, slides it along to the old frog, and he and Firefly look out at glasshouses winking on the next hills.
