@@ -37,5 +37,6 @@
 			"tad_garage": true,
 			"tad_seat": true
 		}
-	}
+	},
+	"parked": "waiting on a fix: drift arc from straight to tight, no direction change mid drift"
 }

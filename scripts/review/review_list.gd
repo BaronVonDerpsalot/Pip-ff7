@@ -109,6 +109,8 @@ enum Page { CLOSED, LIST, STOP, VERDICT, REASON, NOTE, COPIED, JOT }
 
 ## Tests point this somewhere else; "" finds the Pip FF7 folder (results_dir).
 static var store := ""
+## Tests only: parked items count too, so they still have a list when every real item is judged or parked.
+static var show_parked := false
 static var _current: ReviewList
 
 var page := Page.CLOSED
@@ -187,7 +189,7 @@ static func items(parked := false) -> Array[Dictionary]:
 		if not name_.ends_with(".json"):
 			continue
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DIR + name_))
-		if parsed is Dictionary and (parked or not (parsed as Dictionary).has("parked")):
+		if parsed is Dictionary and (parked or show_parked or not (parsed as Dictionary).has("parked")):
 			var it: Dictionary = parsed
 			it["id"] = name_.trim_suffix(".json")
 			out.append(it)

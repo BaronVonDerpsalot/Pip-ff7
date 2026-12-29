@@ -45,6 +45,11 @@ Each shared artifact has a **home account**: the only one that can republish it.
 | Pip for Christmas: audit | https://claude.ai/artifact/71WfcRkez8vN7H8a29rsXt | **A** | Planning Project | none |
 
 ## Gotchas
+- 2026-12-29: Linear can't archive an issue by hand, only on a timer (Team settings > Issues > Rules). With new issues refused at the free limit, Linear documents were still accepted.
+- 2026-12-29: moving big files from claude.ai project files to the PC, a device commit takes at most 25 MB a file, so 6.9 GB went over in 24 MiB pieces, was rejoined and checked by checksum.
+- 2026-12-29: a shell command that passes its time limit carries on in the background, and its later steps can undo newer edits. Check it has ended before editing what it writes.
+- 2026-12-29: a gap or oddity on a marked-up picture can be a one-off: reproduce it before hunting for the cause.
+- 2026-12-29: when the user is given only the changed parts of a prompt, he asks for the whole block to paste. Give it whole.
 - **A cloud clone is shallow** (2026-12-22): `git log` shows about 50 commits. `git fetch --unshallow --filter=blob:none origin main` gets the whole history in seconds, without the big files.
 - **The two browsers sign in separately** (2026-11-13, M0): Claude in Chrome was not connected at first, and the built-in browser pane opened the site's login page. When one browser fails, try the other, and expect the built-in one to need its own sign-in.
 - **Update the milestone's "Done when" when a decision changes it** (2026-11-13, M2): M2's card still said three directions a day after the eight-directions decision, and it was only caught when the milestone came up for sign-off. When a `DECISIONS.md` line changes what a milestone needs, edit that milestone's "Done when" (its description) in the same session.

@@ -132,6 +132,7 @@ The run he was in is put aside, saves go to `user://review/saves/`, and the titl
 the real run and save folder back. Settings and key choices are his own throughout.
 
 ## Gotchas
+- 2026-12-29: "Copy my reviews" can be too long to paste once many verdicts are kept. On the PC, read the saved files instead: `Pip FF7/review-results/results.md`, `results.json` and `notes.json`. To fix later.
 - 2026-12-22: district music and the private sounds are only in a build made where `local_music/` is, so on the PC.
   A CI or cloud build is silent there.
 - 2026-12-22: a cloud software renderer takes over a minute to stream Wickwater in, so a screenshot taken sooner

@@ -1,6 +1,5 @@
 {
 	"no": 256,
-	"new": true,
 	"who": "me",
 	"ask": "race",
 	"hint": "harder rivals, then the hop from Tad",
@@ -42,5 +41,6 @@
 			"tad_drift": false,
 			"tad_seat": false
 		}
-	}
+	},
+	"parked": "waiting on a fix: race before Tad's mod should be hopeless"
 }

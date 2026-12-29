@@ -29,5 +29,6 @@
 			"kart_part_hat": true,
 			"kart_part_lampshade": true
 		}
-	}
+	},
+	"parked": "waiting on a fix: story blocked in the review tool"
 }

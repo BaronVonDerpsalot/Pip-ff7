@@ -19,5 +19,6 @@
 	"order": 24,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn"
-	}
+	},
+	"parked": "waiting on a fix: quest markers"
 }

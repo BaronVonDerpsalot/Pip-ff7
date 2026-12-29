@@ -7,11 +7,13 @@ const REAL := "user://test_saves_review/"
 
 
 func _enter_tree() -> void:
+	ReviewList.show_parked = true
 	ReviewList.store = ProjectSettings.globalize_path(STORE)
 	SaveGame.folder = REAL
 
 
 func _exit_tree() -> void:
+	ReviewList.show_parked = false
 	ReviewList.store = ""
 	var dir := DirAccess.open(STORE)
 	if dir != null:
