@@ -1,14 +1,11 @@
 {
-	"parked": "waiting on a fix: the rod shows in the inventory, and cloth stops passing through Pip when he stands under it",
 	"no": 224,
 	"who": "me",
 	"stop": "divide_town",
 	"first": 14,
 	"title": "The Divide, dressed as Tidesend",
 	"look": [
-		"You're at the winch house with only the fishing rod. Talk at the levers: does the rod go in and stay, and is it clear there are still two to find?",
-		"Walk back to the causeway and come down into town past the toll hut. Is anything in your way?",
-		"Run into a line of washing. Does it give the way you wanted?"
+		"You're at the winch house with the fishing rod. Open the menu and look in Items: is the rod there? Then talk at the levers: does it leave the bag when it goes in?"
 	],
 	"pr": 791,
 	"card": "THE-354",
@@ -37,7 +34,8 @@
 		"district": "the_divide",
 		"told": true
 	},
-	"rev": 3,
-	"hint": "does one handle go in by itself, and is the way into town clear?",
-	"ask": "divide"
+	"rev": 4,
+	"hint": "is the rod in your bag now?",
+	"ask": "divide",
+	"new": true
 }
