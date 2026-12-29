@@ -36,7 +36,7 @@ func _frames(n: int) -> void:
 func test_the_stick_and_back_work_in_the_garage() -> void:
 	var kept := GameState.to_dict()
 	GameState.reset()
-	for f: String in [KartGarage.MET, KartGarage.SHOWN_ROUND, KartGarage.SEAT, KartGarage.LAMPS, KartGarage.NAMED]:
+	for f: String in [KartGarage.MET, KartGarage.SHOWN_ROUND, KartGarage.SEAT, KartGarage.HOLD_TOLD, KartGarage.LAMPS, KartGarage.NAMED]:
 		GameState.set_flag(f)
 	touch = TouchControls.new()
 	add_child(touch)
