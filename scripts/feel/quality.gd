@@ -49,6 +49,8 @@ static var _env: Environment
 static var _sun: DirectionalLight3D
 static var _cam: Camera3D
 static var _viewport: Viewport
+static var _town := false   # the scene came by fit()
+static var _left := {}   # the viewport as the first town found it, for unfit()
 static var _base := {}   # the scene's own values, read the first time a tier is applied to it
 
 
@@ -161,6 +163,7 @@ static func register(viewport: Viewport, env: Environment, sun: DirectionalLight
 	_env = env
 	_sun = sun
 	_cam = cam
+	_town = false
 	_base = {}
 	apply()
 	LookSaved.apply(env, sun, cam, viewport)   # the look saved from the debug menu wins over the tier
@@ -171,6 +174,39 @@ static func register(viewport: Viewport, env: Environment, sun: DirectionalLight
 		TiltShift3D.attach(scene, cam)
 
 
+## The same for a town of Tidesend (GreyTown), each time Pip is in it: 3D resolution, edge smoothing, shadows and glow follow the tier. The rest is
+## the town's own. The saved look (LookSaved) is Wickwater's, and simpler models further off or a nearer far plane would make trees and houses pop.
+## On Max it is all as the town was built.
+static func fit(viewport: Viewport, env: Environment, sun: DirectionalLight3D) -> void:
+	ensure()
+	if not _town:
+		_left = {"msaa_3d": viewport.msaa_3d, "scaling_3d_scale": viewport.scaling_3d_scale,
+				"texture_mipmap_bias": viewport.texture_mipmap_bias, "mesh_lod_threshold": viewport.mesh_lod_threshold}
+	_viewport = viewport
+	_env = env
+	_sun = sun
+	_cam = null
+	_town = true
+	if not sun.has_meta("reach"):   # before a tier first cut it short
+		sun.set_meta("reach", sun.directional_shadow_max_distance)
+	# what the place before this one left in the viewport is not what a town looks like on Max
+	_base = {"msaa": Viewport.MSAA_4X, "scale": 1.0, "mip_bias": 0.0, "lod": 1.0, "shadows": true, "shadow_dist": sun.get_meta("reach")}
+	apply()
+
+
+## The town with this sun is going: the viewport is handed on as the first town found it, so nothing outside Tidesend looks any different.
+static func unfit(sun: DirectionalLight3D) -> void:
+	if not _town or _sun != sun:
+		return
+	_town = false
+	if is_instance_valid(_viewport):
+		for key: String in _left:
+			_viewport.set(key, _left[key])
+	_viewport = null
+	_env = null
+	_sun = null
+
+
 ## Changes the tier now (Options, the debug menu), keeps it for next time and applies it to the registered scene.
 static func set_tier(t: int) -> void:
 	ensure()
@@ -179,6 +215,8 @@ static func set_tier(t: int) -> void:
 	tier = clampi(t, 0, NAMES.size() - 1) as Tier
 	save()
 	apply()
+	if _town:
+		return
 	# on the title and in Options there may be no scene, or one that has gone: a freed object can't be passed on
 	LookSaved.after_tier(_env if is_instance_valid(_env) else null, _sun if is_instance_valid(_sun) else null)
 
@@ -245,6 +283,7 @@ static func tag_ink(twin: Node3D) -> void:
 static func apply() -> void:
 	ensure()
 	var t: Dictionary = TIERS[tier]
+	var whole := _town and tier == Tier.MAX
 	if is_instance_valid(_viewport):
 		if not _base.has("msaa"):
 			_base["msaa"] = _viewport.msaa_3d
@@ -258,17 +297,17 @@ static func apply() -> void:
 		if win_h > 1080.0:
 			sc = minf(sc, 1080.0 / win_h)
 		_viewport.scaling_3d_scale = sc
-		_viewport.texture_mipmap_bias = _pick(t["mip_bias"], _base["mip_bias"])
-		_viewport.mesh_lod_threshold = _pick(t["lod"], _base["lod"])
+		_viewport.texture_mipmap_bias = _base["mip_bias"] if _town else _pick(t["mip_bias"], _base["mip_bias"])
+		_viewport.mesh_lod_threshold = _base["lod"] if _town else _pick(t["lod"], _base["lod"])
 	if not _base.has("atlas"):
 		_base["atlas"] = int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size", 4096))
-	RenderingServer.directional_shadow_atlas_set_size(int(_pick(t["shadow_atlas"], _base["atlas"])), true)
+	RenderingServer.directional_shadow_atlas_set_size(int(_base["atlas"] if whole else _pick(t["shadow_atlas"], _base["atlas"])), true)
 	if is_instance_valid(_sun):
 		if not _base.has("shadows"):
 			_base["shadows"] = _sun.shadow_enabled
 			_base["shadow_dist"] = _sun.directional_shadow_max_distance
 		_sun.shadow_enabled = bool(_pick(t["shadows"], _base["shadows"]))
-		var dist: Variant = t["shadow_dist"]
+		var dist: Variant = null if whole else t["shadow_dist"]
 		_sun.directional_shadow_max_distance = float(_base["shadow_dist"]) * (float(dist) if dist != null else 1.0)
 	if is_instance_valid(_env):
 		if not _base.has("glow"):

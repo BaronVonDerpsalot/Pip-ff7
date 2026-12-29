@@ -144,7 +144,7 @@ func save_for_quit() -> bool:
 
 ## Whether the menu may open now: on a screen with Pip, with no conversation or screen change going on.
 func can_open() -> bool:
-	return not is_open and _on_a_screen() and not get_tree().paused and not ScreenChanger.busy \
+	return not is_open and (_on_a_screen() or _in_a_test()) and not get_tree().paused and not ScreenChanger.busy \
 			and not DialogueBox.is_open(get_tree())
 
 
@@ -825,6 +825,12 @@ func _portrait(id: String, side: float) -> Control:
 
 func _on_a_screen() -> bool:
 	return not SaveGame.spot_of(get_tree().current_scene).is_empty()
+
+
+## A place of the debug menu's or the review list's that has no save spot of its own, but may be paused and have its options changed.
+func _in_a_test() -> bool:
+	var scene := get_tree().current_scene
+	return scene != null and scene.has_method("opens_menu") and bool(scene.call("opens_menu"))
 
 
 ## Whether Pip is in the 3D world (a district, the Prologue's land) rather than on a painted screen.
