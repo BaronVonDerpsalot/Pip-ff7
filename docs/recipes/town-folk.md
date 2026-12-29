@@ -8,12 +8,14 @@ later town can use. Wickwater's villagers are a different system (`npc-routines.
   signs to read, hellos and farts (`NpcReact`), the talk camera, race day.
 - `divide_folk.gd`: who, where, which talk next (`next_for`), props, and four scenes (`arrive`, `bribe`, and a swirl for each cousin).
 - `kit_outfit.gd`: clothes (`npc-look.md`, "Clothes made by script").
-- Talk: `lines/divide.txt` (named), `lines/divide_street.txt` (strangers, by bank and by whether the bridge is down).
+- Talk: `lines/divide.txt` (named), `lines/divide_street.txt` (what strangers call out, by bank and by whether the bridge is down), `lines/divide_passing.txt`
+  (what one says when Pip stops them) and `lines/divide_doors.txt` (shut doors). The last two are `TownFolk.next_short`: the least heard first, and `_12b` is
+  the same door or person the next time.
   Talks in `LATER` are played only by the quest (`divide-quest.md`).
 
 ## A new town
 1. Extend `TownFolk`. In it, call `person(id, who, stops)` for each named person. A stop is a place, a way to face, a clip and how long.
-2. Override `next_for` (which talk, whatever order Pip meets people in), `side_of` for strangers' lines, `door_talk`.
+2. Override `next_for` (which talk, whatever order Pip meets people in), `side_of` for strangers' lines, `door_talk`, `street_talk`, `tags_at`.
 3. Hang it on the town as `the_divide.gd` does (`_peopled`, `_offer`, `_use`, `_follow`, `race_day`).
 4. New speakers need a babble voice (`tools/voice/pack_voices.py`, `assets/voice/presets.json`) and a portrait
    (`tools/portraits/divide_folk.tscn` renders them from the same bodies and clothes).
@@ -21,7 +23,7 @@ later town can use. Wickwater's villagers are a different system (`npc-routines.
 
 ## Check it
 `godot --headless --path . res://scenes/grey/the_divide.tscn -- --check=folk`: every named person can be reached at every stop, nobody
-stands in a wall or falls off a walkway, 1,560 talks in a random order all find a line, every playable line is heard, every door
+stands in a wall or falls off a walkway, 1,920 talks in a random order all find a line, every playable line is heard, every door
 answers, race day clears the streets and puts them back. Pictures of any talk or scene: `scratch/divide_folk/scenes.tscn`.
 
 ## What it costs (2026-12-27)

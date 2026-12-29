@@ -8,6 +8,8 @@ signal swirled(out: bool)                ## a cousin's swirl has come out of the
 
 const LINES := "res://lines/divide.txt"
 const STREET := "res://lines/divide_street.txt"
+const DOORS := "res://lines/divide_doors.txt"
+const PASSING := "res://lines/divide_passing.txt"
 const STRANGERS := 30
 const BRIDGE := "divide_bridge"          ## the flag for "the gate is down"
 const OVER_TOWN: Array[Vector3] = [Vector3(14, 5, 234), Vector3(80, 4, 185)]    ## what he sees first: the camera, and what it looks at
@@ -96,23 +98,23 @@ func side_of(n: Dictionary) -> String:
 
 ## Tad brings his own, and so does Posy.
 func file_of(id: String) -> String:
+	if id.begins_with(door_talk()):
+		return DOORS
+	if id.begins_with(street_talk()):
+		return PASSING
 	return TadDay.LINES if id.begins_with("dv_tad") else PosyCart.LINES if id.begins_with("posy_") else super(id)
-
-
-var _theirs := {}
-func has(id: String) -> bool:
-	var file := file_of(id)
-	if file == lines:
-		return super(id)
-	if not _theirs.has(file):
-		_theirs[file] = {}
-		for m in RegEx.create_from_string("(?m)^== (\\S+)").search_all(FileAccess.get_file_as_string(file)):
-			_theirs[file][m.get_string(1)] = true
-	return (_theirs[file] as Dictionary).has(id)
 
 
 func door_talk() -> String:
 	return "dv_door_"
+
+
+func street_talk() -> String:
+	return "dv_passing_"
+
+
+func tags_at(at: Vector3) -> Array[String]:
+	return ["west" if at.x < MIDDLE else "east", "after" if ground.freed else "before"]
 
 
 # --- Finding places -----------------------------------------------------------------------------------------------------------------
@@ -238,9 +240,9 @@ func _board(words: String, at: Vector3, turn: float, wide := 1.7) -> Node3D:
 # --- The cousins ---------------------------------------------------------------------------------------------------------------------
 
 const DUKE := {"creature": "frog", "skin": "croaksworth", "height": 1.55, "width": 0.72, "outfit": "archduke", "eyes": true}
-const DUKES_MAN := {"creature": "frog", "height": 1.3, "width": 0.76, "outfit": "archduke_servant", "named": false}
+const DUKES_MAN := {"creature": "frog", "height": 1.3, "width": 0.76, "outfit": "archduke_servant"}
 const DUCHESS := {"creature": "frog", "skin": "spawnbury", "height": 1.08, "width": 1.25, "outfit": "duchess", "eyes": true}
-const DUCHESSS_MAID := {"creature": "frog", "skin": "bulratha", "height": 0.95, "width": 1.15, "outfit": "duchess_servant", "named": false}
+const DUCHESSS_MAID := {"creature": "frog", "skin": "bulratha", "height": 0.95, "width": 1.15, "outfit": "duchess_servant"}
 const TANSLEY := {"creature": "frog", "height": 1.34, "width": 0.74, "hue": 0.05, "outfit": "archduke_servant"}
 const POBBLE := {"creature": "frog", "skin": "bulratha", "height": 1.0, "width": 1.2, "bright": 1.1, "outfit": "duchess_servant"}
 const TOLLIVER := {"creature": "teeterlow", "height": 1.55, "tint": Color(0.82, 0.9, 1.0)}
@@ -1172,8 +1174,8 @@ func check(ok: Callable, reached: Dictionary) -> void:
 			_sign = null
 		ground.freed = round_ == 5
 		bridge_moved()
-		for k in 260:
-			if k == 130:
+		for k in 320:
+			if k == 160:
 				ground.freed = not ground.freed
 				bridge_moved()
 			if k % 40 == 39:   # the Sopwells come and go
@@ -1193,16 +1195,35 @@ func check(ok: Callable, reached: Dictionary) -> void:
 				if not has(id) or LATER.has(id) or (id.contains("_after") and not id.contains("quiet") and not ground.freed):
 					wrong.append(id)
 				_ever[id] = true
-	ok.call(wrong.is_empty(), "1,560 talks in any order, and each time somebody has something fitting to say. %s" % ", ".join(wrong.slice(0, 8)))
-	for i in 24:
-		_ever[next_door()] = true
+	ok.call(wrong.is_empty(), "1,920 talks in any order, and each time somebody has something fitting to say. %s" % ", ".join(wrong.slice(0, 8)))
 	await read_out(words_near(to_read[0]["at"]))
 	_ever[said[-1]] = true
 	var never := PackedStringArray()
-	for id: String in _has:
+	for id: String in ids_in(lines):
 		if not _ever.has(id) and not LATER.has(id) and not id in ["dv_arrive_sight", "dv_arrive", "dv_arrive_quarrel", "dv_arrive_after", "dv_tolliver_not_today", "dv_sign_oldest", "dv_sign_smell"]:
 			never.append(id)
 	ok.call(never.is_empty(), "every line that can play here does. Never heard: %s" % ", ".join(never))
+	# the short talks: every one comes round, behind the doors and in the street, on its own bank and at its own time
+	var doors := (town.get("_houses") as PlankHouses).doors
+	var street := folk.filter(func(n: Dictionary) -> bool: return not n.get("named", false))
+	for set_: Array in [[door_talk(), DOORS, doors], [street_talk(), PASSING, street]]:
+		heard.clear()
+		for freed in [false, true]:
+			ground.freed = freed
+			for i in 8:
+				for t: Dictionary in set_[2]:
+					said.clear()
+					if set_[1] == DOORS:
+						await knock(t)
+					else:
+						await talk(t)
+					var side := "east" if tags_at(t["at"] if set_[1] == DOORS else t["pos"])[0] == "west" else "west"
+					if said.size() != 1 or said[0].contains("_%s_" % side) or said[0].contains("_before_" if freed else "_after_"):
+						wrong.append("%s" % [said])
+		var missed := ids_in(set_[1]).keys().filter(func(id: String) -> bool: return not heard.has(id))
+		ok.call(missed.is_empty() and wrong.is_empty(), "all %d short talks in %s come round. Missed: %s. Wrong: %s" % [ids_in(set_[1]).size(), set_[1], missed, ", ".join(wrong.slice(0, 5))])
+	ground.freed = false
+	bridge_moved()
 	# strangers
 	var mine := {}
 	for n in folk:
@@ -1212,7 +1233,6 @@ func check(ok: Callable, reached: Dictionary) -> void:
 			if n["saying"] == "":
 				wrong.append("stranger")
 	ok.call(mine.size() > 20 and not mine.has(""), "the strangers have %d different things to say" % mine.size())
-	var doors := (town.get("_houses") as PlankHouses).doors
 	ok.call(doors.size() > 60, "%d front doors to knock on" % doors.size())
 	quick = false
 
