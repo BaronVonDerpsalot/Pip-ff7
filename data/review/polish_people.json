@@ -1,0 +1,41 @@
+{
+	"no": 264,
+	"who": "me",
+	"ask": "divide",
+	"hint": "what is still plain about the people, not who is funny",
+	"stop": "divide_town",
+	"title": "Polish: what The Divide's people still lack",
+	"look": [
+		"Watch people in the street from the causeway into town. They only stand or walk. Do they need jobs to do?",
+		"Knock on a door: a voice behind it has only a letter for a picture. Is that fine, or do you want faces?",
+		"Nettle, by the washing, is a mouse standing in for a water vole. Does she pass, or should she be made properly?"
+	],
+	"card": "THE-363",
+	"added": "2026-12-29",
+	"order": -59,
+	"new": true,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			62,
+			186
+		],
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_runway": 1,
+					"dv_tad": 1,
+					"dv_tad_measure": 1
+				}
+			}
+		},
+		"told": true
+	}
+}

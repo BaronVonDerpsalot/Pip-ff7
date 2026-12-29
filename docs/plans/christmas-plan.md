@@ -90,7 +90,7 @@ Opus and Sonnet mean 5.6. The model picks below predate the 22 Dec rule: for a t
 | 10 | **Tidy the board**: finished and dead issues closed or moved out of the Christmas milestone | Sonnet, medium | Any time. Closing issues needs the user's yes on the list |
 | 11 | **Move the bandstand games into the world** (`minigames-3d.md`) | Opus, medium | Thread 4 |
 | 12 | **Build Tidesend in 3D**, then Tendwell from its recipe, then Lowmere with the general. On hold at the user's word, 21 Dec | Opus, medium | The gift is delivered, or the user says there is time |
-| 13 | **Start the general's boss fight**: the battle system, then the general in the battle lab. Paused at the user's word, 21 Dec; pick up from its baton | Opus, medium | The fakeout, Prologue and chapter 1 are done |
+| 13 | **Start the general's boss fight**: the battle system, then the general in the battle lab. Paused at the user's word, 21 Dec, and put at the back of the queue on 29 Dec (DECISIONS): don't start it without their word. When it does start, pick up from its baton | Opus, medium | The fakeout, Prologue and chapter 1 are done |
 
 Run three or four at once. As a wave 1 thread finishes, its slot goes to 6, then 7, then 8.
 

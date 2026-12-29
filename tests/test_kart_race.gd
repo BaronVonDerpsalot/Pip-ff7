@@ -75,7 +75,7 @@ func test_a_held_line_never_turns_the_other_way() -> void:
 		if i == 40:
 			body.speed = 5.0       # and a wall
 		body.step(DT, 1.0, 0.0, -1.0, true)
-		check(body.drift == 1 and angle_difference(was, body.heading) < 0.0, "it turned the other way at step %d" % i)
+		check(body.drift == 1 and angle_difference(was, body.heading) <= 0.001, "it turned the other way at step %d" % i)   # full counter-steer is straight on
 	body.step(DT, 1.0, 0.0, -1.0, false)
 	check(body.drift == 0, "letting go didn't end it")
 	check(hops[0] == 1, "one press hopped %d times" % hops[0])

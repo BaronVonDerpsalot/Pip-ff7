@@ -13,6 +13,8 @@ const TALL := 2048.0
 
 var ground: TownGround
 var rows: Dictionary
+## Places where a rail is left out so he can step off: (x, z, how far round).
+var gaps := PackedVector3Array()
 var _rng := RandomNumberGenerator.new()
 var _patches := FastNoiseLite.new()
 var _v := PackedVector3Array()
@@ -162,6 +164,10 @@ func rails(w: Dictionary, every := 2.4, legs := true) -> ArrayMesh:
 		while s <= at[-1] - bare + 0.01:
 			var here := _along(w, s)
 			var p := (here["p"] as Vector2) + (here["side"] as Vector2) * side * half
+			if _gap(p):
+				was = []
+				s += every
+				continue
 			var foot := Vector3(p.x, float(here["y"]), p.y)
 			var out := Vector3(here["side"].x, 0, here["side"].y) * side
 			var tip := foot + Vector3.UP * (TownGround.RAIL + 0.1 + _rng.randf_range(0.0, 0.08)) + out * _rng.randf_range(-0.03, 0.06)
@@ -177,6 +183,13 @@ func rails(w: Dictionary, every := 2.4, legs := true) -> ArrayMesh:
 	return _done(false)
 
 
+func _gap(p: Vector2) -> bool:
+	for g in gaps:
+		if p.distance_to(Vector2(g.x, g.y)) < g.z:
+			return true
+	return false
+
+
 ## What makes the rails of `w` solid: a wall along each side, left open wherever another way or a square meets it.
 func rail_walls(w: Dictionary) -> PackedVector3Array:
 	var faces := PackedVector3Array()
@@ -190,7 +203,7 @@ func rail_walls(w: Dictionary) -> PackedVector3Array:
 			var here := _along(w, s)
 			var p := (here["p"] as Vector2) + (here["side"] as Vector2) * side * half
 			var foot := Vector3(p.x, float(here["y"]), p.y)
-			if ground.space_at(p) >= 0 or ground.ways.any(func(o: Dictionary) -> bool: return o["id"] != w["id"] and o["kind"] != "ferry" and ground.deck(o, p, -0.1) > -INF and absf(ground.deck(o, p, -0.1) - foot.y) < 1.0):
+			if _gap(p) or ground.space_at(p) >= 0 or ground.ways.any(func(o: Dictionary) -> bool: return o["id"] != w["id"] and o["kind"] != "ferry" and ground.deck(o, p, -0.1) > -INF and absf(ground.deck(o, p, -0.1) - foot.y) < 1.0):
 				was = Vector3.INF
 			else:
 				if was != Vector3.INF:

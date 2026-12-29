@@ -16,7 +16,7 @@ const COAST := 4.5
 const TURN := 1.55
 const TURN_DRIFT_MIN := 0.2    ## steering out of a drift: nearly straight
 const TURN_DRIFT_MAX := 2.6    ## steering into it
-const TURN_HELD_MIN := 0.65    ## steering out of a held line (`holds_line`): still plainly a bend, the same way
+const TURN_HELD_MIN := 0.0     ## steering out of a held line (`holds_line`): straight on, never the other way
 const GRIP := 9.0
 const GRIP_DRIFT := 3.6
 const DRIFT_FROM := 8.0     ## slower than this there is no drift
@@ -41,9 +41,9 @@ const SPIN_SECONDS := 1.0
 
 ## Holding one in (`builds`, Pip in The Divide): hold Fart and it builds, let go and it boosts. A bigger one takes more
 ## of the tank but goes much further for it, and he can hardly steer while he holds it in.
-const WIND_SECONDS := 1.4    ## to the biggest
-const WIND_COST := [0.2, 0.6]    ## of the tank, smallest and biggest
-const WIND_BOOST := [0.45, 2.55]  ## seconds: 2.25 a tankful for the smallest, 4.25 for the biggest
+const WIND_SECONDS := 1.9    ## to the biggest
+const WIND_COST := [0.2, 1.0]    ## of the tank, smallest and biggest: a full one spends all three sections
+const WIND_BOOST := [0.45, 4.25]  ## seconds: 2.25 a tankful for the smallest, 4.25 for the biggest
 const WIND_STEER := [0.65, 0.2]  ## the share of the stick left, as it starts and at its biggest
 const SHOVE_FADE := 5.0
 
@@ -301,7 +301,8 @@ func _walls() -> void:
 	var along := t if forward().dot(t) >= 0.0 else -t
 	heading = lerp_angle(heading, atan2(along.x, along.y), 0.12 + 0.4 * hard)
 	if hard > 0.12:
-		drift = 0
+		if not holds_line:   # a held line keeps its side over a wall too, or counter-steering would turn it the other way
+			drift = 0
 		bumps += 1
 		bumped.emit(hard)
 

@@ -1,5 +1,6 @@
 {
 	"no": 257,
+	"rev": 2,
 	"who": "me",
 	"ask": "race",
 	"hint": "hold Fart for a bigger boost",
@@ -8,7 +9,7 @@
 	"title": "Hold it in: a bigger boost, but he can hardly steer",
 	"look": [
 		"In the garage first: does Tad's line about holding it in fit what then happens?",
-		"Race. Hold Fart/Boost on a straight and let go. Can you read how big it is getting?",
+		"Race. Hold Fart/Boost on a straight with a full tank: it should now spend all three sections.",
 		"Hold one into a bend. Is the lost steering a fair price, or just annoying?",
 		"Is a long hold worth it against several quick taps? Try the phone too."
 	],
@@ -43,6 +44,5 @@
 			"tad_drift": true,
 			"tad_seat": true
 		}
-	},
-	"parked": "waiting on a fix: cannot use all 3 sections"
+	}
 }

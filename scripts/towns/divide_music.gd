@@ -13,7 +13,8 @@ const EVENING := "uppbeat_night"
 const MID_X := Vector2(100.0, 117.0)
 const MID_Z := Vector2(130.0, 180.0)
 const GIVE := 7.0                ## metres past the middle before the other bank's song comes in, so that standing on the bridge doesn't flap it
-const FADE := 3.0                ## seconds from one bank's song to the other's
+const FADE := 4.0                ## seconds from one bank's song to the other's: half out, then half in
+const SIDES := {WEST: "The Archduke's side", EAST: "The Duchess's side"}
 const TALK := {"beat": 0.06, "low": 0.45, "body": 0.65, "tune": 0.35}
 const TALK_WHOLE := {"*": 0.45}  ## for a whole recording, which has no parts to pick from
 ## The tune goes first, and what is left sounds like next door.
@@ -40,6 +41,7 @@ var _clock := 0.0
 var _stopped := -STOP_AGAIN
 var _side := ""                  ## the bank he was last on: WEST or EAST
 var _on := ""                    ## the pool that has the music, or "" when something else has had it
+var _songs := true              ## the private tracks are on this machine
 
 
 func _init(of_town: Node3D) -> void:
@@ -49,7 +51,7 @@ func _init(of_town: Node3D) -> void:
 
 func _ready() -> void:
 	if ScreenMusic.here(WEST).is_empty() and ScreenMusic.here(EAST).is_empty() and ScreenMusic.here(EVENING).is_empty():
-		set_process(false)
+		_songs = false   # it still says which side he is on
 		return
 	var folk: DivideFolk = town.get("folk")
 	folk.farted.connect(_farted)
@@ -80,6 +82,9 @@ func _process(delta: float) -> void:
 	if folk.away:   # a race. It may have a song of its own (KartMusic), else this one plays on
 		_on = ""
 		return
+	_cross(folk)
+	if not _songs:
+		return
 	_home()
 	var music := Music.current()
 	if music == null:
@@ -100,17 +105,24 @@ func _process(delta: float) -> void:
 		_gate_murk(music)
 
 
+## Says whose side he has just crossed to.
+func _cross(folk: DivideFolk) -> void:
+	var pip: Vector3 = (town.get("pip") as Node3D).position
+	var now := bank(Vector2(pip.x, pip.z), _side)
+	if now != _side and _side != "" and not town.get("held") and not folk.talking:
+		town.call("say", SIDES[now])
+	_side = now
+
+
 ## Sees that the bank he is on has the music, or the evening. A pool with nothing on this machine leaves on what is on.
 func _home() -> void:
-	var pip: Vector3 = (town.get("pip") as Node3D).position
-	_side = bank(Vector2(pip.x, pip.z), _side)
 	var quest: DivideQuest = town.get("quest")
 	var want := EVENING if quest != null and quest.tad.dusk.look != "day" else _side
 	if want != _on:
 		_on = want
 		var songs := ScreenMusic.here(want)
 		if not songs.is_empty():
-			Music.ensure(self).swap_pool(songs, FADE)
+			Music.ensure(self).swap_pool(songs, FADE, true)
 
 
 ## The murk on the jammed gate gets into the music as he comes near it. A fart clears it for a while.

@@ -80,9 +80,9 @@ func _as_he_left_it() -> void:
 		if quest.sign_said != "":
 			folk._true_sign(quest.sign_said)
 	folk.flooded = folk.flooded or quest.flooded
-	if quest.tad.evening():
-		quest.tad.cousins_wait()   # again: they were stood there before the bridge was down under them, and fell to the mud
 	folk.bridge_moved()
+	if quest.tad.evening():   # they were stood before the bridge was down under them
+		quest.tad.cousins_wait()
 	folk.posy.stand()
 	set_tide(ground.tide, true)
 	say(words)
@@ -446,6 +446,11 @@ func _stand_houses() -> PlankHouses:
 	KartHut.plot(ground, KartTown.garage("divide"))
 	PosyCart.plot(ground, DivideFolk.POSY_AT, DivideFolk.POSY_FACES)
 	return kit
+
+
+## Off the causeway onto the grass, for Tad's garage and Posy's cart.
+func _rail_gaps() -> PackedVector3Array:
+	return PackedVector3Array([Vector3(30.5, 222.3, 3.2)])
 
 
 ## Where the gate's two halves are hinged: the last dry spot on each side of the harbour mouth.

@@ -42,7 +42,7 @@ A different track needs its own loop numbers (`START`, `LOOP_LEN` in `tools/musi
 
 ## The Divide's two banks (private tracks)
 `scripts/towns/divide_music.gd` (`DivideMusic`): the Duchess's bank plays the pool `divide_duchess` (French), the Archduke's `divide_archduke` (Indian), and Tad's evening `uppbeat_night`, all in `screen_music.json`. **To swap a song or add one**, change that list. Without the files it does nothing.
-- They are different songs at different tempos, so they never play together. The change comes 7 m past the middle of the water (`GIVE`), over 3 s, and each side picks its song up where it left off (`Music.swap_pool`).
+- They are different songs at different tempos, so they never play together. The change comes 7 m past the middle of the water (`GIVE`): one song fades out and then the other fades in (`FADE`, `swap_pool`'s `parted`), each side picks its song up where it left off, and a line says whose side he is on, with or without the tracks.
 - Both sides keep their own songs after the bridge lands. The music still holds its breath while it falls.
 - A race changes nothing about who has which bank, whoever wins: it has its own song, and then the bank Pip is on gets its own back.
 - It replaced one song split into two halves (Swings & Roundabouts, PR 810 to 916).
