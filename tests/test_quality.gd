@@ -44,6 +44,32 @@ func test_max_leaves_the_scene_alone_and_low_turns_down() -> void:
 	vp.free()
 
 
+## A town of Tidesend: the tier turns down resolution, edges and shadows, Max is as the town was built, and the viewport is handed on as it was found.
+func test_a_town_follows_the_tier_and_leaves_no_trace() -> void:
+	var was := Quality.current()
+	var env := Environment.new()
+	env.fog_enabled = true
+	var sun := DirectionalLight3D.new()
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 80.0
+	var vp := SubViewport.new()
+	vp.scaling_3d_scale = 0.9
+	Quality.set_tier(Quality.Tier.MEDIUM)
+	for i in 2:   # Pip leaves the district and comes back
+		Quality.fit(vp, env, sun)
+		check(vp.msaa_3d == Viewport.MSAA_2X and is_equal_approx(vp.scaling_3d_scale, 0.8), "Medium edges %d, scale %s" % [vp.msaa_3d, vp.scaling_3d_scale])
+		check(is_equal_approx(sun.directional_shadow_max_distance, 48.0), "Medium shadows reach %s" % sun.directional_shadow_max_distance)
+	Quality.set_tier(Quality.Tier.MAX)
+	check(vp.msaa_3d == Viewport.MSAA_4X and is_equal_approx(vp.scaling_3d_scale, 1.0), "Max edges %d, scale %s" % [vp.msaa_3d, vp.scaling_3d_scale])
+	check(is_equal_approx(sun.directional_shadow_max_distance, 80.0), "Max shadows reach %s" % sun.directional_shadow_max_distance)
+	check(env.fog_enabled, "the saved look of Wickwater got at the town's air")
+	Quality.unfit(sun)
+	check(vp.msaa_3d == Viewport.MSAA_DISABLED and is_equal_approx(vp.scaling_3d_scale, 0.9), "the viewport wasn't handed on as it was found")
+	Quality.set_tier(was)
+	sun.free()
+	vp.free()
+
+
 func test_each_tier_is_no_more_than_the_next() -> void:
 	for i in range(Quality.TIERS.size() - 1):
 		var a: Dictionary = Quality.TIERS[i]

@@ -40,7 +40,7 @@ Texture sizes don't change with the tier: model pictures are packed for the card
 - Players: Options > Picture > Picture quality, in every build. The gift build has no debug menu, so this is the only way there.
 - Debug menu (F1, or L3 + R3 on the pad): "Quality" at the top of the "Picture and frame rate" page. Saved in `user://quality.cfg`.
 - One run only: `-- --quality=low` (or medium, high, max) saves nothing.
-- A scene joins by calling `Quality.register(viewport, env, sun, cam)` after building; street lamps call `Quality.tune_lamp`; ink twins `Quality.tag_ink`. New levers: add a key to every row of `Quality.TIERS` (Max is null) and apply it in `Quality.apply`.
+- A scene joins by calling `Quality.register(viewport, env, sun, cam)` after building (a town of Tidesend calls `Quality.fit` instead: `tidesend-look.md`); street lamps call `Quality.tune_lamp`; ink twins `Quality.tag_ink`. New levers: add a key to every row of `Quality.TIERS` (Max is null) and apply it in `Quality.apply`.
 
 ## Measurements (19 Dec, Lantern Market, 1280x720, cloud, Mesa llvmpipe software GL)
 Frame times here are a CPU rasteriser, so only the ratios mean anything; draw calls, triangles and memory are what the renderer reports. Full lines in `docs/probes/quality/measure-2026-12-19.txt`; run again with `lantern_market_3d.tscn -- --quality-probe [--shot=<dir>]`.

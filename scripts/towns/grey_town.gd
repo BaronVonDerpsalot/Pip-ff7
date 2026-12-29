@@ -506,8 +506,25 @@ func _build_pip() -> void:
 		cam.make_current()
 	_blur = TiltShift3D.attach(self, cam)
 	_blur.whom = pip
+	if not gently:
+		_fit()
 	_dist = ViewPrefs.camera_distance()
 	_follow(1.0, true)
+
+
+## Options' Picture quality counts here.
+func _fit() -> void:
+	Quality.fit(get_viewport(), (get_child(1) as WorldEnvironment).environment, get_child(0) as DirectionalLight3D)
+
+
+func _exit_tree() -> void:
+	if get_child_count() > 0 and get_child(0) is DirectionalLight3D:
+		Quality.unfit(get_child(0) as DirectionalLight3D)
+
+
+## There is no saving in a town opened by itself (a test), but the menu and its options are there (GameMenu).
+func opens_menu() -> bool:
+	return built and not held and not _auto
 
 
 ## A few steps in from the overworld. It only says where: The Divide asks every frame, so it must never turn him or the camera.
@@ -1097,6 +1114,7 @@ func wake(from: Dictionary) -> void:
 	_said.text = ""
 	_after_tide()
 	cam.make_current()
+	_fit()
 	_follow(0.0)
 	ScreenMusic.apply(self)
 
