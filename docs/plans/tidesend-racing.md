@@ -59,7 +59,7 @@ The user, 2026-12-28: "The first races, being fun only, should be winnable witho
 | **2. It counts** | Pip knows the story (`DivideFolk.knows_sides`), and races for a cousin | Trying. There's a harbour riding on it | Still only steer, so it's hard to win and not impossible | `ask_counts`, once; `grid` |
 | **3. The hop** | He has finished a race for a cousin, and Tad is home: the next visit to the garage | | Hop and drift, with a very small fart on each hop | `dv_tad_race_word`, `dv_tad_hop` |
 | **4. They've practised** | His next race for a cousin | Quicker. They saw his corners | | `grid_hop` |
-| **5. The seat** | He has finished a race for a cousin since the hop: the next visit to the garage | | The big farts, for the boosts | `dv_tad_catching_up`, `dv_tad_seat` |
+| **5. The seat** | He has finished a race for a cousin since the hop: the next visit to the garage | | The big farts, for the boosts. Holding one in makes it bigger, and he can hardly steer while he does | `dv_tad_catching_up`, `dv_tad_seat`, `dv_tad_seat_hold` |
 | **6. All of it** | After that | As quick as they get | | `grid_fart` |
 
 - **Winning never opens anything, and losing never shuts it.** Finishing is enough.
