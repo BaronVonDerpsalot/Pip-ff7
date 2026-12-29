@@ -83,6 +83,15 @@ says it is about something earlier.
 - **BLOCKERS** come first. **General** notes and **IDEAS** go on the board (`CLAUDE.md`, "The board"), and are not
   started without the user's word.
 
+## When a "MY REVIEWS" block is pasted
+The review list's copy button makes one, which is how a phone's verdicts get out (`review-list.md`). Handle it like a
+pasted block of notes: **Good** is GOOD, **Needs work** is TWEAK, **Skipped** is SKIPPED. Then tidy the list.
+
+- The last line starts with `END`. Without it the paste was cut: say so before filing.
+- Each line gives the `rev` judged. If the item on main has a higher one, it has changed since: leave it on the list.
+- The phone keeps every verdict, so a later paste repeats old ones. Skip any whose item is gone or already waiting on a fix.
+- A phone build can be older than main. Screenshots stay on the phone.
+
 ## Then tidy the list for next time
 After every pasted block, unprompted (the user, 2026-12-28):
 
@@ -90,5 +99,8 @@ After every pasted block, unprompted (the user, 2026-12-28):
 2. Take `"new"` off the items the user said something about. What they never got to keeps it.
 3. Passed items go. Items with something to fix wait off the list (`review-list.md`, "Waiting on a fix").
 4. Drop repeats, and keep the old game out (`review-list.md`, "The old game").
-5. Run `python3 tools/review/spots.py`, and give the user the count, the spots, what is waiting on fixes, and the whole
+5. If verdicts carry frame rates (`review-list.md`, "Frame rate"), look for a slow place: an average under 50, a 1% low
+   under 30, or a stutter over 250 ms well after arriving. Compare only like setups (a phone with a phone), say which
+   place and device, and put it on that place's card, or on the board.
+6. Run `python3 tools/review/spots.py`, and give the user the count, the spots, what is waiting on fixes, and the whole
    block above, filled in, if it changed.

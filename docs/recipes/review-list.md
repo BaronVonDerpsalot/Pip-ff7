@@ -34,6 +34,13 @@ is built: `"parked": "waiting on a fix: <what>"`. **The job that lands the fix**
 
 An item that jumps to The Divide can set `"told": true` in `jump`, so the walk-in story doesn't take the camera.
 
+## Frame rate
+Each verdict on an item he went to carries how the game ran since that jump (`scripts/review/frame_stats.gd`): average fps,
+the slowest 1%, the longest stutter and when it came, the place, and the setup (device, graphics chip, resolution, quality,
+renderer, frame cap). Menus, loading screens, the debug menu and time in another app aren't counted. It is in
+`results.json`, `results.md` and "Copy my reviews", where each setup is said once and lettered. A verdict given without
+going there, or after under 3 seconds of play, has none, and neither do older ones.
+
 ## Open it (the user)
 On the PC, double-click **Review** in the Pip FF7 folder (it calls `tools/review/review.bat`). It gets the latest
 main, imports, and opens the game. It never discards or overwrites local work: if it can't update, it says why in
@@ -107,7 +114,9 @@ next to the repo and never in git. Run from the editor or `builds/windows/`, it 
 anywhere else writes to `%APPDATA%/Godot/app_userdata/Pip FF7/review/`.
 
 A phone keeps them where nothing else can read them: **Copy my reviews**, near the foot of the list, copies every
-verdict as text to paste into the project chat (screenshots stay behind, and the text says which have one).
+verdict and every note on a line (`dialogue-notes.md`) as text to paste into the project chat. Notes copied before are
+marked, never left out. Screenshots stay behind, and the text says which verdicts have one. While an item is in hand, the
+Hide / Show button at the top puts its card away and back, and "Put it down" drops the item unjudged.
 
 - **Good:** comment it on the card, close what it closes, delete the item file.
 - **Needs work:** file or reopen the card with the reason, note and screenshot. When the fix lands, bump the item's

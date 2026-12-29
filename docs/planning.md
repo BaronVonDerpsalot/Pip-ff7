@@ -14,7 +14,7 @@ The three accounts are **m35**, **wgv** and **hsm**. Claims, batons and sign-off
 Sonnet for code since 2026-12-22 (DECISIONS), until the user says otherwise. Name your pick, model and effort, when you start a piece of work or a helper (a thread, a session, a subagent), so the user can overrule it.
 - **Sonnet 5.6, medium effort, the default for code:** features with a clear plan, firmware, data and wiring, fixes, docs. Also routine work: a written recipe with nothing to judge, board passes, tidy-ups, and deleting files or branches (still high-stakes: the user's yes first). Low effort is enough for pure recipe repeats.
 - **Opus 5.6, medium effort:** complex visual work (3D layout and look, scenes and cinematics), story and rich copy, fight and minigame design, planning, bugs Sonnet has had a go at and not fixed, and jobs that run for hours without the user.
-- **Haiku:** quick read-only lookups and file copies.
+- **Haiku:** quick read-only lookups, simple fetching and file copies, nothing else. Anything with decisions in it is Sonnet or up.
 - **Effort:** start at medium. Go to high only where medium has fallen short on that job. Opus max stays for high-stakes work only: editing Pip's master rig in place (work on a copy instead: `CLAUDE.md`, "Commits"), LFS assets, rewriting `DECISIONS.md` or the board.
 - **Why medium:** on Anthropic's launch figures (https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6), Opus 5.6 scores 56% on FrontierCode 2.0 at medium and 57.6% at xhigh, so more effort buys little on code. Sonnet 5.6 at medium (47%) beats Opus 5.5 at medium (31%).
 - **Save mode** only when the user asks for it: Sonnet for everything with a recipe or a first try, Opus for hard debugging and design calls.
@@ -96,4 +96,4 @@ Quota can end a session mid-step, so a handover is written as you go, not only a
 "Your role", "Reaching the repo", "Where things live", "Where work runs", "Grouping work", "Reporting", "Roll-ups and hand-offs", "Asking another account", "Review packs", "Working with the user" and "The instructions" are in `docs/coordinating.md`.
 
 ## Instructions version
-Pip FF7 rules v2026-12-22. The block to paste is in `docs/coordinating.md`, "The instructions"; keep the two versions the same.
+Pip FF7 rules v2026-12-28. The block to paste is in `docs/coordinating.md`, "The instructions"; keep the two versions the same.

@@ -42,6 +42,7 @@ var _open := false
 var _list: Array[Dictionary] = []  # what was heard, as it was when the note was opened
 var _pick := 0
 var _row := 0
+var _leaning := Vector2i.ZERO  ## which way the stick or keys were pushed last frame
 var _verdict := ""  # the last verdict the hand was on, for typed words
 var _moment := {}
 var _picture: Image
@@ -197,24 +198,39 @@ func _input(event: InputEvent) -> void:
 			or (pad != null and pad.pressed and pad.button_index == JOY_BUTTON_B):
 		close()
 	elif key != null and key.pressed and key.keycode == KEY_TAB:
-		_words.grab_focus()
+		_type()
+
+
+## Into the box for words, which on a phone brings up its keyboard.
+func _type() -> void:
+	_words.grab_focus()
+	_words.edit()
+
+
+## The way the stick or the keys are pushed, one direction at a time: a thumb going sideways is never quite level.
+static func _lean() -> Vector2i:
+	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if v.length() < 0.5:
+		return Vector2i.ZERO
+	return Vector2i(0, int(signf(v.y))) if absf(v.y) >= absf(v.x) else Vector2i(int(signf(v.x)), 0)
 
 
 func _drive() -> void:
 	if _words.has_focus():
 		return
 	var rows := VERDICTS.size() + 1
-	if Input.is_action_just_pressed("move_up"):
-		_row = wrapi(_row - 1, 0, rows)
-	elif Input.is_action_just_pressed("move_down"):
-		_row = wrapi(_row + 1, 0, rows)
-	elif Input.is_action_just_pressed("move_left"):
-		_pick = maxi(_pick - 1, 0)
-	elif Input.is_action_just_pressed("move_right"):
-		_pick = mini(_pick + 1, _list.size() - 1)
+	var was := _leaning
+	_leaning = _lean()
+	if _leaning != Vector2i.ZERO and _leaning != was:
+		if _leaning.y != 0:
+			if _leaning.y < 0 and _row == 0:
+				_verdict = ""  # straight up to the words: they aren't tagged with the verdict jumped over
+			_row = wrapi(_row + _leaning.y, 0, rows)
+		else:
+			_pick = clampi(_pick + _leaning.x, 0, _list.size() - 1)
 	elif Input.is_action_just_pressed("talk"):
 		if _row == VERDICTS.size():
-			_words.grab_focus()
+			_type()
 		else:
 			save(VERDICTS[_row], _words.text)
 		return
@@ -235,6 +251,7 @@ func open() -> void:
 	_row = 0
 	_verdict = ""
 	_words.text = ""
+	_leaning = _lean()  # a stick still held from walking moves nothing
 	_open = true
 	get_tree().paused = true
 	_veil.visible = true
@@ -388,6 +405,9 @@ func _build() -> void:
 	_words.add_theme_font_size_override("font_size", 30)
 	_words.text_submitted.connect(func(typed: String) -> void: save(_verdict, typed))
 	column.add_child(_words)
+	# A phone's keyboard covers the lower half: while typing, the verdicts make way and the box comes up.
+	_words.focus_entered.connect(_make_room.bind(true))
+	_words.focus_exited.connect(_make_room.bind(false))
 	_label(column, 24, DIM).text = "Up / down: what's wrong.   Left / right: which line.   Talk: save.   B or Esc: never mind."
 	_toast = Label.new()
 	_toast.position = Vector2(820, 40)
@@ -397,6 +417,11 @@ func _build() -> void:
 	_toast.add_theme_constant_override("outline_size", 10)
 	_toast.visible = false
 	add_child(_toast)
+
+
+func _make_room(typing: bool) -> void:
+	for row in _rows:
+		row.visible = not typing
 
 
 static func _label(parent: Control, size: int, colour: Color) -> Label:

@@ -5,6 +5,7 @@ extends Control
 ## shows only while there is something to see.
 
 const ACTION := &"sprint"
+const GROUP := &"sprint_bar"  ## where there is one, Pip can sprint (TouchControls)
 const BOOST := 1.45          ## times his run
 const LASTS := 5.0           ## seconds of sprint from full
 const BACK_MOVING := 7.0     ## seconds to fill again on the move
@@ -38,6 +39,7 @@ static func bar(at: Node, pip: Node3D) -> Sprint:
 	at.add_child(layer)
 	var s := Sprint.new()
 	s._pip = pip
+	s.add_to_group(GROUP)
 	s.size = SIZE
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	s.visible = false

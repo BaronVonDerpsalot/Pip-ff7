@@ -62,6 +62,16 @@ static func garage(id: String) -> Dictionary:
 	return (JSON.parse_string(FileAccess.get_file_as_string(KartCourse.FOLDER + id + "_race.json")) as Dictionary).get("garage", {})
 
 
+## Has Pip been shown round it? Until then the menu and the winnings don't speak of it.
+static func garage_known() -> bool:
+	return GameState.get_flag(KartGarage.SHOWN_ROUND) == true
+
+
+## Has Tad fitted the kart to run on what Pip makes (the hole in the seat)? A town with no Tad has it done.
+func farts_fitted() -> bool:
+	return not town.has_method("tad_home") or GameState.get_flag(KartGarage.SEAT) == true
+
+
 ## Is he home? The town knows; one that doesn't say has it open.
 func garage_open() -> bool:
 	return not town.has_method("tad_home") or bool(town.call("tad_home"))
@@ -74,7 +84,7 @@ func near_garage(at: Vector3) -> bool:
 ## Somebody has said something: it may be the time they give Pip a part (KartParts).
 func talked(_id: String) -> void:
 	var got := KartParts.from_talk((town.get("folk") as TownFolk).heard)
-	if not got.is_empty():
+	if not got.is_empty() and garage_known():
 		town.call("say", "For the garage: %s" % KartParts.names(got))
 
 
@@ -205,7 +215,7 @@ func ask() -> void:
 		MinigameAssist.set_easy(not MinigameAssist.easy(), get_tree())
 		name_them.call())
 	var no := rows[6]
-	if garage_open():
+	if garage_open() and garage_known():
 		rows[5].text = "Tad's garage"
 		rows[5].pressed.connect(func() -> void:
 			_close()
@@ -318,6 +328,7 @@ func race(with := {}) -> void:
 	game = KartRace.new()
 	game.course_id = course_id
 	game.memory = memory
+	game.farts = farts_fitted()
 	game.town_ground = func(x: float, z: float) -> float: return ground.stand(Vector2(x, z), -INF)
 	game.tide = _tide
 	game.turn_tide = _turn_tide
