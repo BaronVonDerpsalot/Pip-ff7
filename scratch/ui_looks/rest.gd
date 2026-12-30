@@ -41,7 +41,7 @@ func _run() -> void:
 	GameState.set_flag("battle_told", told)
 	for it: Dictionary in BattleData.items():
 		Combat.add_item(it["id"], 2)
-	Combat.group = "road_bloblings"
+	Combat.group = "road_blob_and_pups"
 	var fight := (load(Combat.TURN_SCENE) as PackedScene).instantiate() as TurnFight
 	add_child(fight)
 	while fight.menu != TurnFight.Menu.COMMANDS:

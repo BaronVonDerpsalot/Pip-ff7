@@ -50,7 +50,7 @@ func _ready() -> void:
 	GameState.flags.clear()
 	Combat.forget_cards()
 	GameState.set_flag(Combat.FIREFLY_FLAG, true)
-	Combat.group = "road_bloblings"
+	Combat.group = "road_blob_and_pups"
 	Combat.lab = false
 	GameSettings.set_value("battle_pace", 0)
 	var fight := (load(Combat.TURN_SCENE) as PackedScene).instantiate() as TurnFight
