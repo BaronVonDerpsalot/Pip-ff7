@@ -69,6 +69,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | put people in a Tidesend town: who stands where, talk, strangers, shut doors | `town-folk.md` |
 | make a Tidesend house, boat or dock prop out of planks and tin, by script, with no credits; or use Tad's plane, his home or Pip's bed | `plank-kit.md` |
 | use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |
+| run something on Google Colab from a cloud thread | `colab.md` |
 | compare voice models or make spoken lines on RunPod | `../../tools/voice_bakeoff/README.md` |
 | build a screen, wire it in, change the flow | `screens-flow.md`, `screens-bulk-wiring.md` |
 | change the renderer, the default look, or a full-screen shader | `renderer.md` |
