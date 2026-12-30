@@ -17,7 +17,7 @@ const OFF_TRAIL := 5.0        ## he has left it: find him another
 const WORK_MS := 0.8          ## a frame, on knowing the ways
 ## Who the map names: the story's people, wherever they are just now.
 const PEOPLE := {"tad": "Tad", "archduke": "The Archduke", "duchess": "The Duchess", "tolliver": "Mr Tolliver", "nettle": "Nettle",
-		"dilly": "Dilly", "posy": "Posy", "cuthbert": "Cuthbert"}
+		"dilly": "Dilly", "posy": "Posy", "biff": "Biff", "tuck": "Mrs Tuck", "cuthbert": "Cuthbert"}
 
 var town: Node3D
 var folk: DivideFolk

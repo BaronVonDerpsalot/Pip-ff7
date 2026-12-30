@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A headless battle simulator: plays each roster fight many times at its par level with a plain strategy.
 
-Usage: python3 tools/battle_sim.py [--runs N] [--difficulty story|normal|hard] [--only <group id part>] [--tap good|perfect|miss] [--seed N]
+Usage: python3 tools/battle_sim.py [--gear none|all] [--runs N] [--difficulty story|normal|hard] [--only <group id part>] [--tap good|perfect|miss] [--seed N]
 Reads data/battle/ (the generated groups and foes, farts, Firefly's moves, scaling.json). Docs: docs/plans/battle-roster.md.
 
 What it plays (a model of the fight the plan describes, not the game): Pip and Firefly with their time gauges, Pip's farts and
@@ -87,6 +87,24 @@ class Foe:
         if self.swell:
             return next(m for m in ms if m["name"] == self.swell)
         return random.choices(ms, ws)[0]
+
+
+GEAR = S["gear"]
+WORN = {}   # what Pip has on for this run: slot -> id (--gear)
+
+
+def gear(slot, key, fallback=0):
+    return GEAR.get(WORN.get(slot), {}).get(key, fallback)
+
+
+def cut(dmg):
+    return max(dmg * 20.0 / (20.0 + gear("clothes", "tough")), 1.0) if dmg > 0 else dmg
+
+
+def best_gear():
+    """Everything bought, and the best of each in use. The odd thing is the nose peg."""
+    return {"bonk": max((i for i in GEAR if GEAR[i]["slot"] == "bonk"), key=lambda i: GEAR[i]["bonk"]),
+            "clothes": max((i for i in GEAR if GEAR[i]["slot"] == "clothes"), key=lambda i: GEAR[i]["tough"]), "odd": "nose_peg"}
 
 
 def run_fight(group_ids, par, diff, tap, level):
@@ -175,12 +193,13 @@ def run_fight(group_ids, par, diff, tap, level):
                     if target_ff:
                         light = max(0, light - dmg * S["firefly"]["foe_hit_on_light_share"])
                     else:
+                        dmg = cut(dmg)
                         if dmg > 0:
                             pip_hp -= dmg
                             hits += 1
                             sleepy = 0 if sleepy else sleepy   # a hit wakes him
                         eff = m.get("effect")
-                        if eff and random.random() < m.get("chance", 1.0):
+                        if eff and eff not in gear("odd", "wards", []) and random.random() < m.get("chance", 1.0):
                             if eff == "sleepy" and random.random() > 0.0: sleepy = 12.0
                             elif eff == "hypno": hypno = 12.0
                             elif eff == "stinky": stinky = 15.0
@@ -200,7 +219,7 @@ def run_fight(group_ids, par, diff, tap, level):
                 if hypno > 0:
                     r = random.random()
                     if r < 0.45 and alive:
-                        tgt = random.choice(alive); tgt.hp -= random.randint(14, 19) * dm
+                        tgt = random.choice(alive); tgt.hp -= random.randint(14, 19) * dm + gear("bonk", "bonk")
                         if tgt.hp <= 0: tgt.alive = False
                     elif r < 0.75:
                         pip_hp -= random.randint(14, 19) * 0.5
@@ -229,11 +248,11 @@ def run_fight(group_ids, par, diff, tap, level):
                         if free:
                             tgt.alive = False
                         elif not real:
-                            tgt.hp -= random.randint(14, 19) * dm * 0.5
+                            tgt.hp -= (random.randint(14, 19) * dm + gear("bonk", "bonk")) * 0.5
                             if tgt.hp <= 0: tgt.alive = False
                     elif real:
                         tgt = min(real, key=lambda f: f.hp)
-                        best, bd = None, random.randint(14, 19) * 0.94 * dm * (0.5 if murky > 0 else 1.0) * (WEAK if "physical" in tgt.weak else 1.0)
+                        best, bd = None, (random.randint(14, 19) * dm + gear("bonk", "bonk")) * 0.94 * (0.5 if murky > 0 else 1.0) * (WEAK if "physical" in tgt.weak else 1.0)
                         for x in farts:
                             if x["effect"] in ("bubble", "snooze") or x["cost"] > fp or x["id"] in ("squeak",) or "dmg" not in x:
                                 continue
@@ -318,13 +337,16 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--tap", default="good")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--gear", default="none", choices=["none", "all"], help="a Pip who never shops, or one who buys everything")
     ap.add_argument("--overworld", action="store_true", help="include the random overworld groups")
     a = ap.parse_args()
     random.seed(a.seed)
+    if a.gear == "all":
+        WORN.update(best_gear())
     diff = S["difficulty"][a.difficulty]
     tap = {"good": 1.0, "perfect": 1.3, "miss": 0.5}[a.tap]
     tg = S["targets"]
-    print(f"{a.runs} runs per fight, difficulty {a.difficulty}, taps {a.tap}. Targets: normal win {tg['normal_win_rate']:.0%}, {tg['normal_pip_turns'][0]} to {tg['normal_pip_turns'][1]} Pip turns; set piece win {tg['set_piece_win_rate'][0]:.0%} to {tg['set_piece_win_rate'][1]:.0%}, {tg['set_piece_minutes'][0]} to {tg['set_piece_minutes'][1]} minutes.")
+    print(f"{a.runs} runs per fight, difficulty {a.difficulty}, taps {a.tap}, gear {a.gear}. Targets: normal win {tg['normal_win_rate']:.0%}, {tg['normal_pip_turns'][0]} to {tg['normal_pip_turns'][1]} Pip turns; set piece win {tg['set_piece_win_rate'][0]:.0%} to {tg['set_piece_win_rate'][1]:.0%}, {tg['set_piece_minutes'][0]} to {tg['set_piece_minutes'][1]} minutes.")
     print(f"Grinder columns: Pip 10 and 20 levels above par (normal foes flee from {S['grinding']['flee_gap']} levels up; set pieces are built at par + {S['grinding']['boss_gap_share']} x the gap).")
     print(f"{'fight':24}{'par':>4} | {'win':>5}{'turns':>6}{'hits':>6}{'min':>5} | {'+10 win':>8}{'turns':>6}{'hits':>6} | {'+20 win':>8}{'turns':>6}{'hits':>6}")
     bad = 0

@@ -249,7 +249,12 @@ static func light_max() -> int:
 	return LIGHT_MAX + (level() - 1) * LEVEL_LIGHT
 
 
+## What Pip's Bonk gets on top of the dice: his level, and whatever he has in his hand (Gear).
 static func bonk_bonus() -> int:
+	return level_bonk() + Gear.bonk()
+
+
+static func level_bonk() -> int:
 	return (level() - 1) * LEVEL_BONK
 
 

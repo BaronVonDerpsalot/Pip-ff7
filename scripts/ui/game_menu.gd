@@ -6,6 +6,7 @@ extends CanvasLayer
 ## - the party: each member's portrait slot, level, hit points and wind (what farts cost), with the commands,
 ##   the time played, the pebbles and where Pip is beside it;
 ## - Items: what Pip carries (Inventory); a wind item refills his wind;
+## - Gear: once he has any (Gear): what he bonks with, which clothes count and the odd thing, and what he is seen in, which may differ;
 ## - Farts: his fart abilities, what each costs and where it works. A field one (Toot) closes the menu and lets
 ##   it off, as the fart button does; the rest only work in a fight (combat is parked: Later, Combat);
 ## - Status: Pip's sheet;
@@ -23,10 +24,10 @@ extends CanvasLayer
 ## ButtonHints names the buttons and MenuSound makes the noises: the same four in every menu.
 ## Words and numbers come from res://lines/menu.cfg; the look from the UI theme (UIStyle).
 
-enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE, OPTIONS, MAP, CAMERA, ALBUM, STATS, TITLE, GLOSSARY }
+enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE, OPTIONS, MAP, CAMERA, ALBUM, STATS, TITLE, GLOSSARY, GEAR }
 
-const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Quests", "Glossary", "Map", "Camera", "Album", "Stats", "Save", "Options", "Title screen"]
-const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.QUESTS, Page.GLOSSARY, Page.MAP, Page.CAMERA,
+const COMMANDS: Array[String] = ["Items", "Gear", "Farts", "Status", "Quests", "Glossary", "Map", "Camera", "Album", "Stats", "Save", "Options", "Title screen"]
+const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.GEAR, Page.FARTS, Page.STATUS, Page.QUESTS, Page.GLOSSARY, Page.MAP, Page.CAMERA,
 		Page.ALBUM, Page.STATS, Page.SAVE, Page.OPTIONS, Page.TITLE]
 const EXTRA_PAGES: Array[Page] = [Page.CAMERA, Page.ALBUM, Page.STATS]
 ## How near Pip must be to a save point for Save to work, in screen pixels.
@@ -258,6 +259,8 @@ func _take() -> void:
 				_show(to)
 		Page.ITEMS:
 			_use_item()
+		Page.GEAR:
+			_change_gear()
 		Page.FARTS:
 			_use_fart()
 		Page.TITLE:
@@ -296,6 +299,8 @@ func _show(to: Page) -> void:
 			_sel = _command
 		Page.ITEMS:
 			_build_items()
+		Page.GEAR:
+			_build_gear()
 		Page.FARTS:
 			_build_farts()
 		Page.STATUS:
@@ -325,6 +330,8 @@ func _name_buttons() -> void:
 			_hints.show_hints([[ButtonHints.PICK, "Choose"], back])
 		Page.ITEMS, Page.FARTS:
 			_hints.show_hints([[ButtonHints.PICK, "Use"], back] if not _rows.is_empty() else [back])
+		Page.GEAR:
+			_hints.show_hints([[ButtonHints.PICK, "Change"], back])
 		_:
 			_hints.show_hints([back])
 
@@ -426,6 +433,72 @@ func _build_items() -> void:
 		row.set_meta("id", id)
 
 
+## The five rows: [name, "gear" or "seen", the slot or the place].
+const GEAR_ROWS := [["Bonks with", "gear", "bonk"], ["Clothes that count", "gear", "clothes"], ["Odd thing", "gear", "odd"],
+		["Seen on his head", "seen", "head"], ["Seen round his neck", "seen", "neck"]]
+
+
+func _build_gear() -> void:
+	_title_and_info("Gear")
+	var list := _window(Rect2(64, 242, 1312, 690))
+	var column := _column(list, 14)
+	for spec: Array in GEAR_ROWS:
+		var id := Gear.used(spec[2]) if spec[1] == "gear" else PipWear.on(spec[2])
+		var words := "Nothing" if id == "" else String(Inventory.item(id, "name", id))
+		if spec[1] == "seen" and id == "" and spec[2] == "head" and PipHat.worn():
+			words = String(Inventory.item(PipHat.ITEM, "name", "His hat"))
+		var row := _pair(spec[0], words, 1100, "text")
+		_indent(column, row)
+		_rows.append(row)
+		_enabled.append(true)
+		row.set_meta("spec", spec)
+		row.set_meta("id", id)
+	var pip := _window(Rect2(1426, 242, 430, 0))
+	var c := _column(pip, 8)
+	c.add_child(UIStyle.label("Pip", 40, "name"))
+	c.add_child(_pair("Bonk", str(Gear.bonk_shown()), 360))
+	c.add_child(_pair("Toughness", str(Gear.toughness()), 360))
+
+
+## On to the next thing he has for that row, and nothing after the last. Clothes he was also seen in change with them; a hat he
+## chose to be seen in instead stays where it is.
+func _change_gear() -> void:
+	var spec: Array = _rows[_sel].get_meta("spec")
+	var now := String(_rows[_sel].get_meta("id"))
+	var choices: Array[String] = [""]
+	if spec[1] == "gear":
+		choices.append_array(Gear.owned(spec[2]))
+	else:
+		for id in Inventory.data().get_sections():
+			var item := id.trim_prefix("item.")
+			if id.begins_with("item.") and PipWear.place_of(item) == spec[2] and GameState.has_item(item):
+				choices.append(item)
+	if choices.size() < 2:
+		_refused("Nothing else for that yet.")
+		return
+	var next := choices[(maxi(choices.find(now), 0) + 1) % choices.size()]
+	if spec[1] == "seen":
+		if next == "":
+			PipWear.take_off(spec[2])
+		else:
+			PipWear.put_on(next)
+	else:
+		if PipWear.place_of(now) != "" and PipWear.on(PipWear.place_of(now)) == now:
+			PipWear.take_off(PipWear.place_of(now))
+		if next == "":
+			Gear.stop(spec[2])
+		else:
+			Gear.use(next)
+			if PipWear.place_of(next) != "" and PipWear.on(PipWear.place_of(next)) == "":
+				PipWear.put_on(next)
+	var keep := _sel
+	_show(Page.GEAR)
+	_sel = keep
+	_point.call_deferred(true)
+	_describe.call_deferred()
+	_picked()
+
+
 func _build_farts() -> void:
 	_title_and_info("Farts")
 	var list := _window(Rect2(64, 242, 1312, 690))
@@ -490,7 +563,7 @@ func command_names() -> Array[String]:
 	var extras := Release.extras()
 	var out: Array[String] = []
 	for i in COMMANDS.size():
-		if extras or not COMMAND_PAGES[i] in EXTRA_PAGES:
+		if (extras or not COMMAND_PAGES[i] in EXTRA_PAGES) and (COMMAND_PAGES[i] != Page.GEAR or Gear.any_owned()):
 			out.append(COMMANDS[i])
 	return out
 
@@ -704,7 +777,9 @@ func _describe() -> void:
 	if _info == null or _rows.is_empty() or _sel >= _rows.size() or not _rows[_sel].has_meta("id"):
 		return
 	var id := String(_rows[_sel].get_meta("id"))
-	if page == Page.ITEMS:
+	if page == Page.GEAR:
+		_info.text = String(Inventory.item(id, "description", "")) if id != "" else "Nothing there."
+	elif page == Page.ITEMS:
 		_info.text = String(Inventory.item(id, "description", ""))
 	elif page == Page.FARTS:
 		if not _enabled[_sel]:

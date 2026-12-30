@@ -243,7 +243,12 @@ func _ready() -> void:
 	_intro()
 
 
+func _enter_tree() -> void:
+	PipWear.armed += 1
+
+
 func _exit_tree() -> void:
+	PipWear.armed -= 1
 	if Music.current() != null:
 		Music.current().give_back()
 
@@ -1298,6 +1303,7 @@ func _foe_move(f: BattleFoe, move: Dictionary) -> void:
 				dmg *= 0.5
 			if defending:
 				dmg *= 0.5
+			dmg = Gear.cut(dmg)
 			_hurt_pip(maxi(roundi(dmg), 1))
 		if effect != "" and not pip_down and randf() < float(move.get("chance", 1.0)):
 			await _apply_to_pip(effect)
@@ -1395,6 +1401,10 @@ func _deflate(f: BattleFoe) -> void:
 
 ## A foe's effect lands on Pip. Bubble guff keeps the sleep and the swirls out.
 func _apply_to_pip(effect: String) -> void:
+	if Gear.wards(effect):
+		var odd := Gear.used("odd")
+		_float(PIP_AT + Vector2(0, -380), "%s!" % String(Inventory.item(odd, "name", odd)), Color(0.6, 0.85, 1.0), 36)
+		return
 	match effect:
 		"sleepy", "hypno":
 			if bubble > 0.0:
@@ -2311,7 +2321,8 @@ func _show_menus() -> void:
 		var help := ""
 		match commands[cursor]:
 			"Bonk":
-				help = Combat.ATTACK["help"]
+				var held := Gear.used("bonk")
+				help = Combat.ATTACK["help"] if held == "" else "With the %s. Reliable." % String(Inventory.item(held, "name", held)).to_lower()
 			"Limit":
 				help = Combat.LIMIT["help"]
 			"Fart":

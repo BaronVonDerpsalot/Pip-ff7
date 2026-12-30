@@ -1,11 +1,12 @@
 extends Node
 ## What each fight costs Pip when the autopilot plays it: health lost, his turns, wins. On its own data only.
-##   godot --headless --fixed-fps 30 --path . res://scratch/battle/balance.tscn -- --groups=road_bloblings,road_lone_blob --runs=20 --level=1
+##   godot --headless --fixed-fps 30 --path . res://scratch/battle/balance.tscn -- --groups=road_bloblings,road_lone_blob --runs=20 --level=1 [--gear=wooden_sword,colander,nose_peg]
 
 func _ready() -> void:
 	var groups: PackedStringArray = []
 	var runs := 20
 	var level := 1
+	var gear: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--groups="):
 			groups = a.trim_prefix("--groups=").split(",")
@@ -13,6 +14,8 @@ func _ready() -> void:
 			runs = int(a.trim_prefix("--runs="))
 		elif a.begins_with("--level="):
 			level = int(a.trim_prefix("--level="))
+		elif a.begins_with("--gear="):   # ids from scaling.json's "gear": what Pip has bought and is using
+			gear = a.trim_prefix("--gear=").split(",")
 	Combat.autopilot = true
 	Combat.lab = false
 	GameSettings.set_value("hit_stop", false)
@@ -23,6 +26,9 @@ func _ready() -> void:
 		var low := 999
 		for i in runs:
 			GameState.flags.clear()
+			for id in gear:
+				GameState.add_item(id)
+				Gear.use(id)
 			GameState.set_flag(Combat.FIREFLY_FLAG, true)
 			GameState.set_flag("battle_level", level)
 			var told := {}

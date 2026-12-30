@@ -1,0 +1,60 @@
+# The bonk shop and the outfitter (THE-384). Same format as lines/divide.txt. Played by scripts/towns/gear_stall.gd and, in the shop itself,
+# scripts/shop_view.gd. DRAFT: the user reads these before they are canon.
+
+== biff_hello
+Biff: Biff's Bonks! Things to hit with! Nothing sharp, I've checked.
+Pip [happy]: What are they for?
+Biff: Roads. There's lumps on the roads that want bonking.
+
+== biff_again
+Biff: Back again! Had a good bonk?
+
+== biff_wet_fish
+Biff: That's the starter fish.
+
+== biff_frying_pan
+Biff: Listen to it. BONG. That's quality.
+
+== biff_wooden_sword
+Biff: Carved it myself. It's the pointy one.
+
+== biff_sold
+Biff: Sold! Don't bonk me with it.
+
+== biff_short
+Biff: Not enough pebbles. I can't eat promises.
+
+== biff_bye
+Biff: Come back when something needs hitting.
+
+== tuck_hello
+Tuck: Tuck's Outfits, and I'm Mrs Tuck. Wrap up, or you'll catch something.
+Pip [happy]: Catch what?
+Tuck: A biff, mostly.
+
+== tuck_again
+Tuck: Stand still, let me look at you. Hm. Draughty.
+
+== tuck_muffler
+Tuck: Nobody ever got bonked through three turns of wool.
+
+== tuck_colander
+Tuck: It breathes.
+
+== tuck_coal_scuttle
+Tuck: My best. I had to take the coal out first.
+
+== tuck_nose_peg
+Tuck: For the smellier sort of trouble.
+
+== tuck_swim_goggles
+Tuck: For eyes. Keep them yours.
+
+== tuck_sold
+Tuck: There. Now you look looked after.
+
+== tuck_short
+Tuck: You're short, dear. In pebbles, I mean. Also the other way.
+
+== tuck_bye
+Tuck: Button up out there.

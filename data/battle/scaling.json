@@ -22,6 +22,17 @@
   "revive_pct": 0.25,
   "note": "FP is Pip's fart meter (the plan's rename of gas and wind; the data now uses the battle core loader's key 'fp', in items.json and in the foe effect)."
  },
+ "gear": {
+  "wet_fish": {"slot": "bonk", "bonk": 3},
+  "frying_pan": {"slot": "bonk", "bonk": 6},
+  "wooden_sword": {"slot": "bonk", "bonk": 10},
+  "muffler": {"slot": "clothes", "tough": 2},
+  "colander": {"slot": "clothes", "tough": 4},
+  "coal_scuttle": {"slot": "clothes", "tough": 6},
+  "nose_peg": {"slot": "odd", "wards": ["stinky"]},
+  "swim_goggles": {"slot": "odd", "wards": ["murky"]}
+ },
+ "gear_note": "THE-384. All of gear's numbers: the game (scripts/gear.gd) and tools/battle_sim.py (--gear) both read them here; names and prices are in lines/menu.cfg. bonk adds to each Bonk. tough takes a share off a foe's blow: damage x 20 / (20 + tough). wards keeps a status off Pip. The roster's foes assume no gear, so a Pip who never shops meets the fight as built.",
  "ref_turn_dmg": {
   "pip_alone": 23,
   "with_firefly": 30,

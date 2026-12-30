@@ -143,7 +143,7 @@ func _run() -> void:
 	await _key(KEY_S, true)
 	await _wait(2.0)
 	await _key(KEY_S, false)
-	_check(pause._sel == GameMenu.COMMANDS.size() - 1, "a held S runs to the last command and stops")
+	_check(pause._sel == pause.command_names().size() - 1, "a held S runs to the last command and stops")
 	_check(tree.current_scene.pip.global_position == pip_at, "and Pip stands still behind it")
 	await _tap(KEY_UP)
 	await _wait(0.2)
@@ -153,13 +153,13 @@ func _run() -> void:
 	await _pad(JOY_BUTTON_B)
 	await _wait(0.3)
 	_check(not OptionsMenu.is_open() and pause.is_open and tree.paused, "B comes back to the pause menu")
-	_check(GameMenu.COMMANDS[pause._sel] == "Options", "with Options still picked")
+	_check(pause.command_names()[pause._sel] == "Options", "with Options still picked")
 
 	for id in ["old_boot", "fish_bones", "soggy_ticket", "bent_spoon", "odd_glove", "mouldy_crust", "cracked_teacup",
 			"tangled_string", "bottle_cap", "chewed_pencil", "teeterlows_spoon", "counted_scoop"]:
 		GameState.add_item(id, 1)
 	for name_: String in ["Items", "Farts", "Status", "Save", "Title screen"]:
-		pause._sel = GameMenu.COMMANDS.find(name_)
+		pause._sel = pause.command_names().find(name_)
 		await _pad(JOY_BUTTON_A)
 		await _wait(0.3)
 		_check(pause.page != GameMenu.Page.PARTY, "A opens %s" % name_)
@@ -175,7 +175,7 @@ func _run() -> void:
 		await _pad(JOY_BUTTON_B)
 		await _wait(0.2)
 		_check(pause.page == GameMenu.Page.PARTY, "B comes back from %s" % name_)
-	pause._sel = GameMenu.COMMANDS.find("Glossary")
+	pause._sel = pause.command_names().find("Glossary")
 	await _pad(JOY_BUTTON_A)
 	await _wait(0.3)
 	var glossary := tree.root.find_children("*", "GlossaryPanel", false, false)
@@ -204,7 +204,7 @@ func _run() -> void:
 	tree.change_scene_to_file(MARSH)
 	await _wait(1.0)
 	pause.open()
-	pause._sel = GameMenu.COMMANDS.find("Options")
+	pause._sel = pause.command_names().find("Options")
 	await _tap(KEY_ENTER)
 	await _wait(0.3)
 	await _pick_row("Credits")

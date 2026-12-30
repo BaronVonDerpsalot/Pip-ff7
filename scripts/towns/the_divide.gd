@@ -378,6 +378,7 @@ func _check(only := "") -> void:
 		await _settle()
 		folk.hurry()
 		await folk.posy.check(_ok)
+		await DivideGearCheck.run(self, _ok)
 		print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
 		get_tree().quit(1 if _bad > 0 else 0)
 		return
@@ -444,6 +445,8 @@ func _dressing_rules() -> Dictionary:
 	for e: Vector2 in [ferry[0], ferry[-1]]:
 		keep.append(Vector3(e.x, e.y, 5.0))
 	keep.append(Vector3(DivideFolk.POSY_AT.x, DivideFolk.POSY_AT.y, 5.5))
+	for stall: Array in DivideFolk.STALLS.values():
+		keep.append(Vector3(stall[0].x, stall[0].y, 4.5))
 	return {"lap": LAP, "keep": keep, "broad": ["w14"]}   # the Mud Cut: a race may want it wider (THE-357)
 
 
@@ -453,6 +456,8 @@ func _stand_houses() -> PlankHouses:
 		ground._add_house(h["post"], 1.9, 1.9, 0.0, 9.0, "")
 	KartHut.plot(ground, KartTown.garage("divide"))
 	PosyCart.plot(ground, DivideFolk.POSY_AT, DivideFolk.POSY_FACES)
+	for stall: Array in DivideFolk.STALLS.values():
+		GearStall.plot(ground, stall[0], stall[1])
 	return kit
 
 

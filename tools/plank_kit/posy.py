@@ -222,4 +222,172 @@ def ice_cream(seed=67, crook=1.0):
     return k
 
 
-POSY = {f.__name__: f for f in (cart, tea_cosy, saucepan, duck_hat, magnificent_hat, bow_tie, ice_lolly, ice_cream)}
+# --- Gear (THE-384, docs/recipes/gear.md) ---------------------------------------------------------------------------------------------
+# Things to bonk with are made where his right hand is in the model's rest pose (arms out: x -1.6, up 2.58). `LONG_WAY` is the rest-pose
+# direction that comes out as up and forward once his arm is down (worked out from hand.R in pip_idle: scratch/gear/pose.gd).
+
+GRIP = V((-1.6, 2.58, -0.03))                                             # as x, up, towards you
+LONG_WAY = V((0.165, 0.534, 0.829)).normalized()
+ACROSS = V((0, 1, 0)).cross(LONG_WAY).normalized()
+THICK = LONG_WAY.cross(ACROSS).normalized()
+
+
+def held(z, up=0.0, x=0.0):
+    """`z` along the thing, `up` through its thickness, `x` across it."""
+    p = GRIP + LONG_WAY * z + THICK * up + ACROSS * x
+    return G(p.x, p.y, p.z)
+
+
+def across():
+    """The way across it, for a face or a flat side."""
+    return G(ACROSS.x, ACROSS.y, ACROSS.z)
+
+
+def thick():
+    return G(THICK.x, THICK.y, THICK.z)
+
+
+def wet_fish(seed=71, crook=1.0):
+    k = Kit(seed, crook)
+    at = [(-0.35, 0.02, 0.3), (-0.15, 0.07, 0.1), (0.25, 0.09, 0.14), (0.75, 0.2, 0.36), (1.25, 0.21, 0.4), (1.7, 0.14, 0.28), (1.9, 0.03, 0.08)]
+    lift = lambda z: 0.0
+    loft(k, [[held(z, lift(z) + math.sin(math.tau * i / 10) * h, math.cos(math.tau * i / 10) * w) for i in range(10)] for z, w, h in at], "teal")
+    for sy in (-1, 1):                                                       # the tail, and a fin
+        k.poly([held(-0.3, lift(-0.3)), held(-0.75, sy * 0.45), held(-0.55, sy * 0.04)], "coral", thick=0.05, towards=across())
+    k.poly([held(0.7, 0.5), held(1.05, 0.82), held(1.35, 0.66)], "coral", thick=0.04, towards=across())
+    for sx in (-1, 1):
+        ball(k, held(1.58, 0.47, sx * 0.15), 0.09, "cream", sides=8)
+        ball(k, held(1.6, 0.48, sx * 0.22), 0.045, "ink", sides=6)
+    return k
+
+
+def frying_pan(seed=72, crook=1.0):
+    k = Kit(seed, crook)
+    k.tube([held(-0.3, -0.04), held(0.75, 0.16)], [0.11, 0.09], "brown", sides=8)
+    k.tube([held(0.7, 0.15), held(0.98, 0.2)], 0.07, "iron", sides=6)
+    ring = lambda up, r: [held(1.6 + math.cos(math.tau * i / 16) * r, 0.3 + up + math.cos(math.tau * i / 16) * r * 0.2, math.sin(math.tau * i / 16) * r) for i in range(16)]
+    loft(k, [ring(-0.09, 0.56), ring(0.11, 0.68)], "iron")
+    loft(k, [ring(0.11, 0.68), ring(0.0, 0.52)], "tin", inside=True)
+    k.poly(ring(0.0, 0.52), "iron", towards=thick())
+    k.poly(ring(-0.09, 0.56), "iron", towards=-thick())
+    return k
+
+
+def wooden_sword(seed=73, crook=1.0):
+    k = Kit(seed, crook)
+    k.tube([held(-0.45, -0.1), held(0.2, 0.04)], 0.1, "brown", sides=8)
+    ball(k, held(-0.52, -0.11), 0.15, "mustard", sides=8)
+    k.beam(held(0.24, 0.05, -0.5), held(0.24, 0.05, 0.5), 0.14, 0.14, "mustard", face=thick(), segs=1, bow=0)
+    k.beam(held(0.28, 0.06), held(2.0, 0.44), 0.3, 0.09, "tan", face=across(), segs=2, bow=0.004, taper=0.02)
+    k.poly([held(1.99, 0.29), held(2.38, 0.53), held(1.99, 0.59)], "tan", thick=0.08, towards=across())
+    return k
+
+
+def muffler(seed=74, crook=1.0):
+    k = Kit(seed, crook)
+    for i, mat in enumerate(("green", "mustard", "green")):                  # three turns of it
+        y = 2.56 + 0.16 * i
+        k.tube([G(math.sin(math.tau * a / 16) * 0.72, y + k.j(0.03), 0.08 + math.cos(math.tau * a / 16) * 0.62) for a in range(17)], 0.13, mat, sides=6, caps=False)
+    for x, long in ((0.28, 1.0), (0.55, 0.75)):                             # and the two ends
+        for n in range(4):
+            a, b = n / 4, (n + 1) / 4
+            k.beam(G(x + 0.14 * a, 2.62 - long * a, 0.72 + 0.16 * a), G(x + 0.14 * b, 2.62 - long * b, 0.72 + 0.16 * b), 0.3, 0.09, "mustard" if n % 2 else "green", face=G(0, 0, 1), segs=1, bow=0)
+    return k
+
+
+def colander(seed=75, crook=1.0):
+    k = Kit(seed, crook)
+    at = [(4.2, 1.2), (4.3, 1.2), (4.32, 1.02), (4.65, 0.98), (4.95, 0.76), (5.12, 0.4)]
+    loft(k, [round_(y, r, 18) for y, r in at], "tin")
+    lid(k, 5.12, 0.4, "tin", 18)
+    loft(k, [round_(4.2, 1.2, 18), round_(4.34, 0.94, 18)], "iron", inside=True)
+    for y, r, n in ((4.55, 1.0, 12), (4.85, 0.85, 9)):                        # the holes
+        for i in range(n):
+            a = math.tau * (i + 0.5) / n
+            ball(k, G(math.sin(a) * r, y, math.cos(a) * r), 0.075, "ink", sides=6)
+    for sx in (-1, 1):
+        k.tube([G(sx * 1.0, 4.5, 0.3), G(sx * 1.34, 4.6, 0.15), G(sx * 1.34, 4.6, -0.15), G(sx * 1.0, 4.5, -0.3)], 0.06, "tin", sides=5)
+    k.bend(0, lambda q: (q.x, q.y, q.z + 0.07 * q.x))
+    return k
+
+
+def coal_scuttle(seed=76, crook=1.0):
+    k = Kit(seed, crook)
+    at = [(4.12, 1.2), (4.24, 1.2), (4.3, 1.04), (4.9, 1.0), (5.45, 1.1), (5.52, 1.12)]
+    loft(k, [round_(y, r, 16) for y, r in at], "iron")
+    loft(k, [round_(4.12, 1.2, 16), round_(4.34, 0.94, 16)], "iron", inside=True)
+    lid(k, 5.52, 1.12, "tin", 16)
+    for y, r in ((4.45, 1.05), (5.3, 1.09)):
+        k.tube(ring_line(G(0, y, 0), G(1, 0, 0), G(0, 0, 1), r, 16), 0.055, "rust", sides=5, caps=False)
+    k.tube([G(math.cos(math.pi * i / 8) * 1.06, 4.95 + math.sin(math.pi * i / 8) * 1.05, 0) for i in range(9)], 0.05, "brown", sides=5)
+    k.bend(0, lambda q: (q.x, q.y, q.z - 0.08 * q.x))
+    return k
+
+
+def nose_peg(seed=77, crook=1.0):
+    """Only for the shelf: a clothes peg, standing up."""
+    k = Kit(seed, crook)
+    for sx in (-1, 1):
+        k.beam(G(sx * 0.2, 0, 0), G(sx * 0.07, 1.1, 0), 0.2, 0.18, "tan", face=G(0, 0, 1), segs=1, bow=0)
+    k.tube(ring_line(G(0, 0.62, 0), G(1, 0, 0), UP, 0.2, 12), 0.05, "iron", sides=5, caps=False)
+    return k
+
+
+def swim_goggles(seed=78, crook=1.0):
+    k = Kit(seed, crook)
+    for sx in (-1, 1):
+        k.tube(ring_line(G(sx * 0.42, 0.34, 0), G(1, 0, 0), UP, 0.3, 14), 0.09, "coral", sides=6, caps=False)
+        k.poly(ring_line(G(sx * 0.42, 0.34, 0), G(1, 0, 0), UP, 0.27, 14)[:-1], "glass", towards=G(0, 0, 1))
+    k.tube([G(-0.14, 0.36, 0.05), G(0, 0.44, 0.08), G(0.14, 0.36, 0.05)], 0.05, "coral", sides=5)
+    k.tube([G(-0.7, 0.34, 0), G(-0.62, 0.34, -0.7), G(0.62, 0.34, -0.7), G(0.7, 0.34, 0)], 0.05, "iron", sides=4)
+    return k
+
+
+# --- The two stalls, in metres, the front towards you --------------------------------------------------------------------------------
+
+def stall(seed, skin, stripes, crook=1.0):
+    k = Kit(seed, crook, skin)
+    for x in (-1.3, 1.3):
+        for z in (-0.6, 0.45):
+            k.beam(G(x, 0, z), G(x + k.j(0.03), 2.0 if z < 0 else 1.85, z), 0.12, 0.12, "trim", face=G(0, 0, 1), segs=2)
+    for i in range(11):                                                        # the back wall
+        x = -1.25 + i * 0.25
+        k.beam(G(x, 0.05, -0.62), G(x + k.j(0.015), 1.75 + k.j(0.05), -0.62), 0.242, 0.05, "wall", face=G(0, 0, 1), segs=1, bow=0.004)
+    for i in range(11):                                                        # the counter's front and top
+        x = -1.25 + i * 0.25
+        k.beam(G(x, 0.05, 0.45), G(x + k.j(0.012), 0.82, 0.45), 0.242, 0.05, "wall", face=G(0, 0, 1), segs=1, bow=0.004)
+    k.beam(G(-1.45, 0.88, 0.45), G(1.45, 0.88 + k.j(0.02), 0.45), 0.5, 0.08, "tan", face=G(0, 1, 0), segs=2, bow=0.004)
+    k.beam(G(-1.25, 1.32, -0.5), G(1.25, 1.32 + k.j(0.02), -0.5), 0.3, 0.05, "tan", face=G(0, 1, 0), segs=1, bow=0.004)
+    for i in range(10):                                                        # the awning
+        x0, x1 = -1.5 + i * 0.3, -1.2 + i * 0.3
+        mat = stripes[i % 2]
+        k.poly([G(x0, 2.14, -0.75), G(x1, 2.14, -0.75), G(x1, 1.9, 0.75), G(x0, 1.9, 0.75)], mat, thick=0.02, towards=G(0, 1, 0.2), edge=mat)
+        k.poly([G(x0, 1.9, 0.75), G(x1, 1.9, 0.75), G(x1 - 0.05, 1.78, 0.76), G((x0 + x1) / 2, 1.74, 0.76), G(x0 + 0.05, 1.78, 0.76)],
+               mat, thick=0.012, towards=G(0, 0, 1), edge=mat)
+    k.beam(G(-1.1, 2.36, 0.2), G(1.1, 2.36 + k.j(0.03), 0.2), 0.34, 0.07, "cream", face=G(0, 0, 1), segs=2)        # the board for the name
+    for x in (-0.9, 0.9):
+        k.beam(G(x, 2.0, 0.18), G(x, 2.3, 0.18), 0.07, 0.07, "trim", face=G(0, 0, 1), segs=1)
+    return k
+
+
+def bonk_stall(seed=81, crook=1.0):
+    k = stall(seed, {"wall": ["brown", "brown", "tan"], "trim": "grey"}, ("red_dot", "cream"), crook)
+    k.tube([G(1.65, 0, 0.15), G(1.65, 0.7, 0.15)], [0.24, 0.28], "brown", sides=10, cap="cork")      # a barrel of things nobody has chosen yet
+    for dx, dz, tip in ((-0.1, 0.02, "tin"), (0.06, -0.08, "tan"), (0.1, 0.1, "mustard")):
+        k.tube([G(1.65 + dx, 0.6, 0.15 + dz), G(1.65 + dx * 2.6, 1.35, 0.15 + dz * 2.0)], 0.035, "brown", sides=5)
+        ball(k, G(1.65 + dx * 2.7, 1.42, 0.15 + dz * 2.1), 0.09, tip, sides=8)
+    return k
+
+
+def outfit_stall(seed=82, crook=1.0):
+    k = stall(seed, {"wall": ["teal", "teal", "green"], "trim": "cream"}, ("cream_dot", "teal"), crook)
+    k.tube([G(1.7, 0, 0.15), G(1.7, 1.55, 0.15)], 0.045, "brown", sides=6)                            # a coat stand
+    for a in (0.4, 2.5, 4.6):
+        k.tube([G(1.7, 0.1, 0.15), G(1.7 + math.cos(a) * 0.28, 0, 0.15 + math.sin(a) * 0.28)], 0.035, "brown", sides=5)
+        k.tube([G(1.7, 1.4, 0.15), G(1.7 + math.cos(a) * 0.24, 1.55, 0.15 + math.sin(a) * 0.24)], 0.025, "brown", sides=5)
+    loft(k, [[G(1.7 + math.cos(math.tau * i / 10) * r, y, 0.15 + math.sin(math.tau * i / 10) * r * 0.6) for i in range(10)] for y, r in ((0.5, 0.3), (1.0, 0.22), (1.3, 0.2), (1.42, 0.08))], "coral")
+    return k
+
+
+POSY = {f.__name__: f for f in (cart, tea_cosy, saucepan, duck_hat, magnificent_hat, bow_tie, ice_lolly, ice_cream, wet_fish, frying_pan,
+                                wooden_sword, muffler, colander, coal_scuttle, nose_peg, swim_goggles, bonk_stall, outfit_stall)}
