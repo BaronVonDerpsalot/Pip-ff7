@@ -23,6 +23,7 @@ var _prices: Array[Label] = []
 var _purse: Label
 var _arm: LitArm
 var _what: Label
+var _change: Label                   ## what gear would do to his numbers
 var _said: Label
 var _keys: Label
 var _touch_names := {}
@@ -66,15 +67,36 @@ func look_at_next(by: int) -> void:
 
 func _look() -> void:
 	var id := stock[at]
-	PipWear.trying = {PipWear.place_of(id): id} if Shop.to_wear(id) else {}
+	PipWear.trying = _on_him(id)
 	_say("%s_%s" % [who, id])
 	_tell()
 	looked.emit(id)
 
 
+## What he is seen with while he looks at it.
+static func _on_him(id: String) -> Dictionary:
+	if Gear.slot_of(id) == "bonk":
+		return {"hand": id}
+	return {PipWear.place_of(id): id} if Shop.to_wear(id) else {}
+
+
 ## Talk: pays for it, or takes it for nothing, or puts on what is his or takes it off again.
 func pick() -> void:
 	var id := stock[at]
+	var slot := Gear.slot_of(id)
+	if slot != "" and Shop.has_all(id):   # his already: uses it, or stops
+		PipWear.trying = {}
+		if Gear.used(slot) == id:
+			Gear.stop(slot)
+			if Shop.to_wear(id) and PipWear.on(PipWear.place_of(id)) == id:
+				PipWear.take_off(PipWear.place_of(id))
+		else:
+			Gear.use(id)
+			if Shop.to_wear(id):
+				PipWear.put_on(id)
+		Feel.rumble(&"tick")
+		_tell()
+		return
 	if Shop.to_wear(id) and Shop.has_all(id) and not gift:
 		var where := PipWear.place_of(id)
 		PipWear.trying = {}
@@ -146,6 +168,8 @@ func _tell() -> void:
 		var words := str(Shop.price(id))
 		if gift:
 			words = "" if out_of_reach else "free"
+		elif Gear.slot_of(id) != "" and Shop.has_all(id):
+			words = "using" if Gear.used(Gear.slot_of(id)) == id else "yours"
 		elif Shop.to_wear(id) and Shop.has_all(id):
 			words = "on" if String(GameState.get_flag(PipWear.FLAG + PipWear.place_of(id), "")) == id else "yours"
 		elif GameState.item_count(id) > 0:
@@ -154,23 +178,53 @@ func _tell() -> void:
 		_prices[i].add_theme_color_override("font_color", UIStyle.colour("text" if here else "dim"))
 	var id := stock[at]
 	_what.text = String(Inventory.item(id, "description", ""))
+	_tell_change(id)
 	_purse.text = "Pick one, for nothing" if gift else "Pebbles: %d" % GameState.pebbles
 	var pad := not Input.get_connected_joypads().is_empty()
 	var yes := _yes_word() if _on_a_phone() else GameSettings.pad_button_name(JOY_BUTTON_A) if pad else GameSettings.binding_name(&"talk", false)
 	_keys.text = "Up and down: look along the shelf    %s: %s    %s: leave" % [yes, _yes_word().to_lower(), "Leave" if _on_a_phone() else GameSettings.pad_button_name(JOY_BUTTON_B) if pad else "Esc"]
 
 
+## Before he pays: what goes up or down against what he is using now.
+func _tell_change(id: String) -> void:
+	var slot := Gear.slot_of(id)
+	var now := 0
+	var then := 0
+	var what := ""
+	if slot == "bonk":
+		what = "Bonk"
+		now = Gear.bonk_shown()
+		then = Gear.bonk_shown(id)
+	elif slot == "clothes":
+		what = "Toughness"
+		now = Gear.toughness()
+		then = int(Gear.numbers(id).get("tough", 0))
+	var colour := "dim"
+	if what == "":
+		_change.text = ""
+	elif now == then:
+		_change.text = "%s %d" % [what, now]
+	else:
+		_change.text = "%s %d → %d   (%s %d)" % [what, now, then, "up" if then > now else "down", absi(then - now)]
+		colour = "go" if then > now else "stop"
+	_change.add_theme_color_override("font_color", UIStyle.colour(colour) if colour == "dim" else Color(0.62, 0.95, 0.5) if colour == "go" else Color(1.0, 0.55, 0.45))
+
+
 func _yes_word() -> String:
 	var id := stock[at]
 	if gift:
 		return "Take it"
+	var slot := Gear.slot_of(id)
+	if slot != "" and Shop.has_all(id):
+		return "Stop using it" if Gear.used(slot) == id else "Use it"
 	if Shop.to_wear(id) and Shop.has_all(id):
 		return "Take it off" if PipWear.on(PipWear.place_of(id)) == id and PipWear.trying.is_empty() else "Put it on"
 	return "Buy it"
 
 
 func _build() -> void:
-	var list := _plate(Rect2(70, 50, 760, 250.0 + stock.size() * ROW))   # seven things reach down to what is said about them
+	var gear := stock.any(func(id: String) -> bool: return Gear.slot_of(id) != "")
+	var list := _plate(Rect2(70, 50, 760, (300.0 if gear else 250.0) + stock.size() * ROW))   # seven things reach down to what is said about them
 	_label(list, String(Shop.about(who, "name", "")), 52, Rect2(40, 24, 680, 70), "gold").add_theme_font_override("font", UIStyle.sign_font("place"))
 	for i in stock.size():
 		var y := 112.0 + i * ROW
@@ -179,6 +233,7 @@ func _build() -> void:
 	_arm = LitArm.new()
 	list.get_child(0).add_child(_arm)
 	_what = _label(list, "", 28, Rect2(40, 118 + stock.size() * ROW, 680, 120), "dim")
+	_change = _label(list, "", 34, Rect2(40, 118 + stock.size() * ROW + (100 if gear else 0), 680, 50), "dim")
 	_purse = _label(list, "", 32, Rect2(360, 36, 360, 60), "gold", HORIZONTAL_ALIGNMENT_RIGHT)
 	var under := _plate(Rect2(70, 810, 1780, 170))
 	_said = _label(under, "", 34, Rect2(40, 14, 1700, 142))

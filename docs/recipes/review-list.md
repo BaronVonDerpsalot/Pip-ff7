@@ -33,7 +33,7 @@ is built: `"parked": "waiting on a fix: <what>"`. **The job that lands the fix**
 `order` to 1. Nothing is passed until he says so.
 
 **What an item needs.** `jump.needs` names states of The Divide's story (`ReviewList.STATES`: `tad_home`, `cousins_met`, `evening`,
-`day_after`), written into the jump's town, flags and district; `jump.items` puts things in Pip's bag. Give every item whose thing
+`day_after`), written into the jump's town, flags and district; `jump.items` puts things in Pip's bag, and `jump.pebbles` sets what he has to spend. Give every item whose thing
 only exists at some point of the story the state that brings it about, and jump to it once to see that it is there. An item's page
 in The Divide also has a "Story:" row for each state, so the user can set one himself. A new state is one entry in `STATES`.
 

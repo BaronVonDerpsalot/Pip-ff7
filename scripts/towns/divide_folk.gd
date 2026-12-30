@@ -25,6 +25,8 @@ const DOWN_THE_ROAD := Vector2(0.488, -0.873)
 const MIDDLE := 104.0                    ## west of this is the Archduke's
 const POSY_AT := Vector2(34.5, 221.5)    ## her cart, and what it faces: the causeway
 const POSY_FACES := Vector2(26, 223)
+## The bonk shop and the outfitter (THE-384), beside the way to Spawnbury Bridge and the Strand: each stall and what it faces.
+const STALLS := {"biff": [Vector2(175.5, 160.5), Vector2(177.5, 154)], "tuck": [Vector2(183.2, 162.6), Vector2(185, 156.4)]}
 const PAYS := {"archduke": 60, "duchess": 61}   ## for the bridge, each of them, the first time he asks after it
 const PURPLE := Color(0.50, 0.12, 0.78)
 const WOOD := Color("7d6248")
@@ -36,6 +38,7 @@ const LOOKS_HERE: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2,
 var quest: DivideQuest                   ## set by the town
 var freeing := false                ## the fart in hand is the one that clears the hinges
 var posy: PosyCart
+var stalls := {}             ## keeper's id -> GearStall
 var turned := false                      ## the tide has turned since he came
 var flooded := false
 var _blocks := {}                        ## block model -> {node, trail}
@@ -104,7 +107,7 @@ func file_of(id: String) -> String:
 		return DOORS
 	if id.begins_with(street_talk()):
 		return PASSING
-	return TadDay.LINES if id.begins_with("dv_tad") else PosyCart.LINES if id.begins_with("posy_") else super(id)
+	return TadDay.LINES if id.begins_with("dv_tad") else PosyCart.LINES if id.begins_with("posy_") else GearStall.LINES if id.get_slice("_", 0) in STALLS else super(id)
 
 
 func door_talk() -> String:
@@ -326,6 +329,12 @@ func _shop() -> void:
 	await town.call("_breath")
 	person("posy", PosyCart.WHO, posy.stops())
 	posy.stand()
+	for id: String in STALLS:
+		var stall := GearStall.new(id, self, STALLS[id][0], STALLS[id][1])
+		stalls[id] = stall
+		add_child(stall)
+		await town.call("_breath")
+		person(id, GearStall.KEEPERS[id]["who"], stall.stops())["reach"] = 1.0
 
 
 ## Dilly pulls the rope: she is aboard while it moves, and then on whichever bank it stopped at.
@@ -558,6 +567,8 @@ func next_for(n: Dictionary) -> String:
 			return quest.tad.small_talk()
 		"posy":
 			return posy.next_talk()
+		"biff", "tuck":
+			return (stalls[n["id"]] as GearStall).next_talk()
 		"cuthbert":
 			if over and heard.has("dv_cuthbert") and _sign == null:
 				return "dv_cuthbert_true_sign"
@@ -617,6 +628,9 @@ func _talk(n: Dictionary) -> void:
 				return
 		"posy":
 			await posy.talk()
+			return
+		"biff", "tuck":
+			await (stalls[n["id"]] as GearStall).talk()
 			return
 		"cuthbert":
 			await play(id)

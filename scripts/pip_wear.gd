@@ -1,16 +1,18 @@
 class_name PipWear
 extends BoneAttachment3D
 ## What Pip has bought to wear (THE-382): one thing on his head and one round his neck, on every 3D Pip there is, because PipHat.dress puts
-## them on. The things are items in lines/menu.cfg with `wear` (the place) and `model` (a file in assets/houses/posy/, made by
+## them on. And what he bonks with (THE-384), in his hand, only in a fight or while he is trying it out in a shop. The things are items in lines/menu.cfg with `wear` (the place) and `model` (a file in assets/houses/posy/, made by
 ## tools/plank_kit/posy.py in his own model's space, so nothing here has to be fitted). What he has on is a GameState flag, so a save keeps it.
 
 const FOLDER := "res://assets/houses/posy/"
 const PICTURE := "res://assets/houses/tidesend/plank_kit_base.png"
-const BONES := {"head": "head", "neck": "chest"}
+const BONES := {"head": "head", "neck": "chest", "hand": "hand.R"}
 const FLAG := "wears_"               ## + the place: the item's id, "" for nothing
 
 ## What he is trying on in a shop, place -> item id. It goes over what he has on, and nothing keeps it.
 static var trying := {}
+## More than none while he is in a fight: what he bonks with is in his hand (TurnFight).
+static var armed := 0
 static var _paint: StandardMaterial3D
 
 var place := "head"
@@ -23,6 +25,8 @@ var _lit := true
 static func on(where: String) -> String:
 	if trying.has(where):
 		return trying[where]
+	if where == "hand":
+		return Gear.used("bonk") if armed > 0 else ""
 	var id := String(GameState.get_flag(FLAG + where, ""))
 	return id if id != "" and GameState.has_item(id) else ""
 

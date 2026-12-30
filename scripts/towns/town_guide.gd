@@ -13,7 +13,7 @@ const ARROW_LIFT := 0.3
 const KINDS := {"give": 0, "step": 1, "item": 2, "talk": 3}
 ## Who the map names: the story's people, wherever they are just now.
 const PEOPLE := {"tad": "Tad", "archduke": "The Archduke", "duchess": "The Duchess", "tolliver": "Mr Tolliver", "nettle": "Nettle",
-		"dilly": "Dilly", "posy": "Posy", "cuthbert": "Cuthbert"}
+		"dilly": "Dilly", "posy": "Posy", "biff": "Biff", "tuck": "Mrs Tuck", "cuthbert": "Cuthbert"}
 
 var town: Node3D
 var folk: DivideFolk

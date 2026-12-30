@@ -76,10 +76,10 @@ static func held_items() -> Array[String]:
 	var out: Array[String] = []
 	for section in data().get_sections():
 		var id := section.trim_prefix("item.")
-		if section.begins_with("item.") and GameState.has_item(id):
+		if section.begins_with("item.") and GameState.has_item(id) and Gear.slot_of(id) == "":   # gear has a page of its own
 			out.append(id)
 	for id: String in GameState.inventory:
-		if not out.has(id) and GameState.has_item(id):
+		if not out.has(id) and GameState.has_item(id) and Gear.slot_of(id) == "":
 			out.append(id)
 	return out
 

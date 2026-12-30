@@ -1,0 +1,23 @@
+{
+	"no": 280,
+	"ask": "fights",
+	"who": "me",
+	"stop": "road",
+	"first": 2,
+	"title": "Fighting with a sword and a scuttle",
+	"look": [
+		"Bonk something. The sword is in his hand, but he still headbutts: does that bother you?",
+		"Are the fights too easy with the best things on? Try one with nothing (pause menu, Gear) and compare."
+	],
+	"card": "THE-384",
+	"added": "2026-12-30",
+	"order": 3,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [56, 38],
+		"heading": 1.91,
+		"items": ["wooden_sword", "coal_scuttle", "nose_peg"],
+		"flags": {"gear_bonk": "wooden_sword", "gear_clothes": "coal_scuttle", "gear_odd": "nose_peg", "wears_head": "coal_scuttle"}
+	}
+}

@@ -86,7 +86,7 @@ func _run() -> void:
 	await _tap(KEY_TAB)
 	await _frames(12)
 	_check(pause.is_open, "Tab opens the pause menu")
-	pause._sel = GameMenu.COMMANDS.find("Map")
+	pause._sel = pause.command_names().find("Map")
 	pause._point(true)
 	await _frames(6)
 	await _shot("pause")

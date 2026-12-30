@@ -716,6 +716,9 @@ static func _set_up(j: Dictionary) -> void:
 	for thing: String in j.get("items", []):   # what has to be in his bag, such as a hat
 		if not GameState.has_item(thing):
 			GameState.add_item(thing)
+	if j.has("pebbles"):   # to shop with
+		Inventory.ensure_started()
+		GameState.pebbles = int(j["pebbles"])
 	QuestLog.refresh(true)
 
 
