@@ -11,7 +11,7 @@
   "scale": 1.1,
   "frame": 640
  },
- "hp": 150,
+ "hp": 118,
  "atb": 3.74,
  "atb_angry": 3.0,
  "angry_at": 0.3,
@@ -25,8 +25,8 @@
    "reach": 200,
    "big": true,
    "dmg": [
-    18,
-    23
+    15,
+    20
    ]
   },
   {
@@ -36,8 +36,8 @@
    "kind": "cast",
    "big": true,
    "dmg": [
-    11,
-    15
+    10,
+    13
    ]
   },
   {
@@ -60,14 +60,14 @@
    "reach": 260,
    "big": true,
    "dmg": [
-    28,
-    36
+    24,
+    31
    ]
   }
  ],
  "rewards": {
-  "exp": 48,
-  "pebbles": 19,
+  "exp": 67,
+  "pebbles": 27,
   "drops": [
    [
     "triple_scoop",
@@ -80,7 +80,7 @@
  "generated": {
   "archetype": "the_general_flooded",
   "par": 14,
-  "hp_scale": 1.0,
+  "hp_scale": 1.4,
   "dmg_scale": 1.0,
   "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
  }

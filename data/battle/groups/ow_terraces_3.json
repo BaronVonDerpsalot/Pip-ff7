@@ -1,11 +1,11 @@
 {
  "name": "Wraith and blobling",
  "foes": [
-  "murk_wraith_p11",
-  "murk_blob_small_p11"
+  "murk_wraith_p10",
+  "murk_blob_small_p10"
  ],
  "can_run": true,
- "par": 11,
+ "par": 10,
  "kind": "overworld",
  "biome": "terraces",
  "weight": 2

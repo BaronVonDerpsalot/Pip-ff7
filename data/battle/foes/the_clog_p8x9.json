@@ -12,7 +12,7 @@
   "scale": 1.1,
   "frame": 640
  },
- "hp": 886,
+ "hp": 562,
  "atb": 4.95,
  "atb_angry": 3.76,
  "angry_at": 0.35,
@@ -26,8 +26,8 @@
    "reach": 200,
    "big": true,
    "dmg": [
-    41,
-    54
+    37,
+    48
    ]
   },
   {
@@ -39,8 +39,8 @@
    "effect": "murky",
    "chance": 0.8,
    "dmg": [
-    25,
-    32
+    22,
+    29
    ]
   },
   {
@@ -62,14 +62,14 @@
    "reach": 220,
    "big": true,
    "dmg": [
-    91,
-    118
+    81,
+    105
    ]
   }
  ],
  "rewards": {
-  "exp": 465,
-  "pebbles": 186,
+  "exp": 419,
+  "pebbles": 168,
   "drops": [
    [
     "triple_scoop",
@@ -86,7 +86,7 @@
  "generated": {
   "archetype": "the_clog",
   "par": 8,
-  "hp_scale": 1.0,
+  "hp_scale": 0.9,
   "dmg_scale": 1.0,
   "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
  }

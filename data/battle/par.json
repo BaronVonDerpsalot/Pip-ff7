@@ -6,7 +6,7 @@
   "wickwater_horde": 4,
   "tidesend_tail": 8,
   "tidesend_clog": 8,
-  "tendwell_glass": 11,
+  "tendwell_glass": 10,
   "tendwell_wilt": 11,
   "tendwell_fungus": 12,
   "lowmere_general": 14
@@ -16,8 +16,8 @@
   "reed_marsh": 6,
   "tide_flats": 8,
   "cypress_water": 8,
-  "mud_grass": 10,
-  "terraces": 11,
+  "mud_grass": 9,
+  "terraces": 10,
   "hedgerow_orchard": 11,
   "swirl_meadow": 13,
   "dead_reed_slate": 14

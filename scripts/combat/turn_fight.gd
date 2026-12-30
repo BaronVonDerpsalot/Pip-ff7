@@ -733,11 +733,23 @@ func _pip_bonk(target: BattleFoe) -> void:
 			dmg = roundi(dmg * Combat.RUDE_AWAKENING)
 			_float(_head(t, 90.0), "Rude awakening!", GOLD, 40)
 		_hurt_foe(t, dmg)
+		# A longer Bonk (Levels): more headbutts, each worth a share of the first, while there is anything to butt.
+		for again in Levels.bonks() - 1:
+			await _pause(0.3)
+			if not t.alive():
+				break
+			_pip_live.fight_pose().play(&"butt")
+			var more := create_tween()
+			more.tween_property(_pip_sprite, "position", bonk_at + Vector2(-60, -10), 0.08)
+			more.tween_property(_pip_sprite, "position", bonk_at, 0.12)
+			await get_tree().create_timer(0.08).timeout
+			_hurt_foe(t, maxi(roundi(dmg * Levels.extra_bonk()), 1))
 	else:
 		_float(_head(t), "Miss", WHITE)
 		if _stage != null:
 			_stage.lean_back()
-	await tw.finished
+	if tw.is_running():
+		await tw.finished
 	if _stage != null:
 		await _pause(0.22)
 		_stage.home(0.5)
@@ -770,6 +782,8 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 	var power := power_up and effect != "bubble"
 	power_up = false
 	var colour := Color(0.72, 0.8, 0.4, 0.7)
+	if id == "toot" and Levels.toot_colour().a > 0.0:
+		colour = Color(Levels.toot_colour(), 0.7)
 	match effect:
 		"stink":
 			colour = Color(0.55, 0.75, 0.2, 0.8)
@@ -1909,7 +1923,14 @@ func _victory(all_freed: bool) -> void:
 		await _pause(0.35)
 	if lv > old_level:
 		gain_label.text = "HP %d → %d   FP %d → %d   Light %d → %d   Bonk +%d" % [old_hp, Combat.max_hp(), old_fp,
-				Combat.max_fp(), old_light, Combat.light_max(), (lv - old_level) * Combat.LEVEL_BONK]
+				Combat.max_fp(), old_light, Combat.light_max(), (lv - old_level) * Levels.per("bonk_per_level")]
+		var new_treats := PackedStringArray()
+		for l in range(old_level + 1, lv + 1):
+			if Levels.treat_words(l) != "":
+				new_treats.append(Levels.treat_words(l))
+		if not new_treats.is_empty():
+			up_label.text = " ".join(new_treats)
+			up_label.add_theme_font_size_override("font_size", 32)
 	var prompt := BattleWindow.text(low, Vector2(1250, 180), "A ▶", 36)
 	prompt.add_theme_color_override("font_color", GOLD)
 	_waiting_for_a = true

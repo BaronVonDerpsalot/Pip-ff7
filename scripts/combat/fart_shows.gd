@@ -249,6 +249,9 @@ func dyes_of(id: String, grade: String, power: bool) -> Array[Color]:
 		return HOT
 	var out: Array[Color] = []
 	out.assign(DYES.get(id, DYES["toot"]))
+	var mine := Levels.toot_colour()
+	if id == "toot" and mine.a > 0.0:   # a level's treat
+		out.assign([mine, mine.lightened(0.35), mine.darkened(0.2)])
 	if grade == "perfect":
 		out.append_array(NEON)
 	return out

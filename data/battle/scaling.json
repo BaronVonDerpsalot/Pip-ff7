@@ -2,10 +2,11 @@
  "_note": "Every constant of the roster's scaling, in one place (docs/plans/battle-roster.md, battle-design.md section 8). First-pass: the user hasn't confirmed section 8, so change a number here, run tools/battle_roster_build.py, then tools/battle_sim.py. tools/battle_scale.py is the formula.",
  "pip": {
   "hp_base": 72,
-  "hp_per_level": 8,
+  "hp_per_level": 6,
   "atb": 3.0,
-  "dmg_per_level_pct": 6,
-  "note": "dmg_per_level_pct is a small damage bonus per level for farts, Bonk and Firefly. The plan said a level adds health and FP only; with that, foe health could not grow with par and fights would stay the same length only if every foe stayed the size of a blobling. Set it to 0 to see the flat alternative (foe health then follows the unlocked farts only).",
+  "dmg_per_level_pct": 0,
+  "bonk_per_level": 1,
+  "note": "A level is mostly its treat (level_up); Bonk and Toughness come mostly from gear. bonk_per_level is what each level adds to a Bonk. dmg_per_level_pct would make farts grow with levels too, which the game does not do, so it stays 0.",
   "fp_base": 30,
   "fp_per_level": 3
  },
@@ -21,6 +22,25 @@
   "feed_fp": 6,
   "revive_pct": 0.25,
   "note": "FP is Pip's fart meter (the plan's rename of gas and wind; the data now uses the battle core loader's key 'fp', in items.json and in the foe effect)."
+ },
+ "level_up": {
+  "note": "docs/recipes/levels.md. shares: how far towards the next level each thing takes Pip, whatever level he is on (fights give their own EXP). treats: what a level brings that can be seen; past the last, numbers only. lollies: how many of one treat he can buy and carry to start with. extra_bonk: what each headbutt after the first is worth.",
+  "shares": {"quest_main": 0.2, "quest_side": 0.15, "game_first_win": 0.08, "race_first": 0.1, "race_first_win": 0.15},
+  "lollies": 3,
+  "extra_bonk": 0.2,
+  "treats": {
+   "2": {"kind": "lolly", "words": "Room for one more lolly."},
+   "3": {"kind": "combo", "words": "Double Bonk: Pip headbutts twice."},
+   "4": {"kind": "colour", "colour": "#ff66b8", "words": "Toot comes out pink."},
+   "5": {"kind": "lolly", "words": "Room for one more lolly."},
+   "6": {"kind": "colour", "colour": "#ffc21a", "words": "Toot comes out gold."},
+   "7": {"kind": "combo", "words": "Triple Bonk. Bonk bonk bonk."},
+   "8": {"kind": "lolly", "words": "Room for one more lolly."},
+   "9": {"kind": "colour", "colour": "#3fc6ff", "words": "Toot comes out sky blue."},
+   "10": {"kind": "lolly", "words": "Room for one more lolly."},
+   "11": {"kind": "colour", "colour": "#a366ff", "words": "Toot comes out violet."},
+   "12": {"kind": "lolly", "words": "Room for one more lolly."}
+  }
  },
  "gear": {
   "wet_fish": {"slot": "bonk", "bonk": 3},

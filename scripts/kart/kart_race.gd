@@ -598,6 +598,9 @@ func _finish() -> void:
 	if record:
 		memory.best_lap = quick
 	memory.keep()
+	Levels.earn_once("race_first", "xp_race")
+	if me.place == 1:
+		Levels.earn_once("race_first_win", "xp_race_won")
 	var beaten := racers.slice(1).filter(func(r: Racer) -> bool: return r.place > me.place).map(func(r: Racer) -> String: return r.id)
 	var won := KartParts.from_race(me.place == 1, beaten)
 	_won_label.text = "For the garage: %s" % KartParts.names(won) if not won.is_empty() and KartTown.garage_known() else ""

@@ -1,12 +1,12 @@
 {
  "name": "Stretch B lair",
  "foes": [
-  "murk_brute_p13",
-  "murk_wraith_p13",
-  "spore_puff_p13"
+  "murk_brute_p12",
+  "murk_wraith_p12",
+  "spore_puff_p12"
  ],
  "can_run": true,
- "par": 13,
+ "par": 12,
  "kind": "lair",
  "biome": "terraces",
  "optional": true,

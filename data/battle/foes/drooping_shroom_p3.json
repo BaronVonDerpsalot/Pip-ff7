@@ -16,7 +16,7 @@
   "scale": 1.4,
   "frame": 400
  },
- "hp": 32,
+ "hp": 29,
  "atb": 5.0,
  "atb_angry": 3.75,
  "angry_at": 0.4,
@@ -29,8 +29,8 @@
    "weight": 4,
    "kind": "lunge",
    "dmg": [
-    10,
-    13
+    9,
+    12
    ]
   },
   {

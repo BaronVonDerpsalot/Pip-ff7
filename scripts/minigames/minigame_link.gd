@@ -99,6 +99,7 @@ static func went(how: String, score := 0) -> void:
 		return
 	if how == "great" or how == "won":
 		PipVoice.now(_current, ["react_yay", "react_yes", "feel_laugh"])
+		Levels.earn_once("game_first_win", "xp_game_" + _current._game_id)
 	elif how != "left":
 		PipVoice.now(_current, ["game_miss", "react_no", "react_oh"], 0.8, 4.0)
 	if HOW.find(how) < HOW.find(_went.get("how", "left")):

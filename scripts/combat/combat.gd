@@ -62,8 +62,6 @@ const UNSPELL_CHANCE := 0.35
 
 ## Her Light (instead of health and gas) and the seconds her time gauge takes to fill.
 const LIGHT_MAX := 40
-## Each level Pip gains adds this much to her Light (the one level counter is Pip's).
-const LEVEL_LIGHT := 3
 const FIREFLY_ATB := 4.2
 ## Feed: FP Pip spends, Light she gets.
 const FEED_FP := 8
@@ -145,9 +143,7 @@ const RUN_MAX := 0.95
 
 # --- Levels: what each one adds, and the EXP it takes to reach the next ---
 
-const LEVEL_HP := 8
-const LEVEL_FP := 3
-const LEVEL_BONK := 2
+## What a level adds, and the treat it brings, are Levels' (data/battle/scaling.json).
 ## The levels stop here (the plan: par reaches about 14 at the general, the rest is for grinders).
 const LEVEL_CAP := 30
 
@@ -238,15 +234,15 @@ static func pebbles() -> int:
 
 
 static func max_hp() -> int:
-	return PIP_HP + (level() - 1) * LEVEL_HP
+	return PIP_HP + (level() - 1) * Levels.per("hp_per_level")
 
 
 static func max_fp() -> int:
-	return PIP_FP + (level() - 1) * LEVEL_FP
+	return PIP_FP + (level() - 1) * Levels.per("fp_per_level")
 
 
 static func light_max() -> int:
-	return LIGHT_MAX + (level() - 1) * LEVEL_LIGHT
+	return LIGHT_MAX + (level() - 1) * Levels.per("light_per_level")
 
 
 ## What Pip's Bonk gets on top of the dice: his level, and whatever he has in his hand (Gear).
@@ -255,7 +251,7 @@ static func bonk_bonus() -> int:
 
 
 static func level_bonk() -> int:
-	return (level() - 1) * LEVEL_BONK
+	return (level() - 1) * Levels.per("bonk_per_level")
 
 
 ## EXP needed to go from level `lv` to the next.

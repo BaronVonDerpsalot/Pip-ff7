@@ -1,8 +1,8 @@
 {
  "name": "The general: music and lights",
  "foes": [
-  "the_general_stage_p14",
-  "murk_wraith_p14"
+  "the_general_stage_p14x14",
+  "murk_wraith_p14x14"
  ],
  "can_run": false,
  "backdrop": "hub3",
@@ -19,5 +19,6 @@
  "next_group": "lowmere_general_p2",
  "set_piece": "the_general",
  "phase": "stage",
- "backdrop_painted": "battle_hub4_a"
+ "backdrop_painted": "battle_hub4_a",
+ "hp_scale": 1.4
 }

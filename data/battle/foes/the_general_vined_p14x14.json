@@ -11,7 +11,7 @@
   "scale": 1.1,
   "frame": 640
  },
- "hp": 171,
+ "hp": 134,
  "atb": 3.59,
  "atb_angry": 2.87,
  "angry_at": 0.3,
@@ -25,8 +25,8 @@
    "reach": 200,
    "big": true,
    "dmg": [
-    18,
-    23
+    15,
+    20
    ]
   },
   {
@@ -36,8 +36,8 @@
    "kind": "cast",
    "big": true,
    "dmg": [
-    11,
-    15
+    10,
+    13
    ]
   },
   {
@@ -60,14 +60,14 @@
    "reach": 240,
    "big": true,
    "dmg": [
-    31,
-    40
+    27,
+    35
    ]
   }
  ],
  "rewards": {
-  "exp": 55,
-  "pebbles": 22,
+  "exp": 77,
+  "pebbles": 31,
   "drops": [
    [
     "knickerbocker_glory",
@@ -80,7 +80,7 @@
  "generated": {
   "archetype": "the_general_vined",
   "par": 14,
-  "hp_scale": 1.0,
+  "hp_scale": 1.4,
   "dmg_scale": 1.0,
   "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
  }

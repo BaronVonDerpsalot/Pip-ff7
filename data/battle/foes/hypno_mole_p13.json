@@ -13,7 +13,7 @@
   "scale": 1.45,
   "frame": 400
  },
- "hp": 83,
+ "hp": 48,
  "atb": 3.04,
  "atb_angry": 3.04,
  "angry_at": 0.0,
@@ -26,8 +26,8 @@
    "kind": "lunge",
    "clip": "slash",
    "dmg": [
-    21,
-    27
+    18,
+    23
    ]
   },
   {
@@ -39,8 +39,8 @@
    "effect": "murky",
    "chance": 0.7,
    "dmg": [
-    10,
-    14
+    9,
+    12
    ]
   },
   {

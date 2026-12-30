@@ -1,5 +1,5 @@
 {
- "name": "Ancient spore puff",
+ "name": "Gnarled spore puff",
  "tags": [
   "fungus"
  ],
@@ -11,9 +11,9 @@
   "scale": 1.3,
   "frame": 400
  },
- "hp": 21,
- "atb": 2.88,
- "atb_angry": 2.16,
+ "hp": 12,
+ "atb": 3.1,
+ "atb_angry": 2.32,
  "angry_at": 0.0,
  "sleep_resist": 0.2,
  "moves": [
@@ -25,8 +25,8 @@
    "effect": "sleepy",
    "chance": 0.5,
    "dmg": [
-    5,
-    7
+    4,
+    5
    ]
   },
   {
@@ -35,14 +35,14 @@
    "weight": 3,
    "kind": "lunge",
    "dmg": [
-    9,
-    12
+    7,
+    9
    ]
   }
  ],
  "rewards": {
-  "exp": 12,
-  "pebbles": 5,
+  "exp": 11,
+  "pebbles": 4,
   "drops": [
    [
     "Dusty spore",
@@ -54,7 +54,7 @@
  "blurb": "A floating sac of sleep dust. Pop it before it pops on you.",
  "generated": {
   "archetype": "spore_puff",
-  "par": 13,
+  "par": 10,
   "hp_scale": 1.0,
   "dmg_scale": 1.0,
   "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."

@@ -1,12 +1,12 @@
 {
  "name": "Glasshouse Row, the propagators",
  "foes": [
-  "overgrown_vine_thing_p11",
-  "spore_puff_p11"
+  "overgrown_vine_thing_p10",
+  "spore_puff_p10"
  ],
  "can_run": true,
  "backdrop": "hub3",
- "par": 11,
+ "par": 10,
  "kind": "monster_tail",
  "waypoint": "tendwell_glass",
  "scenes": [

@@ -68,6 +68,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | put somebody in trouble in a town (shout, handkerchief, green mark), or change a town's quest strip or trail | `in-trouble.md` |
 | put a shop somewhere, sell something new, give Pip something to wear or pay him pebbles; or change Posy and her cart | `posy-shop.md` |
 | change gear, its numbers, or the bonk shop and outfitter | `gear.md` |
+| change levels, what gives experience, or what a level brings | `levels.md` |
 | put people in a Tidesend town: who stands where, talk, strangers, shut doors | `town-folk.md` |
 | make a Tidesend house, boat or dock prop out of planks and tin, by script, with no credits; or use Tad's plane, his home or Pip's bed | `plank-kit.md` |
 | use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |

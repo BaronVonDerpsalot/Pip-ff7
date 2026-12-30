@@ -13,7 +13,7 @@
   "scale": 1.45,
   "frame": 400
  },
- "hp": 142,
+ "hp": 120,
  "atb": 3.23,
  "atb_angry": 3.23,
  "angry_at": 0.0,
@@ -37,8 +37,8 @@
    "kind": "lunge",
    "clip": "knock_down",
    "dmg": [
-    8,
-    10
+    7,
+    9
    ]
   },
   {
