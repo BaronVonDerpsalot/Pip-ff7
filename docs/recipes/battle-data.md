@@ -56,7 +56,7 @@ Every word a player might not know (Blind, Charging, FP, the TIME bar), for the 
 ## How hard a fight is
 The ten steps are in `../plans/battle-design.md`, section 8. Measure a group with
 ```
-godot --headless --fixed-fps 30 --path . res://scratch/battle/balance.tscn -- --groups=road_bloblings,road_lone_blob --runs=30 --level=1
+godot --headless --fixed-fps 30 --path . res://scratch/battle/balance.tscn -- --groups=road_blob_and_pups,road_lone_blob --runs=30 --level=1
 ```
 A fight's own scales go in `encounters.json`, then `tools/battle_roster_build.py`. Pictures and checks of the cards and notes: `scratch/battle/shots.tscn`.
 

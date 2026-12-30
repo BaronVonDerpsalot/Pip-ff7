@@ -283,6 +283,19 @@ def wooden_sword(seed=73, crook=1.0):
     return k
 
 
+def stop_sign(seed=79, crook=1.0):
+    """The toll keeper's, from the crate in the hollow on the Strand road (strand_road.gd). Not for sale."""
+    k = Kit(seed, crook)
+    k.tube([held(-0.5, -0.1), held(1.35, 0.3)], 0.08, "cream", sides=8)
+    at = lambda z, up, x: held(1.95 + z, 0.42 + 0.2 * z + up, x)
+    ring = lambda r, up, n=14: [at(math.cos(math.tau * i / n) * r, up, math.sin(math.tau * i / n) * r) for i in range(n)]
+    k.poly(ring(0.72, 0.0), "cream", thick=0.1, towards=thick())
+    for side in (-1, 1):                                                    # red on both faces, with a bar across
+        k.poly(ring(0.62, 0.06 * side), "red", thick=0.04, towards=thick() * side)
+        k.beam(at(0, 0.1 * side, -0.42), at(0, 0.1 * side, 0.42), 0.2, 0.04, "cream", face=thick() * side, segs=1, bow=0)
+    return k
+
+
 def muffler(seed=74, crook=1.0):
     k = Kit(seed, crook)
     for i, mat in enumerate(("green", "mustard", "green")):                  # three turns of it
@@ -390,4 +403,4 @@ def outfit_stall(seed=82, crook=1.0):
 
 
 POSY = {f.__name__: f for f in (cart, tea_cosy, saucepan, duck_hat, magnificent_hat, bow_tie, ice_lolly, ice_cream, wet_fish, frying_pan,
-                                wooden_sword, muffler, colander, coal_scuttle, nose_peg, swim_goggles, bonk_stall, outfit_stall)}
+                                wooden_sword, stop_sign, muffler, colander, coal_scuttle, nose_peg, swim_goggles, bonk_stall, outfit_stall)}

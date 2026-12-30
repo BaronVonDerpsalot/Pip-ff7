@@ -15,11 +15,17 @@ const THINGS: Array[Array] = [
 	["scarecrow", "w0", 63.0, 1.0, 3.5, 0.0, ""], ["sign_board", "w0", 63.0, 1.0, 1.2, 0.0, "GUARD\nON DUTY"],
 	["cart_wreck", "w0", 134.0, -1.0, 1.7, 0.5, ""], ["cart_wheel", "w0", 143.0, 1.0, 1.5, 0.0, ""], ["sign_board", "w0", 130.0, -1.0, 0.9, 0.0, "BACK IN\n5 MINUTES"],
 	["toll_bar", "w0", 238.0, 1.0, 0.5, 0.0, ""], ["hut", "w0", 238.0, 1.0, 3.2, 0.0, ""], ["sign_board", "w0", 227.0, 1.0, 0.8, 0.0, "TOLL: 2 PEBBLES\nMURK GOES FREE"],
-	["sign_board", "w1", 17.0, 1.0, 0.9, 0.0, "SHORT CUT\n(it isn't)"],
+	["sign_board", "w1", 53.0, -1.0, 0.9, 0.0, "PLEASE DON'T\nWAKE HIM"], ["sign_board", "w1", 17.0, 1.0, 0.9, 0.0, "SHORT CUT\n(it isn't)"],
 	["sign_board", "w0", 312.0, -1.0, 1.0, 0.0, "NEARLY\nSOMEWHERE"]]
 const CHEST_REACH := 2.6         ## metres from the chest at which Talk opens it
+const CHEST_GEAR := "stop_sign"  ## what is in it, once a game (docs/recipes/gear.md), and the pebbles beside it
+const CHEST_PEBBLES := 40
+const CHEST_FLAG := "strand_road_chest"
+const BED := 2.1                 ## metres from the chest its guard sleeps, on the side Pip comes from
 
 var chest := Vector2.INF   ## where the hollow keeps it; INF on a map with none
+var crate: Node3D
+var foes: RoadFoes
 
 ## Where foes may stand, nearest The Divide first: [{name, at, radius}], in the road's own metres.
 func clearings() -> Array[Dictionary]:
@@ -88,7 +94,12 @@ func _raise() -> void:
 		_open_air()
 	# The foes (road-fights.md). Not in a district made from this script, and not under `-- --check`, which walks every clearing and would stop in a fight.
 	if _map_id() == "strand_road" and not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--check")):
-		add_child(RoadFoes.new(self, clearings()))
+		var spots := clearings()
+		if chest != Vector2.INF:
+			var last := spots[-1]
+			last["bed"] = chest + ((last["at"] as Vector2) - chest).normalized() * BED
+		foes = RoadFoes.new(self, spots)
+		add_child(foes)
 
 
 ## How far up a hill he may go, metres over the road. They look too steep, but going slantwise he could get up anything.
@@ -105,7 +116,7 @@ func _build_pip() -> void:
 		return bool(before.call(spot, on))
 
 
-## A crate for now: what is in it is still to be chosen.
+## The crate in the hollow, which the biggest thing on the road sleeps against.
 func _build_chest() -> void:
 	chest = ground.pin("loot")
 	if chest == Vector2.ZERO:
@@ -118,7 +129,7 @@ func _build_chest() -> void:
 	body.add_child(shape)
 	body.position = Vector3(chest.x, ground.stand(chest) + 0.45, chest.y)
 	if dressing != null:
-		_houses.stand("crate", "grey", body.position + Vector3.DOWN * 0.45, 0.2, 1.25)
+		crate = _houses.stand("crate", "grey", body.position + Vector3.DOWN * 0.45, 0.2, 1.25)
 	else:
 		_box(Vector3(1.3, 0.9, 0.8), Color(0.62, 0.44, 0.30), body)
 	add_child(body)
@@ -152,8 +163,57 @@ func _near() -> String:
 
 
 func _use() -> void:
-	if _near() == "chest":
-		say("There'll be something worth having in here.")
+	if _near() != "chest":
+		return
+	if guarded():
+		say("Something enormous is using this as a pillow.")
+	elif GameState.get_flag(CHEST_FLAG):
+		say("Empty. It's a good crate, though.")
+	else:
+		_open_chest()
+
+
+## Its guard is asleep against it. Beaten, or led away, he isn't.
+func guarded() -> bool:
+	if foes == null or foes.foes.is_empty():
+		return false
+	var f: Dictionary = foes.foes[-1]
+	return f["state"] != RoadFoes.State.GONE and foes.in_bed(f)
+
+
+func _open_chest() -> void:
+	GameState.set_flag(CHEST_FLAG, true)
+	GameState.add_item(CHEST_GEAR)
+	GameState.pebbles += CHEST_PEBBLES
+	var better := Gear.bonk() < int(Gear.numbers(CHEST_GEAR).get("bonk", 0))
+	if better:
+		Gear.use(CHEST_GEAR)
+	say("A stop sign, and %d pebbles. %s" % [CHEST_PEBBLES, "Pip will bonk with it from now on." if better else "It's on the Gear page."])
+	var noise := AudioStreamPlayer.new()
+	noise.stream = load("res://assets/audio/pokes/pop.ogg")
+	add_child(noise)
+	noise.play()
+	noise.finished.connect(noise.queue_free)
+	if crate != null:
+		var hop := create_tween()
+		hop.tween_property(crate, "position:y", crate.position.y + 0.25, 0.12)
+		hop.tween_property(crate, "position:y", crate.position.y, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	# up out of the crate, once round, and into his bag
+	var shown := Node3D.new()
+	var model := PipWear.model_of(CHEST_GEAR)
+	var box := model.get_aabb()
+	model.position = -box.get_center()
+	shown.add_child(model)
+	add_child(shown)
+	shown.position = Vector3(chest.x, ground.stand(chest) + 0.6, chest.y)
+	shown.scale = Vector3.ONE * 0.05
+	var size := 1.1 / maxf(box.size.length(), 0.001)
+	var t := create_tween()
+	t.tween_property(shown, "position:y", shown.position.y + 1.5, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(shown, "scale", Vector3.ONE * size, 0.4)
+	t.tween_property(shown, "rotation:y", TAU, 1.6)
+	t.tween_property(shown, "scale", Vector3.ONE * 0.01, 0.25)
+	t.tween_callback(shown.queue_free)
 
 
 func _called() -> String:
@@ -161,7 +221,7 @@ func _called() -> String:
 
 
 func _hint_words() -> String:
-	return _called() + "    ·    " + TIDE_WORDS[ground.tide] + ("    ·    Talk: open the chest" if _near() == "chest" else "")
+	return _called() + "    ·    " + TIDE_WORDS[ground.tide] + ("    ·    Talk: open the crate" if _near() == "chest" else "")
 
 
 ## The road, the way round, and the chest, really run; and the hills, which must hold him in.

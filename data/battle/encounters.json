@@ -927,10 +927,10 @@
    "where": "The Strand road (scripts/combat/road_foes.gd)"
   },
   {
-   "id": "road_bloblings",
-   "name": "Three bloblings on the road",
+   "id": "road_blob_and_pups",
+   "name": "A blob and its two pups, asleep",
    "foes": [
-    "murk_blob_small",
+    "murk_blob",
     "murk_blob_small",
     "murk_blob_small"
    ],
@@ -940,17 +940,38 @@
    "backdrop": "marsh",
    "optional": true,
    "proposed": true,
-   "hp_scale": 1.5,
-   "dmg_scale": 1.2,
+   "hp_scale": 1.3,
+   "dmg_scale": 0.9,
    "step": 3,
-   "intro": "Three little blobs wake up cross!",
+   "intro": "A murk blob and its two little ones wake up cross!",
    "where": "The Strand road (scripts/combat/road_foes.gd)"
   },
   {
-   "id": "road_blob_and_pup",
-   "name": "A blob and its pup",
+   "id": "road_frog_and_bloblings",
+   "name": "A swirl-eyed frog and two bloblings",
    "foes": [
-    "murk_blob",
+    "hypno_frog",
+    "murk_blob_small",
+    "murk_blob_small"
+   ],
+   "waypoint": "marsh",
+   "kind": "road",
+   "can_run": true,
+   "backdrop": "marsh",
+   "optional": true,
+   "proposed": true,
+   "hp_scale": 1.6,
+   "dmg_scale": 1.0,
+   "step": 4,
+   "intro": "A frog with swirling eyes, and two bloblings egging it on!",
+   "where": "The Strand road (scripts/combat/road_foes.gd)"
+  },
+  {
+   "id": "road_hollow",
+   "name": "The brute asleep in the hollow",
+   "foes": [
+    "murk_brute",
+    "murk_blob_small",
     "murk_blob_small"
    ],
    "waypoint": "marsh",
@@ -961,27 +982,8 @@
    "proposed": true,
    "hp_scale": 2.0,
    "dmg_scale": 1.4,
-   "step": 4,
-   "intro": "A murk blob, and its little one!",
-   "where": "The Strand road (scripts/combat/road_foes.gd)"
-  },
-  {
-   "id": "road_hollow",
-   "name": "Two blobs asleep in the hollow",
-   "foes": [
-    "murk_blob",
-    "murk_blob"
-   ],
-   "waypoint": "marsh",
-   "kind": "road",
-   "can_run": true,
-   "backdrop": "marsh",
-   "optional": true,
-   "proposed": true,
-   "hp_scale": 1.9,
-   "dmg_scale": 1.3,
    "step": 7,
-   "intro": "Two murk blobs were sleeping there!",
+   "intro": "A murk brute was having a nap on the treasure!",
    "where": "The Strand road (scripts/combat/road_foes.gd), off it in the hollow"
   }
  ]

@@ -1,6 +1,6 @@
 extends Node
 ## What each fight costs Pip when the autopilot plays it: health lost, his turns, wins. On its own data only.
-##   godot --headless --fixed-fps 30 --path . res://scratch/battle/balance.tscn -- --groups=road_bloblings,road_lone_blob --runs=20 --level=1 [--gear=wooden_sword,colander,nose_peg]
+##   godot --headless --fixed-fps 30 --path . res://scratch/battle/balance.tscn -- --groups=road_blob_and_pups,road_lone_blob --runs=20 --level=1 [--gear=wooden_sword,colander,nose_peg]
 
 func _ready() -> void:
 	var groups: PackedStringArray = []

@@ -46,6 +46,7 @@
   "wet_fish": {"slot": "bonk", "bonk": 3},
   "frying_pan": {"slot": "bonk", "bonk": 6},
   "wooden_sword": {"slot": "bonk", "bonk": 10},
+  "stop_sign": {"slot": "bonk", "bonk": 12},
   "muffler": {"slot": "clothes", "tough": 2},
   "colander": {"slot": "clothes", "tough": 4},
   "coal_scuttle": {"slot": "clothes", "tough": 6},
