@@ -41,6 +41,7 @@ colab stop -s pip
 - Public models download straight from huggingface.co/Comfy-Org in a few minutes, so a job can run without the Drive tap.
 - T4 High-RAM (`--high-mem`) cost 2.17 credits an hour. A 503 means no capacity: retry, or drop `--high-mem`.
 - Image to 3D: `tools/colab/bake3d/img_to_3d.py` builds the graphs. Pixal3D took 5 to 10 min a model on a T4, much longer for a busy shape.
+- Bake-off, 30 Dec, game's toon look: Pixal3D stayed close to the painting (stiff things good at 1,500 triangles). TRELLIS 2 was plainer and slower (hat 32 min), and turned a pink tutu on white into a flat white square.
 - `cudaErrorNoKernelImageForDevice`: upload `tools/colab/cpu_linalg_fallback.py` to `content/` before `comfy_up.py`, which installs it.
 
 ## Google Drive (the user's ComfyUI models live there)
