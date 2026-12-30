@@ -1,0 +1,33 @@
+{
+	"no": 283,
+	"who": "me",
+	"ask": "fights",
+	"stop": "road",
+	"first": 2,
+	"new": true,
+	"title": "Bigger fights on the Strand road, and the brute in the hollow",
+	"hint": "whether groups of three are more fun or just longer, and whether the brute and what he guards were worth the walk",
+	"look": [
+		"The second and third fights are groups of three now. More fun, or just longer? Try a fart that hits everybody.",
+		"Where the road forks by the second clearing, take the way with the sign saying SHORT CUT. Something big is asleep against a crate. Is he worth going out of your way for, and is he hard enough?",
+		"What's in the crate: is it a good enough reward?"
+	],
+	"card": "THE-413",
+	"added": "2026-12-30",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			120,
+			66
+		],
+		"heading": 0.1,
+		"flags": {
+			"firefly_joined": true,
+			"fart_stink": true,
+			"fart_rhythm": true,
+			"battle_level": 2
+		}
+	}
+}

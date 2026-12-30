@@ -20,6 +20,7 @@ shops are two stalls in The Divide, beside the way to Spawnbury Bridge: Biff's B
 - On the Strand road at level 1 (2026-12-30, autopilot, 12 runs each) the best gear took the health lost from 27% to 14 to
   20% on the two middle fights and from 50% to 44% on the optional one. All were won either way.
 - A new thing: its numbers, its item and `stock` line, a model, its place on a stall (`GearStall.KEEPERS`), a line `== <keeper>_<id>`.
+- One thing isn't sold: the stop sign, from the crate in the hollow on the Strand road (`strand_road.gd`, `CHEST_GEAR`; `road-fights.md`).
 - Check: `godot --headless --fixed-fps 60 --path . res://scenes/grey/the_divide.tscn -- --check=shop`. Pictures: `scratch/gear/scenes.tscn`.
 
 ## Gotchas

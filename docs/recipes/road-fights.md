@@ -7,7 +7,7 @@ stake), the battle itself `battle-data.md`, the road's ground and districts `dis
 |---|---|
 | Foes: dozing, wandering, chasing, the first strike, carried health, the gate save | `scripts/combat/road_foes.gd`, constants and `GROUPS` at the top |
 | The battle over the town and back | `scripts/combat/road_fight.gd` |
-| The four groups | `road_*` in `data/battle/encounters.json`, steps 1, 3 and 4 of the ladder, and about 7 for `road_hollow`, which is off the road (won 19 of 20 at level 1, 43% of his health gone) (`battle-data.md`, "How hard a fight is") |
+| The four groups | `road_*` in `data/battle/encounters.json`: a lone blob to say hello, then threes (steps 1, 3 and 4 of the ladder), and `road_hollow`, about 7, which is off the road (`battle-data.md`, "How hard a fight is") |
 
 ## Put foes on a road
 In the road's district script, once it is built:
@@ -15,6 +15,8 @@ In the road's district script, once it is built:
 add_child(RoadFoes.new(self, [{"at": Vector2(x, y), "radius": 14.0}, ...]))
 ```
 - One clearing a group, in the road's own metres, from the end Pip first comes by. Keep their floors open: foes walk straight and never leave their circle.
+- A clearing with a `"bed"` keeps its foe asleep there and not in the middle, and it goes back to it after a chase. The Strand road's brute sleeps against the crate in the hollow, which stays shut while he does (`strand_road.gd`, `guarded`). Beaten or led away, he isn't on it.
+- A foe can be a plain model or a kit creature (`look` in its file). A kit one lies down to doze and walks on its own clips. The first in a group stands in the middle, so put the biggest first.
 - Stepping onto the road fills Pip up, puts Firefly with him, brings beaten foes back and autosaves at the gate. Autosaves then wait until he is off it.
 - `RoadFight.open(tree, group, first)` works from anywhere that has a town to stop: it pauses the tree and stops drawing 3D, then puts both back.
 
@@ -48,6 +50,7 @@ The Strand road has them (`strand_road.gd`, from its map's `clearings()`), excep
 A `--only` build of Tidesend (`delivery.md`) also needs `'data/battle/*' 'data/battle/foes/*' 'data/battle/groups/*' 'assets/creatures/murk_blob/*' 'assets/combat/backdrops/marsh/*' 'assets/houses/road/*'`. Not yet tried in a build.
 
 ## Probe
+The side path, from the shut crate to the opened one: `scratch/road_fights/hollow.tscn`. How each group stands on the road, in pictures: `foes_look.tscn`.
 ```
 godot --headless --fixed-fps 60 --path . res://scratch/road_fights/check.tscn
 xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 res://scratch/road_fights/check.tscn -- --pics=/tmp/road
@@ -55,6 +58,8 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_comp
 It runs in the grey Strand and ends with ten crossings of all three fights, health carried. On 2026-12-28 the autopilot won all thirty, with 33 to 64 of 72 health left.
 
 ## Gotchas
+- (2026-12-30) Renaming a group in `encounters.json` leaves its old file in `data/battle/groups/`; the builder only tidies foes. Delete it, or `test_battle` fails.
+- (2026-12-30) Moving Pip in a probe counts as running, and wakes whatever dozes nearby. Set `road._was = Vector3.INF` after `put_pip`.
 - (2026-12-30) The user played the shows and never saw a long one: his menu had only Toot, and the rest were tucked away in the notes. A review item has to put the thing in the ordinary way of play, not behind a button.
 - (2026-12-29) Real time inside slow motion is `Feel.real(delta)`, never `delta / Engine.time_scale`: a hit in the middle of a frame changes the scale under a delta that was measured with the old one, and a stop then ends at once. Tweens have `set_ignore_time_scale()`, timers a fourth argument.
 - (2026-12-29) The short freezes in a fight (614 ms on the phone) were things drawn for the first time: in Compatibility a shader is built when it is first seen. With the cache off the worst frame after the murk went from 1,151 ms to 341, against 143 for a middling one. The last of them (6 s here) was the next district, which finished building mid-fight and was then looked at in a close-up. Look for what wasn't there when the fight opened.
