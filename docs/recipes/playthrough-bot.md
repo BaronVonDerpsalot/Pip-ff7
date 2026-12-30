@@ -67,3 +67,14 @@ run four side by side, a few minutes each. With `--from=wickwater` instead of `-
   Print the flags and `npc_position` at the FAIL before suspecting the game, and run the chapter without `--nasty`.
 - A load may cost several steps, because the district autosaves at most every ten seconds. The bot goes back to the first step the
   save doesn't hold; that is not a lost save.
+
+## Playing The Divide
+`godot --headless --fixed-fps 60 --path . res://tools/playthrough_bot/divide.tscn` presses buttons from the causeway to the morning after
+and round everybody's later lines, about two minutes a run. `--early` finds the handles before the winch house, `--saves` saves and loads
+after every step, `--sign=0..2` picks Cuthbert's sign. Give each run a fresh `XDG_DATA_HOME`, or it carries on from the last one's save.
+It logs every line in the order a player meets it (`LINE`), so it is also the way to read the story through. What the first run found:
+`docs/plans/divide-run-through-2026-12-30.md`.
+
+- **Gotcha** (2026-12-30): the quest's own `--check` puts Pip where each step happens, so it passes even where he can't walk there.
+- **Gotcha** (2026-12-30): `STUCK` is him caught on something, then finding his own way round, as a person would. The trail on the map
+  doesn't know about rails, so the bot cuts those links first. "Talk is for 'maudie'" means the bot stood nearer somebody else, not a bug.
