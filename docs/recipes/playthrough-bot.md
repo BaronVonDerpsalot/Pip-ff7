@@ -76,5 +76,5 @@ It logs every line in the order a player meets it (`LINE`), so it is also the wa
 `docs/plans/divide-run-through-2026-12-30.md`.
 
 - **Gotcha** (2026-12-30): the quest's own `--check` puts Pip where each step happens, so it passes even where he can't walk there.
-- **Gotcha** (2026-12-30): `STUCK` is him caught on something, then finding his own way round, as a person would. The trail on the map
-  doesn't know about rails, so the bot cuts those links first. "Talk is for 'maudie'" means the bot stood nearer somebody else, not a bug.
+- **Gotcha** (2026-12-30): `STUCK` is him caught on something, then finding his own way round, as a person would. It keeps to
+  the same trail as the map's, so a `STUCK` is often the trail's fault. "Talk is for 'maudie'" means the bot stood nearer somebody else, not a bug.

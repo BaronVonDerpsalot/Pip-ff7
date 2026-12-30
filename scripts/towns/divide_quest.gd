@@ -396,6 +396,7 @@ func _show() -> void:
 	_in_mud.visible = drained and not has_hold
 	folk.washing_is(has_drain)
 	folk.rod_is(has_flood)
+	folk.water_is(drained and not flooded and not done, flooded or done)
 	if _old and _prints == null:
 		_build_prints()
 
@@ -454,9 +455,13 @@ func _levers() -> void:
 		return
 	_look(Vector3(104.4, 3.4, 193.9), Vector3(108.6, 2.0, 197.4))
 	if not folk.heard.has("dv_winch_empty"):
-		await folk.play("dv_winch_empty")
-		if handles() > 0:
-			await folk.play("dv_winch_early")
+		if owned_up:   # Dilly has told him what the sticks are, and where the third one went
+			await folk.play("dv_winch_two")
+			folk.heard["dv_winch_empty"] = 1
+		else:
+			await folk.play("dv_winch_empty")
+			if handles() > 0:
+				await folk.play("dv_winch_early")
 		await _fit()
 		if owned_up:   # he has come with everything he needs
 			await _drain()

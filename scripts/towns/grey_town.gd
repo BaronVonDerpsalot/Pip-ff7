@@ -1206,9 +1206,26 @@ func save_spot() -> Dictionary:
 	return {"position": pip.position, "heading": pip.look.rotation.y} if at_ease() else {}
 
 
+## Up on a tenement's stairs or walkways, which the plan of the ground knows nothing about?
+func _on_a_climb(at: Vector3) -> bool:
+	if _houses == null or at.y < ground.stand(Vector2(at.x, at.z), at.y) + 1.0:
+		return false
+	for c: Dictionary in _houses.climbs:
+		var trail: PackedVector3Array = c["trail"]
+		for i in trail.size() - 1:
+			var q := Geometry3D.get_closest_point_to_segment(at, trail[i], trail[i + 1])
+			if Vector2(q.x - at.x, q.z - at.z).length() < 2.5 and absf(q.y - at.y) < 0.8:
+				return true
+	return false
+
+
 func place_pip(at: Vector3, turn: float) -> void:
 	var flat := Vector2(at.x, at.z)
-	put_pip(flat if ground.can_walk(flat, at.y) else _first_step(), at.y)
+	if _on_a_climb(at):
+		pip.put(at + Vector3.UP * 0.05)
+		_focus = Vector3.INF
+	else:
+		put_pip(flat if ground.can_walk(flat, at.y) else _first_step(), at.y)
 	pip.look.rotation.y = turn
 	_yaw = turn + PI
 	_follow(1.0, true)

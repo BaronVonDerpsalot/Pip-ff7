@@ -11,6 +11,11 @@ const STREET := "res://lines/divide_street.txt"
 const DOORS := "res://lines/divide_doors.txt"
 const PASSING := "res://lines/divide_passing.txt"
 const STRANGERS := 30
+const EMPTY := "divide_empty"            ## the flag for "the harbour has been drained", and
+const FULL := "divide_full"              ## for "it has filled again", which both go by before the bridge is down
+## Talk about the mud on the west bank, or the flood on the east, that stops being so when the water moves.
+const OF_THE_MUD: Array[String] = ["dv_archduke", "dv_archduke_again", "dv_archduke_servant_again", "dv_archduke_servant_1", "dv_oakes", "dv_oakes_again"]
+const OF_THE_FLOOD: Array[String] = ["dv_duchess", "dv_duchess_again", "dv_duchess_servant_again", "dv_duchess_servant_1"]
 const BRIDGE := "divide_bridge"          ## the flag for "the gate is down"
 const OVER_TOWN: Array[Vector3] = [Vector3(14, 5, 234), Vector3(80, 4, 185)]    ## what he sees first: the camera, and what it looks at
 const ON_LEGS: Array[Vector3] = [Vector3(124, 0.9, 193), Vector3(114.5, 1.7, 199)]   ## the winch house from the water, the one whose legs you can see
@@ -95,6 +100,22 @@ func bridge_moved() -> void:
 func tide_moved() -> void:
 	turned = true
 	flooded = flooded or ground.tide == "high"
+
+
+## The quest has moved the water: so has what people say about it.
+func water_is(empty: bool, full: bool) -> void:
+	if GameState.get_flag(EMPTY) == empty and GameState.get_flag(FULL) == full:
+		return
+	GameState.set_flag(EMPTY, empty)
+	GameState.set_flag(FULL, full)
+	for n in folk:
+		n.erase("saying")
+
+
+func stale(id: String) -> bool:
+	if quest == null or ground.freed:
+		return false
+	return quest.flooded and id in OF_THE_MUD or quest.drained and id in OF_THE_FLOOD
 
 
 func side_of(n: Dictionary) -> String:
@@ -269,9 +290,9 @@ func _cousins() -> void:
 	person("archduke_servant", DUKES_MAN, [_stop(Vector2(72.6, 203.4), Vector2(66, 206), STAND, 42.0), _stop(Vector2(74, 197), Vector2(76, 194), STAND, 30.0), _stop(Vector2(60.5, 190), Vector2(62, 188), STAND, 30.0)])["side"] = "west"
 	var west := Vector2(80, 190)
 	await town.call("_breath")
-	person("duchess", DUCHESS, [_stop(Vector2(151, 200), Vector2(100, 215), "talk_hip", 40.0), _stop(Vector2(151, 188), west, "argue", 30.0), _stop(Vector2(153, 174), west, STAND, 30.0)])
+	person("duchess", DUCHESS, [_stop(Vector2(151, 200), Vector2(100, 215), "talk_hip", 40.0), _stop(Vector2(151, 188), west, "argue", 30.0), _stop(Vector2(153, 167), west, STAND, 30.0)])
 	await town.call("_breath")
-	person("duchess_servant", DUCHESSS_MAID, [_stop(Vector2(153, 201.5), Vector2(151, 200), STAND, 42.0), _stop(Vector2(153, 190), Vector2(151, 188), STAND, 30.0), _stop(Vector2(155, 175.5), Vector2(153, 174), STAND, 30.0)])["side"] = "east"
+	person("duchess_servant", DUCHESSS_MAID, [_stop(Vector2(153, 201.5), Vector2(151, 200), STAND, 42.0), _stop(Vector2(153, 190), Vector2(151, 188), STAND, 30.0), _stop(Vector2(155, 168.5), Vector2(153, 167), STAND, 30.0)])["side"] = "east"
 
 
 ## The two who are paid to welcome people and find out whose side they're on, each with half of the way in.
@@ -534,6 +555,10 @@ func next_for(n: Dictionary) -> String:
 			return "dv_nettle_dry"
 		if id == "dilly" and quest.owned_up and not quest.has_hold:
 			return "dv_dilly_owned"
+		if id == "archduke" and quest.flooded:
+			return next_talk("dv_archduke", "dv_archduke_full")
+		if id == "duchess" and quest.drained:
+			return next_talk("dv_duchess", "dv_duchess_full" if quest.flooded else "dv_duchess_dry")
 	match id:
 		"tansley", "pobble":
 			if raced_for_fun() and heard.has("dv_" + id) and not heard.has("dv_%s_fun" % id):
@@ -1116,7 +1141,7 @@ func _swirl_in(n: Dictionary) -> void:
 
 ## Talks that belong to the quest and its minigame (DivideQuest): just talking to people never plays them.
 const LATER: Array[String] = ["dv_archduke_caught", "dv_duchess_caught", "dv_dilly_own_up", "dv_dilly_owned", "dv_nettle_fart", "dv_nettle_dry", "dv_nettle_bell", "dv_nettle_won",
-		"dv_nettle_some", "dv_nettle_lost", "dv_nettle_pays", "dv_levers", "dv_start_again", "dv_mudges_reel", "dv_mudges_swap", "dv_mudges_again", "dv_winch_empty", "dv_winch_early", "dv_handle_unknown",
+		"dv_nettle_some", "dv_nettle_lost", "dv_nettle_pays", "dv_levers", "dv_start_again", "dv_mudges_reel", "dv_mudges_swap", "dv_mudges_again", "dv_winch_empty", "dv_winch_early", "dv_winch_two", "dv_handle_unknown", "dv_archduke_full", "dv_duchess_dry", "dv_duchess_full",
 		"dv_winch_waiting", "dv_row_west", "dv_row_east", "dv_tansley_fun", "dv_pobble_fun", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_wobble", "dv_gate_wobble_again", "dv_tolliver_soup", "dv_bench", "dv_bench_again", "dv_gate_down", "dv_gate_cousins", "dv_morning_after"]
 
 ## `ok`: (good, what). `reached`: every spot Pip can walk to, on a 1 m grid.

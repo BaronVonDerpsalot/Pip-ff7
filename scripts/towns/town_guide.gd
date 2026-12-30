@@ -14,6 +14,7 @@ const KINDS := {"give": 0, "step": 1, "item": 2, "talk": 3, "trouble": 4}
 const RANGE_SIDE := 32.0      ## metres: how far off the marks of quests he isn't following show
 const LOOK_ALONG := 7.0       ## the arrow points this far along the trail
 const OFF_TRAIL := 5.0        ## he has left it: find him another
+const BLOCK := 8.0            ## metres of town looked over for rails at once
 const WORK_MS := 0.8          ## a frame, on knowing the ways
 ## Who the map names: the story's people, wherever they are just now.
 const PEOPLE := {"tad": "Tad", "archduke": "The Archduke", "duchess": "The Duchess", "tolliver": "Mr Tolliver", "nettle": "Nettle",
@@ -29,6 +30,9 @@ var heat := -1.0                      ## how close the hidden thing is, 0 to 1; 
 var trail := PackedVector2Array()     ## for the map: the way to go, from Pip
 
 var _paths: TownPaths
+var _ray := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO, TownWalker.RAILS | TownWalker.EDGE)
+var _box := PhysicsShapeQueryParameters3D.new()
+var _railed := {}                     ## block of the town -> has it any rails?
 var _trail_to := Vector3.INF
 var _trail_made := -1
 var _marks: Array[MeshInstance3D] = []
@@ -44,6 +48,11 @@ func _init(for_town: Node3D, with_folk: DivideFolk, with_quest: DivideQuest) -> 
 	quest = with_quest
 	name = "TownGuide"
 	_paths = TownPaths.new(town.get("ground"))
+	_paths.barred = barred
+	var block := BoxShape3D.new()
+	block.size = Vector3(BLOCK + 3.0, 40.0, BLOCK + 3.0)
+	_box.shape = block
+	_box.collision_mask = _ray.collision_mask
 
 
 func _ready() -> void:
@@ -187,6 +196,26 @@ func refresh() -> void:
 			continue
 		var p: Vector3 = (n["body"] as Node3D).position
 		people.append({"pos": Vector2(p.x, p.z), "name": PEOPLE[person]})
+
+
+## A handrail or a fence between two spots, as wide as he is and at the height of his middle. The plan the trail is made from has none of them.
+## Most of a town has none either, so each block of it is asked once whether it is worth looking.
+func barred(a: Vector3, b: Vector3) -> bool:
+	var space := (town as Node3D).get_world_3d().direct_space_state
+	var at := (town as Node3D).global_transform
+	var block := Vector3i(floori(a.x / BLOCK), floori(a.z / BLOCK), int((town.get("ground") as TownGround).freed))
+	if not _railed.has(block):
+		_box.transform = at * Transform3D(Basis.IDENTITY, Vector3((block.x + 0.5) * BLOCK, 10.0, (block.y + 0.5) * BLOCK))
+		_railed[block] = not space.intersect_shape(_box, 1).is_empty()
+	if not _railed[block]:
+		return false
+	var side := Vector3(a.z - b.z, 0, b.x - a.x).normalized() * TownWalker.WIDE
+	for s: float in [-1.0, 1.0]:
+		_ray.from = at * (a + Vector3.UP * 0.75 + side * s)
+		_ray.to = at * (b + Vector3.UP * 0.75 + side * s)
+		if not space.intersect_ray(_ray).is_empty():
+			return true
+	return false
 
 
 ## The way to the goal, from where he is now. It is only looked for again when he has left it, or it leads to the wrong place.

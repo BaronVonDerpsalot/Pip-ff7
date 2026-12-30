@@ -21,3 +21,9 @@ and the way through to the Strand road). Mr Tolliver's counter no longer blocks 
    the mud. The Duchess's side can still say it's under water once it is drained. These lines only change when the bridge is down.
 3. On the evening the bridge comes down, Pobble can already say somebody walked over it "this morning", and Captain Oakes that she went down to her boat "this morning".
 4. Handles first: Dilly says "You're looking for one more handle" and tells him where it is before he has seen the levers. At the winch house he then asks where the handles went.
+
+## Fixed the same day
+All of the above, on the user's yes. The mud by the winch house now joins the harbour's; the trail keeps off rails and fences (`TownGuide.barred`); a save up on a
+tenement holds (`GreyTown._on_a_climb`); Tad's cues match his lines; the Duchess and Minnow wait north of the ferry. What people say about the water goes by the
+quest (`DivideFolk.stale`), with new lines for the cousins while the harbour is empty and once it is full. Played through again three ways, all to the end.
+**The mud was changed in `data/town_maps/divide.json` and `maps/divide_try.json`, not in the user's own drawing**: a fresh bake from his map needs "Mud by the winch house" drawn up to z 178 again.

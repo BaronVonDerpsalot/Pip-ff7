@@ -79,3 +79,6 @@ it has a collision shape (`_solid` in `grey_town.gd`). It costs about 0.02 ms a 
 - Walks are measured over the drawn paths only, cutting corners as Pip would, so they come out shorter than the drafts' figures. In the game he may also cross grass.
 - A way's end follows another way only if it sits on it (within half its width and 2.5 m). A street that has come loose shows in "Worth a look" when an exit can no longer be reached.
 - Houses are a guess at how built-up it feels. Each street seeds its own, so moving one leaves the others alone.
+
+- **Gotcha** (2026-12-30): two mud shapes that only just meet leave a line between them that counts as deep water, and Pip can't cross it. Overlap them by a few metres.
+- **Gotcha** (2026-12-30): the plan of the ground knows nothing of handrails, stairs or tenement floors. The trail asks the physics (`TownGuide.barred`); anything else that goes by `can_walk` alone will be wrong there.

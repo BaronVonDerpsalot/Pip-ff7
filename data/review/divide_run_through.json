@@ -1,0 +1,22 @@
+{
+	"no": 285,
+	"who": "me",
+	"stop": "divide_town",
+	"first": 1,
+	"title": "The Divide from start to finish",
+	"look": [
+		"Play it from the causeway to Tad's bed. Does anything stop you, or not make sense?",
+		"Once the harbour is drained, follow the trail to the last handle in the mud. Can you walk straight there?",
+		"Talk to the Archduke, the Duchess and their servants after you drain the harbour, and again after you fill it. Is what they say about the water true, and funny?",
+		"Save up on Nettle's stairs and load it. Are you still up there?"
+	],
+	"card": "THE-368",
+	"added": "2026-12-30",
+	"order": -58,
+	"new": true,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [4, 243]
+	}
+}

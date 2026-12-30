@@ -102,7 +102,7 @@ Pobble: We've stood on this road all week, him and me, and we're not allowed to 
 Pobble: It's quite a nice hum.
 
 == dv_pobble_after
-Pobble: Somebody walked in over the bridge this morning, and nobody welcomed them. They just came IN.
+Pobble: Somebody walked in over the bridge just now, and nobody welcomed them. They just came IN.
 
 == dv_pobble_fun
 # Once, after a race Pip ran for nobody.
@@ -138,6 +138,13 @@ Pip [happy]: Hoiiiiiii!
 Archduke: My harbour hasn't got any water in it. It's still the finest harbour in town. Look how much of the bottom you can see!
 Pip [happy]: There's a boot!
 Archduke: That's a HISTORIC boot.
+
+== dv_archduke_full
+# In place of the first two once the harbour has filled again, until the bridge is down.
+Pip [happy]: Hoiiiiiii!
+Archduke: My water's come back! I told it to. I told it every morning, very loudly.
+Pip [happy]: I pulled the lever!
+Archduke: Then you must have heard me.
 
 == dv_archduke_again
 Archduke: My cousin across the water says it's all hers. It isn't hers. It's mine. She's only got it on her side to annoy me.
@@ -209,6 +216,19 @@ Pip [happy]: Hoiiiiiii!
 Duchess: There's a fish in my wardrobe, and I swim to breakfast. It's far too much water, and my cousin can't have a CUPFUL.
 Pip [happy]: Is he a nice fish?
 Duchess: He's ruined four hats. We have an understanding.
+
+== dv_duchess_dry
+# In place of the first two while the harbour's empty.
+Pip [happy]: Hoiiiiiii!
+Duchess: My water has gone. It didn't say where.
+Pip [happy]: I pulled the PLUG out!
+Duchess: I see.
+
+== dv_duchess_full
+# And once it has filled again, until the bridge is down.
+Duchess: The water's back, and he's got as much as I have. I've been looking for something wrong with that.
+Pip [happy]: Did you find it?
+Duchess: Not yet. I shall look again after tea.
 
 == dv_duchess_again
 Duchess: My cousin wants my water. He hasn't asked for it. He's just stood over there in the mud, wanting it at me.
@@ -405,7 +425,7 @@ Dilly: People tell a ferry all sorts, you know. They get to the middle, where no
 
 == dv_dilly_own_up
 # On the ferry, halfway over, once Pip has the DRAIN and FLOOD handles.
-Dilly: You're looking for one more handle, aren't you? Somebody threw it in the harbour.
+Dilly: You've found two of the winch house handles, haven't you? There's one more. Somebody threw it in the harbour.
 Pip [surprised]: WHO?
 Dilly: Somebody with a ferry.
 Pip [happy]: Then we'll ask EVERYBODY with a ferry!
@@ -624,7 +644,7 @@ Pip [happy]: She's bobbing!
 Captain Oakes: ...She is, isn't she?
 
 == dv_oakes_after
-Captain Oakes: I went down all five flights this morning and sat in her. I didn't go anywhere. We just bobbed.
+Captain Oakes: I went down all five flights and sat in her. I didn't go anywhere. We just bobbed.
 
 # --- Pell Rafterly, the roof -------------------------------------------------------------------------------------------
 
@@ -765,11 +785,18 @@ Smallest Mudge: We need a new fish.
 == dv_winch_empty
 # The first look inside, with no handles.
 (Three levers stick up out of the floor. None of them has got a handle.)
-Firefly: There's a word under each one. "Flood." "Drain." "Hold."
+Firefly: There's a word over each one. "Flood." "Drain." "Hold."
 Pip [happy]: Where did the handles go?
 Firefly: Somebody didn't want these pulled. More than one somebody, I'd say.
 Pip [happy]: So we're looking for sixty-twelve sticks!
 Firefly: We're looking for three things that look like sticks, Pip. In a town made of wood.
+
+== dv_winch_two
+# The first look inside when Dilly has already owned up: he has two handles, and knows where the third is.
+(Three levers stick up out of the floor. None of them has got a handle.)
+Firefly: There's a word over each one. "Flood." "Drain." "Hold."
+Pip [happy]: We've got sticks for those!
+Firefly: Two of them. The other one's in the harbour, where Dilly threw it.
 
 == dv_winch_early
 # Pip already has one or two of them when he first looks inside. Plays after the lever words.
@@ -843,7 +870,7 @@ Firefly: I think it always was.
 == dv_gate_cousins
 Archduke: MY bridge!
 Duchess: MY bridge!
-(They've each run to the middle to say so. It's the closest they've stood in years.)
+(They've each run to the middle to say so. It's the closest they've stood since the gate stuck.)
 Pip [happy]: You're both ON it!
 (They both look down. They both back away, one step at a time.)
 

@@ -2,7 +2,7 @@
 # with nothing before it, so each says what it's about and makes one joke. Kept apart from
 # street_talk.txt so none of it turns up in Wickwater. Brainstorm wording, not canon.
 # `in:` is a bank, west (the Archduke's, mud) or east (the Duchess's, flooded). `when:` uses divide_bridge, the flag for
-# "the bridge is down" (DivideFolk.BRIDGE).
+# "the bridge is down" (DivideFolk.BRIDGE), and divide_empty and divide_full for the harbour drained and filled again.
 
 == divide_anytime
 I came out for some bread. That was an hour ago. I've had three conversations, and no bread.
@@ -31,17 +31,25 @@ My little one asked me what the cousins are fighting about. I told her to ask he
 when: !flag:divide_bridge
 in: west
 On this side we don't say the word "east". The sun comes up over... over where it comes up.
-My boat's sat on the mud. I've put curtains up in it. If it won't go anywhere, it can be a shed.
-The Archduke says that mud's better than water. I've tried swimming in it. I was there for some time.
-I dropped a spoon in the harbour, and I can still see it. I say good morning to it.
 We're not sulking on this bank. We're just all facing the other way.
 
 == divide_east
 when: !flag:divide_bridge
 in: east
 On this side we don't say the word "west". My uncle Wes has had to move out.
-My front step's under water. So's my second step. I've got very good at jumping out of bed.
 The Duchess says that there's no such thing as too much water. She said it from on top of a wardrobe.
+
+== divide_west_mud
+when: !flag:divide_bridge + !flag:divide_full
+in: west
+My boat's sat on the mud. I've put curtains up in it. If it won't go anywhere, it can be a shed.
+The Archduke says that mud's better than water. I've tried swimming in it. I was there for some time.
+I dropped a spoon in the harbour, and I can still see it. I say good morning to it.
+
+== divide_east_flood
+when: !flag:divide_bridge + !flag:divide_empty
+in: east
+My front step's under water. So's my second step. I've got very good at jumping out of bed.
 I've got a duck in my kitchen. I didn't let him in. He just carried on swimming.
 I fish out of my bedroom window. It's lovely. I haven't told anybody how lovely it is.
 

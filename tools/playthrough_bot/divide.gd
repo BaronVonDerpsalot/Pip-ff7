@@ -13,7 +13,6 @@ var town: Node3D
 var folk: DivideFolk
 var quest: DivideQuest
 var guide: TownGuide
-var _railed: AStar3D
 var paths: TownPaths             ## the same ways as the trail on the map, less what he has walked into
 var fails: Array[String] = []
 var metres := 0.0
@@ -55,6 +54,7 @@ func _open(at := {}) -> void:
 	quest = town.get("quest")
 	guide = town.get("guide")
 	paths = TownPaths.new(town.get("ground"))
+	paths.barred = guide.barred
 	if not at.is_empty():
 		town.call("place_pip", at["position"], at["heading"])
 	_was = Vector3.INF
@@ -158,26 +158,6 @@ func _push(to: Vector2) -> void:
 	_stick(dir.rotated(float(town.get("_yaw"))))
 
 
-## The trail on the map takes no notice of rails. Anybody can see one, so he won't try to walk through it.
-func _rails() -> void:
-	if _railed == paths._graph:
-		return
-	_railed = paths._graph
-	await _tick()
-	var space := (town as Node3D).get_world_3d().direct_space_state
-	var cut := 0
-	for id in _railed.get_point_ids():
-		var a := _railed.get_point_position(id) + Vector3.UP * 0.75
-		for to in _railed.get_point_connections(id):
-			var b := _railed.get_point_position(to) + Vector3.UP * 0.75
-			if to > id and a.distance_to(b) < 3.0:
-				var ray := PhysicsRayQueryParameters3D.create(a, b, TownWalker.RAILS | TownWalker.EDGE)
-				if not space.intersect_ray(ray).is_empty():
-					_railed.disconnect_points(id, to)
-					cut += 1
-	_log("NOTE   the trail goes through a rail in %d places at this tide" % cut)
-
-
 ## The whole trail, every metre of it: the one on the map skips two steps in three, which cuts corners.
 func _route(to: Vector3) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -198,7 +178,6 @@ func _go(near: Callable, reach: float, what: String) -> bool:
 		while paths._graph == null or paths._next != null or paths._key[0] != (town.get("ground") as TownGround).tide or not is_equal_approx((town.get("ground") as TownGround).level, town.call("_tide_level")):
 			_stick(Vector2.ZERO)
 			await _tick()   # the tide is moving
-		await _rails()
 		var to: Vector3 = near.call()
 		var way := _route(to)
 		if way.is_empty():
@@ -242,7 +221,7 @@ func _go(near: Callable, reach: float, what: String) -> bool:
 				for id in paths._graph.get_point_ids():
 					var q := paths._graph.get_point_position(id)
 					var off := Vector2(q.x, q.z) - here
-					if (absf(q.y - _pip().y) < 1.0 and off.length() < 1.9 and off.dot(on) > 0.25) or here.y > 184.0 and here.y < 189.5 and _pip().y < 0.0 and q.y < 0.0 and q.x > 95.0 and absf(q.z - 188.0) < 1.6:   # the ditch in the harbour mud: round it by the quay's foot
+					if absf(q.y - _pip().y) < 1.0 and off.length() < 1.9 and off.dot(on) > 0.25:
 						paths._graph.set_point_disabled(id)
 				for k in 45:
 					if _busy():
@@ -384,6 +363,8 @@ func _saved(what: String) -> void:
 	if now.slice(0, 3) != before.slice(0, 3):
 		_fail("a save after '%s' came back as %s, not %s" % [what, now, before])
 	_log("SAVED  at %s, and back at %s, tide %s (was %s), strip '%s'" % [spot.get("position", Vector3.INF), _pip().round(), now[3], before[3], now[0]])
+	if spot.has("position") and (spot["position"] as Vector3).distance_to(_pip()) > 1.5:
+		_fail("the save put him back somewhere else")
 
 
 func _winch() -> void:

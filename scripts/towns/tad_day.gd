@@ -543,7 +543,7 @@ func _measures() -> void:
 			_face.fidgets = true
 			_turn(HIS_PLACE)
 			_on_tad()
-		elif text.begins_with("It's a GOOD"):
+		elif text.begins_with("It's a good"):
 			_on_pip()
 		elif text.begins_with("(Tad thinks"):
 			_on_tad(0.3)
@@ -763,7 +763,7 @@ func _fetches() -> void:
 			_cut(it + Vector3(1.1, 1.35, -1.6), it + Vector3(0.0, 0.5, -0.45))
 		elif text.begins_with("So I see"):
 			_on_tad(-0.5)
-		elif text.begins_with("Is it a GOOD"):
+		elif text.begins_with("Is it a good"):
 			_lie(false, 0.6)
 			_turn(to, 0.6)
 			_cut(it + Vector3(2.3, 1.3, -2.2), it + Vector3(-0.7, 0.9, -0.3))

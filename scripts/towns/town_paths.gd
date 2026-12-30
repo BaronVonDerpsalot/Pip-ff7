@@ -11,6 +11,7 @@ const OVER := 1.0            ## this far over what is under it, a deck is a floo
 const ENOUGH := 12.0         ## a trail that can't get closer than this to where it is going is no use
 
 var ground: TownGround
+var barred := Callable()     ## (a, b: Vector3, both on the ground) -> bool: something he would see stands between them, such as a handrail
 var made := 0                ## how many times it has been worked out
 var _graph: AStar3D          ## the one in use
 var _next: AStar3D           ## the one being made
@@ -102,8 +103,12 @@ func _join(z: int) -> void:
 					continue
 				for there in 2:
 					var other := x + to.x + (z + to.y) * _wide + there * _wide * _high
-					if _next.has_point(other) and absf(_next.get_point_position(other).y - y) < CLIMB:
+					if _next.has_point(other) and absf(_next.get_point_position(other).y - y) < CLIMB and not _shut(_next.get_point_position(id), _next.get_point_position(other)):
 						_next.connect_points(id, other)
+
+
+func _shut(a: Vector3, b: Vector3) -> bool:
+	return barred.is_valid() and bool(barred.call(a, b))
 
 
 func _ferry() -> void:
@@ -124,9 +129,11 @@ func route(a: Vector3, b: Vector3) -> PackedVector2Array:
 	var path := _graph.get_point_path(_graph.get_closest_point(a), _graph.get_closest_point(b), true)
 	if path.is_empty() or Vector2(path[-1].x - b.x, path[-1].z - b.z).length() > ENOUGH:
 		return out
+	var last := 0
 	for i in path.size():
 		var p := Vector2(path[i].x, path[i].z)
-		if i % 3 == 0 or i == path.size() - 1 or p.distance_to(Vector2(path[i + 1].x, path[i + 1].z)) > 3.0 or p.distance_to(Vector2(path[i - 1].x, path[i - 1].z)) > 3.0:
-			out.append(p)   # every third will do, and both ends of the ferry
+		if i % 3 == 0 or i == path.size() - 1 or p.distance_to(Vector2(path[i + 1].x, path[i + 1].z)) > 3.0 or p.distance_to(Vector2(path[i - 1].x, path[i - 1].z)) > 3.0 or _shut(path[last], path[i + 1]):
+			out.append(p)   # every third will do, both ends of the ferry, and every corner of a rail
+			last = i
 	out.append(Vector2(b.x, b.z))
 	return out

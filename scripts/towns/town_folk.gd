@@ -386,18 +386,24 @@ func next_talk(as_who: String, after := "") -> String:
 	var small: Array[String] = []
 	while has(as_who + "_%d" % (small.size() + 1)):
 		small.append(as_who + "_%d" % (small.size() + 1))
+	small = small.filter(func(s: String) -> bool: return not stale(s))
 	var firsts: Array[String] = [after]
 	if after == "":
 		firsts = [as_who, as_who + "_again"]
 	for f in firsts:
-		if not heard.has(f) and has(f):
+		if not heard.has(f) and has(f) and not stale(f):
 			return f
-	if has(firsts[-1]):
+	if has(firsts[-1]) and not stale(firsts[-1]):
 		small.append(firsts[-1])
 	if small.is_empty():
 		return firsts[-1]
 	_turns[as_who] = int(_turns.get(as_who, -1)) + 1
 	return small[int(_turns[as_who]) % small.size()]
+
+
+## No longer true, whoever says it. The district decides.
+func stale(_id: String) -> bool:
+	return false
 
 
 func has(id: String) -> bool:
