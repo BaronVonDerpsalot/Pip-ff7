@@ -19,7 +19,7 @@ colab stop -s pip             # ALWAYS: a running session burns credits
 ```
 - About 80 credits a month. Cost a job before starting it and keep trials short (CLAUDE.md, "Money").
 - The "no keyring" warning on every command is harmless: the token is read from `~/.config/colab-cli/token.json`.
-- `colab drivemount` and `colab auth` wait for typed input, and Drive is left out of the token anyway. Move files with `upload`/`download`, or download models on the machine.
+- The token leaves Drive out. To use Drive, see "Google Drive" below.
 - A Colab machine is wiped when it stops: ComfyUI and its models are set up again each time.
 - Tried 30 Dec 2026: the narrow sign-in works, and so do the runtime hosts through the cloud proxy.
 
@@ -35,3 +35,8 @@ colab stop -s pip
 - Put models in `/content/ComfyUI/models/...` first, with a short script run by `exec`. SD 1.5 (2 GB) took 30 s.
 - T4 has 15 GB of video memory; FLUX-sized work wants L4 (24 GB). `exec` needs `--timeout` for anything over 30 s.
 - There is no web page to click in: it is driven through the API from here.
+
+## Google Drive (the user's ComfyUI models live there)
+`colab drivemount -s <name> </dev/null` prints a Google link and reports failure. Send the user the whole link (set `COLUMNS=4000` so it isn't cut); he approves with the Colab account, nothing to paste back. Run the same command again and it mounts at `/content/drive`. Once per machine.
+- `MyDrive/ComfyUI/models` holds FLUX dev and fill, TRELLIS 2, Pixal3D, Step1X-3D, Illustrious XL and union ControlNets (about 100 GB, 30 Dec 2026). `MyDrive/Colab Notebooks/Comfy.ipynb` is the user's own setup.
+- The same Drive holds personal and business files: read and write only ComfyUI and project files.
