@@ -43,8 +43,8 @@ for name,g in json.load(open("/content/jobs.json")):
     status=done["status"]["status_str"]
     print(name,status,int(time.time()-t),"s",flush=True)
     if status!="success": print(json.dumps(done["status"]["messages"][-1])[:900])
-    if name=="concept_box":
-        made=sorted(glob.glob("/content/ComfyUI/output/concept_box*.png"))
-        if made: shutil.copy(made[-1],"/content/ComfyUI/input/in_box.png")
+    if name.startswith("concept_"):
+        made=sorted(glob.glob(f"/content/ComfyUI/output/{name}_*.png"))
+        if made: shutil.copy(made[-1],f"/content/ComfyUI/input/in_{name[8:]}.png")
     open(f"/content/done_{name}","w").write(status)
 print("ALL DONE")

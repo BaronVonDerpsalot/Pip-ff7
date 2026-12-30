@@ -42,6 +42,7 @@ colab stop -s pip
 - T4 High-RAM (`--high-mem`) cost 2.17 credits an hour. A 503 means no capacity: retry, or drop `--high-mem`.
 - Image to 3D: `tools/colab/bake3d/img_to_3d.py` builds the graphs. Pixal3D took 5 to 10 min a model on a T4, much longer for a busy shape.
 - Bake-off, 30 Dec, game's toon look: Pixal3D stayed close to the painting (stiff things good at 1,500 triangles). TRELLIS 2 was plainer and slower (hat 32 min), and turned a pink tutu on white into a flat white square.
+- Buildings and creatures, 30 Dec: a chunky hut was excellent even at 3,000 triangles; a shop with thin walls tore into holes. Creatures match their pictures at 6,000 (darker, glossier) and keep the picture's pose, so draw them arms out. `tools/colab/bake3d/transfer_rig.py` puts a current creature's skeleton on a new model of it (the frog walked). A detailed shape takes about 25 min a model on a T4, a simple one 5.
 - `cudaErrorNoKernelImageForDevice`: upload `tools/colab/cpu_linalg_fallback.py` to `content/` before `comfy_up.py`, which installs it.
 
 ## Google Drive (the user's ComfyUI models live there)
