@@ -1,12 +1,13 @@
 {
 	"no": 265,
+	"rev": 2,
 	"who": "me",
 	"ask": "tad",
-	"hint": "she passed; this is only which lines to refine and whether she needs a voice",
+	"hint": "she passed; this is only which lines to refine and whether her babble will do",
 	"stop": "tad",
 	"title": "Polish: Posy's lines and her shouts",
 	"look": [
-		"Listen to Posy shouting from the roof of her sunken cart. Her shouts are words only. Should she have a voice?",
+		"Listen to Posy shouting from the roof of her sunken cart. She babbles them now, from her own side. Is that enough of a voice?",
 		"Get her out and talk to her a few times. Which lines would you change, and which must stay?"
 	],
 	"card": "THE-387",

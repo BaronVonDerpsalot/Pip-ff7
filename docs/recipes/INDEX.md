@@ -65,6 +65,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | dress a road between two Tidesend districts (trees, signs, things left about) | `road-dressing.md` |
 | put foes on a road between districts, or open a battle on top of a town | `road-fights.md` |
 | change The Divide's quest, its levers and tide, or the washing minigame | `divide-quest.md` |
+| put somebody in trouble in a town (shout, handkerchief, green mark), or change a town's quest strip or trail | `in-trouble.md` |
 | put a shop somewhere, sell something new, give Pip something to wear or pay him pebbles; or change Posy and her cart | `posy-shop.md` |
 | change gear, its numbers, or the bonk shop and outfitter | `gear.md` |
 | put people in a Tidesend town: who stands where, talk, strangers, shut doors | `town-folk.md` |

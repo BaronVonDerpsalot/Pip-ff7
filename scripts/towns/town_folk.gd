@@ -23,6 +23,7 @@ var town: Node3D             ## the scene (grey_town.gd)
 var lines := ""              ## the file of conversations
 var react := NpcReact.new()
 var firefly: Firefly3D
+var trouble: InTrouble             ## whoever here needs help, and calls out for it
 var cinematic := false             ## a scene is framing its own shots: the corner map stays out of them
 var firefly_at := Vector3.INF        ## where a scene wants her to hover, instead of at his shoulder
 var talking := false
@@ -67,6 +68,8 @@ func _ready() -> void:
 	_knock.stream = preload("res://assets/audio/rooms/knock.ogg")
 	add_child(_knock)
 	_line = react._make_label()
+	trouble = InTrouble.new(self)
+	add_child(trouble)
 	firefly = Firefly3D.new()
 	add_child(firefly)
 	firefly.jump_to(_pip.global_position + Vector3(0.7, 1.6, 0.4))

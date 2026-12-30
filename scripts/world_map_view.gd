@@ -436,6 +436,13 @@ func _quest_icon(font: Font, p: Vector2, kind: String) -> void:
 			draw_circle(p, r, GOLD)
 			draw_arc(p, r, 0.0, TAU, 24, INK, 2.0, true)
 			_text_centred(self, font, "!", p, int(r * 1.5), INK)
+		"trouble":   # somebody who has asked for help: a green handkerchief
+			var h := (15.0 if full else 11.5) * pulse
+			var sq := PackedVector2Array([p + Vector2(0, -h), p + Vector2(h, 0), p + Vector2(0, h), p + Vector2(-h, 0)])
+			draw_colored_polygon(sq, Color("3d9e45"))
+			draw_polyline(_closed(sq), INK, 2.0, true)
+			for dot: Vector2 in [Vector2.ZERO, Vector2(0, -0.52), Vector2(0.52, 0), Vector2(0, 0.52), Vector2(-0.52, 0)]:
+				draw_circle(p + dot * h, h * 0.15, Color("fff6d8"))
 		"item":
 			var s := (11.0 if full else 8.5) * pulse
 			draw_colored_polygon(_star(p, s, s * 0.4, 4), Color("fff0a0"))
@@ -475,6 +482,8 @@ func _legend(font: Font) -> void:
 	var x := 62.0
 	var y := size.y - 34.0
 	var items := [["gate", "Gate sign"], ["door", "Door"], ["game", "Game"], ["give", "New quest"], ["step", "Go here"], ["item", "Find it"]]
+	if data is TownMapData:
+		items = [["gate", "Way out"], ["door", "Place"], ["trouble", "Asked for help"], ["step", "Go here"], ["item", "Find it"]]
 	for it: Array in items:
 		var p := Vector2(x, y)
 		match String(it[0]):

@@ -124,3 +124,10 @@ log: Everyone has gone to bed. There's something on the Bandstand Green.
 == road_down
 log: The far road is lit. Take it out of Reed Row, towards Tidesend.
 firefly: Out past Reed Row, and down. Whenever you're ready.
+
+# Tidesend. The strip's words there come from the town (scripts/towns/town_guide.gd); these are only who asked.
+== divide_gate
+giver: Mr Tolliver
+
+== divide_posy
+giver: Posy Pockett

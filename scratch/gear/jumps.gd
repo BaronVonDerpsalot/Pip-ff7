@@ -1,5 +1,5 @@
 extends Node
-## Goes to review items 279 and 280 as the list does, and says what is there.
+## Goes to review items 281 and 282 as the list does, and says what is there.
 ##   godot --headless --path . --fixed-fps 60 res://scratch/gear/jumps.tscn
 func _ready() -> void:
 	_go.call_deferred()
@@ -11,7 +11,7 @@ func _go() -> void:
 	reparent(get_tree().root)
 	var list := ReviewList.new()
 	get_tree().root.add_child(list)
-	for no in [279, 280]:
+	for no in [281, 282]:
 		for it in ReviewList.items():
 			if int(it["no"]) == no:
 				print("JUMP ", no, " ", Time.get_ticks_msec())

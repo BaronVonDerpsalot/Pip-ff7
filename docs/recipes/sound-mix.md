@@ -18,7 +18,7 @@ Who may speak, and what sinks to make room for them. Code: `scripts/sound_mix.gd
 `SoundMix.wanted()` is true for `CALL` and `TALK`: Pip and Firefly's chat stops, and so do passers-by's words.
 
 ## Make somebody call out to Pip
-Give their `Babble` `rank = SoundMix.Rank.CALL` before `say()`. That is all: the rest makes room. Nothing in the game uses it yet; it is there for the side quests (`docs/plans/side-quests.md`). Babble comes from the middle, so a call that should come from one side still needs a player with a place in the world.
+Give their `Babble` `rank = SoundMix.Rank.CALL` before `say()`. That is all: the rest makes room. `InTrouble` (`in-trouble.md`) does it for people in trouble. Babble comes from the middle, so it plays theirs through a bus of its own, `CallOut`, with a panner on it.
 
 ## Buses
 Master (with a limiter at -1 dB) has Music, Effects and Voice, each with a slider. `Ambience` (`GameSettings.BEDS`) sits under Effects: put loops and far-off calls on it, never on Effects itself, or they won't sink. Ask for buses with `GameSettings.bus(...)`.

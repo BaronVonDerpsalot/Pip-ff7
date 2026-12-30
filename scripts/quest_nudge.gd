@@ -31,6 +31,9 @@ static var _sight := 0
 ## until it is done or he lets it go; the murk doesn't wait for it.
 const CHOICE := "quest_followed"
 
+## Set by the town of Tidesend Pip is in: gives `now()` its own answer there, or {} for the story's (TownGuide).
+static var here := Callable()
+
 static var _entries := {}
 static var _loaded := false
 
@@ -44,6 +47,10 @@ static func now() -> Dictionary:
 			names.append(id.get_slice("_", 0).capitalize())
 		var text := "Say hello to %s." % ", ".join(names)
 		return {"log": text, "firefly": text, "quest": PEOPLE}
+	if here.is_valid():
+		var there: Dictionary = here.call()
+		if not there.is_empty():
+			return there
 	var ch := StorySpine.current()
 	var quest_id := ""
 	var step_id := ""  # "start" until the quest has begun

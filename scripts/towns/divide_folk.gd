@@ -329,6 +329,7 @@ func _shop() -> void:
 	await town.call("_breath")
 	person("posy", PosyCart.WHO, posy.stops())
 	posy.stand()
+	trouble.add("posy", "posy_shouts", func() -> bool: return heard.has("posy_stuck"), posy.out, "divide_posy")
 	for id: String in STALLS:
 		var stall := GearStall.new(id, self, STALLS[id][0], STALLS[id][1])
 		stalls[id] = stall

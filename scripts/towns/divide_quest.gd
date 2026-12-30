@@ -16,6 +16,9 @@ const ROD := Color("b08d4c")
 const MUDDY := Color("4d3b2a")
 
 const KEY := "divide"
+const GATE := "divide_gate"          ## the main quest, in lines/quests.txt
+## The other quests here, and who to see about each.
+const ASKERS := {"divide_sign": "cuthbert", "divide_washing": "nettle", "divide_posy": "posy"}
 ## What each handle is called in Pip's bag (lines/menu.cfg), for as long as he is carrying it.
 const IN_BAG := {"flood": "fishing_rod", "drain": "washing_prop", "hold": "muddy_handle"}
 
@@ -47,7 +50,6 @@ var _pivots := {}                    ## lever id -> what turns
 var _sticks := {}                    ## lever id -> its handle, when it has one
 var _in_mud: Node3D
 var _prints: Node3D
-var _strip: Label
 var _fade: ColorRect
 var _sound := AudioStreamPlayer.new()
 var _boat: Node3D                    ## Captain Oakes's
@@ -70,7 +72,7 @@ func _ready() -> void:
 	_build_mud_handle()
 	_find_boat()
 	_point_to_the_isles()
-	_build_strip()
+	_build_fade()
 	_show()
 	add_child(tad)
 
@@ -126,12 +128,14 @@ func keep() -> void:
 	for k in KEPT:
 		all[k] = get(k)
 	GameState.towns[KEY] = all
+	QuestLog.refresh()
 
 
 ## Everything as it was before he ever came.
 func forget() -> void:
 	tad.forget()
 	GameState.towns.erase(KEY)
+	QuestLog.forget_town(KEY)
 	for item: String in IN_BAG.values():
 		GameState.remove_item(item, GameState.item_count(item))
 
@@ -159,14 +163,12 @@ func stuck() -> bool:
 	return not done and not ground.freed
 
 
-## What to do next, for the strip at the top of the screen.
+## What to do next, for the strip under the map (TownGuide.lines).
 func next_step() -> String:
 	if tad.evening():
 		return tad.next_step()
 	if done:
-		if sign_said == "":
-			return "Cuthbert wants to paint a true sign for the bridge."
-		return "Nettle's washing is out, and the tide's coming in." if washed == 0 else ""
+		return ""   # what else there is to do is in lines/quests.txt
 	if held:
 		return "That needs a stronger fart. Ask Mr Tolliver about the soup." if wants_soup() else "Fart on the purple stuff."
 	if not unfitted().is_empty() and folk.heard.has("dv_winch_empty"):
@@ -190,9 +192,24 @@ func next_step() -> String:
 	return "Find out what's jammed the big gate. Try the winch house, by the harbour mouth."
 
 
-## Where `next_step` is sending him, for TownGuide: {at, id, kind ("step" | "talk" | "give"), hunt, side, lift}. `hunt`: something he has to find, so the
-## mark only gets him close and Firefly does the rest. `side`: there if he fancies, never the way to go.
+## Where each quest under way is sending him, for TownGuide: {at, id, quest, kind ("step" | "talk" | "trouble"), hunt, lift}. `quest` is its id in
+## lines/quests.txt, GATE for the main one (which is where `next_step` sends him), or "" for something there if he fancies, never the way to go.
+## `hunt`: something he has to find, so the mark only gets him close and Firefly does the rest.
 func targets() -> Array[Dictionary]:
+	var out := _gate_targets()
+	for t in out:
+		t["quest"] = GATE
+	var race := town.get("race") as KartTown
+	if not tad.evening() and race != null and race.garage_open() and KartGarage.lesson_due(race.memory) != "":
+		out.append({"at": race._hut.position, "id": "garage", "kind": "step", "quest": "", "lift": 3.6})
+	for id: String in ASKERS:
+		var n := folk.who(ASKERS[id])
+		if QuestLog.is_active(id) and not n.is_empty():
+			out.append({"at": (n["body"] as Node3D).position, "id": ASKERS[id], "quest": id, "kind": "trouble" if folk.trouble.needs(ASKERS[id]) else "talk"})
+	return out
+
+
+func _gate_targets() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var folks := func(ids: Array, kind := "talk") -> void:
 		for id: String in ids:
@@ -203,17 +220,7 @@ func targets() -> Array[Dictionary]:
 	if tad.evening():
 		folks.call(["archduke", "duchess"])
 		return out
-	var race := town.get("race") as KartTown
-	if race != null and race.garage_open() and KartGarage.lesson_due(race.memory) != "":
-		out.append({"at": race._hut.position, "id": "garage", "kind": "step", "side": not done, "lift": 3.6})
-	if posy_in_the_mud():
-		folks.call(["posy"], "give")
-		out[-1]["side"] = true
 	if done:
-		if sign_said == "":
-			folks.call(["cuthbert"])
-		elif washed == 0:
-			folks.call(["nettle"])
 		return out
 	if held:
 		if wants_soup():
@@ -249,11 +256,6 @@ func targets() -> Array[Dictionary]:
 	else:
 		out.append(winch)
 	return out
-
-
-## Posy's cart is still sunk: a fart would see to it.
-func posy_in_the_mud() -> bool:
-	return folk.posy != null and not folk.posy.out() and folk.heard.has("dv_arrive")
 
 
 ## Anything to forget?
@@ -373,20 +375,7 @@ func _find_boat() -> void:
 		(c as MeshInstance3D).visibility_range_end = 0.0
 
 
-func _build_strip() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 19
-	add_child(layer)
-	_strip = Label.new()
-	UIStyle.menu_font_on(_strip)
-	_strip.position = Vector2(360, 18)
-	_strip.size = Vector2(1200, 50)
-	_strip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_strip.add_theme_font_size_override("font_size", 36)
-	_strip.add_theme_color_override("font_color", Color("ffe3a1"))
-	_strip.add_theme_color_override("font_outline_color", Color(0.12, 0.10, 0.08))
-	_strip.add_theme_constant_override("outline_size", 11)
-	layer.add_child(_strip)
+func _build_fade() -> void:
 	var over := CanvasLayer.new()
 	over.layer = 98
 	add_child(over)
@@ -412,11 +401,6 @@ func _show() -> void:
 
 
 func _process(_delta: float) -> void:
-	var hint := next_step()
-	var guide := town.get("guide") as TownGuide
-	if guide != null and guide.words() != "" and hint != "":
-		hint += "   (%s)" % guide.words()
-	_strip.text = "" if folk.talking or folk.away or bool(town.get("held")) else hint
 	if not folk.away and _boat != null and ground.level > ground.height(Vector2(_boat.position.x, _boat.position.z)) + 0.3:   # she bobs
 		var t := Time.get_ticks_msec() / 1000.0
 		_boat.position.y = ground.level - 0.14 + 0.07 * sin(t * 1.7)

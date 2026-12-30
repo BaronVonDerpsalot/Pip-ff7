@@ -1,0 +1,35 @@
+{
+	"no": 280,
+	"who": "me",
+	"stop": "tad",
+	"title": "Several quests at once, and a trail to them",
+	"look": [
+		"Look under the minimap: what to do now, how far it is, and the names of up to two more quests.",
+		"Follow the dotted trail on the minimap, and the gold arrow by your feet. Do they lead you round the houses the right way?",
+		"Talk to Posy, then walk off without helping her. Her shop goes on the list. Is that fair, or a nag?",
+		"Open the Quests page. It is split into Main story, Helping out and Done. Pick another quest there with Talk: the strip and the trail should change to it."
+	],
+	"card": "THE-383",
+	"added": "2026-12-30",
+	"order": -57,
+	"new": true,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			30,
+			222
+		],
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1
+				}
+			}
+		},
+		"told": true
+	}
+}

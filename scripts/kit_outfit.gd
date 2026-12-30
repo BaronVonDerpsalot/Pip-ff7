@@ -32,11 +32,13 @@ var _pieces: Array[Dictionary] = []
 
 
 ## Puts `outfit` on a creature that is already built. Call again if it is ever built anew.
-static func wear(body: KitCreature, outfit: String) -> void:
+## Returns the pieces, for whoever may want to take them off again.
+static func wear(body: KitCreature, outfit: String) -> Array[Node3D]:
+	var put_on: Array[Node3D] = []
 	var skel := body._skeleton
 	var found := body._body.find_children("*", "MeshInstance3D", true, false)
 	if skel == null or found.is_empty() or skel.find_bone("Head") < 0:
-		return
+		return put_on
 	var mi := found[0] as MeshInstance3D
 	var key := body.creature + "/" + outfit
 	if not _made.has(key):
@@ -63,6 +65,15 @@ static func wear(body: KitCreature, outfit: String) -> void:
 			skel.add_child(on)
 			on.add_child(piece)
 			piece.transform = p["at"]
+		put_on.append(piece if p["bone"] == "" else piece.get_parent())
+		if p.has("spotted"):
+			var cloth := ShaderMaterial.new()
+			cloth.shader = preload("res://scripts/towns/hanky.gdshader")
+			cloth.set_shader_parameter("worn", true)
+			cloth.set_shader_parameter("spots", p["spotted"])
+			cloth.next_pass = line
+			piece.material_override = cloth
+			continue
 		for i in (p["colours"] as Array).size():
 			var m := ShaderMaterial.new()
 			m.shader = KitCreature.TOON
@@ -71,6 +82,7 @@ static func wear(body: KitCreature, outfit: String) -> void:
 			m.next_pass = line
 			piece.set_surface_override_material(i, m)
 			body._body_mats.append(m)
+	return put_on
 
 
 # --- What the body is like ------------------------------------------------------------------------------------------------------
@@ -385,6 +397,34 @@ func _duchess() -> void:
 
 func _duchess_servant() -> void:
 	_grand(false)
+
+
+## A red spotted handkerchief tied round the neck, its point on the chest: somebody Pip has helped (InTrouble).
+func _neckerchief() -> void:
+	var neck := _neck() + 0.03
+	var g := _girth(neck - 0.06, 0.04)
+	var wide := maxf(g[0], (g[2] - g[1]) * 0.5) + 0.015
+	var mid := Vector3(0, neck, (g[1] + g[2]) * 0.5)
+	_rigid("neck", mid, [{"colour": CREAM, "both": true, "rings": [[-0.06, wide * 1.04], [-0.01, wide * 1.13], [0.035, wide * 1.0]]}])
+	_pieces[-1]["spotted"] = 9.0 / _tall
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const N := 6
+	var at := func(across: float, down: float) -> Vector3:   # it lies on the chest
+		var x := across * wide * 1.02 * (1.0 - down)
+		var y := neck - 0.03 - down * 0.17
+		var front := maxf(_girth(y)[2] - mid.z, wide * 0.9) + 0.028
+		return (Vector3(x, y - neck, front * sqrt(maxf(1.0 - pow(x / (wide * 1.5), 2.0), 0.1)))) * _tall
+	for i in N:
+		for j in N:
+			var a0 := -1.0 + 2.0 * i / N
+			var a1 := -1.0 + 2.0 * (i + 1) / N
+			var d0 := float(j) / N
+			var d1 := float(j + 1) / N
+			for c: Vector2 in [Vector2(a0, d0), Vector2(a1, d0), Vector2(a1, d1), Vector2(a0, d0), Vector2(a1, d1), Vector2(a0, d1)]:
+				st.add_vertex(at.call(c.x, c.y))
+	st.generate_normals()
+	_pieces.append({"bone": "neck", "mesh": st.commit(), "colours": [CREAM], "at": _skin.get_bind_pose(_bind("neck")) * Transform3D(Basis.IDENTITY, _place(mid)), "spotted": 9.0 / _tall})
 
 
 ## A captain's cap: a white top, a dark band and a peak.

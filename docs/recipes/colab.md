@@ -36,6 +36,13 @@ colab stop -s pip
 - T4 has 15 GB of video memory; FLUX-sized work wants L4 (24 GB). `exec` needs `--timeout` for anything over 30 s.
 - There is no web page to click in: it is driven through the API from here.
 
+## Long jobs
+- **A machine with an idle kernel is taken back** (30 Dec 2026, twice): `colab` 0.8.1 sends no keep-alive, and a ComfyUI server started in the background does not count. Run the work and its waiting loop in one `exec` cell (`tools/colab/bake3d/run_jobs.py`), and run that `exec` as a background command. Fetch results with `colab download` as they appear; it works while the cell runs.
+- Public models download straight from huggingface.co/Comfy-Org in a few minutes, so a job can run without the Drive tap.
+- T4 High-RAM (`--high-mem`) cost 2.17 credits an hour. A 503 means no capacity: retry, or drop `--high-mem`.
+- Image to 3D: `tools/colab/bake3d/img_to_3d.py` builds the graphs. Pixal3D took 5 to 10 min a model on a T4, much longer for a busy shape.
+- `cudaErrorNoKernelImageForDevice`: upload `tools/colab/cpu_linalg_fallback.py` to `content/` before `comfy_up.py`, which installs it.
+
 ## Google Drive (the user's ComfyUI models live there)
 `colab drivemount -s <name> </dev/null` prints a Google link and reports failure. Send the user the whole link (set `COLUMNS=4000` so it isn't cut); he approves with the Colab account, nothing to paste back. Run the same command again and it mounts at `/content/drive`. Once per machine.
 - `MyDrive/ComfyUI/models` holds FLUX dev and fill, TRELLIS 2, Pixal3D, Step1X-3D, Illustrious XL and union ControlNets (about 100 GB, 30 Dec 2026). `MyDrive/Colab Notebooks/Comfy.ipynb` is the user's own setup.

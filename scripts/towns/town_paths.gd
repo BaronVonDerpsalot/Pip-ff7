@@ -1,0 +1,132 @@
+class_name TownPaths
+extends RefCounted
+## The way on foot from anywhere to anywhere in a town from the map tool, for the trail on its map (TownGuide): a spot a metre wherever Pip can
+## stand, joined to its neighbours where he can step between them, streets and boards before grass, mud last, and the ferry. It is worked out a
+## little every frame (`work`), again whenever the tide or the gate has changed what can be walked, and the old one serves meanwhile.
+
+const CLIMB := 0.75          ## metres up or down in one of walking: steps, not a quay wall
+const GRASS := 2.0           ## how much longer than a street each kind of ground counts as
+const MUD := 6.0
+const OVER := 1.0            ## this far over what is under it, a deck is a floor of its own
+const ENOUGH := 12.0         ## a trail that can't get closer than this to where it is going is no use
+
+var ground: TownGround
+var made := 0                ## how many times it has been worked out
+var _graph: AStar3D          ## the one in use
+var _next: AStar3D           ## the one being made
+var _key := []
+var _making := []
+var _level := INF
+var _row := 0
+var _joining := false
+var _wide := 0
+var _high := 0
+
+
+func _init(of: TownGround) -> void:
+	ground = of
+	_wide = int(ground.size.x) + 1
+	_high = int(ground.size.y) + 1
+
+
+func ready() -> bool:
+	return _graph != null
+
+
+## Gets on with it for `ms` milliseconds.
+func work(ms: float) -> void:
+	var still := is_equal_approx(ground.level, _level)   # the water is where it is going to be
+	_level = ground.level
+	var key := [ground.tide, ground.freed, snappedf(ground.level, 0.05)]
+	if not still:
+		return
+	if _next == null:
+		if key == _key:
+			return
+		_begin(key)
+	elif key != _making:
+		_begin(key)
+	var until := Time.get_ticks_usec() + int(ms * 1000.0)
+	while _next != null and Time.get_ticks_usec() < until:
+		if _joining:
+			_join(_row)
+		else:
+			_stand(_row)
+		_row += 1
+		if _row < _high:
+			continue
+		_row = 0
+		if _joining:
+			_ferry()
+			_graph = _next
+			_next = null
+			_key = _making
+			made += 1
+		_joining = not _joining
+
+
+func _begin(key: Array) -> void:
+	_making = key
+	_next = AStar3D.new()
+	_next.reserve_space(_wide * _high)
+	_row = 0
+	_joining = false
+
+
+func _stand(z: int) -> void:
+	for x in _wide:
+		var p := Vector2(x, z)
+		var low := ground.stand(p, -INF)
+		if ground.can_walk(p, low):
+			_next.add_point(x + z * _wide, Vector3(x, low, z), _slow(p, low))
+		var high := ground.stand(p, INF)
+		if high > low + OVER and ground.can_walk(p, high):
+			_next.add_point(x + z * _wide + _wide * _high, Vector3(x, high, z), 1.0)
+
+
+func _slow(p: Vector2, y: float) -> float:
+	if y > ground.height(p) + 0.12 or ground.lane_at(p) > -0.4:
+		return 1.0
+	return MUD if ground.soft(p) else GRASS
+
+
+func _join(z: int) -> void:
+	for x in _wide:
+		for up in 2:
+			var id := x + z * _wide + up * _wide * _high
+			if not _next.has_point(id):
+				continue
+			var y := _next.get_point_position(id).y
+			for to: Vector2i in [Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]:
+				if x + to.x < 0 or x + to.x >= _wide or z + to.y >= _high:
+					continue
+				for there in 2:
+					var other := x + to.x + (z + to.y) * _wide + there * _wide * _high
+					if _next.has_point(other) and absf(_next.get_point_position(other).y - y) < CLIMB:
+						_next.connect_points(id, other)
+
+
+func _ferry() -> void:
+	var line: PackedVector2Array = ground.way("ferry").get("line", PackedVector2Array())
+	if line.size() < 2 or _next.get_point_count() < 2:
+		return
+	var a := _next.get_closest_point(Vector3(line[0].x, TownGround.LAND, line[0].y))
+	var b := _next.get_closest_point(Vector3(line[-1].x, TownGround.LAND, line[-1].y))
+	if a != b:
+		_next.connect_points(a, b)
+
+
+## The way from a to b, on the map. Empty when there is none, or it isn't known yet.
+func route(a: Vector3, b: Vector3) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if _graph == null or _graph.get_point_count() < 2:
+		return out
+	var path := _graph.get_point_path(_graph.get_closest_point(a), _graph.get_closest_point(b), true)
+	if path.is_empty() or Vector2(path[-1].x - b.x, path[-1].z - b.z).length() > ENOUGH:
+		return out
+	for i in path.size():
+		var p := Vector2(path[i].x, path[i].z)
+		if i % 3 == 0 or i == path.size() - 1 or p.distance_to(Vector2(path[i + 1].x, path[i + 1].z)) > 3.0 or p.distance_to(Vector2(path[i - 1].x, path[i - 1].z)) > 3.0:
+			out.append(p)   # every third will do, and both ends of the ferry
+	out.append(Vector2(b.x, b.z))
+	return out

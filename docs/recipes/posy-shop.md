@@ -1,12 +1,12 @@
 # Recipe: Posy's cart, shops, and what Pip wears (THE-382)
 
 Posy Pockett (hedgehog) and her travelling shop. In The Divide it is sunk in mud beside Tad's garage and she shouts for help
-from the roof. A fart beside it blows it out, she gives Pip one cheap thing, and from then on he can look along her shelf.
+from the roof (`in-trouble.md`). A fart beside it blows it out, she gives Pip one cheap thing, and from then on he can look along her shelf.
 Why and what comes later: `docs/plans/side-quests.md`.
 
 | What | Where |
 |---|---|
-| The cart in a town: mud, shouts, talks, the launch, the shelf's camera | `scripts/towns/posy_cart.gd` (`PosyCart`) |
+| The cart in a town: mud, talks, the launch, the shelf's camera | `scripts/towns/posy_cart.gd` (`PosyCart`) |
 | Her words, and what is said about each thing on the shelf | `lines/posy.txt` |
 | What a shop sells and for how much, names, what things do | `lines/menu.cfg`: `[shop.<who>]`, and an item each |
 | Buying, being paid | `scripts/shop.gd` (`Shop.buy`, `Shop.pay`) |

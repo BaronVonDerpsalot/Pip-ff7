@@ -3,9 +3,9 @@
 The Divide's main quest (THE-368), out of `docs/plans/divide-story.md`. Later Tidesend districts can copy its shape.
 
 ## What is where
-- `scripts/towns/divide_quest.gd`: how far Pip has got, the levers, the handle in the mud, the wet footprints, the words at the top of the
-  screen (`next_step`), every quest scene, and `check()`. It keeps itself in the player's save (`GameState.towns["divide"]`), with who has said
-  what (`district-joins.md`, "Saving"). It isn't in the quest log: that waits until the story reaches Tidesend.
+- `scripts/towns/divide_quest.gd`: how far Pip has got, the levers, the handle in the mud, the wet footprints, the words under the
+  minimap (`next_step`), every quest scene, and `check()`. It keeps itself in the player's save (`GameState.towns["divide"]`), with who has said
+  what (`district-joins.md`, "Saving"). The quest log reads it from there: `divide_gate` in `lines/quests.txt`, so a step whose key changes here changes there too.
 - `scripts/towns/washing_game.gd`: the minigame, played on the tenement itself. Decks and stairs come from the building's own `trail`.
 - `scripts/towns/divide_folk.gd`: which talk comes next (`next_for`) and the choices on them (`_asks`). `LATER` lists talks only the quest plays.
 - `scripts/towns/the_divide.gd`: the hooks: `_near`, `_ride`, `set_tide`, `_tide_level`, `murk_blows_off`, `light_up`, `_as_he_left_it`.
@@ -63,7 +63,7 @@ Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|
 - **A talk with a camera angle per line** (2026-12-28): the bench's `BENCH_SHOTS` in `the_divide.gd`, set from `play`'s `on_line`, so adding a line means adding a shot. `folk.cinematic` hides the corner map and `folk.firefly_at` keeps her still. See every shot: `scratch/divide_round2/talk.tscn` (press with an `InputEventAction` for `talk`).
 
 ## Where to go (TownGuide, THE-362)
-`DivideQuest.targets()` says where each step of `next_step()` is, and `TownGuide` draws it: a gold mark, an arrow ahead of Pip, the
+`DivideQuest.targets()` says where each step of `next_step()` is, and `TownGuide` draws it: a gold mark, an arrow ahead of Pip, a trail on the
 minimap and map, and the story's people by name on the map. **A new step needs its target**, in the same order of cases as its strip
 words. `hunt: true` is for a thing to find: the mark stands a few metres off it and goes once he is near, and Firefly glows from blue
-(cold) to red (hot). `side: true` is something he may do, never where the arrow points.
+(cold) to red (hot). `side: true` is something he may do, never where the arrow points. Which quest is followed, the strip and the trail: `in-trouble.md`.

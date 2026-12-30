@@ -12,9 +12,12 @@
 #   done: the line the log shows once every step is done.
 #   kind: main | side   main quests come in pairs, at most two live (lines/story.txt); the log lists Main above Side.
 #                       Default side. A main quest of a finished chapter drops to side.
+#   town: <id>          it belongs to a town of Tidesend: that town's strip, marks and trail show it, and it needs no chapter.
+#   later: hidden       the log shows the steps done and the one to do now, not what comes after.
 #   chapter: <id>       the story chapter (lines/story.txt) that must be open before the quest can start.
 # Checks (any of them with a leading ! means not): ch:<id> / ch:<id>_done (a story chapter is open / finished), flag:<id> (a story flag is set) or flag:<id>:<n> (a flag counts to n), item:<id>:<n>,
 # met:<npc> talked:<npc> woken:<npc> (villager npc flags), npc:<npc>:<flag>, visited:<scene path>,
+# town:<town>:<key> (what a town of Tidesend remembers, or a talk heard there; a+b wants both, a/b either),
 # quest:<id> (that quest is done), wake_all:<area> (every swirl-eyed villager in that area is awake; * for all).
 #
 # "== @villagers" lists every swirl-eyed (hypnotised) villager for the wake-the-villagers tracker, one a line:
@@ -249,3 +252,56 @@ step follow | flag:bluebell_wisp_2_found | Follow the drifting light down to the
 step clearing | flag:bluebell_wisp_3_found | It's off again. Follow it to the Picnic Bank.
 step glade | flag:bluebell_woman_seen | Go into the bluebells on the Picnic Bank.
 done: Pip has a pressed bluebell in his bundle. He will keep it.
+
+# --- The Divide, in Tidesend. What each step checks is what scripts/towns/divide_quest.gd keeps; the strip there has more to say than these do. ---
+
+== divide_gate
+title: The Jammed Gate
+kind: main
+town: divide
+later: hidden
+from: tolliver
+area: The Divide, at the toll hut
+starts: town:divide:dv_arrive_after/drained/done
+about: The big gate across the harbour mouth is stuck, and the two halves of the town blame each other. Pip isn't from either half.
+step ask | town:divide:dv_tolliver_gate/drained/done | Ask at the toll hut what's happened here.
+step look | town:divide:dv_winch_empty/drained/done | Try the winch house, by the harbour mouth.
+step two | town:divide:has_drain/done+has_flood/done | Find handles for the winch house's levers.
+step dilly | town:divide:owned_up/drained/done | Take the ferry with Dilly.
+step drain | town:divide:drained/done | Pull the Drain lever at the winch house.
+step mud | town:divide:has_hold/done | Get the last handle out of the mud by the winch house.
+step flood | town:divide:flooded/done | Pull the Flood lever.
+step hold | town:divide:held/done | Pull the Hold lever.
+step murk | town:divide:done | Get the purple stuff off the hinges.
+step cousins | town:divide:dv_tad_bed | The cousins are out on the bridge, and they both want a word.
+done: The gate is down for good, and it makes a very good bridge.
+
+== divide_sign
+title: A true sign
+town: divide
+from: cuthbert
+area: The Divide, by the bridge
+starts: town:divide:done+dv_tad_bed
+about: The bridge needs a sign. Cuthbert has painted a lot of signs, and he'd like one of them to be true.
+step paint | town:divide:sign_said | Tell Cuthbert what to put on the sign.
+done: It says what Pip said it should.
+
+== divide_washing
+title: Get the washing in
+town: divide
+from: nettle
+area: The Divide, up the Leaning Fifteen
+starts: town:divide:done+dv_tad_bed
+about: Nettle's washing is out on every floor, and the tide's coming in.
+step wash | town:divide:washed | Help Nettle get the washing in.
+done: It's in. Some of it is even dry.
+
+# Only goes on the list if Pip talks to her and then walks off (InTrouble).
+== divide_posy
+title: The shop in the mud
+town: divide
+from: posy
+area: The Divide, by Tad's garage
+about: Posy Pockett's shop has sunk up to its windows. She says it's still open.
+step out | town:divide:posy_out | Get Posy's cart out of the mud. It needs something to get underneath and go up.
+done: It has a door again.
