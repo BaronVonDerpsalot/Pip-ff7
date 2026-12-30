@@ -20,3 +20,6 @@ The set kept from 2026-12-30: project files `pip-lora/` (hsm). Trigger word: `p1
 
 ## Train it on Colab (the user runs it; the user's plan from 2026-12-30, in place of RunPod)
 `tools/pip_lora/train_colab.ipynb`, opened at https://colab.research.google.com/github/BaronVonDerpsalot/Pip-ff7/blob/main/tools/pip_lora/train_colab.ipynb : kohya sd-scripts, FLUX.1 dev fp8, L4 (24 GB), 2000 steps, checkpoints and test pictures to Drive every 250, resumes if run again. No Hugging Face login (ungated fp8 copy). **Not yet run**: its time and unit cost are unmeasured.
+
+## Train it from a cloud thread (`colab.md` for the sign-in and tool)
+`colab new -s lora --gpu L4`, upload `pip-lora-set.zip` to `content/` and `tools/pip_lora/colab_run.py` to `content/colab_train.py`, then `exec` a short script that starts it with `nohup` and logs to `/content/train.log`. LoRAs land in `/content/output`: download them before `colab stop -s lora`. **Not yet run**: on 2026-12-30 Colab had no L4 free (HTTP 503).
