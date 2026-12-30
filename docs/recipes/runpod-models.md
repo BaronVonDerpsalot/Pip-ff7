@@ -1,5 +1,7 @@
 # Recipe: what is on the RunPod volume, and the painting recipe as it stood on 2026-12-17
 
+> **2026-12-30: the network volume `pip-ff7-comfy` is deleted** and the user is leaving RunPod. Its paintings, input pictures and 3D outputs are in project files `runpod-export-2026-12-30/` (zips plus `manifest.json`). Models were not copied; all were public downloads. What follows about the volume is history.
+
 Inventory of the network volume `pip-ff7-comfy` (EU-RO-1, 100 GB), read through the pod's JupyterLab on 2026-12-17. How pods are made and driven: `comfyui.md`. Stopping and the watchdog: `runpod-killswitch.md`.
 
 ## Models (under `/workspace/runpod-slim/ComfyUI/models/`)
