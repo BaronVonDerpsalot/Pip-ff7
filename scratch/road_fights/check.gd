@@ -151,6 +151,7 @@ func _journeys() -> void:
 	for n in tries:
 		SaveGame.new_game()
 		GameState.set_flag(Combat.FIREFLY_FLAG, true)
+		GameState.set_flag("battle_level", 3)   # about where Pip is when he gets to the road (Levels)
 		for i in 3:
 			var result: String = await RoadFight.open(get_tree(), RoadFoes.GROUPS[i]["group"], "")
 			if result != "won":
