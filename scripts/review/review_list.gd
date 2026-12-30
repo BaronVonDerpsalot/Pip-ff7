@@ -912,6 +912,7 @@ func make_happen(it: Dictionary) -> void:
 
 func _open(which: Page) -> void:
 	if page == Page.CLOSED:
+		RoadFight.hold(true)
 		_was_paused = get_tree().paused
 		get_tree().paused = true
 		_nav.rest()
@@ -1064,6 +1065,7 @@ func _close() -> void:
 	page = Page.CLOSED
 	_window.visible = false
 	get_tree().paused = _was_paused
+	RoadFight.hold(false)
 
 
 ## "Teleport to this spot", by way of the first item here that is played in the spot's scene.
@@ -1199,6 +1201,7 @@ func _toggle() -> void:
 		return
 	if ScreenChanger.busy or OptionsMenu.is_open() or DebugMenu.is_showing():
 		return
+	RoadFight.hold(true)   # from here, so that it can't end while the picture is taken
 	if item.is_empty():
 		var scene := get_tree().current_scene
 		# Back at a stop with things still to judge: its sheet, with a picture of what is on screen for "needs work".

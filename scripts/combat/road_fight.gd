@@ -6,6 +6,8 @@ extends Node
 const UNEVEN := 0.35   ## metres up or down within five of him
 
 var battle: TurnFight
+var _held := false
+static var _current: RoadFight
 
 
 ## With `place` ({"ground": Callable, "at": Vector2, "hide": Array[Node3D]}) it is fought there, in the town itself
@@ -15,10 +17,30 @@ static func open(tree: SceneTree, group: String, first := "", place := {}) -> St
 		return ""
 	var fight := RoadFight.new()
 	fight.process_mode = Node.PROCESS_MODE_ALWAYS
+	_current = fight
 	tree.root.add_child(fight)
 	var result: String = await fight._play(group, first, place)
 	fight.queue_free()
 	return result
+
+
+## Stops the fight where it is, or lets it go on: it runs while the game is paused, so a menu over it has to say so. Without this a
+## press meant for the review list could end the fight behind it (2026-12-30).
+static func hold(on: bool) -> void:
+	if is_instance_valid(_current):
+		_current._held = on
+		_current.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_ALWAYS
+
+
+## Pip is leaving for somewhere else in the middle of it: gone, with nothing to come back to.
+static func drop() -> void:
+	if not is_instance_valid(_current) or _current.is_queued_for_deletion():
+		return
+	_current.get_tree().root.disable_3d = false
+	_current.free()
+	Combat.on_top = false
+	Combat.first = ""
+	Combat.place = {}
 
 
 ## A `place` right where Pip is standing in a town of the new game ("hide" is him alone), or {} anywhere else, and where the
@@ -85,6 +107,8 @@ func _play(group: String, first: String, place: Dictionary) -> String:
 	while ended[0] == "":
 		await tree.process_frame
 	await tree.create_timer(0.3).timeout
+	while _held:
+		await tree.process_frame
 	var result: String = ended[0]
 	Combat.on_top = false
 	Combat.first = ""

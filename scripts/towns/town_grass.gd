@@ -168,7 +168,9 @@ func _begin(at: Vector2) -> bool:
 					var h := ground.houses[i]
 					houses.append(PackedFloat32Array([h["c"].x, h["c"].y, -float(h["a"]), float(h["w"]) * 0.5 + 0.15, float(h["d"]) * 0.5 + 0.15]))
 	var made := {"grass": PackedFloat32Array(), "reeds": PackedFloat32Array()}
-	_growing[key] = {"made": made, "task": WorkerThreadPool.add_task(_grow.bind(key, density, ways, houses, made))}
+	# high priority: the others share few threads (one, on four cores), and queued there behind a district being built next door, which can be
+	# waiting for the main thread, `_settle` waited for ever and the game hung on leaving (2026-12-30)
+	_growing[key] = {"made": made, "task": WorkerThreadPool.add_task(_grow.bind(key, density, ways, houses, made), true)}
 	return true
 
 

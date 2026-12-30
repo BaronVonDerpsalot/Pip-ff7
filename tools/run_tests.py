@@ -45,6 +45,7 @@ PROBES = [
     ("openings", WICK, ["--openings"], 55, "the quest givers' opening scenes"),
     ("stage-games", WICK, ["--stage-games"], 55, "the games staged in the town"),
     ("tidesend", "res://scenes/grey/tidesend.tscn", ["--check"], 20, "Pip walks from one Tidesend district into the next and back, and no frame is long"),
+    ("jump", "res://tools/jump_probe/probe.tscn", [], 110, "teleporting from the review list out of a fight: Pip can walk where he lands"),
     ("second-town", "res://tools/town_probe/second_town.tscn", ["--check"], 20, "the builder takes a town that is not Wickwater"),
     ("landmarks", "res://tools/landmark_probe/probe.tscn", [], 50, "each district's landmark"),
     ("save", "res://tools/save_probe/probe.tscn", [], 40, "saving and loading in each kind of place"),
