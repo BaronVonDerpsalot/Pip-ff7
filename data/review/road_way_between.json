@@ -1,0 +1,29 @@
+{
+	"no": 278,
+	"who": "me",
+	"stop": "road",
+	"title": "The Strand road, dressed between the fights",
+	"look": [
+		"Walk from The Divide to the Strand. Does each stretch feel like a different bit of road: looked after, oak tunnel, old toll, nearly the sea?",
+		"Then take the way round, off the middle clearing: dark and full of toadstools going in, sunny with flowers coming out. Tempting enough to leave the road for?",
+		"The painted signs are my jokes. Which stay, and which would you say differently?",
+		"Trees thin out when they come between you and Pip. Does one ever get in the way?"
+	],
+	"hint": "how the road looks between the fights, and its signs",
+	"card": "THE-403",
+	"added": "2026-12-30",
+	"new": true,
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			6,
+			60
+		],
+		"heading": 1.57,
+		"flags": {
+			"firefly_joined": true
+		}
+	}
+}

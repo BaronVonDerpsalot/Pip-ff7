@@ -9,6 +9,7 @@ Needs `pip install bpy pillow` (Python 3.13), or run it inside Blender: blender 
   python3 tools/plank_kit/build.py doors                     only where the game models' front doors are, into kit.json (needs no bpy)
   python3 tools/plank_kit/build.py tad                       Tad Fairweather's plane and home, into assets/houses/tad/ (they wear the town's picture)
   python3 tools/plank_kit/build.py posy                      Posy Pockett's cart and what she sells, into assets/houses/posy/ (they wear the town's picture)
+  python3 tools/plank_kit/build.py road                      what stands along a road between two districts, into assets/houses/road/, with a kit.json of their own
   python3 tools/plank_kit/build.py tenements                 the tenement in eight sizes, into assets/houses/tenement_test/
   python3 tools/plank_kit/build.py tenement --out=/tmp/k --floors=5 --doors=10
 
@@ -22,7 +23,7 @@ except ImportError:
     bpy = None                                     # only `doors` can do without it
 from mathutils import Vector
 
-import atlas, houses, models, parts, posy, tad, waterside
+import atlas, houses, models, parts, posy, road, tad, waterside
 
 # the street's houses: file name -> model and settings
 STREET = {
@@ -228,10 +229,12 @@ def tenements(out):
         f.write('{\n\t"models": {\n' + ",\n".join(f"\t\t{json.dumps(k)}: {json.dumps(v)}" for k, v in found.items()) + "\n\t}\n}\n")
 
 
-def things(out, made):
+def things(out, made, listed=False):
     os.makedirs(out, exist_ok=True)
-    for name, make in made.items():
-        export_game(make(), name, out)
+    found = {name: {"model": name, "prop": True, **export_game(make(), name, out)} for name, make in made.items()}
+    if listed:
+        with open(os.path.join(out, "kit.json"), "w") as f:
+            f.write('{\n\t"models": {\n' + ",\n".join(f"\t\t{json.dumps(k)}: {json.dumps(v)}" for k, v in found.items()) + "\n\t}\n}\n")
 
 
 def main():
@@ -250,6 +253,8 @@ def main():
         return things(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tad"))), tad.TAD)
     if names == ["posy"]:
         return things(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/posy"))), posy.POSY)
+    if names == ["road"]:
+        return things(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/road"))), road.ROAD, True)
     out = os.path.abspath(opt.get("out", "/tmp/plank_kit"))
     os.makedirs(out, exist_ok=True)
     picture = atlas.paint(os.path.join(out, "plank_kit.png"))

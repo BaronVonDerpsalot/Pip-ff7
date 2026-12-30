@@ -41,6 +41,7 @@ var _cloth := ShaderMaterial.new()
 var _lily := ShaderMaterial.new()
 var _ropes: PlankWays
 const BENCH_VIEW := Vector2(107, 197)   ## what a bench looks out at: The Divide's harbour mouth
+var start_says := "The way out"      ## on the post at the road he first came by; "" for where that road goes
 var benches: Array[Vector3] = []   ## the seats at the tops of the climbs
 
 
@@ -430,7 +431,7 @@ func _signs() -> void:
 					if ground.house_at(p, 0.4) >= 0 or (ground.water_at(p) > 0.0 and side > 0.0):
 						continue
 					_stand("signpost", "grey", p, maxf(ground.height(p), 0.0), PI * 0.5 - into.angle(), 1.15, 0.3)
-					_card("The way out" if pin["id"] == ground.data["start"] else String(pin["name"]), Vector3(p.x, maxf(ground.height(p), 0.0) + 3.0, p.y), 26.0)
+					_card(start_says if start_says != "" and pin["id"] == ground.data["start"] else String(pin["name"]), Vector3(p.x, maxf(ground.height(p), 0.0) + 3.0, p.y), 26.0)
 					break
 		elif pin["kind"] == "building":
 			_card(String(pin["name"]), Vector3(at.x, TownGround.LAND + 5.6, at.y), 20.0)

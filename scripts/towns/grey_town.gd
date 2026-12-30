@@ -278,7 +278,7 @@ func _build() -> void:
 	add_child(_houses)
 	await _breath()
 	var boxes := _show_mesh(await _apart(ground.houses_mesh))   # plain boxes to bump into, the size of what now stands there
-	boxes.visible = _houses.placed.is_empty()   # in plain grey there is nothing else to see
+	boxes.visible = _plots_seen()
 	_solid(boxes)
 	_edges()
 	for rock in ground.rocks:
@@ -352,6 +352,11 @@ func _dress_rock(_mi: MeshInstance3D, _part: String, _rock: TownRock) -> void:
 
 func _land_mesh() -> ArrayMesh:
 	return ground.ground_mesh()
+
+
+## In plain grey the plots' boxes are all there is to see.
+func _plots_seen() -> bool:
+	return _houses.placed.is_empty()
 
 
 ## The houses are made, and aren't in the scene yet.
