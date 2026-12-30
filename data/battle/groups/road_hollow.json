@@ -1,20 +1,20 @@
 {
  "name": "The brute asleep in the hollow",
  "foes": [
-  "murk_brute_p1x20",
-  "murk_blob_small_p1x20",
-  "murk_blob_small_p1x20"
+  "murk_brute_p3x16",
+  "murk_blob_small_p3x16",
+  "murk_blob_small_p3x16"
  ],
  "can_run": true,
  "intro": "A murk brute was having a nap on the treasure!",
  "backdrop": "marsh",
- "par": 1,
+ "par": 3,
  "kind": "road",
- "waypoint": "marsh",
+ "waypoint": "wickwater_tail",
  "optional": true,
  "proposed": true,
  "where": "The Strand road (scripts/combat/road_foes.gd), off it in the hollow",
- "hp_scale": 2.0,
- "dmg_scale": 1.4,
+ "hp_scale": 1.6,
+ "dmg_scale": 1.2,
  "step": 7
 }

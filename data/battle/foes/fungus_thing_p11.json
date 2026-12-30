@@ -11,7 +11,7 @@
   "scale": 1.4,
   "frame": 400
  },
- "hp": 84,
+ "hp": 53,
  "atb": 4.54,
  "atb_angry": 3.4,
  "angry_at": 0.4,
@@ -23,8 +23,8 @@
    "weight": 4,
    "kind": "lunge",
    "dmg": [
-    21,
-    27
+    18,
+    23
    ]
   },
   {
@@ -36,8 +36,8 @@
    "effect": "stinky",
    "chance": 0.8,
    "dmg": [
-    13,
-    17
+    11,
+    15
    ]
   },
   {

@@ -1,20 +1,20 @@
 {
  "name": "A swirl-eyed frog and two bloblings",
  "foes": [
-  "hypno_frog_p1x16",
-  "murk_blob_small_p1x16",
-  "murk_blob_small_p1x16"
+  "hypno_frog_p3x13",
+  "murk_blob_small_p3x13",
+  "murk_blob_small_p3x13"
  ],
  "can_run": true,
  "intro": "A frog with swirling eyes, and two bloblings egging it on!",
  "backdrop": "marsh",
- "par": 1,
+ "par": 3,
  "kind": "road",
- "waypoint": "marsh",
+ "waypoint": "wickwater_tail",
  "optional": true,
  "proposed": true,
  "where": "The Strand road (scripts/combat/road_foes.gd)",
- "hp_scale": 1.6,
- "dmg_scale": 1.0,
+ "hp_scale": 1.3,
+ "dmg_scale": 0.75,
  "step": 4
 }

@@ -31,6 +31,7 @@ Keep what the spike has: time gauges with Wait mode, one command window per figh
 - An Options setting for Active (time runs while choosing) versus Wait (default).
 
 ## 3. Growing stronger (**Picked 2026-12-17: light levels plus new farts**)
+- **Changed 2026-12-30** (`../recipes/levels.md`): quests, races and minigames give EXP too, each early level brings something to see, and gear carries most of Bonk and Toughness.
 - **Levels**: EXP from fights, a cap of about 30 (par reaches about 14 at the general; the rest is for grinders, section 8). A level adds health and FP, nothing else to manage. A player who never strays off the road is still strong enough for every set piece, so nobody grinds; overworld fights and tails make the bosses easier, not possible.
 - **Farts come from the story**, one or two per region, tied to its mechanic, plus Firefly's new move:
   | Where | Pip learns | Firefly learns |

@@ -1,8 +1,8 @@
 {
  "name": "The general: the flooding basin",
  "foes": [
-  "the_general_flooded_p14",
-  "murk_blob_p14"
+  "the_general_flooded_p14x14",
+  "murk_blob_p14x14"
  ],
  "can_run": false,
  "backdrop": "hub3",
@@ -18,5 +18,6 @@
  ],
  "next_group": "lowmere_general_p3",
  "set_piece": "the_general",
- "phase": "flooded"
+ "phase": "flooded",
+ "hp_scale": 1.4
 }

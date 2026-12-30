@@ -11,7 +11,7 @@
   "scale": 1.3,
   "frame": 640
  },
- "hp": 115,
+ "hp": 72,
  "atb": 5.21,
  "atb_angry": 3.91,
  "angry_at": 0.4,
@@ -24,8 +24,8 @@
    "kind": "lunge",
    "clip": "punch",
    "dmg": [
-    26,
-    33
+    22,
+    29
    ]
   },
   {
@@ -36,8 +36,8 @@
    "clip": "slash",
    "angry_weight": 3,
    "dmg": [
-    40,
-    52
+    34,
+    45
    ]
   },
   {
@@ -49,8 +49,8 @@
    "effect": "stinky",
    "chance": 1.0,
    "dmg": [
-    9,
-    11
+    7,
+    10
    ]
   }
  ],

@@ -1,18 +1,18 @@
 {
  "name": "A lone blob on the road",
  "foes": [
-  "murk_blob_p1x18"
+  "murk_blob_p3x18"
  ],
  "can_run": true,
  "intro": "A murk blob oozes across the road!",
  "backdrop": "marsh",
- "par": 1,
+ "par": 3,
  "kind": "road",
- "waypoint": "marsh",
+ "waypoint": "wickwater_tail",
  "optional": true,
  "proposed": true,
  "where": "The Strand road (scripts/combat/road_foes.gd)",
  "hp_scale": 1.8,
- "dmg_scale": 1.4,
+ "dmg_scale": 1.05,
  "step": 1
 }

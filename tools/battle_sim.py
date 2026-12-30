@@ -101,6 +101,13 @@ def cut(dmg):
     return max(dmg * 20.0 / (20.0 + gear("clothes", "tough")), 1.0) if dmg > 0 else dmg
 
 
+def bonk(level, dm):
+    """One Bonk: the dice, what the level adds, what he holds, and the extra headbutts a level's treat brings (scripts/levels.gd)."""
+    more = sum(1 for lv, t in S["level_up"]["treats"].items() if t["kind"] == "combo" and int(lv) <= level)
+    one = random.randint(14, 19) * dm + S["pip"]["bonk_per_level"] * (level - 1) + gear("bonk", "bonk")
+    return one * (1.0 + S["level_up"]["extra_bonk"] * more)
+
+
 def best_gear():
     """Everything bought, and the best of each in use. The odd thing is the nose peg."""
     return {"bonk": max((i for i in GEAR if GEAR[i]["slot"] == "bonk"), key=lambda i: GEAR[i]["bonk"]),
@@ -219,7 +226,7 @@ def run_fight(group_ids, par, diff, tap, level):
                 if hypno > 0:
                     r = random.random()
                     if r < 0.45 and alive:
-                        tgt = random.choice(alive); tgt.hp -= random.randint(14, 19) * dm + gear("bonk", "bonk")
+                        tgt = random.choice(alive); tgt.hp -= bonk(level, dm)
                         if tgt.hp <= 0: tgt.alive = False
                     elif r < 0.75:
                         pip_hp -= random.randint(14, 19) * 0.5
@@ -248,11 +255,11 @@ def run_fight(group_ids, par, diff, tap, level):
                         if free:
                             tgt.alive = False
                         elif not real:
-                            tgt.hp -= (random.randint(14, 19) * dm + gear("bonk", "bonk")) * 0.5
+                            tgt.hp -= bonk(level, dm) * 0.5
                             if tgt.hp <= 0: tgt.alive = False
                     elif real:
                         tgt = min(real, key=lambda f: f.hp)
-                        best, bd = None, (random.randint(14, 19) * dm + gear("bonk", "bonk")) * 0.94 * (0.5 if murky > 0 else 1.0) * (WEAK if "physical" in tgt.weak else 1.0)
+                        best, bd = None, bonk(level, dm) * 0.94 * (0.5 if murky > 0 else 1.0) * (WEAK if "physical" in tgt.weak else 1.0)
                         for x in farts:
                             if x["effect"] in ("bubble", "snooze") or x["cost"] > fp or x["id"] in ("squeak",) or "dmg" not in x:
                                 continue

@@ -37,7 +37,7 @@
    "id": "ice_lolly",
    "name": "Ice lolly",
    "count": 3,
-   "heal": 40,
+   "heal": 38,
    "help": "Restores some HP (45 percent of his health).",
    "from": "wickwater_tail",
    "price": 31
@@ -46,7 +46,7 @@
    "id": "twin_lolly",
    "name": "Twin lolly",
    "count": 1,
-   "heal": 109,
+   "heal": 97,
    "help": "Restores a lot of HP (85 percent of his health).",
    "from": "tidesend_tail",
    "price": 99
@@ -171,7 +171,7 @@
    },
    "help": "Thrown. Stop: the foe loses its next turn. Not on set pieces' main foes.",
    "from": "tendwell_glass",
-   "price": 90
+   "price": 86
   }
  ]
 }

@@ -13,9 +13,9 @@
   "scale": 1.45,
   "frame": 400
  },
- "hp": 77,
- "atb": 3.19,
- "atb_angry": 3.19,
+ "hp": 48,
+ "atb": 3.27,
+ "atb_angry": 3.27,
  "angry_at": 0.0,
  "sleep_resist": 0.3,
  "moves": [
@@ -26,8 +26,8 @@
    "kind": "lunge",
    "clip": "slash",
    "dmg": [
-    19,
-    25
+    16,
+    20
    ]
   },
   {
@@ -39,8 +39,8 @@
    "effect": "murky",
    "chance": 0.7,
    "dmg": [
-    9,
-    12
+    8,
+    10
    ]
   },
   {
@@ -55,8 +55,8 @@
   }
  ],
  "rewards": {
-  "exp": 49,
-  "pebbles": 20,
+  "exp": 47,
+  "pebbles": 19,
   "drops": [
    [
     "berry",
@@ -84,7 +84,7 @@
  "blurb": "A gardener under the murk's spell. A big enough smell might snap it out.",
  "generated": {
   "archetype": "hypno_mole",
-  "par": 11,
+  "par": 10,
   "hp_scale": 1.0,
   "dmg_scale": 1.0,
   "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."

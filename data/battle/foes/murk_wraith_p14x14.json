@@ -1,5 +1,5 @@
 {
- "name": "Gnarled murk wraith",
+ "name": "Ancient murk wraith",
  "tags": [
   "murk"
  ],
@@ -11,9 +11,9 @@
   "scale": 1.3,
   "frame": 640
  },
- "hp": 77,
- "atb": 3.36,
- "atb_angry": 2.69,
+ "hp": 67,
+ "atb": 3.12,
+ "atb_angry": 2.5,
  "angry_at": 0.5,
  "sleep_resist": 0.5,
  "moves": [
@@ -24,7 +24,7 @@
    "kind": "lunge",
    "dmg": [
     15,
-    20
+    19
    ]
   },
   {
@@ -55,8 +55,8 @@
   }
  ],
  "rewards": {
-  "exp": 45,
-  "pebbles": 18,
+  "exp": 70,
+  "pebbles": 28,
   "drops": [
    [
     "pond_mint",
@@ -72,8 +72,8 @@
  "blurb": "Sends Pip to sleep and swirls his eyes. Bubble guff keeps it out.",
  "generated": {
   "archetype": "murk_wraith",
-  "par": 11,
-  "hp_scale": 1.0,
+  "par": 14,
+  "hp_scale": 1.4,
   "dmg_scale": 1.0,
   "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
  }

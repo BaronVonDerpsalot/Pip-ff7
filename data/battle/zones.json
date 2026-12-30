@@ -80,7 +80,7 @@
   "mud_grass": {
    "stretch": "B, early",
    "danger": 2,
-   "par": 10,
+   "par": 9,
    "encounters": [
     {
      "group": "ow_mud_grass_1",
@@ -99,7 +99,7 @@
   "terraces": {
    "stretch": "B, late",
    "danger": 3,
-   "par": 11,
+   "par": 10,
    "encounters": [
     {
      "group": "ow_terraces_1",

@@ -11,9 +11,9 @@
   "scale": 1.45,
   "frame": 400
  },
- "hp": 66,
- "atb": 4.78,
- "atb_angry": 3.54,
+ "hp": 53,
+ "atb": 4.6,
+ "atb_angry": 3.4,
  "angry_at": 0.45,
  "sleep_resist": 0.2,
  "moves": [
@@ -24,8 +24,8 @@
    "kind": "lunge",
    "reach": 160,
    "dmg": [
-    11,
-    15
+    7,
+    9
    ]
   },
   {
@@ -37,8 +37,8 @@
    "effect": "murky",
    "chance": 1.0,
    "dmg": [
-    7,
-    9
+    4,
+    5
    ]
   },
   {
@@ -61,14 +61,14 @@
    "reach": 220,
    "big": true,
    "dmg": [
-    27,
-    35
+    16,
+    21
    ]
   }
  ],
  "rewards": {
-  "exp": 50,
-  "pebbles": 20,
+  "exp": 34,
+  "pebbles": 14,
   "drops": [
    [
     "berry",
@@ -84,9 +84,9 @@
  "blurb": "Slams, spits, swells.",
  "generated": {
   "archetype": "murk_blob",
-  "par": 1,
-  "hp_scale": 1.8,
-  "dmg_scale": 1.4,
+  "par": 3,
+  "hp_scale": 1.1,
+  "dmg_scale": 0.7,
   "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
  }
 }

@@ -1,5 +1,5 @@
 {
- "name": "Gnarled drooping shroom",
+ "name": "Thick drooping shroom",
  "tags": [
   "shroom"
  ],
@@ -16,9 +16,9 @@
   "scale": 1.4,
   "frame": 400
  },
- "hp": 44,
- "atb": 4.3,
- "atb_angry": 3.23,
+ "hp": 29,
+ "atb": 4.4,
+ "atb_angry": 3.3,
  "angry_at": 0.4,
  "sleep_resist": 0.4,
  "moves": [
@@ -29,8 +29,8 @@
    "weight": 4,
    "kind": "lunge",
    "dmg": [
-    16,
-    20
+    13,
+    17
    ]
   },
   {
@@ -59,7 +59,7 @@
   }
  ],
  "rewards": {
-  "exp": 26,
+  "exp": 25,
   "pebbles": 10,
   "drops": [
    [
@@ -76,7 +76,7 @@
  "blurb": "A shroom with the murk on it. Slow, sulky, and it hates a bad smell.",
  "generated": {
   "archetype": "drooping_shroom",
-  "par": 10,
+  "par": 9,
   "hp_scale": 1.0,
   "dmg_scale": 1.0,
   "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."

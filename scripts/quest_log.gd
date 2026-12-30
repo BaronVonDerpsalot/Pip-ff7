@@ -361,6 +361,7 @@ static func _finish(id: String, quiet := false) -> void:
 	_state[id]["order"] = _next_order  # finished most recently: top of the Done list
 	_next_order += 1
 	if not quiet:
+		Levels.earn("quest_main" if String(quest(id).get("kind", "")) == "main" else "quest_side")
 		events.finished.emit(id)
 
 
