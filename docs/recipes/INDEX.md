@@ -61,6 +61,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | give a Tidesend district its look (ground, water, trees, washing, lanterns, haze, landmark) | `tidesend-look.md` |
 | put ponds, streams, an estuary, cliffs or a cave into a Tidesend district | `town-land.md` |
 | join two Tidesend districts, change what is remembered there, or add a district to the walk | `district-joins.md` |
+| dress a road between two Tidesend districts (trees, signs, things left about) | `road-dressing.md` |
 | put foes on a road between districts, or open a battle on top of a town | `road-fights.md` |
 | change The Divide's quest, its levers and tide, or the washing minigame | `divide-quest.md` |
 | put a shop somewhere, sell something new, give Pip something to wear or pay him pebbles; or change Posy and her cart | `posy-shop.md` |

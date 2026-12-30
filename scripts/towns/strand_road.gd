@@ -1,10 +1,22 @@
 extends "res://scripts/towns/tidesend_town.gd"
 ## The Strand road between The Divide and Spawnbury's Strand (THE-276, docs/recipes/district-joins.md): a map of its own, joined at both ends, long
-## enough for foes. Drawn plain until its shape is agreed. The clearings are the spaces on its map, so moving one there moves what stands in it.
+## enough for foes. What stands beside it is RoadDressing's (docs/recipes/road-dressing.md). The clearings are the spaces on its map, so moving one there moves what stands in it.
 ## The last of them, the hollow, is off the road: a longer way round, with something worth having beside whatever sleeps there.
 
 var firefly: Firefly3D   ## The Divide's is one of its people (town_folk.gd), and there is nobody out here, so the road has its own
 
+## What each part of the way between the clearings is like (RoadDressing.MOODS), in metres along it from the map's edge.
+const STRETCHES: Array[Dictionary] = [
+	{"way": "w0", "from": 0.0, "to": 70.0, "mood": "kept"}, {"way": "w0", "from": 110.0, "to": 180.0, "mood": "oaks"},
+	{"way": "w0", "from": 212.0, "to": 262.0, "mood": "toll"}, {"way": "w0", "from": 304.0, "to": 346.0, "mood": "shore"},
+	{"way": "w1", "from": 12.0, "to": 58.0, "mood": "deep"}, {"way": "w1", "from": 92.0, "to": 236.0, "mood": "hill"}]
+## One of a kind: [model, way, metres along it, side (1 is on his right as he leaves The Divide), metres out from its edge, turned by, words].
+const THINGS: Array[Array] = [
+	["scarecrow", "w0", 63.0, 1.0, 3.5, 0.0, ""], ["sign_board", "w0", 63.0, 1.0, 1.2, 0.0, "GUARD\nON DUTY"],
+	["cart_wreck", "w0", 134.0, -1.0, 1.7, 0.5, ""], ["cart_wheel", "w0", 143.0, 1.0, 1.5, 0.0, ""], ["sign_board", "w0", 130.0, -1.0, 0.9, 0.0, "BACK IN\n5 MINUTES"],
+	["toll_bar", "w0", 238.0, 1.0, 0.5, 0.0, ""], ["hut", "w0", 238.0, 1.0, 3.2, 0.0, ""], ["sign_board", "w0", 227.0, 1.0, 0.8, 0.0, "TOLL: 2 PEBBLES\nMURK GOES FREE"],
+	["sign_board", "w1", 17.0, 1.0, 0.9, 0.0, "SHORT CUT\n(it isn't)"],
+	["sign_board", "w0", 312.0, -1.0, 1.0, 0.0, "NEARLY\nSOMEWHERE"]]
 const CHEST_REACH := 2.6         ## metres from the chest at which Talk opens it
 
 var chest := Vector2.INF   ## where the hollow keeps it; INF on a map with none
@@ -28,12 +40,32 @@ func _map_id() -> String:
 
 
 func _town() -> TownGround:
-	return TownGround.read(_map_id(), joins)
+	var g := TownGround.read(_map_id(), joins)
+	g.earth = _earth()
+	return g
+
+
+## Its clearings are trodden bare: nobody lays boards out here.
+func _earth() -> Array[String]:
+	return ["First clearing", "Middle clearing", "Far clearing", "The hollow"]
 
 
 func _stand_houses() -> PlankHouses:
-	_boards = PlankWays.new(ground, {})
-	return PlankHouses.new(ground, PlankHouses.KIT, {"blocks": 0, "lamps": false})   # nobody looks after a road
+	var kit := PlankHouses.new(ground, PlankHouses.KIT, {"tide_mark": TIDE_MARK, "blocks": 0, "lamps": false, "boats": false, "props": RoadDressing.KIT})
+	_boards = PlankWays.new(ground, kit.rows)
+	dressing = RoadDressing.new(ground, kit, {"clear": clearings(), "stretches": STRETCHES, "things": THINGS})
+	return kit
+
+
+func _plots_seen() -> bool:
+	return dressing == null
+
+
+## A clearing's floor goes from grass at its edge to bare earth inside, so it needs corners inside as well.
+func _dress_space(mi: MeshInstance3D, s: Dictionary) -> void:
+	mi.mesh = ground.trodden(s)
+	mi.material_override = _paint_ground
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _raise() -> void:
@@ -45,10 +77,15 @@ func _raise() -> void:
 	firefly = Firefly3D.new()
 	add_child(firefly)
 	firefly.visible = false
+	if dressing != null:   # a district made from this script may still be plain
+		await _grow_grass()
+		await _breath()
 	_build_words()
 	_build_sounds()
 	await _build_map()
 	_build_chest()
+	if dressing != null and not gently:
+		_open_air()
 	# The foes (road-fights.md). Not in a district made from this script, and not under `-- --check`, which walks every clearing and would stop in a fight.
 	if _map_id() == "strand_road" and not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--check")):
 		add_child(RoadFoes.new(self, clearings()))
@@ -68,7 +105,7 @@ func _build_pip() -> void:
 		return bool(before.call(spot, on))
 
 
-## A plain box for now: what is in it is still to be chosen.
+## A crate for now: what is in it is still to be chosen.
 func _build_chest() -> void:
 	chest = ground.pin("loot")
 	if chest == Vector2.ZERO:
@@ -80,7 +117,10 @@ func _build_chest() -> void:
 	(shape.shape as BoxShape3D).size = Vector3(1.3, 0.9, 0.8)
 	body.add_child(shape)
 	body.position = Vector3(chest.x, ground.stand(chest) + 0.45, chest.y)
-	_box(Vector3(1.3, 0.9, 0.8), Color(0.62, 0.44, 0.30), body)
+	if dressing != null:
+		_houses.stand("crate", "grey", body.position + Vector3.DOWN * 0.45, 0.2, 1.25)
+	else:
+		_box(Vector3(1.3, 0.9, 0.8), Color(0.62, 0.44, 0.30), body)
 	add_child(body)
 
 
@@ -106,26 +146,6 @@ func fall_asleep() -> void:
 	super()
 
 
-func _housed() -> void:
-	pass
-
-
-func _land_mesh() -> ArrayMesh:
-	return ground.ground_mesh()
-
-
-func _dress_land(_mi: MeshInstance3D) -> void:
-	_paint_ground = ShaderMaterial.new()   # nothing wears it
-
-
-func _dress_space(_mi: MeshInstance3D, _s: Dictionary) -> void:
-	pass
-
-
-func _dress_way(_mi: MeshInstance3D, _w: Dictionary) -> void:
-	pass
-
-
 ## Nobody here to talk to, and the water is The Divide's business.
 func _near() -> String:
 	return "chest" if Vector2(pip.position.x, pip.position.z).distance_to(chest) < CHEST_REACH else ""
@@ -137,7 +157,7 @@ func _use() -> void:
 
 
 func _called() -> String:
-	return "The Strand road, drawn plain"
+	return "The Strand road"
 
 
 func _hint_words() -> String:

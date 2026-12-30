@@ -63,6 +63,10 @@ func _init(town: TownGround, folder := KIT, more := {}) -> void:
 		var others := (JSON.parse_string(FileAccess.get_file_as_string(String(more["folder"]) + "kit.json")) as Dictionary)["models"] as Dictionary
 		for id: String in more["models"]:
 			_models[id] = (others[id] as Dictionary).merged({"block": true, "folder": more["folder"]})
+	if more.has("props"):   # another folder of things to stand about (assets/houses/road/), that no plot picks
+		var things := (JSON.parse_string(FileAccess.get_file_as_string(String(more["props"]) + "kit.json")) as Dictionary)["models"] as Dictionary
+		for id: String in things:
+			_models[id] = (things[id] as Dictionary).merged({"folder": more["props"]})
 	var picture := load(KIT + "plank_kit_base.png") as Texture2D
 	for skin: String in kit["skins"]:
 		var m := ShaderMaterial.new()
@@ -560,7 +564,7 @@ func _made(model: String, skin: String) -> Node3D:
 		var scene := (load(_file(model)) as PackedScene).instantiate()
 		var set_of: Array[Mesh] = []
 		for part: String in ["fill", "ink", "far"]:
-			set_of.append((scene.get_node(part) as MeshInstance3D).mesh)
+			set_of.append((scene.get_node(part) as MeshInstance3D).mesh if scene.get_node(part) is MeshInstance3D else ArrayMesh.new())   # nothing but leaves has no ink
 		if model.begins_with("cypress"):   # making its far one lost the whole trunk, and it popped in as he came near
 			set_of[2] = set_of[0]
 		_meshes[model] = set_of

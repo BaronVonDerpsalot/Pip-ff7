@@ -42,7 +42,7 @@ The Strand road has them (`strand_road.gd`, from its map's `clearings()`), excep
 - Pictures and checks of one clearing: `scratch/road_fights/in3d.tscn -- --only=1 --pics=/tmp/in3d`; `--end=ran` or `--end=lost` leaves it that way. The debug menu's fight: `scratch/road_fights/debug_here.tscn`. Toot, timed and checked: `scratch/road_fights/toot.tscn -- --only=1 --tap=perfect --pics=/tmp/toot` (or `good`, `miss`, `off`). Every show and shot, checked or in pictures: `shows.tscn` (its header has the names; `--short=1` for the short ones). What holds a fight up, frame by frame: `hitch.tscn`, with the shader cache off as its header says; run it alone.
 
 ## On the phone
-A `--only` build of Tidesend (`delivery.md`) also needs `'data/battle/*' 'data/battle/foes/*' 'data/battle/groups/*' 'assets/creatures/murk_blob/*' 'assets/combat/backdrops/marsh/*'`. Not yet tried in a build.
+A `--only` build of Tidesend (`delivery.md`) also needs `'data/battle/*' 'data/battle/foes/*' 'data/battle/groups/*' 'assets/creatures/murk_blob/*' 'assets/combat/backdrops/marsh/*' 'assets/houses/road/*'`. Not yet tried in a build.
 
 ## Probe
 ```

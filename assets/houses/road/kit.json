@@ -1,0 +1,15 @@
+{
+	"models": {
+		"fern": {"model": "fern", "prop": true, "box": [-0.83, 0.79, -0.55, 0.67], "tall": 0.66, "triangles": 192},
+		"toadstools": {"model": "toadstools", "prop": true, "box": [-0.49, 0.39, -0.63, 0.48], "tall": 0.54, "triangles": 480},
+		"wildflowers": {"model": "wildflowers", "prop": true, "box": [-0.36, 0.42, -0.24, 0.25], "tall": 0.69, "triangles": 280},
+		"fallen_log": {"model": "fallen_log", "prop": true, "box": [-2.59, 2.37, -0.67, 0.72], "tall": 1.33, "triangles": 938},
+		"boulder": {"model": "boulder", "prop": true, "box": [-0.91, 1.35, -0.86, 0.99], "tall": 0.97, "triangles": 254},
+		"cart_wreck": {"model": "cart_wreck", "prop": true, "box": [-1.34, 2.33, -0.81, 2.54], "tall": 1.68, "triangles": 1094},
+		"cart_wheel": {"model": "cart_wheel", "prop": true, "box": [-0.62, 0.6, -0.55, 0.55], "tall": 0.46, "triangles": 256},
+		"scarecrow": {"model": "scarecrow", "prop": true, "box": [-0.92, 0.92, -0.42, 0.42], "tall": 2.22, "triangles": 546},
+		"toll_bar": {"model": "toll_bar", "prop": true, "box": [-0.7, 0.39, -0.24, 0.45], "tall": 5.11, "triangles": 226},
+		"driftwood": {"model": "driftwood", "prop": true, "box": [-1.52, 1.51, -0.76, 0.73], "tall": 0.77, "triangles": 102},
+		"sign_board": {"model": "sign_board", "prop": true, "box": [-0.8, 0.86, -0.13, 0.24], "tall": 1.53, "triangles": 144}
+	}
+}

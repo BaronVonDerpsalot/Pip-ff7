@@ -31,6 +31,27 @@ func _town() -> TownGround:
 	return g
 
 
+# Plain until it is dressed: take these four out, and _stand_houses, and it wears Tidesend's look.
+func _earth() -> Array[String]:
+	return []
+
+
+func _housed() -> void:
+	pass
+
+
+func _land_mesh() -> ArrayMesh:
+	return ground.ground_mesh()
+
+
+func _dress_land(_mi: MeshInstance3D) -> void:
+	_paint_ground = ShaderMaterial.new()   # nothing wears it
+
+
+func _dress_space(_mi: MeshInstance3D, _s: Dictionary) -> void:
+	pass
+
+
 func _hill_stop() -> float:
 	return INF   # dunes are for running up
 

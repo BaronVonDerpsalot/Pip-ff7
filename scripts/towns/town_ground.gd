@@ -747,6 +747,37 @@ func painted(mesh: ArrayMesh) -> ArrayMesh:
 	return m
 
 
+## The floor of an open space of earth, in rings round its middle, painted as the ground is. Its rim goes down into the grass.
+func trodden(s: Dictionary) -> ArrayMesh:
+	var line: PackedVector2Array = s["line"]
+	var mid := Vector2.ZERO
+	for q in line:
+		mid += q / line.size()
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var idx := PackedInt32Array()
+	const RINGS: Array[float] = [1.03, 1.0, 0.9, 0.78, 0.6, 0.35, 0.0]
+	for r in RINGS.size():
+		for q in line:
+			var p := mid + (q - mid) * RINGS[r]   # level with what he walks on (space_mesh)
+			v.append(Vector3(p.x, LAND + (LIFT + 0.08 if r > 0 else -0.05), p.y))
+			n.append(Vector3.UP)
+			uv.append(Vector2(lane_at(p), 0.0))
+	for r in RINGS.size() - 1:
+		for i in line.size():
+			var a := r * line.size() + i
+			var b := r * line.size() + (i + 1) % line.size()
+			for k: int in [a, b, b + line.size(), a, b + line.size(), a + line.size()]:
+				idx.append(k)
+	var arrays := _arrays(v, n, PackedColorArray(), idx)
+	arrays[Mesh.ARRAY_COLOR] = null
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return m
+
+
 ## The water's surface at height 0, wherever there is any: UV.x is metres from the shore and UV.y the height of the bed under it.
 ## Beyond the drawn ground it is sea_mesh's.
 func water_mesh() -> ArrayMesh:

@@ -49,6 +49,17 @@ func _town() -> TownGround:
 
 func _raise() -> void:
 	await super()
+	await _grow_grass()
+	await _breath()
+	_build_sounds()
+	await _breath()
+	await _build_map()
+	await _breath()
+	if not gently:   # one built next door opens its own when Pip comes in
+		_open_air()
+
+
+func _grow_grass() -> void:
 	grass = TownGrass.new(ground)
 	add_child(grass)
 	if gently:
@@ -58,13 +69,6 @@ func _raise() -> void:
 				grass.tick(j["at"], 1500)
 	else:
 		grass.tick(Vector2(pip.position.x, pip.position.z), 250000)
-	await _breath()
-	_build_sounds()
-	await _breath()
-	await _build_map()
-	await _breath()
-	if not gently:   # one built next door opens its own when Pip comes in
-		_open_air()
 
 
 ## The minimap, and O or Start for the full map (review 153).
