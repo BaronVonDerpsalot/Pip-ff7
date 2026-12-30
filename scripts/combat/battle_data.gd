@@ -167,6 +167,10 @@ static func problems() -> Array[String]:
 		_check_group(id, _groups[id], out)
 	_check_list(_farts, "farts.json", ["id", "name", "cost", "target", "effect", "dmg", "help", "learned"],
 			FART_EFFECTS, FART_TARGETS, out)
+	for f: Dictionary in _farts:   # what FartRing can ask for, the last of it timed
+		var presses := String(f.get("combo", "")).split(" ")
+		if presses[-1] != "talk" or Array(presses).any(func(p: String) -> bool: return p not in ["left", "right", "up", "down", "talk", "fart", "cancel"]):
+			out.append("farts.json: %s has a combo that can't be pressed: \"%s\"" % [f.get("id", "?"), " ".join(presses)])
 	_check_list(_firefly, "firefly_moves.json", ["id", "name", "cost", "target", "effect", "help", "learned"],
 			FIREFLY_EFFECTS, FIREFLY_TARGETS, out)
 	for s: Dictionary in _statuses:

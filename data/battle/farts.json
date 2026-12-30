@@ -11,6 +11,7 @@
     26
    ],
    "learned": "start",
+   "combo": "down talk",
    "help": "A sharp little blast. Murk hates fresh air.",
    "unlock": {
     "region": "marsh",
@@ -29,6 +30,7 @@
     9
    ],
    "learned": "wickwater",
+   "combo": "left right down talk",
    "help": "Poison: it loses health as time passes. Strong enough to break a spell.",
    "unlock": {
     "region": "wickwater",
@@ -48,6 +50,7 @@
     6
    ],
    "learned": "marsh",
+   "combo": "up up talk",
    "help": "A startling squeak. Knocks its time gauge back, and stops it Charging.",
    "unlock": {
     "region": "marsh",
@@ -66,6 +69,7 @@
     0
    ],
    "learned": "tidesend",
+   "combo": "down down up talk",
    "help": "A bubble of gas around Pip. Halves the damage he takes for a while.",
    "unlock": {
     "region": "tidesend",
@@ -84,6 +88,7 @@
     0
    ],
    "learned": "tendwell",
+   "combo": "left right left right talk",
    "help": "A warm, drowsy waft. May send it to sleep. A Bonk wakes it with a bump.",
    "unlock": {
     "region": "tendwell",
@@ -102,6 +107,7 @@
     22
    ],
    "learned": "wickwater",
+   "combo": "left fart right fart talk",
    "help": "A rhythm fart. Press the button on the beat for a much bigger blast (x1.7). Rings reeds and wraith choirs like a bell.",
    "new_effect": "rhythm",
    "kind": "sound",
@@ -123,6 +129,7 @@
     12
    ],
    "learned": "tidesend",
+   "combo": "left up right down left talk",
    "help": "A low-tide fart. Washes every foe: strips Charging, shields and Poison, and exposes clingers. Hurts washy foes most.",
    "new_effect": "wash",
    "kind": "wash",
@@ -144,7 +151,8 @@
     7
    ],
    "learned": "tendwell",
-   "help": "A rich, warm cloud. Poison on every foe. Plants and fungus love it: it heals the plant ones.",
+   "combo": "up up down down left right left right cancel talk",
+   "help": "Poison on every foe. Plants and fungus love it: it heals them.",
    "new_effect": "spread_stink",
    "kind": "growth",
    "wants": "Needs 'spread_stink': Stinky on all foes at once. Heals plant- and fungus-tagged foes a little instead (Pip's farts help good things grow; here it helps the wrong ones). Until then it plays as an all-foes 'stink' fart.",

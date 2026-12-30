@@ -169,6 +169,32 @@ func _held_pose(sk: Skeleton3D, which: StringName, h: float) -> void:
 				_turn(sk, "upper_arm" + String(side[0]), Vector3.RIGHT, -34.0 * h)
 				_turn(sk, "forearm" + String(side[0]), Vector3.RIGHT, -56.0 * h)
 				_turn(sk, "forearm" + String(side[0]), Vector3.UP, -50.0 * float(side[1]) * h)
+		&"brolly":   # one hand up on the handle, the other out, ankles together
+			_turn(sk, "upper_arm.R", Vector3.BACK, -128.0 * h)
+			_turn(sk, "upper_arm.L", Vector3.BACK, 48.0 * h)
+			_turn(sk, "head", Vector3.BACK, 10.0 * sin(_t * 3.0) * h)
+			for side in [".L", ".R"]:
+				_turn(sk, "thigh" + side, Vector3.RIGHT, 12.0 * sin(_t * 3.0) * h)
+		&"cheese":   # chest out, arms wide, everybody in
+			_arms_out(sk, 66.0 * h)
+			_turn(sk, "spine", Vector3.RIGHT, -9.0 * h)
+			_turn(sk, "head", Vector3.BACK, 13.0 * h)
+		&"swan":   # both arms up round his head
+			_arms_out(sk, 118.0 * h)
+			_turn(sk, "head", Vector3.RIGHT, -10.0 * h)
+			_turn(sk, "forearm.L", Vector3.BACK, 34.0 * h)
+			_turn(sk, "forearm.R", Vector3.BACK, -34.0 * h)
+		&"leap":   # the splits, in the air
+			_arms_out(sk, 92.0 * h)
+			_turn(sk, "head", Vector3.RIGHT, -12.0 * h)
+			_turn(sk, "thigh.L", Vector3.RIGHT, -78.0 * h)
+			_turn(sk, "thigh.R", Vector3.RIGHT, 70.0 * h)
+		&"curtsy":   # down on one knee, bottom up, arms back
+			_drop(sk, 0.16 * h)
+			_turn(sk, "spine", Vector3.RIGHT, 38.0 * h)
+			_turn(sk, "head", Vector3.RIGHT, -20.0 * h)
+			_arms_out(sk, 74.0 * h)
+			_turn(sk, "thigh.R", Vector3.RIGHT, 40.0 * h)
 		&"tuba":   # bent over, playing something big
 			_turn(sk, "spine", Vector3.RIGHT, 14.0 * h)
 			_turn(sk, "head", Vector3.RIGHT, -12.0 * h)

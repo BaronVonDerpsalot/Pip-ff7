@@ -324,3 +324,54 @@ func test_the_fart_tap() -> void:
 		ring.queue_free()
 	check(got == ["perfect", "miss"], "one press counts, and none is a miss: %s" % [got])
 	check(BattleData.status("tap").has("what"), "the card that explains it")
+
+
+## What a fart asks for before its ring closes.
+func test_the_fart_combos() -> void:
+	Engine.time_scale = 1.0
+	await get_tree().process_frame
+	var long: Array = BattleData.farts().map(func(f: Dictionary) -> int: return String(f["combo"]).count(" "))
+	check(long.min() == 1 and long.max() == 9, "from two presses to ten: %s" % [long])
+	var ring := func(combo: String) -> FartRing:
+		var it := FartRing.new()
+		it.steps = FartRing.steps_of(combo)
+		get_tree().root.add_child(it)
+		it.set_process(false)
+		return it
+	var clean: FartRing = ring.call("left right talk")
+	clean._process(0.5)
+	check(not clean.closing() and clean._t == 0.0, "the ring waits for the combo")
+	for way: Vector2 in [Vector2(-0.4, 0.0), Vector2(-1.0, 0.1), Vector2(-0.8, 0.3), Vector2(0.1, 0.0), Vector2(0.9, 0.0)]:   # a stick, wobbles and all
+		clean.stick(way)
+	check(clean.closing() and clean.slips == 0, "the stick counts once each way")
+	clean._process(FartRing.MEETS)
+	clean.press(&"talk")
+	check(clean.grade == "perfect", "in and on time is %s" % clean.grade)
+	var slip: FartRing = ring.call("left right talk")
+	for what: StringName in [&"left", &"up", &"right"]:
+		slip.press(what)
+	slip._process(FartRing.MEETS)
+	slip.press(&"talk")
+	check(slip.slips == 1 and slip.grade == "good", "a slip is never perfect: %s" % slip.grade)
+	var late: FartRing = ring.call("left right talk")
+	late._process(late.left + 0.01)
+	check(late.grade == "miss", "too slow is a miss")
+	var turn: FartRing = ring.call("left up right down left talk")
+	for i in 80:   # once round and a bit, without letting go
+		turn.stick(Vector2.LEFT.rotated(TAU * 1.05 * i / 79.0))
+	check(turn.closing() and turn.slips == 0, "round in a circle does Tide-turner's (%d in, %d slips)" % [turn.at_step, turn.slips])
+	for it: FartRing in [clean, slip, late, turn]:
+		it.queue_free()
+
+
+func test_compost_takes_turns() -> void:
+	CompostShows.bag = []
+	for lap in 3:
+		var seen := {}
+		var last := CompostShows._last
+		for i in CompostShows.ALL.size():
+			var now := CompostShows.draw()
+			check(now != last, "%s twice running" % now)
+			last = now
+			seen[now] = true
+		check(seen.size() == CompostShows.ALL.size(), "all of them before any comes again: %s" % [seen.keys()])

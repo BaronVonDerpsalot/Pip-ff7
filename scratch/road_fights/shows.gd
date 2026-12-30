@@ -1,6 +1,6 @@
 extends "res://scratch/road_fights/hitch.gd"
 ## Every fart's show on the real road (FartShows): checks, and a sheet of pictures of each with `--pics=`. `--show=stink,squeak` picks some;
-## `--short=1` plays the short ones instead (farts only).
+## `--short=1` plays the short ones instead (farts only). `--compost=box` has that scene of Compost cloud's (CompostShows.ALL).
 ## `feed`, `limit`, `bonk`, `blow`, `start` and `last` are the rest of the fight's shots. `--tap=perfect` (or good, miss) times them. `--only=0` is the lone blob, 1 the three bloblings.
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 --resolution 640x360 res://scratch/road_fights/shows.tscn -- --show=stink --tap=perfect --pics=/tmp/shows
 
@@ -48,6 +48,8 @@ func _run() -> void:
 	GameState.set_flag("firefly_joined", true)
 	var f: Dictionary = road.foes[int(args.get("only", "1"))]
 	road.town.call("put_pip", (f["at"] as Vector2) + Vector2(1.0, 0.4))
+	for flag: String in _flags():
+		GameState.set_flag(flag, true)
 	var told := {}
 	for s: Dictionary in BattleData.statuses():
 		told[s["id"]] = true
@@ -68,9 +70,12 @@ func _run() -> void:
 	RenderingServer.render_loop_enabled = false
 	while ScreenChanger.busy or fight._busy:
 		await tree.process_frame
+	if args.has("compost"):
+		CompostShows.bag = [args["compost"]] as Array[String]
 	held = fight
 	while fight.menu != TurnFight.Menu.COMMANDS:
 		await tree.process_frame
+	await _played()
 	fight._busy = true
 	fight.menu = TurnFight.Menu.NONE
 	fight._show_menus()
@@ -119,8 +124,8 @@ func _run() -> void:
 		while Engine.time_scale < 1.0:   # slow motion runs on the real clock
 			await tree.process_frame
 		print("SHOW %s took %.1f s to watch" % [id, seconds])
-		if args.get("short", "") != "":
-			ok(seconds < 2.6, "%s: the short one is short" % id)
+		if args.get("short", "") != "" and id != "compost":   # which has none
+			ok(seconds < 3.2, "%s: the short one is short" % id)
 		if id == "last":
 			continue
 		if id == "limit":
@@ -147,6 +152,16 @@ func _run() -> void:
 	await stop(bad)
 
 
+## More flags for the fight to start with.
+func _flags() -> Array:
+	return []
+
+
+## For reel.gd: the fight is his now.
+func _played() -> void:
+	pass
+
+
 ## Runs `act`, tapping when it is time, and takes a picture every EVERY frames. Gives back the game seconds it took.
 func film(named: String, act: Callable) -> float:
 	var over := [false]
@@ -168,6 +183,8 @@ func film(named: String, act: Callable) -> float:
 			fight._waiting_for_a = false
 			fight._confirmed.emit()
 		var ring := fight._ring
+		if is_instance_valid(ring) and not ring.closing() and frame % 4 == 0:
+			ring.press(ring.steps[ring.at_step])
 		if is_instance_valid(ring) and ring.grade == "" and ring._t >= {"perfect": 0.75, "good": 0.62, "miss": 0.3}[tap]:
 			ring.tap()
 		if dir != "" and frame % EVERY == 0:

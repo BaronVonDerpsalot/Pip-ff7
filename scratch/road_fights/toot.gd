@@ -88,6 +88,8 @@ func _run() -> void:
 				fight._waiting_for_a = false
 				fight._confirmed.emit()
 			var ring := fight._ring
+			if is_instance_valid(ring) and not ring.closing() and tap != "off":
+				ring.press(ring.steps[ring.at_step])
 			if is_instance_valid(ring) and ring.grade == "" and ring._t >= {"perfect": 0.75, "good": 0.62, "miss": 0.3, "off": 9.0}[tap]:
 				var press := InputEventAction.new()
 				press.action = "talk"

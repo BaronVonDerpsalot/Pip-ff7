@@ -43,6 +43,8 @@ var buttons: Array[Dictionary] = [
 	{"action": DebugMenu.ACTION, "label": "Debug", "pos": Vector2(120, 260), "r": 62.0, "show": "debug"},
 ]
 
+static var _here: TouchControls
+
 var _stick_touch := -1
 var _stick_centre := STICK_HOME
 var _stick_vec := Vector2.ZERO
@@ -60,7 +62,21 @@ var _sprint := false
 var _debug := false          ## the debug menu is up: only its own buttons stay
 
 
+## Whether somebody is playing with these.
+static func in_use() -> bool:
+	return is_instance_valid(_here) and _here.visible
+
+
+## What is written on the button that does `action`.
+static func word_for(action: StringName) -> String:
+	for b in _here.buttons:
+		if b["action"] == action:
+			return b["label"]
+	return String(action).capitalize()
+
+
 func _ready() -> void:
+	_here = self
 	layer = 110
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_canvas = Control.new()
