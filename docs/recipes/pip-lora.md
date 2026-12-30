@@ -23,3 +23,8 @@ The set kept from 2026-12-30: project files `pip-lora/` (hsm). Trigger word: `p1
 
 ## Train it from a cloud thread (`colab.md` for the sign-in and tool)
 `colab new -s lora --gpu L4`, upload `pip-lora-set.zip` to `content/` and `tools/pip_lora/colab_run.py` to `content/colab_train.py`, then `exec` a short script that starts it with `nohup` and logs to `/content/train.log`. LoRAs land in `/content/output`: download them before `colab stop -s lora`. **Not yet run**: on 2026-12-30 Colab had no L4 free (HTTP 503).
+
+## Gotchas from the first runs (2026-12-30)
+- **No T4** (15 GB): fp16 gives `avr_loss=nan` from step 1; bf16 works but runs at 63 s a step (26 hours). Use L4 or A100.
+- **A cell keeps running after `colab exec` times out**: start the script with `colab exec -s lora --timeout 20`, then read `content/train.log` with `colab download`. Work started with `nohup` looks idle and Colab may remove the machine.
+- One GPU session at a time on this account, and big cards are often refused (HTTP 503).
