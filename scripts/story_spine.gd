@@ -263,7 +263,7 @@ static func probe() -> PackedStringArray:
 		var ch: String = q.get("chapter", "")
 		if ch != "" and chapter(ch).is_empty():
 			bad.append("quest %s sits in chapter '%s', which isn't in lines/story.txt" % [q["id"], ch])
-		if q.get("kind", "side") == "main" and ch == "":
+		if q.get("kind", "side") == "main" and ch == "" and q.get("town", "") == "":
 			bad.append("quest %s is main but names no chapter" % q["id"])
 	if not bad.is_empty():
 		return bad
@@ -273,7 +273,7 @@ static func probe() -> PackedStringArray:
 
 static func _check_known(chk: String) -> bool:
 	var c := chk.trim_prefix("!")
-	return c.split(":")[0] in ["flag", "item", "met", "talked", "woken", "npc", "visited", "quest", "wake_all", "ch", "canon"]
+	return c.split(":")[0] in ["flag", "item", "met", "talked", "woken", "npc", "visited", "quest", "wake_all", "ch", "canon", "town"]
 
 
 ## Plays the chapters in order on a fresh run: opens the first, finishes each chapter's quests (and sets its `done:`

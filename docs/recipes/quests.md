@@ -10,6 +10,7 @@ progress (a pause menu's Quests page). A trial: nothing shows until J or N is pr
   `quest:lost_tadpoles` or `wake_all:Marsh`. `QuestLog.refresh()` runs whenever `GameState` changes, so a quest
   usually needs no code. A step with an empty check is finished from code: `QuestLog.complete_step(id, step)`.
   A step id ending in `?` is optional. Done steps stay done even if their flag is cleared later.
+- **A town of Tidesend's quests** have `town:` and their own checks and strip: `in-trouble.md`.
 - **Npc flags** live in `GameState.npcs` (`set_npc_flag`, `get_npc_flag`, `npc_flags`). Villager sets `seen`
   (on screen hypnotised), `met` (Pip in talk range), `talked` (a count) and `woken` under `npc()`: its
   `npc_id`, else its node name in snake_case. Story ids follow the Story Room's snake_case flag ids

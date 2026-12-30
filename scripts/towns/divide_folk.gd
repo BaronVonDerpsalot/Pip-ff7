@@ -326,6 +326,7 @@ func _shop() -> void:
 	await town.call("_breath")
 	person("posy", PosyCart.WHO, posy.stops())
 	posy.stand()
+	trouble.add("posy", "posy_shouts", func() -> bool: return heard.has("posy_stuck"), posy.out, "divide_posy")
 
 
 ## Dilly pulls the rope: she is aboard while it moves, and then on whichever bank it stopped at.

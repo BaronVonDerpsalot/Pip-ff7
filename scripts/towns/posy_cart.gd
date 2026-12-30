@@ -11,9 +11,6 @@ const SUNK := Transform3D(Basis(Vector3(0, 0, 1), 0.13), Vector3(0, -0.98, 0))
 const ROOF := Vector3(-0.35, 1.36, 0.0)      ## where she stands while it is
 const BESIDE := Vector3(1.95, 0, 1.15)       ## and once it isn't
 const BUYER := Vector3(0.15, 0, 1.75)        ## where Pip stands to look along the shelf
-const SHOUT_FROM := 17.0                     ## metres
-const SHOUT_SECS := 2.6
-const SHOUT_GAP := 1.6
 ## What is out on show: item -> [where, how big, turned by]. Things to wear are as big as they are on Pip, times this.
 const SHELF := {
 	"tea_cosy": [Vector3(0.0, 0.91, 0.72), 0.17, 0.3], "saucepan_hat": [Vector3(0.52, 0.91, 0.74), 0.16, -0.5], "bow_tie": [Vector3(1.05, 1.02, 0.72), 0.2, 0.0],
@@ -26,9 +23,6 @@ var view: ShopView
 var _cart: Node3D
 var _mud: MeshInstance3D
 var _goods := {}
-var _line: Label3D
-var _shout := 0
-var _shout_t := 0.0
 var _chat := 0
 var _sound := AudioStreamPlayer3D.new()
 
@@ -61,7 +55,6 @@ func _ready() -> void:
 		_goods[id] = thing
 	_name_board()
 	_make_mud()
-	_line = folk.react._make_label()
 	add_child(_sound)
 	stand()
 
@@ -74,7 +67,7 @@ func out() -> bool:
 func stops() -> Array[Dictionary]:
 	var up := not out()
 	var at := to_global_at(ROOF if up else BESIDE)
-	return [{"at": at, "turn": rotation.y + (0.0 if up else -0.35), "clip": "wave" if up else TownFolk.STAND, "secs": 30.0}]
+	return [{"at": at, "turn": rotation.y + (0.0 if up else -0.35), "clip": "cheer" if up else TownFolk.STAND, "secs": 30.0}]
 
 
 func to_global_at(local: Vector3) -> Vector3:
@@ -94,6 +87,7 @@ func stand() -> void:
 	n["stop"] = 0
 	n["turn"] = s[0]["turn"]
 	n["clip"] = s[0]["clip"]
+	n["on"] = ""   # so that it is put on her
 	n["pos"] = s[0]["at"]
 	n["until"] = INF
 	(n["body"] as Node3D).position = s[0]["at"]
@@ -106,38 +100,6 @@ func stand() -> void:
 func stock_shelf() -> void:
 	for id: String in _goods:
 		(_goods[id] as Node3D).visible = not Shop.to_wear(id) or (not Shop.has_all(id) and not PipWear.trying.values().has(id))
-
-
-# --- Calling out to him --------------------------------------------------------------------------------------------------------------------
-
-## She shouts as he comes near, each thing once, and gives up until he comes by again.
-func _process(delta: float) -> void:
-	var off := folk._pip.global_position.distance_to(global_position)
-	if off > SHOUT_FROM * 1.4:
-		_shout = 0
-		_shout_t = 0.0
-	var all := _shouts()
-	if out() or folk.talking or folk.away or folk.quick or off > SHOUT_FROM or _shout >= all.size() or not folk.visible or bool(folk.town.get("held")):
-		_line.visible = false
-		return
-	_shout_t += delta
-	_line.visible = _shout_t < SHOUT_SECS
-	if _shout_t > SHOUT_SECS + SHOUT_GAP:
-		_shout_t = 0.0
-		_shout += 1
-		return
-	var n := folk.who("posy")
-	_line.text = all[_shout]
-	_line.global_position = (n["body"] as Node3D).global_position + Vector3.UP * (NpcReact._tall(n["body"]) + 0.6)
-
-
-static var _all_shouts := PackedStringArray()
-
-static func _shouts() -> PackedStringArray:
-	if _all_shouts.is_empty():
-		for l in DialogueBox.load_conversation("posy_shouts", LINES):
-			_all_shouts.append(l["text"])
-	return _all_shouts
 
 
 # --- Talking to her ------------------------------------------------------------------------------------------------------------------------

@@ -16,6 +16,7 @@ var shown: Array[String] = []
 var chosen := 0
 
 var _list: VBoxContainer
+var _scroll: ScrollContainer
 var _detail: VBoxContainer
 var _tracker: VBoxContainer
 var _woken_label: Label
@@ -71,10 +72,15 @@ func _ready() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 34)
 	page.add_child(body)
+	_scroll = ScrollContainer.new()   # he can take on as many as he likes
+	_scroll.custom_minimum_size.x = LIST_WIDTH
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	body.add_child(_scroll)
 	_list = VBoxContainer.new()
-	_list.custom_minimum_size.x = LIST_WIDTH
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 8)
-	body.add_child(_list)
+	_scroll.add_child(_list)
 	var rule := ColorRect.new()
 	rule.color = Color(GOLD, 0.35)
 	rule.custom_minimum_size.x = 2
@@ -161,23 +167,31 @@ func _fill_list() -> void:
 	_clear(_list)
 	var active := _active_main_first()
 	var done := QuestLog.done_quests()
-	_list.add_child(_label("Under way", 28, DIM))
-	if active.is_empty():
-		_list.add_child(_label("   Nothing yet", 30, DIM))
-	var heading := ""
-	for id in active:
-		var kind := StorySpine.kind_of(QuestLog.quest(id))
-		if kind != heading:
-			heading = kind
-			_list.add_child(_label("   Main" if kind == "main" else "   Side", 24, DIM))
-		_list.add_child(_list_row(id))
-	if not done.is_empty():
-		var gap := Control.new()
-		gap.custom_minimum_size.y = 10
-		_list.add_child(gap)
-		_list.add_child(_label("Done", 28, DIM))
-		for id in done:
-			_list.add_child(_list_row(id))
+	var on: Control
+	for part: Array in [["Main story", "main"], ["Helping out", "side"], ["Done", ""]]:
+		var ids: Array = done if part[1] == "" else active.filter(func(id: String) -> bool: return StorySpine.kind_of(QuestLog.quest(id)) == part[1])
+		if ids.is_empty() and part[1] == "":
+			continue
+		if _list.get_child_count() > 0:
+			var gap := Control.new()
+			gap.custom_minimum_size.y = 8
+			_list.add_child(gap)
+		_list.add_child(_label(part[0], 28, GOLD))
+		if ids.is_empty():
+			_list.add_child(_label("   Nothing just now" if part[1] == "main" else "   Nobody just now", 26, DIM))
+		for id: String in ids:
+			var row := _list_row(id)
+			_list.add_child(row)
+			if shown.find(id) == chosen:
+				on = row
+	if on != null:
+		_keep_in_sight.call_deferred(on)
+
+
+func _keep_in_sight(row: Control) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(row) and row.is_inside_tree():
+		_scroll.ensure_control_visible(row)
 
 
 func _list_row(id: String) -> PanelContainer:
@@ -232,6 +246,8 @@ func _fill_detail() -> void:
 		var step_done := QuestLog.is_step_done(id, step["id"])
 		# An optional step left undone on a finished quest isn't worth showing.
 		if finished and step["optional"] and not step_done:
+			continue
+		if q.get("later", "") == "hidden" and not step_done and step["id"] != current.get("id", ""):
 			continue
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 14)

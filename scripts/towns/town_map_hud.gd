@@ -6,6 +6,9 @@ extends WorldMapHud
 var town: Node3D              ## the district this is the map of (grey_town.gd)
 
 
+var strip := QuestStrip.new() ## what to do now, and what else he has taken on
+
+
 func setup_town(of: Node3D, id: String, named: String) -> void:
 	town = of
 	_pip = of.get("pip") as Node3D
@@ -16,6 +19,7 @@ func setup_town(of: Node3D, id: String, named: String) -> void:
 	data = TownMapData.of(of.get("ground") as TownGround, id, named, ways_out)
 	(data as TownMapData).town = of
 	_build_view([])
+	add_child(strip)
 	_apply_zoom()
 	_follow(true)
 	_turn_map(INF)
@@ -40,13 +44,25 @@ func _process(delta: float) -> void:
 		else:
 			remove_from_group(GROUP)
 	if on:
+		_hush()
 		_follow(false)
 		_turn_map(delta)
 		_tick -= delta
 		if _tick <= 0.0:
 			_tick = 0.35
 			view.markers = data.quest_markers()
+			var guide_ := (data as TownMapData)._guide()
+			if guide_ != null:
+				view.trail = guide_.trail
+				var now := guide_.lines()
+				strip.tell(now["text"], now["where"], now["others"], CORNER + MINI.y + WorldMapView.PLATE_DROP + 14.0 if view.visible else 18.0)
 			view.queue_redraw()
+
+
+## No slip of paper over a talk.
+func _hush() -> void:
+	var folk := town.get("folk") as TownFolk
+	strip.modulate.a = 0.0 if folk != null and (folk.talking or folk.away) else 1.0
 
 
 func _turn_map(delta: float) -> void:
