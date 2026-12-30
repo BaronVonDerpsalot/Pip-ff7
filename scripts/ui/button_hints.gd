@@ -18,6 +18,9 @@ const KEYS := {PICK: "Enter", BACK: "Esc", EXTRA: "Y", OTHER: "Shift", LOOK: "Dr
 const PADS := {PICK: JOY_BUTTON_A, BACK: JOY_BUTTON_B, EXTRA: JOY_BUTTON_Y, OTHER: JOY_BUTTON_X}
 ## The round buttons and their colours, by the letter on them; every other button is drawn as a key.
 const FACES := {"A": Color(0.36, 0.78, 0.36), "B": Color(0.9, 0.32, 0.28), "X": Color(0.25, 0.5, 0.92), "Y": Color(0.93, 0.7, 0.16)}
+## A pad lettered the Nintendo way (Nintendo, 8BitDo) has black buttons; these colour the letters.
+const NINTENDO_BLACK := Color(0.09, 0.085, 0.11)
+const NINTENDO_LETTERS := {"A": Color(0.42, 0.86, 0.4), "B": Color(1.0, 0.34, 0.3), "X": Color(1.0, 0.52, 0.76), "Y": Color(0.76, 0.62, 1.0)}
 const FONT_SIZE := 34
 
 ## Whether the pad was the last thing touched. GameMenu, an autoload, passes every event to `note`.
@@ -57,6 +60,11 @@ class Cap extends Control:
 		var ink := Color(0.08, 0.08, 0.15)
 		var middle := size * 0.5
 		if _round():
+			if GameSettings.nintendo_letters():  # a grey rim, or black is lost on a dark menu
+				draw_circle(middle, 25.0, Color(0.5, 0.49, 0.56), true, -1.0, true)
+				draw_circle(middle, 22.5, NINTENDO_BLACK, true, -1.0, true)
+				_word(word, NINTENDO_LETTERS[word])
+				return
 			draw_circle(middle, 25.0, ink, true, -1.0, true)
 			draw_circle(middle, 22.0, FACES[word], true, -1.0, true)
 			_word(word, Color.WHITE)
