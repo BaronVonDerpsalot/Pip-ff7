@@ -121,7 +121,7 @@ func test_real_quests_file() -> void:
 		for check_text: String in [q["starts"]] + q["steps"].map(func(s: Dictionary) -> String: return s["check"]):
 			if check_text != "":
 				var kind := check_text.split(":")[0]
-				check(kind in ["flag", "item", "met", "talked", "woken", "npc", "visited", "quest", "wake_all", "ch"],
+				check(kind in ["flag", "item", "met", "talked", "woken", "npc", "visited", "quest", "wake_all", "ch", "town"],
 						"quest %s has an unknown check %s" % [q["id"], check_text])
 	# The mole stands on a screen the game no longer leads to: out of the count until he is awake (old saves).
 	GameState.reset()

@@ -87,7 +87,7 @@ static func _load() -> void:
 			current = {}
 			if not in_villagers:
 				current = {"id": id, "title": id, "from": "", "area": "", "about": "", "starts": "", "done": "", "kind": "side",
-						"chapter": "",
+						"chapter": "", "town": "", "later": "",
 						"steps": [] as Array[Dictionary]}
 				_defs.append(current)
 				_by_id[id] = current
@@ -291,6 +291,8 @@ static func check_progress(check: String) -> Vector2i:
 			return Vector2i(1 if GameState.has_visited(check.substr(8)) else 0, 1)
 		"quest":
 			return Vector2i(1 if is_done(arg) else 0, 1)
+		"town":  # town:divide:has_drain+has_flood, what a town of Tidesend remembers (GameState.towns)
+			return _town_progress(arg, parts[2] if parts.size() > 2 else "")
 		"canon":  # canon:crate=all, she picked that answer; canon:crate, she picked any (Canon)
 			return Vector2i(1 if Canon.holds(arg) else 0, 1)
 		"ch":  # a story chapter from lines/story.txt: ch:<id> is open, ch:<id>_done is finished
@@ -300,6 +302,34 @@ static func check_progress(check: String) -> Vector2i:
 			return Vector2i(VillagerTracker.woken_count(area), maxi(VillagerTracker.total(area), 1))
 	push_warning("QuestLog: unknown check '%s'" % check)
 	return Vector2i(0, 1)
+
+
+## How many of `keys` a town remembers. "a+b" wants both and counts them; "a/b" is one that either will do for. A key is something
+## the town keeps ("drained") or a talk Pip has heard there ("dv_winch_empty").
+static func _town_progress(town: String, keys: String) -> Vector2i:
+	var kept: Dictionary = GameState.towns.get(town, {})
+	var heard: Dictionary = kept.get("heard", {})
+	var all := keys.split("+")
+	var have := 0
+	for one in all:
+		for key in one.split("/"):
+			if _truthy(kept.get(key)) or _truthy(heard.get(key)):
+				have += 1
+				break
+	return Vector2i(have, all.size())
+
+
+## The quests under way in one town of Tidesend, newest first.
+static func active_in(town: String) -> Array[String]:
+	return active_quests().filter(func(id: String) -> bool: return quest(id).get("town", "") == town)
+
+
+## A town is being started again from nothing: its quests go too.
+static func forget_town(town: String) -> void:
+	for q in quests():
+		if q["town"] == town:
+			_state.erase(q["id"])
+	events.changed.emit()
 
 
 static func _truthy(v: Variant) -> bool:

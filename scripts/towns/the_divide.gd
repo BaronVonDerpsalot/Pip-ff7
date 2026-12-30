@@ -381,6 +381,14 @@ func _check(only := "") -> void:
 		print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
 		get_tree().quit(1 if _bad > 0 else 0)
 		return
+	if only == "trouble":
+		await _settle()
+		folk.hurry()
+		await folk.trouble.check(_ok)
+		await guide.check(_ok)
+		print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
+		get_tree().quit(1 if _bad > 0 else 0)
+		return
 	if only != "folk":
 		await super(only)
 		return
