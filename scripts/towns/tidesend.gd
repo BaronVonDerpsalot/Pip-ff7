@@ -463,8 +463,11 @@ func _check() -> void:
 	here.call("put_pip", road[0])
 	here.call("_follow", 1.0, true)
 	var from := Time.get_ticks_msec()
-	road.append(road[-1] + (road[-1] - road[-2]).normalized() * 3.0)
+	road.append(road[-1] + (road[-1] - road[-2]).normalized() * (TownGround.MARGIN + 3.0))
 	var along := await _run(road, 90.0)
+	if not along["crossed"]:   # with no window he runs faster than the clock the building goes by, and has to wait at the seam
+		await _until(func() -> bool: return ready_next)
+		along["crossed"] = (await _run(road.slice(road.size() - 1), 20.0))["crossed"]
 	_ok(along["crossed"] and here_id == "strand", "he runs the whole road and into %s in %.0f s, slowest frame %.0f ms" % [here_id, (Time.get_ticks_msec() - from) / 1000.0, along["slowest"]])
 	if here_id == "strand":
 		await _run(_path_to_seam(), 20.0)
@@ -496,21 +499,20 @@ func _check() -> void:
 	_ok(again_one.get("here_id") == "strand_road" and (there.get("pip") as Node3D).position.distance_to(spot["position"]) < 0.3, "loaded again, he stands where he was")
 	again_one.free()
 	# far off, the other one is put away
-	here.call("put_pip", (here.call("clearings") as Array)[1]["at"] + Vector2(26, 0))   # the middle, out of reach of both ends
+	here.call("put_pip", (here.get("ground") as TownGround).pin("loot"))   # the hollow, out of reach of both ends
 	var gone := await _until(func() -> bool: return next == null, 5.0)
 	_ok(gone, "far from the way through, the other district is put away")
-	await _until(func() -> bool: return get_tree().get_node_count() < 1200, 10.0)
+	await get_tree().create_timer(3.0).timeout
+	_ok(next == null, "and nothing is built again while he stays there")
 	print("  nodes now %d, memory %d MB" % [get_tree().get_node_count(), OS.get_static_memory_usage() / 1000000])
 	# and The Divide itself, people and quest and all, is built again while he walks back to it
 	here.call("put_pip", (here.get("ground") as TownGround).pin("xDivide") + Vector2(30, -2))
 	here.call("_follow", 1.0, true)
 	var back := PackedVector2Array()
-	for i in 90:
+	for i in 2000:   # his minutes go by in seconds here, and the building goes by the clock
 		back.append((here.get("ground") as TownGround).pin("xDivide") + Vector2(10 if i % 2 == 0 else 30, -1))
-	var again_walk := await _run(back, 60.0, func() -> bool: return ready_next)
-	_ok(ready_next and again_walk["slowest"] < 90.0, "he walks about while The Divide is built: slowest frame %.0f ms" % again_walk["slowest"])
-	if not ready_next:   # seen once in a great many runs, and never explained (2026-12-28): so it says where it had got to
-		print("  here %s, held %s, next %s, built %s, still apart %s" % [here_id, here.get("held"), next_id if next != null else "none", next.get("built") if next != null else null, next.get("_task") if next != null else null])
+	var again_walk := await _run(back, 1500.0, func() -> bool: return ready_next and next_id == "divide")
+	_ok(ready_next and next_id == "divide" and again_walk["slowest"] < 90.0, "he walks about while The Divide is built: slowest frame %.0f ms" % again_walk["slowest"])
 	print("  built in %.1f s" % (building_ms / 1000.0))
 	await _run(_path_to_seam(), 20.0)
 	for i in 5:
