@@ -1,5 +1,7 @@
 # Recipe: RunPod kill switch and watchdog
 
+> **2026-12-30: the network volume `pip-ff7-comfy` is deleted** and the user is leaving RunPod. Its paintings, input pictures and 3D outputs are in project files `runpod-export-2026-12-30/` (zips plus `manifest.json`). Models were not copied; all were public downloads. What follows about the volume is history.
+
 So a pod never sits billing with nobody using it. Three parts: stopping is safe, a watchdog on the pod stops it by itself, and a kill switch any cloud thread can run. How pods are made and driven is in `comfyui.md`.
 
 ## Stopping is safe

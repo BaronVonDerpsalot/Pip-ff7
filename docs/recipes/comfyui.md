@@ -1,5 +1,7 @@
 # Recipe: ComfyUI on MimicPC and RunPod
 
+> **2026-12-30: the network volume `pip-ff7-comfy` is deleted** and the user is leaving RunPod. Its paintings, input pictures and 3D outputs are in project files `runpod-export-2026-12-30/` (zips plus `manifest.json`). Models were not copied; all were public downloads. What follows about the volume is history.
+
 Running ComfyUI on MimicPC (hosted GPU, the user's saved template) for depth maps, masks and style samples, driven from Claude in Chrome. What gets run there is in `screens-layering.md` ("Depth occlusion") and `style-browser.md`. Starting, extending and stopping the machine is the person's, since it costs money.
 
 ## Painting a screen on RunPod (2026-12-08)
