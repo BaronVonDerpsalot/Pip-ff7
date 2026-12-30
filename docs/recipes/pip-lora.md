@@ -17,3 +17,6 @@ The set kept from 2026-12-30: project files `pip-lora/` (hsm). Trigger word: `p1
 
 ## Gotchas
 - `-s` scripts print autoload errors ("Identifier not found: ScreenChanger", quest log `changed` on Nil): harmless here.
+
+## Train it on Colab (the user runs it; the user's plan from 2026-12-30, in place of RunPod)
+`tools/pip_lora/train_colab.ipynb`, opened at https://colab.research.google.com/github/BaronVonDerpsalot/Pip-ff7/blob/main/tools/pip_lora/train_colab.ipynb : kohya sd-scripts, FLUX.1 dev fp8, L4 (24 GB), 2000 steps, checkpoints and test pictures to Drive every 250, resumes if run again. No Hugging Face login (ungated fp8 copy). **Not yet run**: its time and unit cost are unmeasured.
