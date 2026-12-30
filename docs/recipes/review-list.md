@@ -144,3 +144,7 @@ the real run and save folder back. Settings and key choices are his own througho
   shows Pip on bare grass.
 - 2026-12-22: check which commit the PC's copy was on (`git log -1` there) before treating a note as current: one batch of
   notes was about a build several fixes old. To compare from the cloud, deepen the shallow clone first (`board-and-tools.md`).
+- 2026-12-30: a road fight pauses the game and runs on top of it, so a jump out of one, or one that ended behind the list, left the
+  next place paused: Pip in a T-pose, unable to move, with the list still working and no error logged. `ScreenChanger.go` now drops
+  the fight and unpauses, and the list holds the fight still while it is open (`RoadFight.hold`). Anything else that runs while the
+  game is paused needs the same. Check: `python3 tools/run_tests.py --probes jump`.

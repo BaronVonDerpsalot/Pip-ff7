@@ -122,7 +122,10 @@ func go(path: String, entry: StringName, just_this := -1) -> void:
 	var was := style
 	if just_this >= 0:
 		style = just_this as Style
+	RoadFight.hold(true)
 	await _fade_to(1.0)
+	RoadFight.drop()
+	get_tree().paused = false   # whatever stopped the last screen is gone with it: left on, Pip stands in a T-pose on the next
 	get_tree().change_scene_to_file(path)
 	await get_tree().scene_changed
 	await _fade_to(0.0)
