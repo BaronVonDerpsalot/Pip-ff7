@@ -489,7 +489,7 @@ func _catch(n: Dictionary, dead_on: bool) -> void:
 	piano.strike(along, n.hard > 0.7)
 	_hands[1 if right else 0].dip = 1.0
 	_hands[1 if right else 0].to = _hand_x(along, right)
-	_let_go(COLOURS[n.lane], dead_on)
+	_let_go(_lane_colour(n.lane), dead_on)
 	Feel.rumble(&"tick")
 	if band != null:
 		band.caught(n.lane, dead_on)
@@ -514,14 +514,14 @@ func _strike_murk(lane: int, dead_on: bool) -> void:
 	ball.height = ball.radius * 2.0
 	ball.radial_segments = 12
 	ball.rings = 6
-	var bolt := _part(self, ball, from, _glow(COLOURS[lane].lightened(0.35)))
+	var bolt := _part(self, ball, from, _glow(_lane_colour(lane).lightened(0.35)))
 	var tw := bolt.create_tween()
 	tw.tween_method(func(k: float) -> void: bolt.position = from.lerp(to, k) + Vector3(0, 1.1 * sin(k * PI), 0), 0.0, 1.0, 0.34)
 	tw.tween_callback(func() -> void:
-		_burst(to, COLOURS[lane], 26 if great else 9, 5.0 if great else 2.6, 0.09)
+		_burst(to, _lane_colour(lane), 26 if great else 9, 5.0 if great else 2.6, 0.09)
 		bolt.queue_free())
 	if great:
-		_shockwave(PIANO_AT + Vector3(0, 0.08, 0), COLOURS[lane], 7.0, 0.6)
+		_shockwave(PIANO_AT + Vector3(0, 0.08, 0), _lane_colour(lane), 7.0, 0.6)
 		if band == null:
 			_popup_flat("%d in a row!" % combo, Vector2(960, 640), GOLD, 1.1)
 		elif combo % 32 == 0:   # up under the band, clear of his face
@@ -1116,15 +1116,15 @@ func _draw_hud() -> void:
 	for lane in 8:
 		var f: float = _flash[lane]
 		var at := lane_at(lane)
-		var tint := COLOURS[lane].lerp(Color.WHITE, 0.5 * f)
+		var tint := _lane_colour(lane).lerp(Color.WHITE, 0.5 * f)
 		if band != null and band.hurt(lane) > 0.0:   # a miss shakes its place red
 			at += band.shake_of(lane)
 			tint = tint.lerp(Color("ff4d3d"), band.hurt(lane))
 			_hud.draw_circle(at, 58.0, Color(Color("ff4d3d"), 0.4 * band.hurt(lane) * shown))
 		if _on_beat > 0.0:   # the row breathes with the song, so the beat can be seen as well as heard
-			_hud.draw_arc(at, 50.0 + 6.0 * _on_beat, 0, TAU, 40, Color(COLOURS[lane], 0.3 * _on_beat * shown), 2.5, true)
+			_hud.draw_arc(at, 50.0 + 6.0 * _on_beat, 0, TAU, 40, Color(_lane_colour(lane), 0.3 * _on_beat * shown), 2.5, true)
 		if f > 0.0:
-			_hud.draw_circle(at, 50.0 + 18.0 * f, Color(COLOURS[lane], 0.3 * f * shown))
+			_hud.draw_circle(at, 50.0 + 18.0 * f, Color(_lane_colour(lane), 0.3 * f * shown))
 		_draw_mark(lane, at, 40.0 + 5.0 * f, Color(tint, (0.5 + 0.5 * f) * shown), false)
 	if band != null:
 		band.draw_band(shown)
@@ -1145,7 +1145,7 @@ func _draw_hud() -> void:
 		if k < 0.0 or n.gone > 0.7:
 			continue
 		var goal := lane_at(n.lane)
-		var colour := COLOURS[n.lane]
+		var colour := _lane_colour(n.lane)
 		if n.state == "hit":   # a ring opens where it landed
 			var a: float = 1.0 - clampf(n.gone / 0.5, 0.0, 1.0)
 			_hud.draw_arc(goal, 44.0 + (90.0 if n.get("dead_on", false) else 50.0) * (1.0 - a * a), 0, TAU, 48, Color(colour.lightened(0.35), a * shown), 5.0 * a + 1.0, true)
@@ -1168,6 +1168,18 @@ static func lane_at(lane: int) -> Vector2:
 	return PADS[lane / 4] + SPOTS[lane % 4]
 
 
+## Whether this lane is drawn as a black button of a Nintendo-lettered pad.
+func _black_button(lane: int) -> bool:
+	return lane >= 4 and _pad and GameSettings.nintendo_letters()
+
+
+## The lane's colour: on a black button, the colour of its letter.
+func _lane_colour(lane: int) -> Color:
+	if _black_button(lane):
+		return ButtonHints.NINTENDO_LETTERS[GameSettings.pad_button_name(BUTTONS[lane - 4][1])]
+	return COLOURS[lane]
+
+
 ## An arrow, or a round button with its letter. `solid` for a note on its way, an outline for its place in the row.
 func _draw_mark(lane: int, at: Vector2, size: float, colour: Color, solid: bool) -> void:
 	var ink := Color(0.07, 0.06, 0.16, colour.a)
@@ -1182,11 +1194,13 @@ func _draw_mark(lane: int, at: Vector2, size: float, colour: Color, solid: bool)
 		pts.append(pts[1])
 		_hud.draw_polyline(pts, ink if solid else colour, maxf(size * 0.1, 1.5), true)
 		return
-	if solid:
-		_hud.draw_circle(at, size * 0.95, colour, true, -1.0, true)
-	_hud.draw_arc(at, size * 0.95, 0, TAU, 40, ink if solid else colour, maxf(size * 0.1, 1.5), true)
+	var black := _black_button(lane)
+	if solid or black:
+		var fill := Color(ButtonHints.NINTENDO_BLACK, colour.a) if black else colour
+		_hud.draw_circle(at, size * 0.95, fill, true, -1.0, true)
+	_hud.draw_arc(at, size * 0.95, 0, TAU, 40, ink if solid and not black else colour, maxf(size * 0.1, 1.5), true)
 	if size > 14.0:
 		var letter := GameSettings.pad_button_name(BUTTONS[lane - 4][1]) if _pad else GameSettings.binding_name(BUTTONS[lane - 4][0], false).get_slice(" / ", 0)
 		var points := int(size * 1.15)
 		var wide := _font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
-		_hud.draw_string(_font, at + Vector2(-wide * 0.5, points * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, points, ink if solid else colour)
+		_hud.draw_string(_font, at + Vector2(-wide * 0.5, points * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, points, ink if solid and not black else colour)
