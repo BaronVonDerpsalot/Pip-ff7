@@ -2,15 +2,15 @@
 	"no": 276,
 	"who": "me",
 	"ask": "fights",
-	"hint": "the slow motion before the blow, which shows are funny, and the short ones after the first",
+	"hint": "which combos are too easy or too hard, and which of the odd compost scenes made you laugh",
 	"stop": "road",
 	"title": "Every fart is a show",
 	"look": [
-		"New: everything goes slow for the punchline while the ring closes, then faster than life for the blow. Slow enough, fast enough? Is the ring still easy to time?",
-		"Touch the blob ahead, press Y for the fight notes and go to the bottom: \"Farts, to look at\" plays any of them free, even ones Pip hasn't learnt.",
-		"Which make you laugh, and which fall flat?",
-		"In a fight, each fart plays in full once and is about 2 seconds after that. Use the same one twice: is the short one enough?",
-		"You never got a blob to chunder: fart on the same one two or three times and it should now."
+		"Pip knows every fart in this fight, they cost nothing and the blobs last, so pick them from the Fart menu as you would in the game. The first time each one plays its whole show, up to 8 seconds; after that it's the short one.",
+		"Last time he only knew Toot in the road fights, and Toot's whole show is under 3 seconds. That's why you never saw a long one.",
+		"Each fart now has its own button combo, from two presses for Toot to ten for Compost cloud. The buttons show under the fart's name in the menu too. Press them in order, then the last one as the ring closes. Which are too easy, which are too hard?",
+		"Compost cloud has five odd scenes that take turns. Use it five times to see them all: which are funny, which fall flat?",
+		"Options, \"Timing a fart\": more time for the combos, just the ring, or nothing at all."
 	],
 	"card": "THE-390",
 	"added": "2026-12-29",
@@ -25,8 +25,16 @@
 		],
 		"heading": 1.91,
 		"flags": {
-			"firefly_joined": true
+			"firefly_joined": true,
+			"fart_stink": true,
+			"fart_squeak": true,
+			"fart_bubble": true,
+			"fart_snooze": true,
+			"fart_rhythm": true,
+			"fart_tide_turner": true,
+			"fart_compost": true,
+			"battle_free_farts": true
 		}
 	},
-	"rev": 3
+	"rev": 4
 }

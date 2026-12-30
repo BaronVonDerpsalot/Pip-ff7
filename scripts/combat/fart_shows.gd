@@ -3,7 +3,8 @@ extends RefCounted
 ## Every fart as a quick scene from a film, on a road (docs/recipes/road-fights.md, "Farts as a show"): black bars, cuts, a hold
 ## with the timed tap (FartRing), the cloud, and a last shot of whoever it was for. TurnFight calls `play`, does the fart's
 ## damage and statuses in that last shot, and then `curtain`. A new one is a function here, a line in `play` and one in SHORT.
-## The whole of it plays the first time in each fight; after that it is the short one, cut in at the punchline (`_short`).
+## The whole of it plays the first time in each fight; after that it is the short one, cut in at the punchline (`_short`). Only
+## Compost cloud is whole every time, because it is a different scene every time (CompostShows).
 ##
 ## Everybody still moves about the flat resting screen (BattleStage), so where Pip goes is in its pixels; where the camera goes
 ## is in the world, mostly by `BattleStage.by`: metres towards the other one, out to the near side, and up.
@@ -38,7 +39,6 @@ const SHORT := {
 	"snooze": {"at": 1.0, "out": 0.1, "hold": &"cradle", "mood": &"happy", "cam": [-0.2, 3.0, 0.5, 0.5], "cloud": [0.7, 0.8, 0.42, 0.78, 0.7], "flat": 0.0},
 	"rhythm": {"at": 1.5, "out": 0.15, "hold": &"tuba", "mood": &"puffed", "cam": [1.6, 1.2, 0.3, 0.55], "cloud": [0.95, 0.6, 0.42, 0.55, 0.7], "flat": -0.55},
 	"tide_turner": {"at": 1.9, "out": 0.2, "hold": &"handstand", "mood": &"puffed", "cam": [1.5, 1.3, 0.2, 0.6], "cloud": [1.1, 0.7, 0.85, 0.7, 0.7], "flat": -0.4},
-	"compost": {"at": 2.1, "out": 0.45, "hold": &"read_cocked", "mood": &"cheeky", "cam": [], "cloud": [1.1, 0.9, 0.2, 0.5, 0.7], "flat": -0.3},
 }
 ## The hold is in slow motion and the fart comes out of it faster than life: how fast the world goes in each, and for how long the second.
 const HOLD := 0.18
@@ -50,6 +50,8 @@ const BAR := 118.0           ## the black bars, in pixels
 var on := false              ## a show is playing
 var seen := {}               ## the farts whose whole show has played in this fight
 var brief := false           ## this one is the short one
+var combo := "talk"          ## the buttons of the one that is playing (farts.json)
+var _compost: CompostShows   ## that one has a scene for every day of the week
 var hers := false            ## and it has Firefly in it. In any other shot she is out of the way (TurnFight._process)
 var _f: TurnFight
 var _stage: BattleStage
@@ -64,6 +66,7 @@ func _init(fight: TurnFight, stage: BattleStage) -> void:
 	_f = fight
 	_stage = stage
 	_pose = fight._pip_live.fight_pose()
+	_compost = CompostShows.new(self, fight, stage, _pose)
 	for i in 2:
 		var bar := ColorRect.new()
 		bar.color = Color.BLACK
@@ -99,7 +102,7 @@ func play(id: String, t: BattleFoe, all: Array[BattleFoe], power: bool) -> Strin
 		"tide_turner":
 			return await _tide(all, power)
 		"compost":
-			return await _compost(all, power)
+			return await _compost.play(all, power)
 	return await _toot(t if t != null else all[0], power)
 
 
@@ -119,6 +122,7 @@ func curtain() -> void:
 		return
 	while _f._bursting > 0:
 		await _f._pause(0.05)
+	_compost.tidy()
 	_stage.home(0.3 if brief else 0.5)
 	_bar_to(0.0, 0.2 if brief else 0.35)
 	brief = false
@@ -207,15 +211,16 @@ func _face(mood: StringName, seconds: float) -> void:
 
 ## The ring closes on him, wherever he is seen; back comes how the tap went.
 func _tap(up := 0.55) -> String:
-	_hold_breath(FartRing.MEETS)
-	var grade: String = await _f._timed_tap(func() -> Vector2: return _stage.seen(_pip_mid(up)))
+	var presses := combo.count(" ") if int(GameSettings.value("fart_tap")) < 2 else 0
+	_hold_breath(FartRing.MEETS + 0.3 * presses)
+	var grade: String = await _f._timed_tap(func() -> Vector2: return _stage.seen(_pip_mid(up)), combo)
 	_breathe_out(grade)
 	return grade
 
 
 ## Everything slows right down but the camera, which goes on closing in, and the music sinks away. `_breathe_out` ends it.
 func _hold_breath(seconds: float) -> void:
-	Feel.slow(HOLD, 6.0, 0.16)
+	Feel.slow(HOLD, 15.0, 0.16)   # longer than the longest combo with the most time
 	if _breath != null:
 		_breath.kill()
 	_breath = _f.create_tween().set_parallel().set_ignore_time_scale()
@@ -223,7 +228,7 @@ func _hold_breath(seconds: float) -> void:
 	_breath.tween_property(_pose, "gather", 1.0, seconds).set_trans(Tween.TRANS_SINE)
 	_breath.tween_method(func(_k: float) -> void:
 		if is_instance_valid(Music._instance):
-			Music._instance.hush(-16.0), 0.0, 1.0, seconds + 0.4)   # it comes back by itself once nobody asks
+			Music._instance.hush(-16.0), 0.0, 1.0, 15.0)   # it comes back by itself once nobody asks
 
 
 ## And lets go: faster than life for a moment, then as it was. A poor one gets no such thing.
@@ -568,51 +573,6 @@ func _tide(all: Array[BattleFoe], power: bool) -> String:
 	return grade
 
 
-## Compost cloud: he sits down with a good book. The camera doesn't move. Nor, much, does he.
-func _compost(all: Array[BattleFoe], power: bool) -> String:
-	var mid := _middle(all)
-	var spot := _stage.px_of(_stage.by(mid, HOME, 2.1, 0.45, 0.0))
-	_f._end_announce()
-	var fwd := (_stage.by(spot, HOME, 0.55, 0.85, 0.0) - _stage.on_ground(spot)).normalized()
-	var from := _stage.on_ground(spot) + fwd * 2.9 + Vector3.UP * 0.55
-	_stage.shot(from, _stage.on_ground(spot) + Vector3.UP * 0.45 - fwd * 0.4, 40.0)
-	await _go(spot, 1.0, "walk")
-	# Three-quarters on, so there is no missing that he has sat down.
-	fwd = fwd.rotated(Vector3.UP, 0.75)
-	_f._pip_heading = Vector2(fwd.x, fwd.z)
-	_f._pip_live.rest = PipLive3D.Rest.SIT
-	await _wait(0.8)
-	_pose.hold = &"read"
-	_open_book(_stage.on_ground(spot), fwd)
-	_face(&"neutral", 2.0)
-	await _wait(0.8)
-	_pose.play(&"page")
-	await _wait(0.6)
-	_pose.hold = &"read_cocked"
-	_face(&"cheeky", 1.4)
-	var grade := await _tap(0.35)
-	_let_go("compost", grade, power, _stage.on_ground(mid) + Vector3.UP * 0.6, 1.1, 1.3, 0.2, 0.5)
-	_face(&"neutral", 2.0)
-	await _wait(0.5)
-	_pose.hold = &"read"
-	await _wait(0.35)
-	_pose.play(&"page")   # not a flicker
-	await _wait(0.55)
-	reaction_all(all)
-	_stage.book.visible = false
-	_pose.hold = &""
-	_f._pip_live.rest = PipLive3D.Rest.STAND
-	_going = _f.create_tween()
-	_going.tween_interval(0.4)
-	_going.tween_callback(func() -> void:
-		_f._pip_heading = _way(_pip(), HOME)
-		_f._pip_gait = "walk")
-	_going.tween_property(_f._pip_sprite, "position", HOME, 0.9)
-	_going.tween_callback(_at_home)
-	_flat(grade, -0.3)
-	return grade
-
-
 ## Any of them again in the same fight: he is there already, in the pose it is all about, and the ring is closing.
 func _short(id: String, t: BattleFoe, all: Array[BattleFoe], power: bool) -> String:
 	var s: Dictionary = SHORT.get(id, SHORT["toot"])
@@ -638,13 +598,6 @@ func _short(id: String, t: BattleFoe, all: Array[BattleFoe], power: bool) -> Str
 		"bubble":
 			_stage.shot(_stage.by(HOME, to_foes, 1.5, 1.6, 0.35), _pip_mid(0.65), 46.0)
 			_stage.shot(_stage.by(HOME, to_foes, 1.7, 2.0, 0.45), _pip_mid(0.8), 48.0, 1.6)
-		"compost":
-			var fwd := (_stage.by(spot, HOME, 0.55, 0.85, 0.0) - ground).normalized()
-			_stage.shot(ground + fwd * 2.6 + Vector3.UP * 0.55, ground + Vector3.UP * 0.45 - fwd * 0.4, 40.0)
-			fwd = fwd.rotated(Vector3.UP, 0.75)
-			_f._pip_heading = Vector2(fwd.x, fwd.z)
-			_f._pip_live.rest = PipLive3D.Rest.SIT
-			_open_book(ground, fwd)
 		"tide_turner":
 			_stage.tumble(_f._pip_sprite, -PI)
 			_stage.lift(0.12, _f._pip_sprite)
@@ -661,7 +614,7 @@ func _short(id: String, t: BattleFoe, all: Array[BattleFoe], power: bool) -> Str
 	await _wait(0.2)   # to see where he is, before there is a ring to watch
 	if spin == null:
 		_f._pip_live.turn_speed = turn_speed
-	var grade := await _tap(0.35 if id == "compost" else 0.5)
+	var grade := await _tap(0.5)
 	_f._end_announce()
 	var cloud: Array = s["cloud"]
 	var at := _chest(t) if t != null else _pip_mid(1.2) if id == "bubble" else _stage.on_ground(to_foes) + Vector3.UP * 0.4
@@ -681,7 +634,6 @@ func _short(id: String, t: BattleFoe, all: Array[BattleFoe], power: bool) -> Str
 		reaction(t, 0.9)
 	else:
 		reaction_all(all, 0.9)
-	_stage.book.visible = false
 	_at_home()
 	_flat(grade, s["flat"])
 	if id == "tide_turner" and grade != "miss":
@@ -699,15 +651,6 @@ func _quick_bubble(grade: String) -> void:
 	await up.finished
 	_f._bubble_big = 1.0
 	_at_home()
-
-
-## The book, open in front of him where he sits.
-func _open_book(ground: Vector3, fwd: Vector3) -> void:
-	var book := _stage.book
-	book.position = ground + fwd * 0.33 + Vector3.UP * 0.42
-	book.rotation = Vector3(0.0, atan2(-fwd.x, -fwd.z), 0.0)
-	book.rotate_object_local(Vector3.RIGHT, -0.3)
-	book.visible = true
 
 
 # --- Not from the list ---------------------------------------------------------------------------------------------------

@@ -32,6 +32,7 @@ var film := 0.0              ## 0 at the resting camera (and `push`) to 1 in a s
 var sway := 0.0              ## degrees a shot rocks from side to side
 var bubble: MeshInstance3D   ## Bubble guff's, round Pip
 var book: Node3D             ## Compost cloud's
+var props := {}              ## and the rest of its things: name -> Node3D (CompostShows)
 var _now := {"from": Vector3.ZERO, "look": Vector3.FORWARD, "fov": FOV}   ## the shot there is
 var _filming: Tween
 var squeeze := 0.0           ## 0 to 1: how far the shot has closed in while everybody holds their breath
@@ -64,6 +65,10 @@ func _init(place: Dictionary) -> void:
 	add_child(bubble)
 	book = _make_book()
 	add_child(book)
+	for id in CompostShows.PROPS:
+		props[id] = CompostShows.make(id)
+		add_child(props[id])
+		(props[id] as Node3D).visible = false
 	bubble.visible = false
 	book.visible = false
 
@@ -265,6 +270,9 @@ func warm() -> void:
 	bubble.scale = Vector3.ONE
 	bubble.visible = true
 	book.visible = true
+	for prop: Node3D in props.values():
+		prop.position = middle
+		prop.visible = true
 	film = 1.0
 	for i in 8:
 		var way := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 8.0)
@@ -274,6 +282,8 @@ func warm() -> void:
 	film = 0.0
 	bubble.visible = false
 	book.visible = false
+	for prop: Node3D in props.values():
+		prop.visible = false
 	for thing in tried:
 		thing.queue_free()
 

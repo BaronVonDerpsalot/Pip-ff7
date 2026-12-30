@@ -162,6 +162,7 @@ var _hints: ButtonHints
 var _waiting_tag: Label
 var _help: BattleWindow
 var _help_text: Label
+var _combo: Node2D            ## the buttons of the fart the cursor is on
 var _pointer: Label
 var _foe_win: BattleWindow
 var _party_win: BattleWindow
@@ -222,6 +223,9 @@ func _ready() -> void:
 		f.at = slots[i]
 		f.draw_scale = float(f.data["size"]["scale"]) * float(FOE_CROWD[ids.size()])
 		f.atb = randf_range(0.05, 0.4)
+		if GameState.get_flag(FREE_FARTS):
+			f.max_hp *= 6
+			f.hp = f.max_hp
 		foes.append(f)
 	if Combat.first == "pip":
 		pip_atb = 1.0
@@ -433,9 +437,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_confirmed.emit()
 		return
-	if is_instance_valid(_ring) and _ring.grade == "" and event.is_action_pressed("talk"):
+	if is_instance_valid(_ring):   # every press is the combo's while it is up, and for a moment after
 		get_viewport().set_input_as_handled()
-		_ring.tap()
+		_ring.feed(event)
 		return
 	if over or Combat.autopilot:
 		return
@@ -747,11 +751,15 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 	var mode := String(f["target"])
 	if mode == "one" and t == null:
 		return
-	pip_fp -= int(f["cost"])
+	if GameState.get_flag(FREE_FARTS):
+		pip_hp = pip_max
+	else:
+		pip_fp -= int(f["cost"])
 	var id: String = f["id"]
-	var brief := _stage != null and _shows.seen.has(id) and not _show_full
+	var brief := _stage != null and _shows.seen.has(id) and not _show_full and id != "compost"
 	if _stage != null:
 		_shows.brief = brief
+		_shows.combo = String(f.get("combo", "talk"))
 	await _announce(f["name"], 0.0 if brief else 0.45)
 	var effect := String(f["effect"])
 	var power := power_up and effect != "bubble"
@@ -803,8 +811,9 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 	_end_announce()
 
 
-## The ring closes on the spot `where` gives (a Callable, as the camera moves) and the player taps. The setting widens it or does without; a fight that plays itself is always "good".
-func _timed_tap(where: Callable) -> String:
+## The ring closes on the spot `where` gives (a Callable, as the camera moves) and the player taps. `combo` is what to press before it closes
+## (FartRing). The setting gives more time, leaves the combo out or does without all of it; a fight that plays itself is always "good".
+func _timed_tap(where: Callable, combo := "talk") -> String:
 	var setting := int(GameSettings.value("fart_tap"))
 	if setting == 2:
 		await get_tree().create_timer(0.5, true, false, true).timeout
@@ -812,6 +821,8 @@ func _timed_tap(where: Callable) -> String:
 	_ring = FartRing.new()
 	_ring.where = where
 	_ring.wide = setting == 1
+	if setting != 3 and not Combat.autopilot:
+		_ring.steps = FartRing.steps_of(combo)
 	_ring.auto = "good" if Combat.autopilot else ""
 	_ring.position = where.call()
 	_ui.add_child(_ring)
@@ -2091,6 +2102,8 @@ const CAN_HAPPEN: Array[String] = ["murky", "stinky", "sleepy", "hypno", "swelli
 		"slow", "stopped", "bubble", "protect", "haste", "regen", "power", "limit"]
 
 
+## A review item's flag: farts cost nothing, Pip stays well and the foes last, to see every show in one fight.
+const FREE_FARTS := "battle_free_farts"
 const SHOW := "show_"   ## before a fart's id: play it now, known or not, for nothing
 
 
@@ -2256,6 +2269,7 @@ func _flash_help(line: String) -> void:
 
 ## Shows whichever windows the menu state calls for, with the cursor and the help line.
 func _show_menus() -> void:
+	_show_combo("")
 	var picking_from_list := menu == Menu.FARTS or menu == Menu.ITEMS or menu == Menu.FIREFLY
 	var pip_window := menu == Menu.COMMANDS or menu == Menu.FARTS   # the items' names are long: their list takes its room
 	_cmd_win.visible = pip_window or (menu == Menu.TARGET and false)
@@ -2354,13 +2368,30 @@ func _show_menus() -> void:
 	_cursor.reparent(_list_win, false)
 	_cursor.lay(Rect2(26, 14 + (sub_cursor - list_top) * ROW, _list_win.size.x - 40.0, ROW - 6.0))
 	_help_text.text = rows[sub_cursor]["help"]
+	if menu == Menu.FARTS:
+		_show_combo(String(rows[sub_cursor].get("combo", "")))
 	if rows.size() > LIST_ROWS:
 		_help_text.text += "   (%d/%d)" % [sub_cursor + 1, rows.size()]
+
+
+## The buttons of the fart the cursor is on, under its help, so they can be learnt before they are wanted. "" takes them away.
+func _show_combo(combo: String) -> void:
+	if _combo != null:
+		_combo.queue_free()
+		_combo = null
+	if combo == "" or _stage == null or int(GameSettings.value("fart_tap")) >= 2:
+		return
+	_combo = FartRing.picture_of(combo)
+	_combo.position = Vector2(960, 152)
+	_combo.scale = Vector2.ONE * 0.8
+	_ui.add_child(_combo)
 
 
 ## Keeps the windows' numbers, gauges and status words up to date.
 func _refresh() -> void:
 	_help.visible = menu != Menu.NONE and not _banner.visible   # they share a place
+	if _combo != null:
+		_combo.visible = _help.visible
 	_hp_text.text = "%d/%d" % [pip_hp, pip_max]
 	_fp_text.text = "%d/%d" % [pip_fp, fp_max]
 	_hp_bar.fraction = float(pip_hp) / pip_max

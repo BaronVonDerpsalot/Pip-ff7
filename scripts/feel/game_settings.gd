@@ -32,11 +32,12 @@ const PACE_HELP: Array[String] = [
 ]
 
 ## How close to the ring a fart's tap has to be (FartRing), and what each choice means.
-const FART_TAP_NAMES: Array[String] = ["Normal", "Roomier", "Off"]
+const FART_TAP_NAMES: Array[String] = ["Combo", "Combo, more time", "Off", "Just the ring"]
 const FART_TAP_HELP: Array[String] = [
-	"Press Talk as the ring closes on Pip, for a bigger fart. Too early or too late and it's a sad one.",
-	"The same, with a good deal more room either side.",
-	"No ring. Every fart is a decent, honest fart.",
+	"Each fart has its own buttons to press, then Talk as the ring closes on Pip. The posher the fart, the longer the list.",
+	"The same, with a good deal more time for all of it.",
+	"No buttons and no ring. Every fart is a decent, honest fart.",
+	"No buttons to remember, only Talk as the ring closes.",
 ]
 
 ## How the pad's face buttons are lettered. Only the letters shown change: a button is bound by where it sits.
