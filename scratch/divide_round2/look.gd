@@ -40,6 +40,8 @@ func _go() -> void:
 	folk.talking = false
 	await get_tree().physics_frame
 	folk.talking = true
+	pip.put(quest.tad._deck(TadDay.LIE_AT))   # where the scene before this one leaves him
+	quest.tad._turn(TadDay.LIE_AT + Vector2(0, 1))
 	quest.tad._fetches.call_deferred()
 	var seen := {}
 	for i in 6000:
