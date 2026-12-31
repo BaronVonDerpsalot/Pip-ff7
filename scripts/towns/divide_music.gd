@@ -1,7 +1,7 @@
 class_name DivideMusic
 extends Node
 ## The Divide's music (docs/recipes/music.md, "The Divide's two banks"): each cousin's bank has songs of its own, French for the
-## Duchess and Indian for the Archduke. They are different songs, so they change over as Pip crosses the water and never play
+## Archduke's bank, where Pip comes in, and Indian for the Duchess's (swapped, the user, 2026-12-31). They are different songs, so they change over as Pip crosses the water and never play
 ## together. On top of that the music steps back while somebody talks, murk muffles it, too many farts in company stop it
 ## dead, and Tad's evening has songs for the dark. The tracks are private: without them this does nothing.
 

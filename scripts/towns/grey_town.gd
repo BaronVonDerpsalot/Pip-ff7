@@ -510,7 +510,7 @@ func _build_pip() -> void:
 	_anim.play("pip_idle")
 	_start_pip()
 	PipXray.on(model)
-	sprint = Sprint.bar(self, pip)
+	sprint = Sprint.add(self)
 	cam = Camera3D.new()
 	cam.fov = 46.0
 	cam.far = 900.0

@@ -1,7 +1,7 @@
 class_name TouchControls
 extends CanvasLayer
 ## On-screen controls for playing on a phone or tablet (the Web build in a mobile browser). A stick on the left
-## half walks Pip (a light push creeps, as on the pad), buttons on the right press Talk, Fart, Run and Back (and hold Sprint,
+## half walks Pip (a light push creeps, as on the pad), buttons on the right press Talk, Fart, Run and Back (and Sprint,
 ## where he can), and small ones at the top open the menu (which is also a minigame's pause card), ask Firefly "what now?",
 ## and, where the debug things are, note a line that has just been said, open the review list and hide or show its card. A Debug button under Menu opens the debug menu (never in Christine's copy). At the piano's long push the arrows and letters on the screen are the
 ## buttons. They drive the same input actions as the pad and keyboard, so game code never knows the difference.

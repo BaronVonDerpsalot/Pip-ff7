@@ -1,19 +1,18 @@
 {
-	"parked": "waiting on a fix: some villagers to have jobs",
 	"no": 264,
 	"who": "me",
 	"ask": "divide",
-	"hint": "what is still plain about the people, not who is funny",
+	"hint": "back after a fix: 14 of the strangers now sweep, fish, polish, mend, count, water or carry crates",
 	"stop": "divide_town",
-	"title": "Polish: what The Divide's people still lack",
+	"title": "The Divide's villagers have jobs",
 	"look": [
-		"Watch people in the street from the causeway into town. They only stand or walk. Do they need jobs to do?",
-		"Knock on a door: a voice behind it has only a letter for a picture. Is that fine, or do you want faces?",
-		"Nettle, by the washing, is a mouse standing in for a water vole. Does she pass, or should she be made properly?"
+		"Walk from the causeway into town and along the water. Do the people look busy enough, or do you want more or fewer at it?",
+		"Watch a few jobs close to: sweeping, fishing, the lamp duster, the crate carrier. Does any look wrong or silly in the bad way?",
+		"Talk to one mid-job. Should they have lines about the job itself?"
 	],
-	"card": "THE-363",
+	"card": "THE-435",
 	"added": "2026-12-29",
-	"order": -59,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",
@@ -37,5 +36,7 @@
 			}
 		},
 		"told": true
-	}
+	},
+	"rev": 2,
+	"new": true
 }

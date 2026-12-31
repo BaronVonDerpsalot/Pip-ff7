@@ -9,7 +9,12 @@ extends Node
 const ROOT := "res://assets/voice/"
 const SYLLABLES_PER_LETTER := 0.22  # roughly one unit (1 to 2 syllables) per four or five letters
 const MAX_UNITS := 24
+## Voices that don't say a phrase again until several others have gone by. Only the ones the user has asked about, so that the
+## voices they already know sound as they did.
+const NO_REPEATS: Array[String] = ["tad"]
+const RECENT := 8
 
+static var _recent: Dictionary = {}  # voice -> where its last RECENT phrases start
 static var _presets: Dictionary = {}
 static var _aliases: Dictionary = {}  # speaker name -> voice (presets.json "aliases")
 static var _levels: Dictionary = {}  # "mole/grumpy" -> dB that evens the voices out (tools/voice/level_banks.py)
@@ -76,10 +81,16 @@ func say(speaker: String, text: String, mood := "") -> void:
 			part.text = part.kept  # no recording of it: babble it like any other word
 		for clause in _clauses(part.text):
 			if bank.kind == "phrases":
-				for unit in _pick_phrases(bank.units, clause.letters * 0.075 / rate, clause.end == "?"):
+				var fresh: Array = bank.units
+				if character in NO_REPEATS:
+					var lately: Array = _recent.get(character, [])
+					fresh = bank.units.filter(func(u: Dictionary) -> bool: return not lately.has(u.s))
+				for unit in _pick_phrases(fresh, clause.letters * 0.075 / rate, clause.end == "?", character in NO_REPEATS):
 					if run != _run or not is_inside_tree():
 						return
 					var length := _play(bank, unit.s, unit.e, randf_range(0.97, 1.03))
+					if character in NO_REPEATS:
+						_recent[character] = (_recent.get(character, []) + [unit.s]).slice(-RECENT)
 					await get_tree().create_timer(length + 0.1 / rate).timeout
 			else:
 				for r in _plan(bank.units, clampi(roundi(clause.letters * SYLLABLES_PER_LETTER), 1, MAX_UNITS), clause.end):
@@ -243,17 +254,19 @@ static func _kept_unit(keep: Dictionary, word: String) -> Dictionary:
 
 
 ## Whole recorded phrases adding up to about `seconds`: up to four, the last a question if asked.
-static func _pick_phrases(units: Array, seconds: float, question: bool) -> Array[Dictionary]:
+static func _pick_phrases(units: Array, seconds: float, question: bool, once := false) -> Array[Dictionary]:
 	var enders := units.filter(func(u: Dictionary) -> bool: return u.question == question)
 	var last: Dictionary = (enders if not enders.is_empty() else units).pick_random()
 	var out: Array[Dictionary] = []
 	var left: float = seconds - (last.e - last.s)
-	var fillers := units.filter(func(u: Dictionary) -> bool: return not u.question)
+	var fillers := units.filter(func(u: Dictionary) -> bool: return not u.question and not (once and u.s == last.s))
 	while left > 0.3 and out.size() < 3 and not fillers.is_empty():
 		var fits := fillers.filter(func(u: Dictionary) -> bool: return u.e - u.s <= left + 0.3)
 		var pick: Dictionary = fits.pick_random() if not fits.is_empty() else fillers.reduce(
 			func(a: Dictionary, b: Dictionary) -> Dictionary: return a if a.e - a.s < b.e - b.s else b)
 		out.append(pick)
+		if once:
+			fillers.erase(pick)
 		left -= pick.e - pick.s + 0.1
 	out.append(last)
 	return out

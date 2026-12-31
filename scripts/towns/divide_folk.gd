@@ -11,6 +11,7 @@ const STREET := "res://lines/divide_street.txt"
 const DOORS := "res://lines/divide_doors.txt"
 const PASSING := "res://lines/divide_passing.txt"
 const STRANGERS := 30
+const WORKERS := 14                      ## of those, how many have a job to be getting on with (TownWork)
 const EMPTY := "divide_empty"            ## the flag for "the harbour has been drained", and
 const FULL := "divide_full"              ## for "it has filled again", which both go by before the bridge is down
 ## Talk about the mud on the west bank, or the flood on the east, that stops being so when the water moves.
@@ -83,12 +84,14 @@ func _ready() -> void:
 	bridge_moved()
 	for part: Callable in [_greeters, _cousins, _landing, _shop, _fifteen, _far_bank]:
 		await part.call()
+	for id: String in PAYS:
+		murk_eyes(id)
 	await town.call("_breath")
 	person("tad", TAD, TadDay.stops(self))["gone"] = true
 	await town.call("_breath")
 	var long_ones := (town.get("_houses") as PlankHouses).climbs.filter(func(c: Dictionary) -> bool: return c["model"] == "longhouse")
 	add_upstairs(long_ones, 2)
-	add(STRANGERS)
+	add(STRANGERS - set_to_work(WORKERS))
 	settled = true
 
 
@@ -1007,6 +1010,13 @@ func _takes_it_their_own_way(n: Dictionary) -> bool:
 	return n["id"] in ["archduke", "duchess"]
 
 
+## Once Pip has seen the murk go back into a cousin, their eyes stay swirled (the user, 2026-12-31). Until then nobody can tell.
+func murk_eyes(id: String) -> void:
+	var n := who(id)   # empty while the town is still being peopled
+	if not n.is_empty() and heard.has("dv_%s_fart" % id):
+		(n["body"] as KitCreature).show_swirl(true)
+
+
 ## A fart at a cousin knocks the murk out of them, and in it goes again.
 func _farted_on(n: Dictionary) -> void:
 	if talking or n.is_empty():
@@ -1045,6 +1055,7 @@ func _farted_on(n: Dictionary) -> void:
 	await play("dv_%s_fart" % id if first else "dv_%s_fart_again" % id, act, swap)
 	_swirl.visible = false
 	_murk.drop()
+	murk_eyes(id)
 	alone = false
 	n.erase("faces")
 	view = []
@@ -1097,6 +1108,7 @@ func _head(n: Dictionary) -> Vector3:
 func _swirl_out(n: Dictionary) -> void:
 	if quick:
 		return
+	(n["body"] as KitCreature).show_swirl(false)   # it has been knocked out of them, so for the moment their eyes are their own
 	swirled.emit(true)
 	var beside := _head(n) + ((view[0] - view[1]).cross(Vector3.UP).normalized() * -0.85 if view.size() == 2 else Vector3.RIGHT)
 	if FluidFartCloud.enabled:
@@ -1145,8 +1157,7 @@ func _swirl_in(n: Dictionary) -> void:
 	t.parallel().tween_property(_flare, "scale", Vector3.ONE * 0.02, 0.6).set_ease(Tween.EASE_IN)
 	t.tween_callback(func() -> void:
 		_flash.visible = false
-		_flare.visible = false
-		body.show_swirl(false))
+		_flare.visible = false)
 
 
 # --- Checking it --------------------------------------------------------------------------------------------------------------------
@@ -1201,6 +1212,7 @@ func check(ok: Callable, reached: Dictionary) -> void:
 	_pip.position = stood
 	view = []
 	ok.call(tries > 100 and blind.is_empty(), "the camera finds a clear view of every talk, from every side: %d tried. Blocked: %s" % [tries, blind])
+	work.check(ok)
 	# a morning of coming and going
 	var cam: Camera3D = town.get("cam")
 	var t0 := Time.get_ticks_usec()

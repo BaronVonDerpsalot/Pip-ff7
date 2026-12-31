@@ -257,6 +257,8 @@ static func _sit(r: NpcRoutines, s: Dictionary, dt: float) -> void:
 static func _size(s: Dictionary) -> Array:
 	var body: Node3D = s["node"]
 	var key := body.scene_file_path
+	if key == "" and body is KitCreature:   # a town's people are made by script, not from a file
+		key = "%s %.2f %.2f" % [(body as KitCreature).creature, (body as KitCreature).height, (body as KitCreature).width]
 	if not _sizes.has(key):
 		var skel := SharedClips._skeleton(body)
 		var to := body.global_transform.affine_inverse() * skel.global_transform

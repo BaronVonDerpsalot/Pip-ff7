@@ -15,6 +15,16 @@ later town can use. Wickwater's villagers are a different system (`npc-routines.
   the same door or person the next time.
   Talks in `LATER` are played only by the quest (`divide-quest.md`).
 
+## Jobs (THE-435)
+`scripts/towns/town_work.gd` (`TownWork`) puts some of the strangers to work. In a district's cast, in place of `add(STRANGERS)`:
+`add(STRANGERS - set_to_work(WORKERS))`, so nobody is added. It finds the work itself: front doors (sweep), lamp posts (polish), crates and barrels
+(count, or carry one to another pile), net racks and crab pots (mend), flower boats (water) and the water's edge (fish). A district with none of
+a thing just has none of that job. `THINGS` says which model wants what; `ORDER` who gets picked first. The tools and movements are `NpcJobs`'.
+A worker is still a stranger, with the same lines; a hello, a fart or a talk puts the tool down until it's over.
+Check: part of `--check=folk`. Pictures and cost: `scratch/town_work/look.tscn -- --out=<dir>`, with and without `--bare`.
+The Divide, 14 at work (2026-12-31): about 8 more draw calls in a view beside a worker, the same triangles, at most 0.2 ms a frame more in a cloud
+machine. Tools are only drawn within 34 m.
+
 ## A new town
 1. Extend `TownFolk`. In it, call `person(id, who, stops)` for each named person. A stop is a place, a way to face, a clip and how long.
 2. Override `next_for` (which talk, whatever order Pip meets people in), `side_of` for strangers' lines, `door_talk`, `street_talk`, `tags_at`.
@@ -40,3 +50,5 @@ answers, race day clears the streets and puts them back. Pictures of any talk or
 - **Doors come from the kit** (2026-12-27): `kit.json` says where each model's front doors are (`fronts`). A new model needs
   `python3 tools/plank_kit/build.py doors`, or nobody answers.
 - **Tests don't run with `--script`** (2026-12-27): "Identifier not found: ScreenChanger" means that. Use `tools/run_tests.py`.
+- **A town's people have no model file** (2026-12-31): `NpcJobs` measures arms once per model, and every `KitCreature` has an empty
+  `scene_file_path`, so they would all have had the first one's arms. It keys those by creature and size.
