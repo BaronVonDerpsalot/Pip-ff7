@@ -1068,7 +1068,7 @@ func _caught() -> void:
 func _catcher() -> Dictionary:
 	var best := {}
 	for g in guards:
-		if absf(g.at.y - pip_at.y) < 1.2 and (best.is_empty() or (g.at as Vector3).distance_to(pip_at) < (best.at as Vector3).distance_to(pip_at)):
+		if g.state != "out" and absf(g.at.y - pip_at.y) < 1.2 and (best.is_empty() or (g.at as Vector3).distance_to(pip_at) < (best.at as Vector3).distance_to(pip_at)):
 			best = g
 	return best
 

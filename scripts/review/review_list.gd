@@ -385,6 +385,11 @@ static func record(it: Dictionary, verdict: String, reason := "", note := "", sh
 	var folder := results_dir()
 	DirAccess.make_dir_recursive_absolute(folder)
 	var all := results()
+	var old: Dictionary = all.get(it["id"], {})
+	if int(old.get("rev", 0)) == int(it.get("rev", 1)):   # judged again: what he noted the first time stays
+		var kept := String(old.get("note", ""))
+		if kept != "" and kept != note:
+			note = kept if note == "" else kept + " / " + note
 	var entry := {"rev": int(it.get("rev", 1)), "no": int(it.get("no", 0)), "title": it.get("title", it["id"]), "verdict": verdict, "reason": reason,
 			"note": note, "at": Time.get_datetime_string_from_system(false, true), "pr": it.get("pr", ""),
 			"card": it.get("card", ""), "scene": scene, "spot": spot, "shot": "",
