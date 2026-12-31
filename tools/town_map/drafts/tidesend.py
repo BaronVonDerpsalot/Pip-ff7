@@ -379,7 +379,22 @@ nature(at("sunken", "A"), rocks=[("Fallen gatehouse", 100, 82, 9, 7), ("Reef", 2
 nature(at("sunken", "B"), rocks=[("Reef", 36, 220, 12, 18), ("Fallen gatehouse", 226, 96, 11, 9)], gravel=[("Shell drift", 212, 146, 17, 8), ("Shell drift", 120, 200, 20, 9)],
        thickets=[("Kelp bed", 166, 92, 18, 9), ("Kelp bed", 40, 110, 11, 22), ("Kelp bed", 170, 268, 26, 8)], boulders=[(98, 94, 3), (146, 104, 2.5), (218, 126, 3), (124, 182, 3), (150, 222, 3), (46, 160, 4), (270, 230, 4), (92, 262, 3)])
 
+def ground_ready(d):
+    """A picked draft as the game needs it: a street that is only there at low tide lies on the sea bed, which is what a mud path does
+    (town_ground.gd lays an ordinary street over water as a deck)."""
+    for w in d["ways"]:
+        if w["kind"] == "street" and w["tide"] == "low":
+            w["kind"] = "mud path"
+    d = {k: v for k, v in d.items() if k not in ("draft", "title")}
+    lines = [f' "{k}": ' + ("[\n  " + ",\n  ".join(json.dumps(e) for e in v) + "\n ]" if k in ("shapes", "ways", "pins") else json.dumps(v)) for k, v in d.items()]
+    return "{\n" + ",\n".join(lines) + "\n}\n"
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--map":   # --map reach B: the picked one becomes tools/town_map/maps/reach.json. From then on that file is the map: edit it there
+        m = at(sys.argv[2], sys.argv[3]).d
+        open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "maps", m["id"] + ".json"), "w").write(ground_ready(m))
+        sys.exit()
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     for d in MAPS:

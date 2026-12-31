@@ -24,6 +24,12 @@ const BEACH := 0.052         ## how gently a beach goes down, metres a metre: 44
 const FLATS := -0.7          ## and how low it gets: all of a beach as drawn is bare at low tide
 const PADDLE := 0.25         ## he may walk this deep in the sea on a beach
 
+## Height a map gives its streets, squares and hills (docs/recipes/town-land.md, "Up and down").
+const SHELF := 9.0           ## a graded street with houses is level this far out from its edge, for them to stand on; one with none, KERB
+const KERB := 1.0
+const FALL := 4.0            ## and is back to the ground's own height this many metres further on
+const SHEER := 5.0           ## how steeply the bed drops beside a quay wall (`sheer` on a water or mud shape), metres a metre
+
 const RIM := 0.3             ## a pond's bank stands this far over its water, whatever the ground was,
 const RIM_RUN := 6.0         ## and is back to the ground's own height after this many metres
 const STILL_BED := -1.0      ## how deep still water gets under its own surface
@@ -55,6 +61,8 @@ var rocks: Array[TownRock] = []      ## cliffs, and the caves in them (docs/reci
 var ponds: Array[Dictionary] = []    ## water the tide never reaches: {id, name, line, h}, and {to, half} for a stream
 var _pond := PackedFloat32Array()    ## metres inside still water; negative outside it. Empty where a town has none
 var _still := PackedFloat32Array()   ## and how high that water stands
+var graded := false                   ## its streets and squares have heights of their own (_grade)
+var _wall := PackedFloat32Array()    ## metres inside water with quay walls; negative outside it. Empty where a town has none
 var ways_before: Array[Dictionary] = []   ## the ways that aren't marked "late"
 var _was := []                       ## _water and _isle before the shapes marked "late"
 var _lane := PackedFloat32Array()    ## metres inside the nearest street; negative off it. Worked out when first asked for
@@ -87,6 +95,7 @@ func _find_joins(d: Dictionary) -> void:
 				var j := PASS.merged(t, true)
 				j["at"] = at + out * near
 				j["out"] = out
+				j["z"] = float(p.get("z", 0.0))   # how high over the town the road is where it leaves the map
 				j["along"] = out.orthogonal()
 				joins.append(j)
 
@@ -113,6 +122,76 @@ func passing(p: Vector2) -> Dictionary:
 	return {}
 
 
+## Brings the ground to the height of the streets and squares that have one of their own (`z` on a way, `h` on a space). Between two, the nearer
+## says; where one goes out over the water it is filled in under it, as a wall.
+func _grade() -> void:
+	var off := PackedFloat32Array()    ## metres outside the nearest one's edge
+	off.resize(_nx * _nz)
+	off.fill(INF)
+	var to := off.duplicate()
+	var shelf := off.duplicate()
+	for s in spaces:
+		if float(s["h"]) == 0.0:
+			continue
+		var f := _blank()
+		_stamp(f, s["line"], 0.0, SHELF + FALL)
+		for i in f.size():
+			if f[i] > -SHELF - FALL and -f[i] < off[i]:
+				off[i] = -f[i]
+				to[i] = LAND + float(s["h"])
+				shelf[i] = KERB
+	for w in ways:
+		if not w.has("z") or w["open"] != "":   # one that comes and goes with the tide lies on the ground as it is
+			continue
+		var line: PackedVector2Array = w["line"]
+		var half := float(w["w"]) * 0.5
+		var flat: float = w["shelf"]
+		var reach := half + flat + FALL
+		for k in line.size() - 1:
+			var a := line[k]
+			var b := line[k + 1]
+			for z in range(maxi(0, floori(minf(a.y, b.y) - reach) + MARGIN), mini(_nz, ceili(maxf(a.y, b.y) + reach) + MARGIN + 1)):
+				for x in range(maxi(0, floori(minf(a.x, b.x) - reach) + MARGIN), mini(_nx, ceili(maxf(a.x, b.x) + reach) + MARGIN + 1)):
+					var p := Vector2(x - MARGIN, z - MARGIN)
+					var q := Geometry2D.get_closest_point_to_segment(p, a, b)
+					var d := p.distance_to(q) - half
+					var i := z * _nx + x
+					if d < off[i] and d < flat + FALL:
+						off[i] = d
+						to[i] = LAND + lerpf(w["z"][k], w["z"][k + 1], a.distance_to(q) / maxf(a.distance_to(b), 0.001))
+						shelf[i] = flat if w["kind"] == "street" else -INF
+	for i in off.size():
+		if off[i] == INF or shelf[i] == -INF:   # a bridge has a height, and leaves the ground alone
+			continue
+		var wet := _water[i] > 0.0
+		var out := off[i] - (KERB if wet else shelf[i])
+		if out >= FALL:
+			continue
+		if wet and out < 1.0:
+			_water[i] = -1.0
+		_height[i] = lerpf(to[i], _height[i], smoothstep(0.0, FALL, out))
+
+
+## A path over the mud climbs to a raised street on a bank of its own, no steeper than one in three.
+func _bank_up(w: Dictionary) -> void:
+	var line: PackedVector2Array = w["line"]
+	var z := _profile(w)
+	for k in line.size() - 1:
+		var box := _box(PackedVector2Array([line[k], line[k + 1]]), float(w["w"]) * 0.5 + 0.5 + FALL)
+		for y in range(maxi(0, floori(box.position.y) + MARGIN), mini(_nz, ceili(box.end.y) + MARGIN + 1)):
+			for x in range(maxi(0, floori(box.position.x) + MARGIN), mini(_nx, ceili(box.end.x) + MARGIN + 1)):
+				var p := Vector2(x - MARGIN, y - MARGIN)
+				var q := Geometry2D.get_closest_point_to_segment(p, line[k], line[k + 1])
+				var out := p.distance_to(q) - float(w["w"]) * 0.5 - 0.5
+				if out < FALL:
+					var top := lerpf(z[k], z[k + 1], line[k].distance_to(q) / maxf(line[k].distance_to(line[k + 1]), 0.001))
+					var i := y * _nx + x
+					_height[i] = maxf(_height[i], lerpf(top, MUD, smoothstep(0.0, FALL, out)))
+	for k in z.size():
+		z[k] -= LAND
+	w["z"] = z
+
+
 ## The hills round the map, cut down to a road between two banks. At the seam it is the same whichever side it is seen from.
 func _cut(j: Dictionary) -> void:
 	var half: float = j["half"]
@@ -125,7 +204,7 @@ func _cut(j: Dictionary) -> void:
 			var i := z * _nx + x
 			var deep := smoothstep(0.0, 8.0, d.x) * (1.0 - smoothstep(far - 12.0, far, d.y))
 			var bank := float(j["bank"]) * smoothstep(half, half + float(j["run"]), d.y)
-			_height[i] = lerpf(_height[i], LAND + float(j["rise"]) * smoothstep(0.0, MARGIN, d.x) + bank, deep)
+			_height[i] = lerpf(_height[i], LAND + lerpf(j["z"], j["rise"], smoothstep(0.0, MARGIN, d.x)) + bank, deep)
 			if deep > 0.3:
 				_water[i] = minf(_water[i], -8.0)
 
@@ -134,6 +213,7 @@ func _take(d: Dictionary) -> void:
 	data = d
 	size = Vector2(d["size"][0], d["size"][1])
 	_find_joins(d)
+	graded = (d["ways"] as Array).any(func(w: Dictionary) -> bool: return w.has("z"))
 	_nx = int(size.x) + MARGIN * 2 + 1
 	_nz = int(size.y) + MARGIN * 2 + 1
 	_water = _blank()
@@ -142,7 +222,10 @@ func _take(d: Dictionary) -> void:
 	var beach := (d["shapes"] as Array).any(func(s: Dictionary) -> bool: return s["layer"] == "sand")
 	if beach:
 		_sand = _blank()
-	var high := {}
+	var high: Array[Array] = []   ## [height, metres it takes to get there, how far inside each spot is]
+	var sheer := (d["shapes"] as Array).any(func(s: Dictionary) -> bool: return s.get("sheer", false))
+	if sheer:
+		_wall = _blank()
 	for s: Dictionary in d["shapes"]:
 		var line := _points(s["line"])
 		if s.get("late", false) and _was.is_empty():   # whatever was placed by the shapes before these stays where it was
@@ -150,6 +233,8 @@ func _take(d: Dictionary) -> void:
 				if w["kind"] == "creek":
 					_stamp(_water, _points(w["line"]), float(w["w"]) * 0.5, 8.0)
 			_was = [_water.duplicate(), _isle.duplicate()]
+		if s.get("sheer", false):
+			_stamp(_wall, line, 0.0, 5.0)
 		match String(s["layer"]):
 			"water": _stamp(_water, line, 0.0, 42.0 if beach else 8.0)   # a beach goes down by how far out it is
 			"sand": _stamp(_sand, line, 0.0, 5.0)
@@ -157,11 +242,16 @@ func _take(d: Dictionary) -> void:
 			"land": _stamp(_isle, line, 0.0, 4.0)
 			"high":
 				var f := _blank()
-				_stamp(f, line, 0.0, HILL_RUN + 2.0)
-				high[float(s["h"])] = f if not high.has(float(s["h"])) else _most(high[float(s["h"])], f)
+				var run := float(s.get("run", HILL_RUN))
+				_stamp(f, line, 0.0, run + 2.0)
+				var like := high.filter(func(e: Array) -> bool: return e[0] == float(s["h"]) and e[1] == run)
+				if like.is_empty():
+					high.append([float(s["h"]), run, f])
+				else:
+					like[0][2] = _most(like[0][2], f)
 			"pond": ponds.append({"id": s["id"], "name": s["name"], "line": line, "h": float(s["h"])})
 			"cliff": rocks.append(TownRock.new(self, s))
-			"space": spaces.append({"id": s["id"], "name": s["name"], "line": line, "box": _box(line, 0.5)})
+			"space": spaces.append({"id": s["id"], "name": s["name"], "line": line, "box": _box(line, 0.5), "h": float(s.get("h", 0.0))})
 	for w: Dictionary in d["ways"]:
 		var line := _points(w["line"])
 		if w["kind"] == "creek":
@@ -184,21 +274,32 @@ func _take(d: Dictionary) -> void:
 					line.insert(0, line[0] + (line[0] - line[1]).normalized() * OUT)
 				elif line[-1].distance_to(e) < 3.0:
 					line.append(line[-1] + (line[-1] - line[-2]).normalized() * OUT)
+		if graded and w["kind"] == "mud path":
+			line = _meet_squares(line)
 		var at := PackedFloat32Array([0.0])
 		for i in range(1, line.size()):
 			at.append(at[i - 1] + line[i].distance_to(line[i - 1]))
 		ways.append({"id": w["id"], "name": w["name"], "kind": w["kind"], "w": float(w["w"]), "open": w["open"], "up": float(w.get("up", 0.0)), "late": w.get("late", false), "over": w.get("over", ""), "climb": float(w.get("climb", 0.0)), "line": line, "at": at,
 				"box": _box(line, float(w["w"]) * 0.5 + 0.5)})
+		if w.has("z"):
+			var z := PackedFloat32Array(w["z"] as Array)
+			if line.size() > z.size():   # the piece out past the map's edge is as high as the road where it leaves
+				if line[0].distance_to(_points(w["line"])[0]) > 0.01:
+					z.insert(0, z[0])
+				while z.size() < line.size():
+					z.append(z[-1])
+			ways[-1]["z"] = z
+			ways[-1]["shelf"] = float(w.get("shelf", KERB))
 	ways_before = ways.filter(func(w: Dictionary) -> bool: return not w["late"])
 	_height.resize(_nx * _nz)
 	for i in _height.size():
 		var y := LAND
-		for h: float in high:
-			y = maxf(y, LAND + h * smoothstep(0.0, HILL_RUN, (high[h] as PackedFloat32Array)[i]))
+		for e in high:
+			y = maxf(y, LAND + float(e[0]) * smoothstep(0.0, float(e[1]), (e[2] as PackedFloat32Array)[i]))
 		var wet := _water[i]
 		if wet > 0.0:
 			var dry := y
-			y = maxf(y - wet * BANK, lerpf(BED, MUD, smoothstep(-1.0, 1.5, _mud[i])))
+			y = maxf(y - (wet * BANK if not sheer or _wall[i] <= 0.0 else maxf(wet * BANK, _wall[i] * SHEER)), lerpf(BED, MUD, smoothstep(-1.0, 1.5, _mud[i])))
 			if beach:
 				y = lerpf(y, maxf(dry - wet * BEACH, FLATS), smoothstep(-4.0, 1.0, _sand[i]))
 			y = maxf(y, minf(0.95, 0.95 + (_isle[i] - 1.0) * 0.5))
@@ -209,16 +310,23 @@ func _take(d: Dictionary) -> void:
 			if out > 0.0:
 				y += pow(out, 1.3) * 0.1 * smoothstep(0.0, 6.0, -wet)
 		_height[i] = y
+	if graded:
+		_grade()
+		for w in ways:
+			if w["kind"] == "mud path":
+				_bank_up(w)
 	for q in ponds:
 		_fill(q)
 	for j in joins:
 		_cut(j)
 	for rock in rocks:
+		if rock.sits:
+			rock.tall += height(_box(rock.line, 0.0).get_center())
 		rock.lay()
 	for p: Dictionary in d["pins"]:
 		pins.append(p)
 		if p["kind"] == "building":
-			_add_house(Vector2(p["x"], p["y"]), float(p["w"]), float(p["d"]), deg_to_rad(float(p["a"])), 5.0, String(p["name"]))
+			_add_house(Vector2(p["x"], p["y"]), float(p["w"]), float(p["d"]), deg_to_rad(float(p["a"])), float(p.get("h", 5.0)), String(p["name"]))
 			houses[-1]["fixed"] = p.get("fixed", false)   # its door looks where `a` says, not at the nearest street
 	for h: Array in d["houses"]:
 		_add_house(Vector2(h[0], h[1]), float(h[2]), float(h[3]), float(h[4]), 3.6 + fposmod(float(h[0]) * 1.7 + float(h[1]) * 2.3, 2.6), "")
@@ -227,6 +335,21 @@ func _take(d: Dictionary) -> void:
 		for w in ways:
 			if float(w["climb"]) > 0.0 and rock.inside(w["line"][-1]) > 0.0:
 				rock.climbs.append(w)
+
+
+## The same line with a corner wherever it goes in or out of a square, so that a path over the mud is up at its paving when it gets there.
+func _meet_squares(line: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array([line[0]])
+	for i in range(1, line.size()):
+		for s in spaces:
+			var edge: PackedVector2Array = s["line"]
+			for k in edge.size():
+				var hit: Variant = Geometry2D.segment_intersects_segment(line[i - 1], line[i], edge[k], edge[(k + 1) % edge.size()])
+				if hit != null:
+					out.append((hit as Vector2) + (line[i] - line[i - 1]).normalized() * (0.05 if Geometry2D.is_point_in_polygon(line[i], edge) else -0.05))
+					break
+		out.append(line[i])
+	return out
 
 
 ## Water that stays put: the ground is brought to just over its surface all round, and hollowed out inside. A stream only cuts down, and stops short of a street on each side.
@@ -530,10 +653,14 @@ func _profile(w: Dictionary) -> PackedFloat32Array:
 	var at: PackedFloat32Array = w["at"]
 	var y := PackedFloat32Array()
 	y.resize(line.size())
+	if w.has("z"):
+		for i in line.size():
+			y[i] = LAND + float(w["z"][i]) if passing(line[i]).is_empty() else height(line[i])
+		return y
 	var dry := PackedInt32Array()
 	for i in line.size():
 		if space_at(line[i]) >= 0:
-			y[i] = maxf(LAND, height(line[i]))
+			y[i] = maxf(LAND + float(spaces[space_at(line[i])]["h"]), height(line[i]))
 			dry.append(i)
 		elif water_at(line[i]) <= 0.0:
 			y[i] = height(line[i])
@@ -558,7 +685,8 @@ func _profile(w: Dictionary) -> PackedFloat32Array:
 				# a path that is only open at one tide is tied down at it; the others ride up and down
 				var ride := minf(level, LEVELS[w["open"]]) if LEVELS.has(w["open"]) else level
 				rest = maxf(rest, ride + FLOAT)
-			y[i] = lerpf(ya, rest, smoothstep(0.0, RAMP, from)) if from < to else lerpf(yb, rest, smoothstep(0.0, RAMP, to))
+			var end := ya if from < to else yb
+			y[i] = lerpf(end, rest, smoothstep(0.0, RAMP if not graded else maxf(RAMP, absf(end - rest) * 4.0), minf(from, to)))
 		else:
 			var t := from / (from + to) if before >= 0 and after >= 0 else 0.5
 			y[i] = lerpf(ya, yb, t) + (0.7 * sin(PI * t) if w["kind"] == "bridge" and before >= 0 and after >= 0 else 0.0)
@@ -593,7 +721,7 @@ func deck(w: Dictionary, p: Vector2, spare := 0.0) -> float:
 func stand(p: Vector2, from := INF) -> float:
 	var y := height(p)
 	if space_at(p) >= 0:
-		y = maxf(y, LAND + LIFT + 0.08)
+		y = maxf(y, LAND + float(spaces[space_at(p)]["h"]) + LIFT + 0.08)
 	for rock in rocks:
 		if rock.inside(p) > -TownRock.OUT:
 			if from > rock.tall - 1.8 and rock.inside(p) > 0.0:
@@ -631,7 +759,7 @@ func can_walk(p: Vector2, from := INF) -> bool:
 
 ## May he stand on the bare ground here? Not in the water; on bare mud he may, slowly (`soft`).
 func firm(p: Vector2) -> bool:
-	return water_at(p) < WET or soft(p) or (sandy(p) and height(p) > level - PADDLE)
+	return water_at(p) < WET or (graded and height(p) > LAND - 0.3) or soft(p) or (sandy(p) and height(p) > level - PADDLE)
 
 
 ## On a beach: sand the tide comes up over and leaves again, firm wherever it isn't too deep.
@@ -642,6 +770,11 @@ func sandy(p: Vector2) -> bool:
 ## Mud the tide has left bare, out past where the shore is firm: he can cross it, very slowly.
 func soft(p: Vector2) -> bool:
 	return water_at(p) >= WET and _read(_mud, p) > 0.0 and height(p) > level + 0.02
+
+
+## Bare ground too steep to go up, on a map with raised streets.
+func steep(p: Vector2, y: float) -> bool:
+	return graded and absf(height(p) - y) < 0.1 and Vector2(height(p + Vector2(0.4, 0)) - height(p - Vector2(0.4, 0)), height(p + Vector2(0, 0.4)) - height(p - Vector2(0, 0.4))).length() > 0.8
 
 
 func house_at(p: Vector2, grow := 0.0) -> int:
@@ -1029,7 +1162,7 @@ func space_mesh(s: Dictionary, colour: Color) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var line: PackedVector2Array = s["line"]
-	var y := LAND + LIFT + 0.08
+	var y := LAND + float(s["h"]) + LIFT + 0.08
 	for i in Geometry2D.triangulate_polygon(line):
 		st.set_smooth_group(-1)
 		st.set_color(colour)
@@ -1064,6 +1197,8 @@ func houses_mesh() -> ArrayMesh:
 			var q := c + Vector2(i, j).rotated(float(h["a"]))
 			return Vector3(q.x, yy, q.y)
 		var foot := y - 2.5
+		for k in 4:   # down to the ground on the low side of a slope
+			foot = minf(foot, height(c + Vector2(hw if k % 2 == 0 else -hw, hd if k < 2 else -hd).rotated(float(h["a"]))) - 0.5)
 		for e: Array in [[-hw, -hd, hw, -hd], [hw, -hd, hw, hd], [hw, hd, -hw, hd], [-hw, hd, -hw, -hd]]:
 			_quad(st, at.call(e[0], e[1], top), at.call(e[2], e[3], top), at.call(e[2], e[3], foot), at.call(e[0], e[1], foot), wall)
 		var o := 0.5

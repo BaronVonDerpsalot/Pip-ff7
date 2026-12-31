@@ -1287,7 +1287,7 @@ func _reaches(a: Vector2, y: float, b: Vector2) -> float:
 		if not ground.can_walk(p, y):
 			return NAN
 		var to := ground.stand(p, y)
-		if absf(to - y) > TownWalker.STEP - 0.02:
+		if absf(to - y) > TownWalker.STEP - (0.15 if ground.graded else 0.02) or (to > y + 0.02 and ground.steep(p, to)):
 			return NAN
 		y = to
 	return y
@@ -1519,7 +1519,7 @@ func _check_land() -> void:
 			put_pip(foot, 7.0)
 			push.call(into, 1.5)
 			push.call(into.rotated(0.7), 1.0)
-			if pip.position.y > 9.0 or (rock.inside(here.call()) > -1.0 and rock.hollow(here.call()).x < -0.8):
+			if pip.position.y > maxf(9.0, maxf(rock.tall - 1.0, ground.height(here.call()) + 1.0)) or (rock.inside(here.call()) > -1.0 and rock.hollow(here.call()).x < -0.8):
 				print("  up or into the face at %s: %s" % [a, pip.position])
 				climbed += 1
 		_ok(fell == 0 and n > 5, "running at the edge from on top never sends him over: %d of %d" % [fell, n])
