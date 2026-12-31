@@ -1,27 +1,28 @@
 extends Node3D
-## Tidesend as one place to walk about in, with no loading screen between its districts (THE-378, docs/recipes/district-joins.md).
-## Each district stays a map and a scene of its own (grey_town.gd). This holds the one Pip is in and, when he comes near a way out, builds the one
-## beyond it, a little a frame, on the far side of the pass that joins them (data/town_maps/joins.json). At the seam it hands him over.
-## The district he is in always stands with its corner at the middle of the world, so a district never has to know where it is: at the
-## seam both are moved, not Pip's surroundings as he sees them.
+## Tidesend as one place to walk about in, with no loading screen (THE-378, THE-439, docs/recipes/one-map.md).
+## Every district is a map and a scene of its own (grey_town.gd) with a place on one map (data/town_maps/world.json). Between them lies the wild
+## country (wilds.gd), which stands the whole time. This holds the one of them Pip is in, builds a district as he comes near it, a little a frame,
+## and takes it down again far off. He may walk out of a district anywhere: where one's ground ends the next begins, and there he changes hands.
+## The one he is in always stands with its corner at the middle of the world, so none ever has to know where it is: when he changes hands they
+## are all moved, not Pip's surroundings as he sees them.
 ## It is also what a save is made on: `GameState.towns` says which district, and the place is in that district's own metres.
-##   godot --headless --fixed-fps 60 --path . res://scenes/grey/tidesend.tscn -- --check      there and back again, PASS or FAIL
-##   ... -- --join=<n>        only the join on that row of joins.json (from 0), over it and back
-##   ... -- --shot=<dir>      pictures of the walk over (needs a display)
+##   godot --headless --path . res://scenes/grey/tidesend.tscn -- --check                       about in The Divide and next door, PASS or FAIL; =road for the Strand road
+##   godot --headless --fixed-fps 60 --path . res://scenes/grey/tidesend.tscn -- --around=<id>  out of a district on every side and in again
+##   ... -- --shot=<dir>      pictures of the edges and the wild (needs a display, and --fixed-fps 60)
 
 const JOINS := "res://data/town_maps/joins.json"
 const KEY := "tidesend"          ## in GameState.towns: {"at": district id}
 const FIRST := "divide"
-const NEAR := 95.0               ## metres from a way out at which the district beyond it is begun, on the lower quality tiers
-const FAR := 140.0               ## and at which it is put away again
-const NEAR_ONE := 160.0          ## the most the better tiers make of NEAR, in a district with one way out
-const UNSEEN := 45.0            ## how far from the join a fight can do without the neighbour
-const NEAR_TWO := 120.0          ## and in one with two: short of half its length, so that only one neighbour stands at a time
-const SWAP := 25.0               ## another way out must be this much nearer before the neighbour is changed for its own
-const HURRY := 14.0              ## this near the seam and still nothing there: more of each frame goes into it
+const WILD := "wild"             ## the country between them
+const NEAR := 95.0               ## metres off at which a district is begun, on the lower quality tiers (_far_off)
+const NEAR_MOST := 110.0         ## and the most the better ones make of that: short of half the Strand road, so that only one end of it stands at a time
+const FAR := 125.0               ## and at which it is put away again
+const UNSEEN := 45.0             ## how far off a fight can do without it
+const SWAP := 25.0               ## another must be this much nearer before it takes its place
+const CLOSE := 30.0              ## this near one it is built even while another stands, and more of each frame goes into it
 const SLICE := 6                 ## milliseconds a frame for building, and for putting away
 const HURRY_SLICE := 24
-const OVER := 0.6                ## metres past the seam before he changes hands, so he can't flicker between the two
+const OVER := 0.6                ## metres past the edge before he changes hands, so he can't flicker between the two
 const SAVE_GAP := 10.0           ## seconds between autosaves at the least
 ## Until the story gets to Tidesend it keeps saves of its own here, so that looking round it never touches the player's game.
 const TRYOUT := "user://saves_tidesend/"
@@ -31,15 +32,21 @@ static var _again := false       ## this scene is only starting over
 static var start_district := ""  ## set by the review list: open in this district, on its sandbox saves rather than the try-out ones
 static var _reviewing := false
 
-var here: Node3D                 ## the district Pip is in
+var here: Node3D                 ## the district Pip is in, or the wild
 var here_id := ""
-var next: Node3D                 ## the one beyond the nearest way out, or null
-var next_id := ""
-var ready_next := false          ## it is built and stands in its place
+var wild: Node3D                 ## the wild country, once it stands
+var others := {}                 ## id -> the districts that stand besides `here`
+var next: Node3D:                ## the nearest of them, or null
+	get: return others.get(_nearest(others.keys()))
+var next_id: String:             ## which that is, or the one being built
+	get: return _coming if others.is_empty() else _nearest(others.keys())
+var ready_next: bool:
+	get: return not others.is_empty()
 var building_ms := 0             ## how long the last one took, for the check
 var _maps: Dictionary
-var _way := {}                   ## the join between the two: {exit, to, to_exit, and any of TownGround.PASS}
-var _begun := 0
+var _coming := ""                ## what is being built now
+var _making: Node3D
+var _no := ""                    ## why he may not leave, when he has just tried
 var _tick := 0
 var _seen := -1
 var _due := false
@@ -57,8 +64,8 @@ func _ready() -> void:
 		_try_out()
 	var spot := SaveGame.take_arrival(scene_file_path)
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--join="):
-			asked = _maps["joins"][int(a.trim_prefix("--join="))]["a"][0]
+		if a.begins_with("--around="):
+			asked = a.trim_prefix("--around=")
 	here_id = String((GameState.towns.get(KEY, {}) as Dictionary).get("at", FIRST))
 	if asked != "":
 		here_id = asked
@@ -67,21 +74,26 @@ func _ready() -> void:
 		spot = {}
 	here = _make(here_id)
 	add_child(here)
+	if here_id == WILD:
+		wild = here
+	_watch(here)
 	if spot.get("position") is Vector3:
 		here.call("place_pip", spot["position"], float(spot.get("heading", 0.0)))
 	_remember()
 	for a in OS.get_cmdline_user_args():
 		if a == "--check":
 			_check.call_deferred()
-		if a.begins_with("--join="):
-			_check_join.call_deferred(_maps["joins"][int(a.trim_prefix("--join="))])
+		if a == "--check=road":
+			_check_road.call_deferred()
+		if a.begins_with("--around="):
+			_check_around.call_deferred()
 		if a.begins_with("--shot="):
 			_shots.call_deferred(a.trim_prefix("--shot="))
 
 
 func _exit_tree() -> void:
-	if next != null and is_instance_valid(next):
-		_drop(next, get_tree())
+	if is_instance_valid(_making):
+		_drop(_making, get_tree())
 	if _again or String(SaveGame._arrival.get("screen", "")) == scene_file_path:
 		return   # coming straight back
 	if not _kept.is_empty():
@@ -163,7 +175,7 @@ func _notification(what: int) -> void:
 
 # --- The districts -------------------------------------------------------------------------------------------------------------------
 
-## The ways out of a district: [{exit, to, to_exit, and any of TownGround.PASS}].
+## The ways out of a district: [{exit, to, to_exit}].
 func _ways_out(id: String) -> Array:
 	var out := []
 	for j: Dictionary in _maps["joins"]:
@@ -180,75 +192,138 @@ func _make(id: String) -> Node3D:
 	return town
 
 
+## Where a district lies, in the metres of the one he is in.
+func _spot(id: String) -> Rect2:
+	return Rect2(WildGround.corner(id) - WildGround.corner(here_id), _size(id))
+
+
+var _sizes := {}
+
+func _size(id: String) -> Vector2:
+	if not _sizes.has(id):
+		var d: Array = (JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/%s.json" % id)) as Dictionary)["size"]
+		_sizes[id] = Vector2(d[0], d[1])
+	return _sizes[id]
+
+
+func _pip_at() -> Vector2:
+	var p: Vector3 = (here.get("pip") as Node3D).position
+	return Vector2(p.x, p.z)
+
+
+## How far he is from a district: 0 on the edge of one it is joined to directly.
+func _far_off(id: String) -> float:
+	var r := _spot(id).grow(TownGround.MARGIN * 2.0)
+	var at := _pip_at()
+	return at.distance_to(at.clamp(r.position, r.end))
+
+
+func _nearest(ids: Array) -> String:
+	var best := ""
+	var least := INF
+	for id: String in ids:
+		var d := _far_off(id)
+		if d < least:
+			least = d
+			best = id
+	return best
+
+
+## Whose ground is there, of those that stand: a district's goes on MARGIN past its map, and all the rest is the wild's.
+func _whose(p: Vector2, past := 0.0) -> String:
+	if here_id != WILD and _spot(here_id).grow(TownGround.MARGIN + past).has_point(p):
+		return here_id
+	for id: String in others:
+		if _spot(id).grow(TownGround.MARGIN - past).has_point(p):
+			return id
+	return WILD
+
+
+func _town(id: String) -> Node3D:
+	return here if id == here_id else wild if id == WILD else others.get(id)
+
+
+## He may step onto a neighbour's ground where its own rules let him, unless he is kept in.
+func _watch(town: Node3D) -> void:
+	var walker: TownWalker = town.get("pip")
+	var own := walker.may_stand
+	walker.may_stand = func(spot: Vector3, on: CollisionObject3D) -> bool:
+		var p := Vector2(spot.x, spot.z)
+		var whose := _whose(p)
+		if whose == here_id:
+			return bool(own.call(spot, on))
+		_no = here.call("kept_in")
+		var there := _town(whose)
+		return _no == "" and there != null and (on != there.get("_land") or (there.get("ground") as TownGround).firm(p - (there.get("home") as Vector2)))
+
+
 func _physics_process(_delta: float) -> void:
 	if here == null or not bool(here.get("built")):
 		return
-	var pip: Vector3 = (here.get("pip") as Node3D).position
-	var at := Vector2(pip.x, pip.z)
+	var at := _pip_at()
+	if wild == null:
+		if _coming == "":
+			_begin(WILD)
+		return
+	wild.call("lay_round", at - (wild.get("home") as Vector2))
+	var nearest := _nearest(_all())
+	var least := _far_off(nearest)
+	if _coming != "":
+		if is_instance_valid(_making):
+			_making.set("slice", HURRY_SLICE if _far_off(_coming) < CLOSE else SLICE)
+	elif not others.has(nearest) and not bool(here.get("held")) and least < (_near() if others.is_empty() else CLOSE if others.size() < 2 else 0.0):
+		_begin(nearest)
+	if not bool(here.get("held")):
+		for id: String in others.keys():
+			var far := _far_off(id)
+			if far > maxf(FAR, _near() + 15.0) or (id != nearest and far > maxf(least + SWAP, UNSEEN)):
+				_put_away(id)
 	var ground: TownGround = here.get("ground")
-	var nearest := {}
-	var least := _near()
-	for w: Dictionary in _ways_out(here_id):
-		var d := at.distance_to(ground.join(w["exit"])["at"])
-		if d < least:
-			least = d
-			nearest = w
-	if next == null:
-		if not nearest.is_empty() and not bool(here.get("held")):
-			_begin(nearest)
-		return
-	var j := ground.join(_way["exit"])
-	var in_way := TownGround.into(j, at)
-	var far := at.distance_to(j["at"])
-	if not ready_next:
-		if is_instance_valid(next):
-			next.set("slice", HURRY_SLICE if in_way.x > TownGround.MARGIN - HURRY and far < _near() else SLICE)
-		return
-	# a district with several ways out: the one he is now clearly making for takes the place of the one behind him
-	if far > maxf(FAR, _near() + 20.0) or (far > maxf(least + SWAP, UNSEEN) and nearest.get("exit") != _way["exit"] and not bool(here.get("held"))):
-		_put_away()
-		return
-	var beyond: TownGround = next.get("ground")
-	if Engine.get_physics_frames() % 4 == 0 and (beyond.level != ground.level or beyond.tide != ground.tide):
-		next.call("water_is", ground.tide, ground.level)
-	var no: String = here.call("kept_in")
-	here.call("open_seam", _way["exit"], no == "")
-	if no != "" and in_way.x > TownGround.MARGIN - 2.0 and far < _near():
-		here.call("say", no)
-	if in_way.x > TownGround.MARGIN + OVER and in_way.y < float(j["half"]) + 2.0 and bool(here.call("at_ease")):
-		_cross()
+	if Engine.get_physics_frames() % 4 == 0:
+		for town: Node3D in _standing():
+			var g: TownGround = town.get("ground")
+			if g.level != ground.level or g.tide != ground.tide:
+				town.call("water_is", ground.tide, ground.level)
+	if _no != "":
+		here.call("say", _no)
+		_no = ""
+	var whose := _whose(at, OVER)
+	if whose != here_id and bool(here.call("at_ease")) and here.call("kept_in") == "":
+		_cross(whose)
 
 
-## The neighbour, when it is too far off to be missed: a fight goes without it, or a camera turned that way draws all of it.
-func out_of_a_fight() -> Node3D:
-	if next == null or not ready_next:
-		return null
-	var pip: Vector3 = (here.get("pip") as Node3D).position
-	return next if Vector2(pip.x, pip.z).distance_to((here.get("ground") as TownGround).join(_way["exit"])["at"]) > UNSEEN else null
+## Every district but the one he is in.
+func _all() -> Array:
+	return (_maps["districts"] as Dictionary).keys().filter(func(id: String) -> bool: return id != here_id and id != WILD)
+
+
+## Everything that stands besides what he is in.
+func _standing() -> Array:
+	return others.values() + ([wild] if wild != null and here_id != WILD else [])
+
+
+## The neighbours too far off to be missed: a fight goes without them, or a camera turned that way draws all of them.
+func out_of_a_fight() -> Array:
+	return others.keys().filter(func(id: String) -> bool: return _far_off(id) > UNSEEN).map(func(id: String) -> Node3D: return others[id])
 
 
 ## The trees of the next district all stand up at once, so where the machine can take it they do that further off.
 func _near() -> float:
-	return minf(NEAR * Quality.reach(), NEAR_ONE if _ways_out(here_id).size() < 2 else NEAR_TWO)
+	return minf(NEAR * Quality.reach(), NEAR_MOST)
 
 
-func _begin(way: Dictionary) -> void:
-	_way = way
-	next_id = way["to"]
-	ready_next = false
-	_begun = Time.get_ticks_msec()
-	var path: String = _maps["districts"][next_id]["scene"]
-	next = Node3D.new()   # holds the place while the scene itself is read
-	var place := next
+func _begin(id: String) -> void:
+	_coming = id
+	var begun := Time.get_ticks_msec()
+	var path: String = _maps["districts"][id]["scene"]
 	ResourceLoader.load_threaded_request(path)
 	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS or Combat.on_top:
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return
 	ResourceLoader.load_threaded_get(path)
-	place.free()
-	next = _make(next_id)
-	var town := next
+	_making = _make(id)
+	var town := _making
 	town.set("gently", true)
 	town.set("slice", SLICE)
 	add_child(town)
@@ -256,63 +331,67 @@ func _begin(way: Dictionary) -> void:
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return
-	var off := _offset(here.get("ground"), town.get("ground"))
-	var theirs: TownGround = town.get("ground")
-	theirs.tide = (here.get("ground") as TownGround).tide
-	theirs.level = (here.get("ground") as TownGround).level
+	var g: TownGround = town.get("ground")
+	g.tide = (here.get("ground") as TownGround).tide
+	g.level = (here.get("ground") as TownGround).level
 	town.call("_after_tide")
-	await town.call("stand_next_door", off)
-	here.call("sea_round", _drawn(theirs, off))
-	ready_next = true
-	building_ms = Time.get_ticks_msec() - _begun
+	_watch(town)
+	await town.call("stand_next_door", _spot_of(id))   # he may change hands meanwhile: then it is moved with the rest
+	if not is_inside_tree():
+		return
+	_making = null
+	_coming = ""
+	if id == WILD:
+		wild = town
+	else:
+		others[id] = town
+	_cut_holes()
+	building_ms = Time.get_ticks_msec() - begun
 
 
-## Where the neighbour's corner goes, so that the two seams are one.
-func _offset(mine: TownGround, theirs: TownGround) -> Vector2:
-	var a := mine.join(_way["exit"])
-	var b := theirs.join(_way["to_exit"])
-	assert((a["out"] as Vector2).is_equal_approx(-(b["out"] as Vector2)), "two exits that join must be on opposite sides of their maps")
-	return ((a["at"] as Vector2) + (a["out"] as Vector2) * TownGround.MARGIN * 2.0 - (b["at"] as Vector2)).round()
+## Where its corner is, in the metres of the one he is in.
+func _spot_of(id: String) -> Vector2:
+	return WildGround.corner(id) - WildGround.corner(here_id)
 
 
-func _drawn(of: TownGround, at: Vector2) -> Rect2:
-	return Rect2(at - Vector2.ONE * TownGround.MARGIN, of.size + Vector2.ONE * TownGround.MARGIN * 2.0)
+## The wild leaves room for whatever stands in it.
+func _cut_holes() -> void:
+	if wild != null:
+		var ids: Array[String] = []
+		ids.assign(others.keys() + ([here_id] if here_id != WILD else []))
+		wild.call("standing", ids)
 
 
-## The one he has walked into becomes the middle of the world, and the one he has left stands next door to it.
-func _cross() -> void:
+## The one he has walked into becomes the middle of the world, and all the others are moved to where they now lie from it.
+func _cross(to_id: String) -> void:
 	var from: Dictionary = here.call("hand_over")
-	var off: Vector2 = next.get("home")
-	var by := Vector3(off.x, 0, off.y)
-	from["at"] -= by
-	from["focus"] -= by
-	var left := here
-	left.call("open_seam", _way["exit"], false)
-	left.call("fall_asleep")
-	left.call("move_to", -off)
-	next.call("move_to", Vector2.ZERO)
-	next.call("sea_round", _drawn(left.get("ground"), -off))
-	next.call("wake", from)
-	next.call("open_seam", _way["to_exit"], true)
-	here = next
-	next = left
-	var was := here_id
-	here_id = next_id
-	next_id = was
-	for w: Dictionary in _ways_out(here_id):
-		if w["exit"] == _way["to_exit"]:
-			_way = w
-			break
+	var by := _spot_of(to_id)
+	from["at"] -= Vector3(by.x, 0, by.y)
+	from["focus"] -= Vector3(by.x, 0, by.y)
+	var to := _town(to_id)
+	here.call("fall_asleep")
+	if here_id != WILD:
+		others[here_id] = here
+	others.erase(to_id)
+	here = to
+	here_id = to_id
+	for id: String in others:
+		(others[id] as Node3D).call("move_to", _spot_of(id))
+	if is_instance_valid(_making) and bool(_making.get("asleep")):   # it is just being stood there
+		_making.call("move_to", _spot_of(_coming))
+	if here != wild:
+		wild.call("move_to", _spot_of(WILD))
+	here.call("move_to", Vector2.ZERO)
+	here.call("wake", from)
+	_cut_holes()
 	_remember()
 
 
-## Takes the neighbour down, a little a frame, now that nobody can see it.
-func _put_away() -> void:
-	var gone := next
-	next = null
-	ready_next = false
-	here.call("open_seam", _way["exit"], false)
-	here.call("sea_round", Rect2())
+## Takes a district down, a little a frame, now that nobody can see it.
+func _put_away(id: String) -> void:
+	var gone: Node3D = others[id]
+	others.erase(id)
+	_cut_holes()
 	gone.visible = false
 	remove_child(gone)
 	_drop(gone, get_tree(), SLICE)
@@ -375,7 +454,7 @@ func _run(path: PackedVector2Array, secs: float, done := Callable()) -> Dictiona
 		var now := Time.get_ticks_usec()
 		worst = maxi(worst, now - last)
 		if now - last > 25000:
-			print("  a frame of %d ms at %s in %s, %s" % [(now - last) / 1000, Vector2(p.x, p.z).round(), here_id, "crossing" if was != here else "building" if next != null and not ready_next else "otherwise"])
+			print("  a frame of %d ms at %s in %s, %s" % [(now - last) / 1000, Vector2(p.x, p.z).round(), here_id, "crossing" if was != here else "building " + _coming if _coming != "" else "otherwise"])
 		last = now
 		if was != here:
 			return {"ok": true, "crossed": true, "slowest": worst / 1000.0, "off": jump, "left": path.slice(i)}
@@ -399,209 +478,272 @@ func _until(done: Callable, secs := 60.0) -> bool:
 	return true
 
 
-func _path_to_seam() -> PackedVector2Array:
-	var g: TownGround = here.get("ground")
-	var j := g.join(_ways_out(here_id)[0]["exit"])
+## From a way out over the edge into what lies beyond.
+func _path_out(exit: String) -> PackedVector2Array:
+	var j := (here.get("ground") as TownGround).join(exit)
 	return PackedVector2Array([j["at"], (j["at"] as Vector2) + (j["out"] as Vector2) * (TownGround.MARGIN + 3.0)])
 
 
+## He has come through: on his feet, at the same height, with the camera, the water and the middle of the world gone with him.
+func _came_through(from_id: String, level: float) -> bool:
+	var walker: TownWalker = here.get("pip")
+	var sees := _seen_from()
+	var way := walker.velocity
+	for i in 3:
+		await get_tree().physics_frame
+	var high := walker.position.y
+	for i in 30:
+		here.call("step", Vector2(way.x, way.z), 1.0 / 60.0)
+		here.call("_follow", 1.0 / 60.0)
+		await get_tree().physics_frame
+	var bad := PackedStringArray()
+	if walker.under == null or absf(walker.position.y - high) > 2.5:
+		bad.append("he isn't on his feet, %.1f m from where he was in height" % (walker.position.y - high))
+	if _seen_from().distance_to(sees) > 1.5:
+		bad.append("the camera jumped %.1f m" % _seen_from().distance_to(sees))
+	if (here.get("home") as Vector2) != Vector2.ZERO or not (here.get("cam") as Camera3D).current or not is_equal_approx((here.get("ground") as TownGround).level, level):
+		bad.append("it isn't the middle of the world, or has no camera, or other water")
+	for town: Node3D in _standing():
+		if (town.get("process_mode") as int) != PROCESS_MODE_DISABLED:
+			bad.append("one next door isn't asleep")
+	if not bad.is_empty():
+		print("  %s into %s: %s" % [from_id, here_id, ", ".join(bad)])
+	return bad.is_empty()
+
+
+## The most two grounds are apart along the edge of `id`, every 2 m all round, and where.
+func _gap_round(id: String) -> Array:
+	var g: TownGround = _town(id).get("ground")
+	var m := float(TownGround.MARGIN)
+	var worst := 0.0
+	var where := Vector2.ZERO
+	for i in range(-int(m), int(maxf(g.size.x, g.size.y) + m) + 1, 2):
+		for p: Vector2 in [Vector2(i, -m), Vector2(i, g.size.y + m), Vector2(-m, i), Vector2(g.size.x + m, i)]:
+			if p.x > g.size.x + m or p.y > g.size.y + m:
+				continue
+			var off := absf(g.height(p) - WildGround.world_height(WildGround.corner(id) + p))
+			if off > worst:
+				worst = off
+				where = p
+	return [worst, where]
+
+
 func _check() -> void:
-	var start_nodes := 0
-	_ok(here_id == "divide" and next == null, "he starts in The Divide, and nothing else is built")
+	_ok(here_id == "divide" and others.is_empty(), "he starts in The Divide, and no other district is built")
+	_ok(await _until(func() -> bool: return wild != null), "the wild country stands %.1f s later" % (building_ms / 1000.0))
 	var g: TownGround = here.get("ground")
-	var j := g.join("xStrand")
-	# he can't get off the map while there is nothing beyond
-	here.call("put_pip", (j["at"] as Vector2) + (j["out"] as Vector2) * 20.0)
-	var p: TownWalker = here.get("pip")
-	for i in 240:
-		p.walk(j["out"], 6.9, 1.0 / 60.0)
-	_ok(p.position.x < g.size.x + TownGround.MARGIN + 0.1 and p.position.y > TownGround.LAND, "with nothing built beyond, the seam stops him, on his feet at %.1f m" % p.position.y)
-	var off := 0
-	for k in 32:   # pushing at the banks from inside the pass
-		here.call("put_pip", (j["at"] as Vector2) + (j["out"] as Vector2) * (2.0 + 24.0 * (k / 2) / 16.0))
-		for i in 200:
-			p.walk((j["along"] as Vector2) * (1.0 if k % 2 == 0 else -1.0), 6.9, 1.0 / 60.0)
-		off += 1 if TownGround.into(j, Vector2(p.position.x, p.position.z)).y > float(j["half"]) + 1.0 else 0
-	_ok(off == 0, "and the banks hold him in: %d of 32 got out" % off)
+	here.call("put_pip", g.pin("xCauseway"))
+	await _until(func() -> bool: return others.is_empty() and _coming == "")
+	var start_nodes := get_tree().get_node_count()
+	var way: PackedVector2Array = g.way("Spawnbury Bridge")["line"]   # timed while he runs
+	here.call("put_pip", way[1])
+	here.call("_follow", 1.0, true)
+	var walk := await _run(way.slice(1, way.size() - 1), 30.0)
+	_ok(walk["ok"], "he runs up the road while the next district is built: slowest frame %.0f ms" % walk["slowest"])
 	await _until(func() -> bool: return ready_next)
-	for lap in 3:
-		for turn in 2:
-			var id := here_id
-			g = here.get("ground")
-			j = g.join(_ways_out(here_id)[0]["exit"])
-			if lap == 0 and turn == 0:   # from out of reach, so that the building is timed while he runs
-				here.call("put_pip", g.pin("xCauseway") if id == "divide" else g.size * 0.5)   # The Divide's far corner
-				await _until(func() -> bool: return next == null)
-				await _until(func() -> bool: return get_tree().get_frame() % 60 == 0)
-				start_nodes = get_tree().get_node_count()
-				var way: PackedVector2Array = g.way("Spawnbury Bridge")["line"]
-				here.call("put_pip", way[1])
-				here.call("_follow", 1.0, true)
-				var walk := await _run(way.slice(1, way.size() - 1), 30.0)
-				_ok(walk["ok"], "he runs up the road while the next district is built: slowest frame %.0f ms" % walk["slowest"])
-				await _until(func() -> bool: return ready_next)
-				print("  built in %.1f s; %d nodes more" % [building_ms / 1000.0, get_tree().get_node_count() - start_nodes])
-			else:
-				here.call("put_pip", j["at"])
-				here.call("_follow", 1.0, true)
-				await get_tree().physics_frame
-			var level: float = (here.get("ground") as TownGround).level
-			var other: TownGround = next.get("ground")
-			var worst := 0.0
-			for k in range(-9, 10):   # the two grounds meet
-				var at := (j["at"] as Vector2) + (j["out"] as Vector2) * TownGround.MARGIN + (j["along"] as Vector2) * k * 0.5
-				worst = maxf(worst, absf(g.height(at) - other.height(at - (next.get("home") as Vector2))))
-			_ok(worst < 0.05, "%s: the two grounds meet at the seam, %.2f m out at worst" % [id, worst])
-			var high: float = (here.get("pip") as Node3D).position.y
-			var sees := _seen_from()
-			var run := await _run(_path_to_seam(), 20.0)
-			_ok(run["ok"] and run["crossed"] and here_id != id, "%s: he crosses into %s, slowest frame %.0f ms" % [id, here_id, run["slowest"]])
-			sees = _seen_from()
-			await get_tree().physics_frame
-			await get_tree().physics_frame
-			var walker: TownWalker = here.get("pip")
-			high = walker.position.y
-			for i in 30:
-				here.call("step", -(((here.get("ground") as TownGround).join(_way["exit"]))["out"] as Vector2), 1.0 / 60.0)
-				here.call("_follow", 1.0 / 60.0)
-				await get_tree().physics_frame
-			_ok(walker.under != null and absf(walker.position.y - high) < 1.0, "%s: he is on his feet on the other side, %.2f m from where he was in height" % [here_id, walker.position.y - high])
-			_ok(_seen_from().distance_to(sees) < 1.5, "%s: the camera didn't jump (%.2f m)" % [here_id, _seen_from().distance_to(sees)])
-			_ok((here.get("home") as Vector2) == Vector2.ZERO and (here.get("cam") as Camera3D).current and is_equal_approx((here.get("ground") as TownGround).level, level) and (next.get("process_mode") as int) == PROCESS_MODE_DISABLED,
-					"%s: it is the middle of the world, with the camera, the same water, and the other asleep" % here_id)
-	# the whole road, to the district at the far end
-	while here_id == "divide":
-		await _run(_path_to_seam(), 20.0)
+	print("  built in %.1f s; %d nodes more" % [building_ms / 1000.0, get_tree().get_node_count() - start_nodes])
+	for exit: String in ["xStrand", "xDivide", "xStrand", "xDivide"]:
+		var id := here_id
+		here.call("put_pip", _path_out(exit)[0])
+		here.call("_follow", 1.0, true)
+		await _until(func() -> bool: return ready_next)
+		var level: float = (here.get("ground") as TownGround).level
+		var run := await _run(_path_out(exit), 20.0)
+		_ok(run["crossed"] and here_id != id and await _came_through(id, level), "%s: he crosses into %s, slowest frame %.0f ms" % [id, here_id, run["slowest"]])
+	# off into the wild, where there is no road, and saved there
+	here.call("put_pip", Vector2(60.0, 4.0))
+	here.call("_follow", 1.0, true)
+	var off := await _run(PackedVector2Array([Vector2(60.0, -40.0)]), 20.0)
+	_ok(off["crossed"] and here_id == WILD and next_id == "divide", "he walks out of The Divide over its north bank, into %s" % here_id)
+	await _back_from_a_save()
+	off = await _run(PackedVector2Array([_spot("divide").position + Vector2(60.0, 4.0)]), 30.0)
+	_ok(off["crossed"] and here_id == "divide", "and back in")
+	_done()
+
+
+func _done() -> void:
+	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
+	get_tree().quit(1 if _bad > 0 else 0)
+
+
+## The whole Strand road, to the district at the far end, and back.
+func _check_road() -> void:
+	await _until(func() -> bool: return wild != null)
+	here.call("put_pip", _path_out("xStrand")[0])
+	await _until(func() -> bool: return ready_next)
+	await _run(_path_out("xStrand"), 20.0)
 	var road: PackedVector2Array = (here.get("ground") as TownGround).way("The Strand road")["line"]
 	here.call("put_pip", road[0])
 	here.call("_follow", 1.0, true)
 	var from := Time.get_ticks_msec()
-	road.append(road[-1] + (road[-1] - road[-2]).normalized() * (TownGround.MARGIN + 3.0))
+	road.append(_path_out("xNext")[1])
 	var along := await _run(road, 90.0)
-	if not along["crossed"]:   # with no window he runs faster than the clock the building goes by, and has to wait at the seam
-		await _until(func() -> bool: return ready_next)
-		along["crossed"] = (await _run(road.slice(road.size() - 1), 20.0))["crossed"]
-	_ok(along["crossed"] and here_id == "strand", "he runs the whole road and into %s in %.0f s, slowest frame %.0f ms" % [here_id, (Time.get_ticks_msec() - from) / 1000.0, along["slowest"]])
-	if here_id == "strand":
-		await _run(_path_to_seam(), 20.0)
-	here.call("put_pip", (here.get("ground") as TownGround).pin("xDivide"))
-	await _until(func() -> bool: return next_id == "divide" and ready_next)
-	await _run(_path_to_seam(), 20.0)
-	# a save made next door comes back there
-	var over := _path_to_seam()
-	here.call("put_pip", over[0])
-	await _run(over, 20.0)
-	await get_tree().physics_frame
-	var spot: Dictionary = here.call("save_spot")
-	_ok(here_id == "strand_road" and spot.has("position"), "he can be saved in %s" % here_id)
-	GameState.towns["divide"] = {"heard": {"dv_nettle_fart": 1}, "has_drain": true}
-	var folder := SaveGame.folder
-	SaveGame.folder = "user://saves_tidesend_check/"
-	_probe = false
-	var wrote := SaveGame.save(1, self)
-	_probe = true
-	GameState.reset()
-	var scene := SaveGame.restore(1)
-	_ok(wrote and scene == scene_file_path and (GameState.towns[KEY] as Dictionary)["at"] == "strand_road" and bool((GameState.towns["divide"] as Dictionary)["has_drain"]),
-			"the save remembers the district and how far The Divide's quest had got")
-	SaveGame.clear_all()
-	SaveGame.folder = folder
-	var again_one: Node3D = (load(scene_file_path) as PackedScene).instantiate()
-	get_parent().add_child(again_one)
-	var there: Node3D = again_one.get("here")
-	_ok(again_one.get("here_id") == "strand_road" and (there.get("pip") as Node3D).position.distance_to(spot["position"]) < 0.3, "loaded again, he stands where he was")
-	again_one.free()
-	# far off, the other one is put away
-	here.call("put_pip", (here.get("ground") as TownGround).pin("loot"))   # the hollow, out of reach of both ends
-	var gone := await _until(func() -> bool: return next == null, 5.0)
-	_ok(gone, "far from the way through, the other district is put away")
+	if not along["crossed"] or here_id != "strand":   # with no window he runs faster than the clock the building goes by, and has to wait at the edge
+		await _until(func() -> bool: return here_id == "strand" or others.has("strand"))
+		if here_id != "strand":
+			await _run(_path_out("xNext"), 20.0)
+	_ok(here_id == "strand", "he runs the whole road and into %s in %.0f s, slowest frame %.0f ms" % [here_id, (Time.get_ticks_msec() - from) / 1000.0, along["slowest"]])
+	await _run(_path_out("xDivide"), 20.0)
+	await _back_from_a_save()
+	# far off, the others are put away
+	here.call("put_pip", Vector2(130, 106))
+	_ok(await _until(func() -> bool: return others.is_empty(), 5.0), "far from both ends of the road, the other districts are put away")
 	await get_tree().create_timer(3.0).timeout
-	_ok(next == null, "and nothing is built again while he stays there")
+	_ok(others.is_empty() and _coming == "", "and nothing is built again while he stays there")
 	print("  nodes now %d, memory %d MB" % [get_tree().get_node_count(), OS.get_static_memory_usage() / 1000000])
 	# and The Divide itself, people and quest and all, is built again while he walks back to it
+	(GameState.towns.get_or_add("divide", {}) as Dictionary).merge({"heard": {"dv_nettle_fart": 1}, "has_drain": true}, true)
 	here.call("put_pip", (here.get("ground") as TownGround).pin("xDivide") + Vector2(30, -2))
 	here.call("_follow", 1.0, true)
 	var back := PackedVector2Array()
 	for i in 2000:   # his minutes go by in seconds here, and the building goes by the clock
 		back.append((here.get("ground") as TownGround).pin("xDivide") + Vector2(10 if i % 2 == 0 else 30, -1))
-	var again_walk := await _run(back, 1500.0, func() -> bool: return ready_next and next_id == "divide")
-	_ok(ready_next and next_id == "divide" and again_walk["slowest"] < 90.0, "he walks about while The Divide is built: slowest frame %.0f ms" % again_walk["slowest"])
+	var again_walk := await _run(back, 1500.0, func() -> bool: return others.has("divide"))
+	_ok(others.has("divide") and again_walk["slowest"] < 90.0, "he walks about while The Divide is built: slowest frame %.0f ms" % again_walk["slowest"])
 	print("  built in %.1f s" % (building_ms / 1000.0))
-	await _run(_path_to_seam(), 20.0)
+	await _run(_path_out("xDivide"), 20.0)
 	for i in 5:
 		await get_tree().physics_frame
 	var quest: DivideQuest = here.get("quest")
-	_ok(here_id == "divide" and quest != null and quest.has_drain and quest.folk.heard.has("dv_nettle_fart"),
-			"he is back in The Divide, and it remembers the handle he had")
-	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
-	get_tree().quit(1 if _bad > 0 else 0)
+	_ok(here_id == "divide" and quest != null and quest.has_drain and quest.folk.heard.has("dv_nettle_fart"), "he is back in The Divide, and it remembers the handle he had")
+	_done()
 
 
-## One join: the next district is built, the grounds meet, and he runs over and back again.
-func _check_join(row: Dictionary) -> void:
-	while not bool(here.get("built")):
-		await get_tree().physics_frame
-		if not is_inside_tree():
-			return
-	here.call("set_tide", "low", true)   # some of the roads are under water at the others
-	for ends: Array in [[row["a"], row["b"]], [row["b"], row["a"]]]:
-		var id: String = ends[0][0]
-		var g: TownGround = here.get("ground")
-		var j := g.join(ends[0][1])
-		here.call("put_pip", j["at"])
+## A save made here comes back here.
+func _back_from_a_save() -> void:
+	await get_tree().physics_frame
+	var spot: Dictionary = here.call("save_spot")
+	var folder := SaveGame.folder
+	SaveGame.folder = "user://saves_tidesend_check/"
+	_probe = false
+	var wrote := SaveGame.save(1, self)
+	_probe = true
+	var was := GameState.to_dict()
+	GameState.reset()
+	var scene := SaveGame.restore(1)
+	_ok(spot.has("position") and wrote and scene == scene_file_path and (GameState.towns.get(KEY, {}) as Dictionary).get("at") == here_id, "he is saved in %s" % here_id)
+	SaveGame.clear_all()
+	SaveGame.folder = folder
+	var again_one: Node3D = (load(scene_file_path) as PackedScene).instantiate()
+	get_parent().add_child(again_one)
+	var there: Node3D = again_one.get("here")
+	_ok(again_one.get("here_id") == here_id and (there.get("pip") as Node3D).position.distance_to(spot["position"]) < 0.3, "loaded again, he stands where he was")
+	again_one.free()
+	GameState.from_dict(was)
+	(here.get("cam") as Camera3D).make_current()
+
+
+## Out of the district he starts in, every 36 m along each side and by every road, and straight in again.
+func _check_around() -> void:
+	await _until(func() -> bool: return wild != null and bool(here.get("built")))
+	here.set("held", false)
+	here.call("set_tide", "low", true)
+	var id := here_id
+	var g: TownGround = here.get("ground")
+	var gap := _gap_round(id)
+	_ok(float(gap[0]) < 0.05, "%s: its ground meets the wild's all round, %.2f m out at worst, at %s" % [id, gap[0], gap[1]])
+	var tries: Array[Array] = []
+	for w: Dictionary in _ways_out(id):
+		var j := g.join(w["exit"])
+		tries.append([w["exit"], j["at"], j["out"]])
+	for side: Array in [[Vector2.ZERO, Vector2.RIGHT, Vector2.UP, g.size.x], [Vector2(0, g.size.y), Vector2.RIGHT, Vector2.DOWN, g.size.x], [Vector2.ZERO, Vector2.DOWN, Vector2.LEFT, g.size.y], [Vector2(g.size.x, 0), Vector2.DOWN, Vector2.RIGHT, g.size.y]]:
+		var along := 12.0
+		while along < float(side[3]):
+			tries.append(["", (side[0] as Vector2) + (side[1] as Vector2) * along - (side[2] as Vector2) * 2.0, side[2]])
+			along += 36.0
+	var out := 0
+	var shut := 0   # places where it is too deep or too steep, or a cliff stands
+	var stuck := PackedStringArray()
+	for t: Array in tries:
+		var at: Vector2 = t[1]
+		var way: Vector2 = t[2]
+		var dry := g.can_walk(at)
+		for k in range(1, 40):
+			var p := at + way * k
+			dry = dry and (t[0] != "" or absf(g.height(p) - g.height(p - way)) < 1.1 and not g.rocks.any(func(r: TownRock) -> bool: return r.inside(p) > -1.0)) and g.can_walk(p) if k < 28 else dry and WildGround.world_height(WildGround.corner(id) + p) > g.level - TownGround.PADDLE
+		if not dry:
+			if t[0] != "":
+				_ok(false, "%s: the road out at %s is under water at low tide" % [id, t[0]])
+			shut += 1
+			continue
+		here.call("put_pip", at)
 		here.call("_follow", 1.0, true)
-		_ok(here_id == id and await _until(func() -> bool: return ready_next and next_id == ends[1][0]), "%s: %s stands beyond %s, built in %.1f s" % [id, ends[1][0], ends[0][1], building_ms / 1000.0])
-		var other: TownGround = next.get("ground")
-		var worst := 0.0
-		for k in range(-9, 10):
-			var at := (j["at"] as Vector2) + (j["out"] as Vector2) * TownGround.MARGIN + (j["along"] as Vector2) * k * 0.5
-			worst = maxf(worst, absf(g.height(at) - other.height(at - (next.get("home") as Vector2))))
-		_ok(worst < 0.05, "%s: the two grounds meet at the seam, %.2f m out at worst" % [id, worst])
-		var run := await _run(PackedVector2Array([j["at"], (j["at"] as Vector2) + (j["out"] as Vector2) * (TownGround.MARGIN + 3.0)]), 20.0)
-		_ok(run["ok"] and run["crossed"] and here_id == ends[1][0], "%s: he crosses into %s" % [id, here_id])
-		var on := (here.get("ground") as TownGround).join(ends[1][1])
-		var walk := await _run(PackedVector2Array([on["at"]]), 20.0)
-		var walker: TownWalker = here.get("pip")
-		_ok(walk["ok"] and walker.under != null, "%s: and on into it, on his feet at %.1f m" % [here_id, walker.position.y])
-	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
-	get_tree().quit(1 if _bad > 0 else 0)
+		for i in 12:
+			await get_tree().physics_frame
+		var near := _nearest(_all())   # with no window he outruns the building
+		await _until(func() -> bool: return _coming == "" and (others.has(near) or _far_off(near) > CLOSE))
+		var level: float = g.level
+		var run := await _run(PackedVector2Array([at + way * 40.0]), 12.0)
+		var there := here_id
+		var fine: bool = run["crossed"] and await _came_through(id, level)
+		if fine:
+			var in_again := _spot(id).position + at
+			run = await _run(PackedVector2Array([in_again]), 14.0)
+			fine = run["crossed"] and here_id == id and await _came_through(there, level)
+		if fine:
+			out += 1
+		else:
+			stuck.append("%s %s%s, stopped at %s in %s" % [at.round(), t[0], " got out" if there != id else "", _pip_at().round(), here_id])
+		if here_id != id:   # put him back for the next
+			var p := _spot(id).position + at
+			(here.get("pip") as TownWalker).position = Vector3(p.x, g.stand(at), p.y)
+			_cross(id)
+	print("  in %.0f s" % (Time.get_ticks_msec() / 1000.0))
+	_ok(stuck.is_empty(), "%s: out and in again at %d of %d places round it%s" % [id, out, tries.size() - shut, "" if stuck.is_empty() else "; not at " + ", ".join(stuck)])
+	_done()
 
 
-## The way out of The Divide, the road's clearings, and the road from above.
+## The edges of The Divide, out in the wild, and the whole of it from above.
 func _shots(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
-	var g: TownGround = here.get("ground")
-	var j := g.join("xStrand")
+	RenderingServer.render_loop_enabled = false   # drawn only for the pictures themselves: needs --fixed-fps 60
+	await _until(func() -> bool: return wild != null)
 	here.set("held", false)
-	here.set("_auto", true)
-	here.call("put_pip", (j["at"] as Vector2) - (j["out"] as Vector2) * 24.0)
-	await _until(func() -> bool: return ready_next)
-	var line: PackedVector2Array = g.way("Spawnbury Bridge")["line"]
-	for shot: Array in [["1_road", line[16]], ["2_into_the_pass", line[24]], ["3_before_the_seam", (j["at"] as Vector2) + (j["out"] as Vector2) * (TownGround.MARGIN - 0.5)]]:
-		here.call("put_pip", shot[1])
-		await _look(dir, shot[0], j["out"])
-	here.set("_auto", false)
-	await _run(_path_to_seam(), 10.0)
-	here.set("_auto", true)
-	await _look(dir, "4_after_the_seam", Vector2.RIGHT)
-	var n := 5
-	for c: Dictionary in here.call("clearings"):   # each from where the road comes into it
-		var road: PackedVector2Array = (here.get("ground") as TownGround).way("w1" if c["name"] == "The hollow" else "w0")["line"]
-		for i in road.size():
-			if road[i].distance_to(c["at"]) < c["radius"]:
-				here.call("put_pip", road[i])
-				await _look(dir, "%d_%s" % [n, String(c["name"]).to_snake_case()], (c["at"] as Vector2) - road[i])
-				break
-		n += 1
+	for shot: Array in [["1_the_drain", "divide", Vector2(84, 6), Vector2(0.1, -1)], ["2_over_the_edge", "divide", Vector2(2, 60), Vector2(-1, -0.2)], ["3_the_tower", "divide", Vector2(226, 40), Vector2(1, -0.62)],
+			["4_back_at_the_divide", WILD, Vector2(-70, 40), Vector2(1, 0.2)], ["5_from_the_moor", WILD, Vector2(330, -100), Vector2(0.45, -0.9)], ["6_the_bridge_over_the_road", WILD, Vector2(476, 40), Vector2(0.1, 1)],
+			["7_on_the_strand_road", "strand_road", Vector2(172, 70), Vector2(1, -0.1)], ["8_the_dunes", WILD, Vector2(700, 20), Vector2(0.2, 1)]]:   # in the world's metres
+		var id: String = shot[1]
+		var at: Vector2 = shot[2] if id != "strand_road" else WildGround.corner(id) + (shot[2] as Vector2)
+		here.set("_auto", false)
+		(here.get("pip") as TownWalker).put(Vector3(at.x, 0, at.y) - _corner_now())
+		for i in 3:
+			await get_tree().physics_frame
+		await _until(func() -> bool: return _coming == "" and (others.has(_nearest(_all())) or _far_off(_nearest(_all())) > _near()))
+		if here_id != id and _town(id) != null:
+			_cross(id)
+		here.set("_auto", true)
+		here.call("put_pip", at - WildGround.corner(id))
+		for i in 20:
+			await get_tree().physics_frame
+		await _look(dir, shot[0], shot[3])
+		if shot[0] == "3_the_tower":   # as the talk on the lookout's bench frames it
+			var bench := Vector3.ZERO
+			for b: Vector3 in (here.get("dressing") as TownDressing).benches:
+				bench = b if b.y > bench.y else bench
+			var view: Array = here.call("_tower_view", bench)
+			(here.get("cam") as Camera3D).look_at_from_position(view[0], view[1])
+			here.set_process(false)
+			RenderingServer.render_loop_enabled = true
+			await here.call("_snap", dir, "3_the_tower_from_the_bench")
+			RenderingServer.render_loop_enabled = false
+			here.set_process(true)
 	var cam: Camera3D = here.get("cam")
 	here.set_process(false)
 	(cam.get_world_3d().environment as Environment).fog_enabled = false
 	if here.get("air") != null:
 		(here.get("air") as Look3DAtmosphere).rest(true)
-	cam.position = Vector3(130, 230, 220)
-	cam.look_at(Vector3(130, 0, 98), Vector3.UP)
+	cam.far = 4000.0
+	cam.position = Vector3(150, 900, 1000) - _corner_now()
+	cam.look_at(Vector3(150, 0, 100) - _corner_now(), Vector3.UP)
+	RenderingServer.render_loop_enabled = true
 	await here.call("_snap", dir, "9_above")
 	get_tree().quit()
+
+
+## Where the one he is in has its corner, in the world.
+func _corner_now() -> Vector3:
+	var c := WildGround.corner(here_id)
+	return Vector3(c.x, 0, c.y)
 
 
 func _look(dir: String, named: String, way: Vector2) -> void:
@@ -610,4 +752,6 @@ func _look(dir: String, named: String, way: Vector2) -> void:
 	for i in 3:
 		await get_tree().physics_frame
 	here.call("_follow", 1.0, true)
+	RenderingServer.render_loop_enabled = true
 	await here.call("_snap", dir, named)
+	RenderingServer.render_loop_enabled = false

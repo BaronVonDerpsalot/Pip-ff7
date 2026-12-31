@@ -1,0 +1,27 @@
+{
+	"no": 313,
+	"who": "me",
+	"stop": "road",
+	"title": "The Strand road: a bridge over it, and hills you can climb",
+	"look": [
+		"A road now crosses high over this one, from the Quay to the Market. Does it look as if it belongs there?",
+		"The hills no longer stop you. Go up one and off the other side. Do you like being let out, or did the road feel better closed in?"
+	],
+	"hint": "you can now walk off the road into open country",
+	"card": "THE-439",
+	"added": "2026-12-31",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			176,
+			72
+		],
+		"heading": 1.57,
+		"flags": {
+			"firefly_joined": true
+		}
+	},
+	"new": true
+}

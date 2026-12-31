@@ -1,0 +1,37 @@
+{
+ "about": "Where every Tidesend district stands on one map (docs/recipes/one-map.md). Metres, x east, y south, The Divide's corner at 0,0. `at` is a map's own corner. `roads` run from exit to exit through `through`.",
+ "box": [-740, -760, 1100, 880],
+ "at": {
+  "divide": [0, 0], "strand_road": [286, 94], "strand": [602, 80], "reach": [-600, -20], "sluice": [-46, -620],
+  "quay": [500, -500], "market": [-60, 490], "cypress": [-500, -590], "sunken": [660, 490]
+ },
+ "roads": [
+  {"name": "Strand road, west pass", "a": ["divide", "xStrand"], "b": ["strand_road", "xDivide"], "through": []},
+  {"name": "Strand road, east pass", "a": ["strand_road", "xNext"], "b": ["strand", "xDivide"], "through": []},
+  {"name": "Reach road", "a": ["divide", "xReach"], "b": ["reach", "xDivide"], "through": [[-70, 135], [-140, 95], [-200, 118]]},
+  {"name": "The drain", "label": 0.72, "a": ["divide", "xSluice"], "b": ["sluice", "xDivide"], "through": [[70, -70], [104, -140], [76, -215]], "low": true},
+  {"name": "Quay road", "a": ["divide", "xQuay"], "b": ["quay", "xDivide"], "through": [[300, 20], [330, -80], [290, -170], [370, -270], [430, -355]]},
+  {"name": "Market road", "a": ["divide", "xMarket"], "b": ["market", "xDivide"], "through": [[160, 310], [110, 370], [40, 420]]},
+  {"name": "Shore road", "a": ["strand", "xMarket"], "b": ["market", "xStrand"], "through": [[650, 340], [540, 400], [420, 400], [290, 420], [170, 440]]},
+  {"name": "Tide road", "a": ["strand", "xSunken"], "b": ["sunken", "xStrand"], "through": [[850, 350], [900, 420]], "low": true},
+  {"name": "Channel road", "a": ["reach", "xMarket"], "b": ["market", "xReach"], "through": [[-400, 310], [-310, 360], [-190, 350], [-80, 420]]},
+  {"name": "Root road", "a": ["reach", "xCypress"], "b": ["cypress", "xReach"], "through": [[-500, -80], [-560, -130], [-490, -190], [-430, -235]]},
+  {"name": "The high road", "label": 0.24, "a": ["cypress", "xQuay"], "b": ["quay", "xCypress"], "through": [[-150, -450], [-100, -330], [-60, -200], [40, -146], [130, -150], [250, -190], [330, -300], [410, -430]], "over": "The drain"},
+  {"name": "Bell road", "label": 0.4, "a": ["quay", "xSluice"], "b": ["sluice", "xQuay"], "through": [[640, -560], [560, -610], [430, -600], [310, -530], [264, -390], [262, -300], [236, -238], [200, -226]]},
+  {"name": "The long way", "a": ["quay", "xMarket"], "b": ["strand_road", "xQuay"], "label": 0.4, "through": [[640, -150], [560, -60], [500, 20]]},
+  {"name": "The long way, south", "meets": ["Shore road"], "a": ["strand_road", "xMarket"], "b": ["market", "xQuay"], "through": [[485, 350], [420, 400], [290, 420]]}
+ ],
+ "land": [[-760,-780],[900,-780],[850,-640],[822,-500],[822,-240],[500,-222],[462,-180],[500,-125],[600,-108],[690,-98],[780,-40],[870,20],[960,60],[1010,120],[985,180],[930,190],[610,235],[575,262],[545,318],[470,335],[330,325],[262,285],[232,215],[-4,240],[-28,120],[-70,128],[-95,180],[-170,232],[-255,196],[-600,196],[-680,170],[-760,190]],
+ "flats": [[-470,190],[-430,300],[-330,400],[-190,440],[-120,500],[-110,570],[320,570],[350,480],[470,440],[620,420],[640,520],[1000,510],[1010,400],[940,330],[960,180],[600,200],[230,200],[-30,110],[-260,180]],
+ "lakes": [{"name": "Black water", "line": [[-575,-575],[-540,-660],[-430,-700],[-300,-690],[-190,-640],[-160,-580],[-215,-540],[-300,-545],[-480,-550]]}],
+ "creeks": [
+  {"w": 16, "line": [[-60,300],[-90,360],[-60,430],[-110,500],[-170,560]]},
+  {"w": 14, "line": [[230,330],[330,420],[330,470],[420,540]]},
+  {"w": 12, "line": [[-250,230],[-290,300],[-250,370],[-330,460]]},
+  {"w": 14, "line": [[590,280],[600,340],[700,400],[720,480]]}
+ ],
+ "wilds": [
+  {"name": "swamp wood", "at": [-340,-130]}, {"name": "high moor", "at": [170,-690]}, {"name": "broken hills", "at": [330,-30]},
+  {"name": "salt flats", "at": [-70,330]}, {"name": "dune coast", "at": [760,-10]}
+ ]
+}

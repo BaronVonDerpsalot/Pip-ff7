@@ -102,6 +102,8 @@ func look(centre: Vector2, px_per_m: float, turn: float) -> void:
 	var off := Vector3(south.x * cos(PITCH), sin(PITCH), south.y * cos(PITCH)) * back
 	_cam.position = at + off
 	_cam.look_at_from_position(at + off, at, Vector3.UP)
+	_cam.near = maxf(5.0, back * 0.05)
+	_cam.far = maxf(4000.0, back * 2.5)   # the wilds are over a kilometre and a half across
 	_port.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_reach(back * 2.0)
 

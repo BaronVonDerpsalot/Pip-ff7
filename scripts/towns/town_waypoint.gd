@@ -33,50 +33,10 @@ static func district_name(id: String) -> String:
 	return String((_joins()["districts"] as Dictionary).get(id, {}).get("name", id.capitalize()))
 
 
-## The districts in the order they are reached from `here`, `here` first.
-static func order_from(here: String) -> Array[String]:
-	var maps := _joins()
-	var out: Array[String] = [here]
-	var i := 0
-	while i < out.size():
-		for j: Dictionary in maps["joins"]:
-			for side: Array in [["a", "b"], ["b", "a"]]:
-				if String(j[side[0]][0]) == out[i] and not out.has(String(j[side[1]][0])):
-					out.append(String(j[side[1]][0]))
-		i += 1
-	return out
-
-
-## The ways out of `here` that lead to `there`, the fewest districts first.
-static func exits_towards(here: String, there: String) -> Array[String]:
-	var maps := _joins()
-	var hops := {there: 0}
-	var round_ := [there]
-	while not round_.is_empty():
-		var at: String = round_.pop_front()
-		for j: Dictionary in maps["joins"]:
-			for side: Array in [["a", "b"], ["b", "a"]]:
-				var other := String(j[side[1]][0])
-				if String(j[side[0]][0]) == at and not hops.has(other) and other != here:
-					hops[other] = int(hops[at]) + 1
-					round_.append(other)
-	var found: Array[Array] = []
-	for j: Dictionary in maps["joins"]:
-		for side: Array in [["a", "b"], ["b", "a"]]:
-			var next := String(j[side[1]][0])
-			if String(j[side[0]][0]) == here and hops.has(next):
-				found.append([hops[next], String(j[side[0]][1])])
-	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	var out: Array[String] = []
-	for f in found:
-		out.append(f[1])
-	return out
-
-
 ## Everywhere on the list, `here`'s first: {district, name, at: [x, z]}.
 static func places(here: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for id in order_from(here):
+	for id in WildRoads.order_from(here):
 		var found: Array[Dictionary] = []
 		var map: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/%s.json" % id))
 		if map is Dictionary:

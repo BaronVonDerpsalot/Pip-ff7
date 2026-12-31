@@ -27,7 +27,7 @@ All optional, so a map without them is as flat as it was. Heights are metres ove
 | `z` on a way: one height for each point as drawn | the street climbs, and the ground is cut or filled to it. A bridge with `z` leaves the ground alone |
 | `h` on a `space` | a square up on a terrace |
 | `run` on a `high` shape | metres its slope takes (18 if left out). Small is a bluff |
-| `z` on an exit | how high the road leaves the map. Set the join's `rise` in `joins.json` between the two sides' |
+| `z` on an exit | how high the road leaves the map. `world.py` carries it on into the country outside (`one-map.md`) |
 | `h` on a building | how tall it is |
 
 - Keep the lap at about one in six or gentler. Pip walks up to 52 degrees and steps 0.45 m.

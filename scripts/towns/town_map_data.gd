@@ -91,6 +91,9 @@ func picture() -> Texture2D:
 func paint() -> Image:
 	if _painted != null:
 		return _painted
+	if ground is WildGround:   # far too big for that: a pixel for each corner of it
+		_painted = (ground as WildGround).painted_map(PAD)
+		return _painted
 	var w := int(bounds.size.x) + PAD * 2
 	var h := int(bounds.size.y) + PAD * 2
 	var rough := PackedByteArray()

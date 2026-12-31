@@ -41,6 +41,7 @@ const STOPS := {
 	"floating_market": "Floating Market, in plain grey",
 	"cypress": "Cypress Banks, in plain grey",
 	"sunken": "Sunken Quarter, in plain grey",
+	"wilds": "The wild country between districts",
 	"divide_tests": "The two test towns",
 	"anywhere": "Anywhere: moving, noises and talk",
 	"menus": "Anywhere: menus and screens",
@@ -67,7 +68,7 @@ const SPOT_NO := {"divide_town": 501, "tad": 502, "divide_race": 503, "divide_bl
 		"divide_tests": 507, "anywhere": 508, "menus": 509, "talk": 510, "title": 511, "marsh": 512, "valley": 513,
 		"market": 514, "bluebells": 515, "quests": 516, "festival": 517, "finale": 518, "rooms": 519, "games": 520,
 		"lake_and_races": 521, "surprises": 522, "sounds": 523, "looks": 524, "world": 525, "strand": 526,
-		"reach": 527, "quay": 528, "sluice": 529, "floating_market": 530, "cypress": 531, "sunken": 532, "other": 599}
+		"reach": 527, "quay": 528, "sluice": 529, "floating_market": 530, "cypress": 531, "sunken": 532, "wilds": 533, "other": 599}
 ## How to find a spot without knowing the place names.
 const WHERE := {
 	"divide_town": "The causeway is the long path you walk in on. The river and both banks are ahead of you.",
@@ -83,6 +84,7 @@ const WHERE := {
 	"floating_market": "You are up on the bluff. The town and the water are below you.",
 	"cypress": "You are at the top, behind the manor. The road zigzags down to the water, 22 metres below.",
 	"sunken": "You are on top of the old breakwater, with the drowned town below. Turn the tide with Talk: it's only walkable at low.",
+	"wilds": "You are on the open moor. The tall tower ahead is at Bell Tower Quay; The Divide is behind you, to the south-west.",
 	"divide_tests": "Test scenes of their own. Jumping to an item takes you there.",
 	"anywhere": "Nothing here needs a particular place.",
 	"menus": "Press Start or Tab for the pause menu. Nothing here needs a particular place.",

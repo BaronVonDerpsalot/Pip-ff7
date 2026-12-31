@@ -184,9 +184,7 @@ func _sit() -> void:
 	await folk.play(talk, func(i: int, _t: String) -> void:
 		if i < shots.size():
 			if shots[i] == "tower":   # the bell tower, from over his head
-				var quay := ground.pin("xQuay") + Vector2(26, -6)
-				var top := Vector3(quay.x, him.y + 9.0, quay.y)
-				folk.view = [him + ((him - top) * Vector3(1, 0, 1)).normalized() * 5.0 + Vector3.UP * 3.0, top]
+				folk.view = _tower_view(him)
 			else:
 				var shot: Array = BENCH_ANGLES[shots[i]]
 				var from: Vector3 = her if shot[0] == "her" else him
@@ -345,6 +343,13 @@ func _follow(delta: float, now := false) -> void:
 ## A talk or a scene has faces near the top of the picture.
 func _blurred() -> bool:
 	return super() and (folk == null or folk.view.is_empty() and folk.film.is_empty())
+
+
+## Where the camera stands and what it looks at, to see the bell tower over his head: to one side, or a cypress is in the way.
+func _tower_view(him: Vector3) -> Array:
+	var quay := _bell_tower()
+	var back := ((him - Vector3(quay.x, 0, quay.y)) * Vector3(1, 0, 1)).normalized()
+	return [him + back * 5.0 + back.cross(Vector3.DOWN) * 5.0 + Vector3.UP * 3.0, Vector3(quay.x, him.y + 32.0, quay.y)]
 
 
 func free_gate(on: bool) -> void:

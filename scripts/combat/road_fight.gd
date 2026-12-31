@@ -95,9 +95,8 @@ func _play(group: String, first: String, place: Dictionary) -> String:
 			back.add_child(black)
 			add_child(back)
 		var gone: Array = place.get("hide", []).duplicate()
-		var next_door: Node3D = scene.call("out_of_a_fight") if scene != null and scene.has_method("out_of_a_fight") else null
-		if next_door != null:
-			gone.append(next_door)
+		if scene != null and scene.has_method("out_of_a_fight"):
+			gone.append_array(scene.call("out_of_a_fight"))
 		for thing: Node3D in gone:
 			if thing.visible:
 				thing.visible = false

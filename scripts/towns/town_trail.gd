@@ -81,7 +81,9 @@ func told(now: Dictionary) -> Dictionary:
 		if others.size() < QuestStrip.MORE:
 			others.append(o)
 	var where := how_far(_goal) if _goal != Vector3.INF else ""
-	if String(to["district"]) != district:
+	if district == "wild":
+		where = "%s, in %s" % [where, TownWaypoint.district_name(String(to["district"]))] if where != "" else "in %s: no road there at this tide" % TownWaypoint.district_name(String(to["district"]))
+	elif String(to["district"]) != district:
 		where = "in %s, by the road out" % TownWaypoint.district_name(String(to["district"]))
 		if _goal == Vector3.INF:
 			where = "in %s: no way on foot at this tide" % TownWaypoint.district_name(String(to["district"]))
@@ -92,7 +94,8 @@ func _process(delta: float) -> void:
 	if bool(town.get("asleep")):
 		_arrow.visible = false
 		return
-	paths.work(WORK_MS)
+	if district != "wild":   # out there are only the roads (WildRoads)
+		paths.work(WORK_MS)
 	_tick -= delta
 	if _tick <= 0.0:
 		_tick = 0.25
@@ -124,7 +127,16 @@ func _aim() -> void:
 			flag = Vector2.INF
 		return
 	_goal = Vector3.INF
-	for exit: String in TownWaypoint.exits_towards(district, String(to["district"])):
+	if district == "wild":
+		var wild := ground as WildGround
+		trail = WildRoads.trail(Vector2(pip.x, pip.z) + wild.origin, String(to["district"]), ground.level)
+		for i in trail.size():
+			trail[i] -= wild.origin
+		if not trail.is_empty():
+			flag = trail[-1]
+			_goal = Vector3(flag.x, ground.stand(flag, INF), flag.y)
+		return
+	for exit: String in WildRoads.exits_towards(district, String(to["district"]), ground.level):
 		var j := ground.join(exit)
 		if j.is_empty():
 			continue
@@ -140,6 +152,8 @@ func _aim() -> void:
 
 ## The way to the goal, from where he is now. It is looked for again when he has left it or come a fair way along, or it leads to the wrong place.
 func _find_trail(pip: Vector3) -> void:
+	if district == "wild" and _goal != Vector3.INF:
+		return   # _aim has it already
 	if _goal == Vector3.INF:
 		trail = PackedVector2Array()
 		_trail_to = Vector3.INF
