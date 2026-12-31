@@ -67,6 +67,11 @@ static func world_height(p: Vector2) -> float:
 	return h[i + nx + 1] + (h[i + nx] - h[i + nx + 1]) * (1.0 - fx) + (h[i + 1] - h[i + nx + 1]) * (1.0 - fz)
 
 
+## The roads over it: {name, w, low, line, bridge}, in the world's metres.
+static func roads() -> Array:
+	return _bake()["roads"]
+
+
 static func whole() -> WildGround:
 	var g := WildGround.new()
 	g._lay_out()

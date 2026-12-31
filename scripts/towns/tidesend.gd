@@ -15,8 +15,8 @@ const KEY := "tidesend"          ## in GameState.towns: {"at": district id}
 const FIRST := "divide"
 const WILD := "wild"             ## the country between them
 const NEAR := 95.0               ## metres off at which a district is begun, on the lower quality tiers (_far_off)
-const NEAR_MOST := 120.0         ## and the most the better ones make of that: short of half the Strand road, so that only one end of it stands at a time
-const FAR := 140.0               ## and at which it is put away again
+const NEAR_MOST := 110.0         ## and the most the better ones make of that: short of half the Strand road, so that only one end of it stands at a time
+const FAR := 125.0               ## and at which it is put away again
 const UNSEEN := 45.0             ## how far off a fight can do without it
 const SWAP := 25.0               ## another must be this much nearer before it takes its place
 const CLOSE := 30.0              ## this near one it is built even while another stands, and more of each frame goes into it
@@ -276,7 +276,7 @@ func _physics_process(_delta: float) -> void:
 	if not bool(here.get("held")):
 		for id: String in others.keys():
 			var far := _far_off(id)
-			if far > maxf(FAR, _near() + 20.0) or (id != nearest and far > maxf(least + SWAP, UNSEEN)):
+			if far > maxf(FAR, _near() + 15.0) or (id != nearest and far > maxf(least + SWAP, UNSEEN)):
 				_put_away(id)
 	var ground: TownGround = here.get("ground")
 	if Engine.get_physics_frames() % 4 == 0:
@@ -576,16 +576,17 @@ func _check_road() -> void:
 	here.call("put_pip", road[0])
 	here.call("_follow", 1.0, true)
 	var from := Time.get_ticks_msec()
-	road.append_array(_path_out("xNext"))
+	road.append(_path_out("xNext")[1])
 	var along := await _run(road, 90.0)
 	if not along["crossed"] or here_id != "strand":   # with no window he runs faster than the clock the building goes by, and has to wait at the edge
-		await _until(func() -> bool: return next_id == "strand" and ready_next)
-		await _run(_path_out("xNext"), 20.0)
+		await _until(func() -> bool: return here_id == "strand" or others.has("strand"))
+		if here_id != "strand":
+			await _run(_path_out("xNext"), 20.0)
 	_ok(here_id == "strand", "he runs the whole road and into %s in %.0f s, slowest frame %.0f ms" % [here_id, (Time.get_ticks_msec() - from) / 1000.0, along["slowest"]])
 	await _run(_path_out("xDivide"), 20.0)
 	await _back_from_a_save()
 	# far off, the others are put away
-	here.call("put_pip", (here.get("ground") as TownGround).pin("loot"))   # the hollow, out of reach of both ends
+	here.call("put_pip", Vector2(130, 106))
 	_ok(await _until(func() -> bool: return others.is_empty(), 5.0), "far from both ends of the road, the other districts are put away")
 	await get_tree().create_timer(3.0).timeout
 	_ok(others.is_empty() and _coming == "", "and nothing is built again while he stays there")
@@ -698,7 +699,7 @@ func _shots(dir: String) -> void:
 	RenderingServer.render_loop_enabled = false   # drawn only for the pictures themselves: needs --fixed-fps 60
 	await _until(func() -> bool: return wild != null)
 	here.set("held", false)
-	for shot: Array in [["1_the_drain", "divide", Vector2(84, 6), Vector2(0.1, -1)], ["2_over_the_edge", "divide", Vector2(2, 60), Vector2(-1, -0.2)], ["3_the_tower", "divide", Vector2(226, 128), Vector2(1, -0.62)],
+	for shot: Array in [["1_the_drain", "divide", Vector2(84, 6), Vector2(0.1, -1)], ["2_over_the_edge", "divide", Vector2(2, 60), Vector2(-1, -0.2)], ["3_the_tower", "divide", Vector2(226, 40), Vector2(1, -0.62)],
 			["4_back_at_the_divide", WILD, Vector2(-70, 40), Vector2(1, 0.2)], ["5_from_the_moor", WILD, Vector2(330, -100), Vector2(0.45, -0.9)], ["6_the_bridge_over_the_road", WILD, Vector2(476, 40), Vector2(0.1, 1)],
 			["7_on_the_strand_road", "strand_road", Vector2(172, 70), Vector2(1, -0.1)], ["8_the_dunes", WILD, Vector2(700, 20), Vector2(0.2, 1)]]:   # in the world's metres
 		var id: String = shot[1]
@@ -715,6 +716,17 @@ func _shots(dir: String) -> void:
 		for i in 20:
 			await get_tree().physics_frame
 		await _look(dir, shot[0], shot[3])
+		if shot[0] == "3_the_tower":   # as the talk on the lookout's bench frames it
+			var bench := Vector3.ZERO
+			for b: Vector3 in (here.get("dressing") as TownDressing).benches:
+				bench = b if b.y > bench.y else bench
+			var view: Array = here.call("_tower_view", bench)
+			(here.get("cam") as Camera3D).look_at_from_position(view[0], view[1])
+			here.set_process(false)
+			RenderingServer.render_loop_enabled = true
+			await here.call("_snap", dir, "3_the_tower_from_the_bench")
+			RenderingServer.render_loop_enabled = false
+			here.set_process(true)
 	var cam: Camera3D = here.get("cam")
 	here.set_process(false)
 	(cam.get_world_3d().environment as Environment).fog_enabled = false

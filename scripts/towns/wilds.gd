@@ -11,11 +11,14 @@ const SOLID := 32            ## cells a side of one solid square: 64 m
 const LAID := 72.0           ## solid ground is laid this far round Pip
 const LIFTED := 200.0        ## and taken up again this far off
 const HOLES := 4
+const TOWER_BIG := 1.2      ## how big the bell tower is close to,
+const TOWER_FAR := 2.6      ## and from half a kilometre off
 
 var holes: Array[Rect2] = [] ## where the districts are, with the ground each draws past its edge: never solid here
 var _stand_ins := {}         ## district -> what is seen of it from far off
 var _wet := {}
 var _wet_by := {}            ## district -> the sheet of water where it lies
+var _tower: Node3D
 var _solids := {}            ## square -> its shape
 var _skin: ShaderMaterial
 
@@ -90,16 +93,17 @@ func _squares(every: int) -> void:
 			await _breath()
 
 
-## The tide bell, where it really stands. All of Tidesend steers by it, so the haze only takes some of it, however far off he is.
+## The tide bell, where it really stands. All of Tidesend steers by it, so the haze only takes some of it, however far off he is, and it is
+## drawn taller from far away (lay_round).
 func _build_tower() -> void:
 	var at := WildGround.bell() - (ground as WildGround).origin
-	var tower := _houses.stand("bell_tower", "grey", Vector3(at.x, ground.height(at), at.y), 0.5, 1.2)
+	_tower = _houses.stand("bell_tower", "grey", Vector3(at.x, ground.height(at), at.y), 0.5, TOWER_BIG)
 	var coat := (_houses.paint("grey") as ShaderMaterial).duplicate() as ShaderMaterial
 	coat.shader = Shader.new()
 	coat.shader.code = PlankHouses.FILL.code.replace("render_mode specular_disabled;", "render_mode specular_disabled, fog_disabled;\nuniform vec3 haze : source_color;") \
-			.replace("smoothstep(tide_mark - 0.12, tide_mark, high));", "smoothstep(tide_mark - 0.12, tide_mark, high));\n\tfloat lost = min(1.0 - exp(VERTEX.z * 0.0038), 0.6);\n\tALBEDO *= 1.0 - lost;\n\tEMISSION = haze * lost;")
+			.replace("smoothstep(tide_mark - 0.12, tide_mark, high));", "smoothstep(tide_mark - 0.12, tide_mark, high));\n\tfloat lost = min(1.0 - exp(VERTEX.z * 0.0038), 0.45);\n\tALBEDO *= 1.0 - lost;\n\tEMISSION = haze * lost;")
 	coat.set_shader_parameter("haze", HAZE)
-	_houses.wear(tower, coat)
+	_houses.wear(_tower, coat)
 
 
 ## Only the end of the world: a district's own edge is no wall any more.
@@ -173,6 +177,8 @@ func standing(ids: Array[String]) -> void:
 
 ## Lays the solid ground round `at`, in these metres, and takes up what is far behind: `most` squares at a time, the nearest first.
 func lay_round(at: Vector2, most := 1) -> void:
+	if _tower != null:
+		_tower.scale = Vector3.ONE * lerpf(TOWER_BIG, TOWER_FAR, smoothstep(80.0, 500.0, at.distance_to(Vector2(_tower.position.x, _tower.position.z))))
 	var wild := ground as WildGround
 	var each := float(SOLID * wild.cell)
 	var want: Array[Vector2i] = []
