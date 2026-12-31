@@ -41,7 +41,7 @@ Gisa (`assets/music/gisa/`) is a Filmstro track exported as four instrument stem
 A different track needs its own loop numbers (`START`, `LOOP_LEN` in `tools/music/make_loops.py`). They were found by matching mel spectrograms of all four renders against themselves for the repeat with the best match (Olympus repeats every 61.94 s; nothing longer matched well), then refining the length to the sample by waveform correlation.
 
 ## The Divide's two banks (private tracks)
-`scripts/towns/divide_music.gd` (`DivideMusic`): the Duchess's bank plays the pool `divide_duchess` (French), the Archduke's `divide_archduke` (Indian), and Tad's evening `uppbeat_night`, all in `screen_music.json`. **To swap a song or add one**, change that list. Without the files it does nothing.
+`scripts/towns/divide_music.gd` (`DivideMusic`): the Duchess's bank plays the pool `divide_duchess` (Indian), the Archduke's `divide_archduke` (French, the bank Pip arrives on), and Tad's evening `uppbeat_night`, all in `screen_music.json`. **To swap a song or add one**, change that list. Without the files it does nothing.
 - They are different songs at different tempos, so they never play together. The change comes 7 m past the middle of the water (`GIVE`): one song fades out and then the other fades in (`FADE`, `swap_pool`'s `parted`), each side picks its song up where it left off, and a line says whose side he is on, with or without the tracks.
 - Both sides keep their own songs after the bridge lands. The music still holds its breath while it falls.
 - A race changes nothing about who has which bank, whoever wins: it has its own song, and then the bank Pip is on gets its own back.

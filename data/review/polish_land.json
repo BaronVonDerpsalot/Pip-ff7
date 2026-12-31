@@ -1,17 +1,16 @@
 {
-	"parked": "waiting on a fix: cave music reverb",
 	"no": 266,
 	"who": "me",
 	"ask": "divide",
-	"hint": "the waterfall's foot; the cave and the lookout have their own item now",
+	"hint": "the music echoes a little in the cave",
 	"stop": "divide_land",
-	"title": "Polish: where the waterfall lands",
+	"title": "Music in the cave",
 	"look": [
-		"Look at where the waterfall lands. Does it need spray and ripples?"
+		"Go into the cave with music playing. Does it get a bit of the cave's echo, and lose it as you leave? Too much, or too little?"
 	],
 	"card": "THE-388",
 	"added": "2026-12-29",
-	"order": -57,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",
@@ -35,5 +34,7 @@
 			}
 		},
 		"told": true
-	}
+	},
+	"rev": 2,
+	"new": true
 }

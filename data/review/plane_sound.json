@@ -1,11 +1,9 @@
 {
-	"parked": "waiting on a fix: the plane vanishes",
 	"no": 268,
 	"who": "me",
 	"title": "Tad's plane, louder and fading into the distance",
 	"look": [
-		"Let the arrival play through to the flypast. Is it loud enough now?",
-		"Listen after she has gone. The rumble should go on for about 15 seconds and never cut out. Long enough?"
+		"Let the arrival play through to the flypast. Does she now fly off into the distance, rather than vanish?"
 	],
 	"card": "THE-362",
 	"added": "2026-12-31",
@@ -18,7 +16,8 @@
 			}
 		}
 	},
-	"rev": 2,
+	"rev": 3,
 	"order": 1,
-	"hint": "the engine is louder and rumbles on for 15 seconds after it has gone over"
+	"hint": "she climbs away over the town",
+	"new": true
 }
