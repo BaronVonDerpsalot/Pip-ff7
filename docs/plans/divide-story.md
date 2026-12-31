@@ -36,8 +36,8 @@ No models are paid for yet.
 
 ## Who lives here
 **Out and about**
-- **Mr Tolliver**, a heron (✓ a heron runs the toll hut). Tells you which cousin to be nice to first. Both of them pay him, so his answer changes every time. We watch it happen: a servant from each side comes to his counter with coins. It's done on the quiet, so there's no sign or price list (the user, 2026-12-27). Wants somebody to stop asking.
-- **Dilly Tarrow**, an otter, pulls the rope ferry. Says she wants the gate freed like everybody else, and is quietly afraid a bridge will finish her ferry. Afterwards folk ride it just because it's nice.
+- **Mr Tolliver**, a heron (✓ a heron runs the toll hut). Tells you which cousin to be nice to first. Both of them pay him, so his answer changes every time. We watch it happen: a servant from each side comes to his counter with coins. It's done on the quiet, so there's no sign or price list (the user, 2026-12-27). Wants somebody to stop asking. **What he's for:** he writes down who crosses and whose water it is, so both cousins pay him to write down theirs. He can't give either lot back without taking a side, so it all goes in a tin marked ONIONS, for the next pot of soup.
+- **Dilly Tarrow**, an otter, pulls the rope ferry. Says she wants the gate freed like everybody else, and is quietly afraid a bridge will finish her ferry. Afterwards folk ride it just because it's nice. The ferry is called Susan. Her board says "Dilly's dally, boat rides across the Divide".
 
 **The Leaning Fifteen**, the tenement on the Archduke's bank. It's five floors of five doors. It had three floors when it was named, and nobody will agree to change the sign.
 - **Orrin and Maudie Sopwell**, toads. He's for the Archduke, she's for the Duchess, so there's a chalk line down the middle of their home. They still pass the teapot over it. They drew it last week, and neither knows how to rub it out. *Go in.*
@@ -47,7 +47,7 @@ No models are paid for yet.
 - **Pell Rafterly**, a squirrel already in the story notes, lives on the roof and won't come down.
 
 **The longhouse and the warren**, on the Duchess's bank
-- **Cuthbert Lilywhite**, a frog, paints the signs. Each cousin's bridge has a sign saying it's the older one ✓, and he painted both. Wants to paint one sign that's true. *Go in.*
+- **Cuthbert Lilywhite**, a frog, paints the signs. Each cousin's bridge has a sign saying it's the older one ✓, and he painted both. Wants to paint one sign that's true. *Go in.* Once the bridge is down he waits beside it with a blank board, and calls Pip over.
 - **The Mudge children**, far too many small frogs, who fish off the stairs and have never caught anything.
 
 Every other door answers a knock, but stays shut.
@@ -62,6 +62,8 @@ Every other door answers a knock, but stays shut.
 **A toot isn't enough for the murk on the hinges** (the user, 2026-12-28: "Adds some pacing"). It only wobbles. Pip needs Stink cloud, and gets it from the last pot of soup the cousins made together, which Mr Tolliver has kept under his counter (`dv_gate_wobble`, `dv_tolliver_soup`).
 
 The first two can be done in either order, even before Pip knows what the handles are for. He can try farting at either cousin when they catch him.
+
+**The Duchess's bank has mimes** (the user, 2026-12-31: "Not all, but a noticable amount"): stripes, white gloves and not a word. Pip believes every wall.
 
 **The ending.** Both cousins claim the bridge at once, no wiser than before. Cuthbert's true sign goes on it, and Pip chooses what it says. The Sopwells rub out their line.
 

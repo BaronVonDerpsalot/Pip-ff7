@@ -360,7 +360,7 @@ func hush() -> void:
 
 func _quiet() -> void:
 	_line.visible = false
-	if not _speaking.is_empty():
+	if _speaking.has("saying"):   # it may have been taken back: the bridge came down as they said it
 		_speaking["said_at"] = Time.get_ticks_msec()
 		if Time.get_ticks_msec() - int(_speaking["said_from"]) > READ_MS:
 			_line_count[_speaking["saying"]] = _line_count.size() + 1
@@ -469,7 +469,7 @@ func tags_at(_at: Vector3) -> Array[String]:
 func talk(n: Dictionary) -> void:
 	if talking:
 		return
-	var short := "" if n.get("named", false) or street_talk() == "" else next_short(street_talk(), tags_at(n["pos"]), n)
+	var short := "" if n.get("named", false) or street_talk() == "" else next_short(talks_of(n), tags_at(n["pos"]), n)
 	if not n.get("named", false) and short == "":
 		react.hello(n)
 		return
@@ -502,6 +502,11 @@ func _talk(n: Dictionary) -> void:
 ## The short talks strangers have when he stops one (`next_short`). "" for a town where they only say hello.
 func street_talk() -> String:
 	return ""
+
+
+## Which of them this stranger has.
+func talks_of(_n: Dictionary) -> String:
+	return street_talk()
 
 
 ## "Neighbour" in the lines is whoever he stopped: a frog, an otter.
@@ -584,23 +589,28 @@ func look_between(a: Vector3, b: Vector3, tall: float) -> void:
 		across = -across
 	var far := 2.6 + way.length() * 0.7 + tall * 1.35
 	var faces: Array[Vector3] = [a + Vector3.UP * 0.7, b + Vector3.UP * tall * 0.75]
-	for go: Array in [[1.0, true], [0.72, true], [1.0, false], [0.72, false], [0.5, false]]:   # past everybody, closer if need be; else over their heads
+	_ends = [a, b]
+	for go: Array in [[1.0, true, false], [0.72, true, false], [1.0, false, true], [0.72, false, true], [0.5, false, true], [1.0, false, false], [0.72, false, false], [0.5, false, false]]:   # past everybody, closer if need be; else with nobody across a face; else over their heads
 		for turn: float in [0.35, -0.35, 0.0, 0.8, -0.8, 1.2, -1.2, PI, PI - 0.6, PI + 0.6]:
 			var out := across.rotated(turn)
 			var eye := mid + Vector3(out.x, 0.24 if a.y < TownGround.LAND + 1.0 else 0.34, out.y) * far * float(go[0])   # upstairs, over the rail
-			if _sees(mid + Vector3.UP * 0.3, eye, go[1]) and faces.all(func(p: Vector3) -> bool: return _sees(p, eye, false)):
+			if _sees(mid + Vector3.UP * 0.3, eye, go[1]) and faces.all(func(p: Vector3) -> bool: return _sees(p, eye, go[2], 0.5)):
 				view = [eye, mid]
+				_ends = []
 				return
+	_ends = []
 	view = []
 
 
+var _ends: Array[Vector3] = []   ## while a talk is framed: where the two in it stand. Anybody else who has turned to look can be in the way
+
 ## Nothing solid and nobody else between the camera and what it looks at.
-func _sees(from: Vector3, to: Vector3, others := true) -> bool:
+func _sees(from: Vector3, to: Vector3, others := true, room := 0.8) -> bool:
 	for n in (folk if others else [] as Array[Dictionary]):
 		var p: Vector3 = (n["pos"] as Vector3) + Vector3.UP * 0.6
-		if n.has("faces") or p.distance_to(from) > 12.0:
+		if (n.has("faces") and (_ends.is_empty() or _ends.any(func(e: Vector3) -> bool: return e.distance_to(n["pos"]) < 0.45))) or p.distance_to(from) > 12.0:
 			continue
-		if Geometry3D.get_closest_point_to_segment(p, from, to).distance_to(p) < 0.8 or p.distance_to(to) < 1.2:
+		if Geometry3D.get_closest_point_to_segment(p, from, to).distance_to(p) < room or p.distance_to(to) < 1.2:
 			return false
 	var ray := PhysicsRayQueryParameters3D.create(from, to + (to - from).normalized() * 0.4, 1)
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty() and to.y > ground.height(Vector2(to.x, to.z)) + 0.3

@@ -1,0 +1,30 @@
+{
+	"no": 311,
+	"who": "me",
+	"stop": "divide_town",
+	"ask": "divide",
+	"new": true,
+	"order": 1,
+	"title": "Cuthbert at the bridge, and the mimes",
+	"hint": "new: Cuthbert calls Pip over and asks for the sign; mimes on the Duchess's side",
+	"look": [
+		"Cuthbert shouts from beside the bridge. Is it now clear who wants a sign, and why?",
+		"Walk into the Duchess's streets. Are there enough mimes, or too many?",
+		"Talk to three or four of them. Funny?"
+	],
+	"card": "THE-434",
+	"added": "2026-12-31",
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"needs": [
+			"day_after"
+		],
+		"at": [
+			141,
+			204
+		],
+		"told": true,
+		"quest": "divide_sign"
+	}
+}

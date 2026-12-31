@@ -12,6 +12,8 @@ const DOORS := "res://lines/divide_doors.txt"
 const PASSING := "res://lines/divide_passing.txt"
 const STRANGERS := 30
 const WORKERS := 14                      ## of those, how many have a job to be getting on with (TownWork)
+const HER_OWN := 8                       ## more of them, by the Duchess, so that nobody can miss the mimes, and
+const HER_SQUARE := Vector2(156, 190)    ## where that is
 const EMPTY := "divide_empty"            ## the flag for "the harbour has been drained", and
 const FULL := "divide_full"              ## for "it has filled again", which both go by before the bridge is down
 ## Talk about the mud on the west bank, or the flood on the east, that stops being so when the water moves.
@@ -63,6 +65,10 @@ var _shades := {}
 var _prop: Node3D
 var _washing: Array[Node3D] = []
 var _rod: Node3D
+var _tin: Node3D                         ## Tolliver's, for the onions
+var _coins: Array[Node3D] = []
+var _blank: Node3D                       ## Cuthbert's board before it says anything
+var _east := 0                           ## strangers on the Duchess's side so far
 var _counter := Vector3.ZERO
 var _counter_way := Vector3.ZERO
 
@@ -93,6 +99,7 @@ func _ready() -> void:
 	var long_ones := (town.get("_houses") as PlankHouses).climbs.filter(func(c: Dictionary) -> bool: return c["model"] == "longhouse")
 	add_upstairs(long_ones, 2)
 	add(STRANGERS - set_to_work(WORKERS))
+	add(HER_OWN, HER_SQUARE, 26.0)
 	settled = true
 
 
@@ -101,6 +108,7 @@ func bridge_moved() -> void:
 	GameState.set_flag(BRIDGE, ground.freed)
 	for n in folk:
 		n.erase("saying")
+	cuthbert_waits()
 
 
 func tide_moved() -> void:
@@ -137,7 +145,7 @@ func side_of(n: Dictionary) -> String:
 func file_of(id: String) -> String:
 	if id.begins_with(door_talk()):
 		return DOORS
-	if id.begins_with(street_talk()):
+	if id.begins_with(street_talk()) or id.begins_with(MIME):
 		return PASSING
 	return TadDay.LINES if id.begins_with("dv_tad") else PosyCart.LINES if id.begins_with("posy_") else GearStall.LINES if id.get_slice("_", 0) in STALLS else DivideCave.LINES if id.begins_with("cave_") else super(id)
 
@@ -148,6 +156,41 @@ func door_talk() -> String:
 
 func street_talk() -> String:
 	return "dv_passing_"
+
+
+# --- The mimes ------------------------------------------------------------------------------------------------------------------------
+
+const MIME := "dv_mime_"
+const MIMING: Array[String] = ["pull", "open_door", "bow", "wave", "shrug", "pick_high"]   ## what they do where they stand
+
+func talks_of(n: Dictionary) -> String:
+	return MIME if n.has("mime") else street_talk()
+
+
+## Three in every five on the Duchess's side are in stripes and a beret (the user, 2026-12-31: "Not all, but a noticable amount").
+func _dress_stranger(body: KitCreature, at: Vector3) -> Dictionary:
+	if at.x < MIDDLE:
+		return {}
+	_east += 1
+	if not _east % 5 in [1, 2, 4]:
+		return {}
+	KitOutfit.wear(body, "mime")
+	if body.action == "walk":
+		return {"mime": true}
+	return {"mime": true, "clip": MIMING[_east % MIMING.size()], "again": _clock + _rng.randf_range(2.0, 6.0)}
+
+
+## Most of what they do is over in a moment, so they do it again.
+func _mime_on() -> void:
+	for n in folk:
+		if n.has("again") and _clock > float(n["again"]) and not n.has("faces"):
+			n["again"] = _clock + _rng.randf_range(4.0, 7.0)
+			n["clip"] = MIMING[_rng.randi() % MIMING.size()]
+			n["on"] = ""
+
+
+func stranger_line(n: Dictionary) -> String:
+	return "..." if n.has("mime") else super(n)
 
 
 func tags_at(at: Vector3) -> Array[String]:
@@ -341,6 +384,20 @@ func _landing() -> void:
 	_box(Vector3(1.8, 0.74, 0.44), WOOD, Vector3(0, 0.37, 0), Vector3.ZERO, c)
 	_box(Vector3(0.4, 0.05, 0.3), CHALK, Vector3(-0.45, 0.85, 0.02), Vector3(0, 0.2, 0), c)   # his book, "Weather"
 	_pole(0.07, 0.06, 0.12, Color("394a6b"), Vector3(-0.1, 0.89, -0.1), Vector3.ZERO, c)
+	_tin = Node3D.new()   # what he does with the bribes
+	_tin.position = Vector3(0.78, 0.83, -0.02)
+	c.add_child(_tin)
+	_pole(0.13, 0.13, 0.24, Color("7f9aa3"), Vector3(0, 0.12, 0), Vector3.ZERO, _tin)
+	_pole(0.133, 0.133, 0.13, Color("efe2bd"), Vector3(0, 0.12, 0), Vector3.ZERO, _tin)
+	var label := Label3D.new()
+	label.text = "ONIONS"
+	label.font_size = 40
+	label.pixel_size = 0.0013
+	label.outline_size = 0
+	label.modulate = Color("4a2c22")
+	label.position = Vector3(0, 0.12, 0.15)
+	UIStyle.paint_sign(label, "notice")
+	_tin.add_child(label)
 	await town.call("_breath")
 	person("tolliver", TOLLIVER, [_stop(door + out * 2.35, desk + out, STAND)])["reach"] = 1.0
 	var side := out.orthogonal()
@@ -352,6 +409,10 @@ func _landing() -> void:
 	var line: PackedVector2Array = ground.way("ferry")["line"]
 	await town.call("_breath")
 	person("dilly", DILLY, [_ferry_stop(line[0], line[-1])])
+	for end: Array in [[line[0], line[-1]], [line[-1], line[0]]]:   # so that anybody can see what she does (the user, 2026-12-31)
+		var spot := _sign_by_ferry(end[0], end[1])
+		_board("DILLY'S DALLY\nBOAT RIDES ACROSS THE DIVIDE", _on(spot), _towards(end[1], end[0]), 2.3)
+		to_read.append({"at": _on(spot), "talk": "dv_dilly_sign"})
 
 
 ## Posy's cart, in the mud by the road in: she is the first to need him (docs/plans/side-quests.md).
@@ -389,12 +450,26 @@ func ferry_moves(off: bool, boat: Node3D, berth: float) -> void:
 
 func tick(delta: float, cam: Camera3D, pip: Vector3) -> void:
 	super(delta, cam, pip)
+	_mime_on()
 	var n := who("dilly")
 	if n.get("aboard") != null and not away:
 		var boat: Node3D = n["aboard"]
 		(n["body"] as Node3D).position = boat.global_transform * Vector3(1.5, 0.27, 0.55)
 		n["pos"] = (n["body"] as Node3D).position
 		n["turn"] = boat.global_rotation.y + PI * 0.5
+
+
+## Beside where she stands, out of the way of getting on.
+func _sign_by_ferry(end: Vector2, far: Vector2) -> Vector2:
+	var hers: Vector3 = _ferry_stop(end, far)["at"]
+	var inland := (end - far).normalized()
+	for r in range(5, 14):
+		for side: float in [1.0, -1.0]:
+			for back: float in [0.4, 1.4, 2.6]:
+				var p := Vector2(hers.x, hers.z) + inland.orthogonal() * side * r * 0.5 + inland * back
+				if ground.can_walk(p) and ground.house_at(p, 1.3) < 0 and ground.water_at(p) < -0.6:
+					return p
+	return Vector2(hers.x, hers.z) + inland * 2.0
 
 
 func _ferry_stop(end: Vector2, far: Vector2) -> Dictionary:
@@ -499,6 +574,7 @@ func _far_bank() -> void:
 	var at := Vector2(173, 148.7)
 	await town.call("_breath")
 	person("cuthbert", CUTHBERT, [_stop(at, at + Vector2(0.3, -1.6), "pick_high", 20.0), _stop(at + Vector2(-2.6, 0.2), at + Vector2(-3, 6), "look_about", 14.0)])
+	cuthbert_waits()
 	var spot := at + Vector2(0.3, -1.5)
 	_board("OLDER THAN THAT ONE", _on(spot), _towards(spot, at + Vector2(0, 3)), 1.9)
 	var west := Vector2(35.4, 107.6)
@@ -532,6 +608,52 @@ func _far_bank() -> void:
 	_pole(0.03, 0.012, 2.4, WOOD, Vector3(0, 0.62, 1.0), Vector3(1.02, 0, 0), _rod)
 	_box(Vector3(0.012, 1.3, 0.012), CHALK, Vector3(0, 0.62, 2.03), Vector3.ZERO, _rod)
 	_pole(0.05, 0.05, 0.1, Color("b8483f"), Vector3(0, 0.12, 2.03), Vector3.ZERO, _rod)
+
+
+## From the morning after the bridge comes down he is at the Duchess's end of it with a blank board, calling for whoever did it (the user, 2026-12-31:
+## "No quest giver. How does pip know to do that?").
+func at_the_bridge() -> bool:
+	return ground.freed and (quest == null or not quest.tad.evening())
+
+
+func _sign_spot() -> Vector2:
+	var line: PackedVector2Array = town.call("_freed_way")["line"]
+	return line[-1] + (line[-1] - line[-2]).normalized() * 1.0 + Vector2(-4.5, -6.4)   # clear of where the Duchess stands
+
+
+func cuthbert_waits() -> void:
+	var n := who("cuthbert")
+	if n.is_empty():
+		return
+	var there := at_the_bridge()
+	var signed := _sign != null or (quest != null and quest.sign_said != "")
+	if there and not signed and _blank == null:
+		_blank = _board("", _on(_sign_spot()), _towards(_sign_spot(), _sign_spot() + Vector2(3, 1.5)), 2.2)
+	elif _blank != null and (signed or not there):
+		_blank.queue_free()
+		_blank = null
+	if there == n.has("at_bridge"):
+		return
+	if there:
+		n["at_bridge"] = n["stops"]
+		var by := _sign_spot() + Vector2(1.5, 1.9)
+		n["stops"] = [_stop(by, _sign_spot() + Vector2(8, 5), STAND)] as Array[Dictionary]
+		trouble.add("cuthbert", "dv_cuthbert_shouts", func() -> bool: return heard.has("dv_cuthbert_true_sign"),
+				func() -> bool: return _sign != null or (quest != null and quest.sign_said != ""), "divide_sign", false)
+	else:
+		n["stops"] = n["at_bridge"]
+		n.erase("at_bridge")
+		trouble.drop("cuthbert")
+	var s: Dictionary = n["stops"][0]
+	n["stop"] = 0
+	n["pace"] = 0.0
+	n["until"] = INF if there else _clock + 20.0
+	n["clip"] = s["clip"]
+	n["on"] = ""
+	n["turn"] = s["turn"]
+	n["pos"] = s["at"]
+	(n["body"] as Node3D).position = s["at"]
+	(n["body"] as Node3D).rotation.y = s["turn"]
 
 
 ## Dripping, or dried stiff and holding itself up, with no prop.
@@ -607,7 +729,8 @@ func next_for(n: Dictionary) -> String:
 			if heard.has("dv_plashett") and turned and not heard.has("dv_plashett_right"):
 				return "dv_plashett_right"
 		"oakes":
-			if (heard.has("dv_oakes") or (quest != null and quest.flooded)) and flooded and ground.tide == "high" and not heard.has("dv_oakes_floats"):
+			var bobs := ground.tide == "high" or (quest != null and quest.bobbing())
+			if (heard.has("dv_oakes") or (quest != null and quest.flooded)) and flooded and bobs and not heard.has("dv_oakes_floats"):
 				return "dv_oakes_floats"
 		"tad":
 			return quest.tad.small_talk()
@@ -618,10 +741,10 @@ func next_for(n: Dictionary) -> String:
 		"biff", "tuck":
 			return (stalls[n["id"]] as GearStall).next_talk()
 		"cuthbert":
-			if over and heard.has("dv_cuthbert") and _sign == null:
-				return "dv_cuthbert_true_sign"
-			if over and _sign == null:
-				return "dv_cuthbert"
+			if _sign == null and n.has("at_bridge"):
+				return "dv_cuthbert_true_sign_again" if heard.has("dv_cuthbert_true_sign") else "dv_cuthbert_true_sign"
+			if _sign == null:
+				return next_talk("dv_cuthbert")
 	return next_talk("dv_" + id, after.call(id))
 
 
@@ -636,6 +759,10 @@ func _talk(n: Dictionary) -> void:
 		await toll()
 		return
 	if id == "dv_tolliver_soup":
+		if not heard.has("dv_tolliver_bribe"):   # what he does comes before what he keeps under the counter
+			await bribe()
+			view = []
+			frame_two(n["pos"], n)
 		await play(id)
 		quest.learn_stink()
 		return
@@ -685,7 +812,7 @@ func _talk(n: Dictionary) -> void:
 			return
 		"cuthbert":
 			await play(id)
-			if id == "dv_cuthbert_true_sign":
+			if id.begins_with("dv_cuthbert_true_sign") and said[-1] != "dv_sign_think":
 				_true_sign()
 			return
 	await play(id)
@@ -742,14 +869,16 @@ func _true_sign(picked := "") -> void:
 		if quest != null:
 			quest.sign_said = picked
 			quest.keep()
+		if QuestLog.status("divide_sign") == QuestLog.Status.NOT_STARTED:
+			QuestLog.settle("divide_sign")   # asked and answered in one talk: on his list as done, with nothing announced
 	var words := "THIS IS A BRIDGE."
 	if picked == "dv_sign_oldest":
 		words = "OLDEST BRIDGE IN TOWN (SINCE TODAY)."
 	elif picked == "dv_sign_smell":
 		words = "PIP DID THIS. SORRY ABOUT THE SMELL."
-	var line: PackedVector2Array = town.call("_freed_way")["line"]
-	var end := line[-1] + (line[-1] - line[-2]).normalized() * 1.0 + Vector2(0, -6.4)
+	var end := _sign_spot()
 	_sign = _board(words, _on(end), _towards(end, end + Vector2(3, 1.5)), 2.2)
+	cuthbert_waits()
 
 
 # --- The scenes ------------------------------------------------------------------------------------------------------------------------
@@ -981,7 +1110,7 @@ func bribe() -> void:
 		n["busy"] = true
 		n["hurry"] = true
 	var coin := func(k: int) -> void:
-		_pole(0.07, 0.07, 0.03, Color("e6bd4a"), _counter + Vector3.UP * (0.85 + 0.03 * k) + _counter_way * 0.12 + _counter_way.cross(Vector3.UP) * (0.3 + 0.1 * k))
+		_coins.append(_pole(0.07, 0.07, 0.03, Color("e6bd4a"), _counter + Vector3.UP * (0.85 + 0.03 * k) + _counter_way * 0.12 + _counter_way.cross(Vector3.UP) * (0.3 + 0.1 * k)))
 	var beat := func(i: int, _t: String) -> void:
 		match i:
 			0:
@@ -998,6 +1127,22 @@ func bribe() -> void:
 				send(two, _line_to(two, back_two), two["stops"][0]["turn"], STAND, 1.6)
 			5:
 				_turn_pip(_counter)
+			7:
+				_close_on(who("tolliver"), 1.1)
+			8:
+				alone = true
+				var tin := _tin.global_position + Vector3.UP * 0.12
+				view = [tin + _counter_way * 1.15 + Vector3.UP * 0.35, tin]
+				quest.tad._cut(view[0], view[1])
+				for c in _coins:
+					c.queue_free()
+				_coins.clear()
+				if not quick:
+					quest._play("res://assets/audio/pokes/ting.ogg", 1.3)
+			9:
+				_close_on({}, 1.2)
+			10:
+				_close_on(who("tolliver"), 1.1)
 	if not quick:
 		var side := _counter_way.cross(Vector3.UP)
 		for s: float in [1.0, -1.0]:
@@ -1178,7 +1323,7 @@ func _swirl_in(n: Dictionary) -> void:
 # --- Checking it --------------------------------------------------------------------------------------------------------------------
 
 ## Talks that belong to the quest and its minigame (DivideQuest): just talking to people never plays them.
-const LATER: Array[String] = ["dv_archduke_caught", "dv_duchess_caught", "dv_dilly_own_up", "dv_dilly_owned", "dv_nettle_fart", "dv_nettle_dry", "dv_nettle_bell", "dv_nettle_won",
+const LATER: Array[String] = ["dv_dilly_susan", "dv_cuthbert_shouts", "dv_cuthbert_true_sign_again", "dv_sign_think", "dv_archduke_caught", "dv_duchess_caught", "dv_dilly_own_up", "dv_dilly_owned", "dv_nettle_fart", "dv_nettle_dry", "dv_nettle_bell", "dv_nettle_won",
 		"dv_nettle_some", "dv_nettle_lost", "dv_nettle_pays", "dv_levers", "dv_start_again", "dv_mudges_reel", "dv_mudges_swap", "dv_mudges_again", "dv_winch_empty", "dv_winch_early", "dv_winch_two", "dv_handle_unknown", "dv_archduke_full", "dv_duchess_dry", "dv_duchess_full",
 		"dv_winch_waiting", "dv_row_west", "dv_row_east", "dv_tansley_fun", "dv_pobble_fun", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_wobble", "dv_gate_wobble_again", "dv_tolliver_soup", "dv_bench", "dv_bench_again", "dv_gate_down", "dv_gate_cousins", "dv_morning_after", "dv_firefly_warm"]
 
@@ -1290,8 +1435,9 @@ func check(ok: Callable, reached: Dictionary) -> void:
 					wrong.append(id)
 				_ever[id] = true
 	ok.call(wrong.is_empty(), "1,920 talks in any order, and each time somebody has something fitting to say. %s" % ", ".join(wrong.slice(0, 8)))
-	await read_out(words_near(to_read[0]["at"]))
-	_ever[said[-1]] = true
+	for w in to_read:
+		await read_out(words_near(w["at"]))
+		_ever[said[-1]] = true
 	var never := PackedStringArray()
 	for id: String in ids_in(lines):
 		if not _ever.has(id) and not LATER.has(id) and not id in ["dv_arrive_sight", "dv_arrive", "dv_arrive_quarrel", "dv_arrive_after", "dv_tolliver_not_today", "dv_sign_oldest", "dv_sign_smell"]:
