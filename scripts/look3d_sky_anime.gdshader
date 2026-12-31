@@ -8,8 +8,9 @@ group_uniforms background;
 	uniform vec4 back_color_bottom : source_color = vec4(0.34, 0.75, 0.92, 1.0);
 	
 	uniform bool pale_below = false; // Tidesend, whose sea ends short of the horizon
-	
-	uniform float stars : hint_range(0.0, 1.0) = 0.0; // Tidesend's evenings (town_dusk.gd); 0 skips them
+
+group_uniforms night;
+#include "res://scripts/towns/tidesend_stars.gdshaderinc" // Tidesend's nights (town_dusk.gd): `stars` at 0 skips them
 
 group_uniforms sun;	
 	uniform float sun_size : hint_range(0.0, 0.1, 0.0001) = 0.001; 
@@ -77,18 +78,8 @@ vec2 eyedir_to_cylindrical_uv_mapping(vec3 dir, vec2 scale) {
 	return vec2(u, v);
 }
 
-// One star at most in each cell of a grid the dome cuts through: a few big and warm, most small, each breathing at its own pace.
-vec3 starlight(vec3 dir) {
-	vec3 cell = floor(dir * 26.0);
-	vec3 h = fract(sin(vec3(dot(cell, vec3(12.99, 78.23, 37.72)), dot(cell, vec3(39.35, 11.14, 83.16)), dot(cell, vec3(73.16, 52.24, 9.15)))) * 4375.85);
-	vec3 at = normalize(cell + 0.25 + 0.5 * h);
-	float pick = fract(h.x * 7.0 + h.y * 13.0 + h.z * 29.0);
-	float size = mix(0.0024, 0.0062, pow(pick, 5.0));
-	float lit = (1.0 - smoothstep(size * 0.45, size, length(dir - at))) * step(0.35, fract(h.y * 17.0 + h.z * 5.0));
-	return mix(vec3(0.80, 0.88, 1.0), vec3(1.0, 0.88, 0.66), step(0.7, h.z)) * lit * (0.7 + 0.6 * pick) * (0.85 + 0.15 * sin(TIME * (0.8 + h.x * 1.6) + h.y * 40.0));
-}
-
 void sky() {
+	float pixel = max(length(fwidth(EYEDIR)), 0.0004);
 	// get background color
 	vec4 background_color = mix(back_color_bottom, back_color_top, abs(EYEDIR.y));
 	vec3 sky_final = background_color.rgb;	
@@ -135,7 +126,7 @@ void sky() {
 #endif
 		
 		// power clouds
-		clouds.a = pow(clouds.a, clouds_power);
+		clouds.a = pow(clouds.a, clouds_power) * (1.0 - 0.6 * stars); // a clear night
 		
 		// give cloud details
 		float cloud_detail_val = smoothstep(cloud_edges, 1.0, clouds.a);
@@ -157,13 +148,15 @@ void sky() {
 		clouds.rgb = mix(sky_final.rgb, clouds.rgb, horizon_val);
 		
 		// draw the sun (over the ceil color)
-		sky_final.rgb += vec3(sun_color * sun);
+		sky_final.rgb += vec3(sun_color * sun) * (1.0 - stars);
 		
 		// draw sun glow
-		sky_final += vec3(sun_glow_color.rgb) * sun_glow * sun_glow_color.a;
+		sky_final += vec3(sun_glow_color.rgb) * sun_glow * sun_glow_color.a * mix(vec3(1.0), vec3(0.06, 0.10, 0.28), stars); // by night it is the moon's
 		
-		if (stars > 0.0) {
-			sky_final += starlight(EYEDIR) * stars * smoothstep(0.04, 0.22, EYEDIR.y);
+		if (stars > 0.0 && !AT_CUBEMAP_PASS) {
+			vec3 bare = sky_final;
+			sky_final = night_sky(sky_final, EYEDIR, pixel, TIME);
+			sky_final = moon(sky_final, bare, EYEDIR, LIGHT0_DIRECTION, pixel);
 		}
 		
 		// mix clouds

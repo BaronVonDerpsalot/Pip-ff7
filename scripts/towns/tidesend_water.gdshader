@@ -5,6 +5,7 @@ render_mode unshaded, cull_back, depth_draw_never;
 // height, so one part of a harbour can be drawn at another level than the rest. Works in every renderer and reads nothing from the screen.
 #include "res://scripts/towns/tidesend_sky.gdshaderinc"
 #include "res://scripts/towns/tidesend_ripples.gdshaderinc"
+uniform float star_mirror = 1.0;      // the night sky in the water; 0 on slow machines
 uniform float ripples = 0.0;          // light on the bed: only the clear ponds have it (TownEffects)
 uniform vec3 sun_now = vec3(1.0);
 uniform vec3 tea_shallow : source_color = vec3(0.60, 0.46, 0.26);
@@ -27,7 +28,12 @@ void fragment() {
 	vec2 b = texture(sky_paint, world.zx * 0.11 - vec2(TIME * 0.009, 0.0)).gr;
 	vec2 stir = (a + b - 1.0) * 0.11 * calm;
 	vec3 mirror = reflect(look, normalize(vec3(stir.x, 1.0, stir.y)));
-	vec3 sky = morning(normalize(vec3(mirror.x, abs(mirror.y) + 0.02, mirror.z)), TIME);
+	vec3 up = normalize(vec3(mirror.x, abs(mirror.y) + 0.02, mirror.z));
+	float pixel = clamp(length(fwidth(up)), 0.0004, 0.02);
+	vec3 sky = morning(up, TIME);
+	if (stars * star_mirror > 0.0) {
+		sky = mix(sky, night_sky(sky, up, pixel, TIME), smoothstep(4.0, 26.0, off) * star_mirror);   // at his feet they were worms
+	}
 	// the bank and what grows on it, upside down and pulled into streaks
 	float shore = UV.x + (a.g - 0.5) * 3.0;
 	sky = mix(sky, bank_shade, (1.0 - smoothstep(0.5, 7.0, shore)) * 0.62);

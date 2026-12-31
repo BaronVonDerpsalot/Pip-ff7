@@ -1,0 +1,36 @@
+{
+	"no": 291,
+	"who": "me",
+	"stop": "divide_town",
+	"ask": "divide",
+	"title": "Tidesend's night sky",
+	"look": [
+		"It's night on the causeway. Tilt the camera up: at night it can look right up at the sky. Is it epic enough? Is the Milky Way too much or too little? There's a new moon behind you.",
+		"Watch for half a minute. Some stars twinkle and a shooting star goes over every 10 to 25 seconds: is that often enough to be a treat?",
+		"Go down to the harbour and look along the water. Do you like the stars in it?"
+	],
+	"hint": "new sky at night: star blanket, twinkle, shooting stars, Milky Way, camera tilts up",
+	"card": "THE-429",
+	"added": "2026-12-31",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			22,
+			230
+		],
+		"heading": 3.14159,
+		"needs": [
+			"day_after"
+		],
+		"light": "night",
+		"told": true,
+		"towns": {
+			"divide": {
+				"morning": true
+			}
+		}
+	},
+	"new": true
+}

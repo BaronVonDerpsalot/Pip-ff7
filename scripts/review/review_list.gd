@@ -365,7 +365,7 @@ static func _squares() -> Array:
 static func covered(j: Dictionary, there: Dictionary) -> bool:
 	if there.is_empty() or j.has("game") or there.has("game") or j.has("checks"):
 		return false
-	for key: String in ["scene", "chapter", "district", "marsh_3d", "entry", "towns"]:
+	for key: String in ["scene", "chapter", "district", "marsh_3d", "entry", "towns", "light"]:
 		if str(j.get(key, "")) != str(there.get(key, "")):
 			return false
 	var has: Dictionary = there.get("flags", {})
@@ -721,6 +721,19 @@ func jump(it: Dictionary, arrived := false) -> void:
 	await ScreenChanger.go(scene, StringName(j.get("entry", "")))
 	if at.size() == 2:
 		_onto_open_ground(Vector2(at[0], at[1]))
+	if j.has("light"):
+		_light(String(j["light"]))
+
+
+## Turns a Tidesend town's light to one of TownDusk's looks, whatever the story says the time is.
+func _light(to: String) -> void:
+	for i in 40:   # the town may still be going up
+		var dusks := get_tree().root.find_children("TownDusk", "CanvasLayer", true, false)
+		for d in dusks:
+			d.call("turn", to)
+		if not dusks.is_empty():
+			return
+		await get_tree().create_timer(0.5).timeout
 
 
 ## `j` with every state in its "needs" written into its town, flags and district.
