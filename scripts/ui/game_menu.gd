@@ -563,7 +563,7 @@ func command_names() -> Array[String]:
 	var extras := Release.extras()
 	var out: Array[String] = []
 	for i in COMMANDS.size():
-		if (extras or not COMMAND_PAGES[i] in EXTRA_PAGES) and (COMMAND_PAGES[i] != Page.GEAR or Gear.any_owned()):
+		if (extras or not COMMAND_PAGES[i] in EXTRA_PAGES) and (COMMAND_PAGES[i] != Page.GEAR or Gear.any_owned() or PipWear.any_owned()):
 			out.append(COMMANDS[i])
 	return out
 

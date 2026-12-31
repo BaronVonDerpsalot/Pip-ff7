@@ -17,6 +17,14 @@ first, as that covers more places in one go." The road's shape and joins: `distr
 
 On top of that come a few **things** there is only one of, with words on a sign if wanted. The wood behind, the reeds and the grass are the town's own.
 
+Each mood names its own trees (`kinds`), and some of the wood behind is swapped for others (`WOOD`). The kinds beyond oak and cypress are
+`willow`, `birch`, `blossom_tree`, `rowan`, `snag` and `stool_tree` in `tools/plank_kit/road.py`.
+
+## Things to find off the road (THE-436)
+`FINDS` in `strand_road.gd` is one thing to wear to a stump: [item, where on the map]. Walking up to it picks it up, and puts it on him if he
+has nothing there. A new one is a model in `posy.py`, its `[item.*]` in `lines/menu.cfg`, and a line in `FINDS`. The road's `-- --check`
+says whether each is dry, off the way and can be walked to. Pictures: `scratch/strand_loot/look.tscn` and `wear.tscn`.
+
 ## Dress another road
 1. In its script (like `strand_road.gd`): `STRETCHES` and `THINGS`, in metres along each way from the map's edge. Leave out the clearings.
 2. Name its clearings in `_earth()`, so they are trodden bare. Nothing solid stands within 3.5 m of one: the fight's camera is there.
@@ -27,6 +35,8 @@ On top of that come a few **things** there is only one of, with words on a sign 
 A district that is still plain but extends `strand_road.gd` (the Strand) puts the plain drawing back with the overrides at the top of `strand.gd`.
 
 ## Gotchas
+- (2026-12-31) `loft`'s list of colours goes round the rings, one a strip, not up them: for bands, call it once a band.
+- (2026-12-31) A smooth cushion of leaves in any colour but green reads as a toadstool. Blossom is green heaps with white flowers on them.
 - (2026-12-30) A square of earth drawn from its outline alone comes out as patchy grass, because "how far inside the lane" is only known at its corners. `TownGround.trodden` puts rings of corners inside.
 - (2026-12-30) A model that is all leaves has no ink line, and its `ink` comes out of the file as an empty node, not a mesh.
 - (2026-12-30) Ferns in the trees' green vanish in the grass. They wear a cooler `wash`.
