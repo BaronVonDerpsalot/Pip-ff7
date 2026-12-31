@@ -37,6 +37,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change Pip's freestyle rap, its words or its listening program | `rap.md` |
 | put a joke or a memory on a wall as graffiti | `graffiti.md` |
 | add to or change the lore glossary in the pause menu | `glossary.md` |
+| plan content, or want the user's own in-jokes, references and real-life moments | his private [Pip notebook](https://claude.ai/artifact/535cMFP2wexs5iFZqqAcfo) (database collection `notes`; opens only on the account that made it, m35). Don't copy notes into the repo or board. When one goes in, set its `status` to `used` and say where in `outcome` |
 | write or change any words the player sees | `writing-taste.md` (what the user likes, by kind of writing), `../plans/voice-sheet.md` |
 | write barks, signs, lore books, filler text | `world-filler.md` |
 | go through the notes the user took on lines while playing, or change how they take them | `dialogue-notes.md` |
