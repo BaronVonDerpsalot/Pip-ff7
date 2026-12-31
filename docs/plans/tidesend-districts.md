@@ -37,6 +37,8 @@ The user's idea; the details are the coordinator's, agreed.
 - The stash isn't gold. It is every letter Spawnbury ever sent him, kept in order. Both would rather die than have it known.
 
 ### The bigger version: one break-in at Croaksworth's place
+**His place is the manor** (the user, 2026-12-31): its front is in Croaksworth's Reach, its back in Cypress Banks, and Pip burgles it from the back.
+
 The user (2026-12-29), after playing the first grey test: "I'd love to make it a properly deep game point, rather than just a
 minigame", indoors and outdoors, with closets, manholes and a box. The details are the coordinator's, agreed. How the tests are
 built: `docs/recipes/sneak.md`. Nothing is dressed until the user has judged them.
