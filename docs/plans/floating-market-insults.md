@@ -223,3 +223,61 @@ Sass up to his eyeballs. He leans on the counter. He can't reach the counter.
 - **Firefly:** "I've created something terrible. I'm quite proud."
 
 **When he leaves the market,** it switches off. The first person he meets outside gets "Hoiiiiiii! I love your hat!" He means it, and it comes as a relief to everybody.
+
+## 5. The undefeated heron
+
+**Old Mortlake.** She stands at the far end of the market, on one leg, on a boat that never seems to drift. Nobody knows what she sells, because nobody has ever got that far. The other stallholders go quiet when Pip heads her way. Dolores takes her hat off.
+
+She isn't like the town's other herons. Mr Teeterlow is frightened and Mr Tolliver is tired. She is neither, and she doesn't blink.
+
+**How this round differs**
+- It takes seven winners and then one more, with no nods for a near miss.
+- She doesn't boast. She threatens, very quietly.
+- Christine has no new lines. Every winner is one she's already used, turned on something it was never meant for.
+- Only the lines she has collected turn up, so whoever skipped stalls has fewer to choose from, and may have to go back.
+
+| Mortlake says | The winner | First used on |
+|---|---|---|
+| "I have hunted this water all my life. Nothing hears me step." | "You walk like someone's told you there's a step and won't say where." | Florian's walk |
+| "I stand on one leg. I have never needed the other." | "You stand like you've been caught in a Wendy house and decided to style it out." | Florian's pose |
+| "This crest has made grown pike weep." | "Who cut your hair, and did you get a good look at them?" | Florian's hair |
+| "You will notice that I have not moved." | "I said hello to your beak five minutes ago. Nice to meet the rest of you." | Mr Quillon's nose |
+| "Look down this beak, little one. My suppers do." | "Your smile, madam, is a burgled church: dark, draughty, and nothing left worth stealing." | Clement's teeth |
+| "I have stood here so long that the barnacles call me Mother." | "I've met prettier barnacles. They must get it from their father." | Perpetua's beauty. The second half is new (○) |
+| "No creature has dared to touch me in forty years." | "Even the gulls won't land on you, and I've seen what they land on." | Griselda's gulls |
+
+**While it's going on**
+- After the first winner, nobody in the market breathes.
+- After the third, Dolores has to sit down. Several people move.
+- After the fifth, Mortlake puts her other foot down. Somebody screams.
+
+**The last one**
+
+> **Mortlake:** They are all so very polite to me.
+>
+> *(In this market, that's the saddest thing anybody has said.)*
+>
+> **Mortlake:** "Good morning, Mortlake." "After you, Mortlake." Forty years. Not one of them has ever told me I was ugly.
+
+Now all four choices are Pip's own words, and they all win. Christine just picks how he says it.
+- "You're HORRIBLE. Can I come back tomorrow?"
+- "You've got a face like a dropped pie, and I like it."
+- "You're the ugliest person I've met all day, and I've met everybody."
+- "You smell of pond. The BAD bit of the pond."
+
+> *(A very long pause.)*
+>
+> **Mortlake:** ...Do come back tomorrow.
+
+**What she sells.** One ice cream. She's kept it cold for forty years, for the first person to be properly rude to her. It's Pip's now. (A suggestion. It could hold whatever the story needs by then.)
+
+**Afterwards** the whole market is rude to her every morning, and she is very happy.
+
+- **Pip loses:** "Goodbye, little one." *(She hasn't moved. He's somehow back at the other end of the market.)*
+- **Pip is polite:** "Yes. That is what they all say."
+
+## For the user to settle
+1. **"Wendy house"** is from our world, and the canon rule says nothing from our world until London. It's kept because he loved the line. "Doll's house" would be the safe swap.
+2. **The shilling** became a pebble in the beggar line, because pebbles are the game's money.
+3. **Numbers.** Pip doesn't count, so somebody says "two teeth" and "two high tides" before he says it back. "Five minutes" and "one chin" break that rule as they stand.
+4. **Models.** Mr Quillon's nose and moustache, the Haddows' ears and Florian's trousers need building in. Nobody has checked what the game already has.
