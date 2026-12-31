@@ -577,6 +577,8 @@ func next_for(n: Dictionary) -> String:
 			return next_talk("dv_archduke", "dv_archduke_full")
 		if id == "duchess" and quest.drained:
 			return next_talk("dv_duchess", "dv_duchess_full" if quest.flooded else "dv_duchess_dry")
+	if id == "dilly" and over:   # everything she says knows about the bridge
+		return next_talk("dv_dilly_bridge", "dv_dilly_after")
 	match id:
 		"tansley", "pobble":
 			if raced_for_fun() and heard.has("dv_" + id) and not heard.has("dv_%s_fun" % id):

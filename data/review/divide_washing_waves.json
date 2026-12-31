@@ -1,0 +1,29 @@
+{
+	"no": 303,
+	"who": "me",
+	"stop": "divide_town",
+	"ask": "divide",
+	"new": true,
+	"order": 1,
+	"title": "Washing day, saving, and Dilly after the bridge",
+	"hint": "waves in place of the flood, a slower tide, saving works in the Review copy",
+	"look": [
+		"Ask Nettle for the washing. Waves now climb the building one floor at a time and the town stays dry. Is the pace fair, and do the waves read?",
+		"Climb her stairs, open the menu and save. It should give you the slots, with no toad.",
+		"Talk to Dilly three or four times. Does everything she says know the bridge is down?"
+	],
+	"card": "THE-434",
+	"added": "2026-12-31",
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"needs": [
+			"day_after"
+		],
+		"at": [
+			45,
+			165
+		],
+		"told": true
+	}
+}

@@ -632,6 +632,10 @@ func _measures() -> void:
 	quest._send_home(him())
 	folk.view = []
 	town.call("_follow", 1.0, true)
+	# not left to wade: he is up on the winch house's boards, where the next thing to do is (THE-434)
+	town.call("put_pip", Vector2(DivideQuest.DECK.x, DivideQuest.DECK.z))
+	_turn(DivideQuest.MUD_SPOT)
+	town.call("_follow", 1.0, true)
 	_goes_home()
 	await quest.fade(0.0, 0.6)
 

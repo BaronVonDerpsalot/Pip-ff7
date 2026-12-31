@@ -1,7 +1,7 @@
 #!/usr/bin/env python3 -I
 """Cuts the game's crowd, lake, stone-skimming and place sounds and Pip's steps from CC0 Freesound recordings (sources and
 licences: docs/audio/sources.md). Loops are crossfaded end into start; one-shots are trimmed and faded. Needs numpy and ffmpeg.
-    python3 -I tools/audio/make_ambience.py <folder with <freesound id>.mp3> [out_root] [crowd|places]     (both when left out)
+    python3 -I tools/audio/make_ambience.py <folder with <freesound id>.mp3> [out_root] [crowd|places|tide]     (crowd and places when left out)
 """
 import os, subprocess, sys
 import numpy as np
@@ -106,7 +106,20 @@ def places():
             save(level(shot(load(fsid, start, length, filt)), -22, -4), "pip/step_%s_%d.ogg" % (ground, i + 1))
 
 
+def tide():
+    """The sea coming back into the harbour (THE-434): the brook, and itself slowed down under it, coming up and dying away."""
+    n = int(10.0 * SR)
+    high = level(load(677582, 40, 11, "highpass=f=120,lowpass=f=6000"), -20)[:n]
+    deep = level(load(677582, 90, 11, "asetrate=%d,aresample=%d,highpass=f=50,lowpass=f=900" % (48000 // 2, SR)), -18)[:n]
+    t = np.arange(n) / SR
+    swell = np.clip(t / 2.5, 0, 1) ** 1.5 * np.clip((10.0 - t) / 4.0, 0, 1) ** 1.5
+    x = (high * (0.55 + 0.45 * np.clip(t / 5.0, 0, 1)) + deep) * swell
+    save(x * (10 ** (-4 / 20) / np.abs(x).max()), "town/tide_rush.ogg")
+
+
 if "crowd" in WHAT:
     crowd_and_lake()
 if "places" in WHAT:
     places()
+if "tide" in WHAT:
+    tide()
