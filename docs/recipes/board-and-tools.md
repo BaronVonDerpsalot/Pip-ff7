@@ -43,6 +43,7 @@ Each shared artifact has a **home account**: the only one that can republish it.
 | Where Pip is at (status page) | https://claude.ai/artifact/6UNW2aDsAUWs6JABqKEDVF | **A** | Claude Code | none: status lives on the board, this page is a 10 Dec snapshot |
 | Pip PR check, Pip preview UI batch, Pip FF7 review (crew, props, band) | https://claude.ai/artifact/MLwCuJsMvL6XEsnez8ijzt, https://claude.ai/artifact/6aNFXeoyGMpt3o4as419T3, https://claude.ai/artifact/XEew34Tz1V8QY4exoNwyAX | **A** | Claude Code | one-off review pages (10 to 11 Dec); not republished |
 | Writing taste (tap-through verdicts on lines) | https://claude.ai/artifact/Rz71htiB1xgjUQEG4Wfxnp | **A** | Claude Code | `tools/writing_taste/index.html`; verdicts are exported as `recipes/writing-taste.md` says |
+| Tidesend, pick the shapes (six districts, saved picks) | https://claude.ai/artifact/4PbBCPzc2PVxAfBh2Yds2h | **A** | Claude Code | `tools/town_map/drafts/`; picks are in its database, collection `picks` (THE-427) |
 | Pip for Christmas: audit | https://claude.ai/artifact/71WfcRkez8vN7H8a29rsXt | **A** | Planning Project | none |
 
 ## Gotchas

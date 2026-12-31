@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Tidesend, pick the shapes</title>
+<meta name="claude:search" content="Fifteen rough town maps for six bayou districts, drawn from above, two or three for each. Tide buttons change the water on all of them. Each says what it would be like to walk and what is wrong with it. You pick one per district and leave a note, and the picks are saved. Level design drafts, map picker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Overlock:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3e7c4,#1d1a12);--ink:light-dark(#2b2113,#f4e8cb);--band:light-dark(#5d7a3a,#31421f);--on:#fff9e6;--red:light-dark(#b8321f,#f0745c);--onred:light-dark(#fff,#1d1a12);--soft:light-dark(#e6d5a4,#2c2719);--field:light-dark(#fff9e6,#15120b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Overlock,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(32px,5vw,42px)}h3{font-size:26px}
+p{margin:0 0 12px;max-width:62ch}
+.band{padding:clamp(26px,4vw,52px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+header{background:var(--band);color:var(--on)}header p{margin-top:12px;font-size:18px}
+#key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:16px}#key span{display:flex;gap:7px;align-items:center}#key i{width:20px;height:20px;border-radius:50%;border:1px solid #0005}
+#bar{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:8px max(4vw,16px)}#bar .in{display:flex;gap:6px;align-items:center}
+#count{margin-left:auto;font-weight:900;white-space:nowrap}
+button{font:700 16px Overlock,"Trebuchet MS",sans-serif;min-height:44px;padding:0 14px;border:2px solid currentColor;background:none;color:inherit;border-radius:6px;cursor:pointer}
+#bar button[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+section:nth-of-type(even){background:var(--soft)}
+.does{margin-top:10px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0;max-width:640px}
+.tabs button{padding:6px;border-color:transparent;text-align:left;line-height:1.15;display:flex;flex-direction:column;gap:6px;justify-content:flex-start}
+.tabs button[aria-pressed=true]{border-color:var(--ink)}.tabs svg{width:100%;aspect-ratio:1.1;display:block;border-radius:3px;background:#a9b56b}
+.tabs small{font-size:14px;color:var(--red);font-weight:900}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.map{margin:0 calc(-1*max(4vw,16px))}}
+.map svg{display:block;width:100%;height:auto;background:#a9b56b}
+.two h3{margin-bottom:10px}.fact{font-weight:700}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.act button{color:var(--red)}.act button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--onred)}
+label{font-weight:700;display:block;margin-bottom:4px}
+textarea{width:100%;min-height:84px;font:16px/1.4 Overlock,"Trebuchet MS",sans-serif;padding:10px;border:2px solid var(--ink);border-radius:6px;background:var(--field);color:var(--ink);resize:vertical}
+.saved{font-size:15px;min-height:1.5em;margin:4px 0 0}
+.lbl{font:900 10px Overlock,"Trebuchet MS",sans-serif;fill:#241a0d;stroke:#fbf1d2;stroke-width:3;paint-order:stroke;stroke-linejoin:round}.ex{fill:#8f1f10}
+.mud{fill:#8a9078}.low .mud{fill:#a58a62}.high .mud{fill:#7d8f7c}
+.t{display:none}.low .t-low,.mid .t-mid,.high .t-high{display:inline}
+.wet{opacity:.22}.low .wet{opacity:1}
+.sunk .drown{opacity:.16}.low .sunk .drown{opacity:1}
+.shut{display:none}.mid .sunk .shut,.high .sunk .shut{display:block}
+footer{background:var(--band);color:var(--on)}
+</style></head><body class="low">
+<header class="band"><div class="in"><h1>Six bits of Tidesend, and what shape they should be</h1>
+<p>Two or three rough drafts each, seen from above. Tap a small map to see it big, change the tide, pick one, and grumble in the box. Picks save by themselves. Nothing gets built until you've picked it, and then only in grey.</p>
+<div id="key"><span><i style="background:#8b8a80"></i>Rock and boulders</span><span><i style="background:#d9cfb8"></i>Gravel and shingle</span><span><i style="background:#5f7d3f"></i>Thickets</span><span><i style="background:#a58a62"></i>Mud, wet at high tide</span><span><i style="background:#c3c582"></i>High ground</span><span><i style="background:#7a1f1f"></i>Places that matter</span></div></div></header>
+<div id="bar"><div class="in" role="group" aria-label="Tide"><button data-t="low" aria-pressed="true">Low tide</button><button data-t="mid" aria-pressed="false">Middle</button><button data-t="high" aria-pressed="false">High</button><span id="count" aria-live="polite">0 of 6</span></div></div>
+<main id="main"></main>
+<section class="band" id="house"><div class="in"><h2>One question only you can settle</h2>
+<p class="does">The heist breaks into Croaksworth's house. The Reach already has his manor. Are they the same building?</p>
+<div class="act"><button data-h="one" aria-pressed="false">One house</button><button data-h="two" aria-pressed="false">Two houses</button></div>
+<p><b>One house</b> is my pick: the smart front is in the Reach, and the back, with the bins and the geese, is in Cypress Banks. Pip bows at one door and burgles the other. Drafts A and C are drawn that way.</p>
+<p><b>Two houses</b> gives him a private tree house in the Banks, well away from the manor. That's draft B.</p><p class="saved" id="s-house"></p></div></section>
+<footer class="band"><div class="in"><h2 id="sum">Nothing picked yet</h2><p id="ring" class="does">Several drafts are a road going round something. One or two in a town is fine. Four and it's a car park.</p>
+<p>Checked on all fifteen: there's a lap of 500 to 700 metres that a kart could race, and no rock or thicket is sitting in the middle of a street. Walking times are measured along the drawn streets at Pip's run, at low tide. If you don't recognise a name, I made it up.</p></div></footer>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),$=s=>document.querySelector(s);
+const show={},picks={};let db=null,ready=false;
+const pts=a=>{let s='';for(let i=0;i<a.length;i+=2)s+=(i?'L':'M')+a[i]+' '+a[i+1];return s};
+const FILL={high:'#c3c582',water:'#7d8f7c',land:'#a9b56b',pond:'#6fa3ad',cliff:'#8b8a80',space:'#f0dcae',gravel:'#d9cfb8',thicket:'#5f7d3f'};
+const box=(x,y,w,d,a,f)=>`<rect x="${-w/2}" y="${-d/2}" width="${w}" height="${d}" transform="translate(${x} ${y})rotate(${a})" fill="${f}"/>`;
+function bits(d,id){ // small stuff: three kinds, coloured by district
+  const c={reach:['#4c7034','#cdbfa6','#d9b93b'],quay:['#83817a','#6f6d66','#c98a9a'],sluice:['#7a5a3a','#74777c','#6a8a44'],market:['#5f6470','#9a7c55','#7f9250'],cypress:['#7a5b3c','#6f8458','#3f6a35'],sunken:['#efe3cd','#c4beb0','#6b7f3c']}[id];
+  return d.scatter.map(([x,y,k])=>k==0?`<circle cx="${x}" cy="${y}" r="1.5" fill="${c[0]}"/>`:k==1?`<path d="M${x-1.6} ${y+1}l.8-2 1.8 0 .8 2z" fill="${c[1]}"/>`:`<path d="M${x} ${y+1.4}l-1.4-2.6M${x} ${y+1.4}v-3M${x} ${y+1.4}l1.4-2.6" stroke="${c[2]}" stroke-width=".7" fill="none"/>`).join('')}
+function map(d,id,full){
+  const [W,H]=d.size,L=k=>d.shapes.filter(s=>s[0]==k).map(s=>`<path class="${k=='mud'?'mud':''}" ${FILL[k]?`fill="${FILL[k]}"`:''} d="${pts(s[1])}Z"/>`).join('');
+  const way=up=>{const ws=d.ways.filter(w=>w[3]==up);return ws.map(w=>{const[k,n,t,,l]=w,p=pts(l),c=k=='planks'&&t?'t t-'+t:t=='low'?'wet':'';
+    const col=k=='mud path'?'#86683f':k=='planks'?'#c9713a':k=='bridge'?'#fff3d0':t?'#d9c391':'#f0dcae';
+    return `<g class="${c}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${p}" stroke="${k=='mud path'?'none':'#5a4426'}" stroke-width="${n+1.4}"/><path d="${p}" stroke="${col}" stroke-width="${n}" ${k=='mud path'&&n<8?'stroke-dasharray="1 '+(n+3)+'"':''}/></g>`}).join('')};
+  let s=L('high')+L('mud')+L('water')+L('land')+L('pond')+L('gravel')+(full?bits(d,id):'')+L('thicket')+L('cliff')+L('space')+way(0);
+  s+=`<g class="drown">${d.houses.map(h=>box(...h,'#8a5a3a')).join('')}</g>`+way(1);
+  for(const[k,,x,y,w,dd,a]of d.pins)if(k=='boulder')s+=`<circle cx="${x}" cy="${y}" r="${w}" fill="#77756c" stroke="#4b4a44" stroke-width=".7"/>`;else if(k=='building')s+=box(x,y,w,dd,a,'#7a1f1f');
+  if(full){ // each label goes where it covers the least
+    const put=[],hit=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+    for(const[k,n,x,y,w,dd]of d.pins){if(k=='boulder'||n=='Boulder')continue;
+      const ex=k=='exit',t=ex&&n==d.start?'Way in from '+n:ex?'To '+n:n,lw=t.length*5,h=10,r=(k=='building'?Math.max(6,dd/2):3)+3;let best;
+      for(const[cx,cy]of[[0,-r-3],[0,r+9],[w/2+lw/2+4,3],[-w/2-lw/2-4,3],[0,-r-14],[0,r+20],[lw*.6,-r-6],[-lw*.6,-r-6],[lw*.6,r+10],[-lw*.6,r+10]]){
+        const X=Math.min(W-lw/2-3,Math.max(lw/2+3,x+cx)),Y=Math.min(H-3,Math.max(11,y+cy)),b=[X-lw/2,Y-h,X+lw/2,Y+2],c=put.reduce((q,o)=>q+hit(b,o),0)*10+Math.hypot(X-x,Y-y);
+        if(!best||c<best.c)best={c,X,Y,b}}
+      put.push(best.b);if(k!='building')s+=`<circle cx="${x}" cy="${y}" r="3" fill="${ex?'#8f1f10':'#7a1f1f'}"/>`;
+      s+=`<text class="lbl${ex?' ex':''}" text-anchor="middle" x="${best.X.toFixed(1)}" y="${best.Y.toFixed(1)}">${t}</text>`}
+    s+=`<text class="lbl shut" text-anchor="middle" x="${W/2}" y="${H/2}" style="font-size:20px">Under water. Shut.</text>`}
+  return `<svg viewBox="0 0 ${W} ${H}" class="${id=='sunken'?'sunk':''}" ${full?`role="img" aria-label="Map of ${d.title}"`:'aria-hidden="true" preserveAspectRatio="xMidYMid slice"'}>${s}</svg>`}
+for(const g of D){show[g.id]=g.drafts.findIndex(d=>d.fav);
+  const el=document.createElement('section');el.className='band';el.id=g.id;
+  el.innerHTML=`<div class="in"><h2>${g.name}</h2><p class="does">${g.does}</p><p><b>Lying about:</b> ${g.small}</p>
+  <div class="tabs" role="group" aria-label="Drafts">${g.drafts.map((d,i)=>`<button data-i="${i}">${map(d,g.id,0)}<span>${d.letter}. ${d.title}</span><small></small></button>`).join('')}</div>
+  <div class="two"><div class="map"></div><div><div class="say"></div><div class="act"><button class="pick"></button><button class="none">None of these</button></div>
+  <label for="n-${g.id}">What you'd change</label><textarea id="n-${g.id}" maxlength="2000"></textarea><p class="saved" id="s-${g.id}" aria-live="polite"></p></div></div></div>`;
+  $('#main').append(el);
+  el.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{show[g.id]=+b.dataset.i;draw(g)});
+  const now=()=>g.drafts[show[g.id]].letter;
+  el.querySelector('.pick').onclick=()=>set(g.id,{pick:picks[g.id]?.pick==now()?'':now()});
+  el.querySelector('.none').onclick=()=>set(g.id,{pick:picks[g.id]?.pick=='none'?'':'none'});
+  let timer;const n=el.querySelector('textarea');n.oninput=()=>{clearTimeout(timer);say(g.id,'Typing…');timer=setTimeout(()=>set(g.id,{note:n.value}),700)};
+  n.onblur=()=>{if((picks[g.id]?.note??'')!==n.value){clearTimeout(timer);set(g.id,{note:n.value})}};
+  draw(g)}
+function draw(g){const el=document.getElementById(g.id),i=show[g.id],d=g.drafts[i];
+  if(el.dataset.on!=i){el.dataset.on=i;el.querySelector('.map').innerHTML=map(d,g.id,1);
+    el.querySelector('.say').innerHTML=`<h3>${d.letter}. ${d.title}</h3>${d.fav?'<p class="fact">My favourite of these.</p>':''}<p>${d.walk}</p><p><b>The catch:</b> ${d.catch}</p><p class="fact">Longest walk from the way in: ${d.far} seconds. A lap by kart: about ${d.lap[1]}.</p>`}
+  marks(g)}
+function marks(g){const el=document.getElementById(g.id),p=picks[g.id]?.pick,d=g.drafts[show[g.id]];
+  el.querySelectorAll('.tabs button').forEach((b,j)=>{b.setAttribute('aria-pressed',j==show[g.id]);b.querySelector('small').textContent=p==g.drafts[j].letter?'Picked':g.drafts[j].fav&&!p?'My favourite':''});
+  const b=el.querySelector('.pick');b.textContent=p==d.letter?`Picked: ${d.title}`:`Pick ${d.title}`;b.setAttribute('aria-pressed',p==d.letter);
+  el.querySelector('.none').setAttribute('aria-pressed',p=='none');total()}
+function total(){const got=D.filter(g=>picks[g.id]?.pick),n=got.length;$('#count').textContent=n+' of 6';
+  $('#sum').textContent=n==6?"That's all six. Tell me in the thread and I'll start building.":n?`${n} of 6 picked`:'Nothing picked yet';
+  const r=got.filter(g=>g.drafts.find(d=>d.letter==picks[g.id].pick)?.ring).length;
+  $('#ring').textContent=r>2?`${r} of your picks are a road going round something. They may start to feel alike.`:'Several drafts are a road going round something. One or two in a town is fine. Four and it\'s a car park.';
+  document.querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-pressed',picks.house?.pick==b.dataset.h))}
+document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>set('house',{pick:picks.house?.pick==b.dataset.h?'':b.dataset.h}));
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.t;document.querySelectorAll('[data-t]').forEach(q=>q.setAttribute('aria-pressed',q==b))});
+const say=(id,t)=>{document.getElementById('s-'+id).textContent=t},chain={},wait={};
+function set(id,o){picks[id]={...picks[id],...o};const g=D.find(g=>g.id==id);g?marks(g):total();wait[id]={...wait[id],...o};save(id)}
+function save(id){if(!ready){say(id,'Not saved yet: still connecting.');return}
+  say(id,'Saving…');chain[id]=(chain[id]||Promise.resolve()).then(async()=>{const o=wait[id];if(!o)return;wait[id]=null;
+    const {pick='',note=''}=picks[id];
+    try{await db.doc('picks/'+id).set({pick,note,at:new Date().toISOString()});if(!wait[id])say(id,'Saved.')}
+    catch(e){wait[id]={...o,...wait[id]};say(id,"That didn't save. Tap or type again to retry.")}})}
+const all=t=>{D.forEach(g=>say(g.id,t));say('house',t)};
+(async()=>{try{db=window.claude?.use?await claude.use('db'):null}catch(e){}
+  if(!db)return all("Saving isn't working here. Tell me in the thread instead.");
+  const slow=setTimeout(()=>all("Can't reach your saved picks yet. Still trying."),10000);
+  db.collection('picks').onSnapshot(s=>{
+    for(const q of s.docs){const id=q.id,g=D.find(g=>g.id==id);if(!g&&id!='house')continue;
+      const first=!picks[id];picks[id]={...q.data(),...wait[id]};if(!g){total();continue}
+      const n=document.getElementById('n-'+id);if(document.activeElement!=n&&wait[id]?.note==null)n.value=picks[id].note||'';
+      const i=g.drafts.findIndex(d=>d.letter==picks[id].pick);if(first&&i>=0)show[id]=i;draw(g)}
+    if(!s.metadata.fromCache&&!ready){ready=true;clearTimeout(slow);all('');for(const id in wait)if(wait[id])save(id)}
+  },()=>{clearTimeout(slow);ready=false;all('Lost the connection. Reload the page, or tell me in the thread.')})})();
+}</script></body></html>

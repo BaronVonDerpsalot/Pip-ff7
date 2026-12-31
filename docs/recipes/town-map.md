@@ -12,6 +12,14 @@ The page: https://claude.ai/artifact/AwpyhEqTX3pBkYW3pxb9rG (wgv's artifact). So
 | `lap.py` | Says whether a baked district can be raced round ("Every district holds a lap", below) |
 | `test.js` | `NODE_PATH=$(npm root -g) node tools/town_map/test.js [shots dir]`, must say PASS all (about 15 s) |
 
+## Rough drafts to pick from
+`tools/town_map/drafts/` makes several drafts a district in the same format, so a picked one goes straight to `bake.js` (THE-427: Tidesend's other six districts, 31 Dec 2026).
+1. `python3 tools/town_map/drafts/tidesend.py <dir>` writes them. The big natural things (rock outcrops, boulders, gravel, thickets) are in `nature()`; each district's own small scatter is in `page.py`.
+2. `NODE_PATH=$(npm root -g) node tools/town_map/drafts/bake_all.js <dir>` bakes them, scatters the small stuff and names any rock or thicket that sits on a street. Then `lap.py` on each file in `<dir>/baked/`.
+3. `python3 tools/town_map/drafts/page.py <dir> <out.html>` builds the picking page. It stops if a draft has no lap.
+- The game doesn't know the `gravel` and `thicket` layers or `boulder` pins yet; `rock` outcrops are ordinary low `cliff` shapes.
+- **Gotcha** (2026-12-31): the lap rule pulls every district towards an oval. A road that crosses itself, folds back or hangs off one long street passes it too.
+
 ## Read what the user has drawn
 His changes live in the page's own database, never in the repo by themselves. Read `maps/divide` with `db_get` (slug
 `5089fa8b-8a5d-47eb-9905-30fc9dae6e69`): `json` is the whole map in the same format as the file. No document there means he hasn't changed

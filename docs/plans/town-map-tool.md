@@ -63,6 +63,7 @@ Steps 2 and 3 have his waiver of the polish cap (DECISIONS, 2026-12-26). Step 4 
 
 ## Skeletons for the other districts, as a first thought
 What each district is for is agreed: `tidesend-districts.md`.
+Two or three drafts of each of the last six are drawn and waiting for the user's pick (THE-427): `../recipes/town-map.md`, "Rough drafts to pick from".
 
 | District | Skeleton |
 |---|---|
