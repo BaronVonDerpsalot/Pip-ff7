@@ -26,7 +26,7 @@ How the district test is built and run. Result figures are on the Linear issue, 
 - Doors: a door whose words are in `RoomHost.ROOMS` cuts to a 3D room you walk about in (`rooms.md`); the others aren't built. The painted interiors are no longer shown.
 - Barks: one Label3D over the nearest NPC, first line on arrival, Talk scrubs, no auto-cycling.
 - Camera: pulls in close to Pip when a house is in the ray (the earlier tilt-up over roofs was dropped at the user's request, 19 Dec).
-- Pip's pace: `walk_speed_scale` (1.3). The probe runs at 1.0, which the sizes were set for.
+- Pip's pace: `speed_scale` in `district_3d.gd`, starting at `START_SPEED_SCALE` (2.0). The probe runs at 1.0, which the sizes were set for.
 
 ## Round 3 (19 Dec)
 - Stair Alley is one flight of 0.25 m steps up the middle of the slope (STAIR_HALF_W 4 m wide); `_ground_y` is stepped there, so Pip, NPCs and props climb with the treads. The old three loose staircase props are gone.

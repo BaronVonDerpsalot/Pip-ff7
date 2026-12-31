@@ -22,5 +22,5 @@ http://localhost:8765 with every line still to record. Closing the black window 
 - **Using a take in the game** means copying it into `assets/`, and the repo is public: ask the user first.
 - Nothing is deleted: "Bin" moves a take to `_binned\`.
 - It is a local page, not an artifact, so that all accounts share one set of recordings (DECISIONS, 2026-12-22).
-- `tools/voice/recorder.html` is the older babble-phrase recorder. The cast's babble now comes from free packs
-  (`docs/audio/voice-packs.md`).
+- `tools/voice/recorder.html` is the older babble-phrase recorder. The cast's voices are now made as `babble-voices.md` says
+  (LibriVox readers copied by Qwen; the free packs in `docs/audio/voice-packs.md` are the older ones).

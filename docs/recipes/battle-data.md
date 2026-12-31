@@ -33,7 +33,7 @@ A move: `name`, `dmg` (range; `[0, 0]` for none), `hit` (chance 0 to 1), `weight
 One to three foes fought together (`MAX_FOES`). Fields: `name`, `foes` (foe ids; repeat an id for two of a kind), `can_run` (`false` for set pieces), optional `intro` (replaces the foes' own line), optional `backdrop` (an area folder name from `assets/combat/backdrops/`; otherwise the screen's area). A single foe is a group of one. Overworld zones and screens refer to groups by id.
 
 ## Pip's farts: `data/battle/farts.json`
-A list, shown in order. Fields: `id`, `name`, `cost` (FP, fart points), `target` (`one`, `all` foes, or `self`), `effect`, `dmg`, `help` (the line at the top of the screen), `learned`.
+A list, shown in order. Fields: `id`, `name`, `cost` (FP, fart points), `target` (`one`, `all` foes, or `self`), `effect`, `dmg`, `help` (the line at the top of the screen), `learned`, `combo` (required: presses from `left`, `right`, `up`, `down`, `talk`, `fart`, `cancel`, separated by spaces, the last one `talk`).
 - `learned`: `start` is known from the first fight; anything else (a story beat, say `wickwater`) is known once the game flag `fart_<id>` is set (`GameState.set_flag`). The battle lab knows them all.
 
 ## Items (frozen treats): `data/battle/items.json`

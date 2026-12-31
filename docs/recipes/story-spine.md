@@ -38,7 +38,8 @@ What goes in each chapter, and how quests, cinematics and barks share the story'
   quest listed under `main:` or `side:` in those chapters counts by itself. The looks are `morning`, `day`, `afternoon` and
   `golden` in `LIGHTS` (`market_square_3d.gd`), mixed by `scripts/day_clock.gd`. In code, `"day"` means "wherever the day has
   got to", and `_look_now` holds the values showing. The lamps start to come on after `afternoon`.
-- Barks don't read chapters yet (the Lantern Market barks are chosen in `district_3d.gd`).
+- Barks read chapters through a set's `when` (`scripts/street_talk.gd`, `_fits`), for example `!ch:wk_visitors` in
+  `data/lantern_market/barks.json`.
 
 ## Add a chapter, or a quest to a chapter
 1. Quest built and in `lines/quests.txt`? Give it `kind: main` and `chapter: <id>` (main) or nothing (side).

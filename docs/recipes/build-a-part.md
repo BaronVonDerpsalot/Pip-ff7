@@ -24,7 +24,7 @@ more quests, a new set of bosses". Counts are Wickwater's on that day: a guide t
 | A look for each district, and a landmark | 6 looks; 5 made landmarks | `../plans/region-looks.md`, `../plans/district-looks.md`, `landmarks.md` |
 | Landscape of its own | hills, ponds, Lantern Lake, meadows between the squares | step 3; `town-land.md`, `town-map.md`, `village-water.md` |
 | Roads between the districts | streets and paths, all safe. From The Divide on, most roads have monsters | step 6; `district-joins.md`, `road-fights.md` |
-| Shops | one sash on one stall. Tidesend has a travelling cart, with specialist shops to come | `posy-shop.md`, `../plans/side-quests.md` |
+| Shops | one sash on one stall. Tidesend has a travelling cart, and specialist stalls (`gear.md`) | `posy-shop.md`, `../plans/side-quests.md` |
 | Houses and props of its own | one shared set of houses | a kit made by script, no credits: `plank-kit.md`; bought models: `house-models.md`, `new-models.md` |
 | Story chapters | 8 | `story-weaving.md`, `story-spine.md` |
 | Quests | 8 main, 10 side | `quests.md` |
@@ -130,8 +130,8 @@ missing: a reason to do them, givers who look different from everybody else, and
 - **Three shared pieces**, built once for every district. The board says which are done.
   - Spending: Posy's cart is the first shop, and the way to add another (`posy-shop.md`). Wickwater's only thing for sale is a sash.
   - Givers: they call out to Pip before he sees them. Posy does, and `sound-mix.md` has how (`CALL`).
-  - Tracking: the log lists every live quest and any one can be followed (`quests.md`). The Divide's quest isn't in it until the story
-    reaches Tidesend (`divide-quest.md`).
+  - Tracking: the log lists every live quest and any one can be followed (`quests.md`). A town's quest shows once it has started (The Divide's
+    is `divide_gate`, `divide-quest.md`). People in trouble: `in-trouble.md`. Gear and levels: `gear.md`, `levels.md`.
   - The agreed plan for all three: `../plans/side-quests.md` (THE-379).
 
 ### 6. The rest of the town, grey and joined up
@@ -141,9 +141,10 @@ the other districts in grey and joined up, then the main story roughly from star
 - Draw and walk the other districts (steps 3 and 4), all of them grey before any more are dressed, so the walks across town are known.
 - **Join each district to the last as it is drawn** (`district-joins.md`): an exit on opposite sides, a row in `joins.json`, and Pip walks through a pass between
   them with no loading screen. Put the exits on the map with that in mind in step 3. Never copy a town's script.
-- **A road with fights is a map of its own** between two districts, about a minute at a run, with three clearings for foes (`district-joins.md`,
+- **A road with fights is a map of its own** between two districts, with three clearings for foes (`district-joins.md`,
   "A road with fights on it"; `road-fights.md`). Its shape gets drafts and landscape like a district's. The road in from Wickwater stays safe.
-  Copy the first one only once the user has walked it.
+  The user kept the Strand road's length (about 48 s at a run) on 29 Dec; other roads vary, some much longer
+  (`DECISIONS.md`). Dress the way between the fights before the clearings (30 Dec, `road-dressing.md`).
 - Wire it into the game while it is mostly empty: the road in from the last part and the flag it sets, the way out, the map and
   district names, and `release.json`.
 - What a district remembers goes in the player's save from the start, under its own key in `GameState.towns` (`district-joins.md`, "Saving").
@@ -162,7 +163,7 @@ the other districts in grey and joined up, then the main story roughly from star
 - Minigames, bosses and any side quest that crosses districts, each as its own staged build. Minigames are 3D from the start.
 - **The first boss is built properly before anyone writes a boss recipe**, and that recipe is then written from it (the user agreed,
   2026-12-26). Until then: `../plans/battle-design.md`, `../plans/battle-roster.md` and `battle-data.md`. The first fights
-  he can walk into are on the road out of The Divide (`road-fights.md`). Wait for his verdict on those before dressing a boss.
+  he can walk into are on the road out of The Divide (`road-fights.md`). He judged those good on 28 Dec.
 
 ### 9. Dress the other districts
 - One district at a time in the order of step 5, starting with its story page. What the kit, look and people recipes already do should come
@@ -233,7 +234,7 @@ An empty box means nobody knows yet, so don't copy that thing into a second dist
 | What | Step | His verdict |
 |---|---|---|
 | Walking from one district into the next with no loading | 6 | |
-| The road out of The Divide: its length and its three clearings | 6 | |
+| The road out of The Divide: its length and its three clearings | 6 | Good, 29 Dec: keep this length, vary other roads, give reasons to explore. Bends not mentioned |
 | Fights on that road: foes he can see, sneaking past, the battle itself | 6, 8 | Good, 28 Dec |
 | The Divide's landscape: cliff, cave, waterfall, ponds, estuary | 3 | Tweak, 28 Dec: reed isles hard to find, the lookout bench can't be sat on; the rest praised. Later the same day, on the phone: all good but the talk on the bench, which should be cinematic. Good, 29 Dec |
 | Posy's cart: being called over, the shop, clothes on Pip | 5 | Good, 29 Dec |

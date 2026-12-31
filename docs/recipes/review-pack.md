@@ -10,7 +10,8 @@ through what's changed", "check the recent work with me", "what needs my eyes", 
 If unsure whether he means a review, ask in one line.
 
 ## 1. Build the brief (coordinator)
-Collect everything awaiting the user's eye: Linear issues with Owner label User or In Review, open PRs and
+Collect everything awaiting the user's eye: the in-game review list's open items (`data/review/`, `recipes/review-list.md`),
+Linear issues with Owner label User or In Review, open PRs and
 unmerged branches, new builds (`../builds/`, `recipes/delivery.md`), and scenes with a `lines/playtest_notes.cfg`
 section (`recipes/playtest-helper.md`). Skip items he has already judged. Cap at about 8 items; more go in a
 second pack. Items that depend on each other go in the order to test them. Number them R1, R2...
@@ -57,7 +58,9 @@ NOTES
 ```
 
 ## 3. Process the returned block (coordinator)
-1. Per R line: `keep` sets the Linear issue Done (comment what he saw, sign `— Planning`); `redo` or `tweak`
+Verdicts on in-game review list items also tidy that list, as `review-call.md`, "Then tidy the list for next time", says.
+
+1. Per R line: `keep` sets the Linear issue Done (comment what he saw, sign `— Planning, <nickname>`); `redo` or `tweak`
    keeps it open with Owner Code (or the right owner) and the tweak in a comment; `blocked` gets the question
    and Owner User; `not tested` stays as is and goes into the next pack.
 2. Per bug: one Linear issue (title, repro, expected, saw, severity) in the active milestone, Owner Code. A bug in

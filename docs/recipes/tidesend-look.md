@@ -10,9 +10,10 @@ jar lanterns, tide marks and still tea-brown water. Everything below comes out o
    - `_dressing_rules()`: `lap` (the streets a race uses: nothing solid within 5.3 m of their middle), `keep` (x, z and a radius to leave
      empty: a landmark needs 13 m round it, or a cypress grows in front of it), `broad` (ways to leave 8 m clear, for a road that may be widened).
    - `_earth()`: squares of trodden earth. The others get boards.
+   - **Its own map.** `grey_town.gd` fixes The Divide's (`const MAP`). Override `_map_id()` (the minimap) **and** `_town()` (`TownGround.read(_map_id(), joins)`, then `earth`), or the new district loads The Divide's (`strand_road.gd` does both).
    - **One landmark** seen from everywhere. The Divide's is the Jammed Gate: two leaves 25 m tall, shut upright, so freeing it changes the skyline.
 3. Join it to its neighbour, and build it so that it doesn't stop the game: `district-joins.md`.
-4. Run `-- --check` in three parts side by side, look at `-- --shot=<dir>`, and measure with the busy town (budget: about 2 million triangles in the busiest view).
+4. Run `-- --check` (its parts side by side: `town-map.md`), look at `-- --shot=<dir>`, and measure with the busy town (budget: about 2 million triangles in the busiest view).
 
 ## What makes what
 | File in `scripts/towns/` | Makes |

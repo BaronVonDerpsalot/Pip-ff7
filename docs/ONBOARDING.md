@@ -28,7 +28,7 @@ Cloud threads can run Godot headless and take real screenshots; the game runs Fo
 
 ## Board and git, short version
 `CLAUDE.md` has the rules; the bits people forget:
-- Set an issue In Progress and comment `Claimed — <agent>` before starting it. Owner is a label (User, Planning, Code, Cowork, Antigravity), not a title prefix. Put `THE-n` in the branch or PR title, and `Fixes THE-n` in the PR body. Run `/housekeeping` before a milestone's ◆ sign-off; closing that issue waits for the user.
+- Set an issue In Progress and comment `Claimed — <agent>` before starting it. Owner is a label (User, Planning, Code, Cowork, Antigravity), not a title prefix. Put `THE-n` in the branch or PR title, and `Fixes THE-n` in the PR body (merging moves the card to In Review, not Done: `recipes/board-and-tools.md`). Run `/housekeeping` before a milestone's ◆ sign-off; closing that issue waits for the user.
 - M7 (the slice) finished on 2026-12-11 with the user playing it start to end on the pad. M8 to M15 now exist as milestones on the board. Check the board before saying what is active.
 - Non-high-stakes work goes straight to main after the game imports clean and a probe runs clean. High stakes (Pip's Blender rig, LFS assets, rewriting `DECISIONS.md` or the board, deleting files or branches) wait for his yes. Cloud sessions can't delete remote branches; ask him.
 - Every Claude account's PRs merge under the same rules (CLAUDE.md, "Commits"): docs at once, tools on their own test, game work after import and probe. Only Antigravity's and a human collaborator's drafts wait for the user to pass them, in themed batches on a preview branch with a pass/fail/other checklist artifact.
@@ -47,9 +47,8 @@ The rules live in `CLAUDE.md` ("Done means": show pictures) and `docs/planning.m
 - Fonts: Alegreya for dialogue and narration, Fredoka for UI (logged).
 
 ## RunPod and money
-- Hosts and secrets are by name in the checklist below. New pods go on the network volume in EU-RO-1, because stopped pods get stuck on busy hosts.
-- Always run pods under the watchdog and kill switch: stops after 20 min idle and a few hours' cap; `tools/runpod/killswitch.py status|stop [--force]`; `recipes/runpod-killswitch.md`. Stopping is always safe, since ComfyUI, models and outputs all live on `/workspace`.
-- The balance is nearly gone (about $2.67 on 2026-12-11). The user has said he won't top up ("if it dies, it dies"). The volume bills about $5.60 a month from the same balance, so expect it to be deleted around 23-24 Dec. Models are public re-downloads, so little is lost, but remind him once.
+- **The network volume was deleted on 2026-12-30 and RunPod is being left** (`recipes/runpod-killswitch.md`). Its paintings, inputs and 3D outputs are in project files `runpod-export-2026-12-30/`. Don't make a new volume or pod without the user's yes.
+- If he says yes to one: hosts and secrets are by name in the checklist below, and every pod runs under the watchdog and kill switch (`tools/runpod/killswitch.py status|stop [--force]`).
 - The money rule (cost it out first, the watchdog always) is in `CLAUDE.md`, "Money".
 
 ## Meshy (3D creatures, props, rigs)
@@ -86,7 +85,7 @@ The user moves these through his own account's environment settings.
 | Network host `blob.core.windows.net` (optional) | Download CI build artifacts from the cloud |
 | Meshy connector (official, new account) | 3D generation, rigging, animation |
 | Linear connector (workspace ThePipster) | The status board |
-| Linear's GitHub integration (Linear settings, one-off) | PRs and branches show on issues; `Fixes THE-n` closes them |
+| Linear's GitHub integration (Linear settings, one-off) | PRs and branches show on issues; a merge moves them to In Review |
 | Asana connector (optional) | Reading the M0 to M7 archive |
 | Claude in Chrome with the dedicated Pip profile | Flow, MimicPC, Filmstro; downloads go to `preprocessing\_inbox` |
 | Remote Control folder approval for the `Pip-ff7-claude` repo folder and `kept-assets` | Running Godot and copying files on the PC |

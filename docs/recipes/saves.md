@@ -15,8 +15,8 @@ moment, a new item). Code: `scripts/game_state.gd`, `scripts/save_game.gd`, `scr
   a quest, a villager woken, an item), once he has been free for a second and at most every ten
   (`District3D._autosave_tick`). A Wickwater run with flags after `--` never autosaves, so probes leave the player's saves
   alone (`--bot` turns it back on, with the tool's own `SaveGame.folder`). After a story moment, call `SaveGame.autosave_now(get_tree())`.
-- **Closing the window** autosaves too (`GameMenu.save_for_quit`), except mid-talk, against the clock or where there is
-  nowhere to save. A new timed thing on a savable scene goes in that scene's `against_the_clock`.
+- **Closing the window** autosaves too (`GameMenu.save_for_quit`), except mid-talk, against the clock, where there is
+  nowhere to save, or on the Strand road (`road_foes.gd` switches autosave off there, `road-fights.md`). A new timed thing on a savable scene goes in that scene's `against_the_clock`.
 - **Volume buses** are Music, Effects and Voice (`GameSettings.BUSES`). Every new player sets one, or no slider reaches it:
   `p.bus = GameSettings.bus("Voice")` for anything spoken.
 - **A menu that saves or loads** opens `SaveMenu.open(get_tree(), SaveMenu.Mode.SAVE or LOAD)` and awaits
@@ -29,8 +29,8 @@ moment, a new item). Code: `scripts/game_state.gd`, `scripts/save_game.gd`, `scr
   (`tests/test_save_game.gd`). Don't call `load_slot` inside the test runner: it changes scene and ends the run.
 - **A 3D scene that can be saved on** (THE-239) has `save_spot()`, giving `{"position": Vector3, "heading": yaw}`, or `{}`
   while a talk or a cutscene has Pip (in a walk-in room it is the doorstep outside, `room_in`); in `_ready` it takes them back with `SaveGame.take_arrival(scene_file_path)`.
-  Without it the scene can't be saved and the pause menu won't open there. `district_3d.gd` and `prologue_overworld.gd`
-  have it (the 3D marsh inherits it). Give the scene a name for the slot list under `[places]` in `lines/menu.cfg`.
+  Without it the scene can't be saved and the pause menu won't open there. `district_3d.gd`, `prologue_overworld.gd`, `marsh_land_3d.gd`,
+  `marsh_arrival_3d.gd`, `towns/tidesend.gd` and `towns/grey_town.gd` have it. Give the scene a name for the slot list under `[places]` in `lines/menu.cfg`.
 - **Proof**: `tools/save_probe/probe.tscn` arrives, walks, saves and loads in each 3D scene, and leaves Wickwater while it
   is building. Run after any change here: the command is at the top of `probe.gd`, `--only=<leg>` does one, and the legs run
   side by side with a different `XDG_DATA_HOME` each.

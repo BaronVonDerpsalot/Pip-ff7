@@ -14,7 +14,7 @@ Nothing is drawn by day or on Low. Real lights and their limits: `docs/research/
 
 ## A new house model
 Without this its windows stay dark.
-1. Add it to `HOUSES` or `LANDMARKS` in `district_3d.gd`, then `xvfb-run godot --path . res://tools/night_windows/sides.tscn -- --out=<dir>`:
+1. Add it to `houses` or `landmarks` in `scripts/towns/wickwater_kit.gd` (the order of `houses` matters), then `xvfb-run godot --path . res://tools/night_windows/sides.tscn -- --out=<dir>`:
    four square-on pictures of each model.
 2. Mark its windows in `MARKS` in `tools/night_windows/bake.gd`, in pixels on a side scaled to 350 px wide.
 3. `godot --headless --path . -s res://tools/night_windows/bake.gd` measures the walls and writes `data/night_windows.json`.

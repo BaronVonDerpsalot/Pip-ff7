@@ -1,7 +1,7 @@
 # Quests, npc flags and the wake-the-villagers tracker
 
 How the quest log fits together, for anything that starts or moves a quest, gives a villager memory, or shows
-progress (a pause menu's Quests page). A trial: nothing shows until J or N is pressed. Code:
+progress (a pause menu's Quests page). Code:
 `scripts/quest_log.gd`, `scripts/villager_tracker.gd`, `scripts/quest_log_view.gd`, `scripts/quest_log_panel.gd`,
 `scripts/quest_toast.gd`, `scripts/quest_keys.gd`. Data: `lines/quests.txt` (its format is at the top of the file).
 
@@ -98,7 +98,7 @@ A quest given by somebody at a stall needs no new creature: the stalls already h
    (played once, right after the fart). Add the villager to `== @villagers` in `lines/quests.txt` with the scene
    `res://scenes/wickwater_3d.tscn:<id>` and an area name; `wake_all:<area>` and `woken:<id>` are the quest checks.
 3. **The fart**: `fart` (pad X, key Q) calls `let_fart()` in `scripts/district_3d.gd`: the `pip_fart` clip, a green puff, and
-   every swirl-eyed villager within `FART_RANGE` (5 m) wakes (`Story3D.wake`: npc flag `woken`, swirls off, their `wake:`
+   every swirl-eyed villager within `FART_RANGE` (5 m) wakes, except the Organ's three, whom only the murk fight wakes (`scripts/murk/murk_fight.gd`), (`Story3D.wake`: npc flag `woken`, swirls off, their `wake:`
    line). A cutscene's `fart` step does the same. Held, the button gives a bigger one (`scripts/fart/town_fart.gd`, 2026-12-24): a Blast or a Mega, reaching 1.5 and 2.2 times
    as far, with the marsh's timings. Anything that polls `farts_let` can read `fart_size`. Probe: `tools/town_fart_probe`. Probe: `--story`, section 3f (wakes only in range, tracker counts).
 
@@ -129,16 +129,14 @@ cinematics at the turns (festival lights, visitors arriving, murk arriving and t
 `lines/cutscenes.txt` blocks; add another the same way (`story-3d.md`, "Adding a cutscene").
 
 ## "What now?" nudge (`scripts/quest_nudge.gd`, `lines/nudges.txt`)
-One line for the top of the quest log ("What now? ...") and one Firefly says when asked (key Y, a trial key like J and N;
-only after she has joined Pip). It follows the current chapter (`lines/story.txt`): the first live main quest and its
+One line for the top of the quest log ("What now? ...") and one Firefly says when asked ("What now?", action `what_now`: Y on keyboard
+and pad, the Hint button on touch, in every build; only after she has joined Pip). It follows the current chapter (`lines/story.txt`): the first live main quest and its
 current step, or "find <giver> in <area>" before the quest has started. Nothing is needed for a new quest: the line is
 made from its `from`, `area` and step text in `lines/quests.txt`. To give a quest its own voice, add `== <quest id>` to
 `lines/nudges.txt` with `log:` / `firefly:` (and `log.<step id>:`, `firefly.<step id>:`, `.start` forms); `== ch:<chapter>`
 covers a chapter with no quest yet, `== default` the rest. The player can put any quest under way ahead of the story: Talk on
 it in the quest log (`QuestNudge.choose`, saved in the flag `quest_followed`), and the strip, arrow and trail go by it until it is
 done or let go; the murk overrides it. `tests/test_quest_nudge.gd` checks every quest it names exists.
-Not done: a player-facing button (the debug key goes away in a release export; a pause-menu entry needs an input action
-added in the editor).
 
 ## Making a quest easy to spot (`scripts/quest_guide.gd`, THE-236)
 Every live quest shows the same three signs in the world as on the map: a gold **!** over somebody with a quest, a gold

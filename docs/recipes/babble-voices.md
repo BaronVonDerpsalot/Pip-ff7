@@ -23,7 +23,7 @@ runs on a cloud thread's CPU. The older pack voices are in `../audio/voice-packs
    (`voice/<name>/`); they aren't in git.
 5. **Build.** `python -I tools/voice/qwen_voice.py build ../voice-clips assets/voice <name>` writes the banks for every
    mood and adds the speaker to `presets.json`.
-6. **Level.** `python3 tools/voice/level_banks.py` (where it exists, THE-381) sets the bank to the same loudness as the
+6. **Level.** `python3 tools/voice/level_banks.py` (THE-381; a bank without a level fails the tests) sets the bank to the same loudness as the
    others; `docs/recipes/sound-mix.md`.
 7. Import, probe that `Babble.has_voice` is true and a line plays, add a review item (`review-list.md`).
 

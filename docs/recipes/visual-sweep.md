@@ -4,7 +4,8 @@ Finds what a player would point at and laugh: people inside tables, walking on t
 through paving, the camera inside a wall, text over text. Measure first and photograph second: numbers cover all of
 Wickwater in half a minute, pictures only show the spots you thought to look at.
 
-1. `tools/critic/run.sh prep` makes the throwaway copy (`game-critic.md`). After a change, copy the changed files into
+1. `tools/critic/run.sh prep` makes the throwaway copy (`game-critic.md`; in the cloud, first
+   `export GODOT=$PWD/../godot/godot`, `ci.md`). After a change, copy the changed files into
    `/tmp/critic/game` again; new assets need another `prep`.
 2. **Measure Wickwater**: `LIMIT=170 tools/visual_sweep/run.sh <name> --only=people` (or `props`, `roads`, `camera`, `hidden`,
    `motion`; `motion` in thirds, `--part=1/3`, side by side). Lines are in `/tmp/critic/out/sweep-<name>.log`; what each word
