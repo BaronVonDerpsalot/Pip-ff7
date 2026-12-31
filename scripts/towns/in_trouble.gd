@@ -90,14 +90,14 @@ func _ready() -> void:
 
 
 ## Somebody in the town (`who`, from `person`) is in trouble. `lines`: the conversation their shouts are in. `asked` and `helped` say how far Pip has got.
-## `quest`: goes on his list if he has asked and walks off without helping; "" for one that never does.
-func add(who: String, lines: String, asked: Callable, helped: Callable, quest := "") -> void:
+## `quest`: goes on his list if he has asked and walks off without helping; "" for one that never does. `waves`: with a handkerchief.
+func add(who: String, lines: String, asked: Callable, helped: Callable, quest := "", waves := true) -> void:
 	var words := PackedStringArray()
 	var speaker := ""
 	for l in DialogueBox.load_conversation(lines, folk.file_of(lines)):
 		words.append(l["text"])
 		speaker = l["speaker"]
-	people.append({"id": who, "words": words, "speaker": speaker, "asked": asked, "helped": helped, "quest": quest, "at": 0, "left": SHOUTS})
+	people.append({"id": who, "words": words, "speaker": speaker, "asked": asked, "helped": helped, "quest": quest, "waves": waves, "at": 0, "left": SHOUTS})
 	look()
 
 
@@ -120,7 +120,7 @@ func look() -> void:
 			for piece: Node3D in p["worn"]:
 				piece.queue_free()
 			p.erase("worn")
-		if not helped and not p.has("cloth"):
+		if not helped and p["waves"] and not p.has("cloth"):
 			p["cloth"] = _make_cloth(body.height * float(body.scale.x))
 			p["hand"] = Vector3.INF
 			p["fly"] = Vector3.UP

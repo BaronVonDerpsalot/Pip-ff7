@@ -305,3 +305,15 @@ area: The Divide, by Tad's garage
 about: Posy Pockett's shop has sunk up to its windows. She says it's still open.
 step out | town:divide:posy_out | Get Posy's cart out of the mud. It needs something to get underneath and go up.
 done: It has a door again.
+
+== divide_dig
+title: The Short Way Through
+town: divide
+from: wilf
+area: The Divide, in the cave
+about: Wilf and Enid dug from both ends to meet in the middle. They missed. She's still in there, tapping.
+step flask | town:divide:cave_flask | Dig after the tapping in the cave. Wilf has got his ear to the wall.
+step sandwich | town:divide:cave_sandwich | That was her flask. Go further in.
+step enid | town:divide:cave_found | That was his sandwich. She can't be far.
+step view | town:divide:cave_view | Sit with them on the bench at the top of Lookout Climb.
+done: There were two moles on a hill, standing really close together.

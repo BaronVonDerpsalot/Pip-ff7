@@ -1,15 +1,13 @@
 {
-	"parked": "waiting on a fix: cave music reverb and something to do up there",
+	"parked": "waiting on a fix: cave music reverb",
 	"no": 266,
 	"who": "me",
 	"ask": "divide",
-	"hint": "who or what is in the cave, and what is left to do on the cliff",
+	"hint": "the waterfall's foot; the cave and the lookout have their own item now",
 	"stop": "divide_land",
-	"title": "Polish: something waiting in the cave",
+	"title": "Polish: where the waterfall lands",
 	"look": [
-		"Go through the cave and out by the waterfall. Nobody is in there yet. Who or what should be waiting, or is it better empty?",
-		"Look at where the waterfall lands. Does it need spray and ripples?",
-		"Climb back up to the lookout. Should something be hidden there too?"
+		"Look at where the waterfall lands. Does it need spray and ripples?"
 	],
 	"card": "THE-388",
 	"added": "2026-12-29",

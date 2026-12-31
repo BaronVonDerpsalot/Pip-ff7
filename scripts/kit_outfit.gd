@@ -445,6 +445,24 @@ func _cap() -> void:
 		{"colour": Color("544c42"), "both": true, "off": Vector3(0, 0.0, r * 0.6), "rings": [[0.012, 0.0], [0.0, r * 0.72]]}], Vector3(0.08, 0, 0))
 
 
+## Hard hats with a lamp on, for the moles in the cave (THE-437).
+func _miner() -> void:
+	_hard_hat(Color("d8a32c"), Color("9c6f1a"))
+
+
+func _miner_red() -> void:
+	_hard_hat(Color("b8483f"), Color("7d2c28"))
+
+
+func _hard_hat(shell: Color, band: Color) -> void:
+	var r := _round("Head").size.x * 0.4
+	_rigid("Head", _head_top() - Vector3(0, 0.05, 0), [
+		{"colour": shell, "rings": [[0.10, 0.0], [0.092, r * 0.5], [0.06, r * 0.88], [0.0, r]]},
+		{"colour": band, "both": true, "rings": [[0.006, r * 0.95], [-0.004, r * 1.3]]},
+		{"colour": band, "round": 10, "off": Vector3(0, 0.05, r * 0.86), "rings": [[0.036, 0.0], [0.026, 0.026], [0.0, 0.036], [-0.026, 0.026], [-0.036, 0.0]]},
+		{"colour": Color("fff3c0"), "round": 10, "off": Vector3(0, 0.05, r * 0.86 + 0.018), "rings": [[0.028, 0.0], [0.02, 0.02], [0.0, 0.028], [-0.02, 0.02], [-0.028, 0.0]]}], Vector3(-0.05, 0, 0))
+
+
 ## A straw hat with a flower in it, for somebody with standards.
 func _straw() -> void:
 	var r := _round("Head").size.x * 0.36

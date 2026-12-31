@@ -18,7 +18,7 @@ const MUDDY := Color("4d3b2a")
 const KEY := "divide"
 const GATE := "divide_gate"          ## the main quest, in lines/quests.txt
 ## The other quests here, and who to see about each.
-const ASKERS := {"divide_sign": "cuthbert", "divide_washing": "nettle", "divide_posy": "posy"}
+const ASKERS := {"divide_sign": "cuthbert", "divide_washing": "nettle", "divide_posy": "posy", "divide_dig": "wilf"}
 ## What each handle is called in Pip's bag (lines/menu.cfg), for as long as he is carrying it.
 const IN_BAG := {"flood": "fishing_rod", "drain": "washing_prop", "hold": "muddy_handle"}
 
@@ -1220,6 +1220,7 @@ func _wipe() -> void:
 	_waiting = false
 	ground.freed = false
 	folk.bridge_moved()
+	folk.cave.stand()
 	town.call("set_tide", "mid", true)
 	_show()
 

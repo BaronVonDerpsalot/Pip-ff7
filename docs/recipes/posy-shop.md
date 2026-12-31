@@ -27,6 +27,7 @@ If he leaves without his free thing, she still owes it to him. What he tries on 
 Tamsin's hat shares his head: it hides while he wears something of Posy's.
 
 ## Who pays in The Divide
+Enid 20, once, at the lookout, and Pip keeps the pebbles he digs up under the cave (`divide-cave.md`).
 The Archduke 60 and the Duchess 61, once each, after the quest; Nettle 20 for his first full save at the washing and 5 after that
 (`PAYS` and `paid()` in `divide_folk.gd`). All first guesses.
 
