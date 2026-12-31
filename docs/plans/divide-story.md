@@ -4,7 +4,7 @@ Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page
 
 **In one line:** two frog cousins won't share the water, so the harbour gate stays shut and the town stays in two halves, until Pip turns the gate into a bridge.
 
-**Not closed** (the user, 2026-12-29, DECISIONS): the rest of Tidesend gets built out first. The Divide stays open for more side quests, story and things in the cave or on the cliff, not yet decided.
+**Not closed** (the user, 2026-12-29, DECISIONS): the rest of Tidesend gets built out first. The Divide stays open for more side quests, story and things in the cave or on the cliff, not yet decided. The cave and the lookout have their first mission: Wilf and Enid, the moles who missed (2026-12-31, `../recipes/divide-cave.md`).
 
 ## The place
 - ✓ A crooked horseshoe of plank houses round a harbour. Pip arrives at one tip. The tide is stuck because murk has jammed the gate.
@@ -68,7 +68,7 @@ The first two can be done in either order, even before Pip knows what the handle
 **What it leaves open:** ✓ the sluice-keeper, Lodgemoor, is hypnotised and jams things again overnight. So the bridge stays down for good, but by morning the water gate under it is stuck again, and wet beaver prints lead off to the Sluice Works. Pip keeps the levers, so he can still turn this harbour's tide.
 
 ## The minigame: Get the Washing In
-Once the tide is moving again, Nettle has washing out on every floor of the Leaning Fifteen when the bell rings and the water starts to rise. Pip races up the stairs and along the walkways grabbing it before the tide does, lowest lines first. About a minute, and it uses the climbing we already have. She wants her one dry day, and Pip gets paid in the odd socks.
+Once the tide is moving again, Nettle has washing out on every floor of the Leaning Fifteen when the bell rings and the tide comes in: the street floods and a wave runs up the building for each floor in turn, so the town itself stays dry (the user, 31 Dec: "The entire town has drowned", THE-434). Pip races up the stairs and along the walkways grabbing it before the tide does, lowest lines first. About a minute, and it uses the climbing we already have. She wants her one dry day, and Pip gets paid in the odd socks.
 
 **The kart race and the story:** the two sides stay greyed out until Tolliver has explained and Pip has talked to both cousins (`DivideFolk.knows_sides`). Until then, and after, he can race for fun: nobody's flag goes up and the tide stays put. The greeters haven't got a box on the form for that.
 

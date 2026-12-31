@@ -18,7 +18,7 @@ const BLOCK := 8.0            ## metres of town looked over for rails at once
 const WORK_MS := 0.8          ## a frame, on knowing the ways
 ## Who the map names: the story's people, wherever they are just now.
 const PEOPLE := {"tad": "Tad", "archduke": "The Archduke", "duchess": "The Duchess", "tolliver": "Mr Tolliver", "nettle": "Nettle",
-		"dilly": "Dilly", "posy": "Posy", "biff": "Biff", "tuck": "Mrs Tuck", "cuthbert": "Cuthbert"}
+		"dilly": "Dilly", "posy": "Posy", "biff": "Biff", "tuck": "Mrs Tuck", "cuthbert": "Cuthbert", "wilf": "Wilf", "enid": "Enid"}
 
 var town: Node3D
 var folk: DivideFolk

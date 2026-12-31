@@ -72,8 +72,10 @@ if ($LASTEXITCODE -ne 0) { Warn "The import reported a problem; see $log" }
 
 $game = $console -replace '_console\.exe$', '.exe'
 if (-not (Test-Path $game)) { $game = $console }
-$gameArgs = @('--path', "`"$root`"", '--', '--review')
+# The engine's own options go before the "--": after it they are only the game's, and do nothing
+$gameArgs = @('--path', "`"$root`"")
 if ($Driver) { $gameArgs += '--rendering-driver', $Driver }
+$gameArgs += '--', '--review'
 Start-Process -FilePath $game -ArgumentList $gameArgs
 Write-Host ''
 if ($Driver) { Write-Host ('Graphics: ' + @{ vulkan = 'Vulkan'; d3d12 = 'Direct3D 12' }[$Driver]) -ForegroundColor Green }

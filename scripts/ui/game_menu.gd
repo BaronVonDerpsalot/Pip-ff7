@@ -610,7 +610,9 @@ func _build_save() -> void:
 	var box := _window(Rect2(460, 300, 1000, 0))
 	var c := _column(box, 10)
 	c.add_child(UIStyle.label("Save", 46, "name"))
-	var why := UIStyle.label("You can only save beside a save point.\n(The toad. He'll remember. Mostly.)")
+	# in 3D there is no toad to find: saving is off only while something has hold of him
+	var why := UIStyle.label("Not just now. Pip's in the middle of something." if _in_3d()
+			else "You can only save beside a save point.\n(The toad. He'll remember. Mostly.)")
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	why.custom_minimum_size.x = 880
 	c.add_child(why)

@@ -46,6 +46,7 @@ const LOOKS_HERE: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2,
 var quest: DivideQuest                   ## set by the town
 var freeing := false                ## the fart in hand is the one that clears the hinges
 var posy: PosyCart
+var cave: DivideCave          ## Wilf and Enid (THE-437)
 var stalls := {}             ## keeper's id -> GearStall
 var turned := false                      ## the tide has turned since he came
 var flooded := false
@@ -82,7 +83,7 @@ func _ready() -> void:
 		_blocks[c["model"]]["trail"] = c["trail"]
 	_make_swirl()
 	bridge_moved()
-	for part: Callable in [_greeters, _cousins, _landing, _shop, _fifteen, _far_bank]:
+	for part: Callable in [_greeters, _cousins, _landing, _shop, _fifteen, _far_bank, _moles]:
 		await part.call()
 	for id: String in PAYS:
 		murk_eyes(id)
@@ -138,7 +139,7 @@ func file_of(id: String) -> String:
 		return DOORS
 	if id.begins_with(street_talk()):
 		return PASSING
-	return TadDay.LINES if id.begins_with("dv_tad") else PosyCart.LINES if id.begins_with("posy_") else GearStall.LINES if id.get_slice("_", 0) in STALLS else super(id)
+	return TadDay.LINES if id.begins_with("dv_tad") else PosyCart.LINES if id.begins_with("posy_") else GearStall.LINES if id.get_slice("_", 0) in STALLS else DivideCave.LINES if id.begins_with("cave_") else super(id)
 
 
 func door_talk() -> String:
@@ -485,6 +486,13 @@ func _fifteen() -> void:
 	to_read.append({"at": name_board, "talk": "dv_fifteen_sign"})
 
 
+## The two who missed each other in the cliff.
+func _moles() -> void:
+	cave = DivideCave.new(town, self)
+	add_child(cave)
+	await cave.add_them()
+
+
 # --- The Duchess's bank ---------------------------------------------------------------------------------------------------------------
 
 func _far_bank() -> void:
@@ -569,6 +577,8 @@ func next_for(n: Dictionary) -> String:
 			return next_talk("dv_archduke", "dv_archduke_full")
 		if id == "duchess" and quest.drained:
 			return next_talk("dv_duchess", "dv_duchess_full" if quest.flooded else "dv_duchess_dry")
+	if id == "dilly" and over:   # everything she says knows about the bridge
+		return next_talk("dv_dilly_bridge", "dv_dilly_after")
 	match id:
 		"tansley", "pobble":
 			if raced_for_fun() and heard.has("dv_" + id) and not heard.has("dv_%s_fun" % id):
@@ -603,6 +613,8 @@ func next_for(n: Dictionary) -> String:
 			return quest.tad.small_talk()
 		"posy":
 			return posy.next_talk()
+		"wilf", "enid":
+			return cave.next_talk(n["id"])
 		"biff", "tuck":
 			return (stalls[n["id"]] as GearStall).next_talk()
 		"cuthbert":
@@ -665,6 +677,9 @@ func _talk(n: Dictionary) -> void:
 		"posy":
 			await posy.talk()
 			return
+		"wilf", "enid":
+			await cave.talk(n)
+			return
 		"biff", "tuck":
 			await (stalls[n["id"]] as GearStall).talk()
 			return
@@ -679,9 +694,9 @@ func _talk(n: Dictionary) -> void:
 
 
 ## Plays a talk with a choice on its last line. True for the first of the two.
-func ask(id: String, yes: String, no: String) -> bool:
+func ask(id: String, yes: String, no: String, on_line := Callable()) -> bool:
 	var asked: Array[bool] = [false]
-	var i := await play(id, Callable(), func(box: DialogueBox) -> void:
+	var i := await play(id, on_line, func(box: DialogueBox) -> void:
 		var last: Dictionary = box._lines[-1]
 		if (last["choices"] as Array).is_empty():
 			asked[0] = true

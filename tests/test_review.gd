@@ -23,6 +23,11 @@ func _exit_tree() -> void:
 	GameState.reset()
 
 
+func test_the_review_copy_is_a_players_run() -> void:
+	check(RendererRelaunch.players_run(PackedStringArray([ReviewList.ARG])), "the Review launcher's argument doesn't make it a probe, so it saves")
+	check(not RendererRelaunch.players_run(PackedStringArray(["--check"])), "a check is still a probe")
+
+
 func test_items_point_somewhere_real() -> void:
 	var chapters := StorySpine.chapters().map(func(c: Dictionary) -> String: return c["id"])
 	var items := ReviewList.items()
