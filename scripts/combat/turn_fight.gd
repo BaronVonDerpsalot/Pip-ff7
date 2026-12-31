@@ -251,6 +251,7 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	Feel.slow(1.0, 0.0)   # taken away in the middle of a timed tap (the review list's teleport), it stayed in slow motion
 	_put_it_down()
 	if Music.current() != null:
 		Music.current().give_back()
@@ -465,8 +466,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_notes.feed(event)
 		return
-	if BattleNotes.opens(event) or (event is InputEventScreenTouch and event.is_pressed()
-			and Rect2(1480, 112, 440, 70).has_point((event as InputEventScreenTouch).position)):
+	# A tap on the prompt. TouchControls swallows the touch itself, so what gets here is the click made from it.
+	if BattleNotes.opens(event) or (event is InputEventMouseButton and event.is_pressed()
+			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+			and Rect2(1480, 112, 440, 70).has_point((event as InputEventMouseButton).position)):
 		get_viewport().set_input_as_handled()
 		_want_notes = true
 		return

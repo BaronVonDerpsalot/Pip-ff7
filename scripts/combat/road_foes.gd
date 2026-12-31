@@ -74,8 +74,13 @@ func _arrive() -> void:
 	for flag in ["battle_hp", "battle_fp", "battle_light"]:
 		GameState.flags.erase(flag)
 	GameState.set_flag(Combat.FIREFLY_FLAG, true)   # she is with him from Wickwater on
+	var walker: Node3D = town.get("pip")
+	var at := Vector2(walker.position.x, walker.position.z)
 	for f in foes:
 		_reset(f)
+		# A save made beside one would open its fight the moment it loaded, every time: it starts dazed instead.
+		if (f["at"] as Vector2).distance_to(at) < HEARS:
+			f["state"] = State.DAZED
 	_kept_autosave = SaveGame.autosave_enabled
 	if RendererRelaunch.players_run() and _kept_autosave:
 		await SaveGame.autosave(get_tree().current_scene)
