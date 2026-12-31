@@ -56,7 +56,10 @@ static func here(scene: Node) -> Dictionary:
 		var near := at + Vector2.from_angle(TAU * i / 12.0) * (2.5 if i < 12 else 5.0)
 		if absf(float(stand.call(near)) - float(stand.call(at))) > UNEVEN:
 			return {}
-	return {"ground": stand, "at": at, "hide": [pip]}
+	var gone := [pip]
+	if town.get("firefly") != null:   # the road's own: the fight brings one
+		gone.append(town.get("firefly"))
+	return {"ground": stand, "at": at, "hide": gone}
 
 
 func _play(group: String, first: String, place: Dictionary) -> String:

@@ -314,6 +314,8 @@ func _touched(f: Dictionary, pip: Vector2) -> void:
 	var first := first_strike(f, pip)
 	var place := {"ground": func(at: Vector2) -> float: return town.get("ground").call("stand", at),
 			"at": BattleStage.middle_for(pip, f["home"], float(f["radius"])), "hide": [town.get("pip"), f["body"]]}
+	if town.get("firefly") != null:   # the fight brings its own
+		(place["hide"] as Array).append(town.get("firefly"))
 	var result: String = await RoadFight.open(get_tree(), f["group"], first, place)
 	_fighting = false
 	_was = Vector3.INF
