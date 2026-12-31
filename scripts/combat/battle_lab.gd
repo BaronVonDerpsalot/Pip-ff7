@@ -60,6 +60,12 @@ static func _ordered_groups() -> Array[String]:
 	return out
 
 
+## Left for anywhere but one of its own fights: the run is the real one again (a lab left on froze gear and experience).
+func _exit_tree() -> void:
+	if not _going:
+		Combat.lab = false
+
+
 ## The list's rows: the groups, then the Firefly toggle and the reset.
 func _row_count() -> int:
 	return groups.size() + 2

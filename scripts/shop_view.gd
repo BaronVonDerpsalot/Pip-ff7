@@ -122,6 +122,9 @@ func pick() -> void:
 			_sound("res://assets/audio/rooms/knock.ogg")
 			if not gift:
 				_say(who + "_short")
+		"have":
+			_sound("res://assets/audio/rooms/knock.ogg")
+			_said.text = "Pip can't carry any more of those."
 	_tell()
 
 

@@ -333,6 +333,8 @@ func _landed(fall: float) -> void:
 func _finish() -> void:
 	state = State.DONE
 	_done_for = 0.0
+	body.winding = false   # crossed the line with Fart held: left winding, it would hardly steer behind the card
+	body.windup = 0.0
 	FpsLogger.set_on(get_tree(), false)
 	_hud.visible = false
 	_card.visible = true

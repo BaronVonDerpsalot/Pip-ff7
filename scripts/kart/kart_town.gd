@@ -282,6 +282,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_close()
 		_let_go_of_town()
+	elif event is InputEventKey and (event.is_action_pressed("move_up") or event.is_action_pressed("move_down")):
+		# the arrows, D-pad and stick move the focus by themselves; W and S don't
+		var on := get_viewport().gui_get_focus_owner()
+		if on != null and _ask.is_ancestor_of(on):
+			get_viewport().set_input_as_handled()
+			var side := SIDE_TOP if event.is_action_pressed("move_up") else SIDE_BOTTOM
+			(on.get_node(on.get_focus_neighbor(side)) as Control).grab_focus()
 	elif MenuNav.is_pick(event):
 		# a button takes Enter and Space itself; Talk and the pad's A come here
 		var picked := get_viewport().gui_get_focus_owner() as Button
