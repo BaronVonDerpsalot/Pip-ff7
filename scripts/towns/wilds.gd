@@ -325,6 +325,8 @@ func _run_far(line: PackedVector2Array) -> float:
 		if int(t * 60.0) % 30 == 0:
 			lay_round(_here(), 4)
 			await get_tree().physics_frame
+			if not is_inside_tree():
+				return t
 	return t
 
 
