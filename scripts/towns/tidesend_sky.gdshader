@@ -10,7 +10,11 @@ float treetops(float a, float n, float tall) {
 }
 
 void sky() {
+	float pixel = max(length(fwidth(EYEDIR)), 0.0004);
 	vec3 c = morning(EYEDIR, TIME);
+	if (stars > 0.0 && !AT_CUBEMAP_PASS) {
+		c = night_sky(c, EYEDIR, pixel, TIME);
+	}
 	float a = atan(EYEDIR.x, EYEDIR.z) / 6.2831853 + 0.5;
 	c = mix(c, swamp_far, 1.0 - smoothstep(-0.003, 0.003, EYEDIR.y - treetops(a, 5.0, 0.058)));
 	c = mix(c, swamp_near, 1.0 - smoothstep(-0.003, 0.003, EYEDIR.y - treetops(a, 9.0, 0.032)));

@@ -66,6 +66,8 @@ var _wall := PackedFloat32Array()    ## metres inside water with quay walls; neg
 var ways_before: Array[Dictionary] = []   ## the ways that aren't marked "late"
 var _was := []                       ## _water and _isle before the shapes marked "late"
 var _lane := PackedFloat32Array()    ## metres inside the nearest street; negative off it. Worked out when first asked for
+var gravel: Array[Vector3] = []      ## patches of it: x, z and radius (TownScatter)
+var _gravel := PackedFloat32Array()  ## metres inside a patch; negative off it. Empty where a town has none
 var _bins := {}
 
 
@@ -526,6 +528,26 @@ func off_late(p: Vector2) -> float:
 	return best
 
 
+## Rounds of gravel (x, z, radius), and shapes drawn on the map. Call it before the ground's mesh is made.
+func lay_gravel(blobs: Array[Vector3], drawn: Array[PackedVector2Array] = []) -> void:
+	if blobs.is_empty() and drawn.is_empty():
+		return
+	gravel = blobs
+	_gravel = _blank()
+	for line in drawn:
+		_stamp(_gravel, line, 0.0, 4.0)
+	for b in blobs:
+		for z in range(maxi(0, floori(b.y - b.z - 3.0) + MARGIN), mini(_nz, ceili(b.y + b.z + 4.0) + MARGIN)):
+			for x in range(maxi(0, floori(b.x - b.z - 3.0) + MARGIN), mini(_nx, ceili(b.x + b.z + 4.0) + MARGIN)):
+				var i := z * _nx + x
+				_gravel[i] = maxf(_gravel[i], b.z - Vector2(x - MARGIN - b.x, z - MARGIN - b.y).length())
+
+
+## Metres inside a patch of gravel; negative off it.
+func gravel_at(p: Vector2) -> float:
+	return -99.0 if _gravel.is_empty() else _read(_gravel, p)
+
+
 ## How high the still water stands at p, or -99 where there is none.
 func still_at(p: Vector2) -> float:
 	return -99.0 if _pond.is_empty() or _read(_pond, p) < 0.0 else _still[int(p.y + MARGIN) * _nx + int(p.x + MARGIN)]
@@ -891,7 +913,7 @@ func _hem(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, idx
 			top = low
 
 
-## The same ground, with metres inside the nearest lane in UV.x for the painted look (tidesend_ground.gdshader).
+## The same ground for the painted look (tidesend_ground.gdshader): UV.x is metres inside the nearest lane, UV.y metres inside gravel and 2 more.
 func painted_ground() -> ArrayMesh:
 	var a := _ground_arrays()
 	var lanes := _lanes()
@@ -899,7 +921,7 @@ func painted_ground() -> ArrayMesh:
 	uv.resize((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
 	uv.fill(Vector2(-6.0, 0.0))   # no lane goes down over the edge
 	for i in lanes.size():
-		uv[i] = Vector2(lanes[i], 0.0)
+		uv[i] = Vector2(lanes[i], 0.0 if _gravel.is_empty() else clampf(_gravel[i] + 2.0, 0.0, 6.0))
 	a[Mesh.ARRAY_TEX_UV] = uv
 	a[Mesh.ARRAY_COLOR] = null
 	var m := ArrayMesh.new()
@@ -1188,7 +1210,7 @@ func houses_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for h in houses:
-		if h.has("climb"):
+		if h.has("climb") or h.has("rock"):   # solid in a shape of their own
 			continue
 		var c: Vector2 = h["c"]
 		var y: float = h["y"]

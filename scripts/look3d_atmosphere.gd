@@ -48,6 +48,12 @@ const SKY_LIGHT: Array[String] = ["back_color_top", "back_color_bottom", "cloud_
 ## Tidesend's sea ends short of the horizon, where the sky's blue showed as a line.
 var pale_below := false
 @export var fog_amount := 0.55
+## 0 to 1: how far the haze is kept off the sky, for a night with stars (town_dusk.gd).
+var clear_sky := 0.0:
+	set(v):
+		clear_sky = v
+		if _fog_mat != null:
+			_fog_mat.set_shader_parameter("clear_sky", v)
 
 var _env: Environment
 var _on := {}   # which parts are dressed right now
@@ -298,6 +304,7 @@ func _dress_fog() -> void:
 	_fog_mat.shader = load("res://scripts/look3d_fog_gradient.gdshader")
 	_fog_mat.set_shader_parameter("gradient", gt)
 	_fog_mat.set_shader_parameter("fog_amount", fog_amount)
+	_fog_mat.set_shader_parameter("clear_sky", clear_sky)
 	_fog_mat.set_shader_parameter("fog_near", 8.0)
 	_fog_mat.set_shader_parameter("fog_far", fog_far)
 	_fog_mat.render_priority = FOG_PRIORITY

@@ -19,6 +19,7 @@ Max is the look the game was built with and changes nothing. Each tier below onl
 | Tilt-shift blur | on | on | on | **off** |
 | Ink outlines (the second mesh) | on | on | on | **off** |
 | Lit windows, lamp halos, stars and moon (`night-look.md`) | on | on | on | **off** |
+| Tidesend's smallest stars, and its night sky in the water (`night-look.md`) | on | on | on, but no smallest stars in the water | **off** |
 | Glow of the lake's lanterns, and the festival's own (`lake-lanterns.md`; Pip's stay) | on | on | on | **off** |
 | Moving ponds, water rings, lamp shine on water (`village-water.md`) | on | on | on | **off** |
 | Street-lamp lights | all | within 42 m | within 28 m | within 18 m |

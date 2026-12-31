@@ -41,6 +41,7 @@ uniform float fog_strength : hint_range(0.0, 1.0) = 1.0;
 uniform float fog_amount : hint_range(0.0, 1.0) = 0.15;
 uniform float fog_near = 1.0;
 uniform float fog_far = 150.0;
+uniform float clear_sky : hint_range(0.0, 1.0) = 0.0; // 1 keeps the haze off the sky but for its foot, so Tidesend's stars aren't veiled (town_dusk.gd)
 
 void vertex() {
     POSITION = vec4(VERTEX.xy, 1.0, 1.0);
@@ -58,6 +59,10 @@ void fragment() {
    
     float fog_factor = clamp((linear_depth - fog_near) / (fog_far - fog_near), 0.0, 1.0);
     fog_factor *= fog_amount;
+    if (clear_sky > 0.0 && raw_depth < 0.0000001) { // nothing there but sky
+        float high = normalize(mat3(INV_VIEW_MATRIX) * view.xyz).y;
+        fog_factor *= 1.0 - clear_sky * smoothstep(0.0, 0.16, high);
+    }
 
    
     vec4 fog_color = texture(gradient, vec2(fog_factor, 0.0));

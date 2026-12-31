@@ -98,6 +98,7 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
 - `checks`: quest checks to make true that aren't flags, inside `jump`: `["wake_all:Organ"]`, `["woken:organ_1"]`.
 - `towns`: how far a town's own story has got, as a save keeps it (`{"divide": {"drained": true, "heard": {…}}}`), inside `jump`. It needs
   `district` too: without one the town loads its own try-out save over what the jump set.
+- `light`: `"day"`, `"dusk"` or `"night"`, inside `jump`: turns a Tidesend town's light to it on arrival, whatever the story says (`TownDusk`).
 - `quest`: the quest the item is about (or a list, in order). The strip, marks and trail follow it, side quest or not,
   until it's done. Give every item about a quest one. It goes inside `jump`, not beside it.
 - `people`: who to talk to, story id to the flag their first talk sets, `{"vesper_wick": "vesper_met"}`. Each gets a gold

@@ -20,6 +20,7 @@ const BLOOMS: Array[Color] = [Color("f6d9d2"), Color("fbf3df"), Color("ee9d93")]
 const IN_YARD := 2.25                ## and one in a yard so low that Pip goes through the washing (TownWashing)
 const OVER_ROAD := 4.7               ## a line over a street hangs this high, so its washing clears 3 m
 
+var mist: ShaderMaterial               ## the banks of it along the water, so that the night can darken them (TownDusk)
 var ground: TownGround
 var houses: PlankHouses
 var ways: PlankWays
@@ -698,6 +699,7 @@ func _mist() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = MIST
 	m.set_shader_parameter("paint", load(PAINT))
+	mist = m
 	_many(QuadMesh.new(), m, at, 0.0)
 
 

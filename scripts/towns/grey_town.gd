@@ -14,6 +14,9 @@ const RUN := 6.9             ## as in Wickwater
 const WADE := 8.0             ## how fast the tide sees him back up a beach
 const WALK := 3.45
 const PITCH := 18.0
+const FLAT := deg_to_rad(12.0)   ## as low as the camera goes behind Pip
+const NIGHT_PITCH := 4.0         ## where it rests on a starry night, and comes back to when he walks off looking up
+const SKY_TILT := 42.0           ## degrees it can look up from there under the stars
 const TIDES: Array[String] = ["low", "mid", "high"]
 const TIDE_WORDS := {"low": "Low tide", "mid": "Middle tide", "high": "High tide"}
 const TIDE_TIME := 4.0       ## seconds for the water to move from one tide to the next
@@ -37,6 +40,7 @@ var _boat: AnimatableBody3D
 var _houses: PlankHouses
 var _yaw := 0.0
 var _pitch := deg_to_rad(PITCH)
+var sky_up := 0.0             ## 0 to 1: how far the camera may tilt up off Pip to the sky (TownDusk, on a starry night)
 var _dist := 17.0
 var _focus := Vector3.INF
 var _run := true
@@ -920,7 +924,13 @@ func _board_ferry(back: bool) -> void:
 
 
 func _behind(yaw: float) -> Vector3:
-	return Vector3(sin(yaw) * cos(_pitch), sin(_pitch), cos(yaw) * cos(_pitch))
+	var tip := maxf(_pitch, FLAT)
+	return Vector3(sin(yaw) * cos(tip), sin(tip), cos(yaw) * cos(tip))
+
+
+## The least `_pitch` may be. Under FLAT the camera stays where it is behind him and only tilts up.
+func _lowest() -> float:
+	return FLAT - deg_to_rad(SKY_TILT) * sky_up
 
 
 ## How far back the camera can go that way before the first solid thing: a house, a bank, a bridge.
@@ -967,7 +977,9 @@ func _in_rock(rock: TownRock, at: Vector3) -> bool:
 func _follow(delta: float, now := false) -> void:
 	var stick := Vector2.ZERO if _auto else Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	_yaw = wrapf(_yaw - stick.x * 2.2 * delta, -PI, PI)
-	_pitch = clampf(_pitch + stick.y * 0.9 * delta, deg_to_rad(12.0), deg_to_rad(65.0))
+	_pitch = clampf(_pitch + stick.y * 0.9 * delta, _lowest(), deg_to_rad(65.0))
+	if _pitch < deg_to_rad(NIGHT_PITCH) and stick.y == 0.0 and _gait != "" and _gait != "pip_idle":
+		_pitch = move_toward(_pitch, deg_to_rad(NIGHT_PITCH), 0.7 * delta)
 	var want := pip.position + Vector3(0, 1.0, 0)
 	_focus = want if _focus == Vector3.INF or now else _focus.lerp(want, minf(1.0, delta * 7.0))
 	var cave := _cave_round()
@@ -1000,6 +1012,8 @@ func _follow(delta: float, now := false) -> void:
 			at = _off_the_walls(cave, at, 0.4)
 	cam.position = at
 	cam.look_at(_focus, Vector3.UP)
+	if _pitch < FLAT:
+		cam.rotate_object_local(Vector3.RIGHT, FLAT - _pitch)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1007,12 +1021,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		var drag := event as InputEventScreenDrag
 		_cam_help.looked()
 		_yaw = wrapf(_yaw - drag.relative.x * 0.005, -PI, PI)
-		_pitch = clampf(_pitch + drag.relative.y * 0.003, deg_to_rad(12.0), deg_to_rad(65.0))
+		_pitch = clampf(_pitch + drag.relative.y * 0.003, _lowest(), deg_to_rad(65.0))
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_RIGHT:
 		var mm := event as InputEventMouseMotion
 		_cam_help.looked()
 		_yaw = wrapf(_yaw - mm.relative.x * 0.006, -PI, PI)
-		_pitch = clampf(_pitch + mm.relative.y * 0.004, deg_to_rad(12.0), deg_to_rad(65.0))
+		_pitch = clampf(_pitch + mm.relative.y * 0.004, _lowest(), deg_to_rad(65.0))
 
 
 # --- One district of several (tidesend.gd) --------------------------------------------------------------------------------------

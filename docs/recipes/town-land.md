@@ -2,7 +2,7 @@
 
 Ponds, an estuary, streams, cliffs and a cave you can run through. First built in The Divide (THE-377, 2026-12-28). Draw the features before the
 houses where you can (`build-a-part.md`, step 3). Code: `scripts/towns/town_ground.gd` (heights, still water), `scripts/towns/town_rock.gd` (cliffs and
-caves), `_landscape()` in `town_dressing.gd` (planting).
+caves), `_landscape()` in `town_dressing.gd` (planting). Loose rocks, gravel and shrubs: `town-scatter.md`.
 
 ## What the map file can say
 Each is an entry in `data/town_maps/<id>.json`. The map page can't draw the ones marked * yet: write them in by hand or by a script.
