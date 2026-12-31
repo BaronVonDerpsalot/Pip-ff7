@@ -27,8 +27,9 @@
   {"id": "w4", "name": "Halfway Cut", "kind": "street", "w": 10, "tide": "", "houses": 0, "pts": [[44, 172], [17, 176]], "z": [11, 9.6]},
   {"id": "w5", "name": "Root Stair", "kind": "street", "w": 6, "tide": "", "houses": 0, "pts": [[48, 310], [44, 280], [48, 252]], "z": [22, 22, 22]},
   {"id": "w6", "name": "Net Bridge", "kind": "street", "w": 5, "tide": "", "houses": 0, "pts": [[290, 112], [266, 110], [244, 116]], "z": [1, 1.5, 3.5]},
-  {"id": "w7", "name": "Crown Walk", "kind": "bridge", "w": 2.8, "tide": "", "houses": 0, "pts": [[150, 247], [134, 222], [142, 176], [130, 130], [140, 97]], "up": 6},
-  {"id": "w8", "name": "Low roots", "kind": "mud path", "w": 3.5, "tide": "low", "houses": 0, "pts": [[98, 98], [110, 62], [170, 62], [180, 97]]}
+  {"id": "w7", "name": "Crown Walk", "kind": "bridge", "w": 2.8, "tide": "", "houses": 0, "pts": [[150, 247], [134, 222], [127, 198], [121, 175]], "up": 0.01, "climb": 0.72},
+  {"id": "w8", "name": "Low roots", "kind": "mud path", "w": 3.5, "tide": "low", "houses": 0, "pts": [[98, 98], [110, 62], [170, 62], [180, 97]]},
+  {"id": "w9", "name": "Crown Walk North", "kind": "bridge", "w": 2.8, "tide": "", "houses": 0, "pts": [[140, 97], [130, 130], [122, 155], [117, 174]], "up": 0.01, "climb": 0.72}
  ],
  "pins": [
   {"id": "xReach", "kind": "exit", "name": "Croaksworth's Reach", "x": 48, "y": 310, "z": 22},
@@ -50,7 +51,8 @@
   ["1_from_the_reach", 48, 300, 0, -1, "mid"],
   ["2_top_terrace", 100, 246, 1, 0, "mid"],
   ["3_off_the_edge", 208, 203, -0.2, -1, "mid"],
-  ["4_crown_walk", 142, 176, -0.2, -1, "mid"],
+  ["4_crown_walk", 131, 212, -0.25, -1, "mid"],
+  ["8_on_the_crag", 119, 178, 0.1, -1, "mid"],
   ["5_root_lane", 160, 96, 0, 1, "mid"],
   ["6_the_long_haul", 20, 120, 0, 1, "mid"],
   ["7_low_roots", 110, 62, 1, 0.1, "low"]

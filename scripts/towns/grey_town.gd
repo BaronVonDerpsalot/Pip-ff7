@@ -243,6 +243,33 @@ func _edge_with_gaps(ways_out: Array) -> void:
 		from = c.y
 
 
+## Murk packed into a road that leads nowhere yet, higher than he can see over.
+func _build_stops() -> void:
+	var murk := StandardMaterial3D.new()
+	murk.albedo_color = Color(0.16, 0.11, 0.20)
+	murk.roughness = 0.35
+	var ball := SphereMesh.new()
+	ball.radial_segments = 14
+	ball.rings = 7
+	ball.material = murk
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 431
+	for s in ground.stops:
+		var a: Vector2 = s["a"]
+		var b: Vector2 = s["b"]
+		_wall((a + b) * 0.5, b - a, TownGround.STOP_DEEP * 2.0)
+		var n := maxi(2, ceili(a.distance_to(b) / 1.3))
+		for i in n + 1:
+			for up in 3:
+				var p := a.lerp(b, float(i) / n) + (b - a).normalized().orthogonal() * rng.randf_range(-0.5, 0.5)
+				var lump := MeshInstance3D.new()
+				lump.mesh = ball
+				lump.scale = Vector3(rng.randf_range(2.0, 4.0), rng.randf_range(1.6, 3.0), rng.randf_range(2.2, 3.6))
+				lump.rotation.z = rng.randf_range(-0.5, 0.5)
+				lump.position = Vector3(p.x, float(s["y"]) + 0.3 + up * rng.randf_range(0.8, 1.3), p.y)
+				add_child(lump)
+
+
 func _wall(mid: Vector2, line: Vector2, thick: float) -> CollisionShape3D:
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
@@ -285,6 +312,7 @@ func _build() -> void:
 	boxes.visible = _plots_seen()
 	_solid(boxes)
 	_edges()
+	_build_stops()
 	for rock in ground.rocks:
 		await _breath()
 		await _build_rock(rock)
@@ -661,8 +689,11 @@ func step(dir: Vector2, delta: float) -> void:
 		_anim.play(_gait)
 	_anim.speed_scale = gait[1]
 	for p in ground.pins:
-		if p["kind"] == "exit" and moving and ground.join(p["id"]).is_empty() and at.distance_to(Vector2(p["x"], p["y"])) < 2.5:
-			say("The way out." if p["id"] == ground.data["start"] else "%s isn't built yet." % p["name"])
+		if p["kind"] == "exit" and moving and p["id"] == ground.data["start"] and ground.join(p["id"]).is_empty() and at.distance_to(Vector2(p["x"], p["y"])) < 2.5:
+			say("The way out.")
+	for s in ground.stops:
+		if moving and absf(pip.position.y - float(s["y"])) < 3.0 and at.distance_to(Geometry2D.get_closest_point_to_segment(at, s["a"], s["b"])) < TownGround.STOP_DEEP + 1.2:
+			say(s["says"])
 
 
 const MUD_PACE := 0.6        ## metres a second: so slow it is almost dull
@@ -1491,7 +1522,7 @@ func _check_land() -> void:
 			_ok(up > 0.0 and pip.position.y > rock.tall - 1.5, "%s: up in %.0f s, %.1f m over the middle tide" % [w["name"], up, pip.position.y])
 			line = line.duplicate()
 			line.reverse()
-			_ok(_run_along(line) > 0.0 and pip.position.y < rock.tall * 0.6, "and down again")
+			_ok(_run_along(line) > 0.0 and pip.position.y < ground.height(line[-1]) + 1.5, "and down again")
 		if not rock.cave.is_empty():
 			var line: PackedVector2Array = rock.cave["line"]
 			var tall := 0.0
