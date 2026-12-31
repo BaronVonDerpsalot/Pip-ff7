@@ -439,6 +439,16 @@ Dilly: It's in the mud on the far side of the winch house. Drain the harbour, an
 # Until Pip has the HOLD handle.
 Dilly: It went in by the winch house. Drain the harbour and walk out over the mud. I'd fetch it myself, but I've got to look at my feet for a bit.
 
+== dv_dilly_bridge_1
+# Small talk once the bridge is down, turn about with dv_dilly_after: nothing from before it.
+Dilly: You unjammed it, then. No, no. Very good. Lovely gate. Very... flat.
+
+== dv_dilly_bridge_2
+Dilly: I've been telling people the ferry's the scenic way. It's the same water. It's just slower.
+
+== dv_dilly_bridge_3
+Dilly: I counted thirty-two people walking over your gate this morning. I had nothing else on.
+
 == dv_dilly_after
 Dilly: They've got a bridge, and there's a QUEUE for the ferry! I asked one of them why. He said, "It's nicer."
 (She blows her nose on the rope.)

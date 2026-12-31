@@ -1,0 +1,28 @@
+{
+	"no": 240,
+	"ask": "tad",
+	"who": "me",
+	"stop": "tad",
+	"first": 5,
+	"title": "Tad's new voice",
+	"look": [
+		"Keep Tad talking. Do you still hear the same snippet twice running?"
+	],
+	"pr": 863,
+	"card": "THE-375",
+	"added": "2026-12-28",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"needs": [
+			"tad_home"
+		],
+		"at": [
+			33,
+			226
+		]
+	},
+	"rev": 3,
+	"new": true,
+	"hint": "he no longer says a phrase again until several others have gone by"
+}

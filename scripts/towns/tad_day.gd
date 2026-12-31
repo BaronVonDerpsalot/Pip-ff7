@@ -356,6 +356,19 @@ func _no_plane() -> void:
 	pilot = null
 
 
+## She carries on the way she was going, climbing, till she is a speck over the far end of town. Nobody sees her go out like a light.
+func _fly_off(going: Vector3) -> void:
+	var old := plane
+	_rumble_away(going)
+	plane = null
+	pilot = null
+	var from := old.position
+	var tw := old.create_tween().set_parallel()
+	tw.tween_method(func(s: float) -> void: old.position = from + going * s, 0.0, RUMBLE, RUMBLE)
+	tw.tween_property(old, "roll", 0.0, 1.5)
+	tw.chain().tween_callback(old.queue_free)
+
+
 # --- The flypast ---------------------------------------------------------------------------------------------------------------------------
 
 ## "He waves at ducks." And then he waves at Pip.
@@ -415,8 +428,7 @@ func _pass_over(box: DialogueBox) -> void:
 			_film(Vector3(16.5, y + 1.5, 220.5), look, 58.0)
 		if t > 0.8 and is_instance_valid(box):
 			box.set_process_unhandled_input(true)
-	_rumble_away(Vector3(-92.0, 6.0, -74.0) / OVER)
-	_no_plane()
+	_fly_off(Vector3(-92.0, 22.0, -74.0) / OVER)
 	if is_instance_valid(box) and box.at_line() == 0:   # still reading: Pip, looking after her
 		folk.film = []
 		folk._close_on({}, 1.2)
@@ -619,6 +631,10 @@ func _measures() -> void:
 	_tape.visible = false
 	quest._send_home(him())
 	folk.view = []
+	town.call("_follow", 1.0, true)
+	# not left to wade: he is up on the winch house's boards, where the next thing to do is (THE-434)
+	town.call("put_pip", Vector2(DivideQuest.DECK.x, DivideQuest.DECK.z))
+	_turn(DivideQuest.MUD_SPOT)
 	town.call("_follow", 1.0, true)
 	_goes_home()
 	await quest.fade(0.0, 0.6)

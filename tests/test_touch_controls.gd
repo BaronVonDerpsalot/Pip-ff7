@@ -163,7 +163,7 @@ func test_review_opens_the_list_with_no_pad() -> void:
 	touch = null
 
 
-func test_sprint_is_held_and_only_where_he_can() -> void:
+func test_sprint_button_is_only_where_he_can() -> void:
 	GameSettings.ensure()
 	touch = TouchControls.new()
 	add_child(touch)
@@ -174,15 +174,15 @@ func test_sprint_is_held_and_only_where_he_can() -> void:
 	await _frames(2)
 	check(not Input.is_action_pressed("sprint"), "Sprint is there with nowhere to sprint")
 	_press(at, false)
-	var bar := Sprint.bar(self, null)
+	var bar := Sprint.add(self)
 	await _frames(2)
 	_press(at)
 	await _frames(2)
-	check(Input.is_action_pressed("sprint"), "holding Sprint doesn't sprint")
+	check(Input.is_action_pressed("sprint"), "Sprint doesn't press")
 	_press(at, false)
 	await _frames(2)
 	check(not Input.is_action_pressed("sprint"), "Sprint stays down after letting go")
-	bar.get_parent().free()
+	bar.free()
 	touch.free()
 	touch = null
 

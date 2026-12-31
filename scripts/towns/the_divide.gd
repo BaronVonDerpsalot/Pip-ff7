@@ -21,10 +21,13 @@ const BENCH_ANGLES := {
 	"profile": ["him", Vector3(-3.0, 0.7, 0.5), Vector3(0.4, 0.7, 0.0)],
 	"two": ["him", Vector3(1.1, 1.2, 3.6), Vector3(0.45, 0.8, 0.0)],
 	"away": ["him", Vector3(0.6, 3.0, -6.5), Vector3(0.3, 0.3, 3.0)],
+	"moles": ["him", Vector3(-1.5, 1.0, 2.5), Vector3(-1.45, 0.62, 0.0)],
+	"all": ["him", Vector3(0.2, 1.9, -5.0), Vector3(-0.5, 0.7, 4.0)],
 }
 const BENCH_SHOTS := {   ## one for each line, in order
 	"dv_bench": ["shoulder", "vista", "pip", "her", "profile", "two", "pip", "away"],
 	"dv_bench_again": ["shoulder", "her", "pip", "two"],
+	"cave_view": ["moles", "moles", "vista", "moles", "tower", "moles", "pip", "moles", "pip", "moles", "pip", "all"],   # two of a kind running stay put
 }
 const BENCH_HIGH := 0.5                ## its seat over the ground, and how far in front of its middle Pip perches
 const BENCH_EDGE := 0.3
@@ -84,6 +87,7 @@ func _as_he_left_it() -> void:
 	if quest.tad.evening():   # they were stood before the bridge was down under them
 		quest.tad.cousins_wait()
 	folk.posy.stand()
+	folk.cave.stand()
 	set_tide(ground.tide, true)
 	say(words)
 	_said_t = 10.0
@@ -109,6 +113,8 @@ func tad_not_yet() -> Array[String]:
 
 
 func _near() -> String:
+	if folk != null and folk.cave.waiting_at(_bench()):   # the moles are stood round it
+		return "bench"
 	if folk != null and not folk.near(pip.position, true).is_empty():
 		return "folk"
 	if quest != null and quest.near(pip.position) != "":
@@ -170,16 +176,21 @@ func _sit() -> void:
 		kick.tween_property(pose, "swing", 1.0, 0.7).set_trans(Tween.TRANS_SINE)
 		kick.tween_property(pose, "swing", -1.0, 0.7).set_trans(Tween.TRANS_SINE)
 		await get_tree().create_timer(0.9).timeout
-	var talk := folk.next_talk("dv_bench")
+	var talk := "cave_view" if folk.cave.waiting_at(seat) else folk.next_talk("dv_bench")
 	var shots: Array = BENCH_SHOTS.get(talk, [])
 	var her := folk.firefly_at
 	var him := pip.position
 	var turn := Basis(side, Vector3.UP, out)   # x toward her, z toward the view
 	await folk.play(talk, func(i: int, _t: String) -> void:
 		if i < shots.size():
-			var shot: Array = BENCH_ANGLES[shots[i]]
-			var from: Vector3 = her if shot[0] == "her" else him
-			folk.view = [from + turn * (shot[1] as Vector3), from + turn * (shot[2] as Vector3)]
+			if shots[i] == "tower":   # the bell tower, from over his head
+				var quay := ground.pin("xQuay") + Vector2(26, -6)
+				var top := Vector3(quay.x, him.y + 9.0, quay.y)
+				folk.view = [him + ((him - top) * Vector3(1, 0, 1)).normalized() * 5.0 + Vector3.UP * 3.0, top]
+			else:
+				var shot: Array = BENCH_ANGLES[shots[i]]
+				var from: Vector3 = her if shot[0] == "her" else him
+				folk.view = [from + turn * (shot[1] as Vector3), from + turn * (shot[2] as Vector3)]
 			_look_at = Transform3D(Basis.IDENTITY, folk.view[0]).looking_at(folk.view[1], Vector3.UP))   # a cut, not a swoop through him
 	if kick != null:
 		kick.kill()
@@ -364,7 +375,7 @@ func fall_asleep() -> void:
 	super()
 
 
-## `--check=folk`: the people. `--check=quest`: the Jammed Gate, in several orders. `--check=shop`: Posy's cart, the shelf and being paid. The roads and the rest are grey_town.gd's.
+## `--check=folk`: the people. `--check=quest`: the Jammed Gate, in several orders. `--check=shop`: Posy's cart, the shelf and being paid. `--check=cave`: Wilf, Enid and the digs. The roads and the rest are grey_town.gd's.
 func _check(only := "") -> void:
 	if only == "quest":
 		await _settle()
@@ -387,6 +398,13 @@ func _check(only := "") -> void:
 		folk.hurry()
 		await folk.trouble.check(_ok)
 		await guide.check(_ok)
+		print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
+		get_tree().quit(1 if _bad > 0 else 0)
+		return
+	if only == "cave":
+		await _settle()
+		folk.hurry()
+		await folk.cave.check(_ok)
 		print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
 		get_tree().quit(1 if _bad > 0 else 0)
 		return

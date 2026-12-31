@@ -17,6 +17,7 @@ var grudge := 0              ## how often Pip has hit it, last race and this one
 var takes_cut := false
 var steer := 0.0
 var slipping := 0.0          ## seconds of the mistake it is making
+var careful := false        ## makes no mistakes: a race that is meant to be lost
 var just_slipped := false
 var _slip_in := 20.0
 var _wide := 1.0
@@ -99,7 +100,7 @@ func _nerve(chance: float) -> bool:
 func _slip(delta: float, lead: float, bend: float) -> void:
 	just_slipped = false
 	slipping = maxf(slipping - delta, 0.0)
-	if lead < -25.0:
+	if careful or lead < -25.0:
 		return   # nobody would see it, and it is losing already
 	_slip_in -= delta * float(who.get("slips", 1.0)) * (1.8 if lead > 18.0 else 1.0)
 	if _slip_in > 0.0 or bend < 0.012 or body.speed < 9.0:

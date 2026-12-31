@@ -1,0 +1,47 @@
+{
+	"no": 304,
+	"who": "me",
+	"stop": "divide_town",
+	"ask": "divide",
+	"new": true,
+	"order": 1,
+	"title": "Out of the mud, and the water coming back",
+	"hint": "Pip ends the Tad meeting on the winch house boards; a new sound for the flood",
+	"look": [
+		"Pull Drain, then get the handle out of the mud. After Tad, are you somewhere you can walk off from, not wading?",
+		"Pull Flood. Does the water coming in sound like water now, fading up and away without cutting out?"
+	],
+	"card": "THE-434",
+	"added": "2026-12-31",
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			107.1,
+			197
+		],
+		"towns": {
+			"divide": {
+				"has_drain": true,
+				"has_flood": true,
+				"owned_up": true,
+				"put_drain": true,
+				"put_flood": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tolliver": 1,
+					"dv_archduke": 1,
+					"dv_duchess": 1,
+					"dv_winch_empty": 1,
+					"dv_dilly_own_up": 1
+				}
+			}
+		},
+		"told": true
+	}
+}

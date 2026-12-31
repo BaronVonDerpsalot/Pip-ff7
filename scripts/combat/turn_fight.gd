@@ -83,6 +83,7 @@ var item_rows: Array = []
 var items: Array[int] = []
 ## Seconds left on each status, in battle time.
 var bubble := 0.0
+var _dutched := false          ## Firefly has had her say about being shut in there with him, this fight
 var murky := 0.0
 var pip_stinky := 0.0
 var pip_sleepy := 0.0
@@ -918,7 +919,10 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 		return
 	var scene := _scene_of(id)
 	var after := "after miss" if grade == "miss" else "after perfect" if grade == "perfect" and randf() < 0.35 else "after " + scene
-	_talk.say([after, "after perfect"], null, 0.5 if brief else 1.0, true)
+	if scene == "bubble" and grade != "miss" and not _dutched and _talk.say(["dutch oven"], null, 1.0, true):
+		_dutched = true   # the first bubble that works (the user, 2026-12-31); after that, whatever anybody likes
+	else:
+		_talk.say([after, "after perfect"], null, 0.5 if brief else 1.0, true)
 
 
 ## Compost cloud's words are about whichever scene it was.

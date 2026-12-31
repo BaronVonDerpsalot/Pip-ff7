@@ -1,0 +1,59 @@
+{
+	"no": 227,
+	"ask": "tad",
+	"who": "me",
+	"stop": "tad",
+	"first": 12,
+	"title": "Holding it in: Pip's face",
+	"look": [
+		"In the kart, after the seat lesson, hold the fart in. Does Pip frown and shake enough?"
+	],
+	"pr": 805,
+	"card": "THE-364",
+	"added": "2026-12-27",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"flags": {
+			"kart_part_bathtub": true,
+			"kart_part_boat": true,
+			"kart_part_mangle": true,
+			"kart_part_pulleys": true,
+			"kart_part_teapot": true,
+			"kart_part_tuba": true,
+			"kart_part_rod": true,
+			"kart_part_bell": true,
+			"kart_part_hat": true,
+			"kart_part_lampshade": true,
+			"tad_measured": true,
+			"tad_garage": true,
+			"tad_drift": true,
+			"tad_seat": true
+		},
+		"district": "divide",
+		"at": [
+			38,
+			226
+		],
+		"told": true,
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_runway": 1,
+					"dv_tad": 1,
+					"dv_tad_measure": 1
+				}
+			},
+			"kart": {}
+		}
+	},
+	"rev": 3,
+	"new": true,
+	"hint": "he frowns and shakes while holding it in"
+}

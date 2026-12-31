@@ -1,0 +1,29 @@
+{
+	"no": 301,
+	"who": "me",
+	"stop": "anywhere",
+	"title": "Sprint is a switch now",
+	"look": [
+		"In The Divide, press B or LB once and walk about. Press it again to stop. No bar, no running out. Right?"
+	],
+	"hint": "one press on, one press off, never tires",
+	"card": "THE-433",
+	"added": "2026-12-31",
+	"order": 1,
+	"new": true,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"told": true,
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1
+				}
+			}
+		}
+	}
+}
