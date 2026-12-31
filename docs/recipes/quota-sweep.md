@@ -3,6 +3,20 @@
 One thread, many read-only helpers, and nothing left half-built if the quota runs out. For when the user wants
 spare quota turned into something useful before a reset, or asks for "the bug hunt method".
 
+## Before starting
+It will usually run on an account that has been away a few days, so assume everything you remember is stale.
+- Run `/pickup` and read `main` fresh, including `docs/DECISIONS.md` since this account last worked.
+- Don't sweep or touch work another account has claimed and is still changing: the findings go out of date as you
+  write them.
+
+## Safe things only
+A sweep may read the repo and the board, and write its own record (below). Nothing else, unless the user asks
+for it in so many words:
+- no edits, commits, merges or fixes, however small or obvious;
+- no spending (RunPod, Meshy, anything billed);
+- no deleting, no moving cards, no claiming or closing issues;
+- nothing on the user's PC, and nothing sent to anybody.
+
 ## The shape
 1. **Read only.** Helpers change no files. A cut-off then costs a report, never a broken branch.
 2. **Slice the job.** One helper per slice (a commit, a system, a district, a document), plus one for where the
@@ -12,6 +26,19 @@ spare quota turned into something useful before a reset, or asks for "the bug hu
    line and the smallest fix. Spare one for a second look at the riskiest slice.
 5. **One list, worst first**, duplicates merged, short enough to read on a phone. Say which items had a second
    opinion, and that nothing was played unless it was. Fixes are a separate job, after the reset.
+6. **Write it up**, as below. A list that lives only in a thread is invisible to the other accounts.
+
+## The record
+One Linear document per sweep in the Pip FF7 project, "Sweep YYYY-MM-DD, <what>" (a document, because new issues
+may be refused at the free limit). Create it before wave one and add to it after each wave, so a cut-off still
+leaves a record. It holds:
+- the account, the commit of `main` that was read, and the type of sweep;
+- what was done: waves, helpers, model and effort, rough time and tokens;
+- the findings, worst first, each with `file:line` and whether it had a second opinion;
+- what was changed (normally "nothing"), and what wasn't looked at.
+
+If a finding belongs to an existing card, put a one-line link to the document there. The last message in the
+thread links the document.
 
 ## Every helper's brief says
 - read only, change nothing, and the repo's path;
