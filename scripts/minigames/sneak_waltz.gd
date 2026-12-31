@@ -28,7 +28,7 @@ var _t := 0.0
 var _calls := {}                   ## beat: way
 var _done := {}                    ## beat: how it went ("good", "bad", "led")
 var _said := 0
-var _held := Vector2i.ZERO         ## the way the stick is pushed, so each push counts once
+var _held: Array[Vector2i] = []    ## the ways being pushed, so each push counts once
 var _shown := Vector3.ZERO
 var _angle := 0.0
 var _sway := Vector3.ZERO
@@ -83,13 +83,7 @@ func step(delta: float) -> void:
 	if _game.autopilot:
 		_bot()
 	else:
-		var push := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		var way := Vector2i.ZERO
-		if push.length() > 0.5:
-			way = Vector2i(int(signf(push.x)), 0) if absf(push.x) > absf(push.y) else Vector2i(0, int(signf(push.y)))
-		if way != _held and way != Vector2i.ZERO:
-			press(way)
-		_held = way
+		_read_pushes()
 	if _over:
 		return
 	var gone := floori((_t - WINDOW) / BEAT)   # the last beat it's too late for
@@ -121,6 +115,24 @@ func _catch_up(_delta: float) -> void:
 	var off := wrapf(heard - _t, -long * 0.5, long * 0.5)
 	if absf(off) < 0.3:
 		_t += off * 0.1
+
+
+## Every way newly pushed, whatever else is still down: rolling from one arrow to the next is two pushes, and letting go of
+## the first afterwards is none. A stick between two ways counts as the one it leans to more.
+func _read_pushes() -> void:
+	var down: Array[Vector2i] = []
+	var fresh := Vector2i.ZERO
+	var most := 0.5
+	for i in WAYS.size():
+		var strength := Input.get_action_strength(["move_left", "move_right", "move_up", "move_down"][i])
+		if strength > 0.5:
+			down.append(WAYS[i])
+			if not _held.has(WAYS[i]) and strength > most:
+				fresh = WAYS[i]
+				most = strength
+	_held = down
+	if fresh != Vector2i.ZERO:
+		press(fresh)
 
 
 ## A push one way: judged against the nearest beat.

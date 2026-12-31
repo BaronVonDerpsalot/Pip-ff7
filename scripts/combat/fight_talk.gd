@@ -12,6 +12,7 @@ const DITHER_MORE := 26.0  ## and again
 const WIDE := 620.0      ## pixels a line can be before it is made two
 const PLATE := Color(0.06, 0.04, 0.12, 0.86)
 const TAIL := 30.0       ## pixels from the bubble down to whoever is talking, at least
+const SPELL_VOICE := "mole"   ## the babble of a villager with swirls for eyes
 const FLOATS := &"fight_floats"   ## the numbers and words that pop up, which it keeps clear of
 ## Who a foe is in the lines, and whose babble it has. One that isn't here says nothing.
 const FOES := {"murk_blob_small": ["Blobling", "tadpole"], "murk_blob": ["Blob", "toad"], "murk_brute": ["Brute", "hobb"],
@@ -166,7 +167,12 @@ func _start(line: Dictionary) -> void:
 	visible = true
 	scale = Vector2.ONE * 0.6
 	create_tween().set_ignore_time_scale().tween_property(self, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_babble.say(String(_row(foe)[1]) if foe != null else String(line["who"]).to_lower(), text)
+	var voice := String(line["who"]).to_lower()
+	if foe != null:
+		voice = String(_row(foe)[1])
+		if voice == "":   # a villager under the spell has lines (Swirly) and no row in FOES: not a silent one
+			voice = SPELL_VOICE
+	_babble.say(voice, text)
 
 
 func _end() -> void:
