@@ -790,7 +790,12 @@ func explained() -> bool:
 
 ## Does Pip know enough to take a side? The quarrel, and both cousins in person. The race asks before it offers him their colours.
 func knows_sides() -> bool:
-	return ground.freed or explained() and heard.has("dv_archduke") and heard.has("dv_duchess")
+	return ground.freed or explained() and _met("archduke") and _met("duchess")
+
+
+## Any talk with a cousin counts: once the water moves, their first one is never offered again.
+func _met(who: String) -> bool:
+	return ["", "_caught", "_dry", "_full"].any(func(end: String) -> bool: return heard.has("dv_" + who + end))
 
 
 ## His last race was for nobody.
