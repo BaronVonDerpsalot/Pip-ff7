@@ -1,0 +1,407 @@
+{
+ "b1-balloons": {
+  "a": "Posy: I used to sell balloons. Pip: What happened? (She looks round at her own prickles.)",
+  "aSource": "new",
+  "at": "2026-12-31T11:35:30.688Z",
+  "b": "Posy: I used to sell balloons. (She looks round at her own prickles.) Posy: It was a short morning.",
+  "bSource": "game",
+  "batch": 1,
+  "kind": "jokes",
+  "note": "",
+  "reasons": [
+   "Clearer",
+   "Says less",
+   "Funnier",
+   "The other tries too hard"
+  ],
+  "tests": "end on a spoken line, or on the picture",
+  "type": "pair",
+  "verdict": "a"
+ },
+ "b1-bed": {
+  "at": "2026-12-31T11:42:32.573Z",
+  "batch": 1,
+  "kind": "tender",
+  "line": "Pip: Whose is it? Tad: Yours. Pip: To KEEP? Tad: To keep. (Pip walks all the way round it. He pats the pillow, very gently.) (Then he lies down on the floor next to it.) (Tad doesn't say a word. He takes the blanket off the bed, and puts it over him.)",
+  "note": "",
+  "reasons": [
+   "Got me",
+   "Very them",
+   "Plain words",
+   "What they don't say"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "hit",
+  "where": "tad.txt dv_tad_bed"
+ },
+ "b1-bell": {
+  "a": "Passer-by: The bell's so loud up there that the bell-ringer thinks my name's \"Pardon\".",
+  "aSource": "game",
+  "at": "2026-12-31T11:41:32.958Z",
+  "b": "Passer-by: People ask how I live with the bell. I say \"half past four\". I've no idea what they're asking.",
+  "bSource": "new",
+  "batch": 1,
+  "kind": "chatter",
+  "note": "",
+  "reasons": [
+   "Only just"
+  ],
+  "tests": "one odd turn, or a joke that carries on",
+  "type": "pair",
+  "verdict": "b"
+ },
+ "b1-brother": {
+  "at": "2026-12-31T11:46:12.086Z",
+  "batch": 1,
+  "kind": "chatter",
+  "line": "Passer-by: My brother lives on the other bank, and we're not speaking. We just wave. We wave quite a lot.",
+  "note": "",
+  "reasons": [
+   "Easy to picture"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "hit",
+  "where": "divide_street.txt divide_before"
+ },
+ "b1-chain": {
+  "a": "The general: And the little one. Bring. Him. Back.",
+  "aSource": "game",
+  "at": "2026-12-31T11:44:19.710Z",
+  "b": "(The general holds up a chain. It's a very small one. He's had it mended.) The general: His.",
+  "bSource": "new",
+  "batch": 1,
+  "kind": "menace",
+  "note": "",
+  "reasons": [
+   "The other says too much",
+   "Says less"
+  ],
+  "tests": "a spoken threat, or an object that says it",
+  "type": "pair",
+  "verdict": "a"
+ },
+ "b1-chicken": {
+  "at": "2026-12-31T11:32:22.294Z",
+  "batch": 1,
+  "kind": "jokes",
+  "line": "Pip: Are you a chicken? Tad: I am. Pip: Can chickens fly? Tad: No, sir. That's why I had to build a plane.",
+  "note": "",
+  "reasons": [
+   "Very them"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "hit",
+  "where": "tad.txt dv_tad_1"
+ },
+ "b1-cold": {
+  "at": "2026-12-31T11:38:51.464Z",
+  "batch": 1,
+  "kind": "tender",
+  "line": "Tad: Don't you ever get tired of lightin' the way, Miss Firefly? Firefly: He asks me every night if I'm cold. (She looks over at Pip.) Firefly: I'm a lamp.",
+  "note": "",
+  "reasons": [
+   "Got me",
+   "The joke helps"
+  ],
+  "source": "new",
+  "type": "line",
+  "verdict": "hit",
+  "where": ""
+ },
+ "b1-crash": {
+  "a": "Tad: No, sir. The plane got hurt. I just happened to be sittin' in it.",
+  "aSource": "new",
+  "at": "2026-12-31T11:47:06.242Z",
+  "b": "Tad: No, sir. I looked where I wanted to be, and it was right there next to you.",
+  "bSource": "game",
+  "batch": 1,
+  "kind": "tender",
+  "note": "",
+  "reasons": [
+   "More feeling"
+  ],
+  "tests": "say the feeling, or dodge it with a joke",
+  "type": "pair",
+  "verdict": "b"
+ },
+ "b1-deer": {
+  "at": "2026-12-31T11:44:33.649Z",
+  "batch": 1,
+  "kind": "signs",
+  "line": "Firefly: \"PLEASE DO NOT BITE THE DEER.\" (Pip looks very slightly shifty.) Firefly: There aren't any deer here, Pip. Pip: ...No. There aren't.",
+  "note": "",
+  "reasons": [
+   "Pip's reaction makes it"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "hit",
+  "where": "wickwater.txt wk_deer_sign_fire"
+ },
+ "b1-door": {
+  "at": "2026-12-31T11:46:51.305Z",
+  "batch": 1,
+  "kind": "jokes",
+  "line": "Behind the door: I can see you through the keyhole. Pip: I can see you too! Behind the door: What do I look like? Pip: An eye.",
+  "note": "Great, would benefit from an exclamation mark instead of a full stop at the end",
+  "reasons": [],
+  "source": "game",
+  "type": "line",
+  "verdict": "work",
+  "where": "divide_doors.txt dv_door_14"
+ },
+ "b1-ferry": {
+  "at": "2026-12-31T11:45:40.479Z",
+  "batch": 1,
+  "kind": "story",
+  "line": "Dilly: It's a short list, Pip. (The rope goes slack. The water slaps at the boat.) Dilly: If there's a bridge, nobody needs Susan. So I threw it in. I felt better for about as long as the splash. Pip: ...I'd still need Susan.",
+  "note": "",
+  "reasons": [
+   "Feeling underneath"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "hit",
+  "where": "divide.txt dv_dilly_own_up"
+ },
+ "b1-frog": {
+  "at": "2026-12-31T11:42:12.887Z",
+  "batch": 1,
+  "kind": "signs",
+  "line": "Firefly: There's a very loud frog in Reed Row, Pip. I think she has a problem. A damp one.",
+  "note": "",
+  "reasons": [
+   "Clear at once"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "hit",
+  "where": "nudges.txt lost_tadpoles"
+ },
+ "b1-him": {
+  "at": "2026-12-31T11:34:14.826Z",
+  "batch": 1,
+  "kind": "menace",
+  "line": "The general: Show. Me. (The smoke folds itself up small. It has ears. It's trotting along, very pleased to be going somewhere.) The general: Him.",
+  "note": "",
+  "reasons": [
+   "The calm of it"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "hit",
+  "where": "cutscenes.txt general_glimpse"
+ },
+ "b1-husband": {
+  "at": "2026-12-31T11:36:05.829Z",
+  "batch": 1,
+  "kind": "chatter",
+  "line": "Neighbour: Somebody's handed a husband in at lost property. He says he isn't lost. He's having a sit down.",
+  "note": "",
+  "reasons": [
+   "Easy to picture",
+   "Odd in the right way"
+  ],
+  "source": "new",
+  "type": "line",
+  "verdict": "hit",
+  "where": ""
+ },
+ "b1-lamp": {
+  "at": "2026-12-31T11:36:25.612Z",
+  "batch": 1,
+  "kind": "tender",
+  "line": "Pip: I broke something. At the Mouldworks you got the club. (Tad puts down his cup. He kneels, so he's the same height as Pip.) Tad: Not in this house. Not ever.",
+  "note": "",
+  "reasons": [
+   "Got me"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "hit",
+  "where": "tad.txt dv_tad_lamp"
+ },
+ "b1-map": {
+  "at": "2026-12-31T11:41:56.766Z",
+  "batch": 1,
+  "kind": "menace",
+  "line": "Pip: What's under the fold? Tad: Somewhere I didn't stay long. (He pours a lemonade. It's already full.)",
+  "note": "",
+  "reasons": [
+   "Left to my imagination",
+   "Very them"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "hit",
+  "where": "tad.txt dv_tad_map_again"
+ },
+ "b1-murk": {
+  "a": "Firefly: It gets into people when they're angry. Then it keeps them angry, so that it can stay.",
+  "aSource": "new",
+  "at": "2026-12-31T11:43:07.528Z",
+  "b": "Firefly: He got cross, Pip. It found the door open.",
+  "bSource": "game",
+  "batch": 1,
+  "kind": "story",
+  "note": "",
+  "reasons": [
+   "Clearer"
+  ],
+  "tests": "explain with a picture, or explain it plainly",
+  "type": "pair",
+  "verdict": "a"
+ },
+ "b1-ox": {
+  "at": "2026-12-31T11:43:34.980Z",
+  "batch": 1,
+  "kind": "chatter",
+  "line": "Pip: I said hello, and he just breathed. Firefly: That was hello. You were standing in it.",
+  "note": "Don't fully understand",
+  "reasons": [],
+  "source": "game",
+  "type": "line",
+  "verdict": "work",
+  "where": "road_chat/things.txt th_ox_quiet"
+ },
+ "b1-piano": {
+  "at": "2026-12-31T11:45:01.732Z",
+  "batch": 1,
+  "kind": "tender",
+  "line": "Pip: Did you hear me on the piano? A voice: Every note. Pip: Some of them were wrong. A voice: Those were my favourites.",
+  "note": "",
+  "reasons": [
+   "Got me"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "hit",
+  "where": "cutscenes.txt dream_of_her"
+ },
+ "b1-pots": {
+  "a": "(Find Treasurer Pellicott in the Festival Kitchen. Her pots have to get past the Organ.)",
+  "aSource": "game",
+  "at": "2026-12-31T11:36:56.448Z",
+  "b": "(Treasurer Pellicott is in the Festival Kitchen with a lot of pots, a sleeping Organ to get them past, and a plan. The plan is you.)",
+  "bSource": "new",
+  "batch": 1,
+  "kind": "signs",
+  "note": "",
+  "reasons": [],
+  "tests": "plain or playful quest log",
+  "type": "pair",
+  "verdict": "b"
+ },
+ "b1-rope": {
+  "at": "2026-12-31T11:33:48.884Z",
+  "batch": 1,
+  "kind": "signs",
+  "line": "Firefly: \"Please do not cross the rope. Please do not touch the rope. Please do not look at the rope in a way that suggests crossing it.\" (Pip looks at the sky, very hard.) Pip: Is this better? Firefly: Much.",
+  "note": "",
+  "reasons": [
+   "Pip's reaction makes it"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "hit",
+  "where": "wickwater.txt wk_sign_rope"
+ },
+ "b1-shop": {
+  "at": "2026-12-31T11:42:57.182Z",
+  "batch": 1,
+  "kind": "jokes",
+  "line": "Pip: How much is this one? Posy: That's the window. Pip: It's got a lovely street in it.",
+  "note": "Just cute",
+  "reasons": [],
+  "source": "new",
+  "type": "line",
+  "verdict": "hit",
+  "where": ""
+ },
+ "b1-soup": {
+  "at": "2026-12-31T11:37:48.117Z",
+  "batch": 1,
+  "kind": "story",
+  "line": "Tolliver: They've always squabbled, those two. They'd shout about the tide all morning, and then they'd have soup. There hasn't been any soup since the gate stuck.",
+  "note": "",
+  "reasons": [
+   "Clear"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "hit",
+  "where": "divide.txt dv_tolliver_gate"
+ },
+ "b1-step": {
+  "at": "2026-12-31T11:34:32.056Z",
+  "batch": 1,
+  "kind": "chatter",
+  "line": "Passer-by: Mind that step. It isn't there.",
+  "note": "",
+  "reasons": [
+   "Short"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "hit",
+  "where": "divide_street.txt divide_anytime"
+ },
+ "b1-stink": {
+  "at": "2026-12-31T11:41:17.679Z",
+  "batch": 1,
+  "kind": "jokes",
+  "line": "Blob: He looked both ways. He knew.",
+  "note": "I think maybe blobs shouldn't be so eloquent in their fart reactions... They're simple creatures, so more slapstick/simple reactions are better. \"My eyes\", \"it burns\" \"bleurrrrrgh\" etc",
+  "reasons": [],
+  "source": "game",
+  "type": "line",
+  "verdict": "work",
+  "where": "fights.txt hit stink"
+ },
+ "b1-titles": {
+  "at": "2026-12-31T11:36:41.819Z",
+  "batch": 1,
+  "kind": "jokes",
+  "line": "Archduke: Would you like to hear all of my titles? Pip: Yes please! Archduke: Archduke. (Pip waits.) Archduke: It's a very big one.",
+  "note": "",
+  "reasons": [
+   "Strong start, weak end"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "work",
+  "where": "divide.txt dv_archduke_3"
+ },
+ "b1-warm": {
+  "at": "2026-12-31T11:35:45.895Z",
+  "batch": 1,
+  "kind": "story",
+  "line": "Firefly: So. Who's her? Pip: She's... Pip: She's warm. Pip: That's all I've got. I only see her when I'm resting my eyes. Firefly: That's not much to walk across the world for. Pip: It's LOADS.",
+  "note": "",
+  "reasons": [
+   "Wrong word"
+  ],
+  "source": "game",
+  "type": "line",
+  "verdict": "work",
+  "where": "prologue.txt pr_whos_her"
+ },
+ "b1-window": {
+  "at": "2026-12-31T11:37:29.753Z",
+  "batch": 1,
+  "kind": "menace",
+  "line": "Pip: You're up late! Neighbour: We're all up. (Pip looks down the street. There's somebody standing in every doorway. They're all smiling the same smile.)",
+  "note": "",
+  "reasons": [
+   "The calm of it",
+   "Funny, then not"
+  ],
+  "source": "new",
+  "type": "line",
+  "verdict": "hit",
+  "where": ""
+ }
+}
