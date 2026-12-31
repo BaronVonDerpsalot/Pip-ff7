@@ -432,8 +432,12 @@ func _back() -> void:
 	town.call("set_tide", resting() if _won else _tide_was, true)
 	(town.get("cam") as Camera3D).fov = _fov_was
 	town.call("put_pip", Vector2(_pip_was.x, _pip_was.z))
-	town.set("held", false)
 	town.call("_follow", 1.0, true)
+	# "Skip this game" is chosen with Talk, which would open the race menu again if he walked at once.
+	if Input.is_action_pressed("talk") or Input.is_action_just_pressed("talk"):
+		_let_go_of_town()
+	else:
+		town.set("held", false)
 	_fly_flags()
 
 
