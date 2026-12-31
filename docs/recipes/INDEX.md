@@ -62,6 +62,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | make new 3D models, slim one, put them in the town, or add shared animations | `new-models.md` |
 | give a Tidesend district its look (ground, water, trees, washing, lanterns, haze, landmark) | `tidesend-look.md` |
 | put ponds, streams, an estuary, cliffs or a cave into a Tidesend district | `town-land.md` |
+| strew rocks, boulders, gravel, shrubs or driftwood over a Tidesend district | `town-scatter.md` |
 | join two Tidesend districts, change what is remembered there, or add a district to the walk | `district-joins.md` |
 | dress a road between two Tidesend districts (trees, signs, things left about) | `road-dressing.md` |
 | put foes on a road between districts, or open a battle on top of a town | `road-fights.md` |

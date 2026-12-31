@@ -47,6 +47,8 @@ func _draw_ink(on: CanvasItem, spare: float) -> void:
 			for end: Vector2 in [line[0], line[-1]]:
 				on.draw_circle(end, wide * 0.5 + (1.5 if outline else 0.0), INK if outline else colour)
 	for house: Dictionary in town.ground.houses:
+		if house.has("rock"):
+			continue
 		var c: Vector2 = house["c"]
 		if not _inside(to_screen(c), -spare - 40.0):
 			continue

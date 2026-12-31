@@ -458,7 +458,13 @@ func _stand_houses() -> PlankHouses:
 	PosyCart.plot(ground, DivideFolk.POSY_AT, DivideFolk.POSY_FACES)
 	for stall: Array in DivideFolk.STALLS.values():
 		GearStall.plot(ground, stall[0], stall[1])
+	_strew(kit)
 	return kit
+
+
+## Rock down off the Broken Bluff, shingle by the water, and scrub wherever nobody has built.
+func _scatter() -> Dictionary:
+	return {"outcrops": 7.0, "boulders": 22.0, "stones": 30.0, "gravel": 19.0, "bushes": 46.0, "gorse": 14.0, "scrub": 18.0, "ferns": 14.0, "flowers": 10.0, "driftwood": 5.0}
 
 
 ## Off the causeway onto the grass, for Tad's garage and Posy's cart.
