@@ -5,13 +5,14 @@ extends RefCounted
 ## little every frame (`work`), again whenever the tide or the gate has changed what can be walked, and the old one serves meanwhile.
 
 const CLIMB := 0.75          ## metres up or down in one of walking: steps, not a quay wall
-const GRASS := 2.0           ## how much longer than a street each kind of ground counts as
+const GRASS := 1.15          ## how much longer than a street each kind of ground counts as: he runs as fast on it, so a street only wins a near thing
 const MUD := 6.0
 const OVER := 1.0            ## this far over what is under it, a deck is a floor of its own
 const ENOUGH := 12.0         ## a trail that can't get closer than this to where it is going is no use
+const BLOCK := 8.0           ## metres of town looked over for rails at once
 
 var ground: TownGround
-var barred := Callable()     ## (a, b: Vector3, both on the ground) -> bool: something he would see stands between them, such as a handrail
+var town: Node3D              ## the district, for its solid rails: the plan the trail is made from has none of them
 var made := 0                ## how many times it has been worked out
 var _graph: AStar3D          ## the one in use
 var _next: AStar3D           ## the one being made
@@ -22,10 +23,18 @@ var _row := 0
 var _joining := false
 var _wide := 0
 var _high := 0
+var _ray := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO, TownWalker.RAILS | TownWalker.EDGE)
+var _box := PhysicsShapeQueryParameters3D.new()
+var _railed := {}             ## block of the town -> has it any rails?
 
 
-func _init(of: TownGround) -> void:
+func _init(of: TownGround, in_town: Node3D = null) -> void:
 	ground = of
+	town = in_town
+	var block := BoxShape3D.new()
+	block.size = Vector3(BLOCK + 3.0, 40.0, BLOCK + 3.0)
+	_box.shape = block
+	_box.collision_mask = _ray.collision_mask
 	_wide = int(ground.size.x) + 1
 	_high = int(ground.size.y) + 1
 
@@ -107,8 +116,26 @@ func _join(z: int) -> void:
 						_next.connect_points(id, other)
 
 
+## A handrail or a fence between two spots, as wide as he is and at the height of his middle. Most of a town has none, so each block of it is
+## asked once whether it is worth looking.
 func _shut(a: Vector3, b: Vector3) -> bool:
-	return barred.is_valid() and bool(barred.call(a, b))
+	if town == null or not town.is_inside_tree():
+		return false
+	var space := town.get_world_3d().direct_space_state
+	var at := town.global_transform
+	var block := Vector3i(floori(a.x / BLOCK), floori(a.z / BLOCK), int(ground.freed))
+	if not _railed.has(block):
+		_box.transform = at * Transform3D(Basis.IDENTITY, Vector3((block.x + 0.5) * BLOCK, 10.0, (block.y + 0.5) * BLOCK))
+		_railed[block] = not space.intersect_shape(_box, 1).is_empty()
+	if not _railed[block]:
+		return false
+	var side := Vector3(a.z - b.z, 0, b.x - a.x).normalized() * TownWalker.WIDE
+	for s: float in [-1.0, 1.0]:
+		_ray.from = at * (a + Vector3.UP * 0.75 + side * s)
+		_ray.to = at * (b + Vector3.UP * 0.75 + side * s)
+		if not space.intersect_ray(_ray).is_empty():
+			return true
+	return false
 
 
 func _ferry() -> void:
@@ -135,5 +162,22 @@ func route(a: Vector3, b: Vector3) -> PackedVector2Array:
 		if i % 3 == 0 or i == path.size() - 1 or p.distance_to(Vector2(path[i + 1].x, path[i + 1].z)) > 3.0 or p.distance_to(Vector2(path[i - 1].x, path[i - 1].z)) > 3.0 or _shut(path[last], path[i + 1]):
 			out.append(p)   # every third will do, both ends of the ferry, and every corner of a rail
 			last = i
-	out.append(Vector2(b.x, b.z))
+	var goal := Vector2(b.x, b.z)
+	var short := out[-1].distance_to(goal)
+	if short < 3.0 or ground.can_walk(out[-1].lerp(goal, 0.5)):   # never a last stride out over the water
+		out.append(goal)
 	return out
+
+
+## Which stretch of a route is the ferry ride, as the index of its first end, or -1.
+func ferry_in(way: PackedVector2Array) -> int:
+	var line: PackedVector2Array = ground.way("ferry").get("line", PackedVector2Array())
+	if line.size() < 2:
+		return -1
+	for i in way.size() - 1:
+		if way[i].distance_to(way[i + 1]) < 20.0:
+			continue
+		for ends: Array in [[line[0], line[-1]], [line[-1], line[0]]]:
+			if way[i].distance_to(ends[0]) < 5.0 and way[i + 1].distance_to(ends[1]) < 5.0:
+				return i
+	return -1

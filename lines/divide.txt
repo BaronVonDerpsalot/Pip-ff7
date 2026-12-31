@@ -55,6 +55,15 @@ Tansley: So am I. Mine's in better handwriting.
 Pip [worried]: Do I HAVE to pick one?
 Firefly: No. We haven't even met them. Let's find somebody without a form, and ask what's happened here.
 
+# The first time something hidden is near (TownGuide's hotter and colder).
+== dv_firefly_warm
+Firefly: Hold on, Pip. I've gone warm.
+Pip [worried]: Are you poorly?
+Firefly: No. It means there's something hidden round here.
+Firefly: Blue and slow, you're cold. Red and quick, you're nearly standing on it.
+Pip [happy]: What if you go white?
+Firefly: Then look at your feet.
+
 # --- The greeters, at the end of the causeway ---------------------------------------------------------------------------
 
 == dv_tansley

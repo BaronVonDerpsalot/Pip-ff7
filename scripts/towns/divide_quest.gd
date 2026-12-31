@@ -723,6 +723,10 @@ func _cousins_meet() -> void:
 func watch(pip: Vector3) -> bool:
 	if tad.watch(pip):
 		return true
+	var guide := town.get("guide") as TownGuide
+	if guide != null and guide.heat >= 0.0 and not folk.talking and not folk.heard.has("dv_firefly_warm"):
+		_explain_the_glow(pip)
+		return true
 	for n: Dictionary in _errands.duplicate():
 		if (n["body"] as Node3D).position.distance_to(pip) > 24.0:
 			if folk.heard.has("dv_%s_caught" % String(n["id"]).trim_suffix("_servant")) or done:
@@ -737,6 +741,22 @@ func watch(pip: Vector3) -> bool:
 		_morning_after()
 		return true
 	return false
+
+
+## The first time there is something hidden near, she says what her light is doing.
+func _explain_the_glow(pip: Vector3) -> void:
+	folk.talking = true
+	folk.hush()
+	var her := folk.firefly.global_position
+	var on := (town.get("pip") as Node3D).global_position
+	var side := (town.get("cam") as Camera3D).global_basis.x
+	var back := (town.get("cam") as Camera3D).global_basis.z
+	back = Vector3(back.x, 0.0, back.z).normalized()
+	folk.view = [on.lerp(her, 0.5) + back * 3.6 + side * 0.8 + Vector3.UP * 1.5, on.lerp(her, 0.5) + Vector3.UP * 0.8]
+	await folk.play("dv_firefly_warm")
+	folk.view = []
+	folk.talking = false
+	keep()
 
 
 func _morning_after() -> void:

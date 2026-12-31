@@ -1,18 +1,15 @@
 {
-	"parked": "waiting on a fix: the GPS route",
 	"no": 280,
 	"who": "me",
 	"stop": "tad",
-	"title": "Several quests at once, and a trail to them",
+	"title": "The trail, put right",
 	"look": [
-		"Look under the minimap: what to do now, how far it is, and the names of up to two more quests.",
-		"Follow the dotted trail on the minimap, and the gold arrow by your feet. Do they lead you round the houses the right way?",
-		"Talk to Posy, then walk off without helping her. Her shop goes on the list. Is that fair, or a nag?",
-		"Open the Quests page. It is split into Main story, Helping out and Done. Pick another quest there with Talk: the strip and the trail should change to it."
+		"Follow the trail and arrow about The Divide. Does it take the short way, over grass where that is shorter?",
+		"Where it goes by water it now says so: blue waves on the map, and Dilly's ferry under the distance. Is that clear enough?"
 	],
 	"card": "THE-383",
 	"added": "2026-12-30",
-	"order": -57,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",
@@ -31,5 +28,8 @@
 			}
 		},
 		"told": true
-	}
+	},
+	"hint": "the trail cuts across grass now, and the ferry leg is marked as a boat ride",
+	"rev": 2,
+	"new": true
 }

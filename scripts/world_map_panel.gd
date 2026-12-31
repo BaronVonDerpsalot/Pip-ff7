@@ -42,7 +42,7 @@ static func open(tree: SceneTree, map: WorldMapData, pip_pos: Vector2, pip_dir: 
 		trail := PackedVector2Array(), lakes: Array = []) -> WorldMapPanel:
 	if current != null:
 		return current
-	var panel := WorldMapPanel.new()
+	var panel := map.make_panel()
 	panel.data = map
 	panel._pip = pip_pos
 	panel._dir = pip_dir
