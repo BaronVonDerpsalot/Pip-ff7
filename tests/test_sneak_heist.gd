@@ -182,3 +182,27 @@ func test_caught() -> void:
 			break
 	check(not _game.in_cell and _game.level == R.LAUNDRY and _game.opened.has(R.LAUNDRY), "out, he is in the laundry, and the dumbwaiter still works")
 	await _close()
+
+
+func test_caught_mid_slide() -> void:
+	await _open(R.GALLERY)
+	_game.set_process(true)
+	_game.closet = 0
+	_game.pip_at = Vector3(_game._spec.closets[0][0], 0, float(_game._spec.closets[0][1]) + 0.8)
+	var way := signf(float(_game._spec.closets[int(_game._spec.closets[0][4])][0]) - _game.pip_at.x)
+	check(_game.slip(way), "he sets off behind the wall")
+	_game._caught()
+	for i in 400:
+		await get_tree().create_timer(0.03).timeout
+		if not _game._busy:
+			break
+	check(_game.in_cell and _game.closet == -1 and _game._can_move(), "in the wash house he is out in the room and can walk")
+	await _close()
+
+
+func test_the_fainted_arrest_nobody() -> void:
+	await _open(R.GALLERY)
+	for g in _game.guards:
+		g.state = "out"
+	check(_game._catcher().is_empty(), "somebody out cold came to get him")
+	await _close()

@@ -167,6 +167,14 @@ func test_a_vulkan_start_that_died_is_not_retried() -> void:
 
 
 ## The phone's verdicts reach the chat only as copied text, so it holds every saved one, gone or changed items too.
+func test_judging_again_keeps_the_note() -> void:
+	var first := ReviewList.items()[0]
+	ReviewList.record(first, "work", "Looks wrong", "too dark")
+	ReviewList.record(first, "skip")
+	ReviewList.record(first, "good", "", "fine now")
+	check(ReviewList.results()[first["id"]]["note"] == "too dark / fine now", "a changed verdict lost the note")
+
+
 func test_copied_reviews_miss_nothing() -> void:
 	DirAccess.remove_absolute(ReviewList.store.path_join("results.json"))
 	check(ReviewList.copy_text() == "", "something to copy with nothing judged")

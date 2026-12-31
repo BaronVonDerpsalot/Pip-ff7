@@ -16,6 +16,7 @@ const CLOSE := 2.4                 ## metres at which a cap doesn't fool anybody
 const ASK := 2.2                   ## metres at which somebody asks for their tea
 const PATIENCE := 6.0              ## seconds they wait for it
 const CUPS := 3
+const WON_HOLD := 1.0   # seconds the ending card stays before Talk starts again
 const OUT := 12.0                  ## seconds the nervous one lies there
 const SCREAM := 9.0
 const SQUEAK := 7.0
@@ -50,6 +51,8 @@ var _piped := {}                   ## place: {at, until}: what came out of a pip
 var _boards: Array[Dictionary] = []
 var _cam_x := 0.0
 var _slipping := false
+var _slip: Tween
+var _won_at := 0.0
 var _gossip_i := 0
 var _gossip_t := 3.0
 var _tea := false                  ## the autopilot is doing the rounds with the tray
@@ -143,7 +146,8 @@ func _open_spec(spec: Dictionary, dropped: bool) -> void:
 	crumbs.clear()
 	_boards.clear()
 	_cap_lies = null
-	_slipping = false
+	_stop_slip()
+	closet = -1
 	_gossip_i = 0
 	_gossip_t = 3.0
 	super(spec, dropped)
@@ -335,6 +339,8 @@ func _use() -> void:
 
 
 func _talk() -> void:
+	if _state == "won" and _clock - _won_at < WON_HOLD:
+		return   # a second press at the desk mustn't skip the ending
 	if _state in ["won", "idle"]:
 		wise.clear()
 		_piped.clear()
@@ -355,12 +361,21 @@ func slip(way: float) -> bool:
 		return false
 	_slipping = true
 	_play(preload("res://assets/audio/pokes/rustle.ogg"), 0.8, -8.0)
-	var tw := _set.create_tween()
+	_slip = _set.create_tween()
+	var tw := _slip
 	tw.tween_property(self, "pip_at", to, absf(to.x - pip_at.x) / 7.0)
 	tw.tween_callback(func() -> void:
 		closet = other
 		_slipping = false)
 	return true
+
+
+## Caught or moved on mid-slide, he must not end up in the other portrait afterwards.
+func _stop_slip() -> void:
+	if _slip != null:
+		_slip.kill()
+		_slip = null
+	_slipping = false
 
 
 func _go(to: int, land: Array, by_lid: bool) -> void:
@@ -388,6 +403,7 @@ func _caught() -> void:
 	if dance != null:
 		dance.stop()
 		dance = null
+	_stop_slip()
 	closet = -1
 	super()
 	_put_away()
@@ -711,6 +727,7 @@ func got_letters() -> void:
 	if lies != null:
 		lies.visible = false
 	_state = "won"
+	_won_at = _clock
 	GameState.set_flag(_done_flag)
 	_burst(over_pip(1.0), Color(1.0, 0.75, 0.82), 40, 6.0)
 	_say("The letters!")

@@ -117,3 +117,16 @@ func test_standing_there() -> void:
 		t += STEP
 	check(_game.carried_down == 1 and t > 8.0, "standing on his feet all night gets him caught: %.0f s" % t)
 	await _close()
+
+
+func test_a_second_press_keeps_the_ending() -> void:
+	await _open()
+	_game.open_level(SneakHeistRooms.STUDY, false)
+	_game.dance = SneakWaltz.new(_game)
+	_game.got_letters()
+	_game._talk()
+	check(_game._state == "won", "a press straight after the letters skipped the ending")
+	_game._clock += SneakHeist.WON_HOLD
+	_game._talk()
+	check(_game._state != "won", "and a later one starts again")
+	await _close()
