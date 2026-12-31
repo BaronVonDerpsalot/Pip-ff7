@@ -26,6 +26,9 @@ const PIP_ATB := 3.0
 
 ## His Bonk: damage range, chance to hit, help line.
 const ATTACK := {"name": "Bonk", "dmg": Vector2i(14, 19), "hit": 0.94, "help": "Headbutt. Reliable."}
+## A swing with what he has in his hand (Gear), which has its own word for it ("swing" in lines/menu.cfg). The one he goes for gets a whole
+## blow and every other foe `rest` of one. It misses more than a Bonk and never comes twice.
+const SWING := {"hit": 0.85, "rest": 0.45, "help": "Swing the %s. Catches everybody, but it's a bit wild."}
 const DEFEND_HELP := "Curl up. Halves damage until Pip's next turn."
 const RUN_HELP := "Make a dash for it. Faster foes make it harder."
 const FEED_HELP := "Fart for Firefly: FP becomes Light. Keeps her glowing."
