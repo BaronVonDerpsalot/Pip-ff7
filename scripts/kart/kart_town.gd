@@ -114,7 +114,7 @@ func open_garage(then := Callable()) -> void:
 		if then.is_valid():
 			then.call()
 		else:
-			town.set("held", false))
+			_let_go_of_town())   # "Keep this kart" is the Talk button too, and Pip is still at the door
 
 
 func near(at: Vector2) -> bool:
@@ -361,6 +361,7 @@ func race(with := {}) -> void:
 	game.finished_race.connect(func() -> void:
 		_won = game.racers[0].side != ""   # for fun: the tide stays as he left it
 		_fly_flags())
+	GameState.flags.erase("skipped_kart_divide")   # so _back knows whether this go was skipped
 	MinigameLink.start_here(get_tree(), "kart_divide", _back)
 	_leave = MinigameLink.leave_button(self)
 	_film()
@@ -398,6 +399,10 @@ func _film() -> void:
 
 
 func _back() -> void:
+	# A skipped race for a cousin still counts towards Tad's lessons, or a player who always skips never gets them.
+	if GameState.get_flag("skipped_kart_divide") == true and game.state != KartGame.State.DONE and game.racers[0].side != "":
+		memory.sided += 1
+		memory.keep()
 	game.exit()
 	game.queue_free()
 	game = null

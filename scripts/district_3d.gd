@@ -4529,7 +4529,7 @@ func let_fart(size := 1.0) -> void:
 	var pp := Vector2(_pip.position.x, _pip.position.z)
 	var woken: Array[String] = []
 	for n: Dictionary in _active_npcs:
-		if n.has("swirl_node") and is_instance_valid(n["swirl_node"]) and not n.has("juggled") and not woken.has(n["story"]) \
+		if n.has("swirl_node") and is_instance_valid(n["swirl_node"]) and not n.has("juggled") and not woken.has(n["story"]) and not MurkFight.ORGAN.has(n["story"]) \
 				and VisitorGroups.distance(n, pp) <= FART_RANGE * size \
 				and GameState.get_npc_flag(n["story"], "woken") != true:
 			woken.append(n["story"])
