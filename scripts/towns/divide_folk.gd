@@ -46,6 +46,7 @@ const LOOKS_HERE: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2,
 var quest: DivideQuest                   ## set by the town
 var freeing := false                ## the fart in hand is the one that clears the hinges
 var posy: PosyCart
+var cave: DivideCave          ## Wilf and Enid (THE-437)
 var stalls := {}             ## keeper's id -> GearStall
 var turned := false                      ## the tide has turned since he came
 var flooded := false
@@ -82,8 +83,10 @@ func _ready() -> void:
 		_blocks[c["model"]]["trail"] = c["trail"]
 	_make_swirl()
 	bridge_moved()
-	for part: Callable in [_greeters, _cousins, _landing, _shop, _fifteen, _far_bank]:
+	for part: Callable in [_greeters, _cousins, _landing, _shop, _fifteen, _far_bank, _moles]:
 		await part.call()
+	for id: String in PAYS:
+		murk_eyes(id)
 	await town.call("_breath")
 	person("tad", TAD, TadDay.stops(self))["gone"] = true
 	await town.call("_breath")
@@ -136,7 +139,7 @@ func file_of(id: String) -> String:
 		return DOORS
 	if id.begins_with(street_talk()):
 		return PASSING
-	return TadDay.LINES if id.begins_with("dv_tad") else PosyCart.LINES if id.begins_with("posy_") else GearStall.LINES if id.get_slice("_", 0) in STALLS else super(id)
+	return TadDay.LINES if id.begins_with("dv_tad") else PosyCart.LINES if id.begins_with("posy_") else GearStall.LINES if id.get_slice("_", 0) in STALLS else DivideCave.LINES if id.begins_with("cave_") else super(id)
 
 
 func door_talk() -> String:
@@ -483,6 +486,13 @@ func _fifteen() -> void:
 	to_read.append({"at": name_board, "talk": "dv_fifteen_sign"})
 
 
+## The two who missed each other in the cliff.
+func _moles() -> void:
+	cave = DivideCave.new(town, self)
+	add_child(cave)
+	await cave.add_them()
+
+
 # --- The Duchess's bank ---------------------------------------------------------------------------------------------------------------
 
 func _far_bank() -> void:
@@ -603,6 +613,8 @@ func next_for(n: Dictionary) -> String:
 			return quest.tad.small_talk()
 		"posy":
 			return posy.next_talk()
+		"wilf", "enid":
+			return cave.next_talk(n["id"])
 		"biff", "tuck":
 			return (stalls[n["id"]] as GearStall).next_talk()
 		"cuthbert":
@@ -665,6 +677,9 @@ func _talk(n: Dictionary) -> void:
 		"posy":
 			await posy.talk()
 			return
+		"wilf", "enid":
+			await cave.talk(n)
+			return
 		"biff", "tuck":
 			await (stalls[n["id"]] as GearStall).talk()
 			return
@@ -679,9 +694,9 @@ func _talk(n: Dictionary) -> void:
 
 
 ## Plays a talk with a choice on its last line. True for the first of the two.
-func ask(id: String, yes: String, no: String) -> bool:
+func ask(id: String, yes: String, no: String, on_line := Callable()) -> bool:
 	var asked: Array[bool] = [false]
-	var i := await play(id, Callable(), func(box: DialogueBox) -> void:
+	var i := await play(id, on_line, func(box: DialogueBox) -> void:
 		var last: Dictionary = box._lines[-1]
 		if (last["choices"] as Array).is_empty():
 			asked[0] = true
@@ -1010,6 +1025,13 @@ func _takes_it_their_own_way(n: Dictionary) -> bool:
 	return n["id"] in ["archduke", "duchess"]
 
 
+## Once Pip has seen the murk go back into a cousin, their eyes stay swirled (the user, 2026-12-31). Until then nobody can tell.
+func murk_eyes(id: String) -> void:
+	var n := who(id)   # empty while the town is still being peopled
+	if not n.is_empty() and heard.has("dv_%s_fart" % id):
+		(n["body"] as KitCreature).show_swirl(true)
+
+
 ## A fart at a cousin knocks the murk out of them, and in it goes again.
 func _farted_on(n: Dictionary) -> void:
 	if talking or n.is_empty():
@@ -1048,6 +1070,7 @@ func _farted_on(n: Dictionary) -> void:
 	await play("dv_%s_fart" % id if first else "dv_%s_fart_again" % id, act, swap)
 	_swirl.visible = false
 	_murk.drop()
+	murk_eyes(id)
 	alone = false
 	n.erase("faces")
 	view = []
@@ -1100,6 +1123,7 @@ func _head(n: Dictionary) -> Vector3:
 func _swirl_out(n: Dictionary) -> void:
 	if quick:
 		return
+	(n["body"] as KitCreature).show_swirl(false)   # it has been knocked out of them, so for the moment their eyes are their own
 	swirled.emit(true)
 	var beside := _head(n) + ((view[0] - view[1]).cross(Vector3.UP).normalized() * -0.85 if view.size() == 2 else Vector3.RIGHT)
 	if FluidFartCloud.enabled:
@@ -1148,8 +1172,7 @@ func _swirl_in(n: Dictionary) -> void:
 	t.parallel().tween_property(_flare, "scale", Vector3.ONE * 0.02, 0.6).set_ease(Tween.EASE_IN)
 	t.tween_callback(func() -> void:
 		_flash.visible = false
-		_flare.visible = false
-		body.show_swirl(false))
+		_flare.visible = false)
 
 
 # --- Checking it --------------------------------------------------------------------------------------------------------------------

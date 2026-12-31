@@ -50,7 +50,7 @@ const NINTENDO_PADS: Array[String] = ["nintendo", "switch", "joy-con", "snes", "
 ## gentle push creeps), so the menu only offers its key.
 const REMAPPABLE: Array[Array] = [
 	[&"move_up", "Move up"], [&"move_down", "Move down"], [&"move_left", "Move left"], [&"move_right", "Move right"],
-	[&"talk", "Talk / confirm"], [&"fart", "Fart"], [&"run_toggle", "Run"], [&"sprint", "Sprint (hold)"], [&"creep", "Creep"],
+	[&"talk", "Talk / confirm"], [&"fart", "Fart"], [&"run_toggle", "Run"], [&"sprint", "Sprint (on/off)"], [&"creep", "Creep"],
 	[&"what_now", "Ask Firefly what now"],
 ]
 ## Controls added at run time rather than in the project: action -> [key, pad button].

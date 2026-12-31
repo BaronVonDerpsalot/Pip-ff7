@@ -1,0 +1,38 @@
+{
+	"no": 229,
+	"ask": "divide",
+	"who": "me",
+	"stop": "divide_town",
+	"first": 16,
+	"title": "The Divide's two banks have their own songs",
+	"look": [
+		"Arrive at The Divide, then cross the water. Do you arrive to the French songs now, with the Indian ones on the far bank?"
+	],
+	"pr": 917,
+	"card": "THE-365",
+	"added": "2026-12-28",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			62,
+			186
+		],
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tad_flypast": 1,
+					"dv_tolliver_gate": 1
+				}
+			}
+		}
+	},
+	"hint": "the two banks have swapped songs",
+	"rev": 4,
+	"new": true
+}

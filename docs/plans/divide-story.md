@@ -4,7 +4,7 @@ Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page
 
 **In one line:** two frog cousins won't share the water, so the harbour gate stays shut and the town stays in two halves, until Pip turns the gate into a bridge.
 
-**Not closed** (the user, 2026-12-29, DECISIONS): the rest of Tidesend gets built out first. The Divide stays open for more side quests, story and things in the cave or on the cliff, not yet decided.
+**Not closed** (the user, 2026-12-29, DECISIONS): the rest of Tidesend gets built out first. The Divide stays open for more side quests, story and things in the cave or on the cliff, not yet decided. The cave and the lookout have their first mission: Wilf and Enid, the moles who missed (2026-12-31, `../recipes/divide-cave.md`).
 
 ## The place
 - ✓ A crooked horseshoe of plank houses round a harbour. Pip arrives at one tip. The tide is stuck because murk has jammed the gate.
@@ -16,8 +16,8 @@ Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page
 - **Why the sea can't get past a half-open gate:** what you can see is only the top. The gate that lets the sea in is underneath and shut tight. What water was left ran down to the Duchess's end, which is lower.
 - **The quarrel is explained before anything stirs it up:** the Mudge children don't offer the rod, and neither cousin catches Pip with a handle, until Tolliver has told him.
 - Pip waves to both greeters, which is his first mistake.
-- **The murk has got into both cousins** (the user's idea), a subtler kind than before. They aren't mindless and their eyes don't swirl, so nobody in town can tell. It feeds their worst sides, like greed. They used to have a tense sort of agreement about the water, and now neither will hear reason.
-- **A fart only half works on them.** A wisp of purple comes off, and for a few seconds they're nearly nice to each other. Then they pick the argument back up themselves, because the grudge was always theirs, and that lets the murk back in. The first time with each cousin is a short cut scene: the swirl is seen going back in, and their eyes flash purple once, so nobody playing can miss it (the user, 2026-12-27).
+- **The murk has got into both cousins** (the user's idea), a subtler kind than before. They aren't mindless, and nobody in town can tell. Their eyes are their own until Pip has seen the murk go back in; from then on they stay swirled (the user, 2026-12-31: "Swirl eyed characters should remain swirl eyed"). It feeds their worst sides, like greed. They used to have a tense sort of agreement about the water, and now neither will hear reason.
+- **A fart only half works on them.** A wisp of purple comes off, and for a few seconds they're nearly nice to each other. Then they pick the argument back up themselves, because the grudge was always theirs, and that lets the murk back in. The first time with each cousin is a short cut scene: the swirl is seen going back in, and their eyes flash purple, so nobody playing can miss it (the user, 2026-12-27).
 - **The townsfolk aren't infected.** They've caught it from listening. Some are suffering, and some have turned patriotic and started to hate the other side. Mostly it's petty: rival flags, refusing to say the word "east", two queues for one bakery. In one home, it hurts.
 
 ## What the cousins and their servants wear

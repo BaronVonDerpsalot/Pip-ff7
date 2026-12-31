@@ -1,0 +1,96 @@
+# The Short Way Through: Wilf and Enid, the moles who missed (THE-437; scripts/towns/divide_cave.gd). The user picked the story on 31 Dec 2026.
+# All of it is a draft for him to change. Same format as lines/slice.txt.
+
+# --- In the cave -----------------------------------------------------------------------------------------------------
+
+== cave_shouts
+# Over his head as Pip comes near, one at a time.
+Wilf: Enid?
+Wilf: Is that you, Enid?
+
+== cave_wilf
+(An old mole in a hard hat has got one ear flat against the rock.)
+Wilf: Shh.
+(Tap. Tap tap.)
+Wilf: That's her. That's my Enid.
+Pip [surprised]: There's a lady in the WALL?
+Wilf: We were digging a short way through. Her from that end, me from this end, and meet in the middle. It's quicker with two.
+Pip [happy]: So this is your cave!
+Wilf: This is me missing her. All the way along.
+Pip [worried]: Didn't you go and look for her?
+Wilf: Every day. But she'd be off looking for me. So one of us had to stand still.
+Wilf: I've been stood here since spring. I don't think she knows which one of us it is.
+(Tap.)
+Pip [happy]: I can dig! I've got paws and everything.
+Wilf: Follow the tapping, then. Mind the rocks. And there's murk got in, down there.
+
+== cave_wilf_again
+Wilf: Shh. She's still going.
+
+== cave_flask
+Pip [happy]: I found this! It's still warm!
+Wilf: That's her flask.
+(He gives it a sniff.)
+Wilf: Worm and ginger.
+(There are two cups on the top of it.)
+Wilf: She's brought my cup.
+
+== cave_sandwich
+Pip [happy]: I found a sandwich!
+Pip [worried]: There was a bit more of it when I found it.
+(Wilf holds it up to his nose and turns it round.)
+Wilf: She's cut the crusts off.
+Pip [neutral]: Doesn't she like crusts?
+Wilf: She loves crusts.
+
+== cave_found
+Enid: Wilf?
+Wilf: Enid.
+Enid: You weren't there! I got to the middle and you weren't there!
+Wilf: I always pull to the right when I dig. So I went left, to make up for it.
+Enid: I know you pull to the right. So I went right, to meet you.
+(They both have a look at the cave.)
+Enid: It's a lovely big one, Wilf.
+Wilf: I kept thinking you'd be round the next bit.
+Enid: Come on. We said we'd go up and look at the view, when it was done.
+Pip [happy]: I know where that is! There's a bench!
+(They go up through the ceiling. It's quicker with two.)
+
+# --- Up at the lookout -------------------------------------------------------------------------------------------------
+
+== cave_wait
+Enid: There you are! Sit down, Pip. There's a bench.
+
+== cave_view
+# Pip is on the bench, with a mole or two beside him.
+Enid: Is this it, then? It's very bright.
+Wilf: We can't see much past our own noses, moles. What's out there, Pip?
+Pip [happy]: There's roofs, and then there's the sea. It goes on until it's sky.
+Enid: Ooh.
+Pip [neutral]: And there's a great big tower, leaning right over.
+Enid: Is it going to fall in?
+Pip [happy]: I think it's just having a look.
+Wilf: What else?
+Pip [happy]: There's two moles on a hill.
+Wilf: Moles? Up here? What are they doing?
+Pip [happy]: Standing really close together.
+(Enid pours out the tea. She fills both cups.)
+
+== cave_enid_pays
+Enid: Here, Pip. These were in the way when we were digging. You'd be doing us a favour.
+
+== cave_wilf_1
+Wilf: We're going to do another one. Straight down, this time. You can't miss down.
+
+== cave_wilf_2
+Wilf: Is the sea still there?
+Pip [happy]: Yep!
+Wilf: Good. Enid worries.
+
+== cave_enid_1
+Enid: I've told him that cave's in the wrong place. He's ever so proud of it.
+
+== cave_enid_2
+Enid: What's the tower up to?
+Pip [neutral]: Still leaning.
+Enid: Good for it.
