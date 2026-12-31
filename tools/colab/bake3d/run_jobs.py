@@ -14,13 +14,16 @@ MODELS=[("checkpoints","flux1-dev/resolve/main/flux1-dev-fp8.safetensors"),
  ("background_removal","BiRefNet/resolve/main/background_removal/birefnet.safetensors"),
  ("diffusion_models","TRELLIS.2/resolve/main/diffusion_models/trellis_2_int8_convrot.safetensors"),
  ("diffusion_models","Pixal3D/resolve/main/diffusion_models/pixal3d_int8_convrot.safetensors")]
+MODELS=[(d,u.split("/")[-1],HF+u) for d,u in MODELS]
+# Another job brings its own list, [[folder, file name, whole link], ...]: tools/npc_repaint/colab_jobs.py
+if os.path.exists("/content/models.json"): MODELS=json.load(open("/content/models.json"))
 t=time.time()
-for d,u in MODELS:
-    p=f"/content/ComfyUI/models/{d}/{u.split('/')[-1]}"
+for d,name,u in MODELS:
+    p=f"/content/ComfyUI/models/{d}/{name}"
     if not os.path.exists(p):
         os.makedirs(os.path.dirname(p),exist_ok=True)
-        subprocess.run(["wget","-q","-O",p+".part",HF+u],check=True); os.rename(p+".part",p)
-    print("have",u.split('/')[-1],int(time.time()-t),"s",flush=True)
+        subprocess.run(["wget","-q","-O",p+".part",u],check=True); os.rename(p+".part",p)
+    print("have",name,int(time.time()-t),"s",flush=True)
 for f in glob.glob("/content/in_*.png"): shutil.copy(f,"/content/ComfyUI/input/")
 API="http://127.0.0.1:8188"
 get=lambda u: json.load(urllib.request.urlopen(API+u,timeout=60))
