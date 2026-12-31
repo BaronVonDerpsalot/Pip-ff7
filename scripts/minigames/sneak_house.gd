@@ -46,6 +46,8 @@ func _levels() -> Array[Dictionary]:
 
 
 func _view() -> Dictionary:
+	if in_cell:
+		return super()
 	var v: Dictionary = _spec.get("view", SneakRooms.PLACES[0].view)
 	return {"position": v.from, "look_at": v.at, "fov": v.fov, "glide": 1.2}
 
@@ -78,6 +80,10 @@ func _make_box() -> Node3D:
 
 
 func _build_place() -> void:
+	_box_lies = null
+	if in_cell:
+		_build_cell()
+		return
 	_pieces.clear()
 	for f: Array in _spec.floors:
 		_pieces.append({"rect": Rect2(f[0], f[1], f[2], f[3]), "front": 0.0, "back": 0.0})
@@ -99,9 +105,8 @@ func _build_place() -> void:
 		_part(_set, _ring_mesh(0.72, 0.07), Vector3(h.at[0], 0.07, h.at[1]), _glow(HID))
 	for d: Dictionary in _spec.doors:
 		_box(_set, Vector3(1.5, 0.05, 1.0), Vector3(d.at[0], 0.03, d.at[1]), _glow(LIT.darkened(0.25)))
-	if level == SneakRooms.BANK:   # the door itself, dark in the lit wall
+	if _spec.has("door_in_wall"):   # the door itself, dark in the lit wall
 		_box(_set, Vector3(1.5, 2.3, 0.1), Vector3(0.3, 1.15, -5.0), _glow(DARK))
-	_box_lies = null
 	if _spec.has("box") and not boxed:
 		_lay_box(Vector3(_spec.box[0], 0, _spec.box[1]))
 	if _spec.has("goal"):
@@ -131,6 +136,8 @@ func _stuck(h: Dictionary) -> bool:
 
 ## What Talk would do here: {what, say, ...}, or {}.
 func beside() -> Dictionary:
+	if in_cell:
+		return {}
 	if closet >= 0:
 		return {"what": "out", "say": "step out"}
 	for h: Dictionary in _spec.hatches:
@@ -177,8 +184,8 @@ func _use() -> void:
 			if boxed:
 				_drop_box()
 			_clank()
-			if level == SneakRooms.STUDY:
-				opened[SneakRooms.DRAIN] = true
+			if h.has("frees"):
+				opened[h.frees] = true
 			_go(h.to, h.land, true)
 		"box":
 			_box_lies.queue_free()
@@ -250,7 +257,9 @@ func _put_down() -> void:
 
 # --- Being seen, or not -------------------------------------------------------------------------------------------------------
 
-func _unseen(_at: Vector3) -> bool:
+func _unseen(at: Vector3) -> bool:
+	if _locked_in(at):
+		return true
 	if _ahead:
 		return false
 	return closet >= 0 or (boxed and _still > 0.15)
@@ -298,7 +307,7 @@ func _release() -> void:
 func _touch_things() -> void:
 	super()
 	hidden = closet >= 0 or (boxed and _still > 0.15)
-	for d: Dictionary in _spec.doors:
+	for d: Dictionary in _spec.get("doors", []):
 		if _near(d.at, 0.75):
 			_go(d.to, d.land, false)
 			return

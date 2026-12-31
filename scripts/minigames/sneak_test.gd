@@ -53,6 +53,10 @@ const SNIFF_WORDS := {
 	"pebble": ["A pebble. Hm.", "It's just a little stone.", "Where did YOU come from?"],
 	"whistle": ["I could have sworn...", "Nice tune, whoever you are.", "Hello? ...Bird, probably."],
 	"box": ["It's just a box.", "Hm. Box.", "I don't remember a box."],
+	"pipe": ["The PIPES. Again.", "It's coming out of the wall!", "Something's died in there."],
+	"squeak": ["That's just the floor. Is it?", "It only squeaks for people.", "Old house. Old floor."],
+	"scream": ["Fainted. Again.", "What did you SEE?", "Somebody fetch the salts."],
+	"newt": ["What have you found, boy?", "He only honks at SMELLS.", "Good boy. Where?"],
 }
 
 @export var pip_speed := 5.4
@@ -77,6 +81,7 @@ var loot_got := {}                 ## "level:index" of everything banked
 var _spec: Dictionary
 var _pieces: Array[Dictionary] = []
 var _grid := AStarGrid2D.new()
+var _region := Rect2i(-24, -20, 49, 37)   ## what the grid covers, in half metres
 var _set: Node3D
 var _loot: Array[Dictionary] = []   ## {at, node, held}
 var _bells: Array[Dictionary] = []  ## {rect, node, on}
@@ -355,12 +360,12 @@ func _on_walk(p: Array) -> Vector3:
 
 func _make_grid() -> void:
 	_grid.clear()
-	_grid.region = Rect2i(-24, -20, 49, 37)
+	_grid.region = _region
 	_grid.cell_size = Vector2(0.5, 0.5)
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_grid.update()
-	for x in range(-24, 25):
-		for z in range(-20, 17):
+	for x in range(_region.position.x, _region.end.x):
+		for z in range(_region.position.y, _region.end.y):
 			var id := Vector2i(x, z)
 			_grid.set_point_solid(id, not can_stand(x * 0.5, z * 0.5))
 			for b: Array in _spec.bells:   # everyone who lives here steps round the bells
@@ -373,12 +378,12 @@ func route(from: Vector3, to: Vector3) -> PackedVector2Array:
 
 
 func _cell(p: Vector3) -> Vector2i:
-	var best := Vector2i(roundi(p.x * 2.0), roundi(p.z * 2.0)).clamp(Vector2i(-24, -20), Vector2i(24, 16))
+	var best := Vector2i(roundi(p.x * 2.0), roundi(p.z * 2.0)).clamp(_region.position, _region.end - Vector2i.ONE)
 	if not _grid.is_point_solid(best):
 		return best
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
-			var near := (best + Vector2i(dx, dz)).clamp(Vector2i(-24, -20), Vector2i(24, 16))
+			var near := (best + Vector2i(dx, dz)).clamp(_region.position, _region.end - Vector2i.ONE)
 			if not _grid.is_point_solid(near):
 				return near
 	return best
@@ -402,7 +407,7 @@ func _add_light(l: Dictionary) -> void:
 
 func _add_guard(g: Dictionary) -> void:
 	var at := _on_walk(g.path[0])
-	var body := _creature("frog", g.skin, 1.45, at, float(g.get("face", 0.0)), func(f: KitCreature) -> void:
+	var body := _creature(g.get("kind", "frog"), g.skin, g.get("tall", 1.45), at, float(g.get("face", 0.0)), func(f: KitCreature) -> void:
 		f.action = "idle"
 		f.walking = true)
 	var half: float = g.get("half", SIGHT_HALF)
@@ -423,7 +428,7 @@ func _add_guard(g: Dictionary) -> void:
 	fan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_set.add_child(fan)
 	guards.append({"path": g.path, "i": 0, "step": 1, "wait": float(g.hold), "speed": g.speed, "hold": g.hold, "at": at, "yaw": float(g.get("face", 0.0)), "half": half,
-			"face": g.get("face", 0.0), "state": "beat", "t": 0.0, "to": at, "way": PackedVector2Array(), "body": body, "fan": fan, "mat": mat, "clip": "", "skin": g.skin})
+			"face": g.get("face", 0.0), "state": "beat", "t": 0.0, "to": at, "way": PackedVector2Array(), "body": body, "fan": fan, "mat": mat, "clip": "", "skin": g.skin, "who": g.get("who", "")})
 
 
 ## One step of a light: along its path, or to a noise and back. Changes only `l`.
@@ -807,6 +812,10 @@ func _release() -> void:
 	if rumble > 0.0:
 		Feel.vibrate(0.5 * rumble * power, rumble * power, 0.1 + 0.3 * power)
 	_popup(FartMoves.fart_name(how) + "!", over_pip(1.7), FartMoves.colour(how))
+	_fart_heard(how)
+
+
+func _fart_heard(how: FartMoves.Level) -> void:
 	_heard(noise(pip_at, HEAR[how], lights, guards))
 
 
@@ -815,6 +824,11 @@ func _release() -> void:
 ## Is being caught being locked up here? (The break-in still puts him back at the bank.)
 func _locks_up() -> bool:
 	return true
+
+
+## Which level he comes out of the wash house on, and whether where he'd be put down (true) or at its start.
+func _comes_out() -> Array:
+	return [maxi(level - 1, 0), level > 0]
 
 
 func _build_cell() -> void:
@@ -1025,7 +1039,8 @@ func _caught() -> void:
 		if in_cell:   # caught on the way out: back in, and no further down
 			await _lock_in(level, _after_cell)
 		else:
-			await _lock_in(maxi(level - 1, 0), level > 0)
+			var out := _comes_out()
+			await _lock_in(out[0], out[1])
 		return
 	_put_down()
 	var there := pip_at
@@ -1091,7 +1106,7 @@ func _carry(from: float, to: float, y: float, z: float, out: bool) -> void:
 	_carrier.rotation.y = yaw
 	var tw := create_tween().set_parallel()
 	tw.tween_method(func(k: float) -> void:
-		var x := clampf(lerpf(from, to, k), -SneakLevels.HALF, SneakLevels.HALF)
+		var x := clampf(lerpf(from, to, k), _region.position.x * 0.5, _region.end.x * 0.5)
 		_carrier.position = Vector3(x, y, z)
 		pip_yaw = yaw
 		pip_at = Vector3(x, y, z), 0.0, 1.0, seconds)
@@ -1124,7 +1139,7 @@ func _show(_delta: float) -> void:
 		var moved := body.position.distance_to(g.at) > 0.002
 		body.position = g.at
 		body.rotation = Vector3(bent, g.yaw, 0)
-		var clip := "walk" if moved else ("look_about" if g.state == "hear" else "idle")
+		var clip := _clip_for(g, moved)
 		if clip != g.clip:
 			g.clip = clip
 			body.play_clip(clip)
@@ -1135,7 +1150,7 @@ func _show(_delta: float) -> void:
 		var fan: MeshInstance3D = g.fan
 		fan.position = g.at
 		fan.rotation.y = g.yaw
-		fan.visible = g.state != "look" and not g.get("taken", false)
+		fan.visible = g.state not in ["look", "out"] and not g.get("taken", false)
 	for x in _loot:
 		(x.node as Node3D).rotation.y = _clock * 2.0
 	_pip_ring.visible = not _under_arm
@@ -1155,6 +1170,10 @@ func _show(_delta: float) -> void:
 		_aim_ring.position = Vector3(_aim.x, (pip_at.y if is_nan(y) else y) + 0.13, _aim.y)
 	var held := _loot.filter(func(g: Dictionary) -> bool: return g.held).size()
 	_label.text = "%s    Shiny: %d%s    Pebbles: %d    Caught: %d%s" % [_where(), loot_got.size(), " + %d" % held if held > 0 else "", pebbles, carried_down, "    (they're on the lookout)" if alert > 0 else ""]
+
+
+func _clip_for(g: Dictionary, moved: bool) -> String:
+	return "walk" if moved else ("look_about" if g.state == "hear" else "idle")
 
 
 func _where() -> String:
