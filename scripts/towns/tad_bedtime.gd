@@ -45,6 +45,7 @@ func _ready() -> void:
 	sub.own_world_3d = true
 	sub.handle_input_locally = false
 	sub.msaa_3d = get_viewport().msaa_3d
+	sub.screen_space_aa = get_viewport().screen_space_aa
 	holder.add_child(sub)
 	sub.add_child(home)
 	home.make_bed(TadHome.Bed.SHEET)

@@ -10,7 +10,7 @@ Max is the look the game was built with and changes nothing. Each tier below onl
 
 | Lever | Max | High | Medium | Low |
 |---|---|---|---|---|
-| Edge smoothing (MSAA) | scene's 4x | 4x | 2x | off |
+| Edge smoothing | FXAA | FXAA | FXAA | FXAA |
 | 3D resolution (of window) | 100% | 100% | 80% | 67% |
 | Sun shadow map | scene's 4096 | 4096 | 2048 | 1024 |
 | Shadow distance (of scene's) | 100% | 85% | 60% | 50% |
@@ -34,6 +34,8 @@ Max is the look the game was built with and changes nothing. Each tier below onl
 
 Texture sizes don't change with the tier: model pictures are packed for the card on every tier instead (`loading.md`, "Model pictures").
 
+Edge smoothing is FXAA on every tier, set once at start (`ScreenChanger`), with MSAA off: 4x cost too much frame rate (31 Dec). MSAA is still on the debug menu's picture page, not saved. Compatibility (Simple graphics, web) has no FXAA, so it has no edge smoothing.
+
 ## Choosing and changing it
 - First run: `Quality.auto_pick` reads the card's name. Integrated Radeon (`Radeon(TM) Graphics`, Vega, 780M) or Intel (UHD, Iris, HD) gives Low; small old discrete cards (MX, GT 7xx/10xx, GTX 950/750, RX 550/560) Medium; web and phone Medium; everything else, and an unreadable name, Max. The name check is unit-tested (`tests/test_quality.gd`); how the real laptop's driver reports its name is not known yet.
 - Another computer: `quality.cfg` keeps the card's name beside the tier. When the saves folder moves to a computer with a different
@@ -53,7 +55,7 @@ Frame times here are a CPU rasteriser, so only the ratios mean anything; draw ca
 | Dumpling Quarter | 397 → 205 | 1.54 M → 0.50 M | 410 → 127 ms |
 | South gate | 292 → 153 | 1.23 M → 0.40 M | 360 → 117 ms |
 
-Memory: renderer-reported textures 170 MB at Max, 130 MB at Low; video memory 231 → 199 MB (Square) and 237 → 180 MB (Lane); process memory about 105 MB before the districts' assets. By arithmetic, the frame's own buffers are the bigger saving: at 1080p, 4x MSAA colour+depth is about 65 to 80 MB, and Low's 67% scale without MSAA about 7 to 10 MB; the 4096 sun shadow map is 32 MB (16-bit) against 2 MB at 1024.
+Memory: renderer-reported textures 170 MB at Max, 130 MB at Low; video memory 231 → 199 MB (Square) and 237 → 180 MB (Lane); process memory about 105 MB before the districts' assets. By arithmetic, the frame's own buffers are the bigger saving: at 1080p, 4x MSAA colour+depth (Max until 31 Dec) is about 65 to 80 MB, and Low's 67% scale without MSAA about 7 to 10 MB; the 4096 sun shadow map is 32 MB (16-bit) against 2 MB at 1024.
 
 ## Spec sheet (estimates until it runs on the real laptop)
 - **Minimum:** 64-bit Windows 10 or 11, OpenGL 3.3 capable graphics (integrated Radeon Vega 8 / Intel UHD 620 class), 8 GB RAM, 1 GB of video memory, a few GB free. Expect Low at 720p to 1080p, aiming for 30 fps first. Not measured on such a machine yet.

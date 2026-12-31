@@ -995,10 +995,10 @@ func _picture_rows() -> Array[Dictionary]:
 						_ao_quality = i
 						_set_ao_quality(env, i)))
 	var vp := get_viewport()
-	rows.append(_pick("Anti-aliasing", "Smooths edges (MSAA): off, 2×, 4× or 8×. The game uses 4×.", ["Off", "2×", "4×", "8×"],
+	rows.append(_pick("Anti-aliasing", "Smooths edges (MSAA): off, 2×, 4× or 8×. The game leaves it off and uses FXAA; 4× costs a lot of frame rate.", ["Off", "2×", "4×", "8×"],
 			func() -> int: return int(vp.msaa_3d),
 			func(i: int) -> void: vp.msaa_3d = i as Viewport.MSAA))
-	rows.append(_toggle("FXAA", "A cheap extra edge smoothing over the whole picture.",
+	rows.append(_toggle("FXAA", "Cheap edge smoothing over the whole picture. On by default; not drawn in Simple graphics.",
 			func() -> bool: return vp.screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA,
 			func(v: bool) -> void: vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if v else Viewport.SCREEN_SPACE_AA_DISABLED))
 	rows.append(_slider("3D resolution", "Draws the 3D at this fraction of the window size and scales it up: lower is faster and blurrier.",

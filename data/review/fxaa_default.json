@@ -1,0 +1,14 @@
+{
+	"no": 300,
+	"who": "me",
+	"stop": "anywhere",
+	"title": "Smoothing is FXAA now, 4x is off",
+	"look": [
+		"Walk about The Divide at Max. Is the frame rate better, and are the edges good enough with FXAA alone?"
+	],
+	"hint": "4x anti-aliasing replaced by FXAA everywhere",
+	"added": "2026-12-31",
+	"order": 2,
+	"jump": {"scene": "res://scenes/grey/tidesend.tscn", "told": true},
+	"new": true
+}
