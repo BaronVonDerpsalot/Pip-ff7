@@ -118,8 +118,12 @@ The game writes `Pip FF7/review-results/results.md` (and `results.json`, and a s
 next to the repo and never in git. Run from the editor or `builds/windows/`, it finds that folder; a copy run from
 anywhere else writes to `%APPDATA%/Godot/app_userdata/Pip FF7/review/`.
 
+**Notes that don't judge anything.** With an item in hand, "Add a note, and carry on" keeps a thought and leaves the item open. The next
+verdict on it takes them all along ("Send my 3 notes" is the quick way), joined with " / ". Until then they are in `drafts.json` and under
+"Notes so far on items not judged yet" in `results.md`: read those too, they are not verdicts, and the item stays.
+
 **Write a note** (on the list, a spot's sheet and an item's sheet) takes a thought that belongs to no number. It is saved
-with where he was, in `notes.json` and under "Notes" in `results.md`, and copied under `NOTES:`. File each like a General
+with where he was (scene, district, exact place, which way he was looking) and a picture, `note_<time>.png`, in `notes.json` and under "Notes" in `results.md`, and copied under `NOTES:`. File each like a General
 note (`review-call.md`): on the card it plainly belongs to, or on the board.
 
 A phone keeps them where nothing else can read them: **Copy my reviews**, near the foot of the list, copies every
@@ -127,7 +131,8 @@ verdict and every note on a line (`dialogue-notes.md`) as text to paste into the
 marked, never left out. Screenshots stay behind, and the text says which verdicts have one. While an item is in hand, the
 Hide / Show button at the top puts its card away and back, and "Put it down" drops the item unjudged.
 
-- **Good:** comment it on the card, close what it closes, delete the item file.
+- **Good:** comment it on the card, close what it closes, delete the item file. A Good can carry a note ("Good, and here's why..."): put it on
+  the card word for word, as it says what to do more of. An idea in it goes to the board.
 - **Needs work:** file or reopen the card with the reason, note and screenshot. When the fix lands, bump the item's
   `rev` (start at 2) and it asks him again.
 - **Skip:** leave it. It stays at the bottom of his list.

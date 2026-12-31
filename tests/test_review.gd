@@ -250,6 +250,35 @@ func test_a_free_note_is_copied() -> void:
 		DirAccess.remove_absolute(ReviewList.store.path_join(file))
 
 
+## Notes pile up on an item without closing it, and go in with the verdict, good or not.
+func test_notes_pile_up_on_an_item() -> void:
+	for file: String in ["results.json", "notes.json", "drafts.json"]:
+		DirAccess.remove_absolute(ReviewList.store.path_join(file))
+	ReviewList.install(get_tree())
+	var list := ReviewList.current()
+	var it := ReviewList.items()[0]
+	list._pick(it)
+	for text: String in ["first thought", "second thought"]:
+		list.item = it
+		list._open(ReviewList.Page.VERDICT)
+		list._open(ReviewList.Page.ADD)
+		list._add_note(text)
+		check(list.page == ReviewList.Page.CLOSED and not get_tree().paused, "adding a note didn't let him play on")
+	check(ReviewList.verdict_of(it, ReviewList.results()) == "" and ReviewList.drafts_of(it["id"]).size() == 2, "two notes should wait, and the item stay open")
+	check(ReviewList.copy_text().contains("second thought") and ReviewList.copy_text().contains("END: 2 of 2"), "the copy lacks the waiting notes:\n%s" % ReviewList.copy_text())
+	check(FileAccess.get_file_as_string(STORE + "results.md").contains("first thought"), "results.md lacks them")
+	list.item = it
+	list._open(ReviewList.Page.VERDICT)
+	check(list._rows.any(func(r: Dictionary) -> bool: return String(r["text"]).begins_with("Good, and")), "no way to say why it's good")
+	list._decide("good", "", "and it's lovely")
+	list._close()
+	var said := String(ReviewList.results()[it["id"]]["note"])
+	check(said == "first thought / second thought / and it's lovely", "the verdict should carry all three: %s" % said)
+	check(ReviewList.drafts().is_empty(), "the notes are still waiting after the verdict")
+	for file: String in ["results.json", "drafts.json"]:
+		DirAccess.remove_absolute(ReviewList.store.path_join(file))
+
+
 func test_jump_keeps_the_real_run() -> void:
 	GameState.reset()
 	GameState.set_flag("real_run_marker")
