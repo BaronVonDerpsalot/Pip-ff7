@@ -5,7 +5,8 @@ Room snapshot (`docs/story/story-all.md`, ids in backticks) and the lines alread
 the rest is a reading of what's written, brainstorm until the user says yes. The babble preset is the voice the
 dialogue box gives them (`assets/voice/presets.json`, "aliases").
 
-Test for any line: cover the speaker's name. You should still know who it is.
+Test for any line: cover the speaker's name. You should still know who it is. What makes a line land with the user, by kind
+of writing: `docs/recipes/writing-taste.md`.
 
 The user's calls on 2026-12-20 (DECISIONS) are marked where they apply; the rest is still a reading of what's
 written.

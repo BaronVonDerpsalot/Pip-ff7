@@ -37,6 +37,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change Pip's freestyle rap, its words or its listening program | `rap.md` |
 | put a joke or a memory on a wall as graffiti | `graffiti.md` |
 | add to or change the lore glossary in the pause menu | `glossary.md` |
+| write or change any words the player sees | `writing-taste.md` (what the user likes, by kind of writing), `../plans/voice-sheet.md` |
 | write barks, signs, lore books, filler text | `world-filler.md` |
 | go through the notes the user took on lines while playing, or change how they take them | `dialogue-notes.md` |
 | add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md`, `minigames-3d.md` (3D contract, arena host) |
