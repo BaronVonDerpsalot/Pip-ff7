@@ -1,16 +1,15 @@
 {
-	"parked": "waiting on a fix: kart engine sound and dust, and a race won that should have been lost",
 	"no": 256,
-	"rev": 2,
+	"rev": 3,
 	"who": "me",
 	"ask": "race",
-	"hint": "harder rivals, then the hop from Tad",
+	"hint": "the other side are much faster, and there's engine noise and dust",
 	"stop": "divide_race",
 	"first": 10,
 	"title": "It counts: racing for a cousin, then Tad's first lesson",
 	"look": [
-		"Race for a cousin with nothing learnt yet. Is it hard to win, but not hopeless?",
-		"Then go into the garage for the hop and drift, and race again. It should now be hopeless. Is that clear, and not just annoying?"
+		"Learn the hop in the garage, then race for a cousin. Can you still win? You shouldn't.",
+		"Can you hear the karts' engines now, and see dust behind them? Too much, too little?"
 	],
 	"card": "THE-359",
 	"added": "2026-12-29",
@@ -43,5 +42,6 @@
 			"tad_drift": false,
 			"tad_seat": false
 		}
-	}
+	},
+	"new": true
 }

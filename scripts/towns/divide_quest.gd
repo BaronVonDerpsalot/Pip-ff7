@@ -94,6 +94,8 @@ func recall() -> void:
 			_before_tad()
 		folk._arrived = folk.heard.has("dv_arrive")
 		tad.recall()
+		for id: String in DivideFolk.PAYS:
+			folk.murk_eyes(id)
 
 
 ## Kept from before Tad had any scenes (up to Pip Divide 12): back to the empty harbour at the latest, so that he can come.

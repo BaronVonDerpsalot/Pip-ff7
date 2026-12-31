@@ -1,11 +1,10 @@
 {
-	"parked": "waiting on a fix: swirl eyes revert to normal",
 	"no": 273,
 	"who": "me",
-	"title": "The swirl eyes sit in the eye now",
+	"title": "Swirl eyes stay swirled",
 	"look": [
-		"Look a cousin in the eyes at the gate, close up. Do the swirls look like part of the eye now, or still stuck on?",
-		"Step back. Can you still tell at a glance who has the murk?"
+		"Fart at the Archduke or the Duchess. After the murk goes back in, do their eyes stay swirled? Walk away and come back.",
+		"Before you've done it, their eyes are their own, so nobody can tell. Is that right?"
 	],
 	"card": "THE-362",
 	"added": "2026-12-31",
@@ -18,7 +17,8 @@
 			}
 		}
 	},
-	"rev": 2,
+	"rev": 3,
 	"order": 1,
-	"hint": "the swirls are off-white, shaded and wobbly-edged instead of a flat white circle"
+	"hint": "swirl eyes stay once you've seen the murk go back in",
+	"new": true
 }

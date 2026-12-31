@@ -16,6 +16,7 @@ var _hull: ShaderMaterial
 var _t := 0.0
 var _lean := 0.0
 var _wind := 0.0
+var _face: PipFace         ## made the first time he holds one in
 
 
 func _ready() -> void:
@@ -49,7 +50,15 @@ func sit(delta: float, steer: float, body: KartBody) -> void:
 	if _size == Vector3.ZERO:
 		_size = _model.scale
 	_model.scale = _size * Vector3(1.0 + 0.22 * strain, 1.0 - 0.12 * strain, 1.0 + 0.22 * strain)
-	_model.rotation = Vector3(0.0, 0.0, _lean * 0.13 + sin(_t * 47.0) * 0.07 * strain)
+	_model.rotation = Vector3(0.0, 0.0, _lean * 0.13 + sin(_t * 47.0) * 0.12 * strain)
+	_model.position.x = sin(_t * 61.0) * 0.06 * strain   # and shakes (the user, 2026-12-31)
+	if _face == null and body.winding:
+		_face = PipFace.new()
+		_face.fidgets = false
+		_face.follows_talk = false
+		_skeleton.add_child(_face)
+	if _face != null:
+		_face.mood = &"strain" if body.winding else &"neutral"
 	shock = maxf(shock, strain)
 	for side: float in [1.0, -1.0]:
 		var end := "L" if side > 0.0 else "R"

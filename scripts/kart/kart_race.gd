@@ -30,6 +30,7 @@ class Racer:
 	var to_s := 0.0
 	var sore := 0.0           ## seconds until another hit counts
 	var engine: AudioStreamPlayer3D
+	var dust: CPUParticles3D
 	var place := 0
 
 ## Set before `enter`.
@@ -62,7 +63,9 @@ var _talk_left := 0.0
 const FOR_FUN := 0.86        ## a race for fun, for good: steering alone wins it
 const IT_COUNTS := 0.94      ## for a cousin, before the hop
 const PRACTISED := 0.98      ## for a cousin, once he can hop: his own side's driver
-const HOPELESS := 1.2        ## and the other side's: they have practised, and only Tad can help now
+const HOPELESS := 1.35       ## and the other side's: they have practised, and only Tad can help now
+const NEVER_LET := 1.2       ## times that again while Pip is anywhere near them, so that no good driving gets him past (the user, 2026-12-31)
+const NEAR := 14.0           ## metres in front of him that counts as near
 var tad_home := false        ## there is a Tad at home to have watched
 const NO_SIDE := Color(0.73, 0.70, 0.64)   ## the flag of somebody racing for nobody
 var _charge_fill: ColorRect
@@ -142,8 +145,10 @@ func _add_rivals() -> void:
 		r.engine.bus = _engine.bus
 		r.engine.unit_size = 5.0
 		r.engine.max_distance = 38.0
-		r.engine.volume_db = -9.0
+		r.engine.volume_db = -5.0
 		r.model.add_child(r.engine)
+		r.dust = dust()
+		r.model.add_child(r.dust)
 		r.engine.play(_rng.randf() * 0.4)
 		racers.append(r)
 
@@ -222,7 +227,7 @@ func rival_share() -> float:
 ## should be hopeless): flat out, never easing off for him, on easy too.
 func pace_of(r: Racer, lead: float, easy: bool) -> float:
 	if hopeless_for(r):
-		return float(r.who.get("pace", 1.0)) * HOPELESS
+		return float(r.who.get("pace", 1.0)) * HOPELESS * (NEVER_LET if lead < NEAR else 1.0)
 	return r.driver.pace(lead, easy) * rival_share()
 
 
@@ -267,6 +272,7 @@ func _process(delta: float) -> void:
 		_carry(racers[0])
 	for r: Racer in racers.slice(1):
 		r.engine.pitch_scale = 0.55 + absf(r.body.speed) / KartBody.TOP * 1.05
+		r.dust.emitting = absf(r.body.speed) > 2.0 and r.washing <= 0.0 and not r.body.airborne
 	_talk_left -= delta
 	_talk.modulate.a = clampf(_talk_left * 3.0, 0.0, 1.0)
 
@@ -320,7 +326,8 @@ func _others(dt: float) -> void:
 			_wash(r, dt)
 			continue
 		var lead := r.gone - racers[0].gone
-		r.driver.takes_cut = _would_cut(r, lead)
+		r.driver.takes_cut = _would_cut(r, lead) and not hopeless_for(r)   # no ducking, and no washing, when they mustn't lose
+		r.driver.careful = hopeless_for(r)
 		var h := r.driver.think(dt, _seen_by(r), lead)
 		if r.driver.just_slipped and absf(lead) < 30.0:
 			_remark(r, "slips")
