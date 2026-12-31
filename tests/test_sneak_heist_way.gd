@@ -119,6 +119,37 @@ func test_standing_there() -> void:
 	await _close()
 
 
+func test_the_last_cup() -> void:
+	await _open()
+	_game.open_level(SneakHeistRooms.STUDY, false)
+	var g: Dictionary = _game.guards[0].duplicate()
+	g.who = ""
+	g.cross = false
+	_game.capped = true
+	_game.cups = 0
+	check(not _game._fooled(g, g.at), "with an empty tray, close up, he is seen")
+	g.ta = _game._time + SneakHeist.TA_SECONDS
+	check(_game._fooled(g, g.at), "but not by whoever has just had the last cup")
+	await _close()
+
+
+func test_rolling_between_arrows() -> void:
+	await _open()
+	_game.open_level(SneakHeistRooms.STUDY, false)
+	var dance := SneakWaltz.new(_game)
+	Input.action_press("move_left")
+	dance._read_pushes()
+	Input.action_press("move_up")
+	dance._read_pushes()
+	check(dance._held == [Vector2i.LEFT, Vector2i.UP], "both are held: %s" % [dance._held])
+	Input.action_release("move_left")
+	dance._read_pushes()
+	check(dance._held == [Vector2i.UP], "and letting the first go leaves the second: %s" % [dance._held])
+	Input.action_release("move_up")
+	dance.stop()
+	await _close()
+
+
 func test_a_second_press_keeps_the_ending() -> void:
 	await _open()
 	_game.open_level(SneakHeistRooms.STUDY, false)
@@ -126,7 +157,7 @@ func test_a_second_press_keeps_the_ending() -> void:
 	_game.got_letters()
 	_game._talk()
 	check(_game._state == "won", "a press straight after the letters skipped the ending")
-	_game._clock += SneakHeist.WON_HOLD
+	_game._clock += SneakHeist.WON_HOLD + 0.01   # exactly the hold can come out a hair short of it, in floats
 	_game._talk()
 	check(_game._state != "won", "and a later one starts again")
 	await _close()

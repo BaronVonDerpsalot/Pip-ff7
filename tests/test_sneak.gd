@@ -132,6 +132,31 @@ func test_the_wash_house_again() -> void:
 	await _close()
 
 
+## A toot too small to carry still reaches whoever is outside, and stood in the doorway he can't hold it open.
+func test_the_wash_house_door() -> void:
+	await _open()
+	_game.open_level(2, false)
+	_game._carrier.visible = true
+	_game._busy = true
+	await _game._lock_in(1, true)
+	_game.set_process(false)
+	var far := Vector3(-4.6, 0, 2.6)
+	_game.noise(far, SneakTest.HEAR[FartMoves.Level.TOOT], _game.lights, _game.guards)
+	check(far.distance_to(_game.guards[0].at) > SneakTest.HEAR[FartMoves.Level.TOOT] and _game.guards[0].state == "hear", "a toot in the far corner is heard outside")
+	for i in 900:
+		_game._process(STEP)
+		if _game._door_open:
+			break
+	_game.pip_at = Vector3(0.8, 0, 0.0)   # in the doorway
+	for i in 900:
+		_game._process(STEP)
+		if not _game._door_open:
+			break
+	check(not _game._door_open and _game._locked_in(_game.pip_at), "stood in the doorway, he is nudged in and it shuts")
+	_game.set_process(true)
+	await _close()
+
+
 ## In a doorway he is gone from sight; right beside somebody he isn't, even behind their back.
 func test_hidden_and_beside() -> void:
 	await _open()
