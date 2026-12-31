@@ -24,6 +24,8 @@ The best lines make the player feel seen: a small, familiar human moment, with t
 
 Word pairs that are funny to say, like "burgled church", are seasoning. Use them sparingly, and never as the punchline.
 
+The surest shape so far is one calm sentence with a small situation in it, like "You look like you've been banned from a duck pond and the ducks won't talk about it." Strings of shouted questions mostly come back as maybes, so use few.
+
 Draft at least three times as many as you need, then cut.
 
 ## Cutting
@@ -32,6 +34,7 @@ Bin a line if any of these is true:
 
 - It isn't an insult. A funny observation doesn't count.
 - Pip couldn't know it. He can only use what is in front of him or what he's been told.
+- It gives Pip a past he hasn't got, such as having buried somebody.
 - You can't draw it, or the picture doesn't match the person.
 - You would have to explain it.
 - It is only rhythm: it sounds like a joke, but nothing in it follows.
@@ -71,6 +74,8 @@ They are marked ✓ in the bank, sorted by stallholder. Read those as the exampl
 - "You smile like next door's dog is missing and you've had a big lunch." Understood, but not an insult.
 - "I have met barnacles who got out more." Pip can't know that.
 - "That haircut looks like you got away." Good delivery, unclear joke. The version that passed asks who did it.
+- "We buried a man last week with two teeth exactly like those. Where did you get yours?" Pip hasn't buried anyone.
+- "Watching you think is like watching a cow look for the gate." He didn't understand it at all.
 
 ## Pip and the choices
 

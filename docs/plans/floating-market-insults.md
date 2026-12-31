@@ -6,6 +6,7 @@
 
 **How to read the marks**
 - ✓ is a line the user has passed, with his edits.
+- **Maybe** is his too: he neither kept it nor killed it.
 - ○ is new, and he hasn't judged it.
 - **Cue** means the line only works if the stallholder has just done something, or if the model has the right feature. No cue means it works any time.
 
@@ -73,7 +74,7 @@ Nobody ever settles whether the Haddows were related before the wedding. They do
 
 ## 3. The bank
 
-Five to seven a stall, not eight, because fewer good ones beat padding. The boasts are all new (○). The marks are for the comebacks.
+Five to seven a stall, not eight, because fewer good ones beat padding. The user went through every line here on 31 December. The boasts are all new (○). The marks are for the comebacks.
 
 ### Dolores Gudge, eels
 
@@ -83,10 +84,10 @@ Five to seven a stall, not eight, because fewer good ones beat padding. The boas
 | "I was at all the best weddings this year. Front row." | "I sat next to you at a wedding once. Everyone did." | ✓ | The Haddows |
 | "Go on, say it. I'm a big girl." | "I wouldn't say you're big. I've only seen the front." | ✓ | Florian |
 | "Two high tides a day, and neither one's ever shifted me." | "We get two high tides a day here, madam. One is the moon. The other is your bath." | ✓ | Perpetua |
-| "Everybody in this market knows where I am." | "I asked for directions and they told me to turn left at you." | ○ | Griselda |
-| "I've had my portrait painted, you know." | "Who painted it, madam? And have they finished?" | ○ | The Haddows |
+| "Everybody in this market knows where I am." | "I asked for directions and they told me to turn left at you." | ✓ | Griselda |
+| "I've had my portrait painted, you know." | "Who painted it, madam? And have they finished?" | Maybe | The Haddows |
 
-- **Once she's laughing:** "I haven't finished. There's a lot of you to get through." ○
+- **Once she's laughing:** "I haven't finished. There's a lot of you to get through." ✓
 - **Pip wins:** "Oh, that's GORGEOUS. Say it again, slower, and look at my hips."
 - **Pip loses:** "Is that all? My own mother did better than that, and she liked me."
 - **Pip is polite:** "'Lovely to meet you'? What have I ever done to YOU?"
@@ -98,9 +99,8 @@ Five to seven a stall, not eight, because fewer good ones beat padding. The boas
 | "Two teeth left, and still the best toffee on the water!" | "Two teeth, and you sell toffee. How many did you have when you opened?" | ✓ | Dolores |
 | "The others all went. These two stayed." | "I notice you've kept two, sir. Sentimental reasons?" | ✓ | Perpetua |
 | "People cross the harbour for this smile." | "Your smile, sir, is a burgled church: dark, draughty, and nothing left worth stealing." | ✓ | Mr Quillon |
-| "These aren't even the two I started with." | "We buried a man last week with two teeth exactly like those. Where did you get yours?" | ○ | Griselda |
-| "An apple a day, that's my secret." | "An apple? With those? Do you just hold it in there till it's cider?" | ○ | Florian |
-| "I chew every batch myself." | "You eat like someone's coming back for it." | ○ Cue: he's eating | Dolores |
+| "An apple a day, that's my secret." | "An apple? With those teeth? Do you just hold it in there till it's cider?" | ✓ | Florian |
+| "I chew every batch myself." | "You eat like someone's coming back for it." | Maybe. Cue: he's eating | Dolores |
 
 - **Pip wins:** "Ooh! They BOTH felt that."
 - **Pip loses:** "I've been hurt worse by a toffee apple."
@@ -113,9 +113,8 @@ Five to seven a stall, not eight, because fewer good ones beat padding. The boas
 | "I was selling here before there was a here, dear." | "How old ARE you? Was the sea here? Did you have to wait for it?" | ✓ | Clement |
 | "I carve every face from life. Mostly mine." | "I have seen prettier faces carved into turnips, madam, and those were for frightening children." | ✓ | The Haddows |
 | "I was the beauty of this harbour once." | "I've met prettier barnacles." | ✓ | Dolores |
-| "It's my birthday this week. One of the big ones." | "Your birthday? Did they HAVE days?" | ○ | Clement |
-| "I polish my own spoons. You can see your face in them." | "I've seen better-looking faces in the back of a spoon." | ○ | Florian |
-| "Hush, dear. I'm thinking." | "Watching you think is like watching a cow look for the gate." | ○ Cue: she stops to think | Griselda |
+| "It's my birthday this week. One of the big ones." | "Your birthday? Did they HAVE days?" | Maybe | Clement |
+| "I polish my own spoons. You can see your face in them." | "I've seen better-looking faces in the back of a spoon." | Maybe | Florian |
 
 - **Pip wins:** "Oh, you little SWINE. Have a turnip."
 - **Pip loses:** "I've been insulted by experts, dear, and I've buried most of them."
@@ -127,9 +126,9 @@ Five to seven a stall, not eight, because fewer good ones beat padding. The boas
 |---|---|---|---|
 | "You'll have noticed the nose." | "I said hello to your nose five minutes ago. Nice to meet the rest of you." | ✓ Cue: needs a huge nose on the model | Clement |
 | "Breathe in. Tell me I'm not an occasion." | "I have met drains with a greater sense of occasion." | ✓ | Perpetua |
-| "My own scent. I never take it off." | "What IS that? Is that you? What are you like by THURSDAY?" | ○ | Griselda |
-| "I grew the moustache to set it off." | "Your nose looks like it's trying to sweep up after itself." | ○ Cue: needs the moustache | Florian |
-| "Ah. Ah. AH..." | "Was that a sneeze? Where did it GO? Who's GOT it?" | ○ Cue: he sneezes | Clement |
+| "My own scent. I never take it off." | "What IS that? Is that you? What are you like by THURSDAY?" | Maybe | Griselda |
+| "I grew the moustache to set it off." | "Your nose looks like it's trying to sweep up after itself." | ✓ Cue: needs the moustache | Florian |
+| "Ah. Ah. AH..." | "Was that a sneeze? Where did it GO? Who's GOT it?" | Maybe. Cue: he sneezes | Clement |
 
 - **Pip wins:** "Notes of spite. A long finish. Oh, that's SUPERB."
 - **Pip loses:** "Thin. Watery. I wouldn't put it in a bottle."
@@ -143,7 +142,7 @@ Five to seven a stall, not eight, because fewer good ones beat padding. The boas
 | "Very old family, the Haddows." "Both of us." | "Your family tree, madam, is a stump with a guilty expression." | ✓ | Perpetua |
 | "That's Grandfather, in the frame." "That's everybody, really." | "I've seen your family portrait, sir. One chin, passed around." | ✓ | Mr Quillon |
 | "Finest ears on the water." "We can hear next week." | "Look at those EARS! What do you do when it's windy? Does somebody hold YOU?" | ✓ | Clement |
-| "Mother and Father were just the same." "Inseparable." | "How did your parents meet, sir? Or had they always shared a bedroom?" | ○ | Mr Quillon |
+| "Mother and Father were just the same." "Inseparable." | "How did your parents meet, sir? Or had they always shared a bedroom?" | ✓ | Mr Quillon |
 
 - **Pip wins:** "Oh, he's GOOD." "He's very good, cousin." "Darling." "Darling."
 - **Pip loses:** "Was that it?" "I think that was it, dear."
@@ -161,7 +160,7 @@ Nearly all of his need an animation, so he costs the most to build and shows off
 | "This one's not for everybody." | "You wink like one side of your face is trying to leave." | ✓ Cue: he winks | Mr Quillon |
 | "I've had something done. Guess what." | "Who cut your hair, and did you get a good look at them?" | ✓ | Dolores |
 | "These trousers speak for themselves." | "Those are so tight I know what you had for lunch, and that you rushed it." | ✓ Cue: needs the trousers | Griselda |
-| "The smile comes free." | "You smile like someone's standing on your foot and you owe him money." | ○ Cue: he smiles | The Haddows |
+| "The smile comes free." | "You smile like someone's standing on your foot and you owe him money." | ✓ Cue: he smiles | The Haddows |
 
 - **Once he's laughing:** "You laugh like someone's sat on a goose and decided to see it through." ✓
 - **Pip wins:** "Say it again, and I'll turn round."
@@ -174,9 +173,9 @@ Nearly all of his need an animation, so he costs the most to build and shows off
 |---|---|---|---|
 | "Nothing comes near this stall. Not rats, not gulls." | "Even the gulls won't land on you, and I've seen what they land on." | ✓ | Dolores |
 | "Can you smell something?" | "Is that you or the cheese? Then why's the cheese stood over there?" | ✓ | Clement |
-| "I'll have a wash when there's a reason." | "I've stood downwind of a dead whale, madam, and at least it had an excuse." | ○ | Mr Quillon |
-| "HELLO, my lovely." | "I thought something had died back here. Then you said hello." | ○ Cue: she pops up from under the counter | Florian |
-| "They say I've a beautiful speaking voice." | "Your voice could take the barnacles off a boat, and some of the boat." | ○ | Perpetua |
+| "I'll have a wash when there's a reason." | "I've stood downwind of a dead whale, madam, and at least it had an excuse." | ✓ | Mr Quillon |
+| "HELLO, my lovely." | "I thought something had died back here. Then you said hello." | ✓ Cue: she pops up from under the counter | Florian |
+| "They say I've a beautiful speaking voice." | "Your voice could take the barnacles off a boat, and some of the boat." | ✓ | Perpetua |
 | "Whatever I can't sell, I give to the poor." | "I gave your pie to a beggar, madam. He handed it back, with a pebble, and said things would get better." | ✓ The one rare insult about the goods | The Haddows |
 
 - **The gull:** the first time the gulls line wins, one gull flies over and craps on somebody's head. Once only, and nobody mentions it. (The user's idea.)
@@ -186,10 +185,49 @@ Nearly all of his need an animation, so he costs the most to build and shows off
 
 ### Spares, for any stall
 - "Your mouth looks like a graveyard where most of them got out." ✓ (teeth)
-- "I'd stand you in a field, but I've nothing against the crows." ○
-- "You look like you've been banned from a duck pond and the ducks won't talk about it." ○
-- "You look like you were put together in the dark by two people who weren't speaking." ○
-- "You stand like there's an eel down your trousers and you've reached an agreement." ○
+- "I'd stand you in a field, but I've nothing against the crows." ✓
+- "You look like you've been banned from a duck pond and the ducks won't talk about it." ✓
+- "You look like you were put together in the dark by two people who weren't speaking." ✓
+- "You stand like there's an eel down your trousers and you've reached an agreement." ✓
+
+### Second batch, waiting for the user's verdicts (○)
+He judges these on his phone, one at a time. Once he has, the keepers move into the tables above and the rest go.
+
+| Who | They say | Pip | Cue |
+|---|---|---|---|
+| Dolores | "I do like a nice sit down." | "Your chair caught my eye, madam. I think it wants me to fetch someone." | She has to be sitting |
+| Dolores | "I was a slip of a thing once." | "Really? Which bit?" |  |
+| Dolores | "I'm only stopping till the tide turns." | "I think it's waiting for you to go first, madam." |  |
+| Dolores | "This old shawl? I just threw it on." | "It's a lovely shawl, madam. How is the boat managing without it?" | Needs a big shawl on the model |
+| Clement | "I only smile for customers." | "Your smile looks like a fence that's been through a storm." |  |
+| Clement | "I like to whistle while I work." | "With those teeth, I'm surprised you can stop." |  |
+| Clement | "I brush them morning and night." | "What do you do with the rest of the brush?" |  |
+| Clement | "I bit a thief once." | "How did he know?" |  |
+| Perpetua | "I've hardly changed since I was a girl." | "I'm so sorry. Did nobody say anything?" |  |
+| Perpetua | "They say my face tells a story, dear." | "It does, madam. I think everybody drowns." |  |
+| Perpetua | "This shell's as good as new." | "It's lovely. Is anybody still in there?" |  |
+| Perpetua | "I've buried four husbands." | "Did you check, madam, or were they just pretending?" |  |
+| Perpetua | "I walk the whole market every morning." | "Which morning did you set off?" |  |
+| Mr Quillon | "I can smell a storm coming." | "I expect your nose is already in it." | Needs the huge nose |
+| Mr Quillon | "I follow this nose everywhere." | "I can see you weren't given a choice." | Needs the huge nose |
+| Mr Quillon | "I'm only wearing a dab." | "A dab of what, sir? And has anyone told its family?" |  |
+| The Haddows | "We've never spent a night apart. Not one." | "Not even before you met?" |  |
+| The Haddows | "It was a small wedding. Just family." | "Which side did everybody sit on?" |  |
+| The Haddows | "The children have his ears. And mine." | "It's nice that nobody had to choose." |  |
+| Florian | "I woke up like this." | "Did you try going back to bed?" |  |
+| Florian | "I turn heads, you know." | "I know. I saw which way they turned." |  |
+| Florian | "This coat was made for me." | "Why? What did you do to them?" |  |
+| Griselda | "I've never had one complaint." | "I expect they were holding their breath." |  |
+| Griselda | "I live on my own. I like the quiet." | "Was that your idea, madam, or the neighbours'?" |  |
+| Griselda | "There's a bath out the back." | "That's sad. Does it know you're not coming?" |  |
+| Mortlake | "I have never once been asked to leave." | "Did they just move the market?" |  |
+| Spare | Anything | "You lean like a ladder that nobody trusts." | They have to be leaning on something |
+| Spare | Anything | "You look like you went to a fancy dress party as yourself, and lost." |  |
+| Spare | Anything | "You look like someone's just told you what was in the pie." |  |
+| Spare | Anything | "You stand like someone told you to act natural, and then stayed to watch." |  |
+| Spare | Anything | "You look like you once waved back at someone who wasn't waving at you, and never got over it." |  |
+| Spare | Anything | "You look like you got dressed falling down the stairs, and stopped when you landed." |  |
+| Spare | Anything | "You nod like you stopped listening ages ago and you're hoping it wasn't a question." | They have to be nodding |
 
 ## 4. Pip in three stages
 
@@ -245,7 +283,7 @@ She isn't like the town's other herons. Mr Teeterlow is frightened and Mr Tolliv
 | "This crest has made grown pike weep." | "Who cut your hair, and did you get a good look at them?" | Florian's hair |
 | "You will notice that I have not moved." | "I said hello to your beak five minutes ago. Nice to meet the rest of you." | Mr Quillon's nose |
 | "Look down this beak, little one. My suppers do." | "Your smile, madam, is a burgled church: dark, draughty, and nothing left worth stealing." | Clement's teeth |
-| "I have stood here so long that the barnacles call me Mother." | "I've met prettier barnacles. They must get it from their father." | Perpetua's beauty. The second half is new (○) |
+| "I have stood here so long that the barnacles call me Mother." | "I've met prettier barnacles. They must get it from their father." | Perpetua's beauty. |
 | "No creature has dared to touch me in forty years." | "Even the gulls won't land on you, and I've seen what they land on." | Griselda's gulls |
 
 **While it's going on**
