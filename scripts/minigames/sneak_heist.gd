@@ -840,6 +840,8 @@ func _shots(dir: String) -> void:
 	await _snap(dir, "dance")
 	while _state != "won" and _clock < 90.0:
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	await get_tree().create_timer(0.3).timeout
 	await _snap(dir, "won")
 	get_tree().quit()
