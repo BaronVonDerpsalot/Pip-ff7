@@ -22,7 +22,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | make or change Pip's LoRA training set | `pip-lora.md` |
 | find a bone, axis or weight limit on Pip's rig | `pip-rig.md` (work on a copy) |
 | change or retune the murk fight (nine to keep awake before the push) | `murk-fight.md` |
-| change how the village looks after dark (windows, lamp halos, stars, moon), or add a house model | `night-look.md` |
+| change how the village looks after dark (windows, lamp halos, stars, moon), add a house model, or change Tidesend's night sky | `night-look.md` |
 | change the piano scene after the finale, its song or its notes | `night-piano.md` |
 | polish a cinematic (camera marks, painted stills, crossfade) | `cinematic-polish.md` |
 | change the ending, the album or the credits roll, or where it plays | `ending.md` |
