@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: the plane vanishes",
 	"no": 268,
 	"who": "me",
 	"title": "Tad's plane, louder and fading into the distance",
@@ -18,7 +19,6 @@
 		}
 	},
 	"rev": 2,
-	"new": true,
 	"order": 1,
 	"hint": "the engine is louder and rumbles on for 15 seconds after it has gone over"
 }

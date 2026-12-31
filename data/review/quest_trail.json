@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: the GPS route",
 	"no": 280,
 	"who": "me",
 	"stop": "tad",
@@ -12,7 +13,6 @@
 	"card": "THE-383",
 	"added": "2026-12-30",
 	"order": -57,
-	"new": true,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",

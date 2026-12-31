@@ -154,3 +154,4 @@ the real run and save folder back. Settings and key choices are his own througho
   next place paused: Pip in a T-pose, unable to move, with the list still working and no error logged. `ScreenChanger.go` now drops
   the fight and unpauses, and the list holds the fight still while it is open (`RoadFight.hold`). Anything else that runs while the
   game is paused needs the same. Check: `python3 tools/run_tests.py --probes jump`.
+- 2026-12-31: before filing a note about looks, read `quality` in its `results.json` entry. Low turns off the tilt-shift and drops the smallest stars and the water reflections, and two notes made on Low read as bugs.
