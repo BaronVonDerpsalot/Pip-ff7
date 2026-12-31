@@ -55,6 +55,8 @@ gallery, study. `sneak_heist_rooms.gd` holds them as numbers and says what each 
 - Pictures (either scene): `xvfb-run -a godot --path . --resolution 1280x720 --rendering-method gl_compatibility res://scenes/grey/cypress_sneak.tscn -- --shot=<dir>`
 
 ## Gotchas
+- **Run `only=left_scenes` too** (2026-12-31): it reads every script for loops that wait without checking `is_inside_tree()`, the picture
+  helpers included, and turned main red after the heist's own tests had passed.
 - **Opening each room by hand hides a bad door** (2026-12-31): a landing 0.6 m from the way back sent him straight out again, and the
   autopilot missed it while its test opened every room itself. Let the test walk through.
 - **What the rules do to people must be in `dash_works` too** (2026-12-31): somebody turning to him as he brushed past wasn't, so the autopilot
