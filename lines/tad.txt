@@ -172,6 +172,9 @@ Pip [happy]: I can hold it in for AGES!
 Firefly: Pip, you've stopped steering.
 Pip [worried]: I can't do BOTH!
 Tad: No, sir. It takes a fella's whole attention. So hold it where the road's straight, and let it go before the bend.
+Firefly: He's going to do it on the bend. He's crazy.
+# "Crazy, not stupid" is a nod to the film Speed, asked for by the user (2026-12-31). Don't reword it.
+Pip [happy]: Crazy. Not STUPID.
 
 == dv_tad_seat_again
 Tad: We have discussed the ventilation.
