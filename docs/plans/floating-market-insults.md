@@ -2,6 +2,8 @@
 
 **Draft for the user to cut, 2026-12-31. Nothing here is built or decided.** The game itself is agreed in `tidesend-districts.md`, "Floating Market: the insult game". The tone and the lines marked ✓ come from the user's verdicts on the night of 30 to 31 December.
 
+**To add or judge lines,** use the `market-insults` skill (`.claude/skills/market-insults/SKILL.md`): how a line is made, and what gets one binned.
+
 **How to read the marks**
 - ✓ is a line the user has passed, with his edits.
 - ○ is new, and he hasn't judged it.
