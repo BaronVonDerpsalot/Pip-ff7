@@ -56,8 +56,8 @@ var _auto := false
 var _hint: Label
 var _said: Label
 var _said_t := 0.0
-var joins: Array = []        ## the exits that lead into another district: {exit, and any of TownGround.PASS}. Set before it is in the scene
-var alone := true            ## the scene itself, not a district of tidesend.gd's: it answers --check and --shot
+var joins: Array = []        ## the exits that lead into another district: {exit}. Set before it is in the scene
+var alone := true            ## the scene itself, which answers --check and --shot, not a district of tidesend.gd's, on the one map with open country round it
 var gently := false          ## built a little a frame, unseen, while Pip is next door. Set before it is in the scene
 var slice := 4               ## milliseconds a frame that may take
 var built := false
@@ -69,7 +69,6 @@ var _task := -1              ## something of its being made on another thread
 var _late: Array[Callable] = []   ## solid ground still to lay
 var _tucked: Array[CanvasLayer] = []
 var _edge: StaticBody3D
-var _shut := {}              ## exit -> the wall across its seam while there is nothing beyond
 var _painted: Array[ShaderMaterial] = []
 
 
@@ -113,7 +112,12 @@ func _begin() -> void:
 
 
 func _town() -> TownGround:
-	return TownGround.read(MAP, joins)
+	return TownGround.read(MAP, joins, _corner(MAP))
+
+
+## Where it lies on the one map, if it does.
+func _corner(id: String) -> Vector2:
+	return WildGround.corner(id) if not alone else Vector2.INF
 
 
 func _light() -> void:
@@ -209,48 +213,14 @@ func _edges() -> void:
 	body.collision_layer = TownWalker.EDGE
 	add_child(body)
 	_edge = body
+	if not alone:
+		return   # there is country out there (wilds.gd)
 	for e: Array in [[Vector3.RIGHT, 0.0], [Vector3.LEFT, -ground.size.x], [Vector3.BACK, 0.0], [Vector3.FORWARD, -ground.size.y]]:
-		var ways_out := ground.joins.filter(func(j: Dictionary) -> bool: return (j["out"] as Vector2).is_equal_approx(-Vector2(e[0].x, e[0].z)))
-		if not ways_out.is_empty():
-			_edge_with_gaps(ways_out)
-			continue
 		var shape := CollisionShape3D.new()
 		var plane := WorldBoundaryShape3D.new()
 		plane.plane = Plane(e[0], e[1])
 		shape.shape = plane
 		body.add_child(shape)
-
-
-## The same edge with a way through it: a wall to each side of the gap, one along each bank, and one across the seam until there is
-## somewhere to go.
-func _edge_with_gaps(ways_out: Array) -> void:
-	var out: Vector2 = ways_out[0]["out"]
-	var along: Vector2 = ways_out[0]["along"]
-	var cuts: Array[Vector2] = []
-	for j: Dictionary in ways_out:
-		var mid := (j["at"] as Vector2).dot(along)
-		var half := float(j["half"]) + 0.8
-		cuts.append(Vector2(mid - half, mid + half))
-		var deep := TownGround.MARGIN + 6.0
-		for side: float in [-1.0, 1.0]:
-			_wall((j["at"] as Vector2) + out * deep * 0.5 + along * side * (half + 0.5), out * deep, 1.0)
-		_shut[j["exit"]] = _wall((j["at"] as Vector2) + out * (TownGround.MARGIN + 0.5), along * half * 2.0, 1.0)
-	cuts.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
-	var line: float = (ways_out[0]["at"] as Vector2).dot(out)
-	var from := -400.0
-	for c: Vector2 in cuts + [Vector2(700.0, 700.0)]:
-		_wall(out * (line + 0.5) + along * (from + c.x) * 0.5, along * (c.x - from), 1.0)
-		from = c.y
-
-
-func _wall(mid: Vector2, line: Vector2, thick: float) -> CollisionShape3D:
-	var shape := CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	(shape.shape as BoxShape3D).size = Vector3(line.length(), 80.0, thick)
-	shape.position = Vector3(mid.x, 20.0, mid.y)
-	shape.rotation.y = -line.angle()
-	_edge.add_child(shape)
-	return shape
 
 
 ## What a town with a look of its own does to each piece once it is solid (tidesend_town.gd). Plain grey leaves them as they are.
@@ -1203,11 +1173,6 @@ func water_is(tide: String, level: float) -> void:
 	ground.tide = tide
 	ground.level = level
 	_after_tide()
-
-
-## The seam at `exit` can be walked over, or can't.
-func open_seam(exit: String, on: bool) -> void:
-	(_shut[exit] as CollisionShape3D).set_deferred("disabled", on)
 
 
 ## Free to walk about: he may cross into the next district, and be saved where he stands.

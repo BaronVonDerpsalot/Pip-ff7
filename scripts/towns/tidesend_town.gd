@@ -271,7 +271,7 @@ func _build_water() -> void:
 		still.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(still)
 	_sea = MeshInstance3D.new()
-	_sea.mesh = ground.sea_mesh()
+	_sea.mesh = ground.sea_mesh() if alone else null   # on the one map the sea is the wild's
 	_sea.material_override = m
 	_sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_water.add_child(_sea)
@@ -280,7 +280,7 @@ func _build_water() -> void:
 ## The tide bell, past the Bell Quay road: the whole of Tidesend steers by it.
 func _build_tower() -> void:
 	var quay := ground.pin("xQuay")
-	if quay == Vector2.ZERO:
+	if quay == Vector2.ZERO or not alone:   # there the real one is seen from here, where it really stands
 		return
 	var at := quay + Vector2(26, -6)
 	_houses.stand("bell_tower", "grey", Vector3(at.x, ground.height(at), at.y), 0.5, 1.2)
@@ -309,11 +309,6 @@ func _process(delta: float) -> void:
 
 
 # --- Next door ------------------------------------------------------------------------------------------------------------------------------
-
-## Only the district Pip is in has the open sea round it, and leaves out where its neighbour lies.
-func sea_round(neighbour: Rect2) -> void:
-	_sea.mesh = ground.sea_mesh(neighbour)
-
 
 func _tuck() -> void:
 	super()
@@ -366,6 +361,11 @@ func _sound_spots() -> Array[Dictionary]:
 			for i in range(0, (w["line"] as PackedVector2Array).size(), 4):
 				out.append({"kind": "creaks", "at": w["line"][i], "r": 3.0})
 	return out
+
+
+## Where the tide bell's tower stands, in these metres.
+func _bell_tower() -> Vector2:
+	return ground.pin("xQuay") + Vector2(26, -6) if alone else WildGround.bell() - ground.lies_at
 
 
 ## The bell calls each turn of the tide.

@@ -14,6 +14,8 @@ const HOLES := 4
 
 var holes: Array[Rect2] = [] ## where the districts are, with the ground each draws past its edge: never solid here
 var _stand_ins := {}         ## district -> what is seen of it from far off
+var _wet := {}
+var _wet_by := {}            ## district -> the sheet of water where it lies
 var _solids := {}            ## square -> its shape
 var _skin: ShaderMaterial
 
@@ -49,18 +51,7 @@ func _build() -> void:
 	_paint_ground = ShaderMaterial.new()   # nothing wears it
 	_land = StaticBody3D.new()
 	add_child(_land)
-	for z in range(0, wild._nz - 1, SQUARE):
-		for x in range(0, wild._nx - 1, SQUARE):
-			var made: Array = await _apart(func() -> Array: return [wild.square(Vector2i(x, z), SQUARE, 1), wild.square(Vector2i(x, z), SQUARE, 4)])
-			for k in 2:
-				var mi := _show_mesh(made[k])
-				mi.material_override = _cut_out()
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if k == 0:
-					mi.visibility_range_end = FINE_TO
-				else:
-					mi.visibility_range_begin = FINE_TO
-			await _breath()
+	await _squares(4)
 	_houses = _stand_houses()
 	add_child(_houses)
 	_edges()
@@ -73,9 +64,42 @@ func _build() -> void:
 		var seen := _show_mesh(await _apart(wild.boxes.bind(id)))
 		_stand_ins[id] = seen
 		await _breath()
+	_build_tower()
+	var holes_by := {}
+	for i in holes.size():
+		holes_by[wild.spots.keys()[i]] = holes[i]
+	_wet = await _apart(wild.water_parts.bind(holes_by))
 	_build_water()
 	_after_tide()
 	await _breath()
+	await _squares(1)
+
+
+## All of the ground, a corner every `every` cells: fine near him, a quarter as fine from FINE_TO on.
+func _squares(every: int) -> void:
+	var wild := ground as WildGround
+	for z in range(0, wild._nz - 1, SQUARE):
+		for x in range(0, wild._nx - 1, SQUARE):
+			var mi := _show_mesh(await _apart(wild.square.bind(Vector2i(x, z), SQUARE, every)))
+			mi.material_override = _cut_out()
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if every == 1:
+				mi.visibility_range_end = FINE_TO
+			else:
+				mi.visibility_range_begin = FINE_TO
+			await _breath()
+
+
+## The tide bell, where it really stands. All of Tidesend steers by it, so the haze only takes some of it, however far off he is.
+func _build_tower() -> void:
+	var at := WildGround.bell() - (ground as WildGround).origin
+	var tower := _houses.stand("bell_tower", "grey", Vector3(at.x, ground.height(at), at.y), 0.5, 1.2)
+	var coat := (_houses.paint("grey") as ShaderMaterial).duplicate() as ShaderMaterial
+	coat.shader = Shader.new()
+	coat.shader.code = PlankHouses.FILL.code.replace("render_mode specular_disabled;", "render_mode specular_disabled, fog_disabled;\nuniform vec3 haze : source_color;") \
+			.replace("smoothstep(tide_mark - 0.12, tide_mark, high));", "smoothstep(tide_mark - 0.12, tide_mark, high));\n\tfloat lost = min(1.0 - exp(VERTEX.z * 0.0038), 0.6);\n\tALBEDO *= 1.0 - lost;\n\tEMISSION = haze * lost;")
+	coat.set_shader_parameter("haze", HAZE)
+	_houses.wear(tower, coat)
 
 
 ## Only the end of the world: a district's own edge is no wall any more.
@@ -89,6 +113,39 @@ func _edges() -> void:
 		plane.plane = Plane(e[0], e[1])
 		shape.shape = plane
 		_edge.add_child(shape)
+
+
+## The sea, a sheet for the wild and one for each district, which goes when the district comes with water of its own.
+func _build_water() -> void:
+	_water = MeshInstance3D.new()
+	_water.mesh = _wet.get("")
+	var m := ShaderMaterial.new()
+	m.shader = WATER
+	m.set_shader_parameter("sky_paint", PAINT)
+	m.set_shader_parameter("sun_way", (get_child(0) as DirectionalLight3D).basis.z)
+	_water.material_override = m
+	_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_water)
+	_sea = MeshInstance3D.new()   # on to the haze, all round the baked ground
+	_sea.mesh = ground.sea_mesh()
+	_sea.material_override = m
+	_sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_water.add_child(_sea)
+	for id: String in _wet:
+		if id != "":
+			var sheet := MeshInstance3D.new()
+			sheet.mesh = _wet[id]
+			sheet.material_override = m
+			sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_water.add_child(sheet)
+			_wet_by[id] = sheet
+
+
+## It is the only sea there is, so it stays while Pip is in a district.
+func _tuck() -> void:
+	super()
+	if _sea != null:
+		_sea.visible = true
 
 
 func _build_signs() -> void:
@@ -105,6 +162,8 @@ func standing(ids: Array[String]) -> void:
 	for id: String in _stand_ins:
 		var on := ids.has(id)
 		(_stand_ins[id] as Node3D).visible = not on
+		if _wet_by.has(id):
+			(_wet_by[id] as Node3D).visible = not on
 		if on:
 			var r := ((ground as WildGround).spots[id] as Rect2).grow(TownGround.MARGIN)
 			cut.append(Vector4(r.position.x, r.position.y, r.end.x, r.end.y))

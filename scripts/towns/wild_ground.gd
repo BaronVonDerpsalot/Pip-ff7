@@ -43,6 +43,14 @@ static func corner(id: String) -> Vector2:
 	return Vector2(at[0], at[1]) if at.size() == 2 else Vector2.INF
 
 
+## Where the tide bell's tower stands in the world.
+static func bell() -> Vector2:
+	for p: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/quay.json")) as Dictionary)["pins"]:
+		if p["name"] == "Bell tower":
+			return corner("quay") + Vector2(p["x"], p["y"])
+	return corner("quay")
+
+
 ## How high the baked ground is at `p` in the world: the same two triangles a cell as are drawn.
 static func world_height(p: Vector2) -> float:
 	var b := _bake()
@@ -157,6 +165,10 @@ func lane_at(_p: Vector2) -> float:
 	return -4.0
 
 
+func outside(_p: Vector2) -> bool:
+	return false
+
+
 # --- Drawing it, in squares ----------------------------------------------------------------------------------------------------------
 
 func _colour(y: float, flat: float) -> Color:
@@ -201,6 +213,61 @@ func square(from: Vector2i, side: int, every: int) -> ArrayMesh:
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arrays(v, norm, c, idx))
 	return m
+
+
+## The water, in parts: over the wild itself (""), and over each district, for when that isn't built. Finer along the shores and at a district's edge.
+func water_parts(holes: Dictionary) -> Dictionary:
+	var parts := {}
+	const BIG := 8   # cells
+	for z in range(0, _nz - 1, BIG):
+		for x in range(0, _nx - 1, BIG):
+			_water_quad(Vector2i(x, z), BIG, holes, parts)
+	var out := {}
+	for id: String in parts:
+		out[id] = _wet_mesh(parts[id][0], parts[id][1], parts[id][2])
+	return out
+
+
+func _water_quad(at: Vector2i, side: int, holes: Dictionary, parts: Dictionary) -> void:
+	var box := Rect2(Vector2(at) * cell, Vector2.ONE * side * cell)
+	var of := ""
+	var cut := false
+	for id: String in holes:
+		var r: Rect2 = holes[id]
+		if r.intersects(box):
+			of = id
+			cut = cut or not r.encloses(box)
+	var low := INF
+	var high := -INF
+	for z in range(at.y, mini(at.y + side, _nz - 1) + 1):
+		for x in range(at.x, mini(at.x + side, _nx - 1) + 1):
+			low = minf(low, _height[z * _nx + x])
+			high = maxf(high, _height[z * _nx + x])
+	if low > LEVELS["high"] + 0.05:
+		return
+	if side > 1 and (cut or (side > 2 and high > -2.5)):
+		for k in 4:
+			var from := at + Vector2i(k % 2, k / 2) * (side / 2)
+			if from.x < _nx - 1 and from.y < _nz - 1:
+				_water_quad(from, side / 2, holes, parts)
+		return
+	if not parts.has(of):
+		parts[of] = [PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
+	var part: Array = parts[of]
+	var v: PackedVector3Array = part[0]
+	var uv: PackedVector2Array = part[1]
+	var idx: PackedInt32Array = part[2]
+	var n := v.size()
+	for c: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+		var q := Vector2i(mini(at.x + c.x * side, _nx - 1), mini(at.y + c.y * side, _nz - 1))
+		var y := _height[q.y * _nx + q.x]
+		v.append(Vector3(q.x * cell, 0.0, q.y * cell))
+		uv.append(Vector2(clampf((SHORE - y) / BANK, -8.0, 12.0), y))
+	for k: int in [0, 1, 2, 0, 2, 3]:
+		idx.append(n + k)
+	part[0] = v
+	part[1] = uv
+	part[2] = idx
 
 
 ## The same square to walk on, but for whatever lies in one of `holes`.
@@ -253,3 +320,18 @@ func painted_map(pad: int) -> Image:
 			px[i + 2] = c.b8
 			px[i + 3] = 255
 	return Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, px)
+
+
+## The sea past the edge of the baked ground: four sheets.
+func sea_mesh(_hole := Rect2(), out := 900.0) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for r: Rect2 in [Rect2(-out, -out, size.x + out * 2.0, out), Rect2(-out, size.y, size.x + out * 2.0, out), Rect2(-out, 0, out, size.y), Rect2(size.x, 0, out, size.y)]:
+		var n := v.size()
+		for q: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+			v.append(Vector3(q.x, 0.0, q.y))
+			uv.append(Vector2(12.0, BED))
+		for c: int in [0, 1, 2, 0, 2, 3]:
+			idx.append(n + c)
+	return _wet_mesh(v, uv, idx)

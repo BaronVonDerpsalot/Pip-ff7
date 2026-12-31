@@ -46,7 +46,7 @@ func _map_id() -> String:
 
 
 func _town() -> TownGround:
-	var g := TownGround.read(_map_id(), joins)
+	var g := TownGround.read(_map_id(), joins, _corner(_map_id()))
 	g.earth = _earth()
 	return g
 
@@ -104,7 +104,7 @@ func _raise() -> void:
 
 ## How far up a hill he may go, metres over the road. They look too steep, but going slantwise he could get up anything.
 func _hill_stop() -> float:
-	return 4.0
+	return 4.0 if alone else INF   # with country beyond them, they are only hills
 
 
 func _build_pip() -> void:

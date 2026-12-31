@@ -34,11 +34,8 @@ const RIM := 0.3             ## a pond's bank stands this far over its water, wh
 const RIM_RUN := 6.0         ## and is back to the ground's own height after this many metres
 const STILL_BED := -1.0      ## how deep still water gets under its own surface
 
-## The shape of a way through to the next district (docs/recipes/district-joins.md), for any number a join leaves out. Both districts work
-## the seam out from these alone, so each can be built without the other. `half`: metres from the middle to where the banks start; `rise`: how far the
-## road climbs on its way to the seam; `bank` and `run`: how high the banks are, over how many metres; `keep`: how far to each side the banks go on.
 const HEM: Array[Vector2] = [Vector2(0.12, 0.05), Vector2(0.42, 0.4), Vector2(0.7, 1.0)]   ## how the drawn ground goes down past its edge (_hem)
-const PASS := {"half": 5.0, "rise": 2.4, "bank": 8.0, "run": 3.5, "keep": 16.0}
+const HALF := 5.0            ## metres from the middle of a road out to its sides, past the map's edge
 
 var data: Dictionary
 var size: Vector2
@@ -49,7 +46,7 @@ var ways: Array[Dictionary] = []
 var spaces: Array[Dictionary] = []
 var pins: Array[Dictionary] = []
 var houses: Array[Dictionary] = []   ## {c, w, d, a, h, name}
-var joins: Array[Dictionary] = []    ## the ways through to other districts: PASS, with {exit, at, out, along}
+var joins: Array[Dictionary] = []    ## the ways through to other districts: {exit, half, at, out, along, z}
 var _nx := 0
 var _nz := 0
 var _height := PackedFloat32Array()
@@ -71,15 +68,18 @@ var _gravel := PackedFloat32Array()  ## metres inside a patch; negative off it. 
 var _bins := {}
 
 
-## `through`: the exits that lead into another district here and now, each {exit, and any of PASS}. The rest stop at the map's edge.
-static func read(id: String, through: Array = []) -> TownGround:
+## `through`: the exits that lead into another district here and now, each {exit}. The rest stop at the map's edge.
+## `at`: where its corner is in the world, if it is one of the districts on the one map (WildGround): past its edge it is then the wild's ground.
+static func read(id: String, through: Array = [], at := Vector2.INF) -> TownGround:
 	var g := TownGround.new()
 	g._through = through
+	g.lies_at = at
 	g._take(JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/%s.json" % id)) as Dictionary)
 	return g
 
 
 var _through: Array = []
+var lies_at := Vector2.INF   ## where its corner is in the world, on the one map; INF for a map that stands alone
 
 
 ## Which side of the map each way through is on.
@@ -94,7 +94,7 @@ func _find_joins(d: Dictionary) -> void:
 					if side[0] < near:
 						near = side[0]
 						out = side[1]
-				var j := PASS.merged(t, true)
+				var j := {"half": HALF}.merged(t, true)
 				j["at"] = at + out * near
 				j["out"] = out
 				j["z"] = float(p.get("z", 0.0))   # how high over the town the road is where it leaves the map
@@ -195,20 +195,35 @@ func _bank_up(w: Dictionary) -> void:
 
 
 ## The hills round the map, cut down to a road between two banks. At the seam it is the same whichever side it is seen from.
-func _cut(j: Dictionary) -> void:
-	var half: float = j["half"]
-	var far: float = half + float(j["run"]) + float(j["keep"])
+## Past the map's edge the ground turns into the wild's within MERGE metres, and at the end of what is drawn it is the wild's exactly. A road out
+## runs level across, from the height it leaves the map at.
+func _join_the_wild() -> void:
+	const MERGE := 16.0
+	var roads := joins.filter(func(j: Dictionary) -> bool:
+		return ways.any(func(w: Dictionary) -> bool: return w["kind"] == "street" and minf((w["line"] as PackedVector2Array)[0].distance_to(j["at"]), (w["line"] as PackedVector2Array)[-1].distance_to(j["at"])) < MARGIN + 3.0))
 	for z in _nz:
 		for x in _nx:
-			var d := into(j, Vector2(x - MARGIN, z - MARGIN))
-			if d.x <= 0.0 or d.y >= far:
+			var p := Vector2(x - MARGIN, z - MARGIN)
+			var out := maxf(maxf(-p.x, p.x - size.x), maxf(-p.y, p.y - size.y))
+			if out <= 0.0:
 				continue
 			var i := z * _nx + x
-			var deep := smoothstep(0.0, 8.0, d.x) * (1.0 - smoothstep(far - 12.0, far, d.y))
-			var bank := float(j["bank"]) * smoothstep(half, half + float(j["run"]), d.y)
-			_height[i] = lerpf(_height[i], LAND + lerpf(j["z"], j["rise"], smoothstep(0.0, MARGIN, d.x)) + bank, deep)
-			if deep > 0.3:
-				_water[i] = minf(_water[i], -8.0)
+			var wild := WildGround.world_height(lies_at + p)
+			var y := lerpf(_height[i], wild, smoothstep(0.0, MERGE, out))
+			for j: Dictionary in roads:
+				var d := into(j, p)
+				var near := 1.0 - smoothstep(float(j["half"]), float(j["half"]) + 9.0, d.y)
+				if d.x > 0.0 and near > 0.0:
+					var there := WildGround.world_height(lies_at + (j["at"] as Vector2) + (j["out"] as Vector2) * MARGIN)
+					y = lerpf(y, lerpf(LAND + float(j["z"]), there, d.x / MARGIN), near * (1.0 - smoothstep(MARGIN - 9.0, MARGIN, d.x)))
+			_height[i] = y
+			if out > 1.0:
+				_water[i] = (WildGround.SHORE - y) / BANK
+
+
+## Past its edge, on the one map: the wild's rules hold there.
+func outside(p: Vector2) -> bool:
+	return lies_at != Vector2.INF and (p.x < 0.0 or p.y < 0.0 or p.x > size.x or p.y > size.y)
 
 
 func _take(d: Dictionary) -> void:
@@ -319,8 +334,8 @@ func _take(d: Dictionary) -> void:
 				_bank_up(w)
 	for q in ponds:
 		_fill(q)
-	for j in joins:
-		_cut(j)
+	if lies_at != Vector2.INF:
+		_join_the_wild()
 	for rock in rocks:
 		if rock.sits:
 			var foot := -INF   # over the high side of the slope it stands on
@@ -765,7 +780,7 @@ func stand(p: Vector2, from := INF) -> float:
 
 ## May Pip stand here now? Anywhere on land, and over water only on a way or a space.
 func can_walk(p: Vector2, from := INF) -> bool:
-	if (p.x < 0.3 or p.y < 0.3 or p.x > size.x - 0.3 or p.y > size.y - 0.3) and passing(p).is_empty():
+	if lies_at == Vector2.INF and (p.x < 0.3 or p.y < 0.3 or p.x > size.x - 0.3 or p.y > size.y - 0.3) and passing(p).is_empty():
 		return false
 	if house_at(p, 0.35) >= 0:
 		return false
@@ -786,17 +801,21 @@ func can_walk(p: Vector2, from := INF) -> bool:
 
 ## May he stand on the bare ground here? Not in the water; on bare mud he may, slowly (`soft`).
 func firm(p: Vector2) -> bool:
+	if outside(p):
+		return height(p) > level - PADDLE
 	return water_at(p) < WET or (graded and height(p) > LAND - 0.3) or soft(p) or (sandy(p) and height(p) > level - PADDLE)
 
 
 ## On a beach: sand the tide comes up over and leaves again, firm wherever it isn't too deep.
 func sandy(p: Vector2) -> bool:
+	if outside(p):
+		return height(p) < WildGround.SHORE
 	return not _sand.is_empty() and _read(_sand, p) > 0.0 and water_at(p) >= 0.0
 
 
 ## Mud the tide has left bare, out past where the shore is firm: he can cross it, very slowly.
 func soft(p: Vector2) -> bool:
-	return water_at(p) >= WET and _read(_mud, p) > 0.0 and height(p) > level + 0.02
+	return not outside(p) and water_at(p) >= WET and _read(_mud, p) > 0.0 and height(p) > level + 0.02
 
 
 ## Bare ground too steep to go up, on a map with raised streets.

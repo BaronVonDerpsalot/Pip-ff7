@@ -184,7 +184,7 @@ func _sit() -> void:
 	await folk.play(talk, func(i: int, _t: String) -> void:
 		if i < shots.size():
 			if shots[i] == "tower":   # the bell tower, from over his head
-				var quay := ground.pin("xQuay") + Vector2(26, -6)
+				var quay := _bell_tower()
 				var top := Vector3(quay.x, him.y + 9.0, quay.y)
 				folk.view = [him + ((him - top) * Vector3(1, 0, 1)).normalized() * 5.0 + Vector3.UP * 3.0, top]
 			else:
