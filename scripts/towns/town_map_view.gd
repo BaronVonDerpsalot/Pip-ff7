@@ -7,10 +7,26 @@ const ROAD := Color("f3e8c8")
 const WOOD := Color("c99a5b")
 const EARTH := Color("9b7a4e")
 
+var _model: TownMap3D   ## the full map's land in 3D. None on the corner map, which stays drawn flat
+var _taken: Array[Rect2] = []   ## where the pins and the names already written lie, so the next name can keep clear
+
+
 
 func _ready() -> void:
 	super()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # the children inherit it
+	var of := (data as TownMapData).town
+	if full and is_instance_valid(of):
+		_model = TownMap3D.new(of, (data as TownMapData).ground, size)
+		add_child(_model)
+
+
+## In 3D, everything laid on the map goes where the camera sees that spot.
+func to_screen(w: Vector2) -> Vector2:
+	if _model == null:
+		return super(w)
+	_model.look(centre, px_per_m, turn)
+	return _model.screen(w)
 
 
 func _plant() -> void:
@@ -19,6 +35,10 @@ func _plant() -> void:
 
 func _draw_ink(on: CanvasItem, spare: float) -> void:
 	var town := data as TownMapData
+	if _model != null:
+		_model.look(centre, px_per_m, turn)
+		_draw_marks(on)
+		return
 	var pad := Vector2.ONE * TownMapData.PAD
 	var corners := [-pad, Vector2(town.bounds.size.x + pad.x, -pad.y), town.bounds.size + pad, Vector2(-pad.x, town.bounds.size.y + pad.y)]
 	var at := PackedVector2Array()
@@ -58,13 +78,25 @@ func _draw_ink(on: CanvasItem, spare: float) -> void:
 			roof.append(to_screen(c + q.rotated(-float(house["a"]))))
 		on.draw_colored_polygon(roof, Color("b8694a"))
 		on.draw_polyline(_closed(roof), INK, 1.2, true)
+	_draw_marks(on)
+
+
+## Ways out and places, the same on the flat map and the 3D one.
+func _draw_marks(on: CanvasItem) -> void:
+	var town := data as TownMapData
+	_taken.clear()
+	if _model != null:   # every pin first, so no name is written over one
+		var spots: Array = town.places.duplicate()
+		spots.append_array(town.people())
+		for p: Dictionary in spots:
+			_taken.append(Rect2(to_screen(p["pos"]) - Vector2.ONE * 7.0, Vector2.ONE * 14.0))
 	for g: Dictionary in town.gates:
 		_gate_icon(on, to_screen(g["pos"]), false)
 	var font := get_theme_default_font()
 	for p: Dictionary in town.places:
 		_place_icon(on, to_screen(p["pos"]), "door")
 		if full:
-			_text_centred(on, font, String(p["name"]), to_screen(p["pos"]) + Vector2(0, -16), 18, INK)
+			_name(on, font, String(p["name"]), to_screen(p["pos"]), -16.0, 18, INK)
 
 
 ## The trail, with the stretch that is a boat ride drawn as water rather than a path to walk, and the waypoint he set at the end of it.
@@ -110,7 +142,33 @@ func _draw_people() -> void:
 		draw_circle(at, 6.0 if full else 4.0, Color("2f8f6b"))
 		draw_arc(at, 6.0 if full else 4.0, 0.0, TAU, 14, INK, 1.4)
 		if full:
-			_text_centred(self, font, String(who["name"]), at + Vector2(0, 17), 19, Color("14523c"))
+			_name(self, font, String(who["name"]), at, 17.0, 19, Color("14523c"))
+
+
+## A name by its pin, `off` pixels under it (over it when negative). On the 3D map, where the camera crowds the near side of
+## town together, a name that would land on another moves to the other side of its pin, or further out.
+func _name(on: CanvasItem, font: Font, text: String, pin: Vector2, off: float, font_size: int, colour: Color) -> void:
+	var at := pin + Vector2(0, off)
+	if _model != null:
+		var box := Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 4.0, font_size)
+		var aside := box.x * 0.5 + 10.0
+		for way: Vector2 in [Vector2(0, off), Vector2(0, -off), Vector2(aside, 0), Vector2(-aside, 0), Vector2(0, off * 2.2),
+				Vector2(0, -off * 2.2), Vector2(aside, off), Vector2(-aside, off), Vector2(0, off * 3.4), Vector2(0, -off * 3.4)]:
+			var rect := Rect2(pin + way - box * 0.5, box)
+			if not _taken.any(func(r: Rect2) -> bool: return r.intersects(rect)):
+				at = pin + way
+				break
+		_taken.append(Rect2(at - box * 0.5, box))
+	_text_centred(on, font, text, at, font_size, colour)
+
+
+## On the 3D map the key needs paper of its own to be read against.
+func _legend(font: Font) -> void:
+	if _model != null:
+		var strip := Rect2(36.0, size.y - 56.0, 706.0, 44.0)
+		draw_rect(strip, Color(PAPER, 0.92))
+		draw_rect(strip, Color(INK, 0.7), false, 2.0)
+	super(font)
 
 
 ## On a turned map the arrow still shows which way Pip faces, which is no longer always up: the map turns with the camera.
