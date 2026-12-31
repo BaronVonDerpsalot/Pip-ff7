@@ -1,9 +1,0 @@
-{
-	"no": 277,
-	"who": "me",
-	"stop": "menus",
-	"title": "Black buttons on the Nintendo / 8BitDo pad",
-	"look": ["With your 8BitDo plugged in, open the pause menu and look at the buttons at the bottom right.", "Black buttons: X in pink, Y in lilac, A in green, B in red. Do the colours match yours?"],
-	"card": "THE-408", "added": "2026-12-30", "order": 1, "new": true,
-	"jump": {"scene": "res://scenes/grey/tidesend.tscn", "district": "strand_road", "at": [56, 38], "heading": 1.91, "flags": {"firefly_joined": true}}
-}
