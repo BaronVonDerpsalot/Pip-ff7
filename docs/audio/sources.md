@@ -14,6 +14,7 @@ from each sound's high-quality MP3 preview, saved as `<id>.mp3`. A copy of those
 | `skim/throw.ogg` | [427979](https://freesound.org/s/427979/) Short Whoosh, 13x | Kinoton |
 | `places/fountain.ogg` | [817164](https://freesound.org/s/817164/) Water Fountain | craigsmith |
 | `places/trickle.ogg` | [677582](https://freesound.org/s/677582/) Brook falls into water | AugustSandberg |
+| `town/tide_rush.ogg` | [677582](https://freesound.org/s/677582/) Brook falls into water, layered with itself slowed | AugustSandberg |
 | `places/steam.ogg` | [675575](https://freesound.org/s/675575/) Steam or air hissing | craigsmith |
 | `places/reeds.ogg` | [795323](https://freesound.org/s/795323/) wind in the reeds | Garuda1982 |
 | `places/leaves.ogg` | [865353](https://freesound.org/s/865353/) Wind in Tree Leaves | Valerie-Vivegnis |

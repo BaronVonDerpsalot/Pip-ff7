@@ -559,7 +559,7 @@ func _flood() -> void:
 	await _throw("flood")
 	flooded = true
 	_water_goes(-0.6, "high", 7.0)
-	_play("res://assets/audio/rooms/rain.ogg", 0.7, 2.0)
+	_sea_comes_in()
 	var boat := _boat.position
 	_look(boat + Vector3(7.0, 3.2, 7.5), boat + Vector3(0, 0.8, 0))
 	var oakes: Dictionary = folk.who("oakes")
@@ -1082,6 +1082,18 @@ func _play(file: String, pitch := 1.0, db := 0.0) -> void:
 	_sound.pitch_scale = pitch
 	_sound.volume_db = db
 	_sound.play()
+
+
+## The sea's own player, so that nothing said or knocked while it comes in can cut it off. It fades up and away by itself.
+func _sea_comes_in() -> void:
+	if folk.quick:
+		return
+	var sea := AudioStreamPlayer.new()
+	sea.stream = preload("res://assets/audio/town/tide_rush.ogg")
+	sea.bus = GameSettings.bus("Effects")
+	sea.finished.connect(sea.queue_free)
+	add_child(sea)
+	sea.play()
 
 
 ## The water sets off from `from` or beyond, whatever a race has left it at, so that there is always something to see.

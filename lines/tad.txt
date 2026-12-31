@@ -273,7 +273,7 @@ Pip [happy]: It's got a view.
 
 == dv_tad_fetches
 # Straight after dv_tad_whose_side, once the cousins have gone in.
-Tad: Well, hi there! How are you doin' this fine mornin'?
+Tad: Well, hi there! How are you doin' this fine evenin'?
 Pip [happy]: I'm resting my eyes!
 Tad: So I see. I've finished that shelf. Would you care to come and look at it?
 Pip [happy]: Is it a good shelf?

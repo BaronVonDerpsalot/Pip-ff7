@@ -1,6 +1,7 @@
 class_name WashingGame
 extends Node3D
-## Get the Washing In (THE-368): a washing line on every floor of the Leaning Fifteen, one stair, and the tide coming up from the bottom. Pip runs along
+## Get the Washing In (THE-368): a washing line on every floor of the Leaning Fifteen, one stair, and the tide coming in: it floods the street, and a
+## wave runs up the building for each floor's washing in turn, lowest first. The town stays where it is (THE-434). Pip runs along
 ## to grab what hangs there, and a fart gives him a push. Played on the building itself, from the side, with the street cleared (DivideQuest owns it).
 
 signal over(got: int, of: int)       ## `got` is -1 when he left before the end
@@ -13,7 +14,9 @@ const PUSH := 7.5                    ## with a fart behind him
 const PUSH_TIME := 0.55
 const REST := 2.2                    ## seconds before the next push
 const REACH := 0.55
-const TAKEN_AT: Array[float] = [7.5, 13.5, 19.5, 25.5, 31.5]   ## seconds until the water has each floor's washing
+const TAKEN_AT: Array[float] = [13.0, 23.0, 33.0, 43.0, 53.0]   ## seconds until a wave has each floor's washing
+const BUILDS := 3.0                  ## seconds a wave is seen coming
+const FALLS := 0.9                   ## and going back down
 const EASY := 1.4                    ## times as long, in easy mode
 const LEFT_END: Array[float] = [-1.9, -3.9, -3.9, -2.4, -2.8]  ## a bath on the fourth floor and a telescope on the fifth
 const HANGS := 1.95                  ## the line, over the boards
@@ -49,6 +52,7 @@ var _bell := AudioStreamPlayer.new()
 var _eye_y := -1.0
 var _firefly: Node3D
 var _sea := MeshInstance3D.new()    ## the town's own water has a hole in it wherever there is land
+var _waves: Array[MeshInstance3D] = []  ## one a floor, out of sight till it is its turn
 var _leave: CanvasLayer
 var _done := false
 
@@ -171,6 +175,73 @@ void fragment() {
 	_firefly = DriftLight.glow(3.0, Color("ffcf70"))   # flying beside him, so that he can be found in all that wood
 	add_child(_firefly)
 	_sea.position = _node.global_transform * Vector3(0, water(), 0)
+	_make_the_waves()
+
+
+## A hump of water as long as each floor's line, which swells up the front of the building.
+func _make_the_waves() -> void:
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = """shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
+varying vec2 at;
+varying float high;
+void vertex() {
+	at = UV;
+	float hump = pow(sin(UV.y * PI), 1.5) * smoothstep(0.0, 0.22, UV.x) * smoothstep(1.0, 0.78, UV.x);
+	high = hump;
+	float tall = max(length(MODEL_MATRIX[1].xyz), 0.6);   // the sheet is stretched to its height: the ripples stay their own size
+	float chop = 0.14 * sin(UV.x * 23.0 + TIME * 5.0) + 0.07 * sin(UV.x * 51.0 - TIME * 8.0);
+	VERTEX.y += hump * (1.0 + chop / tall);
+}
+void fragment() {
+	float foam = smoothstep(0.93, 0.995, high + 0.035 * sin(at.x * 61.0 + TIME * 4.0) + 0.02 * sin(at.x * 147.0 - TIME * 3.0));
+	ALBEDO = mix(vec3(0.20, 0.36, 0.35), vec3(0.90, 0.94, 0.87), foam);
+	ALPHA = mix(0.5, 0.85, foam) * smoothstep(0.0, 0.1, high);
+}
+"""
+	for f in FLOORS:
+		var left := LEFT_END[f] - 0.6
+		var right: float = decks[f][0].x
+		var sheet := PlaneMesh.new()
+		sheet.size = Vector2(right - left, 1.6)
+		sheet.subdivide_width = 60
+		sheet.subdivide_depth = 16
+		var wave := MeshInstance3D.new()
+		wave.mesh = sheet
+		wave.material_override = m
+		wave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wave.custom_aabb = AABB(Vector3(-20, -1, -2), Vector3(40, 30, 4))
+		wave.visible = false
+		add_child(wave)
+		wave.global_transform = _node.global_transform * Transform3D(Basis.IDENTITY, Vector3((left + right) * 0.5, water(), decks[f][0].z + OUT + 0.55))
+		_waves.append(wave)
+
+
+## How far up its floor a wave is, 0 to 1.
+func swell(f: int) -> float:
+	var t := clock / slack() - TAKEN_AT[f]
+	if t < -BUILDS or t > FALLS:
+		return 0.0
+	if t > 0.0:
+		return 1.0 - t / FALLS
+	var u := 1.0 + t / BUILDS
+	return 0.35 * u + 0.65 * u * u * u * u   # it gathers, and then it goes for it
+
+
+func _show_waves() -> void:
+	var sea := water()
+	for f in FLOORS:
+		var h := swell(f)
+		var wave := _waves[f]
+		wave.visible = h > 0.0
+		if not wave.visible:
+			continue
+		var top: float = maxf(decks[f][0].y, decks[f][1].y) + HANGS - 0.45   # to the washing's middle
+		var at := _node.global_transform.affine_inverse() * wave.global_position
+		at.y = sea
+		wave.global_position = _node.global_transform * at
+		wave.scale.y = maxf(0.01, (top - sea) * h)
 
 
 func _build_words() -> void:
@@ -195,18 +266,10 @@ func slack() -> float:
 	return EASY if MinigameAssist.easy() else 1.0
 
 
-## How high the water is, in the building's own metres: at each floor's washing when its time is up.
+## How high the sea stands, in the building's own metres: the street floods as the tide comes in, and no further.
 func water() -> float:
-	var t := clock / slack()
-	var from := -0.4
-	var began := 0.0
-	for f in FLOORS:
-		var to: float = maxf(decks[f][0].y, decks[f][1].y) + 0.75
-		if t < TAKEN_AT[f]:
-			return lerpf(from, to, (t - began) / (TAKEN_AT[f] - began))
-		from = to
-		began = TAKEN_AT[f]
-	return from
+	var top: float = minf(decks[0][0].y, decks[0][1].y) - 0.3
+	return lerpf(-0.4, maxf(top, -0.4), clampf(clock / slack() / TAKEN_AT[FLOORS - 1], 0.0, 1.0))
 
 
 func _physics_process(delta: float) -> void:
@@ -308,22 +371,16 @@ func _grab() -> void:
 
 
 func _tide_takes() -> void:
-	var y := water()
 	var gone := false
 	for w: Dictionary in washing.duplicate():
-		if y >= _spot(w["floor"], w["x"]).y + 0.74:
+		if clock / slack() >= TAKEN_AT[w["floor"]]:
 			washing.erase(w)
 			lost += 1
 			gone = true
 			_fly_off(w["node"], Vector3(-1.5 + 0.8 * (lost % 5), 0.2, 6.0), 2.4)
 	if gone:
+		_tell()
 		_play("res://assets/audio/skim/plop.ogg", 0.6)
-	if _at().y + 0.45 < y and floor_at < FLOORS - 1:   # up he goes with it
-		if _climb < 0.0:
-			_play("res://assets/audio/skim/skip_1.ogg", 0.8)
-			x = decks[floor_at][0].x
-			_take(true)
-		_up = true
 	if washing.is_empty():
 		_done = true
 
@@ -369,6 +426,7 @@ func _show(delta: float) -> void:
 	for w in washing:
 		(w["node"] as Node3D).rotation.x = 0.10 * sin(t * 2.0 + float(w["x"]))
 	_sea.position.y = (_node.global_transform * Vector3(0, water(), 0)).y + 0.05 * sin(t * 2.2)
+	_show_waves()
 	_frame()
 
 
