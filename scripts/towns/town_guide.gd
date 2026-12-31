@@ -1,21 +1,19 @@
 class_name TownGuide
 extends Node3D
 ## Where to go in a town of Tidesend (29 Dec review): a gold mark over whoever or whatever the quest wants next, the same mark on the minimap and map, a
-## dotted trail to it along the streets, a small gold arrow ahead of Pip while that mark is out of the picture, and, for something he has to find, Firefly's glow running hotter and colder: the
-## mark only gets him close. It also names the story's people on the map, so they can be found. The town says what is wanted (`quest.targets()`, the same
+## dotted trail to it (TownTrail, which also has the small gold arrow ahead of Pip), and, for something he has to find, Firefly's glow running hotter and colder from
+## HOT_FROM metres off: the mark only gets him close. It also names the story's people on the map, so they can be found. The town says what is wanted (`quest.targets()`, the same
 ## steps as its strip); how-to: docs/recipes/divide-quest.md.
 
 const NEAR_ENOUGH := 16.0     ## metres: from here the mark for a hidden thing goes, and Firefly takes over
 const ON_IT := 2.0            ## where she is at her hottest
+const HOT_FROM := 45.0        ## and how far off she starts to warm at all
+const TREND := 2.0            ## metres nearer or further before the strip says so
+## What she reads at, from the least heat of each.
+const WARMTH: Array[Array] = [[0.0, "cold"], [0.15, "chilly"], [0.3, "warm"], [0.5, "warmer"], [0.7, "hot"], [0.88, "white hot!"]]
 const ROUGH := 8.0            ## how far off the thing itself a hidden thing's mark stands
-const ARROW_AHEAD := 2.4
-const ARROW_LIFT := 0.3
 const KINDS := {"give": 0, "step": 1, "item": 2, "talk": 3, "trouble": 4}
 const RANGE_SIDE := 32.0      ## metres: how far off the marks of quests he isn't following show
-const LOOK_ALONG := 7.0       ## the arrow points this far along the trail
-const OFF_TRAIL := 5.0        ## he has left it: find him another
-const BLOCK := 8.0            ## metres of town looked over for rails at once
-const WORK_MS := 0.8          ## a frame, on knowing the ways
 ## Who the map names: the story's people, wherever they are just now.
 const PEOPLE := {"tad": "Tad", "archduke": "The Archduke", "duchess": "The Duchess", "tolliver": "Mr Tolliver", "nettle": "Nettle",
 		"dilly": "Dilly", "posy": "Posy", "biff": "Biff", "tuck": "Mrs Tuck", "cuthbert": "Cuthbert", "wilf": "Wilf", "enid": "Enid"}
@@ -27,17 +25,10 @@ var markers: Array[Dictionary] = []   ## for the map: {pos (Vector2), kind, ques
 var people: Array[Dictionary] = []    ## for the map: {pos (Vector2), name}
 var heat := -1.0                      ## how close the hidden thing is, 0 to 1; under 0 when he isn't hunting
 
-var trail := PackedVector2Array()     ## for the map: the way to go, from Pip
-
-var _paths: TownPaths
-var _ray := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO, TownWalker.RAILS | TownWalker.EDGE)
-var _box := PhysicsShapeQueryParameters3D.new()
-var _railed := {}                     ## block of the town -> has it any rails?
-var _trail_to := Vector3.INF
-var _trail_made := -1
 var _marks: Array[MeshInstance3D] = []
-var _arrow: MeshInstance3D
 var _goal := Vector3.INF
+var _hunted := -1.0                   ## metres to the hidden thing when the trend was last read
+var _trend := ""
 var _tick := 0.0
 var _shown: Array[Dictionary] = []
 
@@ -47,12 +38,11 @@ func _init(for_town: Node3D, with_folk: DivideFolk, with_quest: DivideQuest) -> 
 	folk = with_folk
 	quest = with_quest
 	name = "TownGuide"
-	_paths = TownPaths.new(town.get("ground"))
-	_paths.barred = barred
-	var block := BoxShape3D.new()
-	block.size = Vector3(BLOCK + 3.0, 40.0, BLOCK + 3.0)
-	_box.shape = block
-	_box.collision_mask = _ray.collision_mask
+
+
+## The trail and arrow, which the district's map made (TownMapHud). Null in a district with no map.
+func way() -> TownTrail:
+	return town.get("way") as TownTrail
 
 
 func _ready() -> void:
@@ -69,17 +59,6 @@ func _ready() -> void:
 		mi.visible = false
 		add_child(mi)
 		_marks.append(mi)
-	_arrow = MeshInstance3D.new()
-	_arrow.mesh = QuestGuide._arrow_mesh()
-	var am := StandardMaterial3D.new()
-	am.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	am.vertex_color_use_as_albedo = true
-	am.vertex_color_is_srgb = true
-	am.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_arrow.material_override = am
-	_arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_arrow.visible = false
-	add_child(_arrow)
 
 
 func _exit_tree() -> void:
@@ -108,15 +87,9 @@ func what_to_do(id: String) -> String:
 func lines() -> Dictionary:
 	var id := following()
 	var where := words()
-	if where == "" and _goal != Vector3.INF:
-		var pip: Vector3 = (town.get("pip") as Node3D).position
-		var far := 0.0
-		for i in trail.size() - 1:
-			far += trail[i].distance_to(trail[i + 1])
-		if trail.is_empty():
-			far = Vector2(_goal.x - pip.x, _goal.z - pip.z).length()
-		far = roundf(far / 5.0) * 5.0
-		where = "here" if far < 10.0 else "%d m" % int(far)
+	var trail_ := way()
+	if where == "" and _goal != Vector3.INF and trail_ != null:
+		where = trail_.how_far(_goal)
 	var others: Array[String] = []
 	for other in QuestLog.active_in(DivideQuest.KEY):
 		if other != id and others.size() < QuestStrip.MORE:
@@ -141,7 +114,11 @@ static func rough(at: Vector3, id: String) -> Vector3:
 func words() -> String:
 	if heat < 0.0:
 		return ""
-	return "Firefly glows " + ("cold" if heat < 0.3 else "warm" if heat < 0.6 else "hot" if heat < 0.85 else "white hot!")
+	var said := ""
+	for step: Array in WARMTH:
+		if heat >= float(step[0]):
+			said = step[1]
+	return "Firefly glows " + said + _trend
 
 
 func _busy() -> bool:
@@ -156,6 +133,7 @@ func refresh() -> void:
 	heat = -1.0
 	_goal = Vector3.INF
 	var best := INF
+	var hunted := INF
 	var id := following()
 	var wanted := quest.targets()
 	for t in folk.trouble.marks(pip):
@@ -167,9 +145,10 @@ func refresh() -> void:
 		var shown := t.duplicate()
 		shown["main"] = id != "" and t["quest"] == id
 		if t.get("hunt", false):
+			if shown["main"] and d < HOT_FROM:
+				heat = maxf(heat, pow(clampf((HOT_FROM - d) / (HOT_FROM - ON_IT), 0.0, 1.0), 1.4))   # the last few metres change her most
+				hunted = minf(hunted, d)
 			if d < NEAR_ENOUGH:
-				if shown["main"]:
-					heat = maxf(heat, clampf((NEAR_ENOUGH - d) / (NEAR_ENOUGH - ON_IT), 0.0, 1.0))
 				continue
 			shown["at"] = rough(at, t["id"])
 			d = pip.distance_to(shown["at"])
@@ -188,7 +167,9 @@ func refresh() -> void:
 		var text := "Tad's garage" if q == "" else "" if told.has(q) else what_to_do(q)
 		told[q] = true
 		markers.append({"pos": Vector2(at.x, at.z), "kind": t["kind"], "quest": q, "target": t["id"], "text": text, "district": "divide"})
-	_find_trail(pip)
+	_read_trend(hunted)
+	if way() != null:
+		way().quest_goal = _goal
 	people = []
 	for person: String in PEOPLE:
 		var n := folk.who(person)
@@ -198,52 +179,17 @@ func refresh() -> void:
 		people.append({"pos": Vector2(p.x, p.z), "name": PEOPLE[person]})
 
 
-## A handrail or a fence between two spots, as wide as he is and at the height of his middle. The plan the trail is made from has none of them.
-## Most of a town has none either, so each block of it is asked once whether it is worth looking.
-func barred(a: Vector3, b: Vector3) -> bool:
-	var space := (town as Node3D).get_world_3d().direct_space_state
-	var at := (town as Node3D).global_transform
-	var block := Vector3i(floori(a.x / BLOCK), floori(a.z / BLOCK), int((town.get("ground") as TownGround).freed))
-	if not _railed.has(block):
-		_box.transform = at * Transform3D(Basis.IDENTITY, Vector3((block.x + 0.5) * BLOCK, 10.0, (block.y + 0.5) * BLOCK))
-		_railed[block] = not space.intersect_shape(_box, 1).is_empty()
-	if not _railed[block]:
-		return false
-	var side := Vector3(a.z - b.z, 0, b.x - a.x).normalized() * TownWalker.WIDE
-	for s: float in [-1.0, 1.0]:
-		_ray.from = at * (a + Vector3.UP * 0.75 + side * s)
-		_ray.to = at * (b + Vector3.UP * 0.75 + side * s)
-		if not space.intersect_ray(_ray).is_empty():
-			return true
-	return false
-
-
-## The way to the goal, from where he is now. It is only looked for again when he has left it, or it leads to the wrong place.
-func _find_trail(pip: Vector3) -> void:
-	if _goal == Vector3.INF:
-		trail = PackedVector2Array()
-		_trail_to = Vector3.INF
+## Is he getting nearer the hidden thing or further off? It holds its answer until he has moved enough to tell.
+func _read_trend(d: float) -> void:
+	if d == INF:
+		_hunted = -1.0
+		_trend = ""
 		return
-	var here := Vector2(pip.x, pip.z)
-	if _trail_to.distance_to(_goal) < 3.0 and _trail_made == _paths.made and not trail.is_empty():
-		var near := 0
-		var off := INF
-		for i in mini(trail.size() - 1, 12):
-			var d := Geometry2D.get_closest_point_to_segment(here, trail[i], trail[i + 1]).distance_to(here)
-			if d <= off:
-				off = d
-				near = i
-		if off < OFF_TRAIL:
-			trail = trail.slice(near)   # what is behind him goes
-			trail[0] = here
-			return
-	elif _trail_to.distance_to(_goal) < 3.0 and _trail_made == _paths.made:
-		return   # there was none, and there still isn't
-	trail = _paths.route(pip, _goal)
-	if not trail.is_empty():
-		trail[0] = here
-	_trail_to = _goal
-	_trail_made = _paths.made
+	if _hunted < 0.0:
+		_hunted = d
+	elif absf(d - _hunted) >= TREND:
+		_trend = ", getting warmer" if d < _hunted else ", going cold"
+		_hunted = d
 
 
 func _process(delta: float) -> void:
@@ -252,13 +198,11 @@ func _process(delta: float) -> void:
 			QuestNudge.here = Callable()
 	else:
 		QuestNudge.here = _now
-		_paths.work(WORK_MS)
 	_tick -= delta
 	if _tick <= 0.0:
 		_tick = 0.25
 		refresh()
 	var hide := _busy()
-	var cam := town.get("cam") as Camera3D
 	for i in _marks.size():
 		var mi := _marks[i]
 		mi.visible = not hide and i < _shown.size() and (_shown[i]["main"] or float(_shown[i]["far"]) < RANGE_SIDE)
@@ -271,41 +215,16 @@ func _process(delta: float) -> void:
 		mi.set_instance_shader_parameter("world_size", 1.25 if t["main"] else 0.85)
 		mi.set_instance_shader_parameter("strength", 1.0)
 	_glow(hide)
-	_place_arrow(cam, hide)
 
 
-## Cold and blue and slow far off, red and quick on top of it.
+## Small, blue and slow far off; big, red and quick on top of it (Firefly3D does the colour and the beat).
 func _glow(hide: bool) -> void:
 	var f := folk.firefly
 	f.heat = -1.0 if hide else heat
 	if f.heat >= 0.0:
-		f.glow = lerpf(FireflyFollower.GLOW_REST * 0.7, FireflyFollower.GLOW_FLARE, heat)
+		f.glow = lerpf(FireflyFollower.GLOW_REST * 0.5, FireflyFollower.GLOW_FLARE, heat)
 	elif not hide:
 		f.glow = FireflyFollower.GLOW_REST
-
-
-func _place_arrow(cam: Camera3D, hide: bool) -> void:
-	_arrow.visible = false
-	var pip := town.get("pip") as Node3D
-	if hide or cam == null or _goal == Vector3.INF:
-		return
-	var to := Vector2(_goal.x - pip.position.x, _goal.z - pip.position.z)
-	if to.length() < 5.0 or (to.length() < 40.0 and cam.is_position_in_frustum(town.to_global(_goal + Vector3.UP * 2.0))):
-		return
-	var left := LOOK_ALONG
-	for i in trail.size() - 1:   # round the houses, not through them
-		var long := trail[i].distance_to(trail[i + 1])
-		if long >= left or i == trail.size() - 2:
-			to = trail[i].lerp(trail[i + 1], minf(left / maxf(long, 0.01), 1.0)) - Vector2(pip.position.x, pip.position.z)
-			break
-		left -= long
-	if to.length() < 0.5:
-		return
-	var dir := to.normalized()
-	_arrow.rotation.y = lerp_angle(_arrow.rotation.y, atan2(dir.x, dir.y), minf(1.0, get_process_delta_time() * 6.0))
-	var ahead := Vector2(sin(_arrow.rotation.y), cos(_arrow.rotation.y)) * (ARROW_AHEAD + 0.12 * sin(Time.get_ticks_msec() * 0.004))
-	_arrow.position = Vector3(pip.position.x + ahead.x, pip.position.y + ARROW_LIFT, pip.position.z + ahead.y)
-	_arrow.visible = true
 
 
 # --- Checking it --------------------------------------------------------------------------------------------------------------------------
@@ -313,6 +232,7 @@ func _place_arrow(cam: Camera3D, hide: bool) -> void:
 ## The trail at every tide, to places a player has to go, and which quest is followed. `ok`: (good, what).
 func check(ok: Callable) -> void:
 	var ground: TownGround = town.get("ground")
+	var _paths := way().paths
 	var from := Vector3(30, TownGround.LAND, 222)
 	var spots := {"the winch house": Vector3(108.6, 1.45, 197.1), "Tolliver": folk.who("tolliver")["pos"], "Nettle": folk.who("nettle")["pos"], "the Duchess": folk.who("duchess")["pos"], "Cuthbert": folk.who("cuthbert")["pos"]}
 	for tide: String in ["mid", "low", "high"]:
@@ -323,7 +243,7 @@ func check(ok: Callable) -> void:
 		_paths._key = []
 		while _paths.made == made and frames < 20000:
 			var t := Time.get_ticks_usec()
-			_paths.work(WORK_MS)
+			_paths.work(TownTrail.WORK_MS)
 			took += Time.get_ticks_usec() - t
 			frames += 1
 		var lost := PackedStringArray()

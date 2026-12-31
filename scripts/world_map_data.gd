@@ -68,6 +68,11 @@ func make_view() -> WorldMapView:
 	return WorldMapView.new()
 
 
+## The full map that goes with that view.
+func make_panel() -> WorldMapPanel:
+	return WorldMapPanel.new()
+
+
 # --- Building ---------------------------------------------------------------------------------------------------
 
 func _build(layout: Dictionary) -> void:

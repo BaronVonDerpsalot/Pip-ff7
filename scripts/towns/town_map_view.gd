@@ -67,6 +67,41 @@ func _draw_ink(on: CanvasItem, spare: float) -> void:
 			_text_centred(on, font, String(p["name"]), to_screen(p["pos"]) + Vector2(0, -16), 18, INK)
 
 
+## The trail, with the stretch that is a boat ride drawn as water rather than a path to walk, and the waypoint he set at the end of it.
+func _draw_trail() -> void:
+	super()
+	var town := data as TownMapData
+	if town.ferry_leg.size() == 2 and trail.size() > 1:
+		var a := to_screen(town.ferry_leg[0])
+		var b := to_screen(town.ferry_leg[1])
+		var long := a.distance_to(b)
+		var dir := (b - a) / maxf(long, 1.0)
+		var side := Vector2(-dir.y, dir.x)
+		var at := 0.0
+		while at < long:   # little blue waves over the gold dots
+			var p := a + dir * at
+			if _inside(p, 10.0):
+				var wave := PackedVector2Array([p, p + dir * 6.0 + side * 6.0, p + dir * 12.0, p + dir * 18.0 - side * 6.0, p + dir * 24.0])
+				draw_polyline(wave, INK, 7.0, true)
+				draw_polyline(wave, Color("5fc8ff"), 4.0, true)
+			at += 24.0
+		var mid := a.lerp(b, 0.5)
+		if _inside(mid, 30.0):
+			_text_centred(self, get_theme_default_font(), "by ferry", mid + Vector2(0, -18), 20 if full else 15, INK)
+	var way := town.town.get("way") as TownTrail if is_instance_valid(town.town) else null
+	if way != null and way.flag != Vector2.INF and _inside(to_screen(way.flag), 6.0):
+		_flag(to_screen(way.flag))
+
+
+func _flag(at: Vector2) -> void:
+	var top := at + Vector2(0, -30.0 if full else -20.0)
+	draw_line(at, top, INK, 3.0)
+	var cloth := PackedVector2Array([top, top + Vector2(19, 6), top + Vector2(0, 13)])
+	draw_colored_polygon(cloth, Color("d8402c"))
+	draw_polyline(_closed(cloth), INK, 1.5, true)
+	draw_circle(at, 4.0, INK)
+
+
 ## The person finder: who they are, wherever they are now. Over the ink, so it moves when they do.
 func _draw_people() -> void:
 	var font := get_theme_default_font()

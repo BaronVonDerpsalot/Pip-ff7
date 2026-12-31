@@ -48,3 +48,10 @@ Check: `tools/map_probe/probe.tscn` (`-- --maps=<dir>` for pictures; `--shot` is
 - The pause menu (`GameMenu`) opens in the 3D districts too since THE-239 (Tab, Esc, View). Only the pad's Start (a joypad
   `menu` event) opens the map by action; the keyboard uses O.
 - The light toggle is Ctrl+Tab. It was Shift+Tab, and Shift is run, so opening the menu on the run changed the hour.
+
+## Waypoints and the way there (THE-434)
+- The big map of a Tidesend town lists places (`TownWaypoint.places`: each district's `building` and `place` pins, plus The Divide's stalls, garage, cart and
+  ferry) in `TownMapPanel`. The one picked is kept in the save and leads through `joins.json` when it is in another district.
+- `TownTrail` (made by `TownMapHud`, one a district) draws the trail and arrow, to the waypoint or else to what `TownGuide` wants.
+- **Grass costs barely more than street** (`TownPaths.GRASS`, 2026-12-31): at twice the cost the trail sent him back to go round by the road.
+- **A town's ferry is a straight jump in the ways** (2026-12-31): it is drawn as waves and named on the strip, or it reads as "walk over the lake".

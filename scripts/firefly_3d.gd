@@ -16,6 +16,7 @@ const TALL := 0.8
 var glow := FireflyFollower.GLOW_REST
 ## 0 cold to 1 hot while Pip is hunting for something (TownGuide): her light goes blue to red and beats faster. Under 0: her own orange.
 var heat := -1.0
+var _warmth := 0.0            ## `heat` as shown, which slides where `heat` jumps
 
 ## 1 is the beetle, 0 is only her light. `wanted` picks which; set `follow_story` false to choose by `embodied`.
 var form := 0.0
@@ -217,6 +218,14 @@ func _change(delta: float) -> void:
 	_flash = move_toward(_flash, 0.0, delta / (CHANGE * 1.3))
 
 
+## Blue while she is cold, gold when she is warm, red when she is all but on it. It holds at each end, so that a middle mix of blue and gold
+## isn't mistaken for her own orange.
+func _by_warmth(cold: Color, warm: Color, hot: Color) -> Color:
+	if _warmth < 0.55:
+		return cold.lerp(warm, smoothstep(0.22, 0.55, _warmth))
+	return warm.lerp(hot, smoothstep(0.55, 0.85, _warmth))
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	_change(delta)
@@ -245,20 +254,26 @@ func _process(delta: float) -> void:
 	var pulse := 1.0 + sin(_t * 3.4) * 0.06
 	var tint := ORANGE
 	var core := Color(1.0, 0.66, 0.20)
+	var swell := 1.0
 	if heat >= 0.0:
-		tint = Color(0.25, 0.55, 1.0).lerp(Color(1.0, 0.16, 0.05), heat)
-		core = Color(0.60, 0.80, 1.0).lerp(Color(1.0, 0.45, 0.15), heat)
-		_beat += delta * lerpf(2.5, 16.0, heat)
-		pulse = 1.0 + sin(_beat) * lerpf(0.08, 0.28, heat)
-	_light.light_color = tint.lerp(Color(1.0, 0.70, 0.32), 0.25) if heat >= 0.0 else Color(1.0, 0.70, 0.32)
+		_warmth = move_toward(_warmth, heat, delta * 1.5)
+		tint = _by_warmth(Color(0.15, 0.45, 1.0), Color(1.0, 0.85, 0.15), Color(1.0, 0.08, 0.02))
+		core = _by_warmth(Color(0.55, 0.78, 1.0), Color(1.0, 0.95, 0.55), Color(1.0, 0.80, 0.65))
+		_beat += delta * lerpf(1.5, 22.0, _warmth * _warmth)
+		pulse = 1.0 + sin(_beat) * lerpf(0.05, 0.42, _warmth)
+		swell = lerpf(0.55, 2.1, _warmth * _warmth)
+	else:
+		_warmth = 0.0
+	_light.light_color = tint.lerp(Color(1.0, 0.70, 0.32), 0.15) if heat >= 0.0 else Color(1.0, 0.70, 0.32)
+	_light.omni_range = 7.0 * lerpf(1.0, swell, 0.7)
 	_halo.modulate = Color(tint, 0.95 * lit)
-	_halo.scale = Vector3.ONE * (lerpf(0.4, 1.0, lit) + flare * 0.9 + _flash * 0.9) * lerpf(0.7, 1.0, form) * pulse
+	_halo.scale = Vector3.ONE * (lerpf(0.4, 1.0, lit) + flare * 0.9 + _flash * 0.9) * lerpf(0.7, 1.0, form) * pulse * swell
 	_core.modulate = Color(core, lit)
-	_core.scale = Vector3.ONE * (lerpf(0.5, 1.0, lit) + flare * 0.5 + _flash * 0.8) * lerpf(0.75, 1.0, form) * pulse
+	_core.scale = Vector3.ONE * (lerpf(0.5, 1.0, lit) + flare * 0.5 + _flash * 0.8) * lerpf(0.75, 1.0, form) * pulse * lerpf(1.0, swell, 0.5)
 	_spark.visible = form < 0.98
 	_spark.modulate = Color.WHITE if heat < 0.0 else tint.lerp(Color.WHITE, 0.3)
 	_spark.scale = Vector3.ONE * (lerpf(0.55, 1.0, lit) + flare * 0.4 + _flash * 1.4) * (1.0 - form) * (1.0 + sin(_t * 9.0) * 0.08)
-	_light.light_energy = glow * (1.5 + _flash * 2.0)
+	_light.light_energy = glow * (1.5 + _flash * 2.0) * swell
 	_sparks.emitting = lit > 0.5
 	# Nearly out, her colours go down with her light.
 	var tone := Color(0.50, 0.46, 0.50).lerp(Color(1.45, 1.15, 0.95), lit)

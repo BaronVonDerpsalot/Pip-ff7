@@ -1,13 +1,12 @@
 {
-	"parked": "waiting on a fix: L1/R1 jerk on the big map, and a list of places to set as waypoint",
 	"no": 198,
-	"hint": "zooming the big map, now The Divide has one",
+	"hint": "zoom eased, and a list of waypoint places",
 	"who": "benefit",
 	"stop": "divide_town",
-	"title": "Zooming the big map",
+	"title": "The big map: places to go, and a steady zoom",
 	"look": [
-		"Open the map in The Divide and zoom (left and right, LB and RB, or the wheel). Does it glide, with sharp shores all the way in?",
-		"Look about with the right stick or by dragging. Close enough?"
+		"Open the map and zoom with LB and RB. Is the jerk gone?",
+		"Up and down now run through places, in this district and the next ones. Talk on one, and follow the trail there."
 	],
 	"pr": 679,
 	"card": "THE-233",
@@ -15,8 +14,9 @@
 	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
-		"district": "the_divide",
+		"district": "divide",
 		"told": true
 	},
-	"rev": 3
+	"rev": 4,
+	"new": true
 }

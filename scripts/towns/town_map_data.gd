@@ -9,6 +9,7 @@ const INK_WIDE := 3            ## and how many of them the inked line is
 
 var ground: TownGround
 var town: Node3D              ## the district: its `guide` says where the marks and people are
+var ferry_leg := PackedVector2Array()   ## the two ends of the ferry ride on the trail, if it takes one
 var _picture: Texture2D
 var _painted: Image
 
@@ -32,6 +33,10 @@ static func of(town_ground: TownGround, id: String, named: String, ways_out: Arr
 
 func make_view() -> WorldMapView:
 	return TownMapView.new()
+
+
+func make_panel() -> WorldMapPanel:
+	return TownMapPanel.new()
 
 
 func is_empty() -> bool:
