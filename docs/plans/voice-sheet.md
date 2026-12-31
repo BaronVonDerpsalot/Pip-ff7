@@ -158,6 +158,7 @@ Only Mr Tolliver explains the feud, once, when Firefly asks where the water's go
 - **Pell Rafterly** (squirrel): cheerful, smug, always calling down. He thinks everyone else is the one who's stuck.
 - **Cuthbert Lilywhite** (frog): soft and guilty, and exact about dates, because the dates give him away.
 - **The Mudge children** (small frogs): all at once, three words each. The smallest speaks last and ends it.
+- **Wilf and Enid** (old moles, `lines/cave.txt`): plain and few words, about small things: the flask, the crusts. How much they've missed each other is never said, only what they did about it. He's slow, she's brisk.
 
 ## Tad Fairweather (Tidesend)
 Agreed by the user on 2026-12-27 (`pilot-mentor.md`). His lines: `lines/tad.txt`.

@@ -4,7 +4,7 @@ Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page
 
 **In one line:** two frog cousins won't share the water, so the harbour gate stays shut and the town stays in two halves, until Pip turns the gate into a bridge.
 
-**Not closed** (the user, 2026-12-29, DECISIONS): the rest of Tidesend gets built out first. The Divide stays open for more side quests, story and things in the cave or on the cliff, not yet decided.
+**Not closed** (the user, 2026-12-29, DECISIONS): the rest of Tidesend gets built out first. The Divide stays open for more side quests, story and things in the cave or on the cliff, not yet decided. The cave and the lookout have their first mission: Wilf and Enid, the moles who missed (2026-12-31, `../recipes/divide-cave.md`).
 
 ## The place
 - ✓ A crooked horseshoe of plank houses round a harbour. Pip arrives at one tip. The tide is stuck because murk has jammed the gate.
