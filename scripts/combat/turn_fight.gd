@@ -298,12 +298,13 @@ func _process(delta: float) -> void:
 	if _want_notes and not _busy and not over:
 		_open_notes()
 	if not over and _notes == null:
-		if not _busy and not _choosing():
+		# Nothing more runs while the last blob is still bursting: no window, no queued move.
+		if not _busy and not _choosing() and not _all_down():
 			_tick(delta)
 		if not _busy:
 			if (_all_down() and _bursting == 0) or _party_out() or ran:
 				_finish()
-			elif not _queue.is_empty() and not (_choosing() and _foe_is_next()):
+			elif not _all_down() and not _queue.is_empty() and not (_choosing() and _foe_is_next()):
 				_run_next()
 	if Combat.autopilot and _notes == null:
 		_auto_play(delta)
