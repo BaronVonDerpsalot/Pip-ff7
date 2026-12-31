@@ -2,19 +2,20 @@
 	"no": 272,
 	"who": "me",
 	"stop": "divide_tests",
-	"hint": "a rough grey test of sneaking up through the trees: is it fun, before the district is built",
+	"hint": "doorways hide him behind a shut door, people notice him right beside them, and the one who catches him carries him off",
 	"title": "The Cypress Banks sneak, a grey test",
 	"new": true,
 	"look": [
-		"Play all three levels, a few minutes. Is sneaking fun here: yes, yes but, or no?",
-		"On level 2, hold the fart button, let go, and duck into a doorway while they go to look. Does fooling them feel good, or fiddly?",
-		"Get caught at least once. Is being carried down a level funny, or a nuisance?",
-		"The camera never moves. Can you always tell where Pip is, and why you were caught? Did you go for the green shiny things?"
+		"Step into a doorway: a door shuts on him, and only his eyes show in the slot. Is it plain that he can't be seen?",
+		"Stand right beside somebody, outside the red. They notice more slowly, and turn round. Fair, or too harsh?",
+		"Get caught. The very frog who saw him comes over and carries him off. Better?",
+		"Not done yet: bigger levels, a camera that follows, more hiding places, and what happens once he's caught. Don't judge those."
 	],
 	"card": "THE-405",
-	"added": "2026-12-29",
-	"order": 3,
+	"added": "2026-12-31",
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/cypress_sneak.tscn"
-	}
+	},
+	"rev": 2
 }
