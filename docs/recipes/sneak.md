@@ -10,6 +10,11 @@ Open it from Review (item 272) or F1, Fights and minigames, "The Cypress Banks s
   `look_seconds`, `pip_speed`.
 - **One rule for every decoy:** `noise(at, reach)` sends every light and person within reach to look there. A fart and a bell board both
   call it. A new trap should too, so there is nothing more to learn.
+- **A doorway hides him completely:** a door shuts on him and only his eyes show in the slot (`_doors`). An alcove that only half hides would
+  need its own rule.
+- **Close beside somebody he is noticed** whichever way they face: `BESIDE` metres, `BESIDE_RATE`. They turn towards him, so there is a moment to move.
+- **Whoever caught him carries him** (`_catcher`, `_come_over`): the nearest person on his walk, in their own skin. If only a light had him
+  and nobody was by, it is a frog from nowhere.
 - **The stairs are cover:** nobody sees across more than a metre of height, so he can wait on them and look before stepping up.
 
 - **Three ways to make noise:** a fart (everybody near, and the lights), a whistle (`sneak_whistle`, the nearest person only) and a

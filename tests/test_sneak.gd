@@ -71,9 +71,28 @@ func test_caught() -> void:
 		await get_tree().create_timer(0.03).timeout
 		if _game.carried_down > 0 and not _game._busy:
 			break
+	check(_game._carrier.skin == SneakLevels.LEVELS[1].guards[0].skin, "the one who caught him is the one who carries him")
 	check(_game.carried_down == 1 and _game.level == 0, "stood in front of somebody, he is carried down a level")
 	check(_game.loot_got.is_empty(), "and what he had goes back")
 	check(Vector2(_game.pip_at.x - _game._spec.drop[0], _game.pip_at.z - _game._spec.drop[1]).length() < 0.6, "he is put down near the top of it")
+	await _close()
+
+
+## In a doorway he is gone from sight; right beside somebody he isn't, even behind their back.
+func test_hidden_and_beside() -> void:
+	await _open()
+	_game.open_level(1, false)
+	var h: Array = _game._spec.houses[0]
+	_game.pip_at = Vector3(h[1], 0, float(SneakLevels.TIER_Z[h[0]][0]) - 0.8)
+	await frames(3)
+	check(_game.hidden and not _game.pip.visible and _game._doors[0].visible, "the door shuts and he can't be seen")
+	var g: Dictionary = _game.guards[0]
+	var behind := Vector3(sin(g.yaw), 0, cos(g.yaw)) * -1.0
+	var none: Array[Dictionary] = []
+	var him: Array[Dictionary] = [g]
+	check(_game.sight_of(g.at + behind * 1.3, none, him) > 0.0, "stood right behind somebody he is noticed")
+	check(_game.sight_of(g.at + behind * 2.4, none, him) == 0.0, "further back he isn't")
+	check(_game.pip.get_parent() != null and _game._catcher() == g, "whoever is on his walk is the one who gets him")
 	await _close()
 
 

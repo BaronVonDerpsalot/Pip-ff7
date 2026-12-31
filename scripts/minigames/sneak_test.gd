@@ -5,7 +5,8 @@ extends StageGame3D
 ##
 ## The rules, all of them:
 ##   - A pool of light or a person's gaze fills the ring over Pip's head. Full, he is caught. Out of sight it empties.
-##   - In a doorway nobody can see him.
+##   - In a doorway the door shuts behind him, and nobody can see him.
+##   - Close beside somebody he is noticed whichever way they face: slower than in plain sight, and they turn round.
 ##   - A noise (his fart, a board with bells, a pebble where it lands) makes everything within its reach go and look where it was
 ##     made, then go back. A whistle brings the nearest person only, to where he whistled.
 ##   - Caught, he is carried down one level under somebody's arm, and what he picked up on this one goes back.
@@ -16,6 +17,8 @@ extends StageGame3D
 
 const PIP_TALL := 1.1
 const SIGHT := 6.0                 ## metres a person can see
+const BESIDE := 1.7               ## metres at which they notice him without looking
+const BESIDE_RATE := 0.75          ## rings a second for that
 const SIGHT_HALF := 0.5            ## radians either side of where they look (somebody who guards one spot sees wider)
 const HEAR := {FartMoves.Level.TOOT: 5.0, FartMoves.Level.BLAST: 10.5, FartMoves.Level.MEGA: 40.0}
 const BELL_REACH := 9.0
@@ -82,6 +85,7 @@ var _safe := 0.0                   ## seconds nobody can catch him
 var _dark := 1.0                   ## the fade: 1 black
 var _busy := false                 ## a fade or the carrying is on
 var _carrier: KitCreature
+var _doors: Array[Node3D] = []     ## one to a house, shut while he is behind it
 var _under_arm := false
 var _pip_ring: Node3D
 var _here := 0.0                    ## seconds on this level, for its hint
@@ -213,6 +217,7 @@ func _build_place() -> void:
 	for c: Array in _spec.crates:
 		_solids.append(Rect2(c[0] - 0.55, c[1] - 0.55, 1.1, 1.1))
 	_build_walks()
+	_doors.clear()
 	_build_houses()
 
 
@@ -271,6 +276,12 @@ func _build_houses() -> void:
 		_box(_set, Vector3(SneakLevels.DOOR * 2.0 + 0.2, 0.02, 1.5), Vector3(x, y + 0.02, z - 0.8), _glow(DARK.lightened(0.08)))
 		_box(_set, Vector3(SneakLevels.DOOR * 2.0 + 2.2, 0.16, 0.9), Vector3(x, y + 2.08, z - 1.6), _lit(HOUSE.darkened(0.2)))
 		_box(_set, Vector3(SneakLevels.DOOR * 2.0, 0.03, 0.14), Vector3(x, y + 0.03, z + 0.05), _glow(HID))
+		var door := _box(_set, Vector3(SneakLevels.DOOR * 2.0 + 0.1, 2.0, 0.1), Vector3(x, y + 1.0, z - 0.12), _lit(Color(0.5, 0.36, 0.27)))
+		_box(door, Vector3(0.5, 0.2, 0.04), Vector3(0, 0.02, 0.05), _glow(DARK))   # a slot, and him looking out of it
+		for side: float in [-0.11, 0.11]:
+			_box(door, Vector3(0.09, 0.11, 0.02), Vector3(side, 0.02, 0.08), _glow(Color.WHITE))
+		door.visible = false
+		_doors.append(door)
 
 
 func _place_things() -> void:
@@ -390,7 +401,7 @@ func _add_guard(g: Dictionary) -> void:
 	fan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_set.add_child(fan)
 	guards.append({"path": g.path, "i": 0, "step": 1, "wait": float(g.hold), "speed": g.speed, "hold": g.hold, "at": at, "yaw": float(g.get("face", 0.0)), "half": half,
-			"face": g.get("face", 0.0), "state": "beat", "t": 0.0, "to": at, "way": PackedVector2Array(), "body": body, "fan": fan, "mat": mat, "clip": ""})
+			"face": g.get("face", 0.0), "state": "beat", "t": 0.0, "to": at, "way": PackedVector2Array(), "body": body, "fan": fan, "mat": mat, "clip": "", "skin": g.skin})
 
 
 ## One step of a light: along its path, or to a noise and back. Changes only `l`.
@@ -502,6 +513,8 @@ func sight_of(at: Vector3, of_lights: Array[Dictionary], of_guards: Array[Dictio
 			continue
 		var d := Vector2(at.x - g.at.x, at.z - g.at.z)
 		var near := d.length() < 0.7   # he walked into them
+		if not near and g.state != "look" and d.length() < BESIDE and not _behind_crate(g.at, at):
+			rate = maxf(rate, BESIDE_RATE)
 		if not near and (d.length() > SIGHT or absf(angle_difference(g.yaw, atan2(d.x, d.y))) > float(g.half) or _behind_crate(g.at, at)):
 			continue
 		if g.state == "look" and not near:   # nose down, eyes watering
@@ -673,6 +686,10 @@ func _step(delta: float) -> void:
 	if on:
 		_touch_things()
 		var rate := 0.0 if _safe > 0.0 else sight_of(pip_at, lights, guards)
+		if rate > 0.0 and seen > 0.25:   # somebody he is right beside turns to see what that was
+			for g in guards:
+				if g.state == "beat" and absf(g.at.y - pip_at.y) < 1.0 and Vector2(g.at.x - pip_at.x, g.at.z - pip_at.z).length() < BESIDE:
+					_turn(g, pip_at, delta * 1.5)
 		seen = clampf(seen + (rate if rate > 0.0 else -1.0 / calm_seconds) * delta, 0.0, 1.0)
 		if seen >= 1.0:
 			_caught()
@@ -805,10 +822,18 @@ func _caught() -> void:
 	Feel.vibrate(0.3 * rumble, 0.5 * rumble, 0.2)
 	_shockwave(pip_at + Vector3(0, 0.12, 0), WATCH, 2.0, 0.4)
 	var side := 1.0 if pip_at.x < 0.0 else -1.0
+	var who := _catcher()
+	if not who.is_empty():
+		side = 1.0 if who.at.x > pip_at.x else -1.0
 	pip_yaw = side * PI / 2
+	_carrier.scale = Vector3.ONE
 	_carrier.visible = true
 	_carrier.position = pip_at + Vector3(side * 1.0, 0, 0)
 	_carrier.rotation.y = -side * PI / 2
+	if not who.is_empty():
+		await _come_over(who, _carrier.position)
+		if _state == "leaving":
+			return
 	_carrier.play_clip("bow", 1.6)
 	var says: String = CAUGHT_WORDS[_rng.randi() % CAUGHT_WORDS.size()]
 	_popup(says, pip_at + Vector3(0, 2.7, 0), Color.WHITE, 2.4)
@@ -839,6 +864,35 @@ func _caught() -> void:
 	tw.tween_callback(func() -> void:
 		_carrier.scale = Vector3.ONE
 		_carrier.visible = _busy)
+
+
+## Whoever it is that has him: the nearest person on this walk, {} if a light found him with nobody by.
+func _catcher() -> Dictionary:
+	var best := {}
+	for g in guards:
+		if absf(g.at.y - pip_at.y) < 1.2 and (best.is_empty() or (g.at as Vector3).distance_to(pip_at) < (best.at as Vector3).distance_to(pip_at)):
+			best = g
+	return best
+
+
+## The very one who saw him comes and gets him, and is the one who carries him off.
+func _come_over(who: Dictionary, to: Vector3) -> void:
+	who.taken = true
+	(who.body as Node3D).visible = false
+	_carrier.skin = who.skin
+	_carrier.hue_turn = 0.0
+	var from: Vector3 = who.at
+	var way := Vector2(to.x - from.x, to.z - from.z)
+	if way.length() < 0.3:
+		return
+	_carrier.position = from
+	_carrier.rotation.y = atan2(way.x, way.y)
+	_carrier.play_clip("walk", 2.0)
+	var tw := create_tween()
+	tw.tween_property(_carrier, "position", to, clampf(way.length() / 9.0, 0.15, 1.2))
+	await tw.finished
+	var look := pip_at - to
+	_carrier.rotation.y = atan2(look.x, look.z)
 
 
 ## Opens the level he is carried down to, with him where he'll be put.
@@ -898,10 +952,13 @@ func _show(_delta: float) -> void:
 		var fan: MeshInstance3D = g.fan
 		fan.position = g.at
 		fan.rotation.y = g.yaw
-		fan.visible = g.state != "look"
+		fan.visible = g.state != "look" and not g.get("taken", false)
 	for x in _loot:
 		(x.node as Node3D).rotation.y = _clock * 2.0
 	_pip_ring.visible = not _under_arm
+	pip.visible = _under_arm or _house_in < 0
+	for i in _doors.size():
+		_doors[i].visible = i == _house_in and not _under_arm
 	_reach_ring.visible = _charging and not _busy
 	if _reach_ring.visible:
 		var how := FartMoves.affordable(FartMoves.level_for_hold(_held), _meter)
