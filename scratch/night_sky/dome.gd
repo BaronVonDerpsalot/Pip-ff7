@@ -1,6 +1,6 @@
 extends Node3D
 ## Only the night sky and a sheet of Tidesend's water, for tuning them in seconds (THE-429).
-## xvfb-run -a godot --path . --rendering-method forward_plus res://scratch/night_sky/dome.tscn -- --out=<dir> [plain] [low] [haze] [veiled]
+## xvfb-run -a godot --path . --rendering-method forward_plus res://scratch/night_sky/dome.tscn -- --out=<dir> [plain] [low] [haze] [veiled] [film]
 const PAINT := "sky_paint"
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -37,6 +37,19 @@ func _ready() -> void:
 	if args.has("haze"):   # with a town's haze and paper over it
 		var air := Look3DAtmosphere.new(); air.anime_sky = false; air.toon_water = false; air.clear_sky = 0.0 if args.has("veiled") else 1.0
 		we.environment.fog_light_color = night["haze"]; add_child(air)
+	if args.has("film"):   # with --fixed-fps 20: nine seconds, looking up and round, with two shooting stars
+		for f in 180:
+			var t := smoothstep(20.0, 130.0, f)
+			cam.rotation_degrees = Vector3(lerpf(2.0, 26.0, t), lerpf(-14.0, -44.0, t), 0)
+			for k in 2:
+				var from: int = [70, 134][k]
+				if f >= from and f <= from + 22:
+					for m: ShaderMaterial in [dome, water]:
+						m.set_shader_parameter("shoot_from", (Basis.from_euler(Vector3([0.52, 0.72][k], [-0.35, -0.95][k], 0)) * Vector3.FORWARD)); m.set_shader_parameter("shoot_to", (Basis.from_euler(Vector3([0.30, 0.42][k], [-0.78, -0.55][k], 0)) * Vector3.FORWARD))
+						m.set_shader_parameter("shoot", (f - from) / 22.0 if f < from + 22 else -1.0)
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_jpg("%s/f%03d.jpg" % [out, f], 0.93)
+		get_tree().quit(); return
 	var shots := {"rest": Vector3(-12, 0, 0), "up": Vector3(16, -30, 0), "high": Vector3(45, -30, 0), "back": Vector3(24, -140, 0)}
 	for s: String in shots:
 		cam.rotation_degrees = shots[s]
