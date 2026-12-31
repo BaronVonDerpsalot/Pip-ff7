@@ -40,7 +40,7 @@ The user's idea; the details are the coordinator's, agreed.
 The user (2026-12-29), after playing the first grey test: "I'd love to make it a properly deep game point, rather than just a
 minigame", indoors and outdoors, with closets, manholes and a box. The details are the coordinator's, agreed. How the tests are
 built: `docs/recipes/sneak.md`. Nothing is dressed until the user has judged them.
-- About 20 to 30 minutes, over a few visits. That makes it one of Tidesend's biggest districts, so it stays forgiving.
+- About 45 to 60 minutes, over several visits (20 to 30 until 2026-12-31). **Every room, trick and person: `cypress-heist.md`.** That makes it one of Tidesend's biggest districts, so it stays forgiving.
 - **Outdoors:** the banks and the walkways up the trees, with several ways up. **Indoors:** his house room by room, each with a
   camera of its own that never moves: the kitchen, the laundry, the long gallery with the squeaky floor, the study with the
   letters. **Underneath:** manholes and drains join the two, so a drain found outside is a short cut inside.
@@ -60,7 +60,7 @@ open to change:
   grumble about guarding it. On Day 4 Pip sees searchlights in the trees from Tad's plane. The banks and the drains are open to
   poke about in, and any short cut opened stays open. Nothing on Day 5 needs her to have done so.
 - **Day 5, before the Gala.** Spawnbury begs Pip to get it back: she is sure Croaksworth will read it out in his toast. His house
-  is busy hanging bunting, and he is in the study practising his dance steps. About 15 minutes.
+  is busy hanging bunting, and he is in the study practising his dance steps, and Pip ends up his partner (`cypress-heist.md`).
 - **The find.** Her letters, worn soft from rereading. Pip puts them back and only tells her they're safe.
 - **That night** Croaksworth dances alone to her band, and only Pip knows why. The cousins still never make up.
 

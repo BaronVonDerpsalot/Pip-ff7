@@ -1,4 +1,4 @@
-# Recipe: the Cypress Banks sneak (two grey tests)
+# Recipe: the Cypress Banks sneak (three grey tests)
 
 What it's for and what was agreed: `docs/plans/tidesend-districts.md`, "Cypress Banks: the sneak". The card is THE-405.
 Open it from Review (item 272) or F1, Fights and minigames, "The Cypress Banks sneak, a grey test". The pause menu is the way out.
@@ -33,7 +33,20 @@ its four places as numbers: the bank, the drain, the kitchen and the study, each
 - To make another kind of place, override `_build_place`, `_view`, `_unseen`, `_use`, `_put_down` and `_stops` of `SneakTest`.
 - The house learns: `BOX_WISE` looks at the box and they lift it, `CLOSET_WISE` hidings and they open closets near a noise.
 
+## The third test: the heist
+`scenes/grey/cypress_heist.tscn` (Review item 288, THE-415) runs `sneak_heist.gd`, which extends `sneak_house.gd`: laundry, kitchen, long
+gallery, study. `sneak_heist_rooms.gd` holds them as numbers and says what each key means. What comes after it: `../plans/cypress-heist.md`.
+- **Every new trick answers one of three questions**, so put a new one in the matching function: who can see him (`_fooled`, in a cap or
+  with the tray), who goes to a noise (`noise`: the butler's `wise`, the nervous one's scream), who follows him (`_tick_newt`, smells in `crumbs`).
+- A person is made special by `who` in the numbers: `butler`, `nervous`, `master`. Keep the butler on a beat, never standing guard: once
+  he's wise to everything, waiting for him to walk past is all that's left.
+- A room wider than the screen has `follow` in its `view`: how far the camera goes along with Pip. Rooms go up to 24 m either side (`_region`).
+- A fart down a pipe to another room is kept in `_piped`; whoever would have heard it is stood round the pipe when he gets there.
+- **The dance** is `sneak_waltz.gd`: tiles, beats, and Croaksworth's turn each bar. Its furniture is `FURNITURE` in the rooms' file, so the walk
+  and the dance agree. It keeps time with what is heard (`_catch_up`), but nobody has yet played it with sound.
+
 ## Checking it
+- `only=heist` does the third test's rules and an autopilot from the laundry to the letters, going through the doors as a player does.
 - `godot --headless --path . res://tests/run_tests.tscn -- only=sneak`: an autopilot does every level uncaught, using copies of the lights and
   people run ahead to see if a dash would work (`dash_works`). It fails when a change makes a level impossible, or when somebody who stands
   guard can be run past. A new level needs a `bot` line: its safe stops, in order.
@@ -42,6 +55,8 @@ its four places as numbers: the bank, the drain, the kitchen and the study, each
 - Pictures (either scene): `xvfb-run -a godot --path . --resolution 1280x720 --rendering-method gl_compatibility res://scenes/grey/cypress_sneak.tscn -- --shot=<dir>`
 
 ## Gotchas
+- **Opening each room by hand hides a bad door** (2026-12-31): a landing 0.6 m from the way back sent him straight out again, and the
+  autopilot missed it while its test opened every room itself. Let the test walk through.
 - **What the rules do to people must be in `dash_works` too** (2026-12-31): somebody turning to him as he brushed past wasn't, so the autopilot
   ran into a gaze it hadn't foreseen. They also turned at once, which nobody could react to; now it takes about half a second.
 - **The top of a stair must not be in somebody's sight all the time** (2026-12-29): a person whose beat ended 2.5 m from the stairs caught

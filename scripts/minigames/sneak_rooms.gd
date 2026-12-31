@@ -8,6 +8,7 @@ extends RefCounted
 ##   things   [x, z, wide, deep, high], by their middle: in the way, and nobody sees through them
 ##   closets  [x, z, what is said if somebody is already in it, or ""]
 ##   hatches  {at, to (place), land, stuck (true: opens from this side only once it has been used from the other)}
+##            frees: the place whose stuck lid this one opens for good
 ##   doors    {at, to, land}
 ##   box      where a box lies, or missing
 ##   bots     ways through for the autopilot, by name: safe stops, and ["use"], ["whistle"], ["pebble", x, z], ["fart", level], ["wait", seconds]
@@ -16,7 +17,7 @@ enum {BANK, DRAIN, KITCHEN, STUDY}
 
 const PLACES: Array[Dictionary] = [
 	{
-		"name": "Outside", "inside": false,
+		"name": "Outside", "inside": false, "door_in_wall": true,
 		"hint": "There's more than one way in.",
 		"view": {"from": Vector3(0, 16.0, 19.5), "at": Vector3(0, 0.4, -0.2), "fov": 38.0},
 		"floors": [[-12.0, -4.5, 24.0, 12.0]],
@@ -79,7 +80,7 @@ const PLACES: Array[Dictionary] = [
 		"walls": [[0.0, -4.9, 21.8, 0.6, 3.0], [-10.9, -1.8, 0.6, 5.4, 3.0], [10.9, 0.0, 0.6, 9.4, 3.0]],
 		"things": [[-5.2, 1.6, 1.0, 3.2, 1.6], [-0.4, -1.6, 1.0, 3.0, 1.6], [3.6, 2.4, 1.0, 3.0, 1.6]],
 		"closets": [[-3.0, -4.2, ""], [1.8, -4.2, ""]],
-		"hatches": [{"at": [-9.4, -2.6], "to": DRAIN, "land": [-10.0, 1.0], "stuck": false}],
+		"hatches": [{"at": [-9.4, -2.6], "to": DRAIN, "land": [-10.0, 1.0], "stuck": false, "frees": DRAIN}],
 		"doors": [{"at": [-10.3, 2.6], "to": KITCHEN, "land": [7.2, 1.4]}],
 		"lights": [],
 		"guards": [{"path": [[1.6, 3.4], [-2.6, 3.4], [-2.6, -0.4], [-7.0, -0.4]], "speed": 2.3, "hold": 1.0, "skin": "toad_grump"},
