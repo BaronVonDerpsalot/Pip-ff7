@@ -1,0 +1,29 @@
+{
+	"no": 299,
+	"ask": "tad",
+	"who": "me",
+	"stop": "tad",
+	"first": 14,
+	"title": "The new Tad",
+	"look": [
+		"Go into Tad's garage. He is the one from your Flow picture now, with his head the size you drew it. Does he look Ghibli beside Pip?",
+		"Talk to him, here and at the harbour. Can you read his face from where you normally stand, or is it too small?",
+		"Watch his hands and his tail as he moves. Does anything bend or poke through where it shouldn't?"
+	],
+	"pr": 1049,
+	"card": "THE-431",
+	"added": "2026-12-31",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"flags": {
+			"tad_measured": true,
+			"tad_bed": true
+		},
+		"needs": [
+			"day_after"
+		]
+	},
+	"rev": 1,
+	"new": true
+}

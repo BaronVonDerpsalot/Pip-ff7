@@ -2,7 +2,7 @@ extends "res://scratch/divide_quest/scenes.gd"
 ## Tad's Day 1 played for real, a picture every so often.  --fixed-fps 60 ... res://scratch/tad_day/scenes.tscn -- --out=<dir> [flypast runway evening bed dusk garage hut shut]
 ## Lines are read at `READ` frames each, and only once the scene lets them be.
 const READ := 130
-var every := 40
+var every := 40   # --every=<frames> for fewer pictures and a quicker run
 func flypast() -> void:
 	folk._arrived = false
 	put_pip(Vector2(24, 224)); _follow(1.0, true); await _wait_frames(10)   # and it starts by itself
@@ -63,6 +63,8 @@ func garage() -> void:
 		await _wait_frames(30); await _shot("gar_%d" % i)
 		race.building.closed.emit(); await _wait_frames(5)
 func _roll(what: String, most: int) -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--every="): every = a.to_int()
 	var k := 0
 	var on := 0
 	var last := -1

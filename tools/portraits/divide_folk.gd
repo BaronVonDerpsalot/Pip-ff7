@@ -17,7 +17,7 @@ const FACES := {
 	"pell": [DivideFolk.PELL, 0.82, 0.55, 0.4],
 	"cuthbert": [DivideFolk.CUTHBERT, 0.9, 0.52, -0.35],
 	"posy": [PosyCart.WHO, 0.7, 0.75, 0.35],
-	"tad": [DivideFolk.TAD, 0.74, 0.62, 0.35],
+	"tad": [DivideFolk.TAD, 0.80, 0.38, 0.35],
 	"mudge": [{"creature": "frog", "hue": 0.9}, 0.8, 0.7, 0.3],
 	"another_mudge": [{"creature": "frog", "hue": 0.97}, 0.8, 0.7, -0.4],
 	"smallest_mudge": [{"creature": "tadpole"}, 0.6, 1.1, 0.3],

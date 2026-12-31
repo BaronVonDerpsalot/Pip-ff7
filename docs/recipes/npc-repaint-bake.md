@@ -30,3 +30,12 @@ The user played the test scene: "the jury is out". The textures don't map perfec
 
 ## Cel concepts to 3D: the route that worked (2026-12-15, 132 credits for the first four characters)
 Repainting textures failed (soft, mottled); regenerating the model from a flat concept worked far better. Steps with the Meshy connector: render the character's front (`render_views.gd`, `--color-only`), `image_to_image` (`nano-banana-2-lite`, 3 credits) with a prompt for **flat 2D cel shading, thick ink outlines, no gradients, no highlights, no lighting** (the input picture is what carries the look: Meshy bakes whatever shading the picture has), eight concepts per character, pick, then `image_to_3d` `meshy-t2.5` t-pose 15000 faces, texture `meshy-n1`, then `check_rigging` and `rig_model` mixamo, then `slim_meshy_glb.py`. Hand-drawn zig-zag fur strokes in the concept (the 1990s cel prompt) become real texture and give volume without the waxy look. The user also ran the general's concept through Gemini's nano banana ("darker and more menacing, keeping the flat illustrative art style") which beat the Meshy redraws. Tiny eyes in shadow turn into a black mask in 3D. Compare scene: `scenes/creature_lineup_cel.tscn`. Picks: general dark n1, Fitchwell f3, squirrel B n1; the squirrel's cel concept was the 1990s-cel one. Files are not in clips yet: shared clips retarget onto them through KitCreature.
+
+## On Colab, in place of the pod (2026-12-31, THE-431: packed for Tad, not yet run)
+`colab_jobs.py <npc> <views_dir> <out>` replaces step 3 when there is no RunPod. It packs the graphs, model list and pictures for `tools/colab/bake3d/run_jobs.py`, both Ghibli LoRAs at 0.6. For Tad:
+```
+xvfb-run -a -s "-screen 0 1280x1280x24" ../godot/godot --path <empty project> --rendering-method gl_compatibility --rendering-driver opengl3 -s $PWD/tools/npc_repaint/render_views.gd -- $PWD/assets/creatures/tad/tad_live.glb /tmp/tad
+python3 tools/npc_repaint/guides.py /tmp/tad          # needs opencv-python-headless
+python3 tools/npc_repaint/colab_jobs.py tad /tmp/tad /tmp/tadjob
+```
+Then `colab new` with an L4, upload everything in `/tmp/tadjob`, `comfy_up.py` and `cpu_linalg_fallback.py` to `content/`, and `exec` `run_jobs.py`. The pictures land in `/content/ComfyUI/output/`. The `_d65` and `_d80` ones can be baked; the `_free_` ones only show whether the shape is what's in the way.

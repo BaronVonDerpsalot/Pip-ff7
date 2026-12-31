@@ -21,6 +21,7 @@ colab stop -s pip             # ALWAYS: a running session burns credits
 - The "no keyring" warning on every command is harmless: the token is read from `~/.config/colab-cli/token.json`.
 - The token leaves Drive out. To use Drive, see "Google Drive" below.
 - A Colab machine is wiped when it stops: ComfyUI and its models are set up again each time.
+- **Each account needs both the sign-in and the network hosts** (31 Dec 2026): on m35 there was no token and the cloud environment refused `colab.research.google.com`. hsm has both.
 - Tried 30 Dec 2026: the narrow sign-in works, and so do the runtime hosts through the cloud proxy.
 
 ## ComfyUI

@@ -34,7 +34,7 @@ const PIP_HEIGHT := 1.0
 ## Pip's line thickness at that height.
 const PIP_LINE := 0.022
 ## A creature's own line, as a share of Pip's (the dark foreman's is thin, so he reads as sinister, not cartoon).
-const LINE_SCALE := {"foreman_dark": 0.4}
+const LINE_SCALE := {"foreman_dark": 0.4, "tad": 0.35}
 
 ## What each model needs for the states, found from its texture (recipes/pip-blender.md, "find a spot on a
 ## Meshy model from its texture") and checked on a close render. All in the model's own units (bind pose):
