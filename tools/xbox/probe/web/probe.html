@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Pip probe</title>
+<style>body{background:#101a14;color:#e8f0e8;font:28px sans-serif;margin:24px 48px}canvas{display:block;width:100%;height:60vh}</style>
+<div id="out">Starting</div>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const say = text => {
+  document.getElementById('out').textContent = text;
+  if (window.chrome && chrome.webview) chrome.webview.postMessage(text);
+};
+const gl = document.getElementById('c').getContext('webgl2');
+const info = gl && gl.getExtension('WEBGL_debug_renderer_info');
+const card = gl ? (info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unnamed') : 'no WebGL 2';
+
+// Takes memory in 100 MB pieces, writing to each so it is really used, until refused or killed.
+function memory() {
+  const held = [];
+  const step = () => {
+    try {
+      held.push(new Uint8Array(100 * 1048576).fill(held.length + 1));
+    } catch (error) {
+      say(`Memory: the page was refused after ${held.length * 100} MB`);
+      return;
+    }
+    say(`Memory: the page holds ${held.length * 100} MB`);
+    if (held.length < 60) setTimeout(step, 400);
+    else say('Memory: the page holds 6,000 MB and stopped there');
+  };
+  step();
+}
+
+// Frames a second for a full 1080p shader with a fixed amount of work.
+function speed() {
+  if (!gl) { say('Speed: no WebGL 2'); return; }
+  const make = (type, source) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, source);
+    gl.compileShader(s);
+    return s;
+  };
+  const program = gl.createProgram();
+  gl.attachShader(program, make(gl.VERTEX_SHADER, `#version 300 es
+    void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0, 1); }`));
+  gl.attachShader(program, make(gl.FRAGMENT_SHADER, `#version 300 es
+    precision highp float; uniform float t; out vec4 colour;
+    void main(){ vec2 p = gl_FragCoord.xy / 1080.0; float v = 0.0;
+      for (int i = 0; i < 120; i++) { p = fract(p * 1.07 + vec2(sin(p.y + t), cos(p.x))); v += p.x * p.y; }
+      colour = vec4(vec3(fract(v * 0.05)), 1); }`));
+  gl.linkProgram(program);
+  gl.useProgram(program);
+  const t = gl.getUniformLocation(program, 't');
+  let frames = 0, since = performance.now();
+  const draw = now => {
+    gl.uniform1f(t, now / 1000);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    frames++;
+    if (now - since >= 2000) {
+      say(`Speed: ${Math.round(frames * 1000 / (now - since))} frames a second on ${card}`);
+      frames = 0;
+      since = now;
+    }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+}
+
+if (location.hash === '#speed') speed(); else memory();
+</script>

@@ -1,0 +1,24 @@
+<Page
+    x:Class="PipProbe.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls">
+    <Grid Background="#101a14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel x:Name="Bar" Margin="48,32,48,8" Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBox x:Name="Address" Width="420" PlaceholderText="Address from the PC window, e.g. 192.168.0.10" />
+                <Button x:Name="MemoryButton" Content="Memory test" Click="OnMemory" />
+                <Button Content="Speed test" Click="OnSpeed" />
+                <Button Content="Small Pip" Click="OnSmall" />
+                <Button Content="Whole Divide" Click="OnDivide" />
+            </StackPanel>
+            <TextBlock x:Name="Host" FontSize="18" TextWrapping="Wrap" />
+            <TextBlock x:Name="Result" FontSize="24" TextWrapping="Wrap" />
+        </StackPanel>
+        <muxc:WebView2 x:Name="Web" Grid.Row="1" />
+    </Grid>
+</Page>
