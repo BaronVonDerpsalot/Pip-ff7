@@ -85,6 +85,38 @@ The user asked for a mystical bit; the cult is the coordinator's, agreed (2026-1
   minute it isn't funny at all: beautiful, a bit frightening, and they are singing to something in the Sunken Quarter that isn't him.
 - It is why somebody else rings the bell while Pip is down there. What they are really singing to is open.
 
+## Mrs Consent: the cookie banner (Croaksworth's Reach)
+Asked for by the user, for Christine, who hates accepting cookies (2026-12-31). The pitch is the coordinator's, agreed. Nothing
+is built.
+
+An old dear stands in a doorway with a plate, and can't be walked round. She just smiles.
+
+> **"Will you accept cookies?"**
+> ▸ Accept all
+> ▸ Manage preferences
+
+- **Accept all:** they're delicious. She now knows where Pip's been. He glances at one hat, and for the next hour a man selling
+  that hat is stood round every corner. In an alley. In a fight. In the sea, up to his neck, holding the hat clear of the water.
+- **Manage preferences:** a list of 214 biscuits, each with its own little switch, all on. The list really scrolls. The garibaldi
+  can't be turned off. It's *strictly necessary*, and she won't say to whom.
+- **"Who are these for?"** "Just me and my partners." 846 frogs lean out from behind her.
+- **Walk away:** she's in the next doorway. "We've updated our biscuits."
+- **The bit for Christine:** the greyed-out words "Reject all" are at the very bottom, tiny, and pressing them does nothing.
+  Fart, though, and the lot goes: plate, partners, hat man. Mrs Consent, hair blown flat, says "Your preferences have been
+  saved," and never asks again for the rest of the game.
+
+**The first build:** the doorway, the hat man, the fart payoff and the scrolling list.
+
+**Where she goes and what to watch (Claude's suggestions, not agreed)**
+- **Croaksworth's Reach,** on the posh avenue: it is the district where Pip has to behave, so he can't be rude to an old lady with
+  a plate, and the flooded lanes are right there for the hat man to stand in. Not the Floating Market, where politeness already
+  works backwards.
+- **Her doorway is never one the story needs,** so nobody has to accept anything to get on.
+- **The Reach punishes farting on the lawn.** Put her on a paved step, so the one fart that solves something doesn't also get
+  Pip told off.
+- **"Cookies" and "garibaldi" are from our world,** which the canon otherwise leaves out until London. Taken as deliberate, since
+  the joke is for her.
+
 ## Order
 The Strand is shaped and built first (it is next in the story, and a beach is the place to get the tide right before five
 other places lean on it). Then a rough test of the sneak, the riskiest idea. The Sunken Quarter comes last.
