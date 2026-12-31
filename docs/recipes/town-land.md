@@ -44,6 +44,8 @@ All optional, so a map without them is as flat as it was. Heights are metres ove
    `folk`, and `tidesend.tscn -- --check`. Pictures: `scratch/divide_land/views.tscn`.
 
 ## Gotchas
+- **Ground poking through a road** (2026-12-31): a road is a strip laid from sample to sample, so a hump between two samples stood up through it and Pip
+  caught his feet. The drawn and solid ground is now put down a few centimetres wherever that would happen (`TownGround._under_ways`); `height()` is unchanged.
 - The ground has one height at each spot, so a cliff and a cave are separate solid pieces. `stand()` and `can_walk()` have to be told how high he is; left out, they mean the top.
 - Quest scenes are framed by trees, and one list of random numbers places them all. Anything new draws from its own list, and asks `water_before()` and `ways_before` where the
   old dressing asks. Moving one random draw to before another call that also draws moved every boat.

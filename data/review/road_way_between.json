@@ -1,18 +1,16 @@
 {
-	"parked": "waiting on a fix: tree variety and a reason to take the long way (cosmetic loot)",
 	"no": 278,
 	"who": "me",
 	"stop": "road",
-	"title": "The Strand road, dressed between the fights",
+	"title": "Strand road: new trees, and things to find off it",
 	"look": [
-		"Walk from The Divide to the Strand. Does each stretch feel like a different bit of road: looked after, oak tunnel, old toll, nearly the sea?",
-		"Then take the way round, off the middle clearing: dark and full of toadstools going in, sunny with flowers coming out. Tempting enough to leave the road for?",
-		"The painted signs are my jokes. Which stay, and which would you say differently?",
-		"Trees thin out when they come between you and Pip. Does one ever get in the way?"
+		"Six new kinds of tree: willows, birches, blossom, rowan, dead ones and giant toadstools. Enough variety now, or does anything look wrong?",
+		"Twelve things to wear are on stumps well off the road, each under a shaft of light. Do they pull you off the road? Too easy to find, or about right?",
+		"Put a few on from the Gear page. Which look good on him, and which don't?"
 	],
-	"hint": "how the road looks between the fights, and its signs",
-	"card": "THE-403",
-	"added": "2026-12-30",
+	"hint": "trees, and hats hidden off the road",
+	"card": "THE-436",
+	"added": "2026-12-31",
 	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
@@ -25,5 +23,7 @@
 		"flags": {
 			"firefly_joined": true
 		}
-	}
+	},
+	"new": true,
+	"rev": 2
 }

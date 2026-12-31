@@ -6,36 +6,45 @@ extends TownDressing
 
 const KIT := "res://assets/houses/road/"   ## tools/plank_kit/road.py
 const ROOM := 3.5                    ## metres round a clearing with nothing solid in them: the fight's camera stands there
+## `kinds`: which trees line it, one picked at a time, so a name said twice comes up twice as often.
 ## `trees`: metres from one to the next along each side; `out`: from the way's edge to the trunk; `big`: their size; `ferns`, `caps` (toadstools): how
-## many to a metre of way, and `blooms` (wild flowers); `wet`: the share of the trees that are cypresses; `tall caps`: how many times their size the
+## many to a metre of way, and `blooms` (wild flowers); `tall caps`: how many times their size the
 ## biggest toadstools are; `litter`: what lies about, and `every`: metres between two of them; `fence`: a rope on posts along one side;
 ## `lamps`: metres between two of them.
 const MOODS := {
-	"kept": {"trees": 17.0, "out": 3.4, "big": 1.0, "ferns": 0.4, "caps": 0.0, "blooms": 1.2, "litter": ["flower_boat", "bench", "barrels", "flower_boat"], "every": 17.0, "fence": 1.0, "lamps": 15.0},
-	"oaks": {"trees": 7.5, "out": 1.9, "big": 1.28, "ferns": 3.4, "caps": 0.25, "litter": ["fallen_log", "boulder"], "every": 13.0},
-	"toll": {"trees": 12.0, "out": 3.4, "big": 1.05, "wet": 0.45, "ferns": 1.8, "caps": 0.05, "litter": ["boulder", "crates"], "every": 15.0},
-	"shore": {"trees": 24.0, "out": 5.0, "big": 0.9, "ferns": 0.1, "caps": 0.0, "blooms": 0.5, "litter": ["driftwood", "net_rack", "driftwood", "crab_pot"], "every": 7.0, "fence": -1.0, "lamps": 15.0},
-	"deep": {"trees": 6.5, "out": 1.8, "big": 1.32, "wet": 0.35, "ferns": 4.0, "caps": 0.8, "tall caps": 2.6, "litter": ["fallen_log"], "every": 15.0},
-	"hill": {"trees": 21.0, "out": 3.4, "big": 1.0, "ferns": 0.5, "caps": 0.05, "blooms": 3.0, "litter": ["boulder", "boulder", "fallen_log"], "every": 13.0},
+	"kept": {"kinds": ["blossom_tree", "blossom_tree", "birch", "rowan", "moss_oak"], "trees": 17.0, "out": 3.4, "big": 1.0, "ferns": 0.4, "caps": 0.0, "blooms": 1.2, "litter": ["flower_boat", "bench", "barrels", "flower_boat"], "every": 17.0, "fence": 1.0, "lamps": 15.0},
+	"oaks": {"kinds": ["moss_oak", "moss_oak_2", "moss_oak", "birch"], "trees": 7.5, "out": 1.9, "big": 1.28, "ferns": 3.4, "caps": 0.25, "litter": ["fallen_log", "boulder"], "every": 13.0},
+	"toll": {"kinds": ["willow", "willow", "cypress", "cypress_2", "birch", "snag"], "trees": 12.0, "out": 3.4, "big": 1.05, "ferns": 1.8, "caps": 0.05, "litter": ["boulder", "crates"], "every": 15.0},
+	"shore": {"kinds": ["willow", "snag", "rowan"], "trees": 24.0, "out": 5.0, "big": 0.9, "ferns": 0.1, "caps": 0.0, "blooms": 0.5, "litter": ["driftwood", "net_rack", "driftwood", "crab_pot"], "every": 7.0, "fence": -1.0, "lamps": 15.0},
+	"deep": {"kinds": ["moss_oak", "moss_oak_2", "cypress", "cypress_3", "stool_tree", "stool_tree", "snag"], "trees": 6.5, "out": 1.8, "big": 1.32, "ferns": 4.0, "caps": 0.8, "tall caps": 2.6, "litter": ["fallen_log"], "every": 15.0},
+	"hill": {"kinds": ["birch", "blossom_tree", "rowan", "birch"], "trees": 21.0, "out": 3.4, "big": 1.0, "ferns": 0.5, "caps": 0.05, "blooms": 3.0, "litter": ["boulder", "boulder", "fallen_log"], "every": 13.0},
 }
 const FLAT := {"fallen_log": Vector2(5.0, 0.9), "boulder": Vector2(2.1, 1.3), "cart_wreck": Vector2(2.4, 1.3), "scarecrow": Vector2(0.5, 0.5),
 		"toll_bar": Vector2(0.5, 0.5), "driftwood": Vector2(2.4, 0.6), "sign_board": Vector2(1.5, 0.3), "hut": Vector2(3.8, 3.4)}   ## how much of the ground each takes
 const INK := Color(0.20, 0.14, 0.10)
+const WOOD: Array[String] = ["birch", "rowan", "blossom_tree", "snag"]   ## what grows here and there in the wood behind, and willows where it is wet
+const ODD := 0.4                     ## the share of that wood that is one of them
+const STUMP_ROOM := 2.2              ## metres round a find with nothing solid in them
 
 var _stretches: Array = []
 var _things: Array = []
 var _ferns: Array[Transform3D] = []
 var _caps: Array[Transform3D] = []
 var _blooms: Array[Transform3D] = []
+var _finds: Array = []
+var _lining := false                 ## planting the trees beside the road, which are picked by the stretch and not swapped
 
 
 func _init(town: TownGround, kit: PlankHouses, more := {}) -> void:
 	_stretches = more.get("stretches", [])
 	_things = more.get("things", [])
+	_finds = more.get("finds", [])
 	start_says = ""
 	var keep: Array[Vector3] = []
 	for c: Dictionary in more.get("clear", []):
 		keep.append(Vector3(c["at"].x, c["at"].y, float(c["radius"]) + ROOM))
+	for p: Vector2 in more.get("finds", []):
+		keep.append(Vector3(p.x, p.y, STUMP_ROOM))
 	super(town, kit, {"keep": keep})
 
 
@@ -64,6 +73,8 @@ func _facing(way: Vector2) -> float:
 # --- What there is one of, then what lies about ----------------------------------------------------------------------------------------
 
 func _left_about() -> void:
+	for p: Vector2 in _finds:   # each find sits on a stump of its own
+		_stand("stump", "grey", p, ground.height(p), _rng.randf() * TAU, 1.0, 0.45)
 	for t: Array in _things:
 		var w := ground.way(t[1])
 		var here := _beside(w, t[2], t[3], t[4])
@@ -164,6 +175,7 @@ func _lamps_along(w: Dictionary, s: Dictionary, every: float, side: float) -> vo
 
 ## First the trees that make the road, then the wood behind them, as in any town.
 func _trees() -> void:
+	_lining = true
 	for s: Dictionary in _stretches:
 		var mood: Dictionary = MOODS[s["mood"]]
 		var w := ground.way(s["way"])
@@ -172,9 +184,10 @@ func _trees() -> void:
 			while along < float(s["to"]):
 				var p: Vector2 = _beside(w, along, side, float(mood["out"]) + _rng.randf_range(-0.3, 1.0))["p"]
 				if ground.water_at(p) < -2.0 and _apart(p, 5.0) and _free(p, 0.9, 0.5):
-					var wet := _rng.randf() < float(mood.get("wet", 0.0))
-					_tree(CYPRESSES[_rng.randi() % 3] if wet else OAKS[_rng.randi() % 2], p, float(mood["big"]) * _rng.randf_range(0.92, 1.1), 1.1)
+					var kinds: Array = mood["kinds"]
+					_tree(kinds[_rng.randi() % kinds.size()], p, float(mood["big"]) * _rng.randf_range(0.92, 1.1), 1.1)
 				along += float(mood["trees"]) * _rng.randf_range(0.85, 1.2)
+	_lining = false
 	super()
 	for s: Dictionary in _stretches:
 		_undergrowth(s)
@@ -186,6 +199,15 @@ func _trees() -> void:
 	_many(houses.mesh("fern"), shady, _ferns, 60.0)
 	_many(houses.mesh("toadstools"), houses.paint("grey"), _caps, 45.0)
 	_many(houses.mesh("wildflowers"), houses.paint("grey"), _blooms, 38.0)
+
+
+## The wood behind is the town's, which knows only oaks and cypresses: some of it is something else here. Picked from where it stands, so it
+## takes none of the numbers that everything else is placed by.
+func _tree(model: String, p: Vector2, big: float, solid: float) -> void:
+	var pick := hash(Vector2i(p.round()))
+	if not _lining and pick % 100 < int(ODD * 100.0):
+		model = "willow" if ground.water_before(p) > -4.0 else WOOD[(pick / 100) % WOOD.size()]
+	super(model, p, big, solid)
 
 
 ## Ferns in clumps, toadstools close to the road, and flowers in drifts. None of it is solid.

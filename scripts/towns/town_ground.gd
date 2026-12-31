@@ -14,6 +14,8 @@ const MARGIN := 28           ## land drawn beyond the map's edge
 const FLOAT := 0.3           ## a floating path rides this far over the water
 const RAMP := 6.0            ## and takes this long to come up to the land at each end
 const OUT := 24.0            ## a road out is drawn this far past the map's edge
+const STOP := 12.0          ## how far short of the edge a road that leads nowhere is stopped (_stop),
+const STOP_DEEP := 1.6      ## and how far the thing in the way reaches to each side of its middle
 const LIFT := 0.06           ## paving stands this far proud of the ground
 const END := 3.0             ## and none for this far at each end, to walk on from the side
 const RAIL := 0.7            ## a raised path has rails this high
@@ -45,11 +47,13 @@ var level := 0.0             ## where the water is now; moves between LEVELS
 var ways: Array[Dictionary] = []
 var spaces: Array[Dictionary] = []
 var pins: Array[Dictionary] = []
+var stops: Array[Dictionary] = []   ## what stands in the way of a road out that leads nowhere yet: {id, a, b, y, says}, from a to b across it
 var houses: Array[Dictionary] = []   ## {c, w, d, a, h, name}
 var joins: Array[Dictionary] = []    ## the ways through to other districts: {exit, half, at, out, along, z}
 var _nx := 0
 var _nz := 0
 var _height := PackedFloat32Array()
+var _drawn: PackedFloat32Array   # _under_ways
 var _water := PackedFloat32Array()   ## metres inside the water; negative on land
 var _isle := PackedFloat32Array()
 var _mud := PackedFloat32Array()      ## how much each spot is mud
@@ -352,10 +356,46 @@ func _take(d: Dictionary) -> void:
 	for h: Array in d["houses"]:
 		_add_house(Vector2(h[0], h[1]), float(h[2]), float(h[3]), float(h[4]), 3.6 + fposmod(float(h[0]) * 1.7 + float(h[1]) * 2.3, 2.6), "")
 	refit()
+	for p in pins:
+		if p["kind"] == "exit" and p["id"] != d["start"] and not _joined(d["id"], p["id"]):
+			_stop(p)
 	for rock in rocks:
 		for w in ways:
 			if float(w["climb"]) > 0.0 and rock.inside(w["line"][-1]) > 0.0:
 				rock.climbs.append(w)
+
+
+## Does this exit lead anywhere (joins.json), whether or not that is built just now?
+static func _joined(map: String, exit: String) -> bool:
+	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/joins.json"))
+	return (all["joins"] as Array).any(func(j: Dictionary) -> bool: return j["a"] == [map, exit] or j["b"] == [map, exit])
+
+
+## A road out that joins nothing has something solid in it, STOP metres short of the edge (the user, 2026-12-31: "they either need
+## building or blocking with something more... In game").
+func _stop(p: Dictionary) -> void:
+	var at := Vector2(p["x"], p["y"])
+	for w in ways:
+		var line: PackedVector2Array = (w["line"] as PackedVector2Array).duplicate()
+		var y: PackedFloat32Array = (w["y"] as PackedFloat32Array).duplicate()
+		if line[-1].distance_to(at) < line[0].distance_to(at):
+			line.reverse()
+			y.reverse()
+		for i in line.size() - 1:
+			if line[i].distance_to(at) < 1.0:
+				while i < line.size() - 2 and line[i].distance_to(at) < STOP:
+					i += 1
+				var side := (line[i + 1] - line[i]).normalized().orthogonal() * (float(w["w"]) * 0.5 + 0.8)
+				stops.append({"id": p["id"], "a": line[i] - side, "b": line[i] + side, "y": y[i], "says": p.get("says", "There's no getting past that.")})
+				return
+
+
+## Metres from p to the nearest thing that stops a road.
+func off_stop(p: Vector2) -> float:
+	var best := INF
+	for s in stops:
+		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, s["a"], s["b"])))
+	return best
 
 
 ## The same line with a corner wherever it goes in or out of a square, so that a path over the mud is up at its paving when it gets there.
@@ -782,7 +822,7 @@ func stand(p: Vector2, from := INF) -> float:
 func can_walk(p: Vector2, from := INF) -> bool:
 	if lies_at == Vector2.INF and (p.x < 0.3 or p.y < 0.3 or p.x > size.x - 0.3 or p.y > size.y - 0.3) and passing(p).is_empty():
 		return false
-	if house_at(p, 0.35) >= 0:
+	if house_at(p, 0.35) >= 0 or off_stop(p) < STOP_DEEP + 0.4:
 		return false
 	if from < INF:
 		for w in ways:
@@ -846,6 +886,69 @@ func way(id_or_name: String) -> Dictionary:
 	return {}
 
 
+## The ground's heights as drawn and as solid: _height, put down a little wherever it would stand up through a way laid over it.
+## A way is a strip laid from sample to sample, so it cuts the top off a hump between two of them, and Pip caught his feet on the
+## mud that stood through the paving (the user, 2026-12-31).
+func _under_ways() -> PackedFloat32Array:
+	if not _drawn.is_empty():
+		return _drawn
+	var out := _height.duplicate()
+	for w in ways:
+		if float(w["up"]) > 0.0 or w["kind"] == "ferry":
+			continue
+		var now: PackedFloat32Array = w["y"]
+		if w["kind"] == "planks":
+			w["y"] = w["ys"][0]   # where it lies lowest
+		var strip := way_mesh(w, Color.WHITE).generate_triangle_mesh()
+		var line: PackedVector2Array = w["line"]
+		var half := float(w["w"]) * 0.5
+		var seen := {}
+		for i in line.size() - 1:
+			var box := Rect2(line[i], Vector2.ZERO).expand(line[i + 1]).grow(half)
+			for z in range(floori(box.position.y * 2.0), ceili(box.end.y * 2.0) + 1):
+				for x in range(floori(box.position.x * 2.0), ceili(box.end.x * 2.0) + 1):
+					var p := Vector2(x, z) * 0.5   # the ground is flat between its corners, the middles of its sides and the middle of a cell
+					if seen.has(p) or p.distance_to(Geometry2D.get_closest_point_to_segment(p, line[i], line[i + 1])) > half:
+						continue
+					seen[p] = true
+					var c := Vector2i((p + Vector2.ONE * MARGIN).floor())
+					if c.x < 0 or c.y < 0 or c.x >= _nx - 1 or c.y >= _nz - 1:
+						continue
+					var y := height(p)
+					var hit := strip.intersect_ray(Vector3(p.x, y + 10.0, p.y), Vector3.DOWN)
+					if hit.is_empty():
+						continue
+					var over := y - minf((hit["position"] as Vector3).y, _board_at(w, i, p))
+					if over < -0.02:
+						continue
+					for k: int in [0, 1, _nx, _nx + 1]:
+						var j := c.y * _nx + c.x + k
+						out[j] = minf(out[j], _height[j] - over - 0.05)
+		w["y"] = now
+	_drawn = out
+	return out
+
+
+## How high a board across a way lies at p, near its corner `i`: one goes straight from side to side (PlankWays). INF where there is none.
+func _board_at(w: Dictionary, i: int, p: Vector2) -> float:
+	if w["kind"] == "street":
+		return INF
+	var half := board_width(w) * 0.5
+	var line: PackedVector2Array = w["line"]
+	var on := Geometry2D.get_closest_point_to_segment(p, line[i], line[i + 1])
+	var side := (line[i + 1] - line[i]).normalized().orthogonal()
+	var out := side.dot(p - on)
+	if absf(out) > half:
+		return INF
+	var y := lerpf(w["y"][i], w["y"][i + 1], on.distance_to(line[i]) / maxf(line[i].distance_to(line[i + 1]), 0.01))
+	return lerpf(maxf(y, height(on - side * half)), maxf(y, height(on + side * half)), out / half * 0.5 + 0.5) + LIFT
+
+
+## A mud path has a duckboard down its middle, so that it still looks like mud.
+static func board_width(w: Dictionary) -> float:
+	return minf(float(w["w"]) * 0.5, 2.4) if w["kind"] == "mud path" else float(w["w"])
+
+
 # --- Drawing it, plain --------------------------------------------------------------------------------------------------------
 
 func ground_mesh() -> ArrayMesh:
@@ -857,6 +960,7 @@ func ground_mesh() -> ArrayMesh:
 ## The ground's triangles in squares of TILE metres, so that making it solid can be spread over several frames.
 func ground_faces() -> Array[PackedVector3Array]:
 	var out: Array[PackedVector3Array] = []
+	var ys := _under_ways()
 	for z0 in range(0, _nz - 1, TILE):
 		for x0 in range(0, _nx - 1, TILE):
 			var f := PackedVector3Array()
@@ -864,7 +968,7 @@ func ground_faces() -> Array[PackedVector3Array]:
 				for x in range(x0, mini(x0 + TILE, _nx - 1)):
 					var i := z * _nx + x
 					for j: int in [i, i + 1, i + _nx, i + 1, i + _nx + 1, i + _nx]:
-						f.append(Vector3(j % _nx - MARGIN, _height[j], j / _nx - MARGIN))
+						f.append(Vector3(j % _nx - MARGIN, ys[j], j / _nx - MARGIN))
 			out.append(f)
 	return out
 
@@ -874,13 +978,14 @@ func _ground_arrays() -> Array:
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
 	var idx := PackedInt32Array()
+	var ys := _under_ways()
 	v.resize(_nx * _nz)
 	n.resize(_nx * _nz)
 	c.resize(_nx * _nz)
 	for z in _nz:
 		for x in _nx:
 			var i := z * _nx + x
-			var y := _height[i]
+			var y := ys[i]
 			v[i] = Vector3(x - MARGIN, y, z - MARGIN)
 			n[i] = Vector3(_height[z * _nx + maxi(x - 1, 0)] - _height[z * _nx + mini(x + 1, _nx - 1)], 2.0,
 					_height[maxi(z - 1, 0) * _nx + x] - _height[mini(z + 1, _nz - 1) * _nx + x]).normalized()

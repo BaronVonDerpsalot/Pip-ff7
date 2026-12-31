@@ -164,7 +164,7 @@ func rails(w: Dictionary, every := 2.4, legs := true) -> ArrayMesh:
 		while s <= at[-1] - bare + 0.01:
 			var here := _along(w, s)
 			var p := (here["p"] as Vector2) + (here["side"] as Vector2) * side * half
-			if _gap(p):
+			if _gap(p) or (ground.graded and _open_side(w, p, (here["side"] as Vector2) * side, float(here["y"]))):   # drawn where it is felt
 				was = []
 				s += every
 				continue
@@ -190,6 +190,13 @@ func _gap(p: Vector2) -> bool:
 	return false
 
 
+## Does the edge of `w` at p stand open, onto a square, another way or firm ground?
+func _open_side(w: Dictionary, p: Vector2, out: Vector2, y: float) -> bool:
+	if _gap(p) or ground.space_at(p) >= 0 or (ground.graded and float(w["up"]) <= 0.0 and ground.firm(p + out * 0.6)):
+		return true
+	return ground.ways.any(func(o: Dictionary) -> bool: return o["id"] != w["id"] and o["kind"] != "ferry" and ground.deck(o, p, -0.1) > -INF and absf(ground.deck(o, p, -0.1) - y) < 1.0)
+
+
 ## What makes the rails of `w` solid: a wall along each side, left open wherever another way or a square meets it.
 func rail_walls(w: Dictionary) -> PackedVector3Array:
 	var faces := PackedVector3Array()
@@ -203,7 +210,7 @@ func rail_walls(w: Dictionary) -> PackedVector3Array:
 			var here := _along(w, s)
 			var p := (here["p"] as Vector2) + (here["side"] as Vector2) * side * half
 			var foot := Vector3(p.x, float(here["y"]), p.y)
-			if _gap(p) or ground.space_at(p) >= 0 or (ground.graded and float(w["up"]) <= 0.0 and ground.firm(p + (here["side"] as Vector2) * side * 0.6)) or ground.ways.any(func(o: Dictionary) -> bool: return o["id"] != w["id"] and o["kind"] != "ferry" and ground.deck(o, p, -0.1) > -INF and absf(ground.deck(o, p, -0.1) - foot.y) < 1.0):
+			if _open_side(w, p, (here["side"] as Vector2) * side, foot.y):
 				was = Vector3.INF
 			else:
 				if was != Vector3.INF:

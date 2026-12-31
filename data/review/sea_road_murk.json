@@ -1,0 +1,23 @@
+{
+	"no": 306,
+	"stop": "sluice",
+	"title": "Murk in the sea road",
+	"look": [
+		"Run at the lump in the road. Is it better than a sign, and is Pip's line right?"
+	],
+	"hint": "Replaces \"isn't built yet\". It stays until the road beyond it is built, after the Clog.",
+	"order": 12,
+	"who": "me",
+	"new": true,
+	"card": "THE-427",
+	"added": "2026-12-31",
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "sluice",
+		"at": [
+			196,
+			28
+		],
+		"heading": 3.142
+	}
+}

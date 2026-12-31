@@ -4,7 +4,7 @@ import math
 from mathutils import Vector
 from kit import Kit
 from tad import ring_line
-from waterside import pad
+from waterside import pad, hang
 
 V = Vector
 UP = V((0, 0, 1))
@@ -210,4 +210,131 @@ def sign_board(seed=10, crook=1.0):
     return k
 
 
-ROAD = {f.__name__: f for f in (fern, toadstools, wildflowers, fallen_log, boulder, cart_wreck, cart_wheel, scarecrow, toll_bar, driftwood, sign_board)}
+# --- More kinds of tree (THE-436) ------------------------------------------------------------------------------------------------------
+
+def willow(seed=21, crook=1.0):
+    """A leaning trunk and a round head, with long green tails that come nearly to the ground."""
+    k = Kit(seed, crook, {})
+    head = V((0.7 * crook, 0.1, 4.2))
+    k.tube([(0, 0, -1.4), (0, 0, 0.1), (0.15 * crook, 0, 1.8), head * 0.8], [0.7, 0.5, 0.34, 0.24], "tan", sides=7, caps=False)
+    for i in range(5):
+        a = math.tau * i / 5 + k.r.uniform(-0.3, 0.3)
+        tip = head + V((math.cos(a) * 1.7, math.sin(a) * 1.7, k.r.uniform(-0.2, 0.5)))
+        k.tube([head * 0.8, head.lerp(tip, 0.5) + V((0, 0, 0.6)), tip], [0.18, 0.11, 0.05], "tan", sides=5, caps=False)
+        pad(k, tip, 1.25, 0.8, 8)
+        hang(k, tip, 1.3, 9, 2.7)
+    pad(k, head + V((0, 0, 0.6)), 1.7, 1.2, 9)
+    return k
+
+
+def birch(seed=23, crook=1.0):
+    """Thin, pale and nicked, with small clumps of yellow leaves high up: two stems from one foot."""
+    k = Kit(seed, crook, {})
+    for lean, tall, r in ((0.45, 7.2, 0.24), (-0.7, 5.6, 0.18)):
+        pts = [V((0, 0, -1.0)), V((0, 0, 0.1)), V((lean * 0.35, 0, tall * 0.5)), V((lean * crook, 0.1, tall))]
+        k.tube(pts, [r * 1.3, r, r * 0.75, 0.05], "cream", sides=6, caps=False)
+        for j in range(7):                                          # the dark nicks in its bark
+            z = 0.4 + j * tall * 0.11
+            x = lean * 0.35 * min(1.0, z / (tall * 0.5))
+            k.beam((x - r * 0.8, -r * 0.9, z), (x + r * 0.3, -r * 0.9, z + 0.04), 0.07, 0.04, "dark", segs=1, bow=0, skip="bse")
+        for j in range(9):
+            a = seed + j * 2.4 + lean
+            c = pts[2].lerp(pts[3], 0.15 + 0.85 * j / 8) + V((math.cos(a), math.sin(a), 0)) * (0.75 - 0.05 * j)
+            k.tube([V((c.x * 0.5 + pts[2].x * 0.5, c.y * 0.5, c.z - 0.3)), c], [0.035, 0.012], "cream", sides=3, caps=False)
+            pad(k, c, 0.46 - 0.02 * j, 0.55, 6, "mustard" if j % 3 == 0 else "leaf")
+    return k
+
+
+def blossom_tree(seed=25, crook=1.0):
+    """Low and wide, and pink and cream all over."""
+    k = Kit(seed, crook, {})
+    fork = V((-0.25 * crook, 0, 1.7))
+    k.tube([(0, 0, -1.2), (0, 0, 0.1), fork], [0.55, 0.4, 0.27], "brown", sides=7, caps=False)
+    for i in range(5):
+        a = math.tau * i / 5 + k.r.uniform(-0.3, 0.3)
+        out = k.r.uniform(1.3, 2.0)
+        tip = fork + V((math.cos(a) * out, math.sin(a) * out, k.r.uniform(1.0, 1.9)))
+        k.tube([fork, fork.lerp(tip, 0.5) + V((0, 0, -0.1)), tip], [0.2, 0.12, 0.05], "brown", sides=5, caps=False)
+        for j in range(3):                                           # green heaps, never one smooth cap, and white flower all over them
+            b = a + j * 2.1
+            c = tip + V((math.cos(b) * 0.6, math.sin(b) * 0.6, k.r.uniform(-0.2, 0.45)))
+            pad(k, c, k.r.uniform(0.65, 0.85), 0.55, 6)
+            for n in range(5):
+                q = b + n * 1.3
+                k.blossom(c + V((math.cos(q) * 0.62, math.sin(q) * 0.62, k.r.uniform(0.1, 0.5))), 0.17, "cream_dot")
+    pad(k, fork + V((0, 0, 2.2)), 1.2, 0.85, 7)
+    for n in range(12):
+        k.blossom(fork + V((k.r.uniform(-1.0, 1.0), k.r.uniform(-1.0, 1.0), k.r.uniform(2.7, 3.1))), 0.18, "cream_dot")
+    for i in range(9):                                              # and what has come down
+        a, r = k.r.uniform(0, math.tau), k.r.uniform(0.6, 2.2)
+        k.blossom((math.cos(a) * r, math.sin(a) * r, 0.05), 0.07, "cream_dot")
+    return k
+
+
+def rowan(seed=27, crook=1.0):
+    """A straight little one with a full round head, loaded with red berries."""
+    k = Kit(seed, crook, {})
+    top = V((0.15 * crook, 0, 3.6))
+    k.tube([(0, 0, -1.0), (0, 0, 0.1), (0.05, 0, 2.0), top], [0.38, 0.27, 0.2, 0.1], "grey2", sides=7, caps=False)
+    for c, wide, tall in (((0, 0, 2.9), 1.75, 1.0), ((0.5, 0.3, 3.9), 1.35, 0.95), ((-0.45, -0.2, 4.3), 1.0, 0.95)):
+        pad(k, V(c), wide, tall, 9)
+        for j in range(6):
+            a = j * 1.1 + wide
+            q = V(c) + V((math.cos(a) * wide * 0.92, math.sin(a) * wide * 0.92, k.r.uniform(-0.1, 0.35)))
+            for n in range(3):
+                k.blossom(q + V((k.j(0.14), k.j(0.14), -0.05 * n)), 0.085, "red_dot")
+    return k
+
+
+def snag(seed=29, crook=1.0):
+    """What is left of a great one: bare crooked arms, a nest, and moss hanging off."""
+    k = Kit(seed, crook, {})
+    fork = V((0.4 * crook, 0, 3.0))
+    k.tube([(0, 0, -1.4), (0, 0, 0.1), (-0.1, 0, 1.6), fork], [0.9, 0.62, 0.4, 0.3], "grey", sides=7, caps=False)
+    ends = []
+    for i in range(4):
+        a = math.tau * i / 4 + seed + k.r.uniform(-0.3, 0.3)
+        out, up = k.r.uniform(1.2, 2.3), k.r.uniform(1.2, 3.4)
+        tip = fork + V((math.cos(a) * out, math.sin(a) * out, up))
+        elbow = fork.lerp(tip, 0.5) + V((math.cos(a) * 0.5, math.sin(a) * 0.5, -0.4 * crook))
+        k.tube([fork, elbow, tip], [0.24, 0.13, 0.025], "grey", sides=5, caps=False)
+        k.tube([elbow, elbow + V((k.j(0.7), k.j(0.7), k.r.uniform(0.6, 1.1)))], [0.08, 0.015], "grey", sides=4, caps=False)
+        ends.append(elbow)
+    for p in ends[:3]:
+        hang(k, p, 0.5, 4, 1.5)
+    n = ends[3] + V((0, 0, 0.25))
+    for i in range(3):
+        k.tube(ring_line(n + V((0, 0, i * 0.07)), V((1, 0, 0)), V((0, 1, 0)), 0.42 - i * 0.03, 10), 0.06, "tan", sides=4, caps=False)
+    return k
+
+
+def stool_tree(seed=31, crook=1.0):
+    """A toadstool that did not know when to stop: taller than a house, spotted, with two small ones at its foot."""
+    k = Kit(seed, crook, {})
+    for x, y, tall, wide in ((0.0, 0.0, 4.6, 2.3), (1.4, -0.6, 1.9, 0.9), (-1.1, -0.9, 1.1, 0.6)):
+        bow = V((0.25 * crook * wide / 2, 0, 0))
+        k.tube([(x, y, -0.6), (x, y, 0.1), V((x, y, tall * 0.5)) + bow, (x, y, tall)], [wide * 0.24, wide * 0.19, wide * 0.13, wide * 0.15], "cream", sides=8, caps=False)
+        rings = [(-0.02, 0.15), (0.0, 1.0), (0.16, 0.93), (0.36, 0.66), (0.48, 0.3), (0.52, 0.03)]
+        pts = [V((x, y, tall + z * wide)) for z, _ in rings]
+        k.tube(pts, [wide * r for _, r in rings], "red", sides=14, caps=False)
+        for j in range(11):
+            a, r = j * 2.4, 0.22 + 0.6 * ((j * 0.37) % 1.0)
+            z = tall + wide * (0.52 - 0.4 * r * r)
+            k.blossom((x + math.cos(a) * r * wide, y + math.sin(a) * r * wide, z + 0.03), wide * 0.065, "cream_dot")
+    return k
+
+
+def stump(seed=33, crook=1.0):
+    """A cut stump, for leaving a thing on."""
+    k = Kit(seed, crook, {})
+    k.tube([(0, 0, -0.4), (0, 0, 0.06), (0, 0, 0.55)], [0.55, 0.44, 0.36], "brown", sides=9, caps=False)
+    k.tube([(0, 0, 0.52), (0, 0, 0.57)], [0.36, 0.35], "end", sides=9)
+    for i in range(4):
+        a = i * 1.7 + 0.4
+        k.tube([(math.cos(a) * 0.3, math.sin(a) * 0.3, 0.16), (math.cos(a) * 0.82, math.sin(a) * 0.82, -0.05)], [0.14, 0.03], "brown", sides=5, caps=False)
+    k.tuft((0.4, -0.25, 0), 0.35, 5)
+    return k
+
+
+ROAD = {f.__name__: f for f in (fern, toadstools, wildflowers, fallen_log, boulder, cart_wreck, cart_wheel, scarecrow, toll_bar, driftwood, sign_board,
+                               willow, birch, blossom_tree, rowan, snag, stool_tree, stump)}
