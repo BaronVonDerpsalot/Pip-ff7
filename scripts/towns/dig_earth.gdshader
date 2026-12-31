@@ -9,10 +9,11 @@ uniform vec3 ring;           // the tap: where, and how old (seconds)
 uniform float ring_loud = 0.0;
 uniform vec2 nudge;          // which way it is from Pip, when it's too far off to see
 uniform float nudge_loud = 0.0;
-uniform vec3 earth : source_color = vec3(0.46, 0.35, 0.25);
-uniform vec3 back : source_color = vec3(0.30, 0.22, 0.21);
-uniform vec3 ink : source_color = vec3(0.13, 0.08, 0.08);
-uniform vec3 light : source_color = vec3(1.0, 0.86, 0.56);
+// Colours are mixed as painted (sRGB) and turned at the very end, so that both renderers show the same picture.
+uniform vec3 earth = vec3(0.46, 0.35, 0.25);
+uniform vec3 back = vec3(0.30, 0.22, 0.21);
+uniform vec3 ink = vec3(0.13, 0.08, 0.08);
+uniform vec3 light = vec3(1.0, 0.86, 0.56);
 
 varying vec2 at;
 
@@ -62,5 +63,5 @@ void fragment() {
 			c = mix(c, light, smoothstep(0.09, 0.04, d) * side * (1.0 - age / 0.8) * nudge_loud);
 		}
 	}
-	ALBEDO = c;
+	ALBEDO = OUTPUT_IS_SRGB ? c : pow(c, vec3(2.2));
 }
