@@ -165,7 +165,7 @@ func _build_environment() -> void:
 	_cam.near = 0.5
 	add_child(_cam)
 	_cam.current = true
-	get_viewport().msaa_3d = Viewport.MSAA_4X
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED  # FXAA does the smoothing (ScreenChanger)
 	Quality.register(get_viewport(), _env, _sun, _cam)  # the saved graphics tier (THE-206); Max leaves the above as it is
 
 

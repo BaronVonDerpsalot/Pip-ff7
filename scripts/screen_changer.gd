@@ -35,6 +35,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if RendererRelaunch.apply_choice(get_tree()):
 		return   # starting again in the simpler renderer (Options > Simple graphics)
+	# edge smoothing for the whole game is FXAA, with MSAA off: 4x cost too much frame rate (the user, 31 Dec 2026)
+	get_tree().root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	if DebugMenu.enabled():
 		CrashLog.start(self)  # first, so it sees what goes wrong below
 		DebugMenu.add_key()

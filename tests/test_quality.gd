@@ -57,10 +57,10 @@ func test_a_town_follows_the_tier_and_leaves_no_trace() -> void:
 	Quality.set_tier(Quality.Tier.MEDIUM)
 	for i in 2:   # Pip leaves the district and comes back
 		Quality.fit(vp, env, sun)
-		check(vp.msaa_3d == Viewport.MSAA_2X and is_equal_approx(vp.scaling_3d_scale, 0.8), "Medium edges %d, scale %s" % [vp.msaa_3d, vp.scaling_3d_scale])
+		check(vp.msaa_3d == Viewport.MSAA_DISABLED and is_equal_approx(vp.scaling_3d_scale, 0.8), "Medium edges %d, scale %s" % [vp.msaa_3d, vp.scaling_3d_scale])
 		check(is_equal_approx(sun.directional_shadow_max_distance, 48.0), "Medium shadows reach %s" % sun.directional_shadow_max_distance)
 	Quality.set_tier(Quality.Tier.MAX)
-	check(vp.msaa_3d == Viewport.MSAA_4X and is_equal_approx(vp.scaling_3d_scale, 1.0), "Max edges %d, scale %s" % [vp.msaa_3d, vp.scaling_3d_scale])
+	check(vp.msaa_3d == Viewport.MSAA_DISABLED and is_equal_approx(vp.scaling_3d_scale, 1.0), "Max edges %d, scale %s" % [vp.msaa_3d, vp.scaling_3d_scale])
 	check(is_equal_approx(sun.directional_shadow_max_distance, 80.0), "Max shadows reach %s" % sun.directional_shadow_max_distance)
 	check(env.fog_enabled, "the saved look of Wickwater got at the town's air")
 	Quality.unfit(sun)
@@ -111,3 +111,9 @@ func test_options_change_the_quality() -> void:
 	menu.close()
 	Quality.set_tier(was)
 	await frames(2)
+
+
+func test_the_game_smooths_edges_with_fxaa() -> void:
+	check(get_tree().root.screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA, "FXAA isn't on by default")
+	for t: Dictionary in Quality.TIERS:
+		check(t["msaa"] == null or int(t["msaa"]) == 0, "a quality tier turns MSAA on")

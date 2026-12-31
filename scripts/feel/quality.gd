@@ -35,9 +35,9 @@ const GROUP_INK := &"ink_hull"
 const TIERS: Array[Dictionary] = [
 	{"msaa": 0, "scale": 0.67, "shadows": true, "shadow_atlas": 1024, "shadow_dist": 0.5, "glow": false, "ssao": false,
 		"lamp_fade": [14.0, 4.0], "stream": 1.0, "props": 45.0, "ink": false, "tilt": false, "mip_bias": 1.0, "far": 0.55, "lod": 6.0, "reach": 1.0, "grass": 3.0},
-	{"msaa": 1, "scale": 0.8, "shadows": true, "shadow_atlas": 2048, "shadow_dist": 0.6, "glow": false, "ssao": false,
+	{"msaa": 0, "scale": 0.8, "shadows": true, "shadow_atlas": 2048, "shadow_dist": 0.6, "glow": false, "ssao": false,
 		"lamp_fade": [22.0, 6.0], "stream": 1.0, "props": 60.0, "ink": true, "tilt": true, "mip_bias": 0.5, "far": 0.75, "lod": 3.0, "reach": 1.0, "grass": 3.0},
-	{"msaa": 2, "scale": 1.0, "shadows": true, "shadow_atlas": 4096, "shadow_dist": 0.85, "glow": null, "ssao": false,
+	{"msaa": 0, "scale": 1.0, "shadows": true, "shadow_atlas": 4096, "shadow_dist": 0.85, "glow": null, "ssao": false,
 		"lamp_fade": [34.0, 8.0], "stream": 1.0, "props": null, "ink": true, "tilt": true, "mip_bias": 0.0, "far": 1.0, "lod": 1.5, "reach": 1.7, "grass": 5.0},
 	{"msaa": null, "scale": null, "shadows": null, "shadow_atlas": 2048, "shadow_dist": 0.7, "glow": null, "ssao": null,
 		"lamp_fade": null, "stream": 1.0, "props": null, "ink": true, "tilt": true, "mip_bias": null, "far": null, "lod": null, "reach": 2.4, "grass": 7.0},
@@ -190,7 +190,7 @@ static func fit(viewport: Viewport, env: Environment, sun: DirectionalLight3D) -
 	if not sun.has_meta("reach"):   # before a tier first cut it short
 		sun.set_meta("reach", sun.directional_shadow_max_distance)
 	# what the place before this one left in the viewport is not what a town looks like on Max
-	_base = {"msaa": Viewport.MSAA_4X, "scale": 1.0, "mip_bias": 0.0, "lod": 1.0, "shadows": true, "shadow_dist": sun.get_meta("reach")}
+	_base = {"msaa": Viewport.MSAA_DISABLED, "scale": 1.0, "mip_bias": 0.0, "lod": 1.0, "shadows": true, "shadow_dist": sun.get_meta("reach")}
 	apply()
 
 
@@ -347,6 +347,6 @@ static func describe(t: int) -> String:
 	if t == Tier.MAX:
 		return "The look the game was built with. Nothing is turned down."
 	return "%s: edges %s, 3D drawn at %d%%, sun shadows %s, ink outlines %s, street-lamp lights within %d m, districts load out to %d%% of Max." % [
-			NAMES[t], ["off", "2x", "4x", "8x"][int(r["msaa"])], int(round(float(r["scale"]) * 100.0)),
+			NAMES[t], ["FXAA only", "2x MSAA", "4x MSAA", "8x MSAA"][int(r["msaa"])], int(round(float(r["scale"]) * 100.0)),
 			"off" if not bool(r["shadows"]) else "at %d px" % int(r["shadow_atlas"]), "on" if bool(r["ink"]) else "off",
 			int(round(float((r["lamp_fade"] as Array)[0]) + float((r["lamp_fade"] as Array)[1]))), int(round(float(r["stream"]) * 100.0))]

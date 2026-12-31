@@ -453,6 +453,7 @@ func _build_world() -> void:
 	sub.own_world_3d = true
 	sub.handle_input_locally = false
 	sub.msaa_3d = get_viewport().msaa_3d
+	sub.screen_space_aa = get_viewport().screen_space_aa
 	holder.add_child(sub)
 	_world = Node3D.new()
 	sub.add_child(_world)
