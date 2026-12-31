@@ -50,3 +50,21 @@ A line learned at one stall is usually the winner at another. In the tables, "He
 - They bring it up first, and they enjoy it. Nobody is insulted who didn't ask.
 - Insult the person. Insulting the goods is rare.
 - No swearing, only implication.
+
+## 2. The stallholders
+
+Seven, then the heron. Each has a sort of insult they like best, which is another way to read them.
+
+| Who | Sells | Proud of | Sore spot | Voice |
+|---|---|---|---|---|
+| **Dolores Gudge**, a toad | Eels | Being enormous | The eels. "They've had a week." | Rich, slow, magnificent. Coaches Pip as he goes |
+| **Clement Spratley**, an otter | Toffee | His last two teeth | Anyone saying the toffee wasn't worth it | Cheerful, sticky, boasts about disasters |
+| **Perpetua Marl**, a terrapin | Turnips, and lanterns carved out of them | Being older than everything | Being helped. Offer her a chair and she'll hit you with it | Sweet old dear, with a knife |
+| **Ignatius Quillon**, a water shrew | Scents, mostly his own | His nose | He's had a cold since spring and can't smell a thing. Nobody is to know | A connoisseur. Describes insults like wine |
+| **Ambrose and Lettice Haddow**, hares | Hats, with holes for the ears | Each other, the ears, and how alike they are | Insulting only one of them. It's both or neither | Finish each other's sentences, blissfully |
+| **Florian Tibbs**, a stoat | Second-hand clothes, all of which he's wearing | How he looks and how he moves | Not being looked at | Everything is a performance |
+| **Griselda Rime**, a badger | Cheese | The smell, which is her | The cheese is very mild | Blunt, booming, close to your face |
+
+Mr Quillon's sore spot gives Pip a joke of his own. If Pip farts at that stall, Mr Quillon shuts his eyes and says, "Honeysuckle."
+
+Nobody ever settles whether the Haddows were related before the wedding. They don't seem to have noticed the question.
