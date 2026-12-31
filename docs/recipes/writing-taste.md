@@ -16,6 +16,9 @@ own lessons, and one moves between kinds only when both have evidence for it.
 - **He said so (as a "maybe"): simple creatures get simple reactions.** On the blob's "He looked both ways. He knew.": "I think maybe
   blobs shouldn't be so eloquent in their fart reactions... They're simple creatures, so more slapstick/simple reactions
   are better. "My eyes", "it burns" "bleurrrrrgh" etc" (`b1-stink`).
+  He then wrote fourteen for them: "Not want", "Please no", "Why so spicy?", "Kill me!", "Too. Many. Vegetables!", "Help.", "Mistake.",
+  "Aaaaaaarrrrghhhh!", "Bleurrrrrgh!", "Emotional damage", "I'm dying", "You are the worst", "Pure evil", "Send me back to hell".
+  Our reading: one to five words, broken grammar, and total despair at a fart, often said flatly.
 - **He said so, for one line: Pip's "An eye." wants an exclamation mark.** "Great, would benefit from an exclamation mark
   instead of a full stop at the end" (`b1-door`).
 - **Hunch: stop on the picture, without a quip after it.** He picked Posy looking round at her own prickles over the version
