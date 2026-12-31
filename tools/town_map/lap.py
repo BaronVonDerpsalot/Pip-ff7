@@ -199,6 +199,7 @@ def blocker(m):
     boxes += [(p["x"], p["y"], p["w"] / 2, p["d"] / 2, math.cos(math.radians(p["a"])), math.sin(math.radians(p["a"])))
               for p in m["pins"] if p["kind"] == "building"]
     water = [s["line"] for s in m["shapes"] if s["layer"] == "water"]
+    dry = [s["line"] for s in m["shapes"] if s["layer"] == "land"]  # an isle or a spit drawn on the water
     creeks = [w for w in m["ways"] if w["kind"] == "creek"]
 
     def blocks(p):
@@ -206,7 +207,7 @@ def blocker(m):
             u, v = p[0] - x, p[1] - y
             if abs(u * c + v * s) < w and abs(v * c - u * s) < d:
                 return True
-        return any(inside(p, s) for s in water) or any(
+        return (any(inside(p, s) for s in water) and not any(inside(p, s) for s in dry)) or any(
             min(seg(p, a, b) for a, b in zip(w["line"], w["line"][1:])) < w["w"] / 2 for w in creeks)
     return blocks
 
