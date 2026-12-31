@@ -62,6 +62,8 @@ func test_news_waits_for_its_chapter() -> void:
 	var talk := StreetTalk.new(_barks)
 	check(talk._written("frog", true).is_empty(), "news before the story began: %s" % [talk._written("frog", true)])
 	GameState.set_flag("ch:wk_murk")
+	check(talk._written("frog", true).is_empty(), "the murk is news before it has arrived")
+	GameState.set_flag("murk_arrived")
 	var murk := talk._written("frog", true)
 	check(murk.size() >= 5, "nobody mentions the murk")
 	GameState.set_flag("ch:wk_murk_done")

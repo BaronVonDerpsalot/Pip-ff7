@@ -275,8 +275,10 @@ static func check_progress(check: String) -> Vector2i:
 	var n := int(parts[2]) if parts.size() > 2 else 1
 	match kind:
 		"flag":
-			var v: Variant = GameState.get_flag(arg)
-			if parts.size() > 2:
+			# A third part that isn't a number belongs to the name, as in flag:linked:wk_arrive.
+			var counted := parts.size() > 2 and parts[2].is_valid_int()
+			var v: Variant = GameState.get_flag(arg if counted else check.substr(5))
+			if counted:
 				return Vector2i(clampi(int(v) if v is int or v is float else 0, 0, n), n)
 			return Vector2i(1 if _truthy(v) else 0, 1)
 		"item":

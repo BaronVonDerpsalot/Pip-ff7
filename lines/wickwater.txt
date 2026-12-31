@@ -47,6 +47,8 @@ Mistle [neutral, neutral]: Look for the mist. Stand near, and let one off. I thi
 
 == wk_mistle_waiting
 Mistle [worried, scared]: Still some swirly ones about. I can feel it in my glow. On. Off. Don't point. Just fart.
+
+== wk_mistle_baths
 Mistle [worried, scared]: And nobody's splashing at the Steam Baths. I went past twice. A bath should splash.
 
 == wk_mistle_thanks
@@ -411,6 +413,9 @@ Fennick: There's a run-through on the green, if you've a moment. They nod off in
 == wk_fennick_after
 Fennick: In time, in tune, in tails. The overture awaits. I owe you a seat in the front row, or the back, depending on the Organ.
 
+== wk_fennick_after_festival
+Fennick: We got through the whole overture. All of it! I've been shaking ever since. Now we only have to stay in time.
+
 == wk_fennick_rehearsal
 # THE-322
 Fennick: They're running through it on the green, if you've a moment. I can't watch. Somebody always lies down.
@@ -589,7 +594,7 @@ Teeterlow: Never once looked to see where they came from.
 == wk_teeterlow_hello_late
 # The bunting quest begun after the festival (flag festival_over)
 (A heron, the tallest thing in the square by a long way, is standing very still and looking very firmly at the ground.)
-Teeterlow: Oh! Hello. Sorry. I don't look up. It's a policy. Was that the festival? I heard it. I thought it had a bare sort of sound.
+Teeterlow: Oh! Hello again. I did look up, you know. Once, at the festival. It was very nice. It was also very bare.
 Teeterlow: There should have been bunting. The wind took mine over the marsh the night before, and I didn't like to mention it.
 Pip [happy]: I'll get it! It can be for the next one!
 Teeterlow: The next one. Yes. I'd have a whole year not to look at it.

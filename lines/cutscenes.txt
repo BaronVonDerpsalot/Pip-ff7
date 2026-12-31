@@ -1313,6 +1313,7 @@ fade in 0.8
 == baths_silent
 # The Steam Baths, once the visitors have come: the Great Bath is full and nobody is splashing. Its own small thing: who is awake
 # out in the streets (THE-203) isn't touched by it.
+flag baths_woken
 box bottom
 bars on 0.5 &
 fade out 0.7
@@ -1551,7 +1552,10 @@ Nanny Thrupp: Shh. It's had a long night.
 end
 shot nanny_thrupp 3.4 12 5 0 up=1.2 fov=44
 Nanny Thrupp: That's how it goes, then. I'll tell it your way from tonight.
-Firefly: Lovely. Nobody's ever sleeping again. Come on, Pip, there's a postwoman somewhere with our letter.
+Firefly: Lovely. Nobody's ever sleeping again. Come on, Pip.
+if !runner_caught
+Firefly: There's a postwoman somewhere with our letter.
+end
 behind 300
 bars off 0.6 &
 camera follow 1.2

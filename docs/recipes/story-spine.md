@@ -62,7 +62,7 @@ What goes in each chapter, and how quests, cinematics and barks share the story'
 ## Gotchas
 - (2026-12-21) A probe that jumps chapters must call `_skip_story_triggers()`, which also turns the link talks off
   (`Story3D.links_on`); otherwise one opens in the middle of the probe and holds Pip.
-- A `flag:` check can't hold a name with a colon (`flag:cutscene:x` reads the last part as a count). Use `ch:` or a plain
-  flag.
+- A `flag:` check reads a last part that is a number as a count (`flag:band_parts:3`); anything else is part of the name
+  (`flag:linked:wk_arrive`).
 - A chapter that waits on a flag no code sets yet (`done: flag:festival_over`) blocks everything after it. That's
   intended; whoever builds the festival sets the flag.

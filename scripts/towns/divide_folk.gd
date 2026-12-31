@@ -16,6 +16,8 @@ const FULL := "divide_full"              ## for "it has filled again", which bot
 ## Talk about the mud on the west bank, or the flood on the east, that stops being so when the water moves.
 const OF_THE_MUD: Array[String] = ["dv_archduke", "dv_archduke_again", "dv_archduke_servant_again", "dv_archduke_servant_1", "dv_oakes", "dv_oakes_again"]
 const OF_THE_FLOOD: Array[String] = ["dv_duchess", "dv_duchess_again", "dv_duchess_servant_again", "dv_duchess_servant_1"]
+const BEFORE_BRIDGE: Array[String] = ["dv_sopwells_1", "dv_sopwells_3", "dv_archduke_servant_1", "dv_duchess_servant_1", "dv_plashett_1"]  ## not true once the gate is down
+const UNDECIDED: Array[String] = ["dv_tansley_again", "dv_pobble_again"]  ## not true once he has raced for a cousin
 const BRIDGE := "divide_bridge"          ## the flag for "the gate is down"
 const OVER_TOWN: Array[Vector3] = [Vector3(14, 5, 234), Vector3(80, 4, 185)]    ## what he sees first: the camera, and what it looks at
 const ON_LEGS: Array[Vector3] = [Vector3(124, 0.9, 193), Vector3(114.5, 1.7, 199)]   ## the winch house from the water, the one whose legs you can see
@@ -113,7 +115,12 @@ func water_is(empty: bool, full: bool) -> void:
 
 
 func stale(id: String) -> bool:
-	if quest == null or ground.freed:
+	# He has raced for a cousin, so the greeters can't call him undecided.
+	if id in UNDECIDED and KartMemory.recall().sided > 0:
+		return true
+	if ground.freed:
+		return id in BEFORE_BRIDGE
+	if quest == null:
 		return false
 	return quest.flooded and id in OF_THE_MUD or quest.drained and id in OF_THE_FLOOD
 

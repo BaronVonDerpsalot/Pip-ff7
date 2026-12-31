@@ -222,6 +222,7 @@ Pip: I'm not pointing. I'm admiring!
 
 == at_toad
 at: Toad's Cottage + Toad's Gate
+when: flag:toad_said_no + !ch:wk_murk
 Pip: Shall we ask him again?
 Firefly: He'll say no.
 Pip: I like how he says it.
