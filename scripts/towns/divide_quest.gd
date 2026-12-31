@@ -270,7 +270,7 @@ func owes(id: String) -> bool:
 
 ## Neither cousin is waiting for Pip somewhere, or on the way back, or has something to say about a handle.
 func cousins_free() -> bool:
-	return not _waiting and _errands.is_empty() and not done and not owes("archduke") and not owes("duchess")
+	return _errands.is_empty() and not done and not owes("archduke") and not owes("duchess")
 
 
 ## The handles he's carrying and hasn't put in their levers yet. Any goes in at any time; the gate wants all three.
