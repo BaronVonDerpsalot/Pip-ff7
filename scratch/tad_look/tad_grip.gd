@@ -9,8 +9,6 @@ const BEND := [0.95, 1.25, 0.9]     ## knuckle, middle and end joint, in radians
 
 var body: Node3D
 var hold := {}                      ## "Left" or "Right": {at, fingers, thumb, curl, thumb_curl}
-var tail := 1.7                     ## the picture's tail is a big one, and Meshy made it small
-var head := 1.0
 var _aim := {}
 
 
@@ -18,10 +16,6 @@ func _process_modification() -> void:
 	var skel := get_skeleton()
 	if skel == null or body == null:
 		return
-	var root := skel.find_bone("Bone_011")
-	if root >= 0:
-		skel.set_bone_pose_scale(root, Vector3.ONE * tail)
-	skel.set_bone_pose_scale(skel.find_bone("Head"), Vector3.ONE * head)
 	for side: String in hold:
 		var h: Dictionary = hold[side]
 		if not _aim.has(side):

@@ -17,10 +17,12 @@ func test_only_the_clog_leaves_its_mark() -> void:
 	var tad := _tad()
 	var own := _face(tad)
 	check(not tad._sling.visible, "he has the sling on before the Clog")
+	check(tad._scarf != null and tad._scarf.visible, "the end of his scarf isn't hanging down his front")
 	tad.winking = true
 	check(_face(tad) == "wink", "he can't wink")
 	tad.after_clog = true
 	check(_face(tad) == "after_wink" and tad._sling.visible, "winking after the Clog, he has lost his scar or his sling")
+	check(not tad._scarf.visible, "his scarf is his sling, and still hanging down his front")
 	tad.winking = false
 	check(_face(tad) == "after", "his eye stays shut after the Clog")
 	tad.after_clog = false

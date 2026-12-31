@@ -10,7 +10,7 @@ func _ready() -> void:
 	var todo := []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="): _out = a.trim_prefix("--out=")
-		else: todo.append(a)
+		elif not a.begins_with("--"): todo.append(a)
 	DirAccess.make_dir_recursive_absolute(_out)
 	folk.hurry()
 	folk._arrived = true

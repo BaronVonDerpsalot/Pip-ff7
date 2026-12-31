@@ -3,14 +3,19 @@ extends KitCreature
 ## Tad Fairweather (THE-362, docs/plans/pilot-mentor.md): the kit creature `tad`, with what only he does.
 ## `wink()` shuts his left eye. `after_clog` is how he looks once the Clog has had him: a scar, a cracked lens, and his scarf for a sling.
 ## `sit(Seat.CHAIR)` or `sit(Seat.PLANE)` sits him down: put the node where his hips go (TadHome.chair_seat(), TadPlane.BACK).
-## +z is forwards. The other faces are painted by scratch/tad_look/faces.py.
+## +z is forwards. Built from the user's own picture of him (THE-431). His other faces are painted by scratch/tad_look/faces.py, and the hanging
+## end of his scarf is a mesh of its own (scratch/tad_look/scarf.py), which comes off to be the sling.
 
 enum Seat { NONE, CHAIR, PLANE }
 
 const TALL := 2.0                   ## to the top of his comb, where Pip is 1.15
-const HIPS := 0.358                 ## where they are in the model's own units, and so is everything in `_cloth`
+const HIPS := 0.398                 ## where they are in the model's own units, and so is everything in `_cloth`
 const FACES := "res://assets/creatures/tad/skins/%s.png"
 const CREAM := Color(0.93, 0.87, 0.73)
+const TAIL := 1.7                   ## the picture's tail is a big one, and the model's is small
+const MIDDLE := 0.045               ## how far forward the middle of him is, in the model's units
+const FINGERS := ["Middle", "Ring", "Index", "Thumb"]   ## the rig's names, which aren't the right ones: Middle is the top finger
+const BEND := [0.95, 1.25, 0.9]     ## knuckle, middle and end joint, in radians, for a fist
 
 var after_clog := false:
 	set(v):
@@ -24,6 +29,7 @@ var seat := Seat.NONE
 var glance := Vector3.ZERO          ## turns his face this way (his own directions, +z ahead, +x his left); zero leaves it to the clip
 var _own_face: Texture2D
 var _sling: Node3D
+var _scarf: MeshInstance3D          ## the end that hangs down his front
 var _square := Basis.IDENTITY       ## from the model's own directions to the skeleton's
 
 
@@ -37,10 +43,12 @@ func _init() -> void:
 func _build() -> void:
 	super()
 	_sling = null
+	_scarf = null
 	if _body == null or _skeleton == null:
 		return
 	_own_face = _body_mats[0].get_shader_parameter("base_tex")
 	var mi := _find(_body, "MeshInstance3D") as MeshInstance3D
+	_scarf = _body.find_child("scarf", true, false) as MeshInstance3D
 	var chest := _skeleton.find_bone("Spine01")
 	for i in mi.skin.get_bind_count():
 		if mi.skin.get_bind_name(i) == &"Spine01" or mi.skin.get_bind_bone(i) == chest:
@@ -71,6 +79,8 @@ func _look() -> void:
 	_body_mats[0].set_shader_parameter("base_tex", _own_face if face == "" else load(FACES % face))
 	if _sling != null:
 		_sling.visible = after_clog
+	if _scarf != null:
+		_scarf.visible = not after_clog
 
 
 func _settle() -> void:
@@ -83,8 +93,12 @@ func _pose_builds() -> void:
 	if _skeleton == null:
 		return
 	_settle()
+	for side: String in ["Left", "Right"]:
+		_curl(side, 0.85 if seat == Seat.PLANE else 0.5 if seat == Seat.CHAIR else 0.3)
 	if seat != Seat.NONE:
 		var plane := seat == Seat.PLANE
+		for b: String in ["Hips", "LeftShoulder", "RightShoulder"]:   # square to the seat, whatever way the clip has him turned
+			_skeleton.set_bone_pose_rotation(_skeleton.find_bone(b), _skeleton.get_bone_rest(_skeleton.find_bone(b)).basis.get_rotation_quaternion())
 		for b: Array in [["Spine02", "Spine01"], ["Spine01", "Spine"], ["Spine", "neck"]]:   # sitting up straight
 			_point(b[0], b[1], Vector3.UP)
 		for b: String in ["neck", "Head"]:   # looking ahead, or his moustache is in the dashboard
@@ -92,15 +106,17 @@ func _pose_builds() -> void:
 			_skeleton.set_bone_pose_rotation(h, _skeleton.get_bone_rest(h).basis.get_rotation_quaternion())
 		for side: float in [-1.0, 1.0]:
 			var s := "Left" if side > 0.0 else "Right"
-			_point(s + "UpLeg", s + "Leg", Vector3(side * (0.10 if plane else 0.22), 0.10, 1.0))
+			_point(s + "UpLeg", s + "Leg", Vector3(side * (0.10 if plane else 0.16), 0.10 if plane else -0.16, 1.0))
 			_point(s + "Leg", s + "Foot", Vector3(side * 0.04, -0.5 if plane else -1.0, 1.0 if plane else 0.16))
-			_point(s + "Foot", s + "ToeBase", Vector3(side * 0.12, 0.4 if plane else -0.12, 1.0))
+			_point(s + "Foot", s + "ToeBase", Vector3(side * 0.03, -0.6 if plane else -1.0, 0.8 if plane else 0.30))
 			if plane:   # both wings on the stick
 				_point(s + "Arm", s + "ForeArm", Vector3(side * 0.12, -0.9, 0.42))
 				_point(s + "ForeArm", s + "Hand", Vector3(-side * 0.62, 0.10, 0.9))
 			else:       # along the arms of the chair
-				_point(s + "Arm", s + "ForeArm", Vector3(side * 0.42, -1.0, 0.12))
-				_point(s + "ForeArm", s + "Hand", Vector3(side * 0.02, -0.12, 1.0))
+				_point(s + "Arm", s + "ForeArm", Vector3(side * 0.52, -0.86, 0.22))
+				_point(s + "ForeArm", s + "Hand", Vector3(side * 0.14, -0.26, 1.0))
+				_roll(s + "ForeArm", s + "Hand", side * 0.75)
+				_roll(s + "Hand", s + "HandRing1", side * 0.75)
 		_tuck(1.0, 0.22 if plane else 0.75)
 	else:
 		_tuck(0.0, 1.0)
@@ -110,18 +126,37 @@ func _pose_builds() -> void:
 		var turn := _square * Basis(Quaternion(Vector3.BACK, glance.normalized())) * _square.inverse()
 		_skeleton.set_bone_pose_rotation(h, (above.inverse() * turn * _skeleton.get_bone_global_rest(h).basis.orthonormalized()).get_rotation_quaternion())
 	if after_clog:
-		_point("LeftArm", "LeftForeArm", Vector3(0.10, -0.95, 0.42))
-		_point("LeftForeArm", "LeftHand", Vector3(-0.78, 0.12, 0.66))
+		_point("LeftArm", "LeftForeArm", Vector3(0.40, -0.65, 0.65))
+		_point("LeftForeArm", "LeftHand", Vector3(-0.62, 0.10, 0.78))
 
 
 ## His tail up against his back and drawn in to `size`, out of the way of a seat.
 func _tuck(much: float, size: float) -> void:
-	var i := _skeleton.find_bone("tail")
+	var i := _skeleton.find_bone("Bone_011")
 	if i < 0:
 		return
-	var rest := _skeleton.get_bone_rest(i).basis
-	_skeleton.set_bone_pose_rotation(i, (rest.orthonormalized() * Basis(Vector3.RIGHT, 0.75 * much)).get_rotation_quaternion())
-	_skeleton.set_bone_pose_scale(i, rest.get_scale() * Vector3(size, minf(size * 1.3, 1.0), 1.0 - 0.55 * much))
+	var rest := _skeleton.get_bone_global_rest(i).basis.orthonormalized()
+	var over := (rest.inverse() * _square * Vector3.RIGHT).normalized()
+	_skeleton.set_bone_pose_rotation(i, _skeleton.get_bone_rest(i).basis.get_rotation_quaternion() * Quaternion(over, 0.75 * much))
+	_skeleton.set_bone_pose_scale(i, Vector3.ONE * TAIL * size)
+
+
+## Shuts a hand: 0 is flat out and 1 is a fist.
+func _curl(side: String, much: float) -> void:
+	var hand := _skeleton.get_bone_global_rest(_skeleton.find_bone(side + "Hand")).origin
+	var along := (_skeleton.get_bone_global_rest(_skeleton.find_bone(side + "HandRing1")).origin - hand).normalized()
+	var up := _skeleton.get_bone_global_rest(_skeleton.find_bone(side + "HandThumb3")).origin - hand
+	up = (up - along * up.dot(along)).normalized()
+	var out := 1.0 if side == "Left" else -1.0
+	var palm := along.cross(up) * out
+	for f: String in FINGERS:
+		var axis := (up.cross(palm) + along * 0.35 * out).normalized() if f == "Thumb" else along.cross(palm)
+		for j in 3:
+			var b := _skeleton.find_bone("%sHand%s%d" % [side, f, j + 1])
+			if b >= 0:
+				var own := _skeleton.get_bone_global_rest(b).basis.orthonormalized().inverse() * axis
+				var far: float = 0.55 if f == "Thumb" else BEND[j]
+				_skeleton.set_bone_pose_rotation(b, _skeleton.get_bone_rest(b).basis.get_rotation_quaternion() * Quaternion(own.normalized(), far * much))
 
 
 ## Turns `bone` so the next one, `on`, is towards `way` (the model's own directions), whatever its parents are doing.
@@ -134,13 +169,20 @@ func _point(bone: String, on: String, way: Vector3) -> void:
 	_skeleton.set_bone_pose_rotation(i, (above.inverse() * turned).get_rotation_quaternion())
 
 
+## Turns `bone` about its own length, which runs to `on`: a palm to the floor instead of to his side.
+func _roll(bone: String, on: String, by: float) -> void:
+	var i := _skeleton.find_bone(bone)
+	var along := _skeleton.get_bone_rest(_skeleton.find_bone(on)).origin.normalized()
+	_skeleton.set_bone_pose_rotation(i, _skeleton.get_bone_pose_rotation(i) * Quaternion(along, by))
+
+
 ## The sling: his own scarf, a hammock for the forearm and two straps round his neck. It rides on his chest.
 func _cloth(bind: Transform3D) -> Node3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(0)
-	var from := Vector3(0.205, 0.400, 0.135)     # his elbow
-	var to := Vector3(0.050, 0.425, 0.285)       # his wrist
+	var from := Vector3(0.150, 0.552, 0.082)     # his elbow
+	var to := Vector3(0.070, 0.562, 0.194)       # his wrist
 	var hammock: Array = []
 	for r in 9:
 		var t := r / 8.0
@@ -148,8 +190,8 @@ func _cloth(bind: Transform3D) -> Node3D:
 		var fat := 0.030 + 0.034 * sin(clampf(t * 0.86 + 0.10, 0.0, 1.0) * PI)
 		hammock.append([mid, fat, fat * 1.12])
 	_tube(st, hammock, 12)
-	_tube(st, _strap([to + Vector3(0.01, 0.03, 0.0), Vector3(0.0, 0.49, 0.268), Vector3(-0.075, 0.555, 0.205), Vector3(-0.10, 0.578, 0.10), Vector3(-0.05, 0.585, 0.01)]), 8)
-	_tube(st, _strap([from + Vector3(0.0, 0.03, 0.02), Vector3(0.165, 0.49, 0.205), Vector3(0.120, 0.565, 0.17), Vector3(0.095, 0.585, 0.08), Vector3(0.04, 0.585, 0.01)]), 8)
+	_tube(st, _strap([to + Vector3(0.01, 0.03, 0.0), Vector3(0.02, 0.60, 0.172), Vector3(-0.030, 0.650, 0.140), Vector3(-0.058, 0.690, 0.085), Vector3(-0.045, 0.690, 0.040)]), 8)
+	_tube(st, _strap([from + Vector3(0.0, 0.03, 0.02), Vector3(0.125, 0.585, 0.112), Vector3(0.105, 0.642, 0.085), Vector3(0.080, 0.686, 0.050), Vector3(0.035, 0.690, 0.030)]), 8)
 	st.generate_normals()
 	var piece := MeshInstance3D.new()
 	piece.mesh = st.commit()
@@ -184,7 +226,7 @@ func _tube(st: SurfaceTool, rings: Array, sides: int) -> void:
 	for r in rings.size():
 		var ahead: Vector3 = ((rings[mini(r + 1, rings.size() - 1)][0] as Vector3) - (rings[maxi(r - 1, 0)][0] as Vector3)).normalized()
 		var mid: Vector3 = rings[r][0]
-		var out := (mid - Vector3(0, mid.y, 0.09)).normalized()          # away from the middle of him
+		var out := (mid - Vector3(0, mid.y, MIDDLE)).normalized()          # away from the middle of him
 		var wide := ahead.cross(out).normalized()
 		out = wide.cross(ahead).normalized()
 		var loop: Array[Vector3] = []
