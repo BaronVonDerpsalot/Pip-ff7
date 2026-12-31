@@ -61,8 +61,8 @@ own lessons, and one moves between kinds only when both have evidence for it.
 ### What happened to the lines
 Changed on the user's yes, 31 Dec 2026: the blobs' and bloblings' reactions to farts (`lines/fights.txt`), `dv_door_14`, `posy_2`,
 `dv_archduke_3`, and the murk explained in both `dv_archduke_fart` and `dv_duchess_fart`. Their new words haven't all been judged.
-Still candidates: "It's LOADS" (`pr_whos_her`), `th_ox_quiet` and the `tiptoe` log line in `nudges.txt`, all before The Divide, and
-the "Pardon" line in `divide_street.txt`, which he turned down only just.
+Two from before The Divide were changed on a yes of their own: `pr_whos_her` ("It's enough.") and `th_ox_quiet`.
+Still candidates: the `tiptoe` log line in `nudges.txt`, also before The Divide, and the "Pardon" line in `divide_street.txt`, which he turned down only just.
 
 ## Where the verdicts come from
 - The page: "Writing taste", https://claude.ai/artifact/Rz71htiB1xgjUQEG4Wfxnp (home account m35). One card at a time: Hit,

@@ -244,7 +244,7 @@ Pip [neutral]: She's warm.
 wait 0.8
 Pip [worried]: That's all I've got. I only see her when I'm resting my eyes.
 Firefly [neutral]: That's not much to walk across the world for.
-Pip [happy]: It's LOADS.
+Pip [neutral]: It's enough.
 wait 0.8
 Firefly [happy]: ...All right, then. Further on it is.
 camera follow 0.9
