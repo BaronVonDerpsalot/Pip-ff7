@@ -1,7 +1,7 @@
 # Recipe: joining one Tidesend district to the next (THE-378)
 
 How Pip walks from one district into another with no loading screen. For any town drawn on the map tool (`town-map.md`); Wickwater streams its own way
-(`scene-builder-3d.md`). The walk today is The Divide, the Strand road and Spawnbury's Strand (plain grey since 2026-12-29). Proved in the cloud. The user judged the road's length good on 29 Dec; the seam itself has no verdict yet.
+(`scene-builder-3d.md`). The walk today is the whole town: all eight districts and the Strand road, everything but The Divide and its road in plain grey (31 Dec 2026). Proved in the cloud. The user judged the road's length good on 29 Dec; the seam itself has no verdict yet.
 
 ## How it works
 - **Each district stays a map and a scene of its own.** `scripts/towns/tidesend.gd` (`scenes/grey/tidesend.tscn`) holds the one Pip is in. When he comes
@@ -61,6 +61,8 @@ A cliff or a creek may run off a map's edge anywhere the pass isn't: `keep` says
 - The Divide's song plays on next door.
 
 ## Gotchas
+- **A district with several ways out** builds the neighbour he is nearest to, and swaps it once another is 25 m nearer (`SWAP`). New joins go at the end of `joins.json`: the check takes each district's first.
+- **Some roads are under water** (2026-12-31): the Sunken Quarter's and the drain into the Sluice Works open only at low tide. `--join` turns the tide to low first.
 - **A sleeping body falls out of the physics** (2026-12-28): a node that isn't processed takes its solid shapes with it, unless `disable_mode` is `KEEP_ACTIVE`. The map's
   edges are left that way on purpose, or the neighbour's edge would stop him.
 - **Moved solid ground is only there from the next step** (2026-12-28): `tidesend.gd` runs after the districts for that reason. Any earlier and he drops through.

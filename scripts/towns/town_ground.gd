@@ -801,7 +801,7 @@ func soft(p: Vector2) -> bool:
 
 ## Bare ground too steep to go up, on a map with raised streets.
 func steep(p: Vector2, y: float) -> bool:
-	return graded and absf(height(p) - y) < 0.1 and Vector2(height(p + Vector2(0.4, 0)) - height(p - Vector2(0.4, 0)), height(p + Vector2(0, 0.4)) - height(p - Vector2(0, 0.4))).length() > 0.8
+	return graded and absf(height(p) - y) < 0.1 and Vector2(height(p + Vector2(0.4, 0)) - height(p - Vector2(0.4, 0)), height(p + Vector2(0, 0.4)) - height(p - Vector2(0, 0.4))).length() > 0.65
 
 
 func house_at(p: Vector2, grow := 0.0) -> int:

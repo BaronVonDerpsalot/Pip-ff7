@@ -17,7 +17,14 @@ The page: https://claude.ai/artifact/AwpyhEqTX3pBkYW3pxb9rG (wgv's artifact). So
 1. `python3 tools/town_map/drafts/tidesend.py <dir>` writes them. The big natural things (rock outcrops, boulders, gravel, thickets) are in `nature()`; each district's own small scatter is in `page.py`.
 2. `NODE_PATH=$(npm root -g) node tools/town_map/drafts/bake_all.js <dir>` bakes them, scatters the small stuff and names any rock or thicket that sits on a street. Then `lap.py` on each file in `<dir>/baked/`.
 3. `python3 tools/town_map/drafts/page.py <dir> <out.html>` builds the picking page. It stops if a draft has no lap.
-- The game doesn't know the `gravel` and `thicket` layers or `boulder` pins yet; `rock` outcrops are ordinary low `cliff` shapes.
+4. The picked one: `python3 tools/town_map/drafts/tidesend.py --map reach B` writes `maps/reach.json`. From then on that file is the map. Bake it with `bake.js`.
+
+## A plain district
+`scripts/towns/plain_district.gd` walks any baked map in grey, natural things and all: a scene with that script and `map` set (`scenes/grey/reach.tscn`).
+- `<scene> -- --check=low` (or `mid`, `high`, `land`) runs to every named place and along every open way, both ways, at that tide. One part takes 10 to 90 s, so run four side by side.
+- `--shot=<dir>` takes the pictures listed in the map's `shots`: [name, x, y, facing x, facing y, tide].
+- Heights: `town-land.md`, "Up and down". Joining it to its neighbours: a row in `joins.json`, then `tidesend.tscn -- --join=<row>` walks over and back.
+- `lap.py` doesn't count paths that only low tide uncovers, so the Sunken Quarter fails it; its lap was measured on the draft.
 - **Gotcha** (2026-12-31): the lap rule pulls every district towards an oval. A road that crosses itself, folds back or hangs off one long street passes it too.
 
 ## Read what the user has drawn

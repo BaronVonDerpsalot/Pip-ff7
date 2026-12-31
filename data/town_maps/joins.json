@@ -18,7 +18,7 @@
   {"a": ["divide", "xQuay"], "b": ["quay", "xDivide"], "half": 5.0, "rise": 3.2, "bank": 8.0},
   {"a": ["divide", "xMarket"], "b": ["market", "xDivide"], "half": 5.0, "rise": 4.5, "bank": 8.0},
   {"a": ["strand", "xMarket"], "b": ["market", "xStrand"], "half": 5.0, "rise": 4.5, "bank": 8.0},
-  {"a": ["strand", "xSunken"], "b": ["sunken", "xStrand"], "half": 5.0, "rise": 7.0, "bank": 8.0},
+  {"a": ["strand", "xSunken"], "b": ["sunken", "xStrand"], "half": 5.0, "rise": 5.0, "bank": 8.0},
   {"a": ["reach", "xMarket"], "b": ["market", "xReach"], "half": 5.0, "rise": 4.5, "bank": 8.0},
   {"a": ["reach", "xCypress"], "b": ["cypress", "xReach"], "half": 5.0, "rise": 17.5, "bank": 8.0},
   {"a": ["cypress", "xQuay"], "b": ["quay", "xCypress"], "half": 5.0, "rise": 4.5, "bank": 8.0},

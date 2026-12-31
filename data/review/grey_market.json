@@ -1,0 +1,24 @@
+{
+	"no": 296,
+	"who": "me",
+	"stop": "floating_market",
+	"title": "Floating Market, the clock hand",
+	"new": true,
+	"look": [
+		"Run down off the bluff and round the long bridge. Is the first sight of the market from up here good?",
+		"Turn the tide with Talk and find the market again. Does it moving feel clever or annoying?"
+	],
+	"hint": "Plain grey on purpose: judge the shape, the heights and how far it is to walk, not the looks.",
+	"card": "THE-427",
+	"added": "2026-12-31",
+	"order": 13,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "market",
+		"at": [
+			22,
+			8
+		],
+		"heading": 0.3
+	}
+}

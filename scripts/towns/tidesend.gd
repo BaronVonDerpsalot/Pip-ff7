@@ -541,6 +541,9 @@ func _check() -> void:
 func _check_join(row: Dictionary) -> void:
 	while not bool(here.get("built")):
 		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+	here.call("set_tide", "low", true)   # some of the roads are under water at the others
 	for ends: Array in [[row["a"], row["b"]], [row["b"], row["a"]]]:
 		var id: String = ends[0][0]
 		var g: TownGround = here.get("ground")
