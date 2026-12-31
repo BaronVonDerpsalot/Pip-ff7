@@ -70,6 +70,7 @@ var _cloud: CPUParticles3D
 var _wisp: CPUParticles3D     ## the drift hop's own little one
 var _toots: Array[AudioStream] = []
 var _smoke: Array[CPUParticles3D] = []
+var _dust: CPUParticles3D
 static var best := {}                 ## course id -> the best lap this sitting, in seconds
 
 
@@ -416,7 +417,8 @@ func _dress(delta: float) -> void:
 		p.emitting = sliding
 	var quick := absf(body.speed) / KartBody.TOP
 	_engine.pitch_scale = 0.6 + quick * 1.1 + 0.06 * sin(Time.get_ticks_msec() * 0.013)
-	_engine.volume_db = lerpf(-22.0, -14.0, clampf(quick, 0.0, 1.0))
+	_engine.volume_db = lerpf(-15.0, -9.0, clampf(quick, 0.0, 1.0))
+	_dust.emitting = absf(body.speed) > 2.0 and not body.airborne
 	_scrub.volume_db = move_toward(_scrub.volume_db, -15.0 if sliding else -60.0, delta * 180.0)
 
 
@@ -436,6 +438,15 @@ func _build_puffs() -> void:
 		p.position = Vector3(side * 0.48, 0.1, -0.6)
 		kart.add_child(p)
 		_smoke.append(p)
+	_dust = dust()
+	kart.add_child(_dust)
+
+
+## What a kart leaves behind it on the road: a little brown dust and exhaust.
+static func dust() -> CPUParticles3D:
+	var p := _puff(Color(0.55, 0.47, 0.37, 0.45), 18, 0.8, 0.13)
+	p.position = Vector3(0, 0.22, -0.85)
+	return p
 
 
 static func _puff(colour: Color, amount: int, life: float, size: float) -> CPUParticles3D:
@@ -574,11 +585,13 @@ func _label(parent: Control, font_size: int, rect: Rect2, align := HORIZONTAL_AL
 
 
 func _build_sounds() -> void:
-	# A putter for the engine: a soft thump sixteen times a second, whole cycles so it loops clean.
+	# A putter for the engine: a thump eight times a half second, whole cycles so it loops clean. The higher notes are what a
+	# laptop's speakers can actually play.
 	var beat := PackedFloat32Array()
 	for i in 11025:
 		var k := fmod(i / 11025.0 * 8.0, 1.0)
-		beat.append(sin(TAU * 88.0 * i / 22050.0) * exp(-k * 4.0) * 0.8 + sin(TAU * 176.0 * i / 22050.0) * exp(-k * 7.0) * 0.3)
+		var t := TAU * i / 22050.0
+		beat.append(sin(t * 88.0) * exp(-k * 4.0) * 0.55 + sin(t * 176.0) * exp(-k * 5.0) * 0.3 + (sin(t * 352.0) * 0.18 + sin(t * 528.0) * 0.1) * exp(-k * 3.0))
 	_engine = _loop(beat)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1

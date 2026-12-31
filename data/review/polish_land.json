@@ -1,19 +1,16 @@
 {
-	"parked": "waiting on a fix: cave music reverb and something to do up there",
 	"no": 266,
 	"who": "me",
 	"ask": "divide",
-	"hint": "who or what is in the cave, and what is left to do on the cliff",
+	"hint": "the music echoes a little in the cave",
 	"stop": "divide_land",
-	"title": "Polish: something waiting in the cave",
+	"title": "Music in the cave",
 	"look": [
-		"Go through the cave and out by the waterfall. Nobody is in there yet. Who or what should be waiting, or is it better empty?",
-		"Look at where the waterfall lands. Does it need spray and ripples?",
-		"Climb back up to the lookout. Should something be hidden there too?"
+		"Go into the cave with music playing. Does it get a bit of the cave's echo, and lose it as you leave? Too much, or too little?"
 	],
 	"card": "THE-388",
 	"added": "2026-12-29",
-	"order": -57,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",
@@ -37,5 +34,7 @@
 			}
 		},
 		"told": true
-	}
+	},
+	"rev": 2,
+	"new": true
 }

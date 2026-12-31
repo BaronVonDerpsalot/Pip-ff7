@@ -84,6 +84,8 @@ func _ready() -> void:
 	bridge_moved()
 	for part: Callable in [_greeters, _cousins, _landing, _shop, _fifteen, _far_bank]:
 		await part.call()
+	for id: String in PAYS:
+		murk_eyes(id)
 	await town.call("_breath")
 	person("tad", TAD, TadDay.stops(self))["gone"] = true
 	await town.call("_breath")
@@ -1008,6 +1010,13 @@ func _takes_it_their_own_way(n: Dictionary) -> bool:
 	return n["id"] in ["archduke", "duchess"]
 
 
+## Once Pip has seen the murk go back into a cousin, their eyes stay swirled (the user, 2026-12-31). Until then nobody can tell.
+func murk_eyes(id: String) -> void:
+	var n := who(id)   # empty while the town is still being peopled
+	if not n.is_empty() and heard.has("dv_%s_fart" % id):
+		(n["body"] as KitCreature).show_swirl(true)
+
+
 ## A fart at a cousin knocks the murk out of them, and in it goes again.
 func _farted_on(n: Dictionary) -> void:
 	if talking or n.is_empty():
@@ -1046,6 +1055,7 @@ func _farted_on(n: Dictionary) -> void:
 	await play("dv_%s_fart" % id if first else "dv_%s_fart_again" % id, act, swap)
 	_swirl.visible = false
 	_murk.drop()
+	murk_eyes(id)
 	alone = false
 	n.erase("faces")
 	view = []
@@ -1098,6 +1108,7 @@ func _head(n: Dictionary) -> Vector3:
 func _swirl_out(n: Dictionary) -> void:
 	if quick:
 		return
+	(n["body"] as KitCreature).show_swirl(false)   # it has been knocked out of them, so for the moment their eyes are their own
 	swirled.emit(true)
 	var beside := _head(n) + ((view[0] - view[1]).cross(Vector3.UP).normalized() * -0.85 if view.size() == 2 else Vector3.RIGHT)
 	if FluidFartCloud.enabled:
@@ -1146,8 +1157,7 @@ func _swirl_in(n: Dictionary) -> void:
 	t.parallel().tween_property(_flare, "scale", Vector3.ONE * 0.02, 0.6).set_ease(Tween.EASE_IN)
 	t.tween_callback(func() -> void:
 		_flash.visible = false
-		_flare.visible = false
-		body.show_swirl(false))
+		_flare.visible = false)
 
 
 # --- Checking it --------------------------------------------------------------------------------------------------------------------

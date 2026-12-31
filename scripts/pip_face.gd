@@ -17,6 +17,7 @@ const MOODS := {
 	&"surprised": {"jaw": 15.0, "corner": Vector3(-0.05, 0.0, -0.01), "brow": 0.09, "lid_up": -0.12, "lid_low": -0.1, "nod": -5.0},
 	&"sad": {"corner": Vector3(0.015, 0.0, -0.06), "lip": 0.045, "brow": 0.03, "brow_turn": -24.0, "lid_up": 0.3, "nod": 9.0, "tilt": 3.0},
 	&"angry": {"corner": Vector3(-0.01, 0.0, -0.05), "lip": 0.035, "brow": -0.015, "brow_turn": 38.0, "lid_up": 0.3, "lid_low": 0.25, "nod": 7.0},
+	&"strain": {"corner": Vector3(0.01, 0.0, -0.05), "lip": 0.05, "brow": -0.03, "brow_turn": 40.0, "lid_up": 0.45, "lid_low": 0.4, "nod": 8.0},
 	&"yawn": {"jaw": 17.0, "corner": Vector3(-0.045, 0.0, -0.01), "brow": 0.08, "lid_up": 0.92, "lid_low": 0.5},
 	&"puffed": {"jaw": 8.0, "corner": Vector3(0.035, 0.0, 0.035), "lid_low": 0.25, "brow": 0.05},
 	&"blow": {"jaw": 5.0, "corner": Vector3(-0.085, 0.03, 0.0), "brow": 0.03},
