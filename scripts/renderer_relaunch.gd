@@ -15,6 +15,7 @@ class_name RendererRelaunch
 
 const CHOICE_PATH := "user://renderer.cfg"
 const NO_CHOICE_ARG := "--keep-renderer"   # this start was already a restart (or a probe): don't restart again
+const REVIEW_ARG := "--review"   ## ReviewList.ARG: the Review launcher's, and a player is behind it
 const SCENE_ARG := "--open-scene="
 const CARD_CHECK_SECONDS := 4.0
 
@@ -100,10 +101,10 @@ static func open_in_forward_plus(tree: SceneTree, scene_path: String) -> void:
 	tree.quit()
 
 
-## Somebody is playing (or the playthrough bot is): not a probe or a screenshot run, which are started with arguments of
+## Somebody is playing (or the playthrough bot is), the Review copy included: not a probe or a screenshot run, which are started with arguments of
 ## their own. The restart into simple graphics adds one too, and that is still somebody playing.
 static func players_run(args := OS.get_cmdline_user_args()) -> bool:
-	return args.has("--bot") or Array(args).all(func(a: String) -> bool: return a == NO_CHOICE_ARG)
+	return args.has("--bot") or Array(args).all(func(a: String) -> bool: return a == NO_CHOICE_ARG or a == REVIEW_ARG)
 
 
 ## The scene a relaunch asked for, or "" on a normal start.

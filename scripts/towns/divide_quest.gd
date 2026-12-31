@@ -18,7 +18,7 @@ const MUDDY := Color("4d3b2a")
 const KEY := "divide"
 const GATE := "divide_gate"          ## the main quest, in lines/quests.txt
 ## The other quests here, and who to see about each.
-const ASKERS := {"divide_sign": "cuthbert", "divide_washing": "nettle", "divide_posy": "posy"}
+const ASKERS := {"divide_sign": "cuthbert", "divide_washing": "nettle", "divide_posy": "posy", "divide_dig": "wilf"}
 ## What each handle is called in Pip's bag (lines/menu.cfg), for as long as he is carrying it.
 const IN_BAG := {"flood": "fishing_rod", "drain": "washing_prop", "hold": "muddy_handle"}
 
@@ -561,7 +561,7 @@ func _flood() -> void:
 	await _throw("flood")
 	flooded = true
 	_water_goes(-0.6, "high", 7.0)
-	_play("res://assets/audio/rooms/rain.ogg", 0.7, 2.0)
+	_sea_comes_in()
 	var boat := _boat.position
 	_look(boat + Vector3(7.0, 3.2, 7.5), boat + Vector3(0, 0.8, 0))
 	var oakes: Dictionary = folk.who("oakes")
@@ -1086,6 +1086,18 @@ func _play(file: String, pitch := 1.0, db := 0.0) -> void:
 	_sound.play()
 
 
+## The sea's own player, so that nothing said or knocked while it comes in can cut it off. It fades up and away by itself.
+func _sea_comes_in() -> void:
+	if folk.quick:
+		return
+	var sea := AudioStreamPlayer.new()
+	sea.stream = preload("res://assets/audio/town/tide_rush.ogg")
+	sea.bus = GameSettings.bus("Effects")
+	sea.finished.connect(sea.queue_free)
+	add_child(sea)
+	sea.play()
+
+
 ## The water sets off from `from` or beyond, whatever a race has left it at, so that there is always something to see.
 func _water_goes(from: float, to: String, secs: float) -> void:
 	ground.level = maxf(ground.level, from) if to == "low" else minf(ground.level, from)
@@ -1222,6 +1234,7 @@ func _wipe() -> void:
 	_waiting = false
 	ground.freed = false
 	folk.bridge_moved()
+	folk.cave.stand()
 	town.call("set_tide", "mid", true)
 	_show()
 

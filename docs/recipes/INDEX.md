@@ -69,6 +69,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | add or bin something somebody says in a fight | `road-fights.md`, "What they say" |
 | change The Divide's quest, its levers and tide, or the washing minigame | `divide-quest.md` |
 | put somebody in trouble in a town (shout, handkerchief, green mark), or change a town's quest strip or trail | `in-trouble.md` |
+| change the moles in The Divide's cave, the digging game or their talk on the bench | `divide-cave.md` |
 | put a shop somewhere, sell something new, give Pip something to wear or pay him pebbles; or change Posy and her cart | `posy-shop.md` |
 | change gear, its numbers, or the bonk shop and outfitter | `gear.md` |
 | change levels, what gives experience, or what a level brings | `levels.md` |

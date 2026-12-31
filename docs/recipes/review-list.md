@@ -155,3 +155,4 @@ the real run and save folder back. Settings and key choices are his own througho
   the fight and unpauses, and the list holds the fight still while it is open (`RoadFight.hold`). Anything else that runs while the
   game is paused needs the same. Check: `python3 tools/run_tests.py --probes jump`.
 - 2026-12-31: before filing a note about looks, read `quality` in its `results.json` entry. Low turns off the tilt-shift and drops the smallest stars and the water reflections, and two notes made on Low read as bugs.
+- 2026-12-31: any argument after `--` that `RendererRelaunch.players_run` doesn't know makes the game think it is a probe: the Review copy's `--review` did, so Tidesend never saved and the menu asked for a save toad. Add a new launcher argument there, and put engine options (`--rendering-driver`) before the `--`, where they are read.

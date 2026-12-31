@@ -1,0 +1,41 @@
+{
+	"no": 302,
+	"who": "me",
+	"ask": "divide",
+	"new": true,
+	"stop": "divide_land",
+	"title": "The moles in the cave, and the digging",
+	"hint": "new: Wilf and Enid's story, the Dig Dug game, and the ending on the lookout bench",
+	"look": [
+		"Walk into the cave, talk to the mole and dig. Is the digging fun, and is it too easy or too hard?",
+		"Can you tell where the tapping is coming from?",
+		"Finish all three digs, then sit on the bench at the top. Does the ending land?"
+	],
+	"card": "THE-437",
+	"added": "2026-12-31",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			133,
+			6.5
+		],
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_runway": 1,
+					"dv_tad": 1,
+					"dv_tad_measure": 1
+				}
+			}
+		},
+		"told": true
+	}
+}
