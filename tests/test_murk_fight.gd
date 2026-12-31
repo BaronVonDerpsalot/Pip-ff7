@@ -113,3 +113,22 @@ func test_a_surge_costs_the_verse_only() -> void:
 	r.step(0.01)
 	check(r.surges == 1 and r.song == 1.0, "a surge went back to %.2f after verse one" % r.song)
 	check(r.awake() == r.spots.size(), "the flash gives everybody a start")
+
+
+func test_a_fart_too_soon_is_mended() -> void:
+	var was: Dictionary = GameState.flags.duplicate()
+	GameState.reset()
+	for id in MurkFight.ORGAN:
+		GameState.set_npc_flag(id, "woken", true)
+	MurkFight.mend()
+	for id in MurkFight.ORGAN:
+		check(GameState.get_npc_flag(id, "woken") != true, "%s goes back to sleep before the murk comes" % id)
+		GameState.set_npc_flag(id, "woken", true)
+	GameState.set_flag("murk_arrived")
+	MurkFight.mend()
+	check(GameState.get_npc_flag("organ_1", "woken") == true, "once the murk is in, whoever is awake stays awake")
+	GameState.set_flag("wickwater_done")
+	MurkFight.mend()
+	check(int(GameState.get_flag("murk_verses", 0)) == MurkFightRules.VERSES, "a save stuck after the push ticks the step")
+	GameState.reset()
+	GameState.flags.merge(was)
