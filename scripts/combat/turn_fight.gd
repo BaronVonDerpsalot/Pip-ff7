@@ -378,7 +378,9 @@ func _tick(delta: float) -> void:
 				_queue.append(_pip_hypnotised)
 			else:
 				_open_commands()
-		elif firefly and light > 0 and ff_atb >= 1.0 and _firefly_can_act():
+		# Hers waits out Pip's move too: open over his fart show, it took the presses meant for his tap.
+		elif firefly and light > 0 and ff_atb >= 1.0 and _firefly_can_act() \
+				and _queue.all(func(q: Callable) -> bool: return q.get_method() == &"_foe_turn"):
 			_open_firefly()
 	_tick_statuses(delta)
 	for f in foes:
