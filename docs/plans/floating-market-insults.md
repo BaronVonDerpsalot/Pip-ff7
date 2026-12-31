@@ -68,3 +68,123 @@ Seven, then the heron. Each has a sort of insult they like best, which is anothe
 Mr Quillon's sore spot gives Pip a joke of his own. If Pip farts at that stall, Mr Quillon shuts his eyes and says, "Honeysuckle."
 
 Nobody ever settles whether the Haddows were related before the wedding. They don't seem to have noticed the question.
+
+## 3. The bank
+
+Five to seven a stall, not eight, because fewer good ones beat padding. The boasts are all new (○). The marks are for the comebacks.
+
+### Dolores Gudge, eels
+
+| She says | The winner | Mark and cue | Heard at |
+|---|---|---|---|
+| "I came in on the early boat. Lovely and quiet." | "You came by boat? What, IN it?" | ✓ | Dolores gives him this one, to start him off |
+| "I was at all the best weddings this year. Front row." | "I sat next to you at a wedding once. Everyone did." | ✓ | The Haddows |
+| "Go on, say it. I'm a big girl." | "I wouldn't say you're big. I've only seen the front." | ✓ | Florian |
+| "Two high tides a day, and neither one's ever shifted me." | "We get two high tides a day here, madam. One is the moon. The other is your bath." | ✓ | Perpetua |
+| "Everybody in this market knows where I am." | "I asked for directions and they told me to turn left at you." | ○ | Griselda |
+| "I've had my portrait painted, you know." | "Who painted it, madam? And have they finished?" | ○ | The Haddows |
+
+- **Once she's laughing:** "I haven't finished. There's a lot of you to get through." ○
+- **Pip wins:** "Oh, that's GORGEOUS. Say it again, slower, and look at my hips."
+- **Pip loses:** "Is that all? My own mother did better than that, and she liked me."
+- **Pip is polite:** "'Lovely to meet you'? What have I ever done to YOU?"
+
+### Clement Spratley, toffee
+
+| He says | The winner | Mark and cue | Heard at |
+|---|---|---|---|
+| "Two teeth left, and still the best toffee on the water!" | "Two teeth, and you sell toffee. How many did you have when you opened?" | ✓ | Dolores |
+| "The others all went. These two stayed." | "I notice you've kept two, sir. Sentimental reasons?" | ✓ | Perpetua |
+| "People cross the harbour for this smile." | "Your smile, sir, is a burgled church: dark, draughty, and nothing left worth stealing." | ✓ | Mr Quillon |
+| "These aren't even the two I started with." | "We buried a man last week with two teeth exactly like those. Where did you get yours?" | ○ | Griselda |
+| "An apple a day, that's my secret." | "An apple? With those? Do you just hold it in there till it's cider?" | ○ | Florian |
+| "I chew every batch myself." | "You eat like someone's coming back for it." | ○ Cue: he's eating | Dolores |
+
+- **Pip wins:** "Ooh! They BOTH felt that."
+- **Pip loses:** "I've been hurt worse by a toffee apple."
+- **Pip is polite:** "'Very nice'? I've got a mouth like a shipwreck, and I've WORKED at it."
+
+### Perpetua Marl, turnips and lanterns
+
+| She says | The winner | Mark and cue | Heard at |
+|---|---|---|---|
+| "I was selling here before there was a here, dear." | "How old ARE you? Was the sea here? Did you have to wait for it?" | ✓ | Clement |
+| "I carve every face from life. Mostly mine." | "I have seen prettier faces carved into turnips, madam, and those were for frightening children." | ✓ | The Haddows |
+| "I was the beauty of this harbour once." | "I've met prettier barnacles." | ✓ | Dolores |
+| "It's my birthday this week. One of the big ones." | "Your birthday? Did they HAVE days?" | ○ | Clement |
+| "I polish my own spoons. You can see your face in them." | "I've seen better-looking faces in the back of a spoon." | ○ | Florian |
+| "Hush, dear. I'm thinking." | "Watching you think is like watching a cow look for the gate." | ○ Cue: she stops to think | Griselda |
+
+- **Pip wins:** "Oh, you little SWINE. Have a turnip."
+- **Pip loses:** "I've been insulted by experts, dear, and I've buried most of them."
+- **Pip is polite:** "'Sprightly'? Get out."
+
+### Ignatius Quillon, scents
+
+| He says | The winner | Mark and cue | Heard at |
+|---|---|---|---|
+| "You'll have noticed the nose." | "I said hello to your nose five minutes ago. Nice to meet the rest of you." | ✓ Cue: needs a huge nose on the model | Clement |
+| "Breathe in. Tell me I'm not an occasion." | "I have met drains with a greater sense of occasion." | ✓ | Perpetua |
+| "My own scent. I never take it off." | "What IS that? Is that you? What are you like by THURSDAY?" | ○ | Griselda |
+| "I grew the moustache to set it off." | "Your nose looks like it's trying to sweep up after itself." | ○ Cue: needs the moustache | Florian |
+| "Ah. Ah. AH..." | "Was that a sneeze? Where did it GO? Who's GOT it?" | ○ Cue: he sneezes | Clement |
+
+- **Pip wins:** "Notes of spite. A long finish. Oh, that's SUPERB."
+- **Pip loses:** "Thin. Watery. I wouldn't put it in a bottle."
+- **Pip is polite:** "Is that manners I can smell? Open a window."
+
+### Ambrose and Lettice Haddow, hats
+
+| They say | The winner | Mark and cue | Heard at |
+|---|---|---|---|
+| "People say we look alike." "They do say that." | "You and your husband have the same ears, madam. I do hope that's a coincidence." | ✓ | Griselda |
+| "Very old family, the Haddows." "Both of us." | "Your family tree, madam, is a stump with a guilty expression." | ✓ | Perpetua |
+| "That's Grandfather, in the frame." "That's everybody, really." | "I've seen your family portrait, sir. One chin, passed around." | ✓ | Mr Quillon |
+| "Finest ears on the water." "We can hear next week." | "Look at those EARS! What do you do when it's windy? Does somebody hold YOU?" | ✓ | Clement |
+| "Mother and Father were just the same." "Inseparable." | "How did your parents meet, sir? Or had they always shared a bedroom?" | ○ | Mr Quillon |
+
+- **Pip wins:** "Oh, he's GOOD." "He's very good, cousin." "Darling." "Darling."
+- **Pip loses:** "Was that it?" "I think that was it, dear."
+- **Pip is polite:** "He says we make a lovely couple." "Fetch the broom."
+
+### Florian Tibbs, second-hand clothes
+
+Nearly all of his need an animation, so he costs the most to build and shows off the most.
+
+| He says | The winner | Mark and cue | Heard at |
+|---|---|---|---|
+| "Notice how I hold myself." | "You stand like you've been caught in a Wendy house and decided to style it out." | ✓ | The Haddows |
+| "Watch the walk. Are you watching the walk?" | "You walk like someone's told you there's a step and won't say where." | ✓ Cue: he walks | Dolores |
+| "And look, it MOVES with you!" | "You dance like you've a wasp in your trousers." | ✓ Cue: he dances | Clement |
+| "This one's not for everybody." | "You wink like one side of your face is trying to leave." | ✓ Cue: he winks | Mr Quillon |
+| "I've had something done. Guess what." | "Who cut your hair, and did you get a good look at them?" | ✓ | Dolores |
+| "These trousers speak for themselves." | "Those are so tight I know what you had for lunch, and that you rushed it." | ✓ Cue: needs the trousers | Griselda |
+| "The smile comes free." | "You smile like someone's standing on your foot and you owe him money." | ○ Cue: he smiles | The Haddows |
+
+- **Once he's laughing:** "You laugh like someone's sat on a goose and decided to see it through." ✓
+- **Pip wins:** "Say it again, and I'll turn round."
+- **Pip loses:** "Darling, I've had crueller looks from buttons."
+- **Pip is polite:** "'Smart'? My MOTHER is smart."
+
+### Griselda Rime, cheese
+
+| She says | The winner | Mark and cue | Heard at |
+|---|---|---|---|
+| "Nothing comes near this stall. Not rats, not gulls." | "Even the gulls won't land on you, and I've seen what they land on." | ✓ | Dolores |
+| "Can you smell something?" | "Is that you or the cheese? Then why's the cheese stood over there?" | ✓ | Clement |
+| "I'll have a wash when there's a reason." | "I've stood downwind of a dead whale, madam, and at least it had an excuse." | ○ | Mr Quillon |
+| "HELLO, my lovely." | "I thought something had died back here. Then you said hello." | ○ Cue: she pops up from under the counter | Florian |
+| "They say I've a beautiful speaking voice." | "Your voice could take the barnacles off a boat, and some of the boat." | ○ | Perpetua |
+| "Whatever I can't sell, I give to the poor." | "I gave your pie to a beggar, madam. He handed it back, with a pebble, and said things would get better." | ✓ The one rare insult about the goods | The Haddows |
+
+- **The gull:** the first time the gulls line wins, one gull flies over and craps on somebody's head. Once only, and nobody mentions it. (The user's idea.)
+- **Pip wins:** "Oh, that got right up my nose. And there's a QUEUE up there."
+- **Pip loses:** "I've had sharper words from a yoghurt."
+- **Pip is polite:** "You're breathing through your mouth. That's the rudest thing you've done all day, and you did it by ACCIDENT."
+
+### Spares, for any stall
+- "Your mouth looks like a graveyard where most of them got out." ✓ (teeth)
+- "I'd stand you in a field, but I've nothing against the crows." ○
+- "You look like you've been banned from a duck pond and the ducks won't talk about it." ○
+- "You look like you were put together in the dark by two people who weren't speaking." ○
+- "You stand like there's an eel down your trousers and you've reached an agreement." ○
