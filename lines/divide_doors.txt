@@ -148,7 +148,7 @@ Behind the door: Shh! Now the whole street knows. I'll have to be a trout.
 Behind the door: I can see you through the keyhole.
 Pip [happy]: I can see you too!
 Behind the door: What do I look like?
-Pip [neutral]: An eye.
+Pip [happy]: An eye!
 
 == dv_door_14b
 Behind the door: I've brought the other eye this time.

@@ -166,7 +166,6 @@ Archduke: Would you like to hear all of my titles?
 Pip [happy]: Yes please!
 Archduke: Archduke.
 (Pip waits.)
-Archduke: It's a very big one.
 
 == dv_archduke_4
 Archduke: My portrait's too big for my house. We had to hang it outside, and then we had to put a roof on it. So now it's got a house.
@@ -182,7 +181,7 @@ Archduke: THIEF!
 Pip [surprised]: What was THAT?
 Firefly: Murk. It was inside him, and you knocked it out.
 Pip [worried]: Why did it go back?
-Firefly: He got cross, Pip. It found the door open.
+Firefly: It gets into people when they're angry. Then it keeps them angry, so that it can stay.
 
 == dv_archduke_fart_again
 # Any later fart at him. The swirl is out and back in within one line each.
@@ -264,7 +263,7 @@ Duchess: TELLTALE!
 Pip [surprised]: What was THAT?
 Firefly: Murk. It was inside her, and you knocked it out.
 Pip [worried]: Why did it go back?
-Firefly: She got cross, Pip. It found the door open.
+Firefly: It gets into people when they're angry. Then it keeps them angry, so that it can stay.
 
 == dv_fart_second
 # Pip and Firefly, after the fart scene with whichever cousin comes second. It takes the place of the last four lines there.

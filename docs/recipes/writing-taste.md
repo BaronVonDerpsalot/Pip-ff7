@@ -40,7 +40,8 @@ own lessons, and one moves between kinds only when both have evidence for it.
 - **Hunch: when the player needs a fact, say it plainly.** The straight explanation of the murk beat "It found the door open",
   for being clearer (`b1-murk`). Tolliver's soup, a hit, was tapped as clear too (`b1-soup`).
 - **Hunch: let a confession show the feeling under it.** Dilly and the ferry (`b1-ferry`).
-- **Open:** "She's warm" came back as needs work, wrong word, without saying which word (`b1-warm`).
+- **He said so: a word has to be true to what has just been said.** Pip's "It's LOADS", about only knowing that she's warm:
+  "It's not loads, which is obvious, so it has to be enough. Either for a reason, or simply because it's enough" (`b1-warm`).
 
 ### Everyday chatter
 - **Hunch: one short, odd thing that is easy to picture.** The missing step (`b1-step`), the husband in lost property
@@ -54,10 +55,11 @@ own lessons, and one moves between kinds only when both have evidence for it.
 - **Hunch: a quest log can be playful if it still says where to go.** He picked "The plan is you" over the plain version, with
   no reason given (`b1-pots`). Firefly's damp frog hit for being clear at once (`b1-frog`).
 
-### Candidates, not changes
-In the game now, and he marked them as needing work or picked a new version over them: `posy_2`, `dv_archduke_3`, `dv_door_14`, the
-blobs' lines in `lines/fights.txt`, `dv_archduke_fart` (the murk explained), `th_ox_quiet`, the "Pardon" line in
-`divide_street.txt`, the `tiptoe` log line in `nudges.txt` and `pr_whos_her`. The last two are before The Divide.
+### What happened to the lines
+Changed on the user's yes, 31 Dec 2026: the blobs' and bloblings' reactions to farts (`lines/fights.txt`), `dv_door_14`, `posy_2`,
+`dv_archduke_3`, and the murk explained in both `dv_archduke_fart` and `dv_duchess_fart`. Their new words haven't all been judged.
+Still candidates: "It's LOADS" (`pr_whos_her`), `th_ox_quiet` and the `tiptoe` log line in `nudges.txt`, all before The Divide, and
+the "Pardon" line in `divide_street.txt`, which he turned down only just.
 
 ## Where the verdicts come from
 - The page: "Writing taste", https://claude.ai/artifact/Rz71htiB1xgjUQEG4Wfxnp (home account m35). One card at a time: Hit,
