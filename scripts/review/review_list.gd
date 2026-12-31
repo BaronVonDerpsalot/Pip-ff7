@@ -122,7 +122,8 @@ const STATES := {
 			"town": {"has_drain": true, "has_flood": true, "has_hold": true, "owned_up": true, "drained": true, "flooded": true, "held": true, "done": true}},
 }
 
-enum Page { CLOSED, LIST, STOP, VERDICT, REASON, NOTE, COPIED, JOT }
+enum Page { CLOSED, LIST, STOP, VERDICT, REASON, NOTE, COPIED, JOT, PRAISE, ADD }
+const TYPING: Array[Page] = [Page.NOTE, Page.JOT, Page.PRAISE, Page.ADD]  ## the pages with a box to type in
 
 ## Tests point this somewhere else; "" finds the Pip FF7 folder (results_dir).
 static var store := ""
@@ -411,13 +412,17 @@ static func free_notes() -> Array:
 	return parsed if parsed is Array else []
 
 
-static func record_note(text: String, where := "") -> void:
+static func record_note(text: String, where := "", shot: Image = null) -> void:
 	if text.strip_edges() == "":
 		return
 	DirAccess.make_dir_recursive_absolute(results_dir())
 	var all := free_notes()
-	all.append({"at": Time.get_datetime_string_from_system(false, true), "text": text.strip_edges(), "where": where,
-			"on": OS.get_name()})
+	var entry := {"at": Time.get_datetime_string_from_system(false, true), "text": text.strip_edges(), "where": where,
+			"on": OS.get_name()}
+	var file := "note_%s.png" % Time.get_datetime_string_from_system().replace(":", "-")
+	if shot != null and shot.save_png(results_dir().path_join(file)) == OK:
+		entry["shot"] = file
+	all.append(entry)
 	var f := FileAccess.open(results_dir().path_join("notes.json"), FileAccess.WRITE)
 	if f == null:
 		push_error("ReviewList: can't write %s" % results_dir())
@@ -427,13 +432,59 @@ static func record_note(text: String, where := "") -> void:
 	_write_md()
 
 
+## Notes added to items he hasn't judged yet, so that they pile up while he plays: item id -> [{"at", "text", "where"}]. They go with
+## the verdict when he gives it (_decide).
+static func drafts() -> Dictionary:
+	var path := results_dir().path_join("drafts.json")
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	return parsed if parsed is Dictionary else {}
+
+
+static func drafts_of(id: String) -> Array:
+	return drafts().get(id, [])
+
+
+static func add_draft(it: Dictionary, text: String, where := "") -> void:
+	if text.strip_edges() == "":
+		return
+	var all := drafts()
+	(all.get_or_add(it["id"], []) as Array).append({"at": Time.get_datetime_string_from_system(false, true), "text": text.strip_edges(),
+			"where": where, "title": named(it)})
+	_store_drafts(all)
+
+
+static func _store_drafts(all: Dictionary) -> void:
+	DirAccess.make_dir_recursive_absolute(results_dir())
+	var f := FileAccess.open(results_dir().path_join("drafts.json"), FileAccess.WRITE)
+	if f == null:
+		push_error("ReviewList: can't write %s" % results_dir())
+		return
+	f.store_string(JSON.stringify(all, "  "))
+	f.close()
+	_write_md()
+
+
+static func _draft_text(n: Dictionary) -> String:
+	return "%s%s" % [n["text"], " (%s)" % n["where"] if String(n.get("where", "")) != "" else ""]
+
+
+## The notes waiting on items, a line each, for results.md and the copy.
+static func _draft_lines() -> PackedStringArray:
+	var out := PackedStringArray()
+	var all := drafts()
+	for id: String in all:
+		for n: Dictionary in all[id]:
+			out.append('%s [%s]: "%s" | %s | %s' % [n.get("title", id), id, n["text"], n.get("where", ""), n["at"]])
+	return out
+
+
 static func _free_key(n: Dictionary) -> String:
 	return "free:%s:%s" % [n.get("at", ""), n.get("text", "")]
 
 
 static func _free_text(n: Dictionary, before: Array) -> String:
 	var parts := PackedStringArray(['"%s"' % n.get("text", "")])
-	for key: String in ["where", "on", "at"]:
+	for key: String in ["where", "on", "at", "shot"]:
 		if String(n.get(key, "")) != "":
 			parts.append(String(n[key]))
 	if before.has(_free_key(n)):
@@ -459,6 +510,10 @@ static func _write_md() -> void:
 		lines.append_array(PackedStringArray(["", "## Notes", ""]))
 		for n: Dictionary in free_notes():
 			lines.append("- " + _free_text(n, []))
+	if not drafts().is_empty():
+		lines.append_array(PackedStringArray(["", "## Notes so far on items not judged yet", ""]))
+		for l in _draft_lines():
+			lines.append("- " + l)
 	var md := FileAccess.open(folder.path_join("results.md"), FileAccess.WRITE)
 	if md != null:
 		md.store_string("\n".join(lines) + "\n")
@@ -522,12 +577,13 @@ static func copy_text() -> String:
 	var all := results()
 	var notes := line_notes()
 	var jotted := free_notes()
+	var waiting := _draft_lines()
 	var unread := ""
 	if all.is_empty() and FileAccess.file_exists(path):
 		var raw := FileAccess.get_file_as_string(path)
 		if not raw.strip_edges() in ["", "{}"]:
 			unread = "The reviews file doesn't read properly, so here it is as saved:\n%s" % raw
-	if all.is_empty() and notes.is_empty() and jotted.is_empty() and unread == "":
+	if all.is_empty() and notes.is_empty() and jotted.is_empty() and waiting.is_empty() and unread == "":
 		return ""
 	var now := {}
 	for it in items(true):
@@ -585,13 +641,16 @@ static func copy_text() -> String:
 		lines.append("NOTES: %d (%d new)" % [jotted.size(), fresh])
 		for n: Dictionary in jotted:
 			lines.append(_free_text(n, before))
+	if not waiting.is_empty():
+		lines.append("NOTES SO FAR, NOT JUDGED YET: %d" % waiting.size())
+		lines.append_array(waiting)
 	if not notes.is_empty():
 		var before := _copied_notes()
 		var fresh := notes.filter(func(n: Dictionary) -> bool: return not before.has(n["key"])).size()
 		lines.append("NOTES ON LINES: %d (%d new)" % [notes.size(), fresh])
 		for n in notes:
 			lines.append(_note_text(n, before))
-	var count := ids.size() + jotted.size() + notes.size()
+	var count := ids.size() + jotted.size() + waiting.size() + notes.size()
 	lines.append("END: %d of %d" % [count, count])
 	return "\n".join(lines)
 
@@ -976,8 +1035,13 @@ func _open(which: Page) -> void:
 			var go := {"text": "Start it again" if there else "Take me there", "note": look, "do": jump.bind(item)}
 			if not there:
 				_rows.append(go)
+			var so_far := drafts_of(item["id"])
+			if not so_far.is_empty():
+				title += "\n%d note%s so far" % [so_far.size(), "" if so_far.size() == 1 else "s"]
 			_rows.append({"text": "Good", "note": look, "do": _decide.bind("good")})
+			_rows.append({"text": "Good, and here's why...", "note": "Type what's great about it, or what it makes you think of. Enter saves it.", "do": _open.bind(Page.PRAISE)})
 			_rows.append({"text": "Needs work", "note": look, "do": _open.bind(Page.REASON)})
+			_rows.append({"text": "Add a note, and carry on", "note": "Keeps it open. The notes pile up here, and go in with your verdict." + _so_far(so_far), "do": _open.bind(Page.ADD)})
 			_rows.append({"text": "Skip for now", "note": look, "do": _decide.bind("skip")})
 			if there:
 				_rows.append({"text": "Keep looking", "note": look, "do": _close})
@@ -996,6 +1060,9 @@ func _open(which: Page) -> void:
 			_rows.append({"text": "All the spots", "note": "", "do": _open.bind(Page.LIST)})
 		Page.REASON:
 			title = "What's wrong?"
+			var so_far := drafts_of(item["id"])
+			if not so_far.is_empty():
+				_rows.append({"text": "Send my %d note%s" % [so_far.size(), "" if so_far.size() == 1 else "s"], "note": _so_far(so_far).strip_edges(), "do": _decide.bind("work")})
 			for reason in REASONS:
 				_rows.append({"text": reason, "note": "Saved with a screenshot of what you just saw.", "do": _decide.bind("work", reason)})
 			_rows.append({"text": "Type a note...", "note": "Enter saves it.", "do": _open.bind(Page.NOTE)})
@@ -1003,6 +1070,10 @@ func _open(which: Page) -> void:
 			title = "Note, then Enter"
 		Page.JOT:
 			title = "Note about anything, then Enter"
+		Page.PRAISE:
+			title = "What's good about it? Then Enter"
+		Page.ADD:
+			title = "A note for this one, then Enter"
 		Page.COPIED:
 			title = _copy_said
 			_rows.append({"text": "Back to the list", "note": _copy_note, "do": _open.bind(Page.LIST)})
@@ -1015,13 +1086,18 @@ func _draw(title: String) -> void:
 		_list.remove_child(child)
 		child.queue_free()
 	_list.add_child(_text(title, 52, Color(1.0, 0.87, 0.45)))
-	if page in [Page.NOTE, Page.JOT]:
+	if page in TYPING:
 		_edit = LineEdit.new()
 		_edit.add_theme_font_size_override("font_size", 40)
-		if page == Page.JOT:
-			_edit.text_submitted.connect(_jot)
-		else:
-			_edit.text_submitted.connect(func(note: String) -> void: _decide("work", "", note))
+		match page:
+			Page.JOT:
+				_edit.text_submitted.connect(_jot)
+			Page.ADD:
+				_edit.text_submitted.connect(_add_note)
+			Page.PRAISE:
+				_edit.text_submitted.connect(func(note: String) -> void: _decide("good", "", note))
+			_:
+				_edit.text_submitted.connect(func(note: String) -> void: _decide("work", "", note))
 		_list.add_child(_edit)
 		_edit.grab_focus()
 		return
@@ -1054,6 +1130,8 @@ func _back() -> void:
 			_open(Page.LIST)
 		Page.JOT:
 			_open(_jot_from)
+		Page.PRAISE, Page.ADD:
+			_open(Page.VERDICT)
 		Page.VERDICT when _at_jump.is_empty() or item.get("jump", {}) != _at_jump:
 			_open_stop(stop_of(item))
 		_:
@@ -1063,7 +1141,7 @@ func _back() -> void:
 func _close() -> void:
 	if page == Page.CLOSED:
 		return
-	if page in [Page.VERDICT, Page.REASON, Page.NOTE, Page.JOT] and not item.is_empty() and not _is_there(item):
+	if (page in TYPING or page in [Page.VERDICT, Page.REASON]) and not item.is_empty() and not _is_there(item):
 		item = {}  # only read about, never gone to
 	page = Page.CLOSED
 	_window.visible = false
@@ -1094,11 +1172,42 @@ func _jot(text: String) -> void:
 	var where := PackedStringArray()
 	if _jot_from == Page.VERDICT and not item.is_empty():
 		where.append("while on %s %s" % [code(item), named(item)])
-	var scene := get_tree().current_scene
-	if scene != null and scene.scene_file_path != "" and scene.scene_file_path != TITLE_SCENE:
-		where.append("in %s %s" % [scene.scene_file_path.get_file().get_basename(), str(SaveGame.spot_of(scene).get("position", ""))])
-	record_note(text, " ".join(where).strip_edges())
+	where.append(_where_now())
+	record_note(text, " ".join(where).strip_edges(), _shot)
 	_open(_jot_from)
+
+
+## Keeps a note with the item in hand, which stays open, and lets him play on.
+func _add_note(text: String) -> void:
+	add_draft(item, text, _where_now() if _is_there(item) else "")
+	_close()
+
+
+static func _so_far(notes: Array) -> String:
+	return "\nSo far:\n" + "\n".join(notes.map(func(n: Dictionary) -> String: return "• " + String(n["text"]))) if not notes.is_empty() else ""
+
+
+## Where he is and which way the camera looks, in words: "in tidesend, strand_road (56.0, 1.2, 38.0), looking (0.9, -0.2, 0.3)". The place a save
+## would use isn't enough, as there is none in a talk, a fight or the air.
+func _where_now() -> String:
+	var scene := get_tree().current_scene
+	if scene == null or scene.scene_file_path in ["", TITLE_SCENE]:
+		return ""
+	var out := "in %s" % scene.scene_file_path.get_file().get_basename()
+	var place: Variant = SaveGame.spot_of(scene).get("position")
+	var town: Variant = scene.get("here")
+	if town is Node3D:   # Tidesend: the district, and his place in its own metres
+		out += ", %s" % scene.get("here_id")
+		if (town as Node3D).get("pip") is Node3D:
+			place = ((town as Node3D).get("pip") as Node3D).position
+	elif place == null and scene.get("_pip") is Node3D:
+		place = (scene.get("_pip") as Node3D).position
+	if place != null:
+		out += " %s" % place.snappedf(0.1)
+	var cam := get_viewport().get_camera_3d()
+	if cam != null:
+		out += ", looking %s" % (-cam.global_basis.z).snappedf(0.1)
+	return out
 
 
 ## A stop's items: the pending ones, and those judged this time, so a verdict can be changed.
@@ -1158,6 +1267,15 @@ func _title() -> String:
 
 func _decide(verdict: String, reason := "", note := "") -> void:
 	var scene := get_tree().current_scene
+	if verdict != "skip":   # what he noted on the way goes in with it
+		var all_notes := drafts()
+		if all_notes.has(item["id"]):
+			var said := PackedStringArray((all_notes[item["id"]] as Array).map(_draft_text))
+			if note != "":
+				said.append(note)
+			note = " / ".join(said)
+			all_notes.erase(item["id"])
+			_store_drafts(all_notes)
 	record(item, verdict, reason, note, _shot, scene.scene_file_path if scene != null else "",
 			str(SaveGame.spot_of(scene).get("position", "")), _perf())
 	_judged[item["id"]] = verdict
@@ -1210,8 +1328,10 @@ func _toggle() -> void:
 		# Back at a stop with things still to judge: its sheet, with a picture of what is on screen for "needs work".
 		var at_stop := not _kept.is_empty() and stop != "" and scene != null and scene.scene_file_path != TITLE_SCENE \
 				and stops().any(func(g: Dictionary) -> bool: return g["id"] == stop)
-		if at_stop:
+		if scene != null and scene.scene_file_path != TITLE_SCENE:   # a note about anything keeps it too
 			await _take_shot()
+		else:
+			_shot = null
 		if PauseMenu.is_open:
 			PauseMenu.close()
 		if page != Page.CLOSED:
@@ -1398,7 +1518,7 @@ func _turn_stop(step: int) -> void:
 
 
 func _on_moved(dir: Vector2i, _repeated: bool) -> void:
-	if page == Page.CLOSED or page in [Page.NOTE, Page.JOT] or _rows.is_empty():
+	if page == Page.CLOSED or page in TYPING or _rows.is_empty():
 		return
 	if dir.y != 0:
 		_sel = wrapi(_sel + dir.y, 0, _rows.size())
@@ -1435,16 +1555,19 @@ func _input(event: InputEvent) -> void:
 		elif _held >= 0.0:
 			_held = -1.0
 			asked = true
-	if asked and not page in [Page.NOTE, Page.JOT]:
+	if asked and not page in TYPING:
 		get_viewport().set_input_as_handled()
 		_toggle()
 		return
 	if page == Page.CLOSED:
 		return
-	if page in [Page.NOTE, Page.JOT]:
+	if page in TYPING:
 		if event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
-			_open(Page.REASON if page == Page.NOTE else _jot_from)
+			if page == Page.NOTE:
+				_open(Page.REASON)
+			else:
+				_back()
 		return
 	get_viewport().set_input_as_handled()
 	if _nav.feed(event) or event.is_echo():
