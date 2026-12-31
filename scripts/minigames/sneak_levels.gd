@@ -80,6 +80,22 @@ const LEVELS: Array[Dictionary] = [
 	},
 ]
 
+## The wash house he is locked in when he is caught. One room, one door, and the one who caught him on a chair's worth of floor
+## outside it. room is what he is locked in; door is the gap in its right-hand wall; step is where they stand to open it.
+const CELL := {
+	"name": "The wash house",
+	"hint": "Locked in. They'll come in to see what a noise was, though. So make one in a corner, and be somewhere else.",
+	"floor": Rect2(-5.0, -3.0, 13.0, 6.0),
+	"room": Rect2(-5.0, -3.0, 6.0, 6.0),
+	"door": Rect2(0.9, -0.8, 0.2, 1.6),
+	"step": [1.8, 0.0],
+	"tubs": [[-4.2, -2.3, 1.1], [-2.7, -2.4, 0.9], [-0.2, -2.4, 0.8]],
+	"lights": [], "loot": [], "bells": [], "crates": [], "houses": [],
+	"guards": [{"path": [[3.6, 0.0]], "speed": 2.3, "hold": 0.0, "face": 0.0, "half": 0.9, "skin": "bulratha"}],
+	"start": [-2.0, 0.2], "goal": [7.2, -2.2], "drop": [-2.0, 0.2],
+	"bot": [],
+}
+
 
 ## The walkable pieces of a level: {rect (x and z), front (height at the near edge), back (at the far edge)}.
 static func pieces(level: Dictionary) -> Array[Dictionary]:
