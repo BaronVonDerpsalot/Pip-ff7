@@ -364,6 +364,30 @@ func test_the_fart_combos() -> void:
 		it.queue_free()
 
 
+## Everybody's words: each fart and each scene has some before, some for whoever got it and some after, and they fit.
+func test_fight_talk() -> void:
+	var lines := FightTalk.lines()
+	var wanted: Array[String] = ["hit", "hit miss", "after miss", "after perfect", "sick", "burst", "start", "waiting", "won"]
+	for f: Dictionary in BattleData.farts():
+		if f["id"] == "compost":
+			for scene in CompostShows.ALL:
+				wanted.append_array(["compost " + scene, "hit compost " + scene, "after compost " + scene])
+		else:
+			wanted.append_array([f["id"], "after " + String(f["id"])])
+			if f["target"] != "self":
+				wanted.append("hit " + String(f["id"]))
+	for cue in wanted:
+		check(not (lines.get(cue, []) as Array).is_empty(), "nobody has anything to say for \"%s\"" % cue)
+	for cue: String in lines:
+		for entry: Array in lines[cue]:
+			for l: Dictionary in entry:
+				check(l["who"] in ["Pip", "Firefly", "Blob", "Blobling", "Brute", "Swirly", "Foe"], "%s: who is %s?" % [cue, l["who"]])
+				check(String(l["text"]).length() in range(2, 67), "%s: \"%s\" is %d letters" % [cue, l["text"], String(l["text"]).length()])
+				check(l["who"] == "Pip" or not "peach" in String(l["text"]).to_lower(), "%s: only strangers say that" % cue)
+	for row: Array in FightTalk.FOES.values():
+		check(Babble.has_voice(row[1]), "%s has no voice" % row[0])
+
+
 func test_compost_takes_turns() -> void:
 	CompostShows.bag = []
 	for lap in 3:

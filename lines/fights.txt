@@ -1,0 +1,477 @@
+# What everybody says in a fight on a road (scripts/combat/fight_talk.gd; docs/recipes/road-fights.md, "What they say").
+# Bubbles over their heads: nothing stops, no button. Brainstorm wording, not canon.
+#
+# "== <cue>" starts a list, then one line each: "Who: words", and an answer after a " | ". Nobody says one twice until they have all been
+# said. Add as many as you like. Sixty letters at most; a fart's first words have a second or two, so half that.
+#
+# Who: Pip, Firefly, Blob, Blobling, Brute, Swirly (anybody with swirls for eyes) or Foe (any of the murk). A line is only picked if
+# whoever starts it is there.
+# Pip is sincere, always sorry, never mean and never counts. Firefly is dry, until somebody hurts him. The murk was made to a quota, and is
+# put upon. The bloblings are small and easily impressed.
+
+# --- Each fart, as he starts -----------------------------------------------------------------------------------------
+== toot
+Pip: Sorry in advance!
+Pip: Mind your face!
+Pip: Hoiiiii!
+Pip: Look up!
+Pip: Excuse me!
+Pip: It's only a little one!
+Pip: Behind you! No, behind ME!
+
+== stink
+Pip: Lovely day for it.
+Pip: Don't mind me.
+Pip: Ooh. Clouds.
+Pip: I'm only having a walk.
+Pip: What's that over there?
+Pip: I'm not doing anything.
+
+== squeak
+Pip: Shhh. Shhhhh.
+Pip: Tiptoe, tiptoe...
+Pip: Don't turn round...
+Pip: Oh no. Oh no oh no.
+Pip: It's all right. I can hold it.
+Pip: Nobody make me laugh.
+
+== bubble
+Pip: Hnnnnng!
+Pip: Big one!
+Pip: Nearly... nearly...
+Pip: Stand back!
+Pip: It's coming!
+
+== snooze
+Pip: Hush now. There, there.
+Pip: Who's sleepy? YOU'RE sleepy.
+Pip: Rock-a-bye, blobby...
+Pip: Shhh. Close your eyes.
+Pip: Once upon a time there was a bum...
+
+== rhythm
+Pip: Everybody sway!
+Pip: And a-parp! And a-parp!
+Pip: Does anybody know this one?
+Pip: This is my favourite bit!
+Pip: Feel free to join in!
+
+== tide_turner
+Pip: Upside down!
+Pip: Round we go!
+Pip: Watch this!
+Pip: Bum to the sky!
+
+== compost box
+Pip: I'm a box.
+Pip: Nobody in here. Only box.
+Pip: Don't look in the box!
+Pip: Parcel!
+Pip: Just a box, going for a walk.
+
+== compost brolly
+Pip: Going up!
+Pip: Bye!
+Pip: Back in a minute!
+
+== compost photo
+Pip: Everybody squish in!
+Pip: Nobody blink!
+Pip: Say cheese! Ugh. Cheese.
+Pip: Big smiles! Oh, that's a LOT of teeth.
+
+== compost ballet
+Pip: This one's about a swan.
+Pip: I'm a swan!
+Pip: It's very sad, this bit.
+Pip: You have to imagine the lake.
+
+== compost book
+Pip: Don't mind me. I'm reading.
+Pip: Ooh, this is the good bit.
+Pip: I do like a quiet sit down.
+Pip: Pictures would help.
+
+# --- Whoever got it --------------------------------------------------------------------------------------------------
+# For any fart that has nothing of its own for them.
+== hit
+Blob: I'd only just got the last one out.
+Blob: I'm made of sludge, and I'd like a wash.
+Blob: There's a smell under that smell.
+Blob: I had my mouth open. I've ONLY got mouth.
+Blobling: It's gone up my nose! Have I got a nose?
+Blobling: I'm telling the big one!
+Blobling: It's WARM! Why is it warm?
+Brute: THAT WOKE THE BOAT UP.
+Brute: I HAVE A SMALL NOSE. IT IS FULL.
+Brute: DID SOMETHING LAND ON ME.
+Brute: I LIVED IN A SWAMP. I MISS IT.
+Brute: WHO IS COOKING.
+Swirly: Ba. Dum. ...Phwoar.
+Swirly: Sway... sway... eurgh.
+Swirly: Dum. Ba. ...What IS that?
+Swirly: Ba. Dum. ...My eyes are watering in circles.
+Foe: You could have just hit me.
+Foe: That's going in the book.
+
+== hit toot
+Blob: He looked so friendly from the front.
+Blob: You came all the way over here to do that.
+Blob: I saw it coming. That was the worst part.
+Blob: He did a twirl. He did a TWIRL first.
+Blob: Did he just aim that?
+Blobling: He pointed his BUM at me!
+Blobling: I was going to say hello!
+Blobling: I blinked, and it was all bum.
+Blobling: He went up, and then it came down!
+
+== hit stink
+Blob: You fanned it. You FANNED it at me.
+Blob: He looked both ways. He knew.
+Blob: It's got a second half. Nobody said there'd be a second half.
+Blob: I can feel it moving in.
+Blob: And I said good morning to you.
+Blobling: It's following me!
+Blobling: My eyes are trying to get round the back!
+Blobling: Is it meant to have bits?
+Blobling: Make it stop LEANING on me!
+
+== hit squeak
+Blob: I thought somebody had trodden on a duck.
+Blob: What was that? WHERE was that?
+Blob: I nearly came out of myself.
+Blob: Is there a door out here? It needs oil.
+Blobling: Was that a mouse? Was it a cross mouse?
+Blobling: Don't DO that!
+Blobling: I've done a bit of sludge.
+Blobling: Something SQUEAKED!
+
+== hit snooze
+Blob: Five minutes. I'll hit you after.
+Blob: I'm not tired, I'm just... wide...
+Blob: Is it warm in here, or is it you...
+Blob: Wake me when it's cleared...
+Blobling: Do the baby again...
+Blobling: But it isn't even bedti...
+Blobling: I want my puddle...
+Brute: NIGHT NIGHT, BOAT.
+
+== hit rhythm
+Blob: I was tapping my foot. I haven't even got a foot.
+Blob: I hate that I know that one.
+Blob: That'll be in my head all day. It's in there NOW.
+Blob: I liked the first two.
+Blobling: Again! No, wait! Not again!
+Blobling: I was dancing! That's not FAIR!
+Blobling: What's it called? I want to be sick to it at home!
+Brute: THE BOAT LIKED IT.
+
+== hit tide_turner
+Blob: He watered us. Like onions.
+Blob: There was nowhere to stand. I looked.
+Blob: It went over, and I thought, lovely. And then it came round again.
+Blobling: It RAINED bum!
+Blobling: I ducked, and it was lower!
+Blobling: I got some, and then I got his!
+
+== hit compost box
+Blob: That's the last time I trust a box.
+Blob: I said it was nearer. Didn't I say it was nearer?
+Blob: I was going to keep things in that.
+Blobling: The box did a FART!
+Blobling: Can they all do that?
+
+== hit compost brolly
+Blob: He left. He left, and it stayed.
+Blob: He brought an umbrella. He knew what the weather would be.
+Blobling: He went up on his own BUM!
+Blobling: Can we go up? Why can't WE go up?
+
+== hit compost photo
+Blob: I blinked.
+Blob: Please don't send me one.
+Blob: That's the only picture there is of all of us.
+Blobling: I was doing my good face!
+Blobling: Can I be at the front next time? No. Back. BACK!
+
+== hit compost ballet
+Blob: I was crying. I was actually crying.
+Blob: I'd just started to like him.
+Blob: You bowed. You bowed the wrong way round.
+Blobling: Is the swan all right?
+Blobling: I want to be a swan! A swan over THERE!
+
+== hit compost book
+Blob: He turned the page. He didn't even look up.
+Blob: What sort of book IS that?
+Blob: I've been to libraries. You can't do that.
+Blobling: Read it to us! From further away!
+Blobling: Was that a sad bit?
+
+# A poor one.
+== hit miss
+Blob: Is that it? I'd braced.
+Blob: I did a bigger one on the way here.
+Blob: Do you want to go again? I'll wait.
+Blob: I've had worse off a pond.
+Blobling: That was a BABY one!
+Blobling: It tickled!
+Blobling: Aww.
+Brute: WAS THAT A MOTH.
+Swirly: Ba. Dum. ...Is it on?
+Foe: No, go on. You were about to do something.
+
+# Bringing it all up.
+== sick
+Blob: Don't look at me.
+Blob: That was my lunch. That was ALL of my lunch.
+Blob: Better out than... no. It's worse out.
+Blob: I don't remember eating that.
+Blobling: I've gone green!
+Blobling: I don't feel like a blob any more!
+Blobling: It's coming out of my FRONT!
+Brute: THE BOAT IS GOING TO BE SICK.
+
+# About to go off.
+== burst
+Blob: Oh, bother.
+Blob: Well, there goes my afternoon.
+Blob: I've got a feeling about my middle.
+Blob: Nobody poke me.
+Blobling: Uh oh.
+Blobling: I'm too FULL!
+Blobling: Everybody hold on to me!
+
+# --- Afterwards ------------------------------------------------------------------------------------------------------
+== after toot
+Pip: Sorry! Is everybody all right? | Firefly: No. Well done.
+Firefly: You don't have to spin, Pip. | Pip: I do a BIT.
+Pip: Did you see me? I went UP! | Firefly: I saw a great deal of you.
+Pip: I think that one steered me.
+Firefly: The landing's getting better.
+
+== after stink
+Firefly: Very subtle, Pip. | Pip: Thank you!
+Pip: It wasn't me. | Firefly: It's all right, Pip. They were looking.
+Firefly: I'm made of light, and I felt that.
+Firefly: Shall we stand over there for a bit?
+Pip: I made them a cloud! | Firefly: They haven't said thank you.
+
+== after squeak
+Firefly: Was that all of it? | Pip: ...I don't know yet.
+Pip: I think it said "help".
+Firefly: I've met hinges with more to say.
+Pip: It was SHY.
+Pip: Excuse me. That was private.
+
+== after bubble
+Firefly: What are you breathing in there? | Pip: ...Me.
+Firefly: How is it in there? | Pip: Homely.
+Pip: It's like being hugged by an egg!
+Pip: Nobody can get me in here! | Firefly: Nobody's queueing, Pip.
+Pip: Everything's gone a bit green!
+Blob: He's hiding in it. He's hiding in his OWN one.
+Blob: I could pop that. I'm just not going to.
+Blobling: Can I have a go in it?
+Blobling: He's a sweetie! With a him in!
+
+== after snooze
+Firefly: Who were you rocking? | Pip: Barry.
+Pip: Night night! Sorry! Night night!
+Firefly: Don't breathe it yourself, Pip. | Pip: I'm only resting my eyes.
+Firefly: I've never seen anyone gassed so kindly.
+Pip: Shhh. He's got his thumb in. | Firefly: He hasn't got a thumb. | Pip: ...What's he got in?
+
+== after rhythm
+Firefly: You came in early on the last one. | Pip: IT came in early.
+Pip: Did anybody write that down?
+Firefly: If Fennick asks, I wasn't here.
+Pip: That was the slow one!
+Firefly: It's catchy. I mean you can catch it.
+
+== after tide_turner
+Pip: Which way is up? | Firefly: Lie down and see what happens.
+Firefly: Lovely. We'll have mushrooms here by morning.
+Pip: I got some in my EARS!
+Pip: I could do that all day! | Firefly: Don't tell anybody that.
+
+== after compost box
+Firefly: I knew it was you. | Pip: HOW? | Firefly: Your ears were out.
+Pip: I miss my box.
+Firefly: Where did you find a box? | Pip: Under the other box.
+
+== after compost brolly
+Pip: It's lovely up there! It smells of nothing!
+Firefly: Where did you get an umbrella? | Pip: It was up there!
+Firefly: I was coming to fetch you. I just let the wind change first.
+
+== after compost photo
+Pip: That's going on the wall! | Firefly: We haven't got a wall. | Pip: THEIR wall!
+Firefly: I'm not in it. Good.
+Pip: Everybody was looking the same way! | Firefly: Away, Pip. They were looking away.
+
+== after compost ballet
+Firefly: What happens to the swan? | Pip: That.
+Firefly: I'd have thrown flowers, but they've died.
+Pip: It's usually longer. There's a duck.
+
+== after compost book
+Firefly: What was it about? | Pip: Pages.
+Firefly: You had it upside down. | Pip: So did they!
+Pip: Don't tell me how it ends!
+
+# Bang on, or not at all, whichever fart it was.
+== after perfect
+Pip: That was my BEST one!
+Pip: Sorry! That one got away from me!
+Pip: I felt that one in my ears!
+Firefly: I'd clap, but I'm holding my nose.
+Firefly: Somewhere behind us, a duck has fallen over.
+Firefly: I think you've bent the road.
+Firefly: Did that one have a name? | Pip: It does NOW.
+Pip: Did you hear the end? The end went ROUND something!
+
+== after miss
+Pip: That wasn't it. That was the one in front of it.
+Pip: ...Pardon.
+Pip: It was bigger inside.
+Pip: Wait! I'll go and get the rest!
+Pip: Nobody saw that.
+Firefly: Was that a question?
+Firefly: It's gone shy, Pip.
+Firefly: We'll say it was a sigh.
+Firefly: Give it a minute. It might be early.
+
+# --- The other farts -------------------------------------------------------------------------------------------------
+== feed
+Firefly: Mm. That's the good stuff.
+Firefly: Was that custard? | Pip: And a pear!
+Firefly: I'd rather not know what I like about it.
+Firefly: You've been saving that. | Pip: Since BREAKFAST!
+Firefly: Compliments to the kitchen.
+
+== limit
+Pip: Oh no. It's ALL of them.
+Pip: Everybody get behind something!
+Pip: Firefly? Hold my ears!
+Pip: I can't stop it! It's got a RUN-UP!
+
+== after limit
+Pip: Is the road still there? | Firefly: Most of it.
+Firefly: I think some of that was yesterday's.
+Pip: I went over a bird!
+Pip: I feel so LIGHT!
+Foe: Which one do I complain about?
+Blobling: He took OFF!
+
+# --- The rest of a fight ---------------------------------------------------------------------------------------------
+== start
+Blob: Oh, good. Visitors. I hate visitors.
+Blob: I was oozing. I was having a lovely ooze.
+Blob: I've got a quota to fill, and you're about the right size.
+Blob: Mind the edges. They're still wet.
+Blobling: He's got such big EARS!
+Blobling: Let me bite him! I've nearly got teeth!
+Blobling: Is it a sweet? It looks like a sweet!
+Brute: WHO IS STANDING ON MY MORNING.
+Brute: MIND THE BOAT.
+Swirly: Ba. Dum. ...Wrong.
+Swirly: Follow the swirl. No, THIS swirl.
+Pip: Hoiiiiiii! ...Oh. You're cross.
+Pip: Hello! You're very purple! Is that on purpose?
+Pip: They've got TEETH, Firefly. | Firefly: So have you, Pip. Show them yours.
+Firefly: You burn very well, you know. I'd think about that.
+Firefly: Purple, cross and in the way. Off you go, Pip.
+
+# He has been looking at the menu a good while.
+== waiting
+Blob: Take your time. I've only got all day.
+Blob: Is it a long list?
+Blob: I'll just ooze here, then.
+Blobling: Is he stuck?
+Blobling: Shall I do him? He's not even LOOKING!
+Brute: THE BOAT IS GETTING BORED.
+Firefly: Whenever you're ready, Pip.
+Firefly: He's choosing. It's a big decision, which one.
+Pip: I'm thinking! It makes me hungry!
+
+== bonk
+Pip: Head first!
+Pip: Mind out! Head!
+Pip: Sorry about this!
+Pip: Knock knock!
+
+== bonked
+Blob: With your HEAD? What do you keep in there?
+Blob: Who hits people with their own face?
+Blobling: He used his THINKING end!
+Blobling: My front! That was my front!
+Brute: SOMEBODY AT THE DOOR.
+Swirly: Ba. DUM. ...Ow.
+Pip: Ow. Did that hurt you as well?
+Pip: Sorry! I hope you weren't using that bit!
+
+== bonk miss
+Pip: Where did you go?
+Pip: I nearly said hello to that rock.
+Blob: I'm the size of a shed, and he missed.
+Blobling: You bonked the AIR!
+
+# A blow lands on Pip, and what it takes him to.
+== ow
+Pip: Ow! I was using that!
+Pip: That's a funny way to say hello!
+Pip: OW! ...Do I know you?
+Pip: You've got some on me!
+Firefly: Do that again. Go on. See what happens.
+Firefly: That's my friend you're dripping on.
+Firefly: Oi. Purple. Pick on something that's on fire.
+Blob: That's for being cheerful.
+Blob: One down. Loads to go.
+Blobling: I got him! Did you see? I GOT him!
+Brute: SORRY. I WAS STRETCHING.
+
+== wobbly
+Pip: Firefly? I've gone a bit wobbly. | Firefly: Then eat something, Pip. Now, please.
+Pip: I'm all right! Everything's just gone louder!
+Firefly: You're swaying, Pip. | Pip: I thought that was YOU.
+
+== dodged
+Pip: Missed! Sorry!
+Pip: Ooh. Breezy!
+Pip: I was over there! And then I wasn't!
+Blob: Will you stand STILL.
+Blob: I was aiming for that rock. I missed that as well.
+Blobling: He MOVED! That's cheating!
+
+== ow firefly
+Pip: HEY! That's FIREFLY!
+Firefly: I'm all right. I'm just furious.
+Firefly: I felt that. I'll be giving it back.
+Pip: You leave her LIGHT alone!
+
+== glow
+Firefly: Look at me. Not at him.
+Firefly: Eyes front, purple.
+Firefly: This will sting. I've been looking forward to it.
+Pip: That's my FRIEND doing that!
+
+== down
+Firefly: Pip? Pip! ...Right. Which one of you was it?
+Firefly: Stay there, Pip. I won't be long.
+
+== up
+Pip: I'm back! Did I miss anything? | Firefly: Don't do that again.
+Pip: Phwoar! What IS that? | Firefly: It's what you smell like, from the outside.
+
+== stuck
+Pip: My legs went, but I didn't!
+Blob: Leaving? You've only just got here.
+Blobling: He's going the WRONG WAY!
+
+== won
+Pip: We did it! Sorry, everybody!
+Pip: Are they all right? | Firefly: They're a puddle, Pip. | Pip: I LIKE puddles!
+Firefly: That's the best fight I've ever smelled.
+Pip: Can we do it again? | Firefly: Let the air have a turn first.
+Firefly: Not a scratch on me. I can't speak for the grass.
