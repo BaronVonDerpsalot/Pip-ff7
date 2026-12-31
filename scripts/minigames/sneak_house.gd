@@ -239,6 +239,10 @@ func open_level(n: int, dropped: bool) -> void:
 	super(n, dropped)
 
 
+func _locks_up() -> bool:
+	return false
+
+
 func _put_down() -> void:
 	boxed = false
 	open_level(SneakRooms.BANK, false)

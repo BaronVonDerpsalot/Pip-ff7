@@ -15,6 +15,11 @@ Open it from Review (item 272) or F1, Fights and minigames, "The Cypress Banks s
 - **Close beside somebody he is noticed** whichever way they face: `BESIDE` metres, `BESIDE_RATE`. They turn towards him, so there is a moment to move.
 - **Whoever caught him carries him** (`_catcher`, `_come_over`): the nearest person on his walk, in their own skin. If only a light had him
   and nobody was by, it is a frog from nowhere.
+- **Caught, he is locked in the wash house** (`_lock_in`, `_step_cell`, `SneakLevels.CELL`). It uses the same rule as everything else: a noise in
+  there brings whoever locked him in to the door, they open it and go to look, and the door is open till they are back out. If he is still in there
+  they lock it again, so it can always be tried again. Out, he is one level down from where he was caught. The break-in doesn't do this yet (`_locks_up`).
+- **`alert`** goes up by one each time he is caught (two at most) and makes everybody notice him 20% quicker each; getting up a level clears it.
+  The tests do every level at two; `scratch/sneak/alert.tscn` shows where the autopilot gets caught.
 - **The stairs are cover:** nobody sees across more than a metre of height, so he can wait on them and look before stepping up.
 
 - **Three ways to make noise:** a fart (everybody near, and the lights), a whistle (`sneak_whistle`, the nearest person only) and a
@@ -37,6 +42,8 @@ its four places as numbers: the bank, the drain, the kitchen and the study, each
 - Pictures (either scene): `xvfb-run -a godot --path . --resolution 1280x720 --rendering-method gl_compatibility res://scenes/grey/cypress_sneak.tscn -- --shot=<dir>`
 
 ## Gotchas
+- **What the rules do to people must be in `dash_works` too** (2026-12-31): somebody turning to him as he brushed past wasn't, so the autopilot
+  ran into a gaze it hadn't foreseen. They also turned at once, which nobody could react to; now it takes about half a second.
 - **The top of a stair must not be in somebody's sight all the time** (2026-12-29): a person whose beat ended 2.5 m from the stairs caught
   him the moment he arrived. Keep a beat's end about 4 m off.
 - **A guard with a narrow gaze can be run past along the edge of the walk** (2026-12-29): one who stands still sees 0.9 rad either side.

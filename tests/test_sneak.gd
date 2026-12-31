@@ -28,6 +28,7 @@ func test_each_level_can_be_done() -> void:
 	_game.autopilot = true
 	for n in SneakLevels.LEVELS.size():
 		_game.open_level(n, false)
+		_game.alert = SneakTest.ALERT_MOST   # as hard as it gets
 		_game._state = "playing"
 		_game.set_process(false)
 		var t := 0.0
@@ -72,9 +73,62 @@ func test_caught() -> void:
 		if _game.carried_down > 0 and not _game._busy:
 			break
 	check(_game._carrier.skin == SneakLevels.LEVELS[1].guards[0].skin, "the one who caught him is the one who carries him")
-	check(_game.carried_down == 1 and _game.level == 0, "stood in front of somebody, he is carried down a level")
+	check(_game.in_cell and _game._locked_in(_game.pip_at) and not _game._door_open, "he is locked in the wash house")
+	check((_game.guards[0].body as KitCreature).skin == _game._carrier.skin, "and the same one stands outside")
+	check(_game.route(_game.pip_at, _game._on_walk(_game._spec.goal))[-1].x < 1.0, "there is no way out while it's shut")
+	await _break_out()
+	check(not _game.in_cell and _game.carried_down == 1, "a noise in the corner gets it open, and he gets out")
+	check(_game.alert == 1, "and they are on the lookout for him")
+	check(_game.level == 0, "stood in front of somebody, he is carried down a level")
 	check(_game.loot_got.is_empty(), "and what he had goes back")
 	check(Vector2(_game.pip_at.x - _game._spec.drop[0], _game.pip_at.z - _game._spec.drop[1]).length() < 0.6, "he is put down near the top of it")
+	await _close()
+
+
+## Farts in the far corner, stands by the wall, and goes when they are bent over it.
+func _break_out() -> void:
+	_game.set_process(false)
+	_game.noise(Vector3(-3.8, 0, 1.8), 10.0, _game.lights, _game.guards)
+	_game.pip_at = Vector3(0.2, 0, -1.2)
+	for i in 600:
+		if _game._door_open and _game.guards[0].state == "look":
+			break
+		_game._process(STEP)
+	check(_game._door_open and _game._locked_in(_game.guards[0].at), "they open up and go in to look")
+	_game.autopilot = true
+	_game._bot_path = _game.route(_game.pip_at, _game._on_walk(_game._spec.goal))
+	for i in 200:
+		if _game._busy:
+			break
+		_game._process(STEP)
+	_game.set_process(true)
+	_game.autopilot = false
+	for i in 60:
+		if not _game._busy:
+			break
+		await get_tree().create_timer(0.05).timeout
+
+
+## Doing nothing much in there never leaves him stuck: they lock up again, and it opens again.
+func test_the_wash_house_again() -> void:
+	await _open()
+	_game.open_level(2, false)
+	_game._carrier.visible = true
+	_game._busy = true
+	await _game._lock_in(1, true)
+	_game.set_process(false)
+	for go in 2:
+		_game.noise(_game.pip_at, 10.0, _game.lights, _game.guards)
+		var opened := false
+		for i in 900:
+			_game._process(STEP)
+			opened = opened or _game._door_open
+			if opened and not _game._door_open:
+				break
+		check(opened and not _game._door_open and _game._locked_in(_game.pip_at), "go %d: opened, looked, locked up again" % (go + 1))
+	_game.set_process(true)
+	await _break_out()
+	check(_game.level == 1 and not _game.in_cell, "then he gets out, one level down")
 	await _close()
 
 

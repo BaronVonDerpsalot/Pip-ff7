@@ -2,14 +2,15 @@
 	"no": 272,
 	"who": "me",
 	"stop": "divide_tests",
-	"hint": "doorways hide him behind a shut door, people notice him right beside them, and the one who catches him carries him off",
+	"hint": "caught, he is locked in the wash house and has to trick his way out; doors hide him, people notice him beside them, and the one who catches him carries him off",
 	"title": "The Cypress Banks sneak, a grey test",
 	"new": true,
 	"look": [
-		"Step into a doorway: a door shuts on him, and only his eyes show in the slot. Is it plain that he can't be seen?",
-		"Stand right beside somebody, outside the red. They notice more slowly, and turn round. Fair, or too harsh?",
-		"Get caught. The very frog who saw him comes over and carries him off. Better?",
-		"Not done yet: bigger levels, a camera that follows, more hiding places, and what happens once he's caught. Don't judge those."
+		"Get caught. The frog who saw him carries him off and locks him in the wash house. Does that make sense of it now?",
+		"Get out: any noise makes them open up to look. Make it in a corner, stand near the door, and go when they're bent over it. Fun, or a chore the third time?",
+		"Once he's out they notice him quicker until he gets up a level. Can you feel it, and is it fair?",
+		"Step into a doorway: a door shuts on him. And stand right beside somebody, outside the red. Are both plain and fair?",
+		"Not done yet: bigger levels, a camera that follows and more hiding places. Don't judge those."
 	],
 	"card": "THE-405",
 	"added": "2026-12-31",
@@ -17,5 +18,5 @@
 	"jump": {
 		"scene": "res://scenes/grey/cypress_sneak.tscn"
 	},
-	"rev": 2
+	"rev": 3
 }
