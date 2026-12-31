@@ -9,6 +9,7 @@
 # Pip is sincere, always sorry, never mean and never counts. Firefly is dry, until somebody hurts him. The murk was made to a quota, and is
 # put upon. The bloblings are small and easily impressed.
 # Blobs are simple. Hit by a fart, they yelp, gag or fall about, in a few words, and never make a clever remark (the user, 2026-12-31).
+# Fourteen of their lines are the user's own, word for word, from "Not want" to "Send me back to hell": all are in "hit", and most are in others too.
 
 # --- Each fart, as he starts -----------------------------------------------------------------------------------------
 == toot
@@ -100,6 +101,19 @@ Blob: My EYES!
 Blob: It BURNS!
 Blob: Bleurrrrrgh!
 Blob: It's in my MOUTH!
+Blob: Not want
+Blob: Please no
+Blob: Why so spicy?
+Blob: Kill me!
+Blob: Too. Many. Vegetables!
+Blob: Help.
+Blob: Mistake.
+Blob: Aaaaaaarrrrghhhh!
+Blob: Emotional damage
+Blob: I'm dying
+Blob: You are the worst
+Blob: Pure evil
+Blob: Send me back to hell
 Blobling: My NOSE! Where's my nose?
 Blobling: It's WARM!
 Blobling: Eww! Eww! Eww!
@@ -121,10 +135,14 @@ Blob: Right in the FACE!
 Blob: Hurrrk!
 Blob: Ow! Ow! My eyes!
 Blob: Nice twirl! ...BLEURGH!
+Blob: Not want
+Blob: Aaaaaaarrrrghhhh!
 Blobling: He pointed his BUM at me!
 Blobling: Hello! ...PFFTH!
 Blobling: Bum! Bum! BUM!
 Blobling: It went up my NOSE!
+Blobling: Help.
+Blobling: Mistake.
 
 == hit stink
 Blob: What's that sm... BLEURRRGH!
@@ -132,20 +150,28 @@ Blob: It's gone GREEN!
 Blob: Can't... breathe...
 Blob: Get it OFF! Get it OFF!
 Blob: Hnnnngh. More. There's MORE.
+Blob: Why so spicy?
+Blob: Too. Many. Vegetables!
+Blob: Pure evil
 Blobling: It's following me!
 Blobling: It STINGS!
 Blobling: Run! RUN!
 Blobling: It's got BITS in!
+Blobling: Not want
+Blobling: I'm dying
 
 == hit squeak
 Blob: Mouse? ...NOT a mouse!
 Blob: Eh? ...Oh no.
 Blob: WAAAAH!
 Blob: What squeaked? BLEURGH!
+Blob: Please no
+Blob: Mistake.
 Blobling: Eek!
 Blobling: Don't DO that!
 Blobling: Hee hee! ...Urgh.
 Blobling: Something SQUEAKED!
+Blobling: Help.
 
 == hit snooze
 Blob: Stinky... sleepy...
@@ -162,36 +188,48 @@ Blob: Ooh! Drums! ...BLEURGH!
 Blob: Can't stop WOBBLING!
 Blob: Dance! Dance! Hurrrk!
 Blob: My bum's joining in!
+Blob: Kill me!
+Blob: Please no
 Blobling: Again! No! NOT again!
 Blobling: Wobble, wobble, wobble... BLEH!
 Blobling: I'm dancing! I'm CHOKING!
+Blobling: Aaaaaaarrrrghhhh!
 Brute: THE BOAT LIKED IT.
 
 == hit tide_turner
 Blob: On my HEAD!
 Blob: Look up! DON'T look up!
 Blob: Splat. Urrrgh.
+Blob: Not want
+Blob: Pure evil
 Blobling: It RAINED bum!
 Blobling: Duck! ...BLEURGH!
 Blobling: I'm all DRIPPY!
+Blobling: Why so spicy?
 
 == hit compost box
 Blob: BAD box!
 Blob: Nice bo... BLEURRRGH!
 Blob: Box BIT my nose!
+Blob: Mistake.
+Blob: Emotional damage
 Blobling: The box did a FART!
 Blobling: Run! BOX!
 
 == hit compost brolly
 Blob: He's gone UP! It's come DOWN!
 Blob: Bye by... BLEURGH!
+Blob: You are the worst
 Blobling: He went up on his own BUM!
 Blobling: Wheeee... EURGH!
+Blobling: Please no
 
 == hit compost photo
 Blob: Cheeeese... BLEURGH!
 Blob: Flash! ...STINK!
 Blob: My face! My good FACE!
+Blob: Emotional damage
+Blob: Kill me!
 Blobling: I was smiling! It went IN!
 Blobling: Bad cheese! BAD cheese!
 
@@ -199,6 +237,8 @@ Blobling: Bad cheese! BAD cheese!
 Blob: Pretty! ...NOT pretty!
 Blob: Awww... AAAAGH!
 Blob: Swan's gone OFF!
+Blob: Send me back to hell
+Blob: Emotional damage
 Blobling: Bad swan!
 Blobling: Pretty bir... BLEH!
 
@@ -206,6 +246,8 @@ Blobling: Pretty bir... BLEH!
 Blob: Ooh, a story! ...BLEURGH!
 Blob: Bad book! BAD book!
 Blob: Shut it! SHUT it!
+Blob: You are the worst
+Blob: I'm dying
 Blobling: The book FARTED!
 Blobling: Again! No! Ew!
 
@@ -228,9 +270,13 @@ Blob: Uh oh. LUNCH!
 Blob: BLEURRRRRGH!
 Blob: Hurk! Hurk! HURRRK!
 Blob: Tummy! TUMMY!
+Blob: Too. Many. Vegetables!
+Blob: Help.
 Blobling: I've gone green!
 Blobling: Blurp.
 Blobling: It's coming out of my FRONT!
+Blobling: Why so spicy?
+Blobling: I'm dying
 Brute: THE BOAT IS GOING TO BE SICK.
 
 # About to go off.
@@ -239,9 +285,12 @@ Blob: Uh oh.
 Blob: Too... full...
 Blob: I'm going to POP!
 Blob: Don't poke me!
+Blob: Send me back to hell
+Blob: Aaaaaaarrrrghhhh!
 Blobling: Uh OH!
 Blobling: I'm too FULL!
 Blobling: Hold me! HOLD me!
+Blobling: Bleurrrrrgh!
 
 # --- Afterwards ------------------------------------------------------------------------------------------------------
 == after toot
