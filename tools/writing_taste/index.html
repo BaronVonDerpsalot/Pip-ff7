@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writing taste</title>
+<meta name="claude:search" content="A one-at-a-time card page for judging lines of writing from a game. Each card sets the scene, shows the line or a pair of versions, and takes Hit, Needs work or Miss, then quick reason buttons and an optional note. The page changes colour with the kind of writing. Also called a taste test, line review or copy voting page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:wght@500;700;800&display=swap">
+<style>
+body{color-scheme:light;margin:0;background:var(--g);color:#1c1712;font:500 17px/1.4 "Alegreya Sans",system-ui,sans-serif}
+body{--g:#f2b632;--k:#1c1712}
+body[data-k=tender]{--g:#eb9a8b}
+body[data-k=menace]{--g:#3d2352;--k:#fff}
+body[data-k=story]{--g:#7fb2dc}
+body[data-k=chatter]{--g:#8cc48f}
+body[data-k=signs]{--g:#c99a68}
+body[data-k=all]{--g:#17384f;--k:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+main{max-width:600px;margin:auto;min-height:100svh;display:flex;flex-direction:column}
+header{color:var(--k);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;padding:14px 16px 10px}
+h1{font-size:21px;font-weight:800;margin:0}
+#judge{padding:0 16px 16px;display:grid;gap:14px;outline:0}
+#scene{color:var(--k);margin:0;font-size:18px}
+.paper{background:#fffaf0;border-radius:6px;padding:18px 18px 20px;box-shadow:0 3px 0 #0004;font:500 22px/1.28 Alegreya,Georgia,serif;overflow-wrap:break-word}
+.paper p{margin:0 0 10px}.paper p:last-child{margin:0}
+.paper b{display:block;font:800 15px/1.3 "Alegreya Sans",system-ui,sans-serif;color:#6b4a1f}
+.paper i{font-size:19px;color:#4d4339}
+h2{font:800 18px/1.2 "Alegreya Sans",system-ui,sans-serif;margin:0 0 8px}
+#why{color:var(--k);display:grid;gap:10px}
+#why h2{margin:0}
+#chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:700 17px/1.15 "Alegreya Sans",system-ui,sans-serif;border:0;border-radius:8px;min-height:44px;padding:8px 13px;cursor:pointer;color:#1c1712;background:#fffaf0}
+#chips button{border:2px solid #1c1712}
+#chips button[aria-pressed=true]{background:#1c1712;color:#fff;border-color:#fff}
+textarea{display:block;width:100%;margin-top:4px;padding:10px;font:500 17px/1.35 "Alegreya Sans",system-ui,sans-serif;border:2px solid #1c1712;border-radius:8px;background:#fffaf0;color:#1c1712;resize:vertical}
+footer{position:sticky;bottom:0;margin-top:auto;background:#1c1712;color:#fff;padding:12px 16px;display:grid;gap:10px}
+#votes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+#votes button{min-height:58px;font-size:18px;padding:6px 4px}
+#votes [data-v=miss]{background:#ff8a73}#votes [data-v=work]{background:#ffd76a}#votes [data-v=hit]{background:#93dd8d}
+#votes [aria-pressed=true]{outline:4px solid #fff;outline-offset:1px}
+#votes.set button[aria-pressed=false]{opacity:.55}
+.nav{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}
+.nav button{background:#463b30;color:#fff}
+#next.go{background:#fff;color:#1c1712}
+button:disabled{opacity:.4!important;cursor:default}
+button:focus-visible,textarea:focus-visible{outline:4px solid #4aa8ff;outline-offset:2px}
+#status{margin:0;font-size:15px;min-height:1.4em}
+#retry{background:#ff8a73;justify-self:start}
+#list{color:#fff;padding:0 16px 24px}
+#list p{margin:0 0 14px}
+#list section{margin:22px 0 0}
+#list h2{font-size:22px;margin:0 0 4px}
+#list ul{list-style:none;margin:8px 0 0;padding:0}
+#list li button{width:100%;text-align:left;background:none;color:#fff;border-top:1px solid #ffffff40;border-radius:0;padding:11px 0;font-weight:500;line-height:1.35}
+#list li span{display:block;color:#c5dbe8;font-size:15px}
+</style></head><body data-k="jokes"><main>
+<header><h1 id="kind">Writing taste</h1><span id="count"></span></header>
+<div id="judge" tabindex="-1">
+<p id="scene"></p><div id="cards" style="display:grid;gap:12px"></div>
+<div id="why" hidden><h2 id="ask"></h2><div id="chips"></div><label>Note, if you want one<textarea id="note" rows="2" maxlength="2000"></textarea></label></div>
+</div>
+<div id="list" hidden></div>
+<footer><div id="votes"></div>
+<div class="nav"><button id="back">Back</button><button id="all">See all</button><button id="next">Skip</button></div>
+<p id="status" role="status">Loading what you've judged…</p><button id="retry" hidden>Try saving again</button></footer>
+</main>
+<script>
+{
+// Each item: id, kind, src ("game" or "new"), at (where the line is in the repo), scene, lines [[who, words]]; "" is narration.
+// A pair has a and b instead, each {src, at, lines}, and tests: what the choice is meant to show.
+const KINDS={jokes:"Jokes",tender:"Tender and sad",menace:"Menace",story:"Story scenes",chatter:"Everyday chatter",signs:"Signs and instructions"};
+const ITEMS=[
+{id:"b1-chicken",kind:"jokes",src:"game",at:"tad.txt dv_tad_1",scene:"Pip has just met Tad, a rooster standing beside his own plane.",lines:[["Pip","Are you a chicken?"],["Tad","I am."],["Pip","Can chickens fly?"],["Tad","No, sir. That's why I had to build a plane."]]},
+{id:"b1-orrin",kind:"tender",src:"game",at:"divide.txt dv_orrin_alone",scene:"Orrin and Maudie fell out over the feud and chalked a line down the middle of their house. She's out. He's talking to Pip.",lines:[["Orrin","I sleep right on the edge of the bed, you know. In case she wants the rest of it."],["","He looks at the chalk."],["Orrin","I'd rub it out. I don't know if I'm allowed. It's half hers."]]},
+{id:"b1-rope",kind:"signs",src:"game",at:"wickwater.txt wk_sign_rope",scene:"A sign on a rope barrier. Firefly reads it to Pip, who can't read.",lines:[["Firefly","\"Please do not cross the rope. Please do not touch the rope. Please do not look at the rope in a way that suggests crossing it.\""],["","Pip looks at the sky, very hard."],["Pip","Is this better?"],["Firefly","Much."]]},
+{id:"b1-him",kind:"menace",src:"game",at:"cutscenes.txt general_glimpse",scene:"Far away, in the dark. The general who is hunting Pip looks into a cloud of purple smoke.",lines:[["The general","Show. Me."],["","The smoke folds itself up small. It has ears. It's trotting along, very pleased to be going somewhere."],["The general","Him."]]},
+{id:"b1-step",kind:"chatter",src:"game",at:"divide_street.txt divide_anytime",scene:"A stranger in the street, as Pip walks past. The whole town leans.",lines:[["Passer-by","Mind that step. It isn't there."]]},
+{id:"b1-balloons",kind:"jokes",tests:"end on a spoken line, or on the picture",scene:"Posy the hedgehog, telling Pip how she got into shopkeeping. Which ending?",
+ a:{src:"new",lines:[["Posy","I used to sell balloons."],["Pip","What happened?"],["","She looks round at her own prickles."]]},
+ b:{src:"game",at:"posy.txt posy_2",lines:[["Posy","I used to sell balloons."],["","She looks round at her own prickles."],["Posy","It was a short morning."]]}},
+{id:"b1-warm",kind:"story",src:"game",at:"prologue.txt pr_whos_her",scene:"Early on. Firefly asks Pip about the woman he's walking across the world to find.",lines:[["Firefly","So. Who's her?"],["Pip","She's..."],["Pip","She's warm."],["Pip","That's all I've got. I only see her when I'm resting my eyes."],["Firefly","That's not much to walk across the world for."],["Pip","It's LOADS."]]},
+{id:"b1-husband",kind:"chatter",src:"new",scene:"Two neighbours gossiping on a corner. Pip can overhear them.",lines:[["Neighbour","Somebody's handed a husband in at lost property. He says he isn't lost. He's having a sit down."]]},
+{id:"b1-lamp",kind:"tender",src:"game",at:"tad.txt dv_tad_lamp",scene:"Pip has smashed Tad's lamp by accident. He's standing up very straight with his eyes shut.",lines:[["Pip","I broke something. At the Mouldworks you got the club."],["","Tad puts down his cup. He kneels, so he's the same height as Pip."],["Tad","Not in this house. Not ever."]]},
+{id:"b1-titles",kind:"jokes",src:"game",at:"divide.txt dv_archduke_3",scene:"The Archduke, a very vain frog, showing off to Pip.",lines:[["Archduke","Would you like to hear all of my titles?"],["Pip","Yes please!"],["Archduke","Archduke."],["","Pip waits."],["Archduke","It's a very big one."]]},
+{id:"b1-pots",kind:"signs",tests:"plain or playful quest log",scene:"The quest log, telling you where to go next. Which one?",
+ a:{src:"game",at:"nudges.txt tiptoe",lines:[["","Find Treasurer Pellicott in the Festival Kitchen. Her pots have to get past the Organ."]]},
+ b:{src:"new",lines:[["","Treasurer Pellicott is in the Festival Kitchen with a lot of pots, a sleeping Organ to get them past, and a plan. The plan is you."]]}},
+{id:"b1-window",kind:"menace",src:"new",scene:"The middle of the night, in a village where the purple murk has got into people. A neighbour is standing in her doorway.",lines:[["Pip","You're up late!"],["Neighbour","We're all up."],["","Pip looks down the street. There's somebody standing in every doorway. They're all smiling the same smile."]]},
+{id:"b1-soup",kind:"story",src:"game",at:"divide.txt dv_tolliver_gate",scene:"Tolliver, who runs the toll hut, tells Pip and Firefly how the town came to split in two.",lines:[["Tolliver","They've always squabbled, those two. They'd shout about the tide all morning, and then they'd have soup. There hasn't been any soup since the gate stuck."]]},
+{id:"b1-cold",kind:"tender",src:"new",scene:"Late. Pip is resting his eyes, and Tad and Firefly are talking quietly so as not to disturb him.",lines:[["Tad","Don't you ever get tired of lightin' the way, Miss Firefly?"],["Firefly","He asks me every night if I'm cold."],["","She looks over at Pip."],["Firefly","I'm a lamp."]]},
+{id:"b1-stink",kind:"jokes",src:"game",at:"fights.txt hit stink",scene:"A fight. Pip has just let off a quiet one and wandered away. The blob it landed on has worked it out.",lines:[["Blob","He looked both ways. He knew."]]},
+{id:"b1-bell",kind:"chatter",tests:"one odd turn, or a joke that carries on",scene:"Somebody who lives under the bell tower, complaining. Which one?",
+ a:{src:"game",at:"divide_street.txt divide_anytime",lines:[["Passer-by","The bell's so loud up there that the bell-ringer thinks my name's \"Pardon\"."]]},
+ b:{src:"new",lines:[["Passer-by","People ask how I live with the bell. I say \"half past four\". I've no idea what they're asking."]]}},
+{id:"b1-map",kind:"menace",src:"game",at:"tad.txt dv_tad_map_again",scene:"One corner of Tad's map is folded over. He has already changed the subject once.",lines:[["Pip","What's under the fold?"],["Tad","Somewhere I didn't stay long."],["","He pours a lemonade. It's already full."]]},
+{id:"b1-frog",kind:"signs",src:"game",at:"nudges.txt lost_tadpoles",scene:"You've pressed the \"what now?\" button. Firefly tells you where the next job is.",lines:[["Firefly","There's a very loud frog in Reed Row, Pip. I think she has a problem. A damp one."]]},
+{id:"b1-bed",kind:"tender",src:"game",at:"tad.txt dv_tad_bed",scene:"Pip has only ever slept on floors. Tad has secretly built him a bed.",lines:[["Pip","Whose is it?"],["Tad","Yours."],["Pip","To KEEP?"],["Tad","To keep."],["","Pip walks all the way round it. He pats the pillow, very gently."],["","Then he lies down on the floor next to it."],["","Tad doesn't say a word. He takes the blanket off the bed, and puts it over him."]]},
+{id:"b1-shop",kind:"jokes",src:"new",scene:"Pip is choosing something in Posy's tiny shop. He points.",lines:[["Pip","How much is this one?"],["Posy","That's the window."],["Pip","It's got a lovely street in it."]]},
+{id:"b1-murk",kind:"story",tests:"explain with a picture, or explain it plainly",scene:"Pip knocks the purple murk out of the Archduke. It goes straight back in, and Pip asks why. Which answer?",
+ a:{src:"new",lines:[["Firefly","It gets into people when they're angry. Then it keeps them angry, so that it can stay."]]},
+ b:{src:"game",at:"divide.txt dv_archduke_fart",lines:[["Firefly","He got cross, Pip. It found the door open."]]}},
+{id:"b1-ox",kind:"chatter",src:"game",at:"road_chat/things.txt th_ox_quiet",scene:"Pip and Firefly, walking away from an enormous ox.",lines:[["Pip","I said hello, and he just breathed."],["Firefly","That was hello. You were standing in it."]]},
+{id:"b1-chain",kind:"menace",tests:"a spoken threat, or an object that says it",scene:"The general gives his army their orders. Pip escaped from his factory, where the workers were kept on chains. Which ending?",
+ a:{src:"game",at:"cutscenes.txt general_glimpse",lines:[["The general","And the little one. Bring. Him. Back."]]},
+ b:{src:"new",lines:[["","The general holds up a chain. It's a very small one. He's had it mended."],["The general","His."]]}},
+{id:"b1-deer",kind:"signs",src:"game",at:"wickwater.txt wk_deer_sign_fire",scene:"A sign on a post, in very large, very firm letters. Firefly reads it out.",lines:[["Firefly","\"PLEASE DO NOT BITE THE DEER.\""],["","Pip looks very slightly shifty."],["Firefly","There aren't any deer here, Pip."],["Pip","...No. There aren't."]]},
+{id:"b1-piano",kind:"tender",src:"game",at:"cutscenes.txt dream_of_her",scene:"Pip has shut his eyes, and the woman he's looking for is there. He played the piano for her earlier that night.",lines:[["Pip","Did you hear me on the piano?"],["A voice","Every note."],["Pip","Some of them were wrong."],["A voice","Those were my favourites."]]},
+{id:"b1-ferry",kind:"story",src:"game",at:"divide.txt dv_dilly_own_up",scene:"Pip needs a handle that somebody threw in the harbour. Dilly, who runs the ferry, owns up. Susan is the ferry.",lines:[["Dilly","It's a short list, Pip."],["","The rope goes slack. The water slaps at the boat."],["Dilly","If there's a bridge, nobody needs Susan. So I threw it in. I felt better for about as long as the splash."],["Pip","...I'd still need Susan."]]},
+{id:"b1-brother",kind:"chatter",src:"game",at:"divide_street.txt divide_before",scene:"A stranger in the street. The town is split down the middle by a feud, and everybody has had to pick a side.",lines:[["Passer-by","My brother lives on the other bank, and we're not speaking. We just wave. We wave quite a lot."]]},
+{id:"b1-door",kind:"jokes",src:"game",at:"divide_doors.txt dv_door_14",scene:"Pip has knocked on a stranger's door. It stays shut.",lines:[["Behind the door","I can see you through the keyhole."],["Pip","I can see you too!"],["Behind the door","What do I look like?"],["Pip","An eye."]]},
+{id:"b1-crash",kind:"tender",tests:"say the feeling, or dodge it with a joke",scene:"Tad has crashed his plane saving Pip from drowning. Pip says, \"You got hurt because of me.\" Which answer?",
+ a:{src:"new",lines:[["Tad","No, sir. The plane got hurt. I just happened to be sittin' in it."]]},
+ b:{src:"game",at:"tad.txt dv_tad_clog_after",lines:[["Tad","No, sir. I looked where I wanted to be, and it was right there next to you."]]}}
+];
+const VOTES={one:[["miss","Miss"],["work","Needs work"],["hit","Hit"]],pair:[["a","A"],["b","B"],["both","Both"],["neither","Neither"]]};
+const WHY={
+jokes:{hit:["Easy to picture","I feel seen","Lets me finish it","Funny to say","The delivery","Very them","Gloriously daft"],work:["Cut the end","Too long","Wrong word","Needs a set-up","Strong start, weak end","A bit tame"],miss:["Don't get it","Just rhythm, no sense","Tame","Trying too hard","Heard it before","Not them","Sounds like AI"]},
+tender:{hit:["What they don't say","The small detail","Plain words","It earned it","The joke helps","Very them","Got me"],work:["Say less","Say more","Wrong word","The joke gets in the way","Needs a joke","Needs a quiet moment"],miss:["Soppy","Tells me how to feel","Felt nothing","Don't get it","Not them","Sounds like AI"]},
+menace:{hit:["So few words","Left to my imagination","The calm of it","The nasty detail","Funny, then not","Very them"],work:["Say less","Nastier","Too vague","The joke lets it off","Wrong word"],miss:["Not scary","Panto villain","Just for shock","Too much for this game","Don't get it","Sounds like AI"]},
+story:{hit:["Want to know more","Clear","Feeling underneath","Funny and moves it on","Doesn't explain","Very them"],work:["Too long","Explains too much","Not clear enough","Needs a laugh","Fewer jokes","Wrong word"],miss:["Explains the plot at me","Dull","Lost me","They'd never say that","Sounds like AI"]},
+chatter:{hit:["Easy to picture","I know that person","Odd in the right way","Makes the town feel real","Funny to say","Short"],work:["Too long","Cut the end","Wrong word","A bit tame","Too odd"],miss:["Random for its own sake","Don't get it","Tame","Trying too hard","Just rhythm, no sense","Sounds like AI"]},
+signs:{hit:["Clear at once","Funny and still useful","Short","Somebody real wrote it","Pip's reaction makes it"],work:["Funny but unclear","Clear but dull","Too long","Wrong word","Cut the end"],miss:["The joke gets in the way","Wouldn't know what to do","Tame","Don't get it","Sounds like AI"]},
+pick:["Funnier","Clearer","Says less","More feeling","Better ending","More like them","The other says too much","The other tries too hard","Only just"],
+both:["Couldn't choose","Use them in different places","Join them together"],
+neither:["Both too much","Both flat","Don't get them","Not them","Right idea, wrong words"]};
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+let V={},i=0,all=false,db=null,timer=0;
+const flying={},dirty={},failed={};
+const isPair=x=>!!x.a,say=t=>$("status").textContent=t;
+const words=l=>l.map(([w,t])=>w?w+": "+t:"("+t+")").join(" ");
+const reasonsFor=(x,v)=>isPair(x)?(v==="a"||v==="b"?WHY.pick:WHY[v]):WHY[x.kind][v];
+const label=(x,v)=>VOTES[isPair(x)?"pair":"one"].find(o=>o[0]===v)?.[1]||"";
+function paper(lines,head){const d=el("div",null,"paper");if(head)d.append(el("h2",head));for(const [w,t] of lines){const p=el("p");if(w)p.append(el("b",w),t);else p.append(el("i",t));d.append(p)}return d}
+function chips(){const x=ITEMS[i],v=V[x.id];$("why").hidden=!v;if(!v)return;
+  $("ask").textContent=isPair(x)?(v.verdict==="both"||v.verdict==="neither"?"Why? Tap any, or carry on":"What swung it? Tap any, or carry on"):{hit:"What did it? Tap any, or carry on",work:"What's it need? Tap any, or carry on",miss:"What went wrong? Tap any, or carry on"}[v.verdict];
+  $("chips").replaceChildren(...reasonsFor(x,v.verdict).map(r=>{const b=el("button",r);b.setAttribute("aria-pressed",v.reasons.includes(r));
+    b.onclick=()=>{const on=v.reasons.includes(r);v.reasons=on?v.reasons.filter(y=>y!==r):[...v.reasons,r];b.setAttribute("aria-pressed",!on);save(x.id)};return b}));
+  $("note").value=v.note}
+function marks(){const x=ITEMS[i],v=V[x.id];$("votes").className=v?"set":"";for(const b of $("votes").children){b.setAttribute("aria-pressed",v?.verdict===b.dataset.v);b.disabled=!db}
+  $("next").textContent=i===ITEMS.length-1?"Finish":v?"Next":"Skip";$("next").className=v?"go":"";
+  $("count").textContent=Object.keys(V).length+" of "+ITEMS.length+" judged"}
+function show(){
+  const x=ITEMS[i];$("judge").hidden=$("votes").hidden=$("next").hidden=all;$("list").hidden=!all;
+  document.body.dataset.k=all?"all":x.kind;$("kind").textContent=all?"Your verdicts":KINDS[x.kind];
+  $("all").textContent=all?"Back to cards":"See all";$("back").hidden=all;$("back").disabled=i===0;
+  if(all){list();$("count").textContent=Object.keys(V).length+" of "+ITEMS.length+" judged";return}
+  $("scene").textContent=x.scene;
+  $("cards").replaceChildren(...(isPair(x)?[paper(x.a.lines,"A"),paper(x.b.lines,"B")]:[paper(x.lines)]));
+  $("votes").replaceChildren(...VOTES[isPair(x)?"pair":"one"].map(([v,t])=>{const b=el("button",t);b.dataset.v=v;b.onclick=()=>vote(v);return b}));
+  marks();chips()}
+function vote(v){const x=ITEMS[i],o=V[x.id];if(!db)return;if(o?.verdict===v)return;
+  V[x.id]={verdict:v,reasons:(o?.reasons||[]).filter(r=>reasonsFor(x,v).includes(r)),note:o?.note||""};marks();chips();save(x.id);
+  $("why").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+async function save(id){
+  if(flying[id]){dirty[id]=1;return}
+  flying[id]=1;delete dirty[id];say("Saving…");
+  const x=ITEMS.find(y=>y.id===id),v=V[id],slow=setTimeout(()=>say("Still saving. Check your signal."),10000);
+  const d={batch:1,kind:x.kind,verdict:v.verdict,reasons:[...v.reasons],note:v.note.trim(),at:new Date().toISOString()};
+  if(isPair(x))Object.assign(d,{type:"pair",tests:x.tests,a:words(x.a.lines),aSource:x.a.src,b:words(x.b.lines),bSource:x.b.src});
+  else Object.assign(d,{type:"line",line:words(x.lines),source:x.src,where:x.at||""});
+  try{await db.doc("verdicts/"+id).set(d);delete failed[id]}catch(e){failed[id]=1}
+  clearTimeout(slow);delete flying[id];
+  if(dirty[id])return save(id);
+  const bad=Object.keys(failed).length;$("retry").hidden=!bad;
+  if(!Object.keys(flying).length)say(bad?bad+(bad===1?" verdict hasn't":" verdicts haven't")+" saved.":"Saved.")}
+function flush(){if(timer){clearTimeout(timer);timer=0;save(ITEMS[i].id)}}
+function go(n){flush();if(n>=ITEMS.length)all=true;else i=n;show();scrollTo(0,0);if(!all)$("judge").focus({preventScroll:true})}
+function list(){
+  const n=Object.keys(V).length,out=[el("p",n===ITEMS.length?"That's the lot. Tell Claude you've finished and it'll go through them.":n?"You can stop here. Tell Claude when you want these read, and skip whatever you like.":"Nothing judged yet."),el("p","Tap a line to change it. Once you've judged a line, this list says if it's in the game or new.")];
+  for(const k in KINDS){const s=el("section"),u=el("ul"),mine=ITEMS.filter(x=>x.kind===k),c=v=>mine.filter(x=>V[x.id]?.verdict===v).length;
+    s.append(el("h2",KINDS[k]),el("div",`${c("hit")} hit, ${c("work")} need work, ${c("miss")} missed`));
+    for(const x of mine){const v=V[x.id],b=el("button",(v?(isPair(x)?"Picked "+label(x,v.verdict):label(x,v.verdict)):"Not judged")+": "+(isPair(x)?x.scene:words(x.lines)));
+      if(v){const src=isPair(x)?(x.a.src==="game"?"A is in the game, B is new":"B is in the game, A is new"):x.src==="game"?"In the game":"New";b.append(el("span",[src,...v.reasons,v.note].filter(Boolean).join(". ")))}
+      b.onclick=()=>{i=ITEMS.indexOf(x);all=false;show();scrollTo(0,0)};const li=el("li");li.append(b);u.append(li)}
+    s.append(u);out.push(s)}
+  $("list").replaceChildren(...out)}
+$("note").oninput=e=>{V[ITEMS[i].id].note=e.target.value;clearTimeout(timer);timer=setTimeout(flush,800)};
+$("back").onclick=()=>go(i-1);$("next").onclick=()=>go(i+1);
+$("all").onclick=()=>{flush();all=!all;show();scrollTo(0,0)};
+$("retry").onclick=()=>Object.keys(failed).forEach(save);
+async function start(kept){
+  show();
+  const slow=setTimeout(()=>say("Still loading. If this sticks, close the page and open it again."),10000);
+  try{const d=await window.claude?.use("db");if(!d)throw 0;
+    const s=await d.collection("verdicts").get();
+    for(const x of s.docs){const it=ITEMS.find(y=>y.id===x.id),v=x.data();if(it&&label(it,v.verdict))V[x.id]={verdict:v.verdict,reasons:[...(v.reasons||[])],note:v.note||""}}
+    db=d;
+    if(kept?.unsaved)for(const id in kept.unsaved)if(ITEMS.some(y=>y.id===id)){V[id]=kept.unsaved[id];save(id)}
+    const n=ITEMS.findIndex(y=>!V[y.id]);if(ITEMS[kept?.i])i=kept.i;else if(n<0)all=true;else i=n;
+    if(!Object.keys(flying).length)say("Every tap saves. Stop whenever you like.");
+  }catch(e){say("Saving isn't available here, so the buttons are off. Open this page signed in to Claude.")}
+  clearTimeout(slow);show()}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>{const u={};for(const id of new Set([...Object.keys(flying),...Object.keys(dirty),...Object.keys(failed),...(timer?[ITEMS[i].id]:[])]))u[id]=V[id];return{i,unsaved:u}});
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>

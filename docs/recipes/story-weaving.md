@@ -90,7 +90,8 @@ Rules of thumb:
   and the mock-heroic lore live.
 
 ## 6. Writing a line
-Before writing for a character, read their entry in `docs/plans/voice-sheet.md`. Check each new scene:
+Before writing for a character, read their entry in `docs/plans/voice-sheet.md`, and what the user likes in that kind of
+writing in `docs/recipes/writing-taste.md`. Check each new scene:
 1. Does it do its one job (section 3)?
 2. Does it sound like the speaker and nobody else? Cover the names; you should still know who's talking.
 3. Does Pip react, and is his reaction earnest, never cynical or mean (hard rules 1 and 2)?
