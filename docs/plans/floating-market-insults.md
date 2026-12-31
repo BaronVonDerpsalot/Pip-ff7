@@ -188,3 +188,38 @@ Nearly all of his need an animation, so he costs the most to build and shows off
 - "You look like you've been banned from a duck pond and the ducks won't talk about it." ○
 - "You look like you were put together in the dark by two people who weren't speaking." ○
 - "You stand like there's an eel down your trousers and you've reached an agreement." ○
+
+## 4. Pip in three stages
+
+The comebacks stay the same all the way through. What changes is how he says them and what he does afterwards. The stages follow how many stalls he's beaten.
+
+The kinds of line suit the stages too. Innocent questions come first, because he can ask those without noticing they're rude. The grand ones, with "madam" in them, come last, once he's picked up the vocabulary from being insulted by professionals.
+
+### Cautious
+He asks if it's allowed, says it very quickly, and apologises.
+- Before: "Is this definitely allowed?"
+- Before: "I'm going to say it with my eyes shut."
+- After: "SORRY! Sorry. Was that all right? Are you all right?"
+- After: "I didn't mean it. I mean, I did, but NICELY."
+- When he wins: "She's crying! Firefly, she's crying! ...She's giving me an eel."
+- **Firefly:** "They like it, Pip. I don't understand it either."
+
+### Warming up
+He's stopped apologising, and started enjoying himself, and is alarmed by both.
+- Before: "Ooh. Ooh, I've got one."
+- After: "I don't know where that CAME from!"
+- After: "Was that me? That was ME!"
+- When he wins: "Do you want another one? I've got another one."
+- When he loses: "No, hang on, I had it. It was about your head."
+- **Firefly:** "You said sorry before that one. Not after. I noticed."
+
+### Brilliant
+Sass up to his eyeballs. He leans on the counter. He can't reach the counter.
+- Before: "Madam. Are you sitting down? I can't tell."
+- Before: "I'll be gentle. No I won't."
+- After: nothing. He just raises an eyebrow he hasn't got.
+- When he wins: "I'm here all tide."
+- When he loses: "That was a warm-up. I was warming YOU up."
+- **Firefly:** "I've created something terrible. I'm quite proud."
+
+**When he leaves the market,** it switches off. The first person he meets outside gets "Hoiiiiiii! I love your hat!" He means it, and it comes as a relief to everybody.
