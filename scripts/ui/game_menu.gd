@@ -621,12 +621,15 @@ func _build_title() -> void:
 	var box := _window(Rect2(460, 300, 1000, 0))
 	var c := _column(box, 14)
 	c.add_child(UIStyle.label("Back to the title screen?", 46, "name"))
-	var what := UIStyle.label("Pip is saved where he stands, and Continue picks him up again.")
+	# the Strand road saves at its gate only: don't promise a save that won't happen
+	var saves := SaveGame.autosave_enabled
+	var what := UIStyle.label("Pip is saved where he stands, and Continue picks him up again." if saves
+			else "No saving as you go here. Anything since the last save will be lost.")
 	what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	what.custom_minimum_size.x = 880
 	c.add_child(what)
 	_info = what  # says so here if the save fails
-	for words: String in ["Save and go", "Stay here"]:
+	for words: String in ["Save and go" if saves else "Go anyway", "Stay here"]:
 		var row := UIStyle.label(words)
 		_indent(c, row)
 		_rows.append(row)

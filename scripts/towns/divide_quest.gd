@@ -1050,14 +1050,17 @@ func get_the_washing_in() -> void:
 	if game != null:
 		return
 	await folk.nettle_says("dv_nettle_bell")
+	GameState.flags.erase("skipped_divide_washing")
 	game = WashingGame.new(town, folk)
 	add_child(game)
 	game.over.connect(func(got: int, of: int) -> void:
 		game.queue_free()
 		game = null
-		if got >= 0:
+		var skipped: bool = got < 0 and GameState.get_flag("skipped_divide_washing") == true
+		if got >= 0 or skipped:   # "Skip this game" finishes the job too
 			washed += 1
 			keep()
+		if got >= 0:
 			folk.nettle_says("dv_nettle_won" if got == of else "dv_nettle_some" if got * 2 >= of else "dv_nettle_lost"))
 
 

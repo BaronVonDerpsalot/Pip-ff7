@@ -139,6 +139,7 @@ func _process(delta: float) -> void:
 # --- Who is there -------------------------------------------------------------------------------------------------
 
 func _manage(away: float) -> void:
+	mend()
 	var here: bool = GameState.get_flag(CHAPTER) == true and away < NEAR \
 			and (GameState.get_flag("wickwater_done") != true or not _people.is_empty())
 	if here and not _people.is_empty() and not is_instance_valid(_people[0]["node"]):
@@ -155,6 +156,18 @@ func _manage(away: float) -> void:
 		_begin()
 	elif not due and fighting and not _winning:
 		_end()
+
+
+## A fart could once wake the three before the murk came, which left no fight to win and the murk push stuck (THE-422). Only
+## the fight wakes them, so: before the murk, anyone awake goes back to sleep; after the push, the verses count as played.
+static func mend() -> void:
+	if GameState.get_flag("wickwater_done") == true:
+		if int(GameState.get_flag(VERSES_FLAG, 0)) < MurkFightRules.VERSES:
+			GameState.set_flag(VERSES_FLAG, MurkFightRules.VERSES)
+	elif GameState.get_flag("murk_arrived") != true:
+		for id in ORGAN:
+			if GameState.get_npc_flag(id, "woken") == true:
+				GameState.set_npc_flag(id, "woken", false)
 
 
 func _entry(id: String) -> Dictionary:
