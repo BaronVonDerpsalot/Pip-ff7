@@ -12,8 +12,8 @@
 == dv_tad
 Tad: Well, hi there! How are you doin' this fine mornin'?
 Tad: Thaddeus Fairweather. Tad, to anybody I like. And who might you be?
-Pip [happy]: I'm PIP!
-Tad: Then welcome to the mudflats, Young Master Pip. Mind the mud. And the flats.
+Pip [happy]: I'm PIP! And this is Firefly!
+Tad: Then welcome to the mudflats, Young Master Pip. And you, Miss Firefly. Mind the mud. And the flats.
 
 == dv_tad_evening
 # Any later visit, only when it's evening or night in the game.
@@ -236,11 +236,11 @@ Pip [happy]: I pulled the plug out!
 Tad: All my life I've been landin' on one little strip of mud. You've gone and made me a runway.
 
 == dv_tad_measure
-# Straight after dv_tad_runway. The look at the player is the user's: a dead straight face.
+# Straight after dv_tad_runway. The look at the player is the user's (2026-12-31): after "On the floor!" there are no words while Pip turns to the
+# camera with one eyebrow up and his head on one side (TadDay._to_us). Then "...Outside. Ahem.", and back to the story as if nothing had happened.
 Tad: You're a long way from home. Where do you lay your head at night?
-Pip [happy]: On the floor! Outside!
-(He turns, and looks straight at the player.)
-Pip [neutral]: Wherever the game was saved last.
+Pip [happy]: On the floor!
+Pip [neutral]: ...Outside. Ahem.
 Tad: On the floor.
 Pip [happy]: It's a good floor. You can't fall off it.
 (Tad thinks about this. Then he gets out a tape measure.)
@@ -254,6 +254,15 @@ Firefly: For a shelf.
 Tad: It's a very particular shelf, Miss Firefly.
 (Pip gets up. There's a Pip-shaped hole in the mud. Tad measures that too.)
 
+== dv_tad_goodbye
+# Straight after dv_tad_measure: where to find him, and why he can't stop. Then he turns the plane round on the mud and takes off over Pip's head.
+Tad: Well, I'd best be gettin' along. I've got some wood to cut.
+Pip [happy]: For the SHELF!
+Tad: For the shelf. And one of these days the sea's goin' to want its harbour back, and my plane can't swim any better than I can.
+Tad: I live by the road you came in on. It's the boat that's upside down, with a front door in it. You come by any time you like.
+Pip [happy]: Bye, Tad! Bye, plane!
+Tad: Goodbye, Young Master Pip. Miss Firefly.
+
 == dv_tad_sheet
 # In the garage, between dv_tad_measure and the bed, if Pip looks at the thing in the corner.
 Pip [neutral]: What's under the sheet?
@@ -262,13 +271,24 @@ Pip [happy]: It's got a pillow.
 Tad: It's for tired books.
 
 == dv_tad_whose_side
-# After dv_gate_cousins, as it gets dark. Picking a bank would be picking a side.
-Archduke: You'll stay on my side tonight! I have nine spare rooms!
+# After dv_gate_cousins, as it gets dark. They thank him first, and then they fight over who thanks him most, and that's where the bed comes from.
+# Picking a bank would be picking a side. Pip's look at the player comes before his answer to Firefly, as in dv_tad_measure.
+Archduke: There he is! That's the one who did it!
+Archduke: My boats are all the right way up! I've been round and said good evening to every one of them.
+Duchess: I walked down my own stairs tonight, and my feet stayed dry. Thank you, Pip.
+Archduke: I was just about to thank him!
+Duchess: And I've done it.
+Archduke: Then I thank him MORE!
+Pip [happy]: You're both very welcome!
+Duchess: It's getting dark. Somebody ought to give him a bed.
+Archduke: I'll give him a bed! You'll stay on my side tonight! I have nine spare rooms!
 Duchess: I have TEN!
 Archduke: I've just remembered two more!
 Pip [happy]: I'll go in the middle!
 (He lies down on the bridge.)
 Firefly: On the floor, Pip?
+Pip [neutral]: Wherever the game was saved last.
+Firefly: ...Who are you talking to?
 Pip [happy]: It's got a view.
 
 == dv_tad_fetches

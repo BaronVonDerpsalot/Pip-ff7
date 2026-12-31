@@ -147,12 +147,12 @@ func happens(day: TadDay) -> void:
 			elif box.speaker_at(i) != "":
 				tad.play_clip("idle")))
 	# the lamp is down, and nobody says anything
-	_shot(Vector3(-0.75, 1.15, -3.9), Vector3(-3.15, 0.72, -2.55))
-	await _walk(tad, [Vector3(-2.3, 0, -2.75), Vector3(-2.35, 0, -2.2)], 0.9)
-	_turn(tad, tad.position + Basis(Vector3.UP, TadHome.CHAIR_TURN) * Vector3.BACK, 0.6)
-	await _wait(0.7)
-	tad.transform = home.chair_seat()
-	tad.sit(Tad.Seat.CHAIR)
+	_shot(Vector3(-0.6, 1.3, -3.98), Vector3(-3.15, 0.98, -2.55))
+	var before := TadHome.CHAIR_AT + Basis(Vector3.UP, TadHome.CHAIR_TURN) * Vector3(0, 0, 0.62)
+	await _walk(tad, [Vector3(before.x, 0, before.z)], 0.9)
+	_turn(tad, tad.position + Basis(Vector3.UP, TadHome.CHAIR_TURN) * Vector3.BACK, 0.7)
+	await _wait(0.8)
+	await tad.sit_down(home.chair_seat(), Tad.Seat.CHAIR)
 	tad.glance = (tad.basis.inverse() * (pip.position + Vector3(0, 0.2, 0) - tad.position - Vector3(0, 0.6, 0))).normalized()
 	await _wait(2.6)
 
@@ -206,22 +206,35 @@ func _act(text: String) -> void:
 		_lamp_down()
 
 
+## He takes hold of the near edge and goes backwards with it. It slides off, and he drops it.
 func _sheet_off() -> void:
-	var sheet := home._sheet
 	home.make_bed(TadHome.Bed.MADE)
-	home._sheet.visible = true
+	var sheet := DustCloth.new()
+	sheet.material_override = TadKit._paint
+	home._bed.add_child(sheet)
+	sheet.hold()
+	tad.position = Vector3(-2.55, 0, -4.9)
+	tad.rotation.y = atan2(TadHome.BED_AT.x - tad.position.x, TadHome.BED_AT.z - tad.position.z)
 	tad.play_clip("pull")
 	if _day != null:
 		_day.quest._play("res://assets/audio/places/flutter.ogg", 0.8, -4.0)
-	var t := sheet.create_tween().set_parallel()
-	t.tween_property(sheet, "position", Vector3(1.0, 0.75, -0.5), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	t.tween_property(sheet, "rotation", Vector3(0.2, 0.3, -1.1), 0.7)
-	t.chain().tween_property(sheet, "scale", Vector3(0.12, 0.05, 0.12), 0.35)
-	t.tween_property(sheet, "position:y", 0.0, 0.35)
-	await t.finished
-	sheet.visible = false
-	sheet.transform = Transform3D.IDENTITY
-	tad.play_clip("idle")
+	var t := tad.create_tween()
+	t.tween_interval(0.3)
+	t.tween_property(tad, "position", Vector3(-1.45, 0, -5.45), 1.3).set_trans(Tween.TRANS_SINE)
+	_steps[tad] = t
+	var hand := tad._skeleton.find_bone("RightHand")
+	var secs := 0.0
+	while secs < 1.75:
+		sheet.hand = home._bed.global_transform.affine_inverse() * (tad._skeleton.global_transform * tad._skeleton.get_bone_global_pose(hand).origin)
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		secs += get_process_delta_time()
+	sheet.let_go()
+	if tad._clip_now == "pull":
+		tad.play_clip("idle")
+	await _wait(2.0)
+	sheet.stop()
 
 
 func _goes_round() -> void:

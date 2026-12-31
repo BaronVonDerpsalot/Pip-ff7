@@ -36,7 +36,7 @@ rod and `DivideQuest.owes` wait for it. See it as a player would: `scratch/tad_d
 ## Check it
 `godot --headless --fixed-fps 60 --path . res://scenes/grey/the_divide.tscn -- --check=quest`: four orders with races in between, each scene once,
 what the save remembers, the levers and mud within reach, and three players at the washing. Pictures of every line:
-`scratch/divide_quest/scenes.tscn -- --out=<dir> washing|rod|ferry|winch|flood|gate|morning|game` (run the parts side by side, `--fixed-fps 60`).
+`scratch/divide_quest/scenes.tscn -- --out=<dir> washing|rod|toll|ferry|mudride|winch|flood|gate|sign|mimes|morning|game` (run the parts side by side, `--fixed-fps 60`).
 
 Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|runway|evening|bed|dusk|garage|hut`.
 
@@ -61,6 +61,12 @@ Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|
 - **Handles go in one at a time** (2026-12-28): `put_drain/flood/hold`, `quest.unfitted()`. Drain still pulls with two in, or the third could never be uncovered.
 - **Checks for round two** (2026-12-28): `scratch/divide_round2/` has the causeway walk (`probe`), the two banks (`murk`, one case a run), the isles reached on foot (`isles`) and pictures of the bench and boards (`bench`).
 - **A talk with a camera angle per line** (2026-12-28): the bench's `BENCH_SHOTS` in `the_divide.gd`, set from `play`'s `on_line`, so adding a line means adding a shot. `folk.cinematic` hides the corner map and `folk.firefly_at` keeps her still. See every shot: `scratch/divide_round2/talk.tscn` (press with an `InputEventAction` for `talk`).
+
+- **A beat with the window away** (2026-12-31): `DialogueBox.beats[line number]` is an async Callable played before that line with the box hidden. Pip's asides to the player use it (`_to_us`, `_back_to_it` in `tad_day.gd`, face mood `aside`).
+- **Somebody who has turned to look counts as in the way** (2026-12-31): `look_between` now steps round them. If a talk still has a back across it, the speaker stands on somebody else's stop: the Duchess's was the sign's.
+- **Cloth that is pulled** (2026-12-31): `DustCloth` (`scripts/kart/dust_cloth.gd`): `hold()`, a `hand` to follow, `let_go()`. Tad's sheet uses it.
+- **Changing one person's clip in a crowd** (2026-12-31): `Dictionary.merge` keeps the old value unless told `merge(x, true)`.
+- **Stills of one stretch of a long Tad scene** (2026-12-31): `--every=<frames> --from=<frame>`.
 
 ## Where to go (TownGuide, THE-362)
 `DivideQuest.targets()` says where each step of `next_step()` is, and `TownGuide` draws it: a gold mark, an arrow ahead of Pip, a trail on the

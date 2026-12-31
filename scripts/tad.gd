@@ -26,6 +26,7 @@ var winking := false:
 		winking = v
 		_look()
 var seat := Seat.NONE
+var _down := 1.0                    ## how far into his seat he is
 var glance := Vector3.ZERO          ## turns his face this way (his own directions, +z ahead, +x his left); zero leaves it to the clip
 var _own_face: Texture2D
 var _sling: Node3D
@@ -68,8 +69,22 @@ func wink(secs := 0.55) -> void:
 ## Sits him down, or stands him up again with Seat.NONE. While he sits, the node's origin is his hips.
 func sit(where: Seat) -> void:
 	seat = where
+	_down = 1.0
 	if _body != null:
 		_settle()
+
+
+## Lowers himself from where he stands into a seat whose hips are at `there`. Awaitable.
+func sit_down(there: Transform3D, where: Seat, secs := 1.2) -> void:
+	var from := transform
+	sit(where)
+	_down = 0.0
+	_settle()
+	var t := create_tween()
+	t.tween_method(func(k: float) -> void:
+		_down = k
+		transform = from.interpolate_with(there, k), 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE)
+	await t.finished
 
 
 func _look() -> void:
@@ -84,7 +99,7 @@ func _look() -> void:
 
 
 func _settle() -> void:
-	var drop := HIPS * _body.scale.y if seat != Seat.NONE else 0.0
+	var drop := HIPS * _body.scale.y * _down if seat != Seat.NONE else 0.0
 	_body.position.y = -drop
 
 
@@ -93,6 +108,10 @@ func _pose_builds() -> void:
 	if _skeleton == null:
 		return
 	_settle()
+	var stood: Array[Quaternion] = []
+	if seat != Seat.NONE and _down < 1.0:
+		for b in _skeleton.get_bone_count():
+			stood.append(_skeleton.get_bone_pose_rotation(b))
 	for side: String in ["Left", "Right"]:
 		_curl(side, 0.85 if seat == Seat.PLANE else 0.5 if seat == Seat.CHAIR else 0.3)
 	if seat != Seat.NONE:
@@ -117,7 +136,9 @@ func _pose_builds() -> void:
 				_point(s + "ForeArm", s + "Hand", Vector3(side * 0.14, -0.26, 1.0))
 				_roll(s + "ForeArm", s + "Hand", side * 0.75)
 				_roll(s + "Hand", s + "HandRing1", side * 0.75)
-		_tuck(1.0, 0.22 if plane else 0.75)
+		_tuck(_down, lerpf(1.0, 0.22 if plane else 0.75, _down))
+		for b in stood.size():
+			_skeleton.set_bone_pose_rotation(b, stood[b].slerp(_skeleton.get_bone_pose_rotation(b), _down))
 	else:
 		_tuck(0.0, 1.0)
 	if glance != Vector3.ZERO:

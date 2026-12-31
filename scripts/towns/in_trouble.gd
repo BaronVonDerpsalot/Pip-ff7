@@ -101,6 +101,20 @@ func add(who: String, lines: String, asked: Callable, helped: Callable, quest :=
 	look()
 
 
+## They are nobody's worry after all: the story has been started again.
+func drop(who: String) -> void:
+	for p in people.filter(func(q: Dictionary) -> bool: return q["id"] == who):
+		for piece: Node3D in p.get("worn", []):
+			piece.queue_free()
+		if p.has("cloth"):
+			(p["cloth"] as Node3D).queue_free()
+		people.erase(p)
+	if caller.get("id", "") == who:
+		_babble.stop()
+		_bubble.visible = false
+		caller = {}
+
+
 ## Does `who` still need help?
 func needs(who: String) -> bool:
 	return people.any(func(p: Dictionary) -> bool: return p["id"] == who and not p["helped"].call())

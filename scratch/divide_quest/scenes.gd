@@ -50,6 +50,13 @@ func ferry() -> void:
 	_ride()
 	await _play("ferry")
 	await _wait_frames(60); await _shot("ferry_after")
+func mudride() -> void:   # at low tide, over the mud
+	folk.heard["dv_dilly_susan"] = 1
+	set_tide("low", true)
+	put_pip(ground.way("ferry")["line"][0]); _follow(1.0, true); await _wait_frames(5)
+	_ride()
+	for i in 24:
+		await _wait_frames(24); await _shot("mud_%02d" % i)
 func winch() -> void:
 	folk.heard.erase("dv_winch_empty")
 	_have(["has_drain", "has_flood"])
@@ -130,3 +137,51 @@ func _shot(n: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_jpg(_out + "/" + n + ".jpg", 0.88)
 	RenderingServer.render_loop_enabled = false
+func toll() -> void:   # what Tolliver does, and his tin
+	for id in ["dv_tolliver_gate", "dv_row_west", "dv_row_east"]: folk.heard[id] = 1
+	folk.heard.erase("dv_tolliver_bribe"); folk.heard["dv_tolliver"] = 1
+	put_pip(Vector2(folk._counter.x, folk._counter.z) + Vector2(folk._counter_way.x, folk._counter_way.z) * 3.0); _follow(1.0, true); await _wait_frames(5)
+	folk.talking = true; folk._finish(folk.bribe); await _play("toll")
+func sign() -> void:   # Cuthbert with his blank board, and Dilly's boards
+	for id in ["dv_tolliver_gate", "dv_row_west", "dv_row_east"]: folk.heard[id] = 1
+	for i in 2:
+		await _board_shot(folk.get_children().filter(func(c: Node) -> bool: return c.get_child_count() > 3 and c.get_child(3) is Label3D and (c.get_child(3) as Label3D).text.begins_with("DILLY"))[i], "dally_%d" % i)
+	folk.heard["dv_tad_bed"] = 1; quest.done = true; ground.freed = true; _set_gate(1.0); folk.bridge_moved(); quest._show()
+	var c: Vector3 = folk.who("cuthbert")["pos"]
+	print("CUTHBERT ", c, " walkable ", ground.can_walk(Vector2(c.x, c.z)), " board ", folk._sign_spot())
+	put_pip(_freed_way()["line"][-1]); _turn_to(c); await _wait_frames(90); await _shot("sign_there")
+	put_pip(Vector2(c.x + 1.4, c.z + 0.6)); await _wait_frames(5)
+	for n: Dictionary in folk.folk:
+		if (n["pos"] as Vector3).distance_to(c) < 6.0: print("NEAR ", n.get("name", n.get("id", "?")), " ", n["pos"], " ", n.has("faces"))
+	folk.talk(folk.who("cuthbert")); await _play("sign"); await _wait_frames(20); await _board_shot(folk._sign, "sign_after")
+func _board_shot(b: Node3D, what: String) -> void:
+	var c := Camera3D.new(); add_child(c); c.fov = 50
+	c.look_at_from_position(b.global_transform * Vector3(1.6, 1.9, 5.0), b.global_transform * Vector3(0, 1.1, 0)); c.make_current()
+	await _wait_frames(4); await _shot(what); c.queue_free(); cam.make_current()
+func mimes() -> void:
+	for id in ["dv_tolliver_gate", "dv_row_west", "dv_row_east"]: folk.heard[id] = 1
+	var all := folk.folk.filter(func(f: Dictionary) -> bool: return f.has("mime"))
+	print("MIMES ", all.size(), " of ", folk._east)
+	put_pip(Vector2(146, 192)); _turn_to(Vector3(165, 1, 190)); await _wait_frames(60); await _shot("mime_wide")
+	var close := all.filter(func(f: Dictionary) -> bool: return f.has("again"))
+	for i in mini(3, close.size()):
+		var f: Dictionary = close[i]
+		put_pip(Vector2(f["pos"].x + 1.3 * sin(f["turn"]), f["pos"].z + 1.3 * cos(f["turn"]))); await _wait_frames(4)
+		var said := "dv_mime_%d" % [1, 3, 5][i]
+		for k in range(1, 6): folk.heard["dv_mime_%d" % k] = 0 if said == "dv_mime_%d" % k else 9
+		f.erase("told"); folk.talk(f); await _play("mime_%d" % i)
+func _turn_to(at: Vector3) -> void:
+	_yaw = atan2(-(pip.position.z - at.z), pip.position.x - at.x) ; _follow(1.0, true)
+func spots() -> void:   # what is under foot round the bridge's east end, and who stands there
+	ground.freed = true; _set_gate(1.0); folk.bridge_moved(); set_tide("mid", true); quest._show()
+	await _wait_frames(5)
+	print("END ", _freed_way()["line"][-1])
+	for z in range(192, 222, 2):
+		var row := ""
+		for x in range(140, 168, 2):
+			var p := Vector2(x, z)
+			var busy := folk.folk.any(func(n: Dictionary) -> bool: return Vector2(n["pos"].x, n["pos"].z).distance_to(p) < 2.2)
+			var q := PhysicsShapeQueryParameters3D.new(); var b := SphereShape3D.new(); b.radius = 0.9; q.shape = b; q.collision_mask = 1
+			var h: float = ground.stand(p, -INF); q.transform.origin = Vector3(x, h + 1.3, z)
+			row += "%5.1f%s%s" % [h, "p" if busy else " ", "#" if not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty() else " "]
+		print("Z%d %s" % [z, row])

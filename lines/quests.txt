@@ -276,14 +276,14 @@ step murk | town:divide:done | Get the purple stuff off the hinges.
 step cousins | town:divide:dv_tad_bed | The cousins are out on the bridge, and they both want a word.
 done: The gate is down for good, and it makes a very good bridge.
 
+# Only goes on the list if Pip hears what Cuthbert wants and walks off without choosing (InTrouble).
 == divide_sign
 title: A true sign
 town: divide
 from: cuthbert
 area: The Divide, by the bridge
-starts: town:divide:done+dv_tad_bed
-about: The bridge needs a sign. Cuthbert has painted a lot of signs, and he'd like one of them to be true.
-step paint | town:divide:sign_said | Tell Cuthbert what to put on the sign.
+about: Both cousins have paid Cuthbert to paint a sign that says the new bridge is theirs. He'd like it to say something true, and he's asked Pip.
+step paint | town:divide:sign_said | Tell Cuthbert what to put on the sign, at the Duchess's end of the bridge.
 done: It says what Pip said it should.
 
 == divide_washing

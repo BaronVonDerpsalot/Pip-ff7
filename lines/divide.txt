@@ -328,6 +328,9 @@ Tolliver: What water we had left ran down to the Duchess's end. It's lower. She 
 Pip [worried]: And all his boats had to lie down.
 Tolliver: They've always squabbled, those two. They'd shout about the tide all morning, and then they'd have soup. There hasn't been any soup since the gate stuck.
 Tolliver: Now everybody's got to be on a side. I've been asked for mine before I'd got my hat off.
+Pip [happy]: Why do they ask YOU?
+Tolliver: I'm the toll-keeper. Every boat that comes in pays me, and I write down whose water it came in on.
+Tolliver: So if I write that it's his, it's his. If I write that it's hers, it's hers. I've been putting "wet".
 Firefly: So if somebody got it moving again...
 Tolliver: It's all worked from the winch house, by the harbour mouth. I'd go and look myself, but somebody would ask me who I was looking for.
 Pip [happy]: We'll look! We're not for ANYBODY!
@@ -342,7 +345,11 @@ Tolliver: The Archduke's right.
 Tolliver: I've had a think.
 (She nods, and hurries off.)
 Pip [happy]: They dropped their money!
-Firefly: They didn't drop it, Pip.
+Firefly: They didn't drop it, Pip. They want him to write down that it's their water.
+Tolliver: If I give his back, I'm on her side. If I give hers back, I'm on his. So I keep it all, and I put "wet".
+(He drops the coins into a tin. It says ONIONS on the front.)
+Pip [happy]: Do you like onions?
+Tolliver: They do. It's for their next pot of soup. They'll want one, when they're speaking.
 
 == dv_tolliver_ask
 # The next talk after the bribe. He gives the pebbles back, so it costs nothing.
@@ -419,17 +426,28 @@ Dilly: Some days I pull the ferry over with nobody on it. I don't want it to fee
 Dilly: I had a goose on board this morning. She can swim, and she can fly. She said she just fancied sitting down.
 
 == dv_dilly_3
-Pip [happy]: What's the ferry called?
-Dilly: Susan.
+Dilly: My gran pulled this rope, and my mum pulled this rope. It's a different rope now. It's the same blisters.
+
+== dv_dilly_4
+Dilly: People tell a ferry all sorts, you know. They get to the middle, where nobody can hear, and out it comes. I know who's got whose ladder.
+
+== dv_dilly_sign
+# The sign at each end of the ferry. "Dilly's Dally" is the user's. Firefly reads it.
+Firefly: "Dilly's Dally. Boat rides across the Divide."
+Pip [happy]: What's a dally?
+Firefly: It's when you take longer than you need to.
+Pip [happy]: I'm really GOOD at that!
+
+== dv_dilly_susan
+# Once, as they set off on his first ride, whichever ride that is, and only before the bridge is down. She's proud of Susan, and she's worried about
+# the gate, so that what she owns up to later makes sense.
+Dilly: That's Susan you're standing on.
 Pip [happy]: Hello, Susan!
 (The ferry creaks.)
 Dilly: She doesn't do that for everybody.
-
-== dv_dilly_4
-Dilly: My gran pulled this rope, and my mum pulled this rope. It's a different rope now. It's the same blisters.
-
-== dv_dilly_5
-Dilly: People tell a ferry all sorts, you know. They get to the middle, where nobody can hear, and out it comes. I know who's got whose ladder.
+Dilly: She's only sunk the once, and she was very brave about it.
+Dilly: She's the only way over, you know. I can't think what this town would do without her.
+(She looks across at the big gate. Then she looks at the rope.)
 
 == dv_dilly_own_up
 # On the ferry, halfway over, once Pip has the DRAIN and FLOOD handles.
@@ -718,12 +736,33 @@ Cuthbert: What would you like it to say?
 Pip [happy]: PIP!
 Cuthbert: Hold still. If I hang it on you, it's TRUE.
 
+== dv_cuthbert_shouts
+# What he calls out from the Duchess's end of the bridge, from the morning after it comes down (InTrouble). He's got a blank board there.
+Cuthbert: Hello! Are you the one who did the bridge?
+Cuthbert: I've got a whole sign here, and nothing to put on it!
+
 == dv_cuthbert_true_sign
-# The bridge is down. Pip picks the words. Each choice sets which sign goes up.
-Cuthbert: It's a new bridge, so nobody's lied about it yet. I want to do it properly. What should it say?
+# The bridge is down. He says who he is and what he wants, because Pip may never have met him. Pip picks the words. Each choice sets which sign goes up.
+Cuthbert: You're the one who got the bridge down! I'm Cuthbert. I paint all the signs round here, and I need some help with this one.
+Cuthbert: The Archduke's paid me to write that it's his bridge. The Duchess has paid me to write that it's hers.
+Pip [happy]: Which one are you going to write?
+Cuthbert: Neither. It's a new bridge, so nobody's lied about it yet. I'd like it to stay that way.
+Cuthbert: You were there when it came down. What should it say?
 > THIS IS A BRIDGE. -> dv_sign_bridge
 > OLDEST BRIDGE IN TOWN (SINCE TODAY). -> dv_sign_oldest
 > PIP DID THIS. SORRY ABOUT THE SMELL. -> dv_sign_smell
+> I'll have a think -> dv_sign_think
+
+== dv_cuthbert_true_sign_again
+# After "I'll have a think".
+Cuthbert: Have you thought of something true?
+> THIS IS A BRIDGE. -> dv_sign_bridge
+> OLDEST BRIDGE IN TOWN (SINCE TODAY). -> dv_sign_oldest
+> PIP DID THIS. SORRY ABOUT THE SMELL. -> dv_sign_smell
+> I'm still thinking -> dv_sign_think
+
+== dv_sign_think
+Cuthbert: You take your time. I'll do the edges.
 
 == dv_sign_bridge
 Firefly: "This is a bridge."
@@ -844,6 +883,9 @@ Firefly: For once.
 == dv_flood
 (The water comes in, round the posts and under the boats. All along the mud, things start to creak and lift.)
 Firefly: Look, Pip. Up on the top floor. Somebody's waving.
+(Pip waves back with both arms.)
+Firefly: I don't think it's us she's waving at. I think it's that boat.
+(The boat goes up. The boat goes down.)
 
 == dv_gate_murk
 (The water stops exactly where Pip wants it. The gate doesn't move. There's something purple packed into the hinges.)

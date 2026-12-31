@@ -53,8 +53,7 @@ func _open(at := {}) -> void:
 	folk = town.get("folk")
 	quest = town.get("quest")
 	guide = town.get("guide")
-	paths = TownPaths.new(town.get("ground"))
-	paths.barred = guide.barred
+	paths = TownPaths.new(town.get("ground"), town)
 	if not at.is_empty():
 		town.call("place_pip", at["position"], at["heading"])
 	_was = Vector3.INF

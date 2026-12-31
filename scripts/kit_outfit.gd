@@ -77,12 +77,28 @@ static func wear(body: KitCreature, outfit: String) -> Array[Node3D]:
 		for i in (p["colours"] as Array).size():
 			var m := ShaderMaterial.new()
 			m.shader = KitCreature.TOON
-			m.set_shader_parameter("use_texture", false)
+			m.set_shader_parameter("use_texture", p.has("striped"))
 			m.set_shader_parameter("base_colour", p["colours"][i])
+			if p.has("striped"):
+				m.set_shader_parameter("base_tex", _stripes())
 			m.next_pass = line
 			piece.set_surface_override_material(i, m)
 			body._body_mats.append(m)
 	return put_on
+
+
+static var _striped: ImageTexture
+
+## Dark and light all the way down, for a mime's top.
+static func _stripes() -> ImageTexture:
+	if _striped == null:
+		const BANDS := 20.0
+		var img := Image.create_empty(4, 512, true, Image.FORMAT_RGBA8)
+		for y in 512:
+			img.fill_rect(Rect2i(0, y, 4, 1), Color("26304f") if fmod(y / 512.0 * BANDS, 1.0) < 0.42 else CREAM)
+		img.generate_mipmaps()
+		_striped = ImageTexture.create_from_image(img)
+	return _striped
 
 
 # --- What the body is like ------------------------------------------------------------------------------------------------------
@@ -211,6 +227,11 @@ func _skinned(verts: PackedVector3Array, norms: PackedVector3Array, b: PackedInt
 	a[Mesh.ARRAY_BONES] = b
 	a[Mesh.ARRAY_WEIGHTS] = w
 	a[Mesh.ARRAY_INDEX] = idx
+	var uv := PackedVector2Array()   # how far up the body, or out along an arm, for stripes
+	for p in verts:
+		var at := (p - Vector3(0, _low, 0)) / _tall
+		uv.append(Vector2(0.5, maxf(absf(at.x), 1.0 - at.y)))
+	a[Mesh.ARRAY_TEX_UV] = uv
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if _per == 8 else 0)
 	_pieces.append({"bone": "", "mesh": mesh, "colours": [colour]})
@@ -496,3 +517,15 @@ func _beret() -> void:
 	var r := _round("Head").size.x * 0.46
 	_rigid("Head", _head_top() - Vector3(0.0, 0.05, 0), [
 		{"colour": Color("a4503a"), "rings": [[0.085, 0.0], [0.07, r * 0.9], [0.03, r * 1.25], [0.0, r * 0.85]]}], Vector3(-0.1, 0, 0.18))
+
+
+## A mime: a striped top, a black beret and white gloves.
+func _mime() -> void:
+	var neck := _neck()
+	_shell(["Hips", "Spine", "Spine01", "Spine02", "LeftShoulder", "RightShoulder", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm"], 0.012, CREAM,
+			func(p: Vector3) -> bool: return p.y < neck + 0.01, ["LeftForeArm", "RightForeArm"])
+	_pieces[-1]["striped"] = true
+	_shell(["LeftHand", "RightHand"], 0.008, Color("fbf8f0"))
+	var r := _round("Head").size.x * 0.46
+	_rigid("Head", _head_top() - Vector3(0.0, 0.05, 0), [
+		{"colour": Color("26222b"), "rings": [[0.085, 0.0], [0.07, r * 0.9], [0.03, r * 1.25], [0.0, r * 0.85]]}], Vector3(-0.1, 0, 0.18))

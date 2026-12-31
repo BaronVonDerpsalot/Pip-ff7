@@ -1,22 +1,26 @@
 {
-	"parked": "waiting on a fix: the story scenes left on THE-434",
 	"no": 285,
 	"who": "me",
 	"stop": "divide_town",
 	"first": 1,
 	"title": "The Divide from start to finish",
 	"look": [
-		"Play it from the causeway to Tad's bed. Does anything stop you, or not make sense?",
-		"Once the harbour is drained, follow the trail to the last handle in the mud. Can you walk straight there?",
-		"Talk to the Archduke, the Duchess and their servants after you drain the harbour, and again after you fill it. Is what they say about the water true, and funny?",
-		"Save up on Nettle's stairs and load it. Are you still up there?"
+		"Play from the causeway. Do you now know what Tolliver does, and why he keeps the money?",
+		"At the red plane: does Tad's goodbye and take-off feel like a proper send-off?",
+		"Drain the harbour and follow the trail to the last handle. When you flood it again, does the wave from the old boat now make sense?"
 	],
 	"card": "THE-434",
 	"added": "2026-12-30",
-	"order": -58,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",
-		"at": [4, 243]
-	}
+		"at": [
+			4,
+			243
+		]
+	},
+	"new": true,
+	"rev": 2,
+	"hint": "back after a fix: Tolliver's job is explained, Tad says goodbye and takes off, Dilly talks about Susan, the trail goes over water"
 }

@@ -872,13 +872,26 @@ func _moor(t: float) -> void:
 	while far > 0.55 and ground.water_at(a.lerp(b, far)) < 4.0:
 		far -= 0.01
 	var p := a.lerp(b, lerpf(near, far, t))
-	_boat.position = Vector3(p.x, ground.level + 0.15, p.y)
-	_boat.rotation.y = -(b - a).angle()
+	var bed := ground.height(p)
+	var scrapes := smoothstep(0.75, 0.15, ground.level - bed)   # too little water under her: she bumps along the mud (the user, 2026-12-31)
+	var along := lerpf(near, far, t) * a.distance_to(b)
+	_boat.position = Vector3(p.x, maxf(ground.level + 0.15, bed + 0.12) + 0.13 * absf(sin(along * 1.9)) * scrapes, p.y)
+	_boat.rotation = Vector3(0.035 * sin(along * 1.3) * scrapes, -(b - a).angle(), 0.05 * sin(along * 1.9) * scrapes)
 
 
 ## The ferry sets off with him aboard, or has arrived.
 func _ferry_moves(_off: bool) -> void:
 	pass
+
+
+## They have just left the bank.
+func _under_way() -> void:
+	pass
+
+
+## How fast she goes just now, against her usual.
+func _ride_pace(_t: float) -> float:
+	return 1.0
 
 
 func _ride() -> void:
@@ -890,12 +903,13 @@ func _ride() -> void:
 	await _board_ferry(back)
 	if not is_inside_tree():
 		return
+	_under_way()
 	var t := 0.0
 	while t < 1.0:   # he only stands there: the boat carries him
 		await get_tree().physics_frame
 		if not is_inside_tree():
 			return
-		t = minf(1.0, t + get_physics_process_delta_time() * 7.0 / a.distance_to(b))
+		t = minf(1.0, t + get_physics_process_delta_time() * 7.0 * _ride_pace(t) / a.distance_to(b))
 		_moor(1.0 - t if back else t)
 		pip.walk(Vector2.ZERO, 0.0, get_physics_process_delta_time())
 	_berth = 0.0 if back else 1.0
