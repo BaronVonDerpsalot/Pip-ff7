@@ -29,6 +29,7 @@ gently next door, is `district-joins.md`. Drawing a district is `town-map.md`.
 | `tidesend.tscn -- --check=road` | the whole Strand road, and that far districts are put away |
 | `tidesend.tscn -- --around=<district>` | out over that district's edge and in again all the way round, and the gap in the ground where they meet |
 | `wilds.tscn -- --check=roads` or `=country` | every road both ways, or straight across the hills |
+| `scratch/map3d/one_map.tscn -- --in=wild` under `xvfb-run` | the full map (`map.md`) of the whole of Tidesend, or `--in=divide` |
 | `tidesend.tscn -- --shot=<dir>` under `xvfb-run` | nine pictures |
 
 ## Gotchas
