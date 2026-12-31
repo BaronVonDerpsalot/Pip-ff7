@@ -24,6 +24,7 @@
   {"a": ["reach", "xCypress"], "b": ["cypress", "xReach"]},
   {"a": ["cypress", "xQuay"], "b": ["quay", "xCypress"]},
   {"a": ["quay", "xSluice"], "b": ["sluice", "xQuay"]},
-  {"a": ["quay", "xMarket"], "b": ["market", "xQuay"]}
+  {"a": ["quay", "xMarket"], "b": ["strand_road", "xQuay"]},
+  {"a": ["strand_road", "xMarket"], "b": ["market", "xQuay"]}
  ]
 }

@@ -37,9 +37,9 @@ static func _bake() -> Dictionary:
 	return _baked
 
 
-## Where a district's own corner is in the world, or INF if it has no place on the map.
+## Where a district's own corner is in the world, or the whole map's ("wild"); INF if it has no place there.
 static func corner(id: String) -> Vector2:
-	var at: Array = (_bake()["at"] as Dictionary).get(id, [])
+	var at: Array = _bake()["box"].slice(0, 2) if id == "wild" else (_bake()["at"] as Dictionary).get(id, [])
 	return Vector2(at[0], at[1]) if at.size() == 2 else Vector2.INF
 
 
