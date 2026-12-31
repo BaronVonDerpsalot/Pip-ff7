@@ -69,3 +69,4 @@ A cliff or a creek may run off a map's edge anywhere the pass isn't: `keep` says
 - **`--fixed-fps` hides long frames:** time the building without it. `tidesend.tscn -- --check` fails under it too, because he outruns the building.
 
 - What goes with Pip (his hat and bought things, Firefly) is not carried across a seam: each district builds its own Pip and its own her. `scratch/tidesend_wear/probe.tscn` walks him out and back and says what he has on either side (29 Dec: the Strand road had neither).
+- **Drawn ground that stops at its edge can be seen under** (2026-12-31): from low down the hills were hollow. `TownGround._hem` carries the drawn edge down past the water. It is only drawn, and nothing stands on it. Pictures: `scratch/hill_edges/look.tscn`.

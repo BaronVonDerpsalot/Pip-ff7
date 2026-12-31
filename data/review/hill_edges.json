@@ -1,0 +1,23 @@
+{
+	"no": 286,
+	"who": "me",
+	"stop": "road",
+	"title": "No more seeing under the hills",
+	"new": true,
+	"look": [
+		"Look at the hills from low down, near the water and off the far edges. They should go down into the water, with no gap to see under.",
+		"If you still find one, pick Write a note there: it now saves the exact spot, the way you were looking and a picture."
+	],
+	"card": "THE-378",
+	"added": "2026-12-31",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			56,
+			38
+		],
+		"heading": 1.91
+	}
+}

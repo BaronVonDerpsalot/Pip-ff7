@@ -31,6 +31,7 @@ const STILL_BED := -1.0      ## how deep still water gets under its own surface
 ## The shape of a way through to the next district (docs/recipes/district-joins.md), for any number a join leaves out. Both districts work
 ## the seam out from these alone, so each can be built without the other. `half`: metres from the middle to where the banks start; `rise`: how far the
 ## road climbs on its way to the seam; `bank` and `run`: how high the banks are, over how many metres; `keep`: how far to each side the banks go on.
+const HEM: Array[Vector2] = [Vector2(0.12, 0.05), Vector2(0.42, 0.4), Vector2(0.7, 1.0)]   ## how the drawn ground goes down past its edge (_hem)
 const PASS := {"half": 5.0, "rise": 2.4, "bank": 8.0, "run": 3.5, "keep": 16.0}
 
 var data: Dictionary
@@ -716,7 +717,40 @@ func _ground_arrays() -> Array:
 			for j: int in [i, i + 1, i + _nx, i + 1, i + _nx + 1, i + _nx]:
 				idx[k] = j
 				k += 1
+	_hem(v, n, c, idx)
 	return _arrays(v, n, c, idx)
+
+
+## The drawn ground stops dead at its edge, halfway up a hill as often as not, and from the side its underside showed (the user, 2026-12-31).
+## So from the edge it goes on down, out of reach, till it is under the water. Where another district carries on, it is underneath that one.
+func _hem(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, idx: PackedInt32Array) -> void:
+	var rim := PackedInt32Array()   # once round, the way that leaves the outside facing up
+	for x in _nx - 1:
+		rim.append(x)
+	for z in _nz - 1:
+		rim.append(z * _nx + _nx - 1)
+	for x in _nx - 1:
+		rim.append((_nz - 1) * _nx + _nx - 1 - x)
+	for z in _nz - 1:
+		rim.append((_nz - 1 - z) * _nx)
+	var first := v.size()
+	for i in rim:
+		var x := i % _nx
+		var z := i / _nx
+		var out := Vector3(1.0 if x == _nx - 1 else -1.0 if x == 0 else 0.0, 0.0, 1.0 if z == _nz - 1 else -1.0 if z == 0 else 0.0)
+		var drop := maxf(v[i].y - BED + 1.0, 1.0)
+		for step: Vector2 in HEM:   # x: metres out for each metre there is to go down; y: how much of that it has gone
+			v.append(v[i] + out * step.x * drop + Vector3.DOWN * step.y * drop)
+			n.append((out + Vector3.UP * 0.9).normalized())
+			c.append(c[i])
+	for a in rim.size():
+		var b := (a + 1) % rim.size()
+		var top := [rim[a], rim[b]]
+		for s in HEM.size():
+			var low := [first + a * HEM.size() + s, first + b * HEM.size() + s]
+			for j: int in [top[0], low[0], low[1], top[0], low[1], top[1]]:
+				idx.append(j)
+			top = low
 
 
 ## The same ground, with metres inside the nearest lane in UV.x for the painted look (tidesend_ground.gdshader).
@@ -724,7 +758,8 @@ func painted_ground() -> ArrayMesh:
 	var a := _ground_arrays()
 	var lanes := _lanes()
 	var uv := PackedVector2Array()
-	uv.resize(lanes.size())
+	uv.resize((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+	uv.fill(Vector2(-6.0, 0.0))   # no lane goes down over the edge
 	for i in lanes.size():
 		uv[i] = Vector2(lanes[i], 0.0)
 	a[Mesh.ARRAY_TEX_UV] = uv
