@@ -1,6 +1,6 @@
 # Floating Market: the insult bank
 
-**Draft for the user to cut, 2026-12-31. Nothing here is built or decided.** The game itself is agreed in `tidesend-districts.md`, "Floating Market: the insult game". The tone and the lines marked ✓ come from the user's verdicts on the night of 30 to 31 December.
+**Draft for the user to cut, 2026-12-31. The kept lines are in a first grey game (THE-428, `../recipes/insult-market.md`); the rest is still a draft.** The game itself is agreed in `tidesend-districts.md`, "Floating Market: the insult game". The tone and the lines marked ✓ come from the user's verdicts on the night of 30 to 31 December.
 
 **To add or judge lines,** use the `market-insults` skill (`.claude/skills/market-insults/SKILL.md`): how a line is made, and what gets one binned.
 
@@ -143,6 +143,14 @@ The user has gone through every comeback here, in two rounds on 31 December. A r
 | "Ah. Ah. AH..." | "Was that a sneeze? Where did it GO? Who's GOT it?" | Maybe. Cue: he sneezes | Clement |
 | "I can smell a storm coming." | "I expect your nose is already in it." | Maybe. Cue: needs the huge nose | Dolores |
 | "I follow this nose everywhere." | "I can see you weren't given a choice." | ✓ Cue: needs the huge nose | The Haddows |
+| "My scent arrives before I do." | "It does, sir. That's how everybody gets away." | ✓ | Griselda |
+| "One bottle lasts a lifetime." | "Whose?" | ✓ | Clement |
+| "It took me thirty years to perfect." | "Goodness. What was it like when you started?" | ✓ | Dolores |
+| "I can't tell you what's in it." | "Is that because somebody's still looking for him?" | ✓ | Florian |
+| "I have a very refined circle of friends." | "Is it a circle because nobody will stand any nearer?" | ✓ | The Haddows |
+
+The five above need no nose, and he kept them on the cull page on 31 December. Of the other three written with them, "tell the doctor" is a maybe,
+and the curtains and the cake were killed. The market shouts in the last column are Claude's placing, not his.
 
 - **Pip wins:** "Notes of spite. A long finish. Oh, that's SUPERB."
 - **Pip loses:** "Thin. Watery. I wouldn't put it in a bottle."
@@ -272,7 +280,7 @@ She isn't like the town's other herons. Mr Teeterlow is frightened and Mr Tolliv
 | "I have stood here so long that the barnacles call me Mother." | "I've met prettier barnacles. They must get it from their father." | Perpetua's beauty. |
 | "No creature has dared to touch me in forty years." | "Even the gulls won't land on you, and I've seen what they land on." | Griselda's gulls |
 
-**Kept, but not placed yet.** Mortlake: "I have never once been asked to leave." Pip: "Did they just move the market?" ✓ It's a new line, and this round only uses old ones, so either it opens the round or Pip hears it somewhere first.
+**Kept, but not placed yet.** Mortlake: "I have never once been asked to leave." Pip: "Did they just move the market?" ✓ It's a new line, and this round only uses old ones, so either it opens the round or Pip hears it somewhere first. The grey game uses it as her seventh, heard at a stall first, because the beak line needs Mr Quillon's nose.
 
 **While it's going on**
 - After the first winner, nobody in the market breathes.

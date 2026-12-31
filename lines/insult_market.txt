@@ -1,0 +1,177 @@
+# The Floating Market's insult game (THE-428, scripts/minigames/insult_market.gd). The boasts and the comebacks are in insult_bank.json.
+# The design and the user's verdicts: docs/plans/floating-market-insults.md. Pip's lines by stage, and most of what the stallholders say
+# when they win or lose, come from there and he hasn't judged them. {line} is the comeback being handed over.
+
+== intro
+Pip: Hoiiiiiii! Lovely to meet you!
+Dolores: "Lovely to meet you"? What have I ever done to YOU?
+Firefly: Pip. I think being nice is rude here.
+Dolores: An insult means you had a proper look at me. Nice means you didn't like what you saw, and I put the price up.
+Pip [worried]: Is this definitely allowed?
+Dolores: It's the custom. I say something about myself, and you ruin it. Try this one. "You came by boat? What, IN it?"
+Pip [surprised]: That's HORRIBLE!
+Dolores: I know. Keep it. They shout good ones across the water all day, so listen as you go by.
+
+# --- Round by round. win, lose and polite are said by whoever he is up against.
+
+== dolores_win
+Dolores: Oh, that's GORGEOUS. Say it again, slower, and look at my hips.
+== dolores_lose
+Dolores: Is that all? My own mother did better than that, and she liked me.
+== dolores_polite
+Pip: Lovely to meet you!
+Dolores: "Lovely to meet you"? What have I ever done to YOU?
+
+== clement_win
+Clement: Ooh! They BOTH felt that.
+== clement_lose
+Clement: I've been hurt worse by a toffee apple.
+== clement_polite
+Pip: Very nice!
+Clement: "Very nice"? I've got a mouth like a shipwreck, and I've WORKED at it.
+
+== perpetua_win
+Perpetua: Oh, you little SWINE. Have a turnip.
+== perpetua_lose
+Perpetua: I've been insulted by experts, dear, and I've buried most of them.
+== perpetua_polite
+Pip: You're very sprightly!
+Perpetua: "Sprightly"? Get out.
+
+== quillon_win
+Mr Quillon: Notes of spite. A long finish. Oh, that's SUPERB.
+== quillon_lose
+Mr Quillon: Thin. Watery. I wouldn't put it in a bottle.
+== quillon_polite
+Pip: Good morning, sir!
+Mr Quillon: Is that manners I can smell? Open a window.
+
+== haddows_first
+Lettice: You'll do both of us, won't you?
+Ambrose: Do one of us and the other one gets left out.
+== haddows_win
+Ambrose: Oh, he's GOOD.
+Lettice: He's very good, cousin.
+Ambrose: Darling.
+Lettice: Darling.
+== haddows_lose
+Ambrose: Was that it?
+Lettice: I think that was it, dear.
+== haddows_polite
+Pip: You make a lovely couple!
+Ambrose: He says we make a lovely couple.
+Lettice: Fetch the broom.
+== haddows_one
+(Silence. That was only about one of them. A hat looks away.)
+
+== florian_win
+Florian: Say it again, and I'll turn round.
+== florian_lose
+Florian: Darling, I've had crueller looks from buttons.
+== florian_polite
+Pip: You look very smart!
+Florian: "Smart"? My MOTHER is smart.
+
+== griselda_win
+Griselda: Oh, that got right up my nose. And there's a QUEUE up there.
+== griselda_lose
+Griselda: I've had sharper words from a yoghurt.
+== griselda_polite
+(Pip smiles, and breathes through his mouth.)
+Griselda: You're breathing through your mouth. That's the rudest thing you've done all day, and you did it by ACCIDENT.
+
+# --- Why a comeback didn't land. {who} is whoever he is up against.
+
+== miss_not_said
+{who}: True. But that isn't what I said.
+== miss_not_me
+{who}: That's a good one. It's somebody else's.
+== miss_spare
+{who}: That'd do for anybody.
+== miss_heard
+{who}: Heard it.
+== taught
+{who}: You haven't got one for that, have you? Here. "{line}" Keep it.
+== lose_tell
+{who}: You had it on you, too. "{line}"
+== win_gift
+{who}: Take this one, it's wasted on me. "{line}"
+
+# --- Pip, by how many stalls he has beaten.
+
+== cautious_before
+Pip [worried]: Is this definitely allowed?
+Pip [worried]: I'm going to say it with my eyes shut.
+== cautious_after
+Pip [worried]: SORRY! Sorry. Was that all right? Are you all right?
+Pip [worried]: I didn't mean it. I mean, I did, but NICELY.
+== cautious_win
+Firefly: They like it, Pip. I don't understand it either.
+== warm_before
+Pip [happy]: Ooh. Ooh, I've got one.
+== warm_after
+Pip [surprised]: I don't know where that CAME from!
+Pip [happy]: Was that me? That was ME!
+== warm_win
+Pip [happy]: Do you want another one? I've got another one.
+== warm_lose
+Pip: No, hang on, I had it. It was about your head.
+== warm_firefly
+Firefly: You said sorry before that one. Not after. I noticed.
+== brilliant_before
+Pip [cheeky]: I'll be gentle. No I won't.
+== brilliant_before_madam
+Pip [cheeky]: Madam. Are you sitting down? I can't tell.
+== brilliant_win
+Pip [cheeky]: I'm here all tide.
+== brilliant_lose
+Pip [cheeky]: That was a warm-up. I was warming YOU up.
+== brilliant_firefly
+Firefly: I've created something terrible. I'm quite proud.
+
+# Once they're laughing (both passed by the user).
+== dolores_more
+Pip [cheeky]: I haven't finished. There's a lot of you to get through.
+== florian_more
+Pip [cheeky]: You laugh like someone's sat on a goose and decided to see it through.
+
+# --- Mortlake
+
+== mortlake_early
+(Everybody goes quiet. Dolores takes her hat off.)
+Firefly: Not yet, Pip. Beat more of the others first.
+== mortlake_missing
+Mortlake: Goodbye, little one.
+Firefly: You need more to throw at her, Pip. Go and listen by {stall}.
+== mortlake_start
+(Nobody knows what she sells. Nobody has ever got this far.)
+Firefly: She doesn't boast, she threatens. And there's nothing new for this one. You'll have to use what you've got.
+== mortlake_1
+(Nobody in the market breathes.)
+== mortlake_3
+(Dolores has to sit down. Several people move.)
+== mortlake_5
+(Mortlake puts her other foot down. Somebody screams.)
+== mortlake_slip
+Mortlake: No.
+Firefly: Once more like that and we're done, Pip.
+== mortlake_polite
+Pip: Good morning!
+Mortlake: Yes. That is what they all say.
+== mortlake_lose
+Mortlake: Goodbye, little one.
+(She hasn't moved. He's somehow back at the other end of the market.)
+== mortlake_last
+Mortlake: They are all so very polite to me.
+Mortlake: "Good morning, Mortlake." "After you, Mortlake." Forty years. Not one of them has ever told me I was ugly.
+== mortlake_end
+(A very long pause.)
+Mortlake: ...Do come back tomorrow.
+(She gives him one ice cream. She has kept it cold for forty years, for the first person to be properly rude to her.)
+== mortlake_after
+Mortlake: You again. Look at the state of you.
+
+# --- The hedgehog at the shore end: outside the market it switches off.
+== shore
+Pip [happy]: Hoiiiiiii! I love your hat!
+(He means it.)

@@ -584,7 +584,8 @@ func _in_house(at: Vector3) -> int:
 func noise(at: Vector3, reach: float, of_lights: Array[Dictionary], of_guards: Array[Dictionary], what := "fart") -> int:
 	var heard := 0
 	for m: Dictionary in of_lights + of_guards:
-		if (m.at as Vector3).distance_to(at) <= reach:
+		# whoever stands outside the wash house hears anything made in it, however small
+		if (m.at as Vector3).distance_to(at) <= reach or (in_cell and _locked_in(at) and not of_guards.is_empty() and is_same(m, of_guards[0])):
 			m.state = "hear"
 			m.t = 0.0
 			m.to = at
@@ -950,8 +951,9 @@ func _step_cell() -> void:
 			g.way = route(g.at, g.to)
 	elif g.state == "beat" and g.at.x > float(_spec.step[0]):
 		if _locked_in(pip_at):
-			if pip_at.x < (_spec.door as Rect2).position.x - 0.4:   # never on top of him
-				_swing_door(false)
+			# Never shut on top of him: stood in the doorway, he is nudged back in first, or he could hold it open for good.
+			pip_at.x = minf(pip_at.x, (_spec.door as Rect2).position.x - 0.45)
+			_swing_door(false)
 		elif not g.get("missed", false):
 			g.missed = true
 			_popup(EMPTY_WORDS[_rng.randi() % EMPTY_WORDS.size()], g.at + Vector3(0, 2.2, 0), WATCH.lightened(0.5), 2.0)

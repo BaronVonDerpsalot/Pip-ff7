@@ -928,7 +928,8 @@ func _scene_of(id: String) -> String:
 
 ## One of those a fart reached has something to say about it. Those it finished off are busy.
 func _fart_talk(id: String, grade: String, targets: Array[BattleFoe], ill: Array, chance: float) -> void:
-	var left := targets.filter(func(g: BattleFoe) -> bool: return g.alive() and not g.freed and (id != "snooze" or g.sleepy > 0.0))
+	# Only Snoozer's lines are for a foe who has nodded off: anything else is said by somebody awake.
+	var left := targets.filter(func(g: BattleFoe) -> bool: return g.alive() and not g.freed and (g.sleepy > 0.0) == (id == "snooze"))
 	if left.is_empty():
 		return
 	var who: BattleFoe = left.pick_random()
@@ -1863,6 +1864,7 @@ func _finish() -> void:
 		f.stinky = 0.0
 		f.sleepy = 0.0
 	if ran:
+		_talk.hush()
 		await _pause(0.2)
 		_end("ran")
 		return
