@@ -15,6 +15,7 @@ extends SneakHouse
 const CLOSE := 2.4                 ## metres at which a cap doesn't fool anybody
 const ASK := 2.2                   ## metres at which somebody asks for their tea
 const PATIENCE := 6.0              ## seconds they wait for it
+const TA_SECONDS := 4.0       ## how long whoever has just had a cup is too busy with it to look at him
 const CUPS := 3
 const WON_HOLD := 1.0   # seconds the ending card stays before Talk starts again
 const OUT := 12.0                  ## seconds the nervous one lies there
@@ -307,6 +308,7 @@ func _use() -> void:
 			cups -= 1
 			it.who.state = "beat"
 			it.who.served = true
+			it.who.ta = _time + TA_SECONDS
 			_popup(TA_WORDS[_rng.randi() % TA_WORDS.size()], it.who.at + Vector3(0, 2.2, 0), CLEAN, 1.6)
 			_play(preload("res://assets/audio/pokes/ting.ogg"), 1.3, -8.0)
 			if cups == 0:
@@ -628,6 +630,8 @@ func _smells_best(from: Vector3) -> Vector3:
 func _fooled(g: Dictionary, at: Vector3) -> bool:
 	if not capped or g.who == "butler" or g.get("cross", false):
 		return false
+	if float(g.get("ta", 0.0)) > _time:   # busy with the cup he has just handed them, the last one too
+		return true
 	return g.who == "master" or cups > 0 or (g.at as Vector3).distance_to(at) > CLOSE
 
 
