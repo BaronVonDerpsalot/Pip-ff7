@@ -43,6 +43,7 @@
   {"id":"w10","name":"Yard gate","kind":"street","w":6,"open":"","up":0,"z":[8,7.93,7.85,7.78,7.7,7.63,7.55,7.48,7.4],"shelf":1,"line":[[92,72],[93.38,72],[94.75,72],[96.13,72],[97.5,72],[98.88,72],[100.25,72],[101.63,72],[103,72]]}
  ],
  "shots": [
+  ["0_the_sea_road",196,24,0,-1,"mid"],
   ["1_up_the_west_tow",103,262,0,-1,"mid"],
   ["2_from_the_top",103,70,0.15,1,"mid"],
   ["3_locks_floor_low",130,264,0,-1,"low"],
@@ -54,7 +55,7 @@
  "pins": [
   {"id":"xDivide","kind":"exit","name":"The Divide","x":130,"y":340},
   {"id":"xQuay","kind":"exit","name":"Bell Tower Quay","x":232,"y":340},
-  {"id":"xOutflow","kind":"exit","name":"Sea road, after the Clog","x":196,"y":0,"z":8},
+  {"id":"xOutflow","kind":"exit","name":"The sea road","x":196,"y":0,"z":8,"says":"Murk, packed in right to the top. It's warm."},
   {"id":"b3","kind":"building","name":"Main Sluice: the Clog","x":130,"y":36,"w":26,"d":8,"a":0,"fixed":true,"h":15},
   {"id":"b4","kind":"building","name":"Winch Hall","x":78,"y":118,"w":14,"d":24,"a":0,"fixed":true,"h":12},
   {"id":"b5","kind":"building","name":"Keeper's Lodge","x":78,"y":206,"w":13,"d":11,"a":0,"fixed":true},

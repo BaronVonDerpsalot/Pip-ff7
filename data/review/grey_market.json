@@ -1,14 +1,13 @@
 {
-	"parked": "waiting on a fix: no path onto the Floating Market",
 	"no": 296,
 	"who": "me",
 	"stop": "floating_market",
 	"title": "Floating Market, the clock hand",
 	"look": [
-		"Run down off the bluff and round the long bridge. Is the first sight of the market from up here good?",
+		"Run down off the bluff, round the long bridge and out onto the boats. Is the way on plain to see before you get there?",
 		"Turn the tide with Talk and find the market again. Does it moving feel clever or annoying?"
 	],
-	"hint": "Plain grey on purpose: judge the shape, the heights and how far it is to walk, not the looks.",
+	"hint": "Fixed: the bridge passed over the market with no way down. It now meets it, level, with the railing open. Small boats, sellers and lanterns come later.",
 	"card": "THE-427",
 	"added": "2026-12-31",
 	"order": 13,
@@ -20,5 +19,7 @@
 			8
 		],
 		"heading": 0.3
-	}
+	},
+	"rev": 2,
+	"new": true
 }

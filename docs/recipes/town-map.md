@@ -25,6 +25,12 @@ The page: https://claude.ai/artifact/AwpyhEqTX3pBkYW3pxb9rG (wgv's artifact). So
 - `--shot=<dir>` takes the pictures listed in the map's `shots`: [name, x, y, facing x, facing y, tide].
 - Heights: `town-land.md`, "Up and down". Joining it to its neighbours: a row in `joins.json`, then `tidesend.tscn -- --join=<row>` walks over and back.
 - `lap.py` doesn't count paths that only low tide uncovers, so the Sunken Quarter fails it; its lap was measured on the draft.
+- **A road out that joins nothing is blocked by something in the world**, never by a message that it isn't built (DECISIONS, 2026-12-31). The town
+  does it by itself: any exit with no row in `joins.json`, bar the one he starts from, gets a wall of murk 12 m short of the edge (`TownGround._stop`). `says`
+  on the exit's pin is the line he gets when he runs into it. Add the join and the wall is gone.
+- **Gotcha** (2026-12-31): a way that can be run from end to end may still be one he can't get onto. The Floating Market's boats lay 2.5 m under
+  their bridge and every check passed. The check now asks that every open way can be walked to from a road in, at its own height.
+- **Gotcha** (2026-12-31): a railing can be drawn where it isn't felt. No check sees that, so look at a picture of every place where one way opens off a bridge.
 - **Gotcha** (2026-12-31): the lap rule pulls every district towards an oval. A road that crosses itself, folds back or hangs off one long street passes it too.
 
 ## Read what the user has drawn

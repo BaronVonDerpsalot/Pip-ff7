@@ -214,6 +214,8 @@ func _build_lamps() -> void:
 				var y := lerpf(w["y"][i - 1], w["y"][i], t)
 				for side: float in [-1.0, 1.0]:
 					var p := mid + (line[i] - line[i - 1]).normalized().orthogonal() * (float(w["w"]) * 0.5 + 0.05) * side
+					if ground.ways.any(func(o: Dictionary) -> bool: return o != w and ground.deck(o, p, 0.5) > -INF):
+						continue   # never in the mouth of another way
 					posts.append(Transform3D(Basis.from_scale(Vector3(0.16, 3.4, 0.16)), Vector3(p.x, y + 1.7, p.y)))
 					lights.append(Transform3D(Basis.from_scale(Vector3.ONE * 0.6), Vector3(p.x, y + 3.6, p.y)))
 				next += float(d["lamps"])
@@ -295,6 +297,7 @@ func _check(only := "") -> void:
 			await _check_tide(t)
 	if part.call("land"):
 		await _check_land()
+		_check_stops()
 		await _check_pushes()
 	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
 	get_tree().quit(1 if _bad > 0 else 0)
@@ -325,13 +328,17 @@ func _check_tide(tide: String) -> void:
 	for s in ground.spaces:
 		spots[s["name"]] = (s["box"] as Rect2).get_center()
 	var left: Array = spots.keys()
+	var unreached := ground.ways.filter(func(w: Dictionary) -> bool: return ground.is_open(w))
 	var words := PackedStringArray()
 	for p in ground.pins:   # from the start, and then from any road in that can't be walked to from there at this tide
 		if p["kind"] != "exit" or (p["name"] not in left and p["id"] != ground.data["start"]):
 			continue
+		if ground.stops.any(func(s: Dictionary) -> bool: return s["id"] == p["id"]):
+			continue   # nobody comes in by a road with something in it
 		var from := _step_in(p)
 		var f := _flood(from)
 		left.erase(p["name"])
+		unreached = unreached.filter(func(w: Dictionary) -> bool: return not _gets_to(f, w))
 		for id: String in left.duplicate():
 			var c := _close_to(f, spots[id])
 			if c.x < 0:
@@ -350,6 +357,8 @@ func _check_tide(tide: String) -> void:
 				if out["name"] in left:
 					_ok(out["kind"] != "exit" or (ground.data["walks"][tide] as Dictionary)[out["id"]] == null, "%s: %s can't be reached from %s" % [tide, out["name"], p["name"]])
 	_ok(true, "%s: %s" % [tide, ", ".join(words) if not words.is_empty() else "nowhere to go from any road in"])
+	# running a way from end to end says nothing about getting onto it: the Floating Market's boats once lay 2.5 m under their bridge
+	_ok(unreached.is_empty(), "%s: every open way can be walked to: %s" % [tide, "yes" if unreached.is_empty() else ", ".join(unreached.map(func(w: Dictionary) -> String: return "not " + String(w["name"])))])
 	var ran := 0
 	for w in ground.ways:
 		if not ground.is_open(w):
@@ -359,13 +368,47 @@ func _check_tide(tide: String) -> void:
 			line.remove_at(0)
 		while line.size() > 2 and not Rect2(Vector2.ONE, ground.size - Vector2.ONE * 2.0).has_point(line[-1]):
 			line.remove_at(line.size() - 1)
+		for i in range(line.size() - 1, -1, -1):   # a road with something in it: as far as that, and back
+			if ground.off_stop(line[i]) < TownGround.STOP_DEEP + 1.0:
+				line = line.slice(0, i) if i > line.size() / 2 else line.slice(i + 1)
 		for turn in 2:
-			put_pip(line[0], ground.stand(line[0], w["y"][0]))
+			put_pip(line[0], ground.deck(w, line[0]) + 0.3)
 			if _run_along(line, 0.8) < 0.0:
 				_ok(false, "%s: he can't run along %s%s" % [tide, w["name"], "" if turn == 0 else ", backwards"])
 			line.reverse()
 		ran += 1
 	_ok(ran > 0, "%s: he ran %d ways from end to end" % [tide, ran])
+
+
+## Running at whatever is in a road that leads nowhere gets him no further, and he says why.
+func _check_stops() -> void:
+	for s in ground.stops:
+		var mid: Vector2 = (s["a"] + s["b"]) * 0.5
+		var out := (ground.pin(s["id"]) - mid).normalized()
+		var past := 0
+		for turn: float in [0.0, 0.4, -0.4]:
+			put_pip(mid - out * 5.0, float(s["y"]) + 0.5)
+			for i in 180:
+				pip.walk(out.rotated(turn), RUN, 1.0 / 60.0)
+			past += 1 if (_here() - mid).dot(out) > -TownGround.STOP_DEEP else 0
+		_ok(past == 0, "nobody gets past what is in the way of %s: %d" % [s["id"], past])
+
+
+## Does the walk `f` get onto most of the way `w`, at the way's own height?
+func _gets_to(f: Dictionary, w: Dictionary) -> bool:
+	var line: PackedVector2Array = w["line"]
+	var on := 0
+	var of := 0
+	for i in line.size():
+		if not Rect2(Vector2.ONE, ground.size - Vector2.ONE * 2.0).has_point(line[i]):
+			continue
+		of += 1
+		for z in 2:
+			var c := Vector3i(roundi(line[i].x), roundi(line[i].y), z)
+			if (f["dist"] as Dictionary).has(c) and absf(float(f["high"][c]) - float(w["y"][i])) < 0.6:
+				on += 1
+				break
+	return on >= of * 0.6
 
 
 ## A few steps in along the road from an exit.
