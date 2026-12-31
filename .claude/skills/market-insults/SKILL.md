@@ -32,7 +32,7 @@ Draft at least three times as many as you need, then cut.
 
 Bin a line if any of these is true:
 
-- It isn't an insult. A funny observation doesn't count.
+- It isn't an insult. A funny observation doesn't count, however familiar. "You nod like you stopped listening ages ago and you're hoping it wasn't a question" got killed: it describes everybody, and hurts nobody.
 - Pip couldn't know it. He can only use what is in front of him or what he's been told.
 - It gives Pip a past he hasn't got, such as having buried somebody.
 - You can't draw it, or the picture doesn't match the person.
@@ -74,6 +74,7 @@ They are marked ✓ in the bank, sorted by stallholder. Read those as the exampl
 - "You smile like next door's dog is missing and you've had a big lunch." Understood, but not an insult.
 - "I have met barnacles who got out more." Pip can't know that.
 - "That haircut looks like you got away." Good delivery, unclear joke. The version that passed asks who did it.
+- "I turn heads, you know." "I know. I saw which way they turned." The insult is too vague. The boasts that work leave one clear, damning answer: "I bit a thief once." "How did he know?"
 - "We buried a man last week with two teeth exactly like those. Where did you get yours?" Pip hasn't buried anyone.
 - "Watching you think is like watching a cow look for the gate." He didn't understand it at all.
 
