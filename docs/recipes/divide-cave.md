@@ -31,3 +31,4 @@ The bot alone, in seconds: `godot --headless --path . -s scratch/cave/bot.gd`. P
 - (2026-12-31) `ground.stand(at, -INF)` gives the top of the cliff over the cave. Pass 0.0 as `from` for the cave's floor.
 - (2026-12-31) A one-shot `CPUParticles3D` placed after `add_child` bursts at its parent's origin. Set its position first.
 - (2026-12-31) People are only shown, and so only found by `folk.near`, within sight of the camera: a check that moves Pip calls `_follow(1.0, true)` first.
+- (2026-12-31) A hand-written unshaded shader looks flatter on the PC (Forward+) than on cloud stills, because its colours are mixed in linear light there. `dig_earth.gdshader` mixes in sRGB and converts last (`OUTPUT_IS_SRGB`).
