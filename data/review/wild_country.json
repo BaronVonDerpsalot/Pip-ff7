@@ -1,0 +1,26 @@
+{
+	"no": 308,
+	"who": "me",
+	"stop": "wilds",
+	"title": "Tidesend on one map, and the wilds between",
+	"look": [
+		"Everything you can see is really there. Head for the tower, off the road, straight over the hills. Does it feel like proper country, or a long walk in a field?",
+		"The districts are now 240 m to 1 km apart by road. Too far, not far enough, or about right?",
+		"The hills are steeper than the roads. Does Pip get up them the way you'd expect?",
+		"Walk into the Quay over its edge, not by its road. Does anything jump, stutter or not line up where the two meet?"
+	],
+	"hint": "plain grey for now, with nothing living in it",
+	"card": "THE-439",
+	"added": "2026-12-31",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			1180,
+			560
+		],
+		"heading": 2.31
+	},
+	"new": true
+}

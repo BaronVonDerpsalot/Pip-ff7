@@ -360,7 +360,7 @@ func _check(_only := "") -> void:
 	for line: PackedVector2Array in [road, side]:
 		for i in range(1, line.size() - 1):
 			for k in 8:
-				put_pip(line[i])
+				put_pip(line[i], ground.height(line[i]))   # under the bridge, not on it
 				for j in 420:
 					pip.walk(Vector2.from_angle(TAU * k / 8.0), RUN, 1.0 / 60.0)
 				n += 1
