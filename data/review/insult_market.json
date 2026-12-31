@@ -1,0 +1,21 @@
+{
+	"no": 289,
+	"who": "me",
+	"stop": "divide_tests",
+	"hint": "seven stalls along a pontoon where an insult is a compliment, first grey go, with your lines",
+	"title": "The Floating Market's insult game, a grey test",
+	"new": true,
+	"look": [
+		"Talk to Dolores, then insult your way along. Is picking the comeback that fits the boast satisfying, too easy, or a guessing game?",
+		"Stand by a boat and listen: Firefly keeps what they shout. Is collecting insults fun, or a chore?",
+		"Watch Pip from the first stall to the last. Does he go from mortified to unbearable, and is it fast enough?",
+		"Which lines made you laugh, and which died? The boasts and the chat between are new and you haven't judged them.",
+		"Fart at Mr Quillon's stall."
+	],
+	"card": "THE-428",
+	"added": "2026-12-31",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/insult_market.tscn"
+	}
+}

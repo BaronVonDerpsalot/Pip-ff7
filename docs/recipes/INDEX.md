@@ -114,5 +114,6 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | a timed course, race or tiptoe | planned: `docs/plans/recipe-candidates.md` (row 1) |
 | kart racing, or laying out Tidesend (its racetrack comes first) | `kart.md` (the test drive, the race in The Divide, and the garage and its parts), `town-map.md` ("Every district holds a lap"), then the plans: `docs/plans/kart-racing.md`, `docs/plans/tidesend-racing.md` |
 | change the Cypress Banks sneak tests (the climb, the break-in, the heist): their levels, lights, people or feel | `sneak.md` |
+| change the Floating Market's insult game: its lines, rules, stalls or feel | `insult-market.md`, and for lines the `market-insults` skill |
 
 Add a row when you add a recipe. `/pickup` and `docs/handover/TEMPLATE.md` point here.
