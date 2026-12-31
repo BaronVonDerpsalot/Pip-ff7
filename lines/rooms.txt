@@ -73,7 +73,7 @@ Pip: You'll never know which.
 Frog: Are you the DJ?
 Pip [happy]: Yes.
 (He isn't.)
-Frog: Oh, thank goodness. The band's been on since breakfast. They're having a lie-down. But if the music stops, the lamps go out. All over the village.
+Frog: Oh, thank goodness. The band's having a lie-down. But if the music stops, the lamps go out. All over the village.
 Pip [surprised]: ALL of them?
 Frog: All of them. So somebody has to keep it going from back here, until the band gets up.
 Frog: That's what the decks are for. And if the crowd gets bored, there's the microphone.
@@ -180,7 +180,7 @@ Moth: Best day of my life.
 # --- The sweet shop ---
 
 == sweets_hello
-Hedgehog: Afternoon. One cone, is it?
+Hedgehog: Afternoon. One cone, is it? It's mash. There's been no ice cream since the Mouldworks went bang.
 Pip: One cone. How many scoops?
 Hedgehog: How many would you like?
 Pip [happy]: What's the most anybody's had?

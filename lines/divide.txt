@@ -1002,7 +1002,7 @@ Firefly: It's mostly the bench.
 
 == dv_bench_again
 # Every sit after the first.
-(They sit. A long way down, the town carries on being cross, very quietly.)
+(They sit. A long way down, the town carries on, very quietly.)
 Firefly: From up here you can't hear a word of it.
 Pip [happy]: I can do a noise, if you like.
 Firefly: I'd like it enormously if you didn't.

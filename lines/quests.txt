@@ -154,7 +154,7 @@ starts: flag:bunting_asked
 about: No festival, no lamps on the road down. The wind took Mr Teeterlow's festival bunting in the night. It's across the village in six pieces, and one is up the Nutkeep Tree, which he won't climb.
 step find | flag:bunting_found:6 | Find the six pieces of bunting. Pip can't reach the one up the Nutkeep Tree alone.
 step return | flag:bunting_returned | Take it all back to Mr Teeterlow, in the Hall Square.
-done: The bunting's back, and Mr Teeterlow has not looked up once. He is very proud.
+done: The bunting's back, and Mr Teeterlow has not looked up at it once. He is very proud.
 
 == tune_the_band
 title: Tune the band

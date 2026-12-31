@@ -44,5 +44,4 @@ Code: `scripts/glossary.gd` reads the file, `scripts/glossary_panel.gd` draws it
 each time, so nothing is saved and old saves open with everything they have earned.
 
 ## Gotchas
-- **`flag:` can't read a flag with a colon in its name** (2026-12-23): `flag:beat:x` reads as "flag `beat`, 0 times" and always passes.
-  Use `beat:` and `seen:`, which only the glossary knows.
+- **Prologue scenes and cutscenes have their own checks** (2026-12-23): use `beat:` and `seen:`, which only the glossary knows.

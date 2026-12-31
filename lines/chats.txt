@@ -79,7 +79,7 @@ Pip [happy]: Did you make him a jumper?
 Tamsin: I did. He put it on, and now it's a net.
 
 == tamsin_plume_5
-Pip [happy]: Who's the scarf for? Have you found out yet?
+Pip [happy]: Has anybody tried the scarf on?
 Tamsin: A heron tried it on this morning. It went round him twice, and we had to go and find the other end.
 
 == organ_steward_1

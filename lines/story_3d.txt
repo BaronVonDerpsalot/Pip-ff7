@@ -206,6 +206,7 @@ case: flag:visitors_asked | wk_mistle_waiting res://lines/wickwater.txt
 case: ch:wk_visitors | wk_mistle_visitors res://lines/wickwater.txt | visitors_asked
 case: flag:flannel_given | lm_mistle_dry_again res://lines/lantern_market.txt
 talk: wk_mistle_hello res://lines/wickwater.txt
+then: wk_mistle_waiting | !flag:baths_woken | wk_mistle_baths res://lines/wickwater.txt
 chats: wk_mistle_again lm_mistle_dry_again wk_mistle_after_all
 again: wk_mistle_again res://lines/wickwater.txt
 sets: mistle_met
@@ -302,14 +303,16 @@ case: flag:mothrag_stand + flag:pot_given | wk_fennick_stand_again res://lines/w
 case: flag:mothrag_stand | wk_fennick_mothrag_again res://lines/wickwater.txt
 case: flag:fennick_promised + flag:pot_given | wk_fennick_pot_again res://lines/wickwater.txt
 case: flag:wickwater_done | wk_fennick_finale res://lines/wickwater.txt | fennick_promised
+case: flag:festival_over | wk_fennick_after_festival res://lines/wickwater.txt
 case: flag:band_tuned | wk_fennick_after res://lines/wickwater.txt
 case: flag:band_asked + flag:band_parts:3 | wk_fennick_tune res://lines/wickwater.txt | band_tuned
 case: flag:band_asked | wk_fennick_waiting res://lines/wickwater.txt
 talk: wk_fennick_hello res://lines/wickwater.txt
-chats: wk_fennick_after wk_fennick_finale wk_fennick_pot_again wk_fennick_stand_again wk_fennick_mothrag_again
+chats: wk_fennick_after wk_fennick_after_festival wk_fennick_finale wk_fennick_pot_again wk_fennick_stand_again wk_fennick_mothrag_again
 sets: band_asked
 then: wk_fennick_waiting | !flag:played_stone_skimming + !flag:band_reed_found | wk_fennick_donkey res://lines/wickwater.txt
 then: wk_fennick_after | !flag:played_band_awake | wk_fennick_rehearsal res://lines/wickwater.txt
+then: wk_fennick_after_festival | !flag:played_band_awake | wk_fennick_rehearsal res://lines/wickwater.txt
 then: wk_fennick_tune | !flag:tiptoe_paid | wk_fennick_next_pots res://lines/wickwater.txt
 then: wk_fennick_tune | flag:tiptoe_paid | wk_fennick_next_festival res://lines/wickwater.txt
 on_set: band_tuned | pebbles:40
@@ -580,7 +583,7 @@ on_set: runner_caught | item:owls_letter | pebbles:20
 == npc dorrit_sump
 square: Organ Courtyard
 name: Dorrit Sump
-case: ch:wk_murk + !flag:wickwater_done | wk_dorrit_murk res://lines/wickwater.txt
+case: flag:murk_arrived + !flag:wickwater_done | wk_dorrit_murk res://lines/wickwater.txt
 case: flag:wickwater_done + flag:dorrit_met | wk_dorrit_late res://lines/wickwater.txt
 talk: wk_dorrit_hello res://lines/wickwater.txt
 chats: wk_dorrit_again wk_dorrit_late
@@ -590,7 +593,7 @@ sets: dorrit_met
 == npc wendle_brack
 square: Organ Courtyard
 name: Wendle Brack
-case: ch:wk_murk + !flag:wickwater_done | wk_wendle_murk res://lines/wickwater.txt
+case: flag:murk_arrived + !flag:wickwater_done | wk_wendle_murk res://lines/wickwater.txt
 case: flag:wickwater_done + flag:wendle_met | wk_wendle_late res://lines/wickwater.txt
 talk: wk_wendle_hello res://lines/wickwater.txt
 chats: wk_wendle_again wk_wendle_late
@@ -600,7 +603,7 @@ sets: wendle_met
 == npc tamsin_plume
 square: Organ Courtyard
 name: Tamsin Plume
-case: ch:wk_murk + !flag:wickwater_done + flag:hat_given | wk_tamsin_murk res://lines/wickwater.txt
+case: flag:murk_arrived + !flag:wickwater_done + flag:hat_given | wk_tamsin_murk res://lines/wickwater.txt
 case: flag:wickwater_done + flag:hat_given | wk_tamsin_late res://lines/wickwater.txt
 case: flag:hat_given | wk_tamsin_hat_after res://lines/wickwater.txt
 case: flag:yarn_asked + flag:yarn_found:3 | wk_tamsin_hat_reward res://lines/wickwater.txt | hat_given
@@ -614,7 +617,7 @@ on_set: hat_given | item:funky_hat
 == npc hobb_sedgeley
 square: Reed Row, Reed Row Crossing
 name: Hobb Sedgeley
-case: ch:wk_murk + !flag:wickwater_done | wk_hobb_murk res://lines/wickwater.txt
+case: flag:murk_arrived + !flag:wickwater_done | wk_hobb_murk res://lines/wickwater.txt
 case: flag:wickwater_done + flag:hobb_met | wk_hobb_late res://lines/wickwater.txt
 talk: wk_hobb_hello res://lines/wickwater.txt
 chats: wk_hobb_again wk_hobb_late
@@ -624,7 +627,7 @@ sets: hobb_met
 == npc pim_dabble
 square: Reed Row, Reed Row Crossing
 name: Pim Dabble
-case: ch:wk_murk + !flag:wickwater_done | wk_pim_murk res://lines/wickwater.txt
+case: flag:murk_arrived + !flag:wickwater_done | wk_pim_murk res://lines/wickwater.txt
 case: flag:wickwater_done + flag:pim_met | wk_pim_late res://lines/wickwater.txt
 talk: wk_pim_hello res://lines/wickwater.txt
 chats: wk_pim_again wk_pim_late
@@ -1000,14 +1003,14 @@ name: A woman in the light
 voice: A voice
 shows: 0.45 | 0.6 | 0.8 | 1.0
 sound: res://assets/audio/woman/woman_1.ogg | res://assets/audio/woman/woman_2.ogg | res://assets/audio/woman/woman_3.ogg
-here: !flag:bluebell_woman_seen
+here: flag:bluebell_wisp_3_found + !flag:bluebell_woman_seen
 talk: wk_bluebell_woman res://lines/wickwater.txt
 sets: bluebell_woman_seen
 on_set: bluebell_woman_seen | item:pressed_bluebell
 == npc fenwick_lathe
 square: Steam Baths, Bathhouse Forecourt
 name: Fenwick Lathe
-case: ch:wk_murk + !flag:wickwater_done | wk_fenwick_murk res://lines/wickwater.txt
+case: flag:murk_arrived + !flag:wickwater_done | wk_fenwick_murk res://lines/wickwater.txt
 case: flag:wickwater_done + flag:fenwick_met | wk_fenwick_late res://lines/wickwater.txt
 talk: wk_fenwick_hello res://lines/wickwater.txt
 chats: wk_fenwick_again wk_fenwick_late
@@ -1017,7 +1020,7 @@ sets: fenwick_met
 == npc barnaby_soak
 square: Steam Baths, Foot Bath Garden
 name: Barnaby Soak
-case: ch:wk_murk + !flag:wickwater_done | wk_barnaby_murk res://lines/wickwater.txt
+case: flag:murk_arrived + !flag:wickwater_done | wk_barnaby_murk res://lines/wickwater.txt
 case: flag:wickwater_done + flag:barnaby_met | wk_barnaby_late res://lines/wickwater.txt
 talk: wk_barnaby_hello res://lines/wickwater.txt
 chats: wk_barnaby_again wk_barnaby_late
@@ -1027,7 +1030,7 @@ sets: barnaby_met
 == npc tuppence_whistlewick
 square: Bandstand Green
 name: Tuppence Whistlewick
-case: ch:wk_murk + !flag:wickwater_done | wk_tuppence_murk res://lines/wickwater.txt
+case: flag:murk_arrived + !flag:wickwater_done | wk_tuppence_murk res://lines/wickwater.txt
 case: flag:wickwater_done + flag:tuppence_met | wk_tuppence_late res://lines/wickwater.txt
 talk: wk_tuppence_hello res://lines/wickwater.txt
 chats: wk_tuppence_again wk_tuppence_late
@@ -1037,7 +1040,7 @@ sets: tuppence_met
 == npc ottoline_crumb
 square: Bandstand Green, Picnic Bank
 name: Ottoline Crumb
-case: ch:wk_murk + !flag:wickwater_done | wk_ottoline_murk res://lines/wickwater.txt
+case: flag:murk_arrived + !flag:wickwater_done | wk_ottoline_murk res://lines/wickwater.txt
 case: flag:wickwater_done + flag:ottoline_met | wk_ottoline_late res://lines/wickwater.txt
 talk: wk_ottoline_hello res://lines/wickwater.txt
 chats: wk_ottoline_again wk_ottoline_late
@@ -1047,7 +1050,7 @@ sets: ottoline_met
 == npc vesper_wick
 square: Lantern Market, Lantern Row
 name: Vesper Wick
-case: ch:wk_murk + !flag:wickwater_done | wk_vesper_murk res://lines/wickwater.txt
+case: flag:murk_arrived + !flag:wickwater_done | wk_vesper_murk res://lines/wickwater.txt
 case: flag:wickwater_done + flag:vesper_met | wk_vesper_late res://lines/wickwater.txt
 talk: wk_vesper_hello res://lines/wickwater.txt
 chats: wk_vesper_again wk_vesper_late
@@ -1057,7 +1060,7 @@ sets: vesper_met
 == npc gideon_tread
 square: Lantern Market, Stair Alley
 name: Gideon Tread
-case: ch:wk_murk + !flag:wickwater_done | wk_gideon_murk res://lines/wickwater.txt
+case: flag:murk_arrived + !flag:wickwater_done | wk_gideon_murk res://lines/wickwater.txt
 case: flag:wickwater_done + flag:gideon_met | wk_gideon_late res://lines/wickwater.txt
 talk: wk_gideon_hello res://lines/wickwater.txt
 chats: wk_gideon_again wk_gideon_late

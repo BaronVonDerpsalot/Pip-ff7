@@ -41,17 +41,23 @@ There's a bit of bunting stuck to the Organ. It goes in and out when it snores. 
 
 == news_prep
 when: ch:wk_festival_prep + !ch:wk_festival_prep_done
-Fennick's band can't play. The pipes, the fiddle and the drum have each got a bit missing.
 The reeds by the lake hum when the wind blows. One of them's flat, and it's driving my husband mad.
-If you're carrying Pellicott's pots, carry them somewhere else. No, don't run! Don't RUN!
 They say the band might get to the end of their tune this year. My nan cried when I told her.
 I've brought my own chair for the festival, and my own cushion. I've been sat here since the last one.
 Is the band's drummer all right? He walked past me backwards, smiling.
 They're short of lamp posts for the festival, so they've asked me to stand on one leg and hold a lamp.
 Everybody's getting ready for the festival. I've been told to bring a dish. I've brought a dish. There's nothing in it.
-The band's fiddler has a string missing. She's humming that bit. It's the best bit.
 I've ironed my good ears for the festival. Don't touch them.
 There's a barrow race over by the bandstand. My uncle came third once. He was only crossing the road.
+
+== news_prep_band
+when: ch:wk_festival_prep + !ch:wk_festival_prep_done + !flag:band_tuned
+Fennick's band can't play. The pipes, the fiddle and the drum have each got a bit missing.
+The band's fiddler has a string missing. She's humming that bit. It's the best bit.
+
+== news_prep_pots
+when: ch:wk_festival_prep + !ch:wk_festival_prep_done + !flag:tiptoe_done
+If you're carrying Pellicott's pots, carry them somewhere else. No, don't run! Don't RUN!
 Treasurer Pellicott wants her pots moved past the Organ, in the dark. I've told her I've got a bad arm. I've told her it's both.
 
 == news_tadpoles_home
@@ -106,10 +112,10 @@ I clapped to be polite, and now the visitors won't let me stop. Hold my hands st
 My husband looked one of those visitors in the eye. He's been stirring the same cup of tea ever since.
 
 == news_murk
-when: ch:wk_murk + !ch:wk_murk_done
+when: flag:murk_arrived + !ch:wk_murk_done
 The lamps have gone out all down our street, one after another, as if somebody was counting.
 That grey sludge came over the wall. It didn't climb. It just didn't stop.
-The Organ's stopped snoring. I've lived here all my life, and it's never stopped.
+The Organ's snoring very quietly. I've lived here all my life, and it's never once been quiet.
 They keep telling me to go home, away from the sludge. I AM home. It's in the kitchen.
 It's too quiet without the music. Hum something, would you? Anything.
 Are you going TOWARDS the sludge? You are, aren't you? You daft little peach. Go on, then.

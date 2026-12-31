@@ -70,7 +70,7 @@ func _furnish() -> void:
 	_count.offset_left = 80
 	_count.offset_top = 60
 	_hud.add_child(_count)
-	spots.append({"at": COUNTER + Vector3(0, 0, 1.2), "r": 1.3, "words": "ask for an ice cream", "call": _order})
+	spots.append({"at": COUNTER + Vector3(0, 0, 1.2), "r": 1.3, "words": "ask for a cone", "call": _order})
 	spots.append({"at": Vector3(2.6, 0, -1.6), "r": 0.8, "words": "look at the jars", "call": say.bind("sweets_jars")})
 
 
