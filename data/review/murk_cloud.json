@@ -1,12 +1,24 @@
 {
 	"no": 273,
 	"who": "me",
-	"title": "The murk comes out as a purple fart cloud",
+	"title": "The swirl eyes sit in the eye now",
 	"look": [
-		"At the gate, fart at one of the cousins (or anyone briefly infected).",
-		"Does what comes out of them curl like Pip's farts, in purple? It should hang beside them and then get drawn back in."
+		"Look a cousin in the eyes at the gate, close up. Do the swirls look like part of the eye now, or still stuck on?",
+		"Step back. Can you still tell at a glance who has the murk?"
 	],
 	"card": "THE-362",
-	"added": "2026-12-29",
-	"jump": {"scene": "res://scenes/grey/tidesend.tscn", "district": "divide", "towns": {"divide": {"heard": {}}}}
+	"added": "2026-12-31",
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"towns": {
+			"divide": {
+				"heard": {}
+			}
+		}
+	},
+	"rev": 2,
+	"new": true,
+	"order": 1,
+	"hint": "the swirls are off-white, shaded and wobbly-edged instead of a flat white circle"
 }

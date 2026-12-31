@@ -740,7 +740,6 @@ func _dress(node: Node, skin_tex: Texture2D, colour: Color, line: float, inflate
 					# Drawn on the eyes themselves (pip_toon.gdshader), so they turn and squash with the head.
 					mat.set_shader_parameter("swirl", 1.0)
 					mat.set_shader_parameter("swirl_ink", swirl_colour)
-					mat.set_shader_parameter("swirl_paper", Color.WHITE)
 			mat.set_shader_parameter("inflate", inflate)
 			if body:
 				mat.set_shader_parameter("hue_turn", hue_turn)

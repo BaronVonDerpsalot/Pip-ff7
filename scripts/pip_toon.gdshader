@@ -69,16 +69,15 @@ uniform float eye_guard = 0.62;
 // the eyes). 1 = full size, 0 = none; the swirl pops out by shrinking to 0.
 uniform float swirl = 0.0;
 uniform vec3 swirl_ink : source_color = vec3(0.52, 0.16, 0.82);
-uniform vec3 swirl_paper : source_color = vec3(1.0, 1.0, 1.0);
-// How soft the swirl's edges are (0 hard, about 0.5 a haze): its bands, its rim, and where it meets the eye.
+uniform vec3 swirl_paper : source_color = vec3(0.93, 0.88, 0.85);
+// How soft the swirl's bands are (0 hard, about 0.5 a haze).
 uniform float swirl_blur = 0.22;
 // Whole turns a second, and how often the drawing updates (the line boil steps at about 8).
 uniform float swirl_turns = 1.0;
 uniform float swirl_steps = 12.0;
 uniform float swirl_windings = 1.3;
-// The swirl's width compared with the eye's, and the dark ring round its rim (a share of the radius).
+// The swirl's width compared with the eye's.
 uniform float swirl_width = 1.0;
-uniform float swirl_rim = 0.1;
 
 // Anything below this height (world units, the ground is 0) isn't drawn: Pip sinking into the marsh
 // (pip_live3d.gd's escalating idles). Far below the ground unless he's sinking.
@@ -155,7 +154,8 @@ bool on_eye() {
 
 // The spiral on an eye, if this point is on one: alpha 1 where it's drawn. The point is put flat on the
 // eye's face (seen straight on from where the eye looks), so the spiral wraps the eye like a decal.
-vec4 swirl_at(vec3 p) {
+// `under` is the paint beneath it: where that is a dark eyeball showing round the spiral, it goes violet too.
+vec4 swirl_at(vec3 p, vec3 under) {
 	for (int i = 0; i < eye_count; i++) {
 		vec3 n = normalize(eye_facing[i]);
 		vec3 d = p - eye_at[i];
@@ -165,20 +165,36 @@ vec4 swirl_at(vec3 p) {
 		vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), n));
 		vec3 up = cross(n, side);
 		vec2 q = vec2(dot(d, side), dot(d, up)) / (eye_size * 0.5 * swirl_width * max(swirl, 0.001));
-		float r = length(q);
+		q.x *= 1.08;   // an eye is a little taller than it is wide
+		float turn = atan(q.y, q.x);
+		// Its edge is drawn by hand, not with a compass, and it fades into the eye it is on.
+		float r = length(q) * (1.0 + 0.045 * sin(turn * 3.0 + 0.7 + float(i) * 2.0) + 0.03 * sin(turn * 5.0 + 2.0));
+		float ball_shows = (1.0 - smoothstep(0.26, 0.36, luma(under))) * (1.0 - smoothstep(1.9, 2.4, r));
 		if (r > 1.0) {
+			if (ball_shows > 0.0) {
+				return vec4(swirl_ink * 0.34, ball_shows * 0.85 * step(0.999, swirl));
+			}
 			continue;
 		}
 		float t = floor(TIME * swirl_steps) / swirl_steps;
-		float a = atan(q.y, q.x) / TAU;
-		float x = a * 2.0 - r * swirl_windings * 2.0 + t * swirl_turns * 2.0;
+		float a = turn / TAU;
+		float wound = pow(r, 0.8);   // the arms open out as they leave the middle
+		float x = a * 2.0 - wound * swirl_windings * 2.0 + t * swirl_turns * 2.0;
 		// A cosine wave sharpened by smoothstep: hard bands at swirl_blur 0, softer as it rises, and cheap.
 		float wave = 0.5 + 0.5 * cos(TAU * x);
-		float ink = smoothstep(0.5 - swirl_blur, 0.5 + swirl_blur, wave);
-		float b = max(swirl_blur, 0.001);
-		ink = max(ink, smoothstep(1.0 - swirl_rim - b * 0.25, 1.0 - swirl_rim + b * 0.25, r));
-		vec3 col = mix(swirl_paper, swirl_ink, ink);
-		return vec4(col, 1.0 - smoothstep(1.0 - b * 0.3, 1.0, r));
+		float ink = smoothstep(0.42 - swirl_blur, 0.42 + swirl_blur, wave);
+		ink = max(ink, 1.0 - smoothstep(0.10, 0.24, r));   // it all goes down a hole in the middle
+		// The white of an eye, not paper: round, so it darkens to its edge, and in the shade of the lid at the top.
+		float ball = smoothstep(0.35, 1.0, r);
+		float lid = smoothstep(0.05, 0.95, q.y);
+		vec3 white = swirl_paper * mix(vec3(1.0), swirl_ink * 0.75 + 0.30, clamp(ball * 0.75 + lid * 0.45, 0.0, 1.0));
+		vec3 dark = swirl_ink * (1.0 - 0.45 * ball) * mix(0.55, 1.0, smoothstep(0.0, 0.45, r));
+		vec3 col = mix(white, dark, ink);
+		// One wet glint, which stays where it is while the rest goes round.
+		float glint = 1.0 - smoothstep(0.10, 0.17, length((q - vec2(-0.30, 0.38)) * vec2(1.0, 1.25)));
+		col = mix(col, vec3(1.0, 0.97, 0.94), glint * 0.9);
+		float solid = 1.0 - smoothstep(0.80, 1.0, r);
+		return vec4(mix(swirl_ink * 0.34, col, solid), max(solid, ball_shows * 0.85 * step(0.999, swirl)));
 	}
 	return vec4(0.0);
 }
@@ -272,6 +288,7 @@ void fragment() {
 		col *= area_mode > 0 && !on_eye() ? tint_areas(tex, UV) : tex;
 	}
 	vec3 albedo_in = col;
+	vec3 lit = vec3(1.0);
 	vec3 shade_n = normalize(NORMAL);
 	if (flatten > 0.0) {
 		vec3 round_n = normalize(mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * normalize(local_pos - flat_centre));
@@ -288,6 +305,7 @@ void fragment() {
 			tone = ndl > edge_lit ? vec3(1.0) : (ndl > edge_mid ? tone_mid : tone_dark);
 		}
 		col *= tone;
+		lit = tone;
 		if (rim > 0.0) {
 			float f = pow(1.0 - clamp(dot(shade_n, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), rim_power);
 			if (rim_step > 0.0) {
@@ -310,8 +328,9 @@ void fragment() {
 		col = mix(col, glow_colour + col * 0.35, g);
 	}
 	if (swirl > 0.0 && eye_count > 0) {
-		// Unshaded, as the cards were, so the bands don't dull it.
-		vec4 sw = swirl_at(rest_pos);
+		// Half in the light the rest of him is in, so that it belongs to him and still shows in the shade.
+		vec4 sw = swirl_at(rest_pos, albedo_in);
+		sw.rgb *= mix(vec3(1.0), lit, 0.5);
 		col = mix(col, sw.rgb, sw.a);
 	}
 	if (world_y < ground_cut + wet_band) {
