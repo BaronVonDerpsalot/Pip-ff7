@@ -11,6 +11,9 @@ var strip := QuestStrip.new() ## what to do now, and what else he has taken on
 
 func setup_town(of: Node3D, id: String, named: String) -> void:
 	town = of
+	var way := TownTrail.new(of, id, self)
+	of.set("way", way)
+	of.add_child(way)
 	_pip = of.get("pip") as Node3D
 	var ways_out: Array[String] = []
 	var maps: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/joins.json"))
@@ -51,11 +54,13 @@ func _process(delta: float) -> void:
 		if _tick <= 0.0:
 			_tick = 0.35
 			view.markers = data.quest_markers()
+			var way := town.get("way") as TownTrail
+			view.trail = way.trail
+			(data as TownMapData).ferry_leg = way.ferry_leg()
 			var guide_ := (data as TownMapData)._guide()
-			if guide_ != null:
-				view.trail = guide_.trail
-				var now := guide_.lines()
-				strip.tell(now["text"], now["where"], now["others"], CORNER + MINI.y + WorldMapView.PLATE_DROP + 14.0 if view.visible else 18.0)
+			var now := {"text": "", "where": "", "others": [] as Array[String]} if guide_ == null else guide_.lines()
+			now = way.told(now)
+			strip.tell(now["text"], now["where"], now["others"], CORNER + MINI.y + WorldMapView.PLATE_DROP + 14.0 if view.visible else 18.0)
 			view.queue_redraw()
 
 

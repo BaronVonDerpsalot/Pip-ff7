@@ -37,6 +37,7 @@ var _land: StaticBody3D      ## the bare ground, where the water's rule holds
 var _eye := PhysicsShapeQueryParameters3D.new()
 var _gate: Node3D
 var _boat: AnimatableBody3D
+var way: TownTrail           ## the trail and arrow to wherever he is going, made with the map (TownMapHud)
 var _houses: PlankHouses
 var _yaw := 0.0
 var _pitch := deg_to_rad(PITCH)
