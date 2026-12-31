@@ -1,0 +1,8 @@
+{
+	"models": {
+		"bush": {"model": "bush", "prop": true, "box": [-1.04, 0.75, -0.77, 0.88], "tall": 0.98, "triangles": 336},
+		"gorse": {"model": "gorse", "prop": true, "box": [-0.67, 0.72, -0.86, 0.64], "tall": 1.26, "triangles": 740},
+		"scrub": {"model": "scrub", "prop": true, "box": [-0.25, 0.48, -0.26, 0.31], "tall": 0.7, "triangles": 174},
+		"bush_2": {"model": "bush_2", "prop": true, "box": [-0.67, 0.8, -0.97, 0.95], "tall": 0.98, "triangles": 336}
+	}
+}
