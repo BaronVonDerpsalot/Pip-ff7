@@ -72,9 +72,13 @@ them is asked for. Debug menu > Animations plays any clip on a mushroom beside P
   character out of soft shapes and photographs it from any side in seconds. Meshy (`meshy-t2.5` + `meshy-n1`, no `pose_mode`, wings
   held out, turned 20 degrees) copied it on the first try: 15 credits, plus 1 for `check_rigging` and 5 for `rig_model`. Settle the
   look first with flat drawings (`draw.py` beside it). Look at the back: Meshy put a stray purple patch there (`repaint.py`).
-- **Meshy's rig gives each hand one stiff bone; the finger bone past it moves nothing** (2026-12-31, Tad): `scratch/tad_look/grip.py` adds
-  `Fingers`, `FingerTips` and `Thumb`, and `grip.gd` photographs the hand open and closed round a bar. It worked on Tad's stubby hand, so a
-  held prop needs no second model: close the hand and put the prop on its bone. The thumb still tugs the cuff a little.
+- **Win: ask `rig_model` for `include_fingers`** (2026-12-31, the new Tad, same 5 credits): he came back with finger, toe, tail, scarf and
+  helmet-strap bones, and every shared clip still fits. Without it a hand is one stiff bone. So a held prop needs no second model:
+  `scratch/tad_look/tad_grip.gd` shuts the hands round it, `tools.py` made the spanner and mug, and `compare.tscn` photographs them.
+  The finger bones' names don't match the fingers (on Tad, `Middle` is the top one), so find the thumb's side from the bones.
+- **Win: a Flow picture with flat colour and ink lines, arms out, built first time** (2026-12-31, Tad, `meshy-t2.5` + `meshy-n1`, no `pose_mode`).
+  A finely drawn face needs a thin line in the game: Pip's own thickness covered his eyes, about a third of it was right.
+- `ready.py` needs `pip install meshoptimizer trimesh rtree scipy` in a fresh cloud container.
 - **The Windows build leaves out some creatures** (`export_presets.cfg`, `exclude_filter`): the mushrooms are on that list.
 - **The night piano's keys are still made in code** (2026-12-23): the model is the case, and the keyboard sits in it at
   `GrandPiano.MODEL_KEYS`. A different case needs those numbers again.
