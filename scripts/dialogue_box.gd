@@ -34,6 +34,9 @@ const TALK_A_LETTER := 0.045
 const THINK_MS := 500
 
 
+## Line number -> an async Callable played just before that line, with the window out of the way: a look with no words.
+var beats := {}
+
 ## The line on show in any box: {"speaker", "expression", "talking"}, or empty when no box is open. PipFace reads it.
 static var on_show := {}
 
@@ -358,8 +361,18 @@ func _next() -> void:
 	if _at >= _lines.size():
 		finished.emit()
 		queue_free()
-	else:
-		_show()
+		return
+	if beats.has(_at):
+		visible = false
+		set_process_unhandled_input(false)
+		_babble.stop()
+		on_show = {}
+		await (beats[_at] as Callable).call()
+		if not is_inside_tree():
+			return
+		visible = true
+		set_process_unhandled_input(true)
+	_show()
 
 
 func _take_choice() -> void:

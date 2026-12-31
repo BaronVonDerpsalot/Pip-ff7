@@ -211,10 +211,17 @@ func _make(path: PackedVector3Array, turn: float, clip: String, pace: float) -> 
 		body.position = path[0]
 		body.rotation.y = turn
 		add_child(body)
+		var special := _dress_stranger(body, path[0])
 		TownEffects.edge(body)
 		body.set_process(false)   # stepped from here, as often as it can be seen
 		body._process(start * 4.0)
-		folk.append({"body": body, "path": path, "at": start * (path.size() - 1), "way": 1.0, "pace": pace, "since": 0.0, "clip": clip, "on": clip, "turn": turn, "inked": true, "pos": path[0]}))
+		folk.append({"body": body, "path": path, "at": start * (path.size() - 1), "way": 1.0, "pace": pace, "since": 0.0, "clip": clip, "on": clip, "turn": turn, "inked": true, "pos": path[0]})
+		folk[-1].merge(special, true))
+
+
+## Anything a town wants on a stranger who has just been made at `_at`, and what to remember about them.
+func _dress_stranger(_body: KitCreature, _at: Vector3) -> Dictionary:
+	return {}
 
 
 ## Moves everybody. `pip`: where he stands.

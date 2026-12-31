@@ -22,6 +22,7 @@ const MOODS := {
 	&"puffed": {"jaw": 8.0, "corner": Vector3(0.035, 0.0, 0.035), "lid_low": 0.25, "brow": 0.05},
 	&"blow": {"jaw": 5.0, "corner": Vector3(-0.085, 0.03, 0.0), "brow": 0.03},
 	&"cheeky": {"jaw": 2.0, "corner": Vector3(0.03, 0.0, 0.025), "smirk": 0.045, "quirk": 0.075, "lid_up": 0.24, "lid_low": 0.35, "tilt": 7.0},
+	&"aside": {"quirk": 0.13, "lid_up": 0.12, "tilt": 13.0},   # to the player: a dead straight face, and one eyebrow
 }
 ## How fast a mood comes over him (the share of the way a second, roughly).
 const EASE := 11.0

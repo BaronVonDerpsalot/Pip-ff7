@@ -462,6 +462,7 @@ func lands() -> void:
 			await _say("dv_tad")
 		await _say("dv_tad_runway")
 		await _say("dv_tad_measure")
+		await _say("dv_tad_goodbye")
 		folk.talking = false
 		return
 	var act := func(text: String) -> void:
@@ -571,20 +572,10 @@ func _measures() -> void:
 	var act := func(text: String) -> void:
 		if text.begins_with("You're a long way"):
 			_two()
-		elif text.begins_with("On the floor! Outside"):
+		elif text == "On the floor!":
 			_on_pip()
-		elif text.begins_with("(He turns, and looks straight"):
-			folk.alone = true
-			var it := folk._pip.global_position + Vector3.UP * 0.86
-			var eye := it + Vector3(1.25, 0.04, 1.0).normalized() * 1.25
-			_cut(eye, it)
-			_turn(Vector2(eye.x, eye.z), 0.7)
-			_face.wander = false
-			_face.gaze = Vector2.ZERO
-			_face.fidgets = false
 		elif text == "On the floor.":
-			_face.wander = true
-			_face.fidgets = true
+			_back_to_it()
 			_turn(HIS_PLACE)
 			_on_tad()
 		elif text.begins_with("It's a good"):
@@ -621,7 +612,9 @@ func _measures() -> void:
 			_cut(at + Vector3(1.0, 2.7, 2.3), at + Vector3(-0.15, 0.25, -0.2))
 			_put(him(), down + Vector2(-1.15, -0.1), down, "kneel")
 			_tape_from(at + Vector3(0.0, 0.07, 0.42), at + Vector3(0.0, 0.07, -0.95), 1.6)
-	await _say("dv_tad_measure", act)
+	await _say("dv_tad_measure", act, func(box: DialogueBox) -> void:
+		var it := folk._pip.global_position + Vector3.UP * 0.86
+		box.beats[box.line_with("...Outside")] = _to_us.bind(it + Vector3(1.25, 0.04, 1.0).normalized() * 1.25, it))
 	await quest.fade(1.0, 0.5)
 	rest.pose.lie = 0.0
 	rest.pose.sit = 0.0
@@ -629,44 +622,140 @@ func _measures() -> void:
 	_face.fidgets = true
 	folk.alone = false
 	_tape.visible = false
-	quest._send_home(him())
+	await _goodbye()
+
+
+## Pip turns to the player: a dead straight face, one eyebrow up and his head on one side. `eye` is the camera, `at` his face. The words come after.
+func _to_us(eye: Vector3, at: Vector3, turns := true) -> void:
+	folk.alone = true
+	_cut(eye, at)
+	_face.wander = false
+	_face.gaze = Vector2.ZERO
+	_face.fidgets = false
+	await quest._wait(0.35)
+	if turns:
+		_turn(Vector2(eye.x, eye.z), 0.45)
+	await quest._wait(0.55)
+	_face.flash(&"aside", 60.0)
+	await quest._wait(1.1)
+
+
+## And back to the story.
+func _back_to_it() -> void:
+	_face.flash(&"neutral", 0.0)
+	_face.wander = true
+	_face.fidgets = true
+
+
+## He says where he lives, and he's off: round on the mud, away up the harbour, and back over Pip's head with a wag of his wings.
+func _goodbye() -> void:
+	_put(him(), HIS_PLACE, PIPS_PLACE)
+	_put_pip(PIPS_PLACE, HIS_PLACE)
+	_two()
+	await quest.fade(0.0, 0.5)
+	var act := func(text: String) -> void:
+		if text.begins_with("For the SHELF") or text.begins_with("Bye, Tad"):
+			_on_pip()
+			if text.begins_with("Bye"):
+				_face._pose.play(&"wave")
+		elif text.begins_with("For the shelf"):
+			_two()
+		elif text.begins_with("I live by") or text.begins_with("Goodbye"):
+			_on_tad()
+	await _say("dv_tad_goodbye", act)
+	await quest.fade(1.0, 0.35)
+	him()["gone"] = true
+	out = false
+	folk.alone = false
+	await _takes_off()
+	folk.film = []
 	folk.view = []
-	town.call("_follow", 1.0, true)
+	_turn(DivideQuest.MUD_SPOT)
 	# not left to wade: he is up on the winch house's boards, where the next thing to do is (THE-434)
 	town.call("put_pip", Vector2(DivideQuest.DECK.x, DivideQuest.DECK.z))
-	_turn(DivideQuest.MUD_SPOT)
 	town.call("_follow", 1.0, true)
-	_goes_home()
 	await quest.fade(0.0, 0.6)
 
 
-## Off he goes again while Pip gets on with it: up over the harbour mouth and round towards his boat.
-func _goes_home() -> void:
-	_no_plane()
-	_make_plane()
-	him()["gone"] = true
-	out = false
-	var way := Curve3D.new()
-	for p: Vector3 in [Vector3(99.5, 2.0, 172), Vector3(99.5, 9.0, 205), Vector3(80, 20.0, 246), Vector3(30, 28.0, 262), Vector3(-60, 34.0, 262)]:
-		way.add_point(p)
-	for i in range(1, 4):
-		var lean := (way.get_point_position(i + 1) - way.get_point_position(i - 1)) / 6.0
-		way.set_point_in(i, -lean)
-		way.set_point_out(i, lean)
-	var s := 0.0
-	var she := plane
-	while s < way.get_baked_length() - 1.0:
+const ROUND := 3.4        ## metres: how tightly she turns on the mud
+const TURNS := 3.4        ## seconds she takes over it, then
+const RUNS := 3.0         ## to get off the ground, then
+const BACK_AGAIN := 4.2   ## to come over Pip and away. Talk skips the rest
+
+## Black at the start and black at the end.
+func _takes_off() -> void:
+	_put_pip(PIPS_PLACE, Vector2(STOP.x - ROUND, STOP.z))
+	pilot.visible = true
+	plane.parked = false
+	plane.revs = TadPlane.IDLE
+	_engine.play()
+	_engine.pitch_scale = 0.5
+	_engine.volume_db = ENGINE_DB - 10.0
+	var spray := KartGame._puff(Color(0.36, 0.28, 0.21, 0.9), 40, 0.7, 0.10)
+	plane.add_child(spray)
+	spray.position = Vector3(0, 0.1, 0.6)
+	spray.emitting = false
+	var floor_y := ground.height(Vector2(STOP.x, STOP.z))
+	var him_ := _mud(PIPS_PLACE)
+	var t := 0.0
+	var waved := false
+	var over := false
+	_fly_out(0.0, floor_y)
+	quest.fade(0.0, 0.4)
+	while t < TURNS + RUNS + BACK_AGAIN:
 		var delta: float = await _frame()
-		if not is_inside_tree() or not is_instance_valid(she) or she != plane:
+		if not is_inside_tree() or plane == null:
 			return
-		s += delta * 21.0
-		var at := way.sample_baked(s)
-		var on := way.sample_baked(minf(s + 1.0, way.get_baked_length())) - at
-		she.position = at
-		she.rotation.y = atan2(on.x, on.z)
-		she.pitch = atan2(on.y, Vector2(on.x, on.z).length())
-		she.roll = -0.35 * smoothstep(30.0, 60.0, s) * (1.0 - smoothstep(110.0, 140.0, s))
+		t += delta
+		if t > 0.8 and Input.is_action_just_pressed("talk"):
+			break
+		_fly_out(t, floor_y)
+		spray.emitting = t > 0.4 and t < TURNS + RUNS * 0.7
+		if t < TURNS + RUNS:   # from behind Pip, who turns to watch
+			_turn(Vector2(plane.position.x, plane.position.z))
+			var eye := him_ + Vector3(1.9, 1.75, 3.9)
+			_film(eye, (plane.position + Vector3.UP * 1.1).lerp(him_ + Vector3.UP * 0.9, 0.35 * (1.0 - smoothstep(TURNS, TURNS + 1.0, t))), lerpf(50.0, 30.0, smoothstep(TURNS + 0.5, TURNS + RUNS, t)))
+			if t > TURNS * 0.55 and not waved:
+				waved = true
+				_face._pose.play(&"wave")
+		else:                  # and from in front of him, with her coming over the top
+			if not over:
+				over = true
+				_turn(Vector2(him_.x, him_.z - 10.0))
+				_face._pose.play(&"wave")
+				_face.flash(&"happy", 3.0)
+			_film(him_ + Vector3(1.5, 0.55, -4.2), him_ + Vector3(0.0, 2.1, 0.0), 58.0)
+	await quest.fade(1.0, 0.4)
+	_rumble_away(Vector3(-14.0, 3.0, 10.0))
 	_no_plane()
+
+
+## Where she is `t` seconds after he lets the brake off.
+func _fly_out(t: float, floor_y: float) -> void:
+	if t < TURNS:
+		var a := PI * smoothstep(0.0, 1.0, clampf(t / TURNS, 0.0, 1.0))
+		plane.position = Vector3(STOP.x - ROUND + ROUND * cos(a), floor_y + 0.03 * absf(sin(t * 11.0)), STOP.z + ROUND * sin(a))
+		plane.rotation.y = -a
+		plane.pitch = TadPlane.SIT
+		plane.revs = lerpf(TadPlane.IDLE, TadPlane.FULL * 0.6, minf(t, 1.0))
+		_engine.pitch_scale = lerpf(0.5, 0.8, t / TURNS)
+	elif t < TURNS + RUNS:
+		var s := t - TURNS
+		var up := maxf(s - RUNS * 0.55, 0.0)
+		plane.position = Vector3(STOP.x - ROUND * 2.0, floor_y + 5.5 * up * up + 0.04 * absf(sin(t * 14.0)) * (1.0 if up == 0.0 else 0.0), STOP.z - 5.5 * s * s)
+		plane.rotation.y = PI
+		plane.pitch = TadPlane.SIT * (1.0 - smoothstep(0.3, 1.2, s)) + 0.28 * smoothstep(0.0, 0.8, up)
+		plane.revs = TadPlane.FULL
+		_engine.pitch_scale = lerpf(0.8, 1.15, minf(s, 1.0))
+		_engine.volume_db = ENGINE_DB
+	else:
+		var u := (t - TURNS - RUNS) / BACK_AGAIN
+		var way := Vector3(-0.30, 0.0, 1.0).normalized()
+		plane.position = Vector3(PIPS_PLACE.x, floor_y + 4.3 + 12.0 * maxf(u - 0.35, 0.0), PIPS_PLACE.y) + way * (u - 0.35) * 64.0
+		plane.rotation.y = atan2(way.x, way.z)
+		plane.pitch = 0.22 * smoothstep(0.3, 0.6, u)
+		plane.roll = 0.5 * sin((u - 0.35) * 14.0) * smoothstep(0.35, 0.45, u) * (1.0 - smoothstep(0.85, 1.0, u))
+		_engine.pitch_scale = 1.15 - 0.3 * smoothstep(0.3, 0.5, u)
 
 
 func _make_tape() -> void:
@@ -760,13 +849,18 @@ func _whose_side() -> void:
 		n["faces"] = folk._pip
 	_put_pip(LIE_AT, LIE_AT + Vector2(0, -1))
 	var mid := _deck(MIDDLE, 1.0)
-	_cut(mid + Vector3(0.3, 0.9, -5.4), mid + Vector3(0, 0.0, 0.4))
+	_cut(mid + Vector3(0.3, 2.3, -6.2), mid + Vector3(-0.35, -0.2, 0.0))
 	await quest.fade(0.0, 0.35)
 	var it := _deck(LIE_AT)
 	var act := func(text: String) -> void:
-		if text.begins_with("You'll stay"):
-			_cut(mid + Vector3(0.3, 0.9, -5.4), mid + Vector3(0, 0.0, 0.4))
-		elif text.begins_with("I'll go in"):
+		if text.begins_with("My boats") or text.begins_with("I was just"):
+			_cousin(duke)
+		elif text.begins_with("I walked") or text.begins_with("And I've done"):
+			_cousin(lady)
+		elif text.begins_with("Then I thank") or text.begins_with("It's getting dark") or text.begins_with("I'll give him"):
+			folk.alone = false
+			_cut(mid + Vector3(0.3, 2.3, -6.2), mid + Vector3(-0.35, -0.2, 0.0))
+		elif text.begins_with("You're both") or text.begins_with("I'll go in"):
 			_on_pip(0.3)
 		elif text.begins_with("(He lies down"):
 			folk.alone = false
@@ -775,13 +869,25 @@ func _whose_side() -> void:
 			_cut(it + Vector3(1.5, 2.3, -3.6), it + Vector3(0, 0.5, -0.2))
 		elif text.begins_with("On the floor"):
 			_cut(it + Vector3(1.7, 1.1, -1.3), it + Vector3(0.1, 0.55, -0.4))
+		elif text.begins_with("...Who are"):
+			_back_to_it()
+			folk.alone = false
+			_cut(it + Vector3(1.7, 1.1, -1.3), it + Vector3(0.1, 0.55, -0.4))
 		elif text.begins_with("It's got a view"):
 			folk.alone = true
 			_cut(it + Vector3(0.4, 1.9, -6.3), it + Vector3(0.0, 1.6, 3.0))
-	await _say("dv_tad_whose_side", act)
+	await _say("dv_tad_whose_side", act, func(box: DialogueBox) -> void:
+		box.beats[box.line_with("Wherever the game")] = _to_us.bind(it + Vector3(0.12, 1.75, -0.45), it + Vector3(0.0, 0.25, -0.62), false))
+	_back_to_it()
 	for n: Dictionary in [duke, lady]:
 		n.erase("faces")
 	folk.alone = false
+
+
+## One of the cousins, saying thank you.
+func _cousin(n: Dictionary) -> void:
+	var body: Node3D = n["body"]
+	_face_of(body.position, body.rotation.y, 1.25 if n["id"] == "archduke" else 0.95, 0.35, 2.6)
 
 
 func _fetches() -> void:
@@ -861,6 +967,9 @@ func _outside() -> void:
 		if not n.has("gone") and (n["pos"] as Vector3).distance_to(pane) < 12.0:
 			n["gone"] = true
 			kept_out.append(n)
+	folk.posy.visible = false   # and so did her cart (the user, 2026-12-31)
+	var posy_there := not folk.who("posy").has("gone")
+	folk.who("posy")["gone"] = true
 	quest.fade(0.0, 1.6)
 	await quest._wait(1.8)
 	await _say("dv_tad_night_1")
@@ -870,6 +979,9 @@ func _outside() -> void:
 	folk.alone = false
 	for n in kept_out:
 		n.erase("gone")
+	folk.posy.visible = true
+	if posy_there:
+		folk.who("posy").erase("gone")
 	hut.light_window(false)
 	_lamp.visible = false
 	(town.get("pip") as Node3D).visible = true

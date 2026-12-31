@@ -290,6 +290,15 @@ func _ride() -> void:
 		await super()
 
 
+func _under_way() -> void:
+	if quest != null:
+		quest.about_susan(_boat)
+
+
+func _ride_pace(t: float) -> float:
+	return quest.ride_pace(t) if quest != null else 1.0
+
+
 func _process(delta: float) -> void:
 	super(delta)
 	if folk == null:

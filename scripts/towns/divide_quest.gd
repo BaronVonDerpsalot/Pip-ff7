@@ -388,8 +388,14 @@ func _build_fade() -> void:
 	over.add_child(_fade)
 
 
+## Is Captain Oakes' boat afloat?
+func bobbing() -> bool:
+	return _boat != null and ground.level > ground.height(Vector2(_boat.position.x, _boat.position.z)) + 0.3
+
+
 ## Puts every prop as the story has it.
 func _show() -> void:
+	folk.cuthbert_waits()
 	bag()
 	for id: String in _sticks:
 		var pulled: bool = {"drain": drained, "flood": flooded, "hold": held}[id]
@@ -566,11 +572,20 @@ func _flood() -> void:
 	_look(boat + Vector3(7.0, 3.2, 7.5), boat + Vector3(0, 0.8, 0))
 	var oakes: Dictionary = folk.who("oakes")
 	var up := func(i: int, _t: String) -> void:
-		if i == 1:
+		if i == 1 or i == 3:
 			oakes["clip"] = "wave"
 			folk._show_clip(oakes, "wave")
 			folk.alone = true
 			folk._close_on(oakes, 1.6)
+		elif i == 2:
+			folk._turn_pip(oakes["pos"])
+			folk._close_on({}, 1.2)
+			if not folk.quick:
+				(town.get("_anim") as AnimationPlayer).play(PipLoops.WAVE)
+		elif i == 4:   # she waves to her boat, and her boat bobs back
+			town.set("_gait", "")
+			folk.alone = false
+			_look(_boat.position + Vector3(5.0, 2.2, 5.5), _boat.position + Vector3(0, 0.6, 0))
 	await folk.play("dv_flood", up)
 	folk.alone = false
 	oakes["clip"] = TownFolk.STAND
@@ -1014,6 +1029,64 @@ func _duchess_comes() -> void:
 	caught(lady)
 
 
+var _susan := false      ## Dilly is on about her now
+
+## Under way for the first time, and she introduces the boat (the user, 2026-12-31: "Dilly should start the ride talking about susan and how prud he is of her").
+func about_susan(boat: Node3D) -> void:
+	if folk.heard.has("dv_dilly_susan") or ground.freed:
+		return
+	if folk.quick:
+		await folk.play("dv_dilly_susan")
+		return
+	var held: bool = folk.talking
+	folk.talking = true
+	folk.hush()
+	_susan = true
+	var dilly: Dictionary = folk.who("dilly")
+	var gate := Node3D.new()
+	add_child(gate)
+	gate.position = Vector3(117.0, 3.0, 206.0)
+	dilly["faces"] = folk._pip
+	folk._turn_pip(dilly["pos"])
+	var shot := [0]
+	_ride_along(boat, shot, gate.position)
+	await folk.play("dv_dilly_susan", func(i: int, _t: String) -> void:
+		shot[0] = 1 if i in [1, 2] else 2 if i == 6 else 0
+		if i == 2:
+			_play("res://assets/audio/rooms/creak.ogg", 1.2, 2.0)
+		elif i == 6:
+			dilly["faces"] = gate)
+	_susan = false
+	dilly.erase("faces")
+	gate.queue_free()
+	folk.film = []
+	folk.talking = held
+
+
+## The camera goes over with them: 0 both of them, 1 Pip, and 2 Dilly from behind, with the gate past her.
+func _ride_along(boat: Node3D, shot: Array, gate: Vector3) -> void:
+	while _susan and is_inside_tree():
+		var on := Transform3D(Basis(Vector3.UP, boat.rotation.y), boat.position)
+		var eye := on * Vector3(0.9, 1.9, 5.4)
+		var at := on * Vector3(0.7, 0.65, 0.2)
+		if shot[0] == 1:
+			var turn := folk._pip.rotation.y + 0.45
+			at = folk._pip.global_position + Vector3.UP * 0.55
+			eye = at + Vector3(sin(turn), 0.25, cos(turn)) * 2.3
+		elif shot[0] == 2:
+			var her: Vector3 = folk.who("dilly")["pos"]
+			var out := (gate - her).normalized()
+			at = her + Vector3.UP * 0.7 + out * 2.0
+			eye = her - out * 2.4 + out.cross(Vector3.UP) * 0.9 + Vector3.UP * 1.5
+		folk.film = [Transform3D(Basis.IDENTITY, eye).looking_at(at, Vector3.UP), 48.0]
+		await get_tree().process_frame
+
+
+## She doesn't hurry while she is talking, and they never get to `most` of the way before she has finished.
+func ride_pace(t: float, most := 0.8) -> float:
+	return clampf((most - t) * 6.0, 0.0, 0.55) if _susan else 1.0
+
+
 ## Halfway over, the rope goes slack.
 func dilly_owns_up() -> void:
 	folk.talking = true
@@ -1024,9 +1097,10 @@ func dilly_owns_up() -> void:
 	folk.view = []
 	await town.call("_board_ferry", back)
 	var boat: Node3D = town.get("_boat")
+	about_susan(boat)
 	var t := 0.0
-	while t < 0.45 and is_inside_tree():
-		t = 0.45 if folk.quick else t + get_physics_process_delta_time() * 7.0 / line[0].distance_to(line[-1])
+	while (t < 0.45 or _susan) and is_inside_tree():
+		t = 0.45 if folk.quick else minf(0.45, t + get_physics_process_delta_time() * 7.0 * ride_pace(t, 0.45) / line[0].distance_to(line[-1]))
 		town.call("_moor", 1.0 - t if back else t)
 		pip.walk(Vector2.ZERO, 0.0, 1.0 / 60.0)
 		await get_tree().physics_frame
@@ -1163,9 +1237,9 @@ func check(ok: Callable) -> void:
 				lost.append("%s left it %s" % [what, ground.tide])
 		ok.call(done and ground.freed and lost.is_empty(), "order %d: the bridge comes down. %s" % [k + 1, ", ".join(lost)])
 		var once: Array[String] = ["dv_nettle_fart", "dv_mudges_reel", "dv_dilly_own_up", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_down", "dv_gate_cousins",
-				"dv_tad", "dv_tad_flypast", "dv_tad_runway", "dv_tad_measure", "dv_tad_whose_side", "dv_tad_fetches", "dv_tad_bed", "dv_tad_night_1", "dv_morning_after"]
+				"dv_dilly_susan", "dv_tad", "dv_tad_flypast", "dv_tad_runway", "dv_tad_measure", "dv_tad_goodbye", "dv_tad_whose_side", "dv_tad_fetches", "dv_tad_bed", "dv_tad_night_1", "dv_morning_after"]
 		ok.call(once.all(func(id: String) -> bool: return folk.said.count(id) == 1 or (id == "dv_gate_murk" and folk.said.has(id))), "order %d: each scene plays once" % [k + 1])
-		var day: Array[String] = ["dv_tad_runway", "dv_tad_measure", "dv_gate_cousins", "dv_tad_whose_side", "dv_tad_fetches", "dv_tad_bed", "dv_tad_night_1", "dv_morning_after"]
+		var day: Array[String] = ["dv_tad_runway", "dv_tad_measure", "dv_tad_goodbye", "dv_gate_cousins", "dv_tad_whose_side", "dv_tad_fetches", "dv_tad_bed", "dv_tad_night_1", "dv_morning_after"]
 		ok.call(range(1, day.size()).all(func(i: int) -> bool: return folk.said.find(day[i - 1]) < folk.said.find(day[i])) and not tad.evening() and morning, "order %d: Tad's day goes from the mud to the bed, and then it's morning" % [k + 1])
 		if k == 0:
 			ok.call(folk.said.find("dv_tolliver_gate") < folk.said.find("dv_duchess_caught") and folk.said.has("dv_tolliver_gate"), "the quarrel is explained before the Duchess comes out over the rod")

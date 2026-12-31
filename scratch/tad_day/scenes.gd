@@ -62,9 +62,11 @@ func garage() -> void:
 			await _wait_frames(8)
 		await _wait_frames(30); await _shot("gar_%d" % i)
 		race.building.closed.emit(); await _wait_frames(5)
+var from := 0
 func _roll(what: String, most: int) -> void:
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--every="): every = a.to_int()
+		if a.begins_with("--every="): every = a.trim_prefix("--every=").to_int()
+		if a.begins_with("--from="): from = a.trim_prefix("--from=").to_int()   # no pictures before this frame
 	var k := 0
 	var on := 0
 	var last := -1
@@ -72,7 +74,7 @@ func _roll(what: String, most: int) -> void:
 	var idle := 0
 	for f in most * 20:
 		await get_tree().process_frame
-		if f % every == every - 1:
+		if f % every == every - 1 and f >= from:
 			await _shot("%s_%03d" % [what, k]); k += 1
 		var box := get_tree().get_first_node_in_group("dialogue_box") as DialogueBox
 		if box == null or not box.is_inside_tree() or box.is_queued_for_deletion():

@@ -151,3 +151,33 @@ Neighbour: It's so quiet since the bridge came down. I've had to start arguing w
 Neighbour: Somebody said that a little fellow with big ears sorted out the gate.
 Pip [happy]: I've got big ears too!
 Firefly: Pip.
+
+# --- The mimes ------------------------------------------------------------------------------------------------------------
+# About two in every five on the Duchess's side are in stripes and a beret (DivideFolk._dress_stranger; the user, 2026-12-31). They never say a word.
+
+== dv_mime_1
+(The mime puts both hands flat on the air, and feels all the way along it.)
+Pip [happy]: I'll help you!
+(Pip puts his paws up too.)
+Pip [surprised]: Firefly! There's a WALL!
+
+== dv_mime_2
+(The mime's pulling very hard on a rope. There isn't a rope.)
+Pip [happy]: Dilly's got a rope!
+(The mime looks at him for a while, and goes on pulling.)
+
+== dv_mime_3
+Pip [happy]: Hoiiiiiii!
+(The mime opens their mouth. Nothing comes out.)
+Pip [worried]: Is it broken?
+Firefly: They're doing it on purpose, Pip.
+Pip [surprised]: On PURPOSE?
+
+== dv_mime_4
+(The mime holds out a flower. There isn't a flower.)
+(Pip has a good long smell of it, and sneezes.)
+
+== dv_mime_5
+(The mime's stuck inside a box. Nobody can see the box.)
+(Pip farts.)
+(The mime finds the way out.)
