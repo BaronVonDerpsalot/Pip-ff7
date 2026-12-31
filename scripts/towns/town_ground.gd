@@ -321,7 +321,11 @@ func _take(d: Dictionary) -> void:
 		_cut(j)
 	for rock in rocks:
 		if rock.sits:
-			rock.tall += height(_box(rock.line, 0.0).get_center())
+			var foot := -INF   # over the high side of the slope it stands on
+			for q in rock.line:
+				for k in 8:
+					foot = maxf(foot, height(q + Vector2.from_angle(k * TAU / 8.0) * TownRock.OUT))
+			rock.tall += foot
 		rock.lay()
 	for p: Dictionary in d["pins"]:
 		pins.append(p)
@@ -592,6 +596,7 @@ func _fit() -> void:
 			w["y"] = (w["ys"][1] as PackedFloat32Array).duplicate()
 			continue
 		w["y"] = _profile(w) if float(w["up"]) <= 0.0 else _raised(w)
+	for w in ways:   # once every way has its height: posts keep clear of the others
 		if float(w["up"]) > 0.0 and not w.has("posts"):
 			w["posts"] = _posts(w)
 

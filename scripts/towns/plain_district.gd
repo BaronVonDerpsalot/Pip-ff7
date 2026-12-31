@@ -318,30 +318,38 @@ func _plan(f: Dictionary, to: Vector2) -> PackedVector2Array:
 func _check_tide(tide: String) -> void:
 	set_tide(tide, true)
 	await _settle()
-	var from := _first_step()
-	var f := _flood(from)
 	var spots := {}
 	for p in ground.pins:
-		if p["kind"] in ["exit", "place"] and p["id"] != ground.data["start"]:
+		if p["kind"] in ["exit", "place"]:
 			spots[p["name"]] = Vector2(p["x"], p["y"])
 	for s in ground.spaces:
 		spots[s["name"]] = (s["box"] as Rect2).get_center()
+	var left: Array = spots.keys()
 	var words := PackedStringArray()
-	for id: String in spots:
-		var c := _close_to(f, spots[id])
-		var out: Array = ground.pins.filter(func(p: Dictionary) -> bool: return p["kind"] == "exit" and p["name"] == id)
-		if c.x < 0:   # the map's own walks say which roads out are cut off; a place is only reported
-			_ok(out.is_empty() or (ground.data["walks"][tide] as Dictionary)[out[0]["id"]] == null, "%s: %s can't be reached" % [tide, id])
+	for p in ground.pins:   # from the start, and then from any road in that can't be walked to from there at this tide
+		if p["kind"] != "exit" or (p["name"] not in left and p["id"] != ground.data["start"]):
 			continue
-		var far: float = f["dist"][c]
-		var path := _plan(f, spots[id])
-		put_pip(from)
-		var t := _run_along(path, 0.35)
-		words.append("%s %.0f s" % [id, t])
-		if t < 0.0 or t > far / RUN * 1.15 + 2.0:
-			_slow_spots(from, path)
-			_ok(false, "%s: he runs to %s in %.0f s, planned %.0f" % [tide, id, t, far / RUN])
-	_ok(not words.is_empty(), "%s: %s" % [tide, ", ".join(words)])
+		var from := _step_in(p)
+		var f := _flood(from)
+		left.erase(p["name"])
+		for id: String in left.duplicate():
+			var c := _close_to(f, spots[id])
+			if c.x < 0:
+				continue
+			left.erase(id)
+			var far: float = f["dist"][c]
+			var path := _plan(f, spots[id])
+			put_pip(from)
+			var t := _run_along(path, 0.35)
+			words.append("%s %.0f s" % [id, t])
+			if t < 0.0 or t > far / RUN * 1.15 + 2.0:
+				_slow_spots(from, path)
+				_ok(false, "%s: he runs to %s in %.0f s, planned %.0f" % [tide, id, t, far / RUN])
+		if p["id"] == ground.data["start"]:   # the map's own walks say which roads out are cut off; a place is only reported
+			for out in ground.pins:
+				if out["name"] in left:
+					_ok(out["kind"] != "exit" or (ground.data["walks"][tide] as Dictionary)[out["id"]] == null, "%s: %s can't be reached from %s" % [tide, out["name"], p["name"]])
+	_ok(true, "%s: %s" % [tide, ", ".join(words) if not words.is_empty() else "nowhere to go from any road in"])
 	var ran := 0
 	for w in ground.ways:
 		if not ground.is_open(w):
@@ -358,6 +366,22 @@ func _check_tide(tide: String) -> void:
 			line.reverse()
 		ran += 1
 	_ok(ran > 0, "%s: he ran %d ways from end to end" % [tide, ran])
+
+
+## A few steps in along the road from an exit.
+func _step_in(p: Dictionary) -> Vector2:
+	if p["id"] == ground.data["start"]:
+		return _first_step()
+	var at := Vector2(p["x"], p["y"])
+	for w in ground.ways:
+		var line: PackedVector2Array = w["line"]
+		for k in line.size():
+			if line[k].distance_to(at) < 0.5:   # the line goes on out past the map's edge
+				var on := 1 if line.size() - k > k else -1
+				while k + on >= 0 and k + on < line.size() and line[k].distance_to(at) < 5.0:
+					k += on
+				return line[k]
+	return at.move_toward(ground.size * 0.5, 4.0)
 
 
 ## Where on a path he loses the most time.

@@ -1,0 +1,53 @@
+{
+ "format": 1,
+ "id": "sunken",
+ "town": "tidesend",
+ "name": "Sunken Quarter",
+ "size": [300, 300],
+ "shapes": [
+  {"id": "s0", "layer": "mud", "name": "The sea floor", "h": 0, "smooth": false, "houses": 0, "pts": [[-40, 24], [340, 20], [340, 340], [-40, 340]]},
+  {"id": "s1", "layer": "water", "name": "The deep", "h": 0, "smooth": true, "houses": 0, "pts": [[-40, 60], [10, 70], [16, 150], [10, 230], [40, 280], [120, 290], [220, 292], [282, 262], [290, 180], [340, 170], [340, 360], [-40, 360]]},
+  {"id": "s3", "layer": "cliff", "name": "The fallen wall", "h": 9, "smooth": true, "houses": 0, "pts": [[150, 118], [190, 108], [204, 122], [190, 138], [156, 140]]},
+  {"id": "s4", "layer": "space", "name": "Old Square", "h": 0, "smooth": false, "houses": 0, "pts": [[156, 172], [196, 182], [196, 208], [160, 206]]},
+  {"id": "s5", "layer": "cliff", "name": "Reef", "h": 3, "smooth": true, "houses": 0, "pts": [[48.1, 219.6], [44.4, 232.3], [38.0, 239.4], [28.9, 235.2], [22.6, 221.3], [28.4, 209.1], [37.9, 201.0], [43.5, 205.1]], "rock": true},
+  {"id": "s6", "layer": "cliff", "name": "Fallen gatehouse", "h": 3, "smooth": true, "houses": 0, "pts": [[237.8, 94.2], [232.8, 102.0], [225.9, 103.9], [217.7, 102.2], [214.3, 96.7], [217.0, 91.0], [224.2, 86.7], [232.3, 89.4]], "rock": true},
+  {"id": "s7", "layer": "gravel", "name": "Shell drift", "h": 0, "smooth": true, "houses": 0, "pts": [[225.7, 146.9], [222.6, 152.6], [210.4, 153.5], [198.6, 151.2], [196.7, 146.2], [204.0, 140.6], [214.4, 139.3], [221.7, 141.7]]},
+  {"id": "s8", "layer": "gravel", "name": "Shell drift", "h": 0, "smooth": true, "houses": 0, "pts": [[139.4, 199.5], [133.8, 204.5], [121.9, 208.0], [107.4, 206.5], [99.6, 200.6], [109.1, 192.7], [118.9, 192.3], [133.5, 192.4]]},
+  {"id": "s9", "layer": "thicket", "name": "Kelp bed", "h": 0, "smooth": true, "houses": 0, "pts": [[182.5, 90.6], [180.3, 98.6], [165.4, 101.8], [153.8, 97.5], [147.5, 91.7], [152.3, 85.8], [167.4, 84.3], [174.3, 85.9]]},
+  {"id": "s10", "layer": "thicket", "name": "Kelp bed", "h": 0, "smooth": true, "houses": 0, "pts": [[49.1, 110.7], [48.6, 121.6], [39.7, 133.8], [34.0, 123.7], [30.9, 111.0], [34.4, 94.2], [38.9, 88.8], [48.4, 96.5]]},
+  {"id": "s11", "layer": "thicket", "name": "Kelp bed", "h": 0, "smooth": true, "houses": 0, "pts": [[193.1, 266.7], [189.0, 274.0], [169.2, 274.9], [151.5, 273.4], [146.8, 266.7], [151.2, 262.7], [165.9, 259.5], [188.5, 263.3]]},
+  {"id": "s11", "layer": "high", "name": "The cliff top", "h": 14, "smooth": true, "houses": 0, "pts": [[-40, -40], [340, -40], [340, 8], [270, 12], [200, 4], [120, 10], [40, 4], [-40, 10]], "run": 9}
+ ],
+ "ways": [
+  {"id": "w0", "name": "The Long Street", "kind": "mud path", "w": 10, "tide": "low", "houses": 0.8, "pts": [[224, 48], [180, 60], [126, 60], [86, 74], [72, 106], [92, 138], [134, 160], [180, 168], [214, 186], [216, 216], [190, 238]]},
+  {"id": "w1", "name": "Sea Wall", "kind": "street", "w": 10, "tide": "", "houses": 0.25, "pts": [[224, 48], [248, 66], [254, 112], [250, 160], [248, 204], [230, 236], [190, 238]], "side": 1, "z": [1, 3, 6, 6, 5, 2, 0.3]},
+  {"id": "w2", "name": "Tide Steps", "kind": "street", "w": 6, "tide": "", "houses": 0, "pts": [[224, 0], [222, 28], [224, 48]], "z": [14, 7, 1]},
+  {"id": "w3", "name": "Library Steps", "kind": "mud path", "w": 5, "tide": "low", "houses": 0.4, "pts": [[126, 60], [130, 84], [124, 104]]},
+  {"id": "w4", "name": "Kitchen Yard", "kind": "mud path", "w": 4.5, "tide": "low", "houses": 0.6, "pts": [[92, 138], [70, 164], [70, 194]]},
+  {"id": "w5", "name": "Garden path", "kind": "mud path", "w": 7, "tide": "low", "houses": 0, "pts": [[190, 238], [164, 240], [138, 238]]}
+ ],
+ "pins": [
+  {"id": "xStrand", "kind": "exit", "name": "Spawnbury's Strand", "x": 224, "y": 0, "z": 14},
+  {"id": "b1", "kind": "building", "name": "The glass garden", "x": 110, "y": 240, "w": 42, "d": 28, "a": 8, "fixed": true, "h": 11},
+  {"id": "b2", "kind": "building", "name": "Drowned Library", "x": 118, "y": 118, "w": 18, "d": 14, "a": 0, "fixed": true, "h": 17},
+  {"id": "b3", "kind": "building", "name": "The kitchen", "x": 68, "y": 202, "w": 11, "d": 9, "a": 0, "fixed": true},
+  {"id": "p4", "kind": "place", "name": "Culvert to the Sluice Works", "x": 266, "y": 100},
+  {"id": "r5", "kind": "boulder", "name": "Boulder", "x": 98, "y": 94, "r": 3},
+  {"id": "r6", "kind": "boulder", "name": "Boulder", "x": 146, "y": 104, "r": 2.5},
+  {"id": "r7", "kind": "boulder", "name": "Boulder", "x": 218, "y": 126, "r": 3},
+  {"id": "r8", "kind": "boulder", "name": "Boulder", "x": 124, "y": 182, "r": 3},
+  {"id": "r9", "kind": "boulder", "name": "Boulder", "x": 150, "y": 222, "r": 3},
+  {"id": "r10", "kind": "boulder", "name": "Boulder", "x": 46, "y": 160, "r": 4},
+  {"id": "r11", "kind": "boulder", "name": "Boulder", "x": 270, "y": 230, "r": 4},
+  {"id": "r12", "kind": "boulder", "name": "Boulder", "x": 92, "y": 262, "r": 3}
+ ],
+ "shots": [
+  ["1_down_the_tide_steps", 224, 10, 0, 1, "low"],
+  ["2_the_long_street", 126, 60, -1, 0.2, "low"],
+  ["3_library", 100, 140, 0.4, -1, "low"],
+  ["4_old_square", 176, 195, -0.6, 0.6, "low"],
+  ["5_sea_wall", 250, 120, -0.6, 1, "low"],
+  ["6_sea_wall_at_high", 253, 150, -1, -0.1, "high"],
+  ["7_kitchen_yard", 92, 138, -0.6, 1, "low"]
+ ]
+}

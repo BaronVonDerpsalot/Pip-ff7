@@ -6,6 +6,7 @@ extends Node3D
 ## seam both are moved, not Pip's surroundings as he sees them.
 ## It is also what a save is made on: `GameState.towns` says which district, and the place is in that district's own metres.
 ##   godot --headless --fixed-fps 60 --path . res://scenes/grey/tidesend.tscn -- --check      there and back again, PASS or FAIL
+##   ... -- --join=<n>        only the join on that row of joins.json (from 0), over it and back
 ##   ... -- --shot=<dir>      pictures of the walk over (needs a display)
 
 const JOINS := "res://data/town_maps/joins.json"
@@ -16,6 +17,7 @@ const FAR := 140.0               ## and at which it is put away again
 const NEAR_ONE := 160.0          ## the most the better tiers make of NEAR, in a district with one way out
 const UNSEEN := 45.0            ## how far from the join a fight can do without the neighbour
 const NEAR_TWO := 120.0          ## and in one with two: short of half its length, so that only one neighbour stands at a time
+const SWAP := 25.0               ## another way out must be this much nearer before the neighbour is changed for its own
 const HURRY := 14.0              ## this near the seam and still nothing there: more of each frame goes into it
 const SLICE := 6                 ## milliseconds a frame for building, and for putting away
 const HURRY_SLICE := 24
@@ -54,6 +56,9 @@ func _ready() -> void:
 	if not _probe and not _reviewing:
 		_try_out()
 	var spot := SaveGame.take_arrival(scene_file_path)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--join="):
+			asked = _maps["joins"][int(a.trim_prefix("--join="))]["a"][0]
 	here_id = String((GameState.towns.get(KEY, {}) as Dictionary).get("at", FIRST))
 	if asked != "":
 		here_id = asked
@@ -68,6 +73,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--check":
 			_check.call_deferred()
+		if a.begins_with("--join="):
+			_check_join.call_deferred(_maps["joins"][int(a.trim_prefix("--join="))])
 		if a.begins_with("--shot="):
 			_shots.call_deferred(a.trim_prefix("--shot="))
 
@@ -179,11 +186,16 @@ func _physics_process(_delta: float) -> void:
 	var pip: Vector3 = (here.get("pip") as Node3D).position
 	var at := Vector2(pip.x, pip.z)
 	var ground: TownGround = here.get("ground")
+	var nearest := {}
+	var least := _near()
+	for w: Dictionary in _ways_out(here_id):
+		var d := at.distance_to(ground.join(w["exit"])["at"])
+		if d < least:
+			least = d
+			nearest = w
 	if next == null:
-		for w: Dictionary in _ways_out(here_id):
-			if at.distance_to(ground.join(w["exit"])["at"]) < _near() and not bool(here.get("held")):
-				_begin(w)
-				return
+		if not nearest.is_empty() and not bool(here.get("held")):
+			_begin(nearest)
 		return
 	var j := ground.join(_way["exit"])
 	var in_way := TownGround.into(j, at)
@@ -192,7 +204,8 @@ func _physics_process(_delta: float) -> void:
 		if is_instance_valid(next):
 			next.set("slice", HURRY_SLICE if in_way.x > TownGround.MARGIN - HURRY and far < _near() else SLICE)
 		return
-	if far > maxf(FAR, _near() + 20.0):
+	# a district with several ways out: the one he is now clearly making for takes the place of the one behind him
+	if far > maxf(FAR, _near() + 20.0) or (far > maxf(least + SWAP, UNSEEN) and nearest.get("exit") != _way["exit"] and not bool(here.get("held"))):
 		_put_away()
 		return
 	var beyond: TownGround = next.get("ground")
@@ -417,7 +430,7 @@ func _check() -> void:
 			g = here.get("ground")
 			j = g.join(_ways_out(here_id)[0]["exit"])
 			if lap == 0 and turn == 0:   # from out of reach, so that the building is timed while he runs
-				here.call("put_pip", g.pin("xCauseway") if id == "divide" else g.size * 0.5)
+				here.call("put_pip", g.pin("xCauseway") if id == "divide" else g.size * 0.5)   # The Divide's far corner
 				await _until(func() -> bool: return next == null)
 				await _until(func() -> bool: return get_tree().get_frame() % 60 == 0)
 				start_nodes = get_tree().get_node_count()
@@ -520,6 +533,33 @@ func _check() -> void:
 	var quest: DivideQuest = here.get("quest")
 	_ok(here_id == "divide" and quest != null and quest.has_drain and quest.folk.heard.has("dv_nettle_fart"),
 			"he is back in The Divide, and it remembers the handle he had")
+	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
+	get_tree().quit(1 if _bad > 0 else 0)
+
+
+## One join: the next district is built, the grounds meet, and he runs over and back again.
+func _check_join(row: Dictionary) -> void:
+	while not bool(here.get("built")):
+		await get_tree().physics_frame
+	for ends: Array in [[row["a"], row["b"]], [row["b"], row["a"]]]:
+		var id: String = ends[0][0]
+		var g: TownGround = here.get("ground")
+		var j := g.join(ends[0][1])
+		here.call("put_pip", j["at"])
+		here.call("_follow", 1.0, true)
+		_ok(here_id == id and await _until(func() -> bool: return ready_next and next_id == ends[1][0]), "%s: %s stands beyond %s, built in %.1f s" % [id, ends[1][0], ends[0][1], building_ms / 1000.0])
+		var other: TownGround = next.get("ground")
+		var worst := 0.0
+		for k in range(-9, 10):
+			var at := (j["at"] as Vector2) + (j["out"] as Vector2) * TownGround.MARGIN + (j["along"] as Vector2) * k * 0.5
+			worst = maxf(worst, absf(g.height(at) - other.height(at - (next.get("home") as Vector2))))
+		_ok(worst < 0.05, "%s: the two grounds meet at the seam, %.2f m out at worst" % [id, worst])
+		var run := await _run(PackedVector2Array([j["at"], (j["at"] as Vector2) + (j["out"] as Vector2) * (TownGround.MARGIN + 3.0)]), 20.0)
+		_ok(run["ok"] and run["crossed"] and here_id == ends[1][0], "%s: he crosses into %s" % [id, here_id])
+		var on := (here.get("ground") as TownGround).join(ends[1][1])
+		var walk := await _run(PackedVector2Array([on["at"]]), 20.0)
+		var walker: TownWalker = here.get("pip")
+		_ok(walk["ok"] and walker.under != null, "%s: and on into it, on his feet at %.1f m" % [here_id, walker.position.y])
 	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
 	get_tree().quit(1 if _bad > 0 else 0)
 
