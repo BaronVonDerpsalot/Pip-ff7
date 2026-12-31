@@ -1,12 +1,24 @@
 {
 	"no": 268,
 	"who": "me",
-	"title": "Tad's plane has an engine now",
+	"title": "Tad's plane, louder and fading into the distance",
 	"look": [
-		"Walk in and let the arrival play through to the flypast. Does the red plane sound like a plane?",
-		"It should throb and rise as it passes and settle as it lands, with no clicking."
+		"Let the arrival play through to the flypast. Is it loud enough now?",
+		"Listen after she has gone. The rumble should go on for about 15 seconds and never cut out. Long enough?"
 	],
 	"card": "THE-362",
-	"added": "2026-12-29",
-	"jump": {"scene": "res://scenes/grey/tidesend.tscn", "district": "divide", "towns": {"divide": {"heard": {}}}}
+	"added": "2026-12-31",
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"towns": {
+			"divide": {
+				"heard": {}
+			}
+		}
+	},
+	"rev": 2,
+	"new": true,
+	"order": 1,
+	"hint": "the engine is louder and rumbles on for 15 seconds after it has gone over"
 }
