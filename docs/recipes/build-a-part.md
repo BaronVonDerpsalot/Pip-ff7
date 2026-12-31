@@ -238,7 +238,7 @@ An empty box means nobody knows yet, so don't copy that thing into a second dist
 | Fights on that road: foes he can see, sneaking past, the battle itself | 6, 8 | Good, 28 Dec |
 | The Divide's landscape: cliff, cave, waterfall, ponds, estuary | 3 | Tweak, 28 Dec: reed isles hard to find, the lookout bench can't be sat on; the rest praised. Later the same day, on the phone: all good but the talk on the bench, which should be cinematic. Good, 29 Dec |
 | Posy's cart: being called over, the shop, clothes on Pip | 5 | Good, 29 Dec |
-| Tad's voice, and his talk coming out with the story | 5 | Tweak, 29 Dec: needs a way to trigger him at his spot to judge it |
+| Tad's voice, and his talk coming out with the story | 5 | Tweak, 29 Dec: needs a way to trigger him at his spot to judge it. Good, 31 Dec: love the voice, though syllables sometimes repeat over each other |
 | The sound mix: one voice at a time, music under it | 5 | Good, 28 Dec |
 | The Divide as a whole: is it ready to copy? | 5 | No, 28 Dec (the Heron's stall blocks the bridge) |
 
