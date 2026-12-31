@@ -94,6 +94,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | go through the notes the user took while watching someone play, or change the phone companion | `companion.md` |
 | hunt visual bugs: people in tables, walking on the spot, floating, clipping, camera in walls, text over text | `visual-sweep.md` |
 | review the game for polish: what falls flat, dead stretches, unanswered presses | `game-critic.md` |
+| spend spare quota fast, or sweep for bugs, soft locks or contradictions with many helpers | `quota-sweep.md` |
 | run Godot, tests, probes or screenshots | `ci.md` ("Run them yourself"), `godot.md`, `playtest-helper.md` |
 | have a bot play the story through, or check a place can be walked to | `playthrough-bot.md` |
 | give a character a babble voice, or change one | `babble-voices.md` |
