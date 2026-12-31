@@ -6,7 +6,7 @@
 	"stop": "road",
 	"title": "Every fart is a show",
 	"look": [
-		"New: everybody talks in fights now. Pip says something before a fart, whoever it hits answers, and Pip or Firefly has a word after. Which lines land, and which should go in the bin? Is it too much talk, or not enough?",
+		"New: the blobs have gone simple. Hit by a fart they yelp and gag (\"My EYES!\", \"BLEURGH!\") and no longer make remarks. Is that daft enough? The brute and Pip talk as before: too much talk, or not enough?",
 		"Pip knows every fart in this fight, they cost nothing and the blobs last, so pick them from the Fart menu as you would in the game. The first time each one plays its whole show, up to 8 seconds; after that it's the short one.",
 		"Last time he only knew Toot in the road fights, and Toot's whole show is under 3 seconds. That's why you never saw a long one.",
 		"Each fart now has its own button combo, from two presses for Toot to ten for Compost cloud. The buttons show under the fart's name in the menu too. Press them in order, then the last one as the ring closes. Which are too easy, which are too hard?",
@@ -37,5 +37,5 @@
 			"battle_free_farts": true
 		}
 	},
-	"rev": 5
+	"rev": 6
 }

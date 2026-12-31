@@ -100,8 +100,8 @@ Pip [happy]: I always feel better after a lolly!
 
 == posy_2
 Posy: I used to sell balloons.
+Pip [happy]: What happened?
 (She looks round at her own prickles.)
-Posy: It was a short morning.
 
 == posy_3
 Pip [happy]: How many things have you got?

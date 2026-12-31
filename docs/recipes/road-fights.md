@@ -49,7 +49,7 @@ The Strand road has them (`strand_road.gd`, from its map's `clearings()`), excep
 ## What they say
 Words: `lines/fights.txt`, by cue; code: `FightTalk` (`scripts/combat/fight_talk.gd`). To add a line, add it under its cue: `Who: words`, and ` | Firefly: answer` for a reply. `Who` is Pip, Firefly, Blob, Blobling, Brute, Swirly (a freed one under a spell) or Foe (any kind).
 - A fart has `== toot` (Pip, before the ring), `== hit toot` (whoever got it), `== after toot`. Compost cloud's are by scene (`compost ballet`). The rest (`start`, `ow`, `sick`, `burst`, `waiting`...) are in the file. A new fart or scene needs all three, or `test_fight_talk` fails.
-- 66 letters at most, and it must be readable while something else is going on. Which jokes pass: `writing-taste.md` (blobs: simple reactions), `.claude/skills/market-insults/SKILL.md` and `docs/plans/voice-sheet.md`.
+- 66 letters at most, and it must be readable while something else is going on. Which jokes pass: `writing-taste.md` (blobs yelp and gag, they don't make remarks), `.claude/skills/market-insults/SKILL.md` and `docs/plans/voice-sheet.md`.
 - Nothing waits for the talk, and the ring hushes it. A fart's words go ahead of anybody else's; the rest leave 3.5 seconds between them. Nobody repeats a line until all of that cue's have been said.
 - In code: `_talk.say([cue, the next best], the foe it is about, how often, true for a fart's)`. The arrays are typed, so build the cue first: `[a] if x else [b]` is untyped and fails when it runs, not when it loads.
 - Look: `scratch/road_fights/talk.tscn` prints every line as it goes up and pictures each with `--shots=<folder>`.
