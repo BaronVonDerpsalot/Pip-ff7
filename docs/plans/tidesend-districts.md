@@ -1,6 +1,6 @@
 # Tidesend's other seven districts: what you only do there
 
-Agreed with the user on 2026-12-29 (DECISIONS). Nothing is built. Shapes: `town-map-tool.md`, "Skeletons". Quests and days:
+Agreed with the user on 2026-12-29 (DECISIONS). What you do there isn't built; the ground is, in plain grey (below). Shapes: `town-map-tool.md`, "Skeletons". Quests and days:
 `pilot-mentor.md`. One-cinematic ideas (still drafts): `district-cinematics.md`.
 
 Each district has one thing you can only do there.
@@ -14,6 +14,18 @@ Each district has one thing you can only do there.
 | Floating Market | Any day | **Haggles by insult.** It drifts with the tide, and the shop you want is always on the other boat |
 | Cypress Banks | Any day; the heist is Day 5 | **Sneaks** past a cousin's traps, up the trees |
 | Sunken Quarter | From Day 4, low tide only | **Explores quietly** |
+
+## The ground, in plain grey
+Picked by the user from drafts on 2026-12-31, with "lots of verticality in the appropriate spots" (DECISIONS). Heights are metres over the town's ordinary streets.
+
+| District | Layout | What goes up |
+|---|---|---|
+| Croaksworth's Reach | B, The Causeway | The manor and its terrace, 9 up, at the end of a lamp-lit causeway he sees from the gate ("seeing the lights off in the distance"). Both shore roads climb to it; the stair behind goes on up to 13 |
+| Bell Tower Quay | C, The Knot | Net Hill (7), a road that crosses over itself on an arch (5), Bell Steps up Rope Hill (14). The bell tower shows from everywhere |
+| Sluice Works | A, The Staircase | Locks in steps down a hill of 8, a towpath each side, catwalks across. The buildings between keep it from being seen all at once: keep that. The machinery, houses and utility buildings must be interesting to look at |
+| Floating Market | B, The Clock Hand | The town is on the shore under a bluff of 9, so every road in looks down on the boats |
+| Cypress Banks | A, The Switchbacks | 22 from the back of the manor down to the water, in zigzags, with the Crown Walk over the middle |
+| Sunken Quarter | B, The Long Street Down | In over the old breakwater (9). The sea wall (6) stays dry at every tide, over the drowned streets |
 
 ## The bell and the tide
 The tide turns by itself until Day 4. From then Christine turns it by ringing the bell, which links the whole town. The Sunken

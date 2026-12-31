@@ -1,0 +1,58 @@
+{
+ "format": 1,
+ "id": "cypress",
+ "town": "tidesend",
+ "name": "Cypress Banks",
+ "size": [290, 310],
+ "shapes": [
+  {"id": "s0", "layer": "high", "name": "The top", "h": 22, "smooth": true, "houses": 0, "pts": [[-40, 226], [60, 224], [200, 228], [260, 210], [340, 214], [340, 360], [-40, 360]], "run": 14},
+  {"id": "s1", "layer": "high", "name": "The middle", "h": 12, "smooth": true, "houses": 0, "pts": [[-40, 132], [60, 136], [180, 134], [250, 150], [340, 150], [340, 214], [260, 210], [200, 228], [60, 224], [-40, 226]], "run": 12},
+  {"id": "s2", "layer": "water", "name": "Black water", "h": 0, "smooth": true, "houses": 0, "pts": [[-40, -40], [-40, 56], [40, 60], [110, 46], [180, 54], [250, 40], [340, 52], [340, -40]]},
+  {"id": "s3", "layer": "mud", "name": "Root mud", "h": 0, "smooth": true, "houses": 0, "pts": [[20, 56], [110, 42], [190, 50], [230, 44], [226, 66], [150, 72], [60, 74]]},
+  {"id": "s4", "layer": "pond", "name": "Drip pool", "h": 7, "smooth": true, "houses": 0, "pts": [[214, 176], [232, 170], [244, 182], [232, 196], [216, 192]]},
+  {"id": "s5", "layer": "cliff", "name": "Moss crag", "h": 6, "smooth": true, "houses": 0, "pts": [[132.0, 173.2], [124.8, 180.2], [114.7, 184.0], [108.1, 181.6], [101.2, 174.0], [103.8, 169.7], [118.3, 167.3], [128.8, 168.9]], "rock": true},
+  {"id": "s6", "layer": "cliff", "name": "The Overhang", "h": 7, "smooth": true, "houses": 0, "pts": [[271.2, 236.7], [269.1, 244.7], [263.6, 246.9], [256.9, 244.1], [252.6, 236.5], [255.8, 229.1], [261.4, 225.7], [268.2, 229.0]], "rock": true},
+  {"id": "s7", "layer": "cliff", "name": "Root knuckle", "h": 3, "smooth": true, "houses": 0, "pts": [[95.4, 122.3], [90.3, 126.8], [86.0, 127.6], [77.2, 126.4], [73.9, 122.9], [76.1, 116.9], [84.5, 116.3], [94.2, 117.5]], "rock": true},
+  {"id": "s8", "layer": "gravel", "name": "Leaf litter", "h": 0, "smooth": true, "houses": 0, "pts": [[189.0, 224.0], [186.1, 227.0], [178.1, 229.3], [168.1, 227.9], [161.0, 223.5], [164.9, 220.6], [176.0, 217.4], [188.9, 220.3]]},
+  {"id": "s9", "layer": "gravel", "name": "Creek gravel", "h": 0, "smooth": true, "houses": 0, "pts": [[229.2, 72.3], [222.7, 77.9], [204.7, 78.0], [196.7, 76.3], [187.8, 71.3], [194.0, 67.0], [206.1, 65.3], [222.5, 68.1]]},
+  {"id": "s10", "layer": "thicket", "name": "Fern bank", "h": 0, "smooth": true, "houses": 0, "pts": [[192.8, 124.5], [187.7, 128.7], [171.8, 131.2], [158.0, 129.2], [154.8, 122.7], [158.8, 119.0], [175.8, 116.6], [184.4, 119.2]]},
+  {"id": "s11", "layer": "thicket", "name": "Fern bank", "h": 0, "smooth": true, "houses": 0, "pts": [[122.8, 222.1], [118.5, 225.8], [112.5, 228.7], [102.6, 226.5], [98.4, 222.9], [99.6, 216.5], [109.1, 215.1], [118.6, 216.1]]},
+  {"id": "s12", "layer": "thicket", "name": "Bog myrtle", "h": 0, "smooth": true, "houses": 0, "pts": [[279.7, 79.5], [272.0, 84.5], [267.5, 86.9], [255.3, 84.3], [255.6, 76.7], [257.0, 70.7], [267.6, 67.2], [275.4, 70.6]]}
+ ],
+ "ways": [
+  {"id": "w0", "name": "Top Terrace", "kind": "street", "w": 9, "tide": "", "houses": 0.6, "pts": [[48, 252], [100, 246], [160, 248], [212, 242], [230, 222], [208, 203], [150, 200], [92, 200]], "side": 1, "z": [22, 22, 22, 22, 20.5, 18.5, 16, 13.5]},
+  {"id": "w1", "name": "Upper Terrace", "kind": "street", "w": 9, "tide": "", "houses": 0.6, "pts": [[92, 200], [56, 192], [44, 172], [62, 154], [110, 150], [166, 152], [212, 150]], "side": -1, "z": [13.5, 12, 11, 10, 9, 8, 7]},
+  {"id": "w2", "name": "Root Lane", "kind": "street", "w": 9, "tide": "", "houses": 0.6, "pts": [[212, 150], [240, 138], [244, 116], [222, 100], [160, 96], [96, 98], [40, 96]], "side": -1, "z": [7, 5, 3.5, 2, 1, 0.5, 0.5]},
+  {"id": "w3", "name": "The Long Haul", "kind": "street", "w": 9, "tide": "", "houses": 0, "pts": [[40, 96], [20, 120], [16, 172], [22, 226], [48, 252]], "z": [0.5, 3, 9, 17, 22]},
+  {"id": "w4", "name": "Halfway Cut", "kind": "street", "w": 10, "tide": "", "houses": 0, "pts": [[44, 172], [17, 176]], "z": [11, 9.6]},
+  {"id": "w5", "name": "Root Stair", "kind": "street", "w": 6, "tide": "", "houses": 0, "pts": [[48, 310], [44, 280], [48, 252]], "z": [22, 22, 22]},
+  {"id": "w6", "name": "Net Bridge", "kind": "street", "w": 5, "tide": "", "houses": 0, "pts": [[290, 112], [266, 110], [244, 116]], "z": [1, 1.5, 3.5]},
+  {"id": "w7", "name": "Crown Walk", "kind": "bridge", "w": 2.8, "tide": "", "houses": 0, "pts": [[150, 247], [134, 222], [142, 176], [130, 130], [140, 97]], "up": 6},
+  {"id": "w8", "name": "Low roots", "kind": "mud path", "w": 3.5, "tide": "low", "houses": 0, "pts": [[98, 98], [110, 62], [170, 62], [180, 97]]}
+ ],
+ "pins": [
+  {"id": "xReach", "kind": "exit", "name": "Croaksworth's Reach", "x": 48, "y": 310, "z": 22},
+  {"id": "xQuay", "kind": "exit", "name": "Bell Tower Quay", "x": 290, "y": 112, "z": 1},
+  {"id": "b2", "kind": "building", "name": "Back of the manor", "x": 160, "y": 286, "w": 66, "d": 20, "a": 0, "fixed": true, "h": 17},
+  {"id": "b3", "kind": "building", "name": "Old Frog's Porch", "x": 78, "y": 176, "w": 11, "d": 9, "a": 0, "fixed": true},
+  {"id": "b4", "kind": "building", "name": "Pie Window", "x": 200, "y": 176, "w": 8, "d": 7, "a": 0, "fixed": true},
+  {"id": "p5", "kind": "place", "name": "The geese", "x": 160, "y": 264},
+  {"id": "r6", "kind": "boulder", "name": "Boulder", "x": 150, "y": 178, "r": 3},
+  {"id": "r7", "kind": "boulder", "name": "Boulder", "x": 188, "y": 178, "r": 2.5},
+  {"id": "r8", "kind": "boulder", "name": "Boulder", "x": 70, "y": 226, "r": 3},
+  {"id": "r9", "kind": "boulder", "name": "Boulder", "x": 122, "y": 122, "r": 2.5},
+  {"id": "r10", "kind": "boulder", "name": "Boulder", "x": 206, "y": 124, "r": 3},
+  {"id": "r11", "kind": "boulder", "name": "Boulder", "x": 56, "y": 72, "r": 3},
+  {"id": "r12", "kind": "boulder", "name": "Boulder", "x": 264, "y": 160, "r": 4},
+  {"id": "r13", "kind": "boulder", "name": "Boulder", "x": 250, "y": 270, "r": 4}
+ ],
+ "shots": [
+  ["1_from_the_reach", 48, 300, 0, -1, "mid"],
+  ["2_top_terrace", 100, 246, 1, 0, "mid"],
+  ["3_off_the_edge", 208, 203, -0.2, -1, "mid"],
+  ["4_crown_walk", 142, 176, -0.2, -1, "mid"],
+  ["5_root_lane", 160, 96, 0, 1, "mid"],
+  ["6_the_long_haul", 20, 120, 0, 1, "mid"],
+  ["7_low_roots", 110, 62, 1, 0.1, "low"]
+ ]
+}

@@ -23,6 +23,12 @@ const LOOKS := {
 }
 
 const SKY: Array[String] = ["haze", "sky_low", "sky_high", "cloud_lit", "cloud_shade", "swamp_near", "swamp_far"]
+## The night sky itself is tidesend_stars.gdshaderinc (docs/recipes/night-look.md, "Tidesend's night").
+const MILKY_WAY := preload("res://assets/sky/milky_way.png")
+const MIST := Color(0.96, 0.93, 0.83)
+const MIST_NIGHT := Color(0.27, 0.32, 0.48)
+const SHOOT_WAIT := Vector2(10.0, 25.0)   ## seconds between shooting stars, at the least and the most
+const SHOOT_TWICE := 0.22                ## how often another follows at once
 ## The water's own colours by day.
 const TEA := {"tea_shallow": Color(0.60, 0.46, 0.26), "tea_deep": Color(0.27, 0.25, 0.14), "bank_shade": Color(0.35, 0.38, 0.23), "lap": Color(0.95, 0.91, 0.77)}
 
@@ -31,6 +37,11 @@ var _town: Node3D
 var _sheet := ColorRect.new()
 var _now := {}
 var _tween: Tween
+var _wait := 4.0        ## seconds till the next shooting star
+var _shoot := -1.0      ## how far the one in the sky has got; under 0 there is none
+var _shoot_secs := 1.0
+var _dressed: Material  ## the sky and the tier the stars were last told about
+var _tier := -1
 
 
 func _init(town: Node3D) -> void:
@@ -55,6 +66,7 @@ func _exit_tree() -> void:
 func turn(to: String, secs := 0.0) -> void:
 	if _tween != null:
 		_tween.kill()
+	_tip_camera(to == "night", secs)
 	look = to
 	var from := _now.duplicate()
 	if secs <= 0.0 or not is_inside_tree():
@@ -89,9 +101,97 @@ func _mix(t: float, from: Dictionary, to: Dictionary) -> void:
 			pond.set_shader_parameter(k, Color((_town.POND.get(k, TEA[k]) as Color) * how.z, 1.0))
 	for k in Look3DAtmosphere.SKY_LIGHT:   # its sky stands in for the town's own
 		(env.sky.sky_material as ShaderMaterial).set_shader_parameter(k, _now[k])
-	(env.sky.sky_material as ShaderMaterial).set_shader_parameter("stars", _now["stars"])
+	_town.set("sky_up", _now["stars"])
+	var air := _town.get("air") as Look3DAtmosphere
+	if air != null:
+		air.clear_sky = _now["stars"]
+	var dressing := _town.get("dressing") as TownDressing
+	if dressing != null and dressing.mist != null:   # it shone white under the stars
+		dressing.mist.set_shader_parameter("colour", MIST.lerp(MIST_NIGHT, _now["stars"]))
+	_tell_stars()
 	var day: Dictionary = LOOKS["day"]
 	var high: float = how.x / (day["strength"] as Vector3).x
 	TownEffects.light(Color(_now["sun"].r / day["sun"].r, _now["sun"].g / day["sun"].g, _now["sun"].b / day["sun"].b) * high)
 	for k: String in TEA:
 		water.set_shader_parameter(k, Color((TEA[k] as Color) * how.z, 1.0))
+
+
+# --- The stars ------------------------------------------------------------------------------------------------------------------------
+
+## A starry night is worth the top half of the picture, where the camera's own rest shows a strip of it. He can still turn it anywhere.
+func _tip_camera(night: bool, secs: float) -> void:
+	if night == (look == "night") or _town.get("_pitch") == null:
+		return
+	var to := deg_to_rad(_town.NIGHT_PITCH if night else _town.PITCH)
+	if not night and float(_town.get("_pitch")) >= _town.FLAT:
+		return
+	if secs <= 0.0 or not is_inside_tree():
+		_town.set("_pitch", to)
+	else:
+		create_tween().tween_property(_town, "_pitch", to, minf(secs, 4.0)).set_trans(Tween.TRANS_SINE).set_delay(0.0 if not night else maxf(secs - 4.0, 0.0))
+
+
+## Everything that has the night sky in it: the dome, and the water that mirrors it.
+func _sky_paints() -> Array[ShaderMaterial]:
+	var out: Array[ShaderMaterial] = [(_town.get_child(1) as WorldEnvironment).environment.sky.sky_material as ShaderMaterial]
+	out.append((_town.get("_water") as MeshInstance3D).material_override as ShaderMaterial)
+	var pond := _town.get("_pond_paint") as ShaderMaterial
+	if pond != null:
+		out.append(pond)
+	return out
+
+
+func _tell_stars() -> void:
+	var paints := _sky_paints()
+	_dressed = paints[0]
+	_tier = Quality.current()
+	for m in paints:
+		var dome := m == paints[0]
+		m.set_shader_parameter("stars", _now["stars"])
+		m.set_shader_parameter("milky_way", MILKY_WAY)
+		m.set_shader_parameter("star_depth", 1.0 if _tier > (Quality.Tier.LOW if dome else Quality.Tier.MEDIUM) else 0.0)
+		if not dome:
+			m.set_shader_parameter("star_mirror", 1.0 if _tier > Quality.Tier.LOW else 0.0)
+
+
+func _process(delta: float) -> void:
+	if _now["stars"] <= 0.0:
+		return
+	var env := (_town.get_child(1) as WorldEnvironment).environment
+	if env.sky.sky_material != _dressed or Quality.current() != _tier:   # Look3DAtmosphere came after, or he changed the quality
+		_tell_stars()
+	if _shoot >= 0.0:
+		_shoot += delta / _shoot_secs
+		if _shoot >= 1.0:
+			_shoot = -1.0
+			_wait = randf_range(0.2, 0.7) if randf() < SHOOT_TWICE else randf_range(SHOOT_WAIT.x, SHOOT_WAIT.y)
+		for m in _sky_paints():
+			m.set_shader_parameter("shoot", _shoot)
+	elif _now["stars"] > 0.8:
+		_wait -= delta
+		if _wait <= 0.0:
+			shoot()
+
+
+## A shooting star, somewhere the camera is looking: most would be behind him otherwise.
+func shoot() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var ahead := -cam.global_basis.z
+	var top := clampf(asin(clampf(ahead.y, -1.0, 1.0)) + deg_to_rad(cam.fov * 0.5), deg_to_rad(11.0), deg_to_rad(65.0))
+	var high := top * randf_range(0.7, 0.98)
+	var way := (1.0 if randf() < 0.5 else -1.0) * randf_range(0.16, 0.42)
+	var turn := atan2(ahead.x, ahead.z) - way * 0.5 + randf_range(-0.4, 0.4)
+	var from := _toward(turn, high)
+	var to := _toward(turn + way, high * randf_range(0.35, 0.75))
+	_shoot = 0.0
+	_shoot_secs = randf_range(0.7, 1.2)
+	for m in _sky_paints():
+		m.set_shader_parameter("shoot_from", from)
+		m.set_shader_parameter("shoot_to", to)
+		m.set_shader_parameter("shoot", 0.0)
+
+
+static func _toward(turn: float, high: float) -> Vector3:
+	return Vector3(sin(turn) * cos(high), sin(high), cos(turn) * cos(high))

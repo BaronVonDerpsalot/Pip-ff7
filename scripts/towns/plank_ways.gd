@@ -203,7 +203,7 @@ func rail_walls(w: Dictionary) -> PackedVector3Array:
 			var here := _along(w, s)
 			var p := (here["p"] as Vector2) + (here["side"] as Vector2) * side * half
 			var foot := Vector3(p.x, float(here["y"]), p.y)
-			if _gap(p) or ground.space_at(p) >= 0 or ground.ways.any(func(o: Dictionary) -> bool: return o["id"] != w["id"] and o["kind"] != "ferry" and ground.deck(o, p, -0.1) > -INF and absf(ground.deck(o, p, -0.1) - foot.y) < 1.0):
+			if _gap(p) or ground.space_at(p) >= 0 or (ground.graded and float(w["up"]) <= 0.0 and ground.firm(p + (here["side"] as Vector2) * side * 0.6)) or ground.ways.any(func(o: Dictionary) -> bool: return o["id"] != w["id"] and o["kind"] != "ferry" and ground.deck(o, p, -0.1) > -INF and absf(ground.deck(o, p, -0.1) - foot.y) < 1.0):
 				was = Vector3.INF
 			else:
 				if was != Vector3.INF:

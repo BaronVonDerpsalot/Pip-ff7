@@ -1,0 +1,24 @@
+{
+	"no": 297,
+	"who": "me",
+	"stop": "cypress",
+	"title": "Cypress Banks, the switchbacks",
+	"new": true,
+	"look": [
+		"Run down the zigzags to the water, then back up the Long Haul. Good climb, or a slog?",
+		"Cross the Crown Walk, the high bridge over the middle. Is it high enough to make you look down?"
+	],
+	"hint": "Plain grey on purpose: judge the shape, the heights and how far it is to walk, not the looks.",
+	"card": "THE-427",
+	"added": "2026-12-31",
+	"order": 14,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "cypress",
+		"at": [
+			48,
+			300
+		],
+		"heading": 3.142
+	}
+}

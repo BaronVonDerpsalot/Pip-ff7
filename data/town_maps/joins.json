@@ -2,10 +2,27 @@
  "districts": {
   "divide": {"name": "The Divide", "scene": "res://scenes/grey/the_divide.tscn"},
   "strand_road": {"name": "The Strand road", "scene": "res://scenes/grey/strand_road.tscn"},
-  "strand": {"name": "Spawnbury's Strand", "scene": "res://scenes/grey/strand.tscn"}
+  "strand": {"name": "Spawnbury's Strand", "scene": "res://scenes/grey/strand.tscn"},
+  "reach": {"name": "Croaksworth's Reach", "scene": "res://scenes/grey/reach.tscn"},
+  "quay": {"name": "Bell Tower Quay", "scene": "res://scenes/grey/quay.tscn"},
+  "sluice": {"name": "Sluice Works", "scene": "res://scenes/grey/sluice.tscn"},
+  "market": {"name": "Floating Market", "scene": "res://scenes/grey/market.tscn"},
+  "cypress": {"name": "Cypress Banks", "scene": "res://scenes/grey/cypress.tscn"},
+  "sunken": {"name": "Sunken Quarter", "scene": "res://scenes/grey/sunken.tscn"}
  },
  "joins": [
   {"a": ["divide", "xStrand"], "b": ["strand_road", "xDivide"], "half": 5.0, "rise": 2.4, "bank": 8.0},
-  {"a": ["strand_road", "xNext"], "b": ["strand", "xDivide"], "half": 5.0, "rise": 2.4, "bank": 8.0}
+  {"a": ["strand_road", "xNext"], "b": ["strand", "xDivide"], "half": 5.0, "rise": 2.4, "bank": 8.0},
+  {"a": ["divide", "xReach"], "b": ["reach", "xDivide"], "half": 5.0, "rise": 2.4, "bank": 8.0},
+  {"a": ["divide", "xSluice"], "b": ["sluice", "xDivide"], "half": 5.0, "rise": 2.4, "bank": 8.0},
+  {"a": ["divide", "xQuay"], "b": ["quay", "xDivide"], "half": 5.0, "rise": 3.2, "bank": 8.0},
+  {"a": ["divide", "xMarket"], "b": ["market", "xDivide"], "half": 5.0, "rise": 4.5, "bank": 8.0},
+  {"a": ["strand", "xMarket"], "b": ["market", "xStrand"], "half": 5.0, "rise": 4.5, "bank": 8.0},
+  {"a": ["strand", "xSunken"], "b": ["sunken", "xStrand"], "half": 5.0, "rise": 5.0, "bank": 8.0},
+  {"a": ["reach", "xMarket"], "b": ["market", "xReach"], "half": 5.0, "rise": 4.5, "bank": 8.0},
+  {"a": ["reach", "xCypress"], "b": ["cypress", "xReach"], "half": 5.0, "rise": 17.5, "bank": 8.0},
+  {"a": ["cypress", "xQuay"], "b": ["quay", "xCypress"], "half": 5.0, "rise": 4.5, "bank": 8.0},
+  {"a": ["quay", "xSluice"], "b": ["sluice", "xQuay"], "half": 5.0, "rise": 7.0, "bank": 8.0},
+  {"a": ["quay", "xMarket"], "b": ["market", "xQuay"], "half": 5.0, "rise": 4.5, "bank": 8.0}
  ]
 }

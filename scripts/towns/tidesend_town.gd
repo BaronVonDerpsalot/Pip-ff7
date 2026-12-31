@@ -17,6 +17,7 @@ const TIDE_MARK := 0.84              ## a hand over the high tide: wood below it
 
 var dressing: TownDressing
 var grass: TownGrass
+var scatter: TownScatter            ## rocks, gravel, shrubs, if the district has a recipe for them
 var sounds: PlaceSounds
 var air: Look3DAtmosphere            ## the clear haze, the blue sky and the paper grain, always on (the user, 28 Dec 2026)
 var _paint_ground: ShaderMaterial
@@ -36,6 +37,11 @@ func _dressing_rules() -> Dictionary:
 	return {}
 
 
+## What lies about on the bare ground, as so many to a hectare: TownScatter's ingredients (docs/recipes/town-scatter.md). {} for none.
+func _scatter() -> Dictionary:
+	return {}
+
+
 ## Squares of trodden earth, by name. The others are decked with boards.
 func _earth() -> Array[String]:
 	return []
@@ -44,7 +50,15 @@ func _earth() -> Array[String]:
 func _town() -> TownGround:
 	var g := super()
 	g.earth = _earth()
+	if not _scatter().is_empty():
+		TownScatter.lay_gravel(g, _scatter())
 	return g
+
+
+## The last thing a district does in `_stand_houses`, once everything it builds has its plot.
+func _strew(kit: PlankHouses) -> void:
+	if not _scatter().is_empty():
+		scatter = TownScatter.new(ground, kit, dressing, _scatter())
 
 
 func _raise() -> void:
@@ -132,6 +146,8 @@ func _build_pip() -> void:
 
 func _housed() -> void:
 	add_child(dressing)
+	if scatter != null:
+		add_child(scatter)
 
 
 # --- The ground and what lies on it -----------------------------------------------------------------------------------------------------
@@ -286,6 +302,8 @@ func _process(delta: float) -> void:
 	if dressing != null:
 		dressing.tick(clampf(_dist - 1.2, 4.0, 14.0))
 		dressing.washing.tick(delta, pip.position)
+	if scatter != null:
+		scatter.tick(pip.position, delta)
 	if grass != null:
 		grass.tick(Vector2(pip.position.x, pip.position.z))
 

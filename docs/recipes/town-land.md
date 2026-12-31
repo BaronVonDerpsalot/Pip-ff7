@@ -2,7 +2,7 @@
 
 Ponds, an estuary, streams, cliffs and a cave you can run through. First built in The Divide (THE-377, 2026-12-28). Draw the features before the
 houses where you can (`build-a-part.md`, step 3). Code: `scripts/towns/town_ground.gd` (heights, still water), `scripts/towns/town_rock.gd` (cliffs and
-caves), `_landscape()` in `town_dressing.gd` (planting).
+caves), `_landscape()` in `town_dressing.gd` (planting). Loose rocks, gravel and shrubs: `town-scatter.md`.
 
 ## What the map file can say
 Each is an entry in `data/town_maps/<id>.json`. The map page can't draw the ones marked * yet: write them in by hand or by a script.
@@ -18,6 +18,23 @@ Each is an entry in `data/town_maps/<id>.json`. The map page can't draw the ones
 | shape on `sand` *, over the edge of the `water` | a beach (`town-map.md`, "A beach") |
 | `side` * (1 or -1) on a street | houses on that side only |
 | `late: true` * | added after the district was dressed: every tree and boat that isn't in its way stays where it stood |
+
+## Up and down
+All optional, so a map without them is as flat as it was. Heights are metres over an ordinary street.
+
+| In the map | What it does |
+|---|---|
+| `z` on a way: one height for each point as drawn | the street climbs, and the ground is cut or filled to it. A bridge with `z` leaves the ground alone |
+| `h` on a `space` | a square up on a terrace |
+| `run` on a `high` shape | metres its slope takes (18 if left out). Small is a bluff |
+| `z` on an exit | how high the road leaves the map. Set the join's `rise` in `joins.json` between the two sides' |
+| `h` on a building | how tall it is |
+
+- Keep the lap at about one in six or gentler. Pip walks up to 52 degrees and steps 0.45 m.
+- Where two ways meet, give both the same height there, or there is a step nobody can climb.
+- To pass under a way it needs `up`, not `z`: only a raised way counts as a roof as well as a floor.
+- A path over the mud needs a `mud` shape under it, or it lies on the deep bed under water.
+- A bridge beside dry ground cuts the ground dead at its edge. Where nothing is under it, make it a street.
 
 ## Adding some to a district that is already built
 1. Draw drafts over a picture of the game from above, and measure them against what must survive: `scratch/divide_land/` (`above.gd`, `check.py`).

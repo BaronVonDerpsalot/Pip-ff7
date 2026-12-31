@@ -13,6 +13,8 @@ uniform vec3 grass_pale : source_color = vec3(0.50, 0.55, 0.34);
 uniform vec3 grass_dry : source_color = vec3(0.63, 0.61, 0.39);
 uniform vec3 lane_deep : source_color = vec3(0.56, 0.47, 0.36);
 uniform vec3 lane_pale : source_color = vec3(0.75, 0.67, 0.53);
+uniform vec3 stone_deep : source_color = vec3(0.47, 0.43, 0.37);
+uniform vec3 stone_pale : source_color = vec3(0.74, 0.69, 0.59);
 uniform vec3 mud : source_color = vec3(0.31, 0.24, 0.18);
 uniform vec3 mud_pale : source_color = vec3(0.43, 0.35, 0.26);
 uniform vec3 weed : source_color = vec3(0.27, 0.31, 0.15);
@@ -25,6 +27,25 @@ uniform float lamp_gain = 1.0;
 
 varying vec3 world;
 varying float up;
+
+// Gravel, near by: loose round stones, x how light the one here is and y how far in from its edge (below 0 is the dirt between them).
+vec2 stones(vec2 p) {
+	vec2 cell = floor(p);
+	vec2 in_cell = fract(p);
+	vec2 best = vec2(0.5, -1.0);
+	for (int x = -1; x <= 1; x++) {
+		for (int y = -1; y <= 1; y++) {
+			vec2 at = vec2(float(x), float(y));
+			vec2 h = fract(sin(vec2(dot(cell + at, vec2(127.1, 311.7)), dot(cell + at, vec2(269.5, 183.3)))) * 43758.5);
+			vec2 off = at + 0.2 + h * 0.6 - in_cell;
+			float turn = h.y * 6.28;
+			off = vec2(off.x * cos(turn) - off.y * sin(turn), (off.x * sin(turn) + off.y * cos(turn)) * 1.35);   // longer than it is wide
+			float in_stone = mix(0.30, 0.62, h.x * h.y + 0.25 * h.y) - length(off);
+			best = in_stone > best.y ? vec2(fract(h.x * 7.0), in_stone) : best;
+		}
+	}
+	return best;
+}
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - vec3(home.x, 0.0, home.y);
@@ -60,6 +81,20 @@ void fragment() {
 	float grazing = pow(1.0 - clamp(to_eye.y, 0.0, 1.0), 3.0);
 	bank = mix(bank, shine, grazing * 0.45 * smoothstep(0.45, 0.7, blot) * (1.0 - smoothstep(0.1, 0.5, h)));   // pools left on the mud
 	c = mix(bank, c, smoothstep(high_tide + 0.30, high_tide + 0.42, h));
+
+	float in_gravel = UV.y - 2.0 + (brush - 0.5) * 1.6 + (blot - 0.5) * 1.2;
+	if (UV.y > 0.0 && in_gravel > -0.25) {
+		float far = smoothstep(9.0, 22.0, length(VIEW));   // too small to draw from there: their average
+		vec3 dirt = mix(lane_deep, stone_deep, 0.5) * 0.86;
+		vec3 stone = mix(dirt, mix(stone_deep, stone_pale, 0.45 + (mix_up - 0.5) * 0.8), 0.72);
+		if (far < 1.0) {
+			vec2 st = stones(world.xz * 6.5);
+			vec3 near_by = mix(stone_deep, stone_pale, 0.2 + floor(st.x * 4.0) * 0.2) * mix(0.80, 1.0, smoothstep(0.02, 0.10, st.y));
+			stone = mix(mix(dirt, near_by, smoothstep(-0.02, 0.03, st.y)), stone, far);
+		}
+		stone *= 1.0 - 0.25 * wet;
+		c = mix(c, stone, smoothstep(-0.05, 0.08, in_gravel) * (1.0 - smoothstep(-0.2, 0.0, in_lane)));
+	}
 
 	ALBEDO = c * mix(0.72, 1.0, smoothstep(0.35, 0.8, up));
 	ROUGHNESS = 1.0;

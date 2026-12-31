@@ -1,0 +1,24 @@
+{
+	"no": 298,
+	"who": "me",
+	"stop": "sunken",
+	"title": "Sunken Quarter, over the breakwater",
+	"new": true,
+	"look": [
+		"Look down over the town at high tide, then turn it to low with Talk and go down. Is that a good way to arrive?",
+		"Walk the old sea wall, the high road on the left. Does being above the drowned streets add something?"
+	],
+	"hint": "Plain grey on purpose: judge the shape, the heights and how far it is to walk, not the looks.",
+	"card": "THE-427",
+	"added": "2026-12-31",
+	"order": 15,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "sunken",
+		"at": [
+			224,
+			6
+		],
+		"heading": 0.0
+	}
+}

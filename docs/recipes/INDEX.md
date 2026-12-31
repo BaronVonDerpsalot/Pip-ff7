@@ -22,7 +22,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | make or change Pip's LoRA training set | `pip-lora.md` |
 | find a bone, axis or weight limit on Pip's rig | `pip-rig.md` (work on a copy) |
 | change or retune the murk fight (nine to keep awake before the push) | `murk-fight.md` |
-| change how the village looks after dark (windows, lamp halos, stars, moon), or add a house model | `night-look.md` |
+| change how the village looks after dark (windows, lamp halos, stars, moon), add a house model, or change Tidesend's night sky | `night-look.md` |
 | change the piano scene after the finale, its song or its notes | `night-piano.md` |
 | polish a cinematic (camera marks, painted stills, crossfade) | `cinematic-polish.md` |
 | change the ending, the album or the credits roll, or where it plays | `ending.md` |
@@ -62,6 +62,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | make new 3D models, slim one, put them in the town, or add shared animations | `new-models.md` |
 | give a Tidesend district its look (ground, water, trees, washing, lanterns, haze, landmark) | `tidesend-look.md` |
 | put ponds, streams, an estuary, cliffs or a cave into a Tidesend district | `town-land.md` |
+| strew rocks, boulders, gravel, shrubs or driftwood over a Tidesend district | `town-scatter.md` |
 | join two Tidesend districts, change what is remembered there, or add a district to the walk | `district-joins.md` |
 | dress a road between two Tidesend districts (trees, signs, things left about) | `road-dressing.md` |
 | put foes on a road between districts, or open a battle on top of a town | `road-fights.md` |

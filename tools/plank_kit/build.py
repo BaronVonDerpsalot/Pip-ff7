@@ -10,6 +10,7 @@ Needs `pip install bpy pillow` (Python 3.13), or run it inside Blender: blender 
   python3 tools/plank_kit/build.py tad                       Tad Fairweather's plane and home, into assets/houses/tad/ (they wear the town's picture)
   python3 tools/plank_kit/build.py posy                      Posy Pockett's cart and what she sells, into assets/houses/posy/ (they wear the town's picture)
   python3 tools/plank_kit/build.py road                      what stands along a road between two districts, into assets/houses/road/, with a kit.json of their own
+  python3 tools/plank_kit/build.py scatter                   what grows wild on a town's bare ground, into assets/houses/scatter/, with a kit.json of their own
   python3 tools/plank_kit/build.py tenements                 the tenement in eight sizes, into assets/houses/tenement_test/
   python3 tools/plank_kit/build.py tenement --out=/tmp/k --floors=5 --doors=10
 
@@ -23,7 +24,7 @@ except ImportError:
     bpy = None                                     # only `doors` can do without it
 from mathutils import Vector
 
-import atlas, houses, models, parts, posy, road, tad, waterside
+import atlas, houses, models, parts, posy, road, scatter, tad, waterside
 
 # the street's houses: file name -> model and settings
 STREET = {
@@ -255,6 +256,8 @@ def main():
         return things(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/posy"))), posy.POSY)
     if names == ["road"]:
         return things(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/road"))), road.ROAD, True)
+    if names == ["scatter"]:
+        return things(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/scatter"))), scatter.SCATTER, True)
     out = os.path.abspath(opt.get("out", "/tmp/plank_kit"))
     os.makedirs(out, exist_ok=True)
     picture = atlas.paint(os.path.join(out, "plank_kit.png"))

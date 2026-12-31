@@ -1,0 +1,25 @@
+{
+	"no": 295,
+	"who": "me",
+	"stop": "sluice",
+	"title": "Sluice Works, the staircase",
+	"new": true,
+	"look": [
+		"Climb a towpath beside the locks. Does it feel like a staircase of water?",
+		"Cross the catwalks. High enough to be fun?",
+		"You liked not seeing everything at once. Is that still true now it's on a hill?"
+	],
+	"hint": "Plain grey on purpose: judge the shape, the heights and how far it is to walk, not the looks.",
+	"card": "THE-427",
+	"added": "2026-12-31",
+	"order": 12,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "sluice",
+		"at": [
+			112,
+			288
+		],
+		"heading": 3.142
+	}
+}

@@ -17,6 +17,7 @@ const DARK := Color("5b5560")
 
 var name := ""
 var tall := 0.0              ## the height its top stands at
+var sits := false            ## `tall` is over the ground it stands on, not over the middle tide
 var line: PackedVector2Array ## its top edge as drawn
 var cave := {}               ## {line, w, tall, at, floor}
 var brook := {}              ## {line, w, to}: what runs over the top and down
@@ -35,6 +36,7 @@ func _init(town: TownGround, d: Dictionary) -> void:
 	_town = weakref(town)
 	name = d["name"]
 	tall = d["h"]
+	sits = d.get("rock", false)
 	line = town._points(d["line"])
 	if Geometry2D.is_polygon_clockwise(line):
 		line.reverse()
