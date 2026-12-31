@@ -38,6 +38,7 @@
   <ItemGroup>
     <Content Include="Assets\*.png" />
     <Content Include="web\probe.html" />
+    <Content Include="web\watch.js" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETCore.UniversalWindowsPlatform"><Version>6.2.14</Version></PackageReference>

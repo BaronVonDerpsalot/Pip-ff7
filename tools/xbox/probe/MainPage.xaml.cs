@@ -34,6 +34,8 @@ namespace PipProbe
             await Web.EnsureCoreWebView2Async();
             var core = Web.CoreWebView2;
             core.SetVirtualHostNameToFolderMapping("probe.example", "web", CoreWebView2HostResourceAccessKind.Deny);
+            var watch = await (await Windows.ApplicationModel.Package.Current.InstalledLocation.GetFolderAsync("web")).GetFileAsync("watch.js");
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(await FileIO.ReadTextAsync(watch));
             core.WebMessageReceived += (s, e) => Show(e.TryGetWebMessageAsString());
             core.ProcessFailed += (s, e) => Show(string.Format("{0}. The browser part died: {1}, {2}",
                 saved.Values["last"] as string ?? "Nothing reported yet", e.ProcessFailedKind, e.Reason));
