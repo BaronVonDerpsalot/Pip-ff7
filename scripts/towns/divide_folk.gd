@@ -11,6 +11,7 @@ const STREET := "res://lines/divide_street.txt"
 const DOORS := "res://lines/divide_doors.txt"
 const PASSING := "res://lines/divide_passing.txt"
 const STRANGERS := 30
+const WORKERS := 14                      ## of those, how many have a job to be getting on with (TownWork)
 const EMPTY := "divide_empty"            ## the flag for "the harbour has been drained", and
 const FULL := "divide_full"              ## for "it has filled again", which both go by before the bridge is down
 ## Talk about the mud on the west bank, or the flood on the east, that stops being so when the water moves.
@@ -89,7 +90,7 @@ func _ready() -> void:
 	await town.call("_breath")
 	var long_ones := (town.get("_houses") as PlankHouses).climbs.filter(func(c: Dictionary) -> bool: return c["model"] == "longhouse")
 	add_upstairs(long_ones, 2)
-	add(STRANGERS)
+	add(STRANGERS - set_to_work(WORKERS))
 	settled = true
 
 
@@ -1214,6 +1215,7 @@ func check(ok: Callable, reached: Dictionary) -> void:
 	_pip.position = stood
 	view = []
 	ok.call(tries > 100 and blind.is_empty(), "the camera finds a clear view of every talk, from every side: %d tried. Blocked: %s" % [tries, blind])
+	work.check(ok)
 	# a morning of coming and going
 	var cam: Camera3D = town.get("cam")
 	var t0 := Time.get_ticks_usec()
