@@ -39,7 +39,9 @@ static func draw() -> String:
 func play(all: Array[BattleFoe], power: bool) -> String:
 	_f._end_announce()
 	var grade := ""
-	match draw():
+	var scene := draw()
+	_f._talk.say(["compost " + scene], null, 1.0, true)
+	match scene:
 		"box":
 			grade = await _box(all, power)
 		"brolly":

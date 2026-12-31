@@ -211,6 +211,7 @@ func _face(mood: StringName, seconds: float) -> void:
 
 ## The ring closes on him, wherever he is seen; back comes how the tap went.
 func _tap(up := 0.55) -> String:
+	_f._talk.hush()   # nobody reads two things at once
 	var presses := combo.count(" ") if int(GameSettings.value("fart_tap")) < 2 else 0
 	_hold_breath(FartRing.MEETS + 0.3 * presses)
 	var grade: String = await _f._timed_tap(func() -> Vector2: return _stage.seen(_pip_mid(up)), combo)

@@ -149,6 +149,8 @@ var _bubble: Sprite2D
 var _pip_stink_fx: CPUParticles2D
 var _swirl: BattleSwirl
 var _shows: FartShows         ## the farts as film scenes, on a stage
+var _talk: FightTalk          ## what everybody says; only on a stage
+var _wobbled := false         ## he has said he is in a bad way
 var _bubble_big := 1.0        ## how far Bubble guff's bubble has blown up, on a stage
 ## Everything has been drawn once, so the murk can open (RoadFight waits for it).
 var fit_to_see := false
@@ -715,6 +717,7 @@ func _pip_bonk(target: BattleFoe) -> void:
 	if t == null:
 		return
 	# He runs over, headbutts it, and runs back.
+	_talk.say(["bonk"], null, 0.5)
 	var bonk_at := t.at + Vector2(250, 40) * t.draw_scale / 1.45
 	_pip_heading = (t.at - PIP_AT).normalized()
 	_pip_gait = "run"
@@ -765,6 +768,8 @@ func _pip_bonk(target: BattleFoe) -> void:
 	if _stage != null:
 		await _pause(0.22)
 		_stage.home(0.5)
+	if not lands or t.alive():
+		_talk.say(["bonked" if lands else "bonk miss"], t, 0.55)
 	_pip_heading = (PIP_AT - t.at).normalized()
 	_pip_gait = "run"
 	await _move(_pip_sprite, PIP_AT, 0.38)
@@ -848,6 +853,9 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 	if _stage != null:
 		_shows.brief = brief
 		_shows.combo = String(f.get("combo", "talk"))
+	_talk.hush()
+	if not brief and id != "compost":
+		_talk.say([id], null, 1.0, true)
 	await _announce(f["name"], 0.0 if brief else 0.45)
 	var effect := String(f["effect"])
 	var power := power_up and effect != "bubble"
@@ -883,6 +891,7 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 	for hit_foe in targets:
 		await _fart_lands(hit_foe, f, grade, Combat.POWER_UP if power else 1.0, hit_foe == targets[0], brief)
 	var ill := targets.filter(func(g: BattleFoe) -> bool: return g.alive() and g.sick >= CHUNDERS_AT)
+	_fart_talk(id, grade, targets, ill, 0.6 if brief else 1.0)
 	if _stage != null and not ill.is_empty():   # the gauges stand still for this, so it costs nobody a turn
 		await _pause(0.5)
 		for g: BattleFoe in ill:
@@ -899,6 +908,32 @@ func _pip_fart(i: int, target: BattleFoe) -> void:
 	if _stage != null:
 		await _shows.curtain()
 	_end_announce()
+	if _all_down():
+		return
+	var scene := _scene_of(id)
+	var after := "after miss" if grade == "miss" else "after perfect" if grade == "perfect" and randf() < 0.35 else "after " + scene
+	_talk.say([after, "after perfect"], null, 0.5 if brief else 1.0, true)
+
+
+## Compost cloud's words are about whichever scene it was.
+func _scene_of(id: String) -> String:
+	return "compost " + CompostShows._last if id == "compost" else id
+
+
+## One of those a fart reached has something to say about it. Those it finished off are busy.
+func _fart_talk(id: String, grade: String, targets: Array[BattleFoe], ill: Array, chance: float) -> void:
+	var left := targets.filter(func(g: BattleFoe) -> bool: return g.alive() and not g.freed and (id != "snooze" or g.sleepy > 0.0))
+	if left.is_empty():
+		return
+	var who: BattleFoe = left.pick_random()
+	if grade == "miss":
+		_talk.say(["hit miss"], who, chance, true)
+	elif who in ill and randf() < 0.5:
+		_talk.say(["sick"], who, chance, true)
+	elif id == "snooze":
+		_talk.say(["hit snooze"], who, chance, true)
+	else:
+		_talk.say(["hit " + _scene_of(id), "hit"], who, chance, true)
 
 
 ## The ring closes on the spot `where` gives (a Callable, as the camera moves) and the player taps. `combo` is what to press before it closes
@@ -999,6 +1034,7 @@ func _look_sick(f: BattleFoe, delta: float) -> void:
 			heave.tween_property(f.live, "squash", 0.24, 0.12)
 		heave.tween_property(f.live, "squash", 0.0, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 		_stage.chunder(f.at, _tall(f), BILE, 0.3)
+		_talk.say(["sick"], f, 0.2)
 
 
 ## Up it comes: a swell, a heave, and most of it over the road towards Pip.
@@ -1035,6 +1071,7 @@ func _pip_feed() -> void:
 	if _stage != null:
 		await _shows.curtain()
 	_end_announce()
+	_talk.say(["feed"], null, 0.8, true)
 
 
 ## A treat from the bag, on Pip, on Firefly, on both, or thrown at `target` (what each does is in items.json; the
@@ -1164,6 +1201,7 @@ func _pip_run() -> void:
 		_pip_gait = "idle"
 		_pip_heading = PIP_FACING
 		_float(PIP_AT + Vector2(0, -300), "Couldn't get away!", WHITE, 44)
+		_talk.say(["stuck"], null, 0.7)
 		await _pause(0.6)
 	_end_announce()
 
@@ -1174,6 +1212,8 @@ func _pip_limit(target: BattleFoe) -> void:
 	if t == null:
 		return
 	limit = 0.0
+	_talk.hush()
+	_talk.say(["limit"], null, 1.0, true)
 	await _announce(Combat.LIMIT["name"])
 	if _stage != null:
 		var each := floori(randi_range((Combat.LIMIT["dmg"] as Vector2i).x, (Combat.LIMIT["dmg"] as Vector2i).y) / 3.0)
@@ -1184,6 +1224,7 @@ func _pip_limit(target: BattleFoe) -> void:
 			return _live_target(t))
 		await _shows.curtain()
 		_end_announce()
+		_talk.say(["after limit"], null, 1.0, true)
 		return
 	var flash := ColorRect.new()
 	flash.color = Color(1, 1, 0.9, 0.0)
@@ -1245,6 +1286,8 @@ func _firefly_move(i: int, target: BattleFoe) -> void:
 	await _announce("Firefly: %s" % m["name"])
 	var effect := String(m["effect"])
 	_glow_flare(2.4 if effect != "heal" and effect != "revive" else 1.6)
+	if effect in ["light", "flash"]:
+		_talk.say(["glow"], null, 0.4)
 	await _pause(0.35)
 	match effect:
 		"light":
@@ -1375,6 +1418,8 @@ func _foe_move(f: BattleFoe, move: Dictionary) -> void:
 		if _stage != null:
 			_stage.lean_back()
 		_float(aim + Vector2(0, -300 if not at_firefly else -140), "Miss", WHITE)
+		if not at_firefly:
+			_talk.say(["dodged"], f, 0.5)
 	elif at_firefly:
 		if dmg_range.y > 0:
 			_hurt_firefly(randi_range(dmg_range.x, dmg_range.y))
@@ -1672,6 +1717,10 @@ func _hurt_pip(dmg: int, colour := WHITE, wakes := true) -> void:
 		return
 	if not wakes:
 		return   # a tick, not a blow
+	if pip_hp * 4 <= pip_max and not _wobbled:
+		_wobbled = _talk.say(["wobbly"], null, 1.0, true)
+	else:
+		_talk.say(["ow"], null, 0.45)
 	if _stage != null:
 		_stage.punch(PIP_AT, 0.16)
 	if pip_sleepy <= 0.0:
@@ -1700,6 +1749,8 @@ func _pip_falls() -> void:
 		menu = Menu.NONE
 		_show_menus()
 	_float(PIP_AT + Vector2(0, -380), "Pip is down!", Color(1.0, 0.55, 0.5), 48)
+	_talk.hush()
+	_talk.say(["down"], null, 1.0, true)
 	var t := create_tween()
 	t.tween_property(_pip_sprite, "rotation", deg_to_rad(80.0), 0.5).set_trans(Tween.TRANS_BOUNCE)
 	t.parallel().tween_property(_pip_sprite, "modulate", Color(0.6, 0.55, 0.7), 0.5)
@@ -1711,6 +1762,7 @@ func _pip_revives(fraction: float) -> void:
 	pip_hp = maxi(ceili(pip_max * fraction), 1)
 	pip_atb = 0.0
 	_float(PIP_AT + Vector2(0, -380), "Pip's back on his feet!", WHITE, 44)
+	_talk.say(["up"], null, 1.0, true)
 	var t := create_tween()
 	t.tween_property(_pip_sprite, "rotation", 0.0, 0.4).set_trans(Tween.TRANS_BACK)
 	t.parallel().tween_property(_pip_sprite, "modulate", Color.WHITE, 0.4)
@@ -1724,6 +1776,7 @@ func _hurt_firefly(dmg: int) -> void:
 	_flash(_ff_sprite, Color(2.4, 0.8, 0.6))
 	Feel.rumble(&"hurt")
 	Feel.shake(0.3)
+	_talk.say(["ow firefly"], null, 0.6)
 	if light <= 0:
 		ff_atb = 0.0
 		_float(FIREFLY_AT + Vector2(0, -250), "Firefly dims…", GREY, 40)
@@ -1756,6 +1809,7 @@ func _foe_faint(f: BattleFoe) -> void:
 func _foe_bursts(f: BattleFoe) -> void:
 	_bursting += 1
 	if f.sick >= CHUNDERS_AT:   # lunch first
+		_talk.say(["burst"], f, 0.7, not _talk.busy())
 		_chunder(f)
 		await _pause(0.7)
 	var final := _all_down()
@@ -1809,6 +1863,8 @@ func _finish() -> void:
 	if _all_down():
 		_play_victory()
 		await _pause(0.9)
+		_talk.hush()
+		_talk.say(["won"], null, 1.0, true)
 		_ground.queue_redraw()
 		if pip_down:
 			# The foes are beaten with Pip still down: he comes round for the cheering.
@@ -2114,6 +2170,7 @@ func _intro() -> void:
 		if f.spell:
 			await _explain("foe_hypno", true)
 	_end_announce()
+	_talk.say(["start"], null, 1.0, true)
 	_busy = false
 
 
@@ -2332,6 +2389,7 @@ func _float(at: Vector2, line: String, colour: Color, font_size := 60, as_seen :
 	if _stage != null and not as_seen:
 		at = _stage.now_at(at, _nearest(at))
 	label.position = at - Vector2(300, 0)
+	label.add_to_group(FightTalk.FLOATS)
 	_ui.add_child(label)
 	var t := label.create_tween()
 	t.tween_property(label, "position:y", label.position.y - 50, 0.18).set_ease(Tween.EASE_OUT)
@@ -2921,6 +2979,8 @@ func _build() -> void:
 
 	_ui = CanvasLayer.new()
 	add_child(_ui)
+	_talk = FightTalk.new(self)
+	_ui.add_child(_talk)
 
 	_banner = BattleWindow.make(Vector2(360, 28), Vector2(1200, 80)).as_board()
 	_ui.add_child(_banner)
@@ -3029,6 +3089,7 @@ func _build() -> void:
 	_end_win.visible = false
 	if _stage != null:
 		_shows = FartShows.new(self, _stage)
+		_ui.move_child(_talk, 2)   # over the bars, under the numbers and the windows
 	_show_menus()
 
 
