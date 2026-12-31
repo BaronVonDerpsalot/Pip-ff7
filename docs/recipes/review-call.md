@@ -92,6 +92,8 @@ pasted block of notes: **Good** is GOOD, **Needs work** is TWEAK, **Skipped** is
 - The phone keeps every verdict, so a later paste repeats old ones. Skip any whose item is gone or already waiting on a fix.
 - A phone build can be older than main. Screenshots stay on the phone.
 - Lines under `NOTES:` belong to no item. File them as **General** notes, unless already filed ("copied before").
+- Under `NOTES SO FAR, NOT JUDGED YET:` are thoughts on items he hasn't judged: not verdicts. The item stays listed; put the note on its card.
+- Under `NOTES ON LINES:` are notes on things somebody said: handle them as `dialogue-notes.md` says.
 
 ## Then tidy the list for next time
 After every pasted block, unprompted (the user, 2026-12-28):

@@ -3,7 +3,7 @@
 One kart, three laps, against the clock (THE-336). It answers whether the driving is fun and whether the frame rate holds on the PC and the phone, before Tidesend's circuit is drawn. The plan it belongs to: `docs/plans/kart-racing.md`.
 
 ## Drive it
-F1, Fights and minigames, "Kart test drive" (or run `scenes/kart/kart_test.tscn`). Talk or up to go, down to brake, hold RB / Shift round a bend to drift, fart to boost. On a phone it goes by itself and the on-screen buttons read Go, Boost and Drift. The card at the end gives lap times and the frame rate; the full log is in `user://perf` and Documents/PipPerf (`fps-logging.md`).
+F1, Minigames and fights, "Kart test drive" (or run `scenes/kart/kart_test.tscn`). Talk or up to go, down to brake, hold RB / Shift round a bend to drift, fart to boost. On a phone it goes by itself and the on-screen buttons read Go, Boost and Drift. The card at the end gives lap times and the frame rate; the full log is in `user://perf` and Documents/PipPerf (`fps-logging.md`).
 
 ## Where things are
 - `data/kart/<id>.json`: the lap, as points `[x, z, height, half width]`, with `start` (which point), `jumps` (`[metres round, height, ramp length]`) and `away` (`[x, z, radius]`: big things to hide). Everything else follows from it: road, barriers, arrows, bot.

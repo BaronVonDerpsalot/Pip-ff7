@@ -6,7 +6,7 @@ Target: the main machine is a laptop with 16 GB RAM, about 1 to 2 GB of VRAM (sh
 Forward+, with Compatibility as the fallback for weak cards: `renderer.md`. Ambient occlusion halved the frame rate on the PC, so only Max leaves it as the scene set it. Not yet measured on an integrated Radeon: if Low is still slow there, turn on Options > Simple graphics.
 
 ## The tiers
-Max is the look the game was built with and changes nothing. Each tier below only turns things down from what the scene built.
+Max is the look the game was built with and changes nothing. Each tier below only turns things down from what the scene built. Two exceptions in Wickwater: Max uses a 2048 shadow map (`scripts/feel/quality.gd`), and shadow distance comes from the saved look (`scripts/feel/look_saved.gd`), so the tier's distance row has no effect there.
 
 | Lever | Max | High | Medium | Low |
 |---|---|---|---|---|

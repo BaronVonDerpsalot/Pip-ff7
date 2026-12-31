@@ -1,11 +1,11 @@
 # Recipe: joining one Tidesend district to the next (THE-378)
 
 How Pip walks from one district into another with no loading screen. For any town drawn on the map tool (`town-map.md`); Wickwater streams its own way
-(`scene-builder-3d.md`). The walk today is The Divide, the Strand road and Spawnbury's Strand (plain grey since 2026-12-29). Proved in the cloud. The user has not yet walked it on the PC or the phone.
+(`scene-builder-3d.md`). The walk today is The Divide, the Strand road and Spawnbury's Strand (plain grey since 2026-12-29). Proved in the cloud. The user judged the road's length good on 29 Dec; the seam itself has no verdict yet.
 
 ## How it works
 - **Each district stays a map and a scene of its own.** `scripts/towns/tidesend.gd` (`scenes/grey/tidesend.tscn`) holds the one Pip is in. When he comes
-  within 95 m of a way out it builds the one beyond, a little a frame, and past 140 m it takes it down again. Never more than two at once, so
+  within 95 m of a way out it builds the one beyond, a little a frame, and past 140 m it takes it down again (both further on the better quality tiers). Never more than two at once, so
   a town of eight costs the phone no more than two.
 - **Between them is a pass:** each map's last 28 m past its edge, cut into a road between two banks. The two maps meet at the seam in the middle. `TownGround.PASS` and the join's own
   numbers say what the ground does there, so both sides match and neither has to know the other.
@@ -57,7 +57,6 @@ A cliff or a creek may run off a map's edge anywhere the pass isn't: `keep` says
 - `the_divide.tscn` by itself is for checks: it saves nothing. Play `tidesend.tscn`.
 
 ## Still to do before the Strand is dressed
-- Firefly stays behind when the next district has no people of its own.
 - The Divide's dusk (Tad's evening) belongs to The Divide, so the pass is shut until Pip has been to bed. The hour should belong to the whole town.
 - The Divide's song plays on next door.
 

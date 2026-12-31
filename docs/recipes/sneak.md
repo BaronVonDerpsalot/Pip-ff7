@@ -1,7 +1,7 @@
 # Recipe: the Cypress Banks sneak (three grey tests)
 
 What it's for and what was agreed: `docs/plans/tidesend-districts.md`, "Cypress Banks: the sneak". The card is THE-405.
-Open it from Review (item 272) or F1, Fights and minigames, "The Cypress Banks sneak, a grey test". The pause menu is the way out.
+Open it from Review (item 272) or F1, Minigames and fights, "The Cypress Banks sneak, a grey test". The pause menu is the way out.
 
 - `scenes/grey/cypress_sneak.tscn` is a `MinigameArena` running `scripts/minigames/sneak_test.gd` (a `StageGame3D`). It isn't a minigame
   spot and nothing in the story leads to it.

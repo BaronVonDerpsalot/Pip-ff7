@@ -53,7 +53,7 @@ yellow and opens what is there. New untracked files that main now has are moved 
 
 ## Nothing gets left off
 `tools/review/check_review.py` flags a change to `scripts/`, `scenes/`, `assets/`, `data/` or `lines/` that adds or
-edits no item. Run it with no arguments at every pickup, and give each flagged commit an item (its `pr` is the
+edits no item (`scripts/review/`, `scripts/debug/` and `data/review/` don't count). Run it with no arguments at every pickup, and give each flagged commit an item (its `pr` is the
 commit's PR number). Nothing to see or hear? Say `Review: none (why)` on its own line in the commit message, and in a
 squash merge's message; for one already on main, `Review: none for #123 (why)` in any later commit. GitHub runs it on
 every push too (`.github/workflows/review-items.yml`): a warning on a branch, a red cross on main, never a block.

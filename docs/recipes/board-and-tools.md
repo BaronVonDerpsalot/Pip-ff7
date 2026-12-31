@@ -13,7 +13,7 @@ The user works from three Claude accounts on one PC (DECISIONS, 2026-12-16). Any
 
 Artifacts don't need to open in every account: the user moves their content between accounts by export (DECISIONS, 2026-11-27).
 
-Shared by every account already, because they live on the PC rather than the account: `~/.claude` (output style, rules, user skills), the local MCP servers (Ziva, Blender, Affinity, Meshy), the repo's `.claude/settings.json` (shared permissions, committed) and `.claude/settings.local.json` (this PC's extras, not committed). Connector tools are named by an ID that differs per account (`mcp__<id>__get_tasks`), so allow them in the local file, once per account, never in the committed one.
+Shared by every account already, because they live on the PC rather than the account: `~/.claude` (output style, rules, user skills), the local MCP servers (Ziva, Blender, Affinity; Meshy goes through the official connector only, `ONBOARDING.md`), the repo's `.claude/settings.json` (shared permissions, committed) and `.claude/settings.local.json` (this PC's extras, not committed). Connector tools are named by an ID that differs per account (`mcp__<id>__get_tasks`), so allow them in the local file, once per account, never in the committed one.
 
 ## The Linear board
 - Workspace ThePipster, team THE: https://linear.app/thepipster/team/THE/all. Rules for running it are in `CLAUDE.md`, "The board".

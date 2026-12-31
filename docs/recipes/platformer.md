@@ -1,6 +1,6 @@
 # Platformer minigame (THE-174, polish THE-261)
 
-A short side-view platformer, one of the Wickwater minigames: the beetle in the south courtyard starts it (`minigame-spots.md`). On its own: run `scenes/minigames/pip_platformer.tscn` (F6, or the debug menu's Scenes page). Research and plan: `docs/research/platformer-minigame.md`.
+A short side-view platformer, one of the Wickwater minigames: the beetle in the south courtyard starts it (`minigame-spots.md`). On its own: run `scenes/minigames/pip_platformer.tscn` (F6, or the debug menu's "Minigames and fights" page). Research and plan: `docs/research/platformer-minigame.md`.
 
 ## What is where
 - `scripts/minigames/platformer.gd`: the scene. Real 3D (CC0 Kenney blocks in `assets/minigames/platformer/kenney/`, perspective camera), but play is grid maths on one plane, so there are no physics-body seams. Pip is `PipLive3D` hung in the scene as a sprite, run clip only (no jump or land clips: rig work, needs the user's yes), squash and stretch in the air.

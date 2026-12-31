@@ -36,7 +36,7 @@ slot. Shape: **arrive, learn, prepare, turn, cost, finale.**
 | Prepare | Folk won over; the stakes shown | `wk_festival_prep`: tune the band, tiptoe past the Organ |
 | Turn | Something goes wrong in public | `wk_festival`: swirl-eyed visitors arrive at dusk |
 | Cost | Pip spends what he learned on others | `wk_visitors`: Mistle points them out, Pip wakes them |
-| Finale | Every mechanic at once, everyone he helped helps back | `wk_murk_push`: the hypnotised Organ, the toad's stomp |
+| Finale | Every mechanic at once, everyone he helped helps back | `wk_murk` (cutscene `murk_push`): the hypnotised Organ, the toad's stomp |
 
 The Prologue is the same shape in miniature: fakeout (arrive), first land, puddle and tub (wonder), the fairy and
 the frog (learn: the fart wakes), Firefly arrives and spread the light (the cost: she needs feeding), squirrels and

@@ -40,5 +40,5 @@ The coordinator runs Meshy (the account on the cloud connector); a thread withou
 - Meshy bakes the concept's trees and ground slab into the house, and leaves out walls the concept never showed. `python3 -I tools/houses/crop_base.py in.glb out.glb [slab] [--roofbox] [--core=x0,x1,y0,y1,z0,z1]` removes the leaf-green faces, the slab and loose scraps; `--roofbox` clips to the roof's footprint, `--core` puts a plain plaster box inside so you can't see through. Render all four sides of the original before blaming the crop for a hole. Then shrink (section above).
 - Exact runs: single `--core=-0.215,0.250,-0.325,-0.095,-0.195,0.180`; shop `--roofbox --core=-0.140,0.255,-0.250,0.000,-0.100,0.170`; row `--roofbox --core=-0.300,0.300,-0.180,0.030,-0.210,0.050`; stilt and inn no flags. Sources: project files `houses/wick_*_meshy.glb`.
 - A new model needs new window marks in `tools/night_windows/bake.gd`, then a re-bake (night-look.md), and its footprint in `FOOT` (`scripts/district_3d.gd`).
-- A house for one named spot goes in `PINNED` (same file): square id, model, width.
+- A house for one named spot goes in `pinned` (`scripts/towns/wickwater_kit.gd`): square id, model, width.
 
