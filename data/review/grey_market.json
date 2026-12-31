@@ -1,9 +1,9 @@
 {
+	"parked": "waiting on a fix: no path onto the Floating Market",
 	"no": 296,
 	"who": "me",
 	"stop": "floating_market",
 	"title": "Floating Market, the clock hand",
-	"new": true,
 	"look": [
 		"Run down off the bluff and round the long bridge. Is the first sight of the market from up here good?",
 		"Turn the tide with Talk and find the market again. Does it moving feel clever or annoying?"

@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: some villagers to have jobs",
 	"no": 264,
 	"who": "me",
 	"ask": "divide",
@@ -13,7 +14,6 @@
 	"card": "THE-363",
 	"added": "2026-12-29",
 	"order": -59,
-	"new": true,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",

@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: cave music reverb and something to do up there",
 	"no": 266,
 	"who": "me",
 	"ask": "divide",
@@ -13,7 +14,6 @@
 	"card": "THE-388",
 	"added": "2026-12-29",
 	"order": -57,
-	"new": true,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",
