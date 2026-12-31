@@ -43,3 +43,28 @@ func test_he_sits_on_his_hips_and_stands_on_his_feet() -> void:
 	tad._process(0.1)
 	check(is_equal_approx(tad._body.position.y, feet), "he doesn't stand up again")
 	tad.free()
+
+
+## Once she has gone over, her engine goes on by itself, getting fainter, and is only cleared away when nobody could hear it.
+func test_the_engine_fades_and_is_never_cut() -> void:
+	var sky := Node3D.new()
+	add_child(sky)
+	var plane := Node3D.new()
+	sky.add_child(plane)
+	var engine := AudioStreamPlayer3D.new()
+	engine.stream = TadDay._wave(TadDay._drone())
+	engine.volume_db = TadDay.ENGINE_DB
+	plane.add_child(engine)
+	engine.play()
+	TadDay.fade_off(engine, sky, Vector3(-17, 1, -14))
+	plane.free()
+	await frames(3)
+	check(is_instance_valid(engine) and engine.playing, "the engine stops when the plane goes")
+	Engine.time_scale = 10.0
+	await get_tree().create_timer(TadDay.RUMBLE * 0.5).timeout
+	check(is_instance_valid(engine) and engine.volume_db < TadDay.ENGINE_DB and engine.volume_db > -30.0, "half way through it isn't a faint rumble")
+	await get_tree().create_timer(TadDay.RUMBLE * 0.6).timeout
+	Engine.time_scale = 1.0
+	await frames(2)
+	check(not is_instance_valid(engine), "the engine is never cleared away")
+	sky.free()

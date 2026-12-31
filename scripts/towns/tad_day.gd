@@ -25,6 +25,9 @@ const MIDDLE := Vector2(117.1, 206.6)  ## of the bridge
 const LIE_AT := Vector2(117.1, 207.4)
 const TAPE := Color("f2c230")
 
+const ENGINE_DB := 5.0
+const RUMBLE := 15.0   ## seconds the engine is still heard once she has gone over
+
 var quest: DivideQuest
 var town: Node3D
 var folk: DivideFolk
@@ -276,10 +279,35 @@ func _make_plane() -> void:
 	pilot.sit(Tad.Seat.PLANE)
 	_engine = AudioStreamPlayer3D.new()
 	_engine.stream = _wave(_drone())
-	_engine.unit_size = 14.0
-	_engine.max_distance = 160.0
+	_engine.unit_size = 30.0
+	_engine.volume_db = ENGINE_DB
+	_engine.max_db = 6.0
+	_engine.max_distance = 0.0   # it is heard for as long as it is loud enough, and never cut off
 	plane.add_child(_engine)
 	_engine.play()
+
+
+## The plane is out of sight, but not out of hearing: the engine goes on the way it was going, lower and fainter, till nobody could say
+## when it stopped.
+func _rumble_away(going: Vector3) -> void:
+	if _engine == null or not is_instance_valid(_engine):
+		return
+	fade_off(_engine, self, going)
+	_engine = null
+
+
+## Leaves an engine sounding under `keeper` when its plane has gone, fading, and clears it away at the end.
+static func fade_off(far: AudioStreamPlayer3D, keeper: Node3D, going: Vector3) -> void:
+	far.reparent(keeper)
+	if not far.playing:   # moving it in the tree can stop it
+		far.play()
+	var from := far.position
+	var tw := far.create_tween().set_parallel()
+	tw.tween_method(func(s: float) -> void: far.position = from + going * s, 0.0, RUMBLE, RUMBLE)
+	tw.tween_property(far, "pitch_scale", 0.62, RUMBLE * 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(far, "attenuation_filter_cutoff_hz", 700.0, RUMBLE * 0.5)   # distance takes the top off it
+	tw.tween_property(far, "volume_db", -50.0, RUMBLE).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.chain().tween_callback(far.queue_free)
 
 
 ## One second of an old radial engine: a steady buzz that throbs, with the air off the propeller over it. Every pitch in it
@@ -387,6 +415,7 @@ func _pass_over(box: DialogueBox) -> void:
 			_film(Vector3(16.5, y + 1.5, 220.5), look, 58.0)
 		if t > 0.8 and is_instance_valid(box):
 			box.set_process_unhandled_input(true)
+	_rumble_away(Vector3(-92.0, 6.0, -74.0) / OVER)
 	_no_plane()
 	if is_instance_valid(box) and box.at_line() == 0:   # still reading: Pip, looking after her
 		folk.film = []
@@ -469,7 +498,7 @@ func _touch_down(box: DialogueBox) -> void:
 		plane.roll = 0.12 * sin(t * 3.0) * (1.0 - u)
 		plane.revs = lerpf(TadPlane.FULL, TadPlane.IDLE, r)
 		_engine.pitch_scale = lerpf(1.1, 0.6, r)
-		_engine.volume_db = lerpf(0.0, -8.0, r)
+		_engine.volume_db = ENGINE_DB + lerpf(0.0, -8.0, r)
 		if u >= 1.0 and not down:
 			down = true
 			quest._play("res://assets/audio/skim/plop.ogg", 0.7, 2.0)
@@ -488,7 +517,10 @@ func _climbs_out() -> void:
 	plane.pitch = 0.0
 	plane.revs = 0.0
 	plane.position = Vector3(STOP.x, ground.height(Vector2(STOP.x, STOP.z)), STOP.z)
-	_engine.stop()
+	var stops := _engine.create_tween().set_parallel()   # it runs down, and coughs out
+	stops.tween_property(_engine, "pitch_scale", 0.2, 1.6)
+	stops.tween_property(_engine, "volume_db", -50.0, 1.6).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	stops.chain().tween_callback(_engine.stop)
 	pilot.visible = false
 	out = true
 	_put(him(), HIS_PLACE, PIPS_PLACE)
