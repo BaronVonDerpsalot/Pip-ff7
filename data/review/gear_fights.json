@@ -5,20 +5,36 @@
 	"who": "me",
 	"stop": "road",
 	"first": 2,
-	"title": "Fighting with a sword and a scuttle",
+	"title": "Slash with the sword, and no more stabbing himself",
 	"look": [
-		"Bonk something. The sword is in his hand, but he still headbutts: does that bother you?",
-		"Are the fights too easy with the best things on? Try one with nothing (pause menu, Gear) and compare."
+		"Pick Slash in a fight. The one he aims at gets a full blow and everybody else about half, but it misses more than a Bonk. Worth picking, or not?",
+		"Win. Is he empty-handed for the dance, with nothing going into his head?",
+		"The word changes with what he carries: Bong for the frying pan, Slap for the wet fish. Funny?"
 	],
 	"card": "THE-384",
-	"added": "2026-12-30",
-	"order": 3,
+	"added": "2026-12-31",
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "strand_road",
-		"at": [56, 38],
+		"at": [
+			56,
+			38
+		],
 		"heading": 1.91,
-		"items": ["wooden_sword", "coal_scuttle", "nose_peg"],
-		"flags": {"gear_bonk": "wooden_sword", "gear_clothes": "coal_scuttle", "gear_odd": "nose_peg", "wears_head": "coal_scuttle"}
-	}
+		"items": [
+			"wooden_sword",
+			"coal_scuttle",
+			"nose_peg"
+		],
+		"flags": {
+			"gear_bonk": "wooden_sword",
+			"gear_clothes": "coal_scuttle",
+			"gear_odd": "nose_peg",
+			"wears_head": "coal_scuttle"
+		}
+	},
+	"rev": 2,
+	"new": true,
+	"hint": "a new Slash command, and the sword is put away before his victory dance"
 }

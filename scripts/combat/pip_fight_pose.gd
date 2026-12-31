@@ -5,7 +5,7 @@ extends SkeletonModifier3D
 ## bones he has, and a modifier's pose lasts one frame, so nothing builds up. Get one with PipLive3D.fight_pose().
 
 ## Seconds each one takes, from the start of it to standing again.
-const MOVES := {&"reel": 0.7, &"duck": 0.75, &"butt": 0.34, &"let_go": 0.5, &"both_ways": 0.75, &"page": 0.5, &"bump_l": 0.4, &"bump_r": 0.4}
+const MOVES := {&"reel": 0.7, &"duck": 0.75, &"butt": 0.34, &"swing": 0.62, &"let_go": 0.5, &"both_ways": 0.75, &"page": 0.5, &"bump_l": 0.4, &"bump_r": 0.4}
 
 ## Defending: 0 to 1, eased towards while `braced`.
 var braced := false
@@ -100,6 +100,16 @@ func _process_modification() -> void:
 			_turn(sk, "spine", Vector3.RIGHT, 16.0 * on)
 			_turn(sk, "head", Vector3.BACK, 16.0 * on)
 			_arms_out(sk, 58.0 * on)
+		&"swing":   # up and back over his shoulder, then right round to the other side
+			var up := smoothstep(0.0, 0.3, t) * (1.0 - smoothstep(0.62, 1.0, t))
+			var round_ := smoothstep(0.34, 0.52, t) * (1.0 - smoothstep(0.7, 1.0, t))
+			var back := smoothstep(0.0, 0.3, t) * (1.0 - smoothstep(0.34, 0.5, t))
+			_turn(sk, "spine", Vector3.UP, -42.0 * back + 58.0 * round_)
+			_turn(sk, "spine", Vector3.RIGHT, -10.0 * back + 16.0 * round_)
+			_turn(sk, "head", Vector3.UP, 26.0 * back - 34.0 * round_)   # his eyes stay on it
+			_turn(sk, "upper_arm.R", Vector3.BACK, -88.0 * up)
+			_turn(sk, "upper_arm.R", Vector3.UP, 62.0 * round_ - 30.0 * back)
+			_turn(sk, "upper_arm.L", Vector3.BACK, 40.0 * up)
 		&"butt":   # his head goes back, then through it
 			var back := smoothstep(0.0, 0.25, t) * (1.0 - smoothstep(0.25, 0.42, t))
 			var through := smoothstep(0.28, 0.45, t) * (1.0 - smoothstep(0.6, 1.0, t))

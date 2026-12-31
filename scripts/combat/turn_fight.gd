@@ -181,6 +181,7 @@ var _light_text: Label
 var _light_bar: BattleBar
 var _ff_time_bar: BattleBar
 var _ff_nodes: Array[Control] = []
+var _in_hand := true          ## what he bonks with is in his hand (PipWear.armed)
 var _cmd_win: BattleWindow
 var _cmd_labels: Array[Label] = []
 var _list_win: BattleWindow
@@ -248,9 +249,16 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
-	PipWear.armed -= 1
+	_put_it_down()
 	if Music.current() != null:
 		Music.current().give_back()
+
+
+## What he bonks with goes away: at the end of the fight, or before he dances with it (it went through his head).
+func _put_it_down() -> void:
+	if _in_hand:
+		_in_hand = false
+		PipWear.armed -= 1
 
 
 func _process(delta: float) -> void:
@@ -565,6 +573,8 @@ func _choose_command(command: String) -> void:
 			var is_limit := limit >= 1.0
 			_pick_target(func(t: BattleFoe) -> void:
 				_commit(_pip_limit.bind(t) if is_limit else _pip_bonk.bind(t)), Menu.COMMANDS)
+		"Swing":
+			_pick_target(func(t: BattleFoe) -> void: _commit(_pip_swing.bind(t)), Menu.COMMANDS)
 		"Fart":
 			menu = Menu.FARTS
 			sub_cursor = 0
@@ -641,6 +651,8 @@ func _firefly_go(act: Callable) -> void:
 func _open_commands() -> void:
 	commands.clear()
 	commands.append("Limit" if limit >= 1.0 else "Bonk")
+	if Gear.used("bonk") != "":
+		commands.append("Swing")
 	commands.append("Fart")
 	if firefly:
 		commands.append("Feed")
@@ -759,6 +771,65 @@ func _pip_bonk(target: BattleFoe) -> void:
 	_pip_gait = "idle"
 	_pip_heading = PIP_FACING
 	await _pause(0.25)
+
+
+## What swinging it is called: a sword slashes, a fish slaps.
+func _swing_word() -> String:
+	return String(Inventory.item(Gear.used("bonk"), "swing", "Swing"))
+
+
+## He runs in among them and swings what he is holding all the way round.
+func _pip_swing(target: BattleFoe) -> void:
+	var t := _live_target(target)
+	if t == null:
+		return
+	var swing_at := t.at + Vector2(270, 40) * t.draw_scale / 1.45
+	_pip_heading = (t.at - PIP_AT).normalized()
+	_pip_gait = "run"
+	if _stage != null:
+		_stage.shot(_stage.by(PIP_AT, t.at, -1.3, 0.35, 0.55), _stage.by(PIP_AT, t.at, 1.5, 0.0, 0.5), 55.0, 0.0, true)
+		_stage.shot(_stage.by(swing_at, t.at, -2.2, 0.9, 0.9), _stage.on_ground(t.at) + Vector3.UP * 0.5, 54.0, 0.4, true)
+	await _move(_pip_sprite, swing_at, 0.38)
+	_pip_gait = "idle"
+	_pip_live.fight_pose().play(&"swing")
+	_fight_sound("throw", 0.8)
+	await get_tree().create_timer(0.27).timeout
+	var struck := false
+	for f in _alive():
+		var hit: float = Combat.SWING["hit"] * (Combat.MURKY_HIT if murky > 0.0 else 1.0)
+		if f.sleepy > 0.0:
+			hit = 1.0
+		if randf() >= hit:
+			_foe_dodges(f)
+			_float(_head(f), "Miss", WHITE)
+			continue
+		struck = true
+		var r: Vector2i = Combat.ATTACK["dmg"]
+		var dmg := float(randi_range(r.x, r.y) + Combat.bonk_bonus()) * (1.0 if f == t else float(Combat.SWING["rest"]))
+		if f.sleepy > 0.0:
+			dmg *= Combat.RUDE_AWAKENING
+		_hurt_foe(f, maxi(roundi(dmg), 1))
+	if not struck and _stage != null:
+		_stage.lean_back()
+	await _pause(0.45)
+	if _stage != null:
+		_stage.home(0.5)
+	_pip_heading = (PIP_AT - t.at).normalized()
+	_pip_gait = "run"
+	await _move(_pip_sprite, PIP_AT, 0.38)
+	_pip_gait = "idle"
+	_pip_heading = PIP_FACING
+	await _pause(0.25)
+
+
+func _fight_sound(id: String, pitch := 1.0) -> void:
+	var p := AudioStreamPlayer.new()
+	p.stream = load("res://assets/audio/skim/%s.ogg" % id)
+	p.bus = GameSettings.bus("Effects")
+	p.pitch_scale = pitch
+	add_child(p)
+	p.play()
+	p.finished.connect(p.queue_free)
 
 
 ## A fart from the list, aimed at `target` (a "one" fart), every foe ("all") or no one ("self").
@@ -1753,6 +1824,7 @@ func _finish() -> void:
 			_stage.swing_round(1.3)
 			create_tween().tween_property(_lens, "modulate:a", 0.0, 0.3)
 			_pip_heading = Vector2(0.0, 1.0)
+			_put_it_down()
 			_pip_gait = "dance"
 			if _pip_live.face != null:
 				_pip_live.face.flash(&"happy", 600.0)
@@ -2329,7 +2401,7 @@ func _show_menus() -> void:
 			var on := i < commands.size()
 			_cmd_labels[i].visible = on
 			if on:
-				_cmd_labels[i].text = "Feed Firefly" if commands[i] == "Feed" else commands[i]
+				_cmd_labels[i].text = "Feed Firefly" if commands[i] == "Feed" else _swing_word() if commands[i] == "Swing" else commands[i]
 				var c := WHITE
 				if commands[i] == "Limit":
 					c = GOLD
@@ -2344,6 +2416,9 @@ func _show_menus() -> void:
 			"Bonk":
 				var held := Gear.used("bonk")
 				help = Combat.ATTACK["help"] if held == "" else "With the %s. Reliable." % String(Inventory.item(held, "name", held)).to_lower()
+			"Swing":
+				var held := Gear.used("bonk")
+				help = String(Combat.SWING["help"]) % String(Inventory.item(held, "name", held)).to_lower()
 			"Limit":
 				help = Combat.LIMIT["help"]
 			"Fart":
@@ -2930,7 +3005,7 @@ func _build() -> void:
 	_help_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cmd_win = BattleWindow.make(Vector2(36, 735), Vector2(300, 290))
 	_ui.add_child(_cmd_win)
-	for i in 6:
+	for i in 7:
 		_cmd_labels.append(BattleWindow.text(_cmd_win, Vector2(70, 18 + i * ROW), "", 42))
 	_list_win = BattleWindow.make(Vector2(366, 735), Vector2(408, 290))
 	_ui.add_child(_list_win)

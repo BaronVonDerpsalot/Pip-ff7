@@ -13,6 +13,9 @@ shops are two stalls in The Divide, beside the way to Spawnbury Bridge: Biff's B
 | Changing gear, and using one hat while showing another | the pause menu's Gear page, there once he owns any |
 | The models | `tools/plank_kit/posy.py`, `python3 tools/plank_kit/build.py posy` |
 
+- With something in his hand there is a second blow, Swing (`Combat.SWING`): the target in full and everybody else at 0.45, but 0.85 to hit where Bonk has 0.94. Its word in the menu
+  is the item's `swing` in `lines/menu.cfg` (Slash, Bong, Slap). It isn't in the simulator yet.
+- The thing in his hand is put away before the victory dance (`_put_it_down`): the dance puts his hands to his head. Check: `scratch/gear/swing.tscn`.
 - Toughness takes a share: a blow is `damage x 20 / (20 + toughness)`. Bonk is added as it is.
 - The foes assume no gear, so never shopping is the fight as built. To retune, change `"gear"` and run both
   `python3 tools/battle_sim.py --only road_ --gear none` and `--gear all`, then the real fight:
