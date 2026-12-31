@@ -23,6 +23,15 @@ const CHEST_PEBBLES := 40
 const CHEST_FLAG := "strand_road_chest"
 const BED := 2.1                 ## metres from the chest its guard sleeps, on the side Pip comes from
 
+## Things to wear, one to a stump (THE-436), each well off the road, past a clearing or round the back of something: [item, where].
+const FINDS: Array[Array] = [
+	["ruff", Vector2(6, 74)], ["wellington", Vector2(14, 79)], ["daisy_chain", Vector2(46, 14)], ["paper_boat", Vector2(98, 3)],
+	["bird_nest", Vector2(106, 106)], ["sausages", Vector2(158, 84)], ["lampshade", Vector2(246, 30)], ["flower_crown", Vector2(172, 135)],
+	["captain_cap", Vector2(254, 110)], ["life_ring", Vector2(234, 164)], ["toadstool_cap", Vector2(158, 184)], ["tin_crown", Vector2(175, 183)]]
+const FIND_REACH := 1.5          ## metres at which he picks one up by walking to it
+const FIND_SIZE := 1.25          ## metres across the biggest way, as it turns over its stump
+const FIND_GLINT := Color(1.0, 0.88, 0.45, 0.22)   ## the column of light over it, to be seen from the road
+var shown := {}                  ## item -> what turns over its stump until he takes it
 var chest := Vector2.INF   ## where the hollow keeps it; INF on a map with none
 var crate: Node3D
 var foes: RoadFoes
@@ -59,7 +68,8 @@ func _earth() -> Array[String]:
 func _stand_houses() -> PlankHouses:
 	var kit := PlankHouses.new(ground, PlankHouses.KIT, {"tide_mark": TIDE_MARK, "blocks": 0, "lamps": false, "boats": false, "props": RoadDressing.KIT})
 	_boards = PlankWays.new(ground, kit.rows)
-	dressing = RoadDressing.new(ground, kit, {"clear": clearings(), "stretches": STRETCHES, "things": THINGS})
+	var spots: Array = FINDS.map(func(f: Array) -> Vector2: return f[1]) if _map_id() == "strand_road" else []
+	dressing = RoadDressing.new(ground, kit, {"clear": clearings(), "stretches": STRETCHES, "things": THINGS, "finds": spots})
 	return kit
 
 
@@ -90,6 +100,7 @@ func _raise() -> void:
 	_build_sounds()
 	await _build_map()
 	_build_chest()
+	_build_finds()
 	if dressing != null and not gently:
 		_open_air()
 	# The foes (road-fights.md). Not in a district made from this script, and not under `-- --check`, which walks every clearing and would stop in a fight.
@@ -135,11 +146,93 @@ func _build_chest() -> void:
 	add_child(body)
 
 
+## What he hasn't found yet, turning over its stump.
+func _build_finds() -> void:
+	if dressing == null or _map_id() != "strand_road":
+		return
+	for f: Array in FINDS:
+		if GameState.has_item(f[0]):
+			continue
+		var p: Vector2 = f[1]
+		var turning := Node3D.new()
+		var model := PipWear.model_of(f[0])
+		var box := model.get_aabb()
+		model.position = -box.get_center()
+		turning.add_child(model)
+		var size := FIND_SIZE / maxf(maxf(box.size.x, box.size.y), maxf(box.size.z, 0.001))
+		turning.scale = Vector3.ONE * size
+		turning.position = Vector3(p.x, ground.height(p) + 1.05 + box.size.y * size * 0.5, p.y)
+		turning.set_meta("rest", turning.position.y)
+		add_child(turning)
+		shown[f[0]] = turning
+		var glint := MeshInstance3D.new()
+		var column := CylinderMesh.new()
+		column.top_radius = 0.04
+		column.bottom_radius = 0.28
+		column.height = 6.0
+		column.radial_segments = 8
+		column.cap_top = false
+		column.cap_bottom = false
+		glint.mesh = column
+		glint.material_override = _glint_paint()
+		glint.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		glint.position = Vector3(p.x, ground.height(p) + 3.4, p.y)
+		add_child(glint)
+		turning.set_meta("glint", glint)
+
+
+static func _glint_paint() -> StandardMaterial3D:
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	paint.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	paint.albedo_color = FIND_GLINT
+	return paint
+
+
+func _turn_finds(delta: float) -> void:
+	var at := Vector2(pip.position.x, pip.position.z)
+	for item: String in shown.keys():
+		var turning: Node3D = shown[item]
+		turning.rotation.y += delta * 1.3
+		turning.position.y = float(turning.get_meta("rest")) + sin(Time.get_ticks_msec() * 0.003 + turning.position.x) * 0.07
+		if at.distance_to(Vector2(turning.position.x, turning.position.z)) < FIND_REACH and not held:
+			_take(item)
+
+
+## Into his bag, and straight on if he has nothing there.
+func _take(item: String) -> void:
+	GameState.add_item(item)
+	var where := PipWear.place_of(item)
+	var bare := PipWear.on(where) == "" and not (where == "head" and PipHat.worn())
+	if bare:
+		PipWear.put_on(item)
+	var had := FINDS.filter(func(f: Array) -> bool: return GameState.has_item(f[0])).size()
+	say("%s. %d of %d. %s" % [String(Inventory.item(item, "name", item)), had, FINDS.size(), "He has put it straight on." if bare else "It's on the Gear page."])
+	_pop()
+	var turning: Node3D = shown[item]
+	shown.erase(item)
+	(turning.get_meta("glint") as Node).queue_free()
+	var t := create_tween()
+	t.tween_property(turning, "position:y", turning.position.y + 1.4, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(turning, "scale", Vector3.ONE * 0.001, 0.25)
+	t.tween_callback(turning.queue_free)
+
+
+func _pop() -> void:
+	var noise := AudioStreamPlayer.new()
+	noise.stream = load("res://assets/audio/pokes/pop.ogg")
+	add_child(noise)
+	noise.play()
+	noise.finished.connect(noise.queue_free)
+
+
 ## She keeps by his shoulder while this is the district he is in.
 func _process(delta: float) -> void:
 	super(delta)
 	if firefly == null or asleep:
 		return
+	_turn_finds(delta)
 	if not firefly.visible:
 		firefly.visible = true
 		firefly.jump_to(_by_him())
@@ -189,11 +282,7 @@ func _open_chest() -> void:
 	if better:
 		Gear.use(CHEST_GEAR)
 	say("A stop sign, and %d pebbles. %s" % [CHEST_PEBBLES, "Pip will bonk with it from now on." if better else "It's on the Gear page."])
-	var noise := AudioStreamPlayer.new()
-	noise.stream = load("res://assets/audio/pokes/pop.ogg")
-	add_child(noise)
-	noise.play()
-	noise.finished.connect(noise.queue_free)
+	_pop()
 	if crate != null:
 		var hop := create_tween()
 		hop.tween_property(crate, "position:y", crate.position.y + 0.25, 0.12)
@@ -245,6 +334,26 @@ func _check(_only := "") -> void:
 	for i in 120:
 		pip.walk(Vector2.DOWN, RUN, 1.0 / 60.0)
 	_ok(_near() == "chest", "he can stand at the chest")
+	if _map_id() == "strand_road":
+		var found := 0
+		for f_: Array in FINDS:
+			var p: Vector2 = f_[1]
+			var near := _close_to(f, p)
+			var off := INF   # metres from the nearest way: these are meant to be out of the way
+			for line: PackedVector2Array in [road, side]:
+				for i in line.size() - 1:
+					off = minf(off, Geometry2D.get_closest_point_to_segment(p, line[i], line[i + 1]).distance_to(p))
+			var fine := near.x >= 0 and Vector2(near.x, near.y).distance_to(p) < 2.0 and ground.water_at(p) < -0.5 and off > 6.0
+			print("  %s at %s: %.0f m off the way%s" % [f_[0], p, off, "" if fine else "  <- NOT GOOD"])
+			found += 1 if fine else 0
+		_ok(found == FINDS.size(), "every find is dry, off the way and can be walked to: %d of %d" % [found, FINDS.size()])
+		var first: Array = FINDS[0]
+		put_pip((first[1] as Vector2) + Vector2(2.5, 0))
+		for i in 90:
+			pip.walk(Vector2.LEFT.rotated(0.0), RUN * 0.4, 1.0 / 60.0)
+			_turn_finds(1.0 / 60.0)
+		_ok(GameState.has_item(first[0]) and not shown.has(first[0]), "walking up to a stump picks up what is on it")
+		_ok(PipWear.any_owned(), "and the menu has a Gear page for it")
 	# straight at the hills from every few metres of both ways
 	var over := 0
 	var n := 0

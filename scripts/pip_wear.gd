@@ -43,6 +43,15 @@ static func take_off(where: String) -> void:
 	GameState.clear_flag(FLAG + where)
 
 
+## Whether he owns anything to wear, which is enough for the menu to have a Gear page.
+static func any_owned() -> bool:
+	for s in Inventory.data().get_sections():
+		var id := s.trim_prefix("item.")
+		if s.begins_with("item.") and place_of(id) != "" and GameState.has_item(id):
+			return true
+	return false
+
+
 ## Called by PipHat.dress, which has worked out `to_model`: the way from the skeleton to the model's own space.
 static func dress(skeleton: Skeleton3D, to_model: Transform3D, squash := 1.0) -> void:
 	for where: String in BONES:

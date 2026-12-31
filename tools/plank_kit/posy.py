@@ -402,5 +402,141 @@ def outfit_stall(seed=82, crook=1.0):
     return k
 
 
-POSY = {f.__name__: f for f in (cart, tea_cosy, saucepan, duck_hat, magnificent_hat, bow_tie, ice_lolly, ice_cream, wet_fish, frying_pan,
+# --- Found along the Strand road, not sold (THE-436) ---------------------------------------------------------------------------------------
+
+def toadstool_cap(seed=91, crook=1.0):
+    k = Kit(seed, crook)
+    loft(k, [round_(4.2, 1.6, 24), round_(4.5, 1.5, 24), round_(4.9, 1.1, 24), round_(5.15, 0.6, 24), round_(5.24, 0.05, 24)], "red")
+    loft(k, [round_(4.2, 1.6, 24), round_(4.34, 0.9, 24)], "cream", inside=True)
+    for i in range(10):
+        a, r = i * 2.4, 0.3 + 1.05 * ((i * 0.37) % 1.0)
+        ball(k, G(math.sin(a) * r, 5.22 - 0.42 * (r / 1.3) ** 2, math.cos(a) * r), 0.13, "cream_dot", 0.6, sides=8)
+    k.bend(0, lambda q: (q.x, q.y, q.z + 0.09 * q.x))
+    return k
+
+
+def paper_boat(seed=92, crook=1.0):
+    k = Kit(seed, crook)
+    rim = [G(-1.7, 4.75, 0), G(-0.75, 4.55, 0.75), G(0.75, 4.55, 0.75), G(1.7, 4.75, 0), G(0.75, 4.55, -0.75), G(-0.75, 4.55, -0.75)]
+    foot = [G(-0.9, 4.18, 0), G(-0.6, 4.18, 0.6), G(0.6, 4.18, 0.6), G(0.9, 4.18, 0), G(0.6, 4.18, -0.6), G(-0.6, 4.18, -0.6)]
+    loft(k, [foot, rim], "cream")
+    loft(k, [foot, rim], "cream", inside=True)
+    for z in (0.02, -0.02):
+        k.poly([G(-0.7, 4.55, z), G(0.7, 4.55, z), G(0.0, 5.75, z)], "cream_dot", towards=G(0, 0, 1 if z > 0 else -1))
+    return k
+
+
+def bird_nest(seed=93, crook=1.0):
+    k = Kit(seed, crook)
+    for i in range(7):
+        y, r = 4.22 + i * 0.07, 0.9 + 0.14 * math.sin(i * 1.9) + i * 0.04
+        k.tube([p + UP * k.j(0.08) for p in round_(y, r, 14, frill=0.07)] , 0.075, "tan" if i % 3 else "brown", sides=4, caps=False)
+    for x, z, mat in ((-0.32, 0.12, "teal"), (0.3, 0.24, "cream"), (0.02, -0.3, "teal")):
+        ball(k, G(x, 4.66, z), 0.27, mat, 1.35, sides=9)
+    return k
+
+
+def flower_crown(seed=94, crook=1.0):
+    k = Kit(seed, crook)
+    k.tube(round_(4.3, 1.08, 20) + round_(4.3, 1.08, 20)[:1], 0.08, "leaf", sides=5, caps=False)
+    for i in range(11):
+        a = math.tau * i / 11
+        c = G(math.sin(a) * 1.12, 4.38 + 0.06 * math.sin(i * 2.0), math.cos(a) * 1.12)
+        mat = ("cream_dot", "coral", "glow", "red_dot")[i % 4]
+        for j in range(5):
+            b = math.tau * j / 5
+            k.blossom(c + G(math.cos(a) * math.cos(b) * 0.15, math.sin(b) * 0.15, -math.sin(a) * math.cos(b) * 0.15), 0.13, mat)
+        k.blossom(c + G(math.sin(a) * 0.1, 0, math.cos(a) * 0.1), 0.09, "glow")
+    return k
+
+
+def lampshade(seed=95, crook=1.0):
+    k = Kit(seed, crook)
+    loft(k, [round_(4.16, 1.45, 20), round_(5.35, 0.75, 20)], ["mustard"])
+    loft(k, [round_(4.16, 1.45, 20), round_(5.35, 0.75, 20)], "mustard", inside=True)
+    for y, r in ((4.18, 1.46), (5.33, 0.76)):
+        k.tube(round_(y, r, 20) + round_(y, r, 20)[:1], 0.055, "coral", sides=5, caps=False)
+    for i in range(20):                                              # the fringe
+        p = round_(4.16, 1.46, 20)[i]
+        k.tube([p, p - UP * 0.3], [0.045, 0.02], "coral", sides=4)
+    k.bend(0, lambda q: (q.x + 0.12 * max(0, q.z - 4.2), q.y, q.z))
+    return k
+
+
+def tin_crown(seed=96, crook=1.0):
+    k = Kit(seed, crook)
+    low, high = round_(4.22, 0.98, 16), [p + UP * (0.85 if i % 2 == 0 else 0.35) for i, p in enumerate(round_(4.4, 1.06, 16))]
+    loft(k, [low, high], "glow")
+    loft(k, [low, high], "mustard", inside=True)
+    for i in range(0, 16, 2):
+        ball(k, high[i], 0.1, "red_dot" if i % 4 == 0 else "teal", sides=6)
+    k.bend(0, lambda q: (q.x, q.y, q.z + 0.12 * q.x))
+    return k
+
+
+def wellington(seed=97, crook=1.0):
+    """One boot, worn as a hat, toe forward."""
+    k = Kit(seed, crook)
+    loft(k, [round_(4.16, 0.82, 16), round_(4.9, 0.72, 16), round_(5.6, 0.66, 16), round_(5.9, 0.62, 16)], "green")
+    lid(k, 5.9, 0.62, "green")
+    k.tube([G(0, 5.55, 0.1), G(0, 5.6, 0.9), G(0, 5.58, 1.45)], [0.58, 0.46, 0.3], "green", sides=10, cap="green")
+    k.tube(round_(4.2, 0.86, 16) + round_(4.2, 0.86, 16)[:1], 0.08, "dark", sides=5, caps=False)
+    k.bend(0, lambda q: (q.x + 0.16 * max(0, q.z - 4.3), q.y, q.z))
+    return k
+
+
+def captain_cap(seed=98, crook=1.0):
+    k = Kit(seed, crook)
+    loft(k, [round_(4.2, 1.02, 20), round_(4.55, 1.05, 20)], "ink")
+    loft(k, [round_(4.55, 1.05, 20), round_(4.8, 1.4, 20), round_(4.98, 1.15, 20)], "cream")
+    lid(k, 4.98, 1.15, "cream", 20)
+    peak = [G(x, 4.24 - 0.12 * (z - 0.9), z) for x, z in ((-0.8, 0.7), (-0.6, 1.45), (0.0, 1.65), (0.6, 1.45), (0.8, 0.7))]
+    k.poly(peak, "ink", thick=0.06, towards=G(0, 1, 0), edge="ink")
+    ball(k, G(0, 4.62, 1.08), 0.17, "glow", sides=8)
+    return k
+
+
+def daisy_chain(seed=99, crook=1.0):
+    k = Kit(seed, crook)
+    line = lambda i: G(math.sin(math.tau * i / 18) * 0.74, 2.8 - 0.42 * max(0, math.cos(math.tau * i / 18)), 0.1 + math.cos(math.tau * i / 18) * 0.68)
+    k.tube([line(i) for i in range(19)], 0.04, "leaf", sides=4, caps=False)
+    for i in range(0, 18, 2):
+        c = line(i)
+        for j in range(6):
+            b = math.tau * j / 6
+            k.blossom(c + G(math.cos(b) * 0.13, math.sin(b) * 0.13, 0.07), 0.1, "cream_dot")
+        k.blossom(c + G(0, 0, 0.15), 0.09, "glow")
+    return k
+
+
+def sausages(seed=100, crook=1.0):
+    k = Kit(seed, crook)
+    line = lambda f: G(math.sin(math.tau * f) * 0.76, 2.78 - 0.5 * max(0, math.cos(math.tau * f)), 0.1 + math.cos(math.tau * f) * 0.7)
+    for i in range(10):
+        a, b, c = line((i + 0.08) / 10), line((i + 0.5) / 10), line((i + 0.92) / 10)
+        k.tube([a, a.lerp(b, 0.4), b, c.lerp(b, 0.4), c], [0.04, 0.14, 0.16, 0.14, 0.04], "coral", sides=8, caps=False)
+    return k
+
+
+def life_ring(seed=101, crook=1.0):
+    k = Kit(seed, crook)
+    n = 24
+    at = lambda i: G(math.sin(math.tau * i / n) * 0.92, 2.55 - 0.12 * math.cos(math.tau * i / n), 0.1 + math.cos(math.tau * i / n) * 0.82)
+    for q in range(8):
+        k.tube([at(i) for i in range(q * 3, q * 3 + 4)], 0.22, "red" if q % 2 else "cream", sides=8, caps=False)
+    return k
+
+
+def ruff(seed=102, crook=1.0):
+    k = Kit(seed, crook)
+    ring = lambda r, y, frill: round_(y, r, 32, z=0.1, frill=frill, squash=0.92)
+    a, b = ring(0.62, 2.92, 0.0), [p + UP * (0.16 if i % 2 else -0.16) for i, p in enumerate(ring(1.18, 2.68, 0.05))]
+    loft(k, [a, b], "cream")
+    loft(k, [a, b], "cream", inside=True)
+    return k
+
+
+
+POSY = {f.__name__: f for f in (toadstool_cap, paper_boat, bird_nest, flower_crown, lampshade, tin_crown, wellington, captain_cap,
+                               daisy_chain, sausages, life_ring, ruff, cart, tea_cosy, saucepan, duck_hat, magnificent_hat, bow_tie, ice_lolly, ice_cream, wet_fish, frying_pan,
                                 wooden_sword, stop_sign, muffler, colander, coal_scuttle, nose_peg, swim_goggles, bonk_stall, outfit_stall)}
