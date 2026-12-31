@@ -76,7 +76,13 @@ func walk(dir: Vector2, speed: float, delta: float) -> void:
 	else:
 		under = null
 		_fall += GRAVITY * delta
-		position.y -= minf(_fall * delta, gap if gap < INF else 0.0)
+		if gap <= _fall * delta:   # landed; without this he'd never touch down on a road that keeps falling away
+			position.y -= gap
+			under = hit["collider"]
+			_on = under.global_transform.affine_inverse() * position
+			_fall = 0.0
+		elif gap < INF:
+			position.y -= _fall * delta
 	# feet are exact at once; what we see follows in a moment
 	look.position.y = lerpf(look.position.y + (was - position.y if under != null else 0.0), 0.0, minf(1.0, delta * 14.0))
 

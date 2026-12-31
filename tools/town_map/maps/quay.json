@@ -1,0 +1,61 @@
+{
+ "format": 1,
+ "id": "quay",
+ "town": "tidesend",
+ "name": "Bell Tower Quay",
+ "size": [320, 280],
+ "shapes": [
+  {"id": "s0", "layer": "high", "name": "Rope Hill", "h": 14, "smooth": true, "houses": 0, "pts": [[-40, -40], [-40, 50], [30, 44], [90, 30], [150, 30], [190, 10], [200, -40]], "run": 22},
+  {"id": "s1", "layer": "water", "name": "Open water", "h": 0, "smooth": true, "houses": 0, "pts": [[-40, 250], [60, 232], [130, 226], [170, 212], [210, 216], [262, 212], [300, 180], [312, 130], [304, 60], [320, -40], [400, -40], [400, 340], [-40, 340]]},
+  {"id": "s2", "layer": "water", "name": "The basin", "h": 0, "smooth": true, "houses": 0, "pts": [[214, 112], [240, 106], [262, 112], [266, 136], [252, 160], [222, 158], [202, 138]]},
+  {"id": "s3", "layer": "mud", "name": "Basin mud", "h": 0, "smooth": true, "houses": 0, "pts": [[210, 116], [238, 110], [246, 134], [232, 156], [206, 146]]},
+  {"id": "s4", "layer": "pond", "name": "Bell pool", "h": 1.5, "smooth": true, "houses": 0, "pts": [[70, 122], [90, 114], [108, 126], [100, 146], [76, 146]]},
+  {"id": "s5", "layer": "cliff", "name": "Under-arch rocks", "h": 3, "smooth": true, "houses": 0, "pts": [[165.0, 163.3], [163.7, 167.6], [161.1, 171.4], [155.2, 169.3], [154.5, 164.3], [155.7, 158.0], [159.4, 157.5], [164.5, 158.6]], "rock": true},
+  {"id": "s6", "layer": "cliff", "name": "The Nose", "h": 3, "smooth": true, "houses": 0, "pts": [[312.4, 215.0], [308.1, 222.2], [300.5, 223.1], [293.3, 223.9], [291.1, 217.4], [294.7, 210.6], [301.9, 206.7], [311.2, 210.4]], "rock": true},
+  {"id": "s7", "layer": "cliff", "name": "Slab steps", "h": 3, "smooth": true, "houses": 0, "pts": [[90.3, 108.3], [90.1, 111.1], [84.6, 113.1], [78.5, 113.1], [76.1, 109.0], [78.3, 103.8], [83.1, 103.1], [88.7, 103.2]], "rock": true},
+  {"id": "s8", "layer": "gravel", "name": "Ballast beach", "h": 0, "smooth": true, "houses": 0, "pts": [[124.9, 219.0], [119.5, 222.3], [97.0, 225.8], [83.7, 223.6], [78.5, 219.3], [86.0, 211.8], [98.2, 211.0], [114.6, 212.6]]},
+  {"id": "s9", "layer": "gravel", "name": "Ballast heap", "h": 0, "smooth": true, "houses": 0, "pts": [[193.2, 134.9], [191.6, 142.1], [187.1, 144.3], [184.1, 140.3], [182.4, 135.6], [184.9, 131.0], [187.2, 127.7], [191.6, 130.0]]},
+  {"id": "s10", "layer": "thicket", "name": "Thorn bank", "h": 0, "smooth": true, "houses": 0, "pts": [[121.3, 47.1], [111.2, 53.7], [93.5, 55.9], [80.7, 53.2], [74.6, 48.2], [79.0, 40.8], [94.8, 39.0], [113.9, 40.8]]},
+  {"id": "s11", "layer": "thicket", "name": "Sea kale", "h": 0, "smooth": true, "houses": 0, "pts": [[35.7, 194.9], [29.0, 207.7], [23.1, 210.6], [13.1, 203.4], [9.0, 195.5], [11.8, 186.0], [21.6, 180.6], [31.1, 183.7]]},
+  {"id": "s12", "layer": "thicket", "name": "Net thorns", "h": 0, "smooth": true, "houses": 0, "pts": [[97.0, 159.4], [93.0, 162.9], [84.1, 166.1], [78.9, 165.0], [75.7, 160.6], [79.2, 154.7], [84.9, 154.8], [91.6, 156.1]]},
+  {"id": "s13", "layer": "high", "name": "Net Hill", "h": 6, "smooth": true, "houses": 0, "pts": [[20, 60], [60, 56], [104, 66], [112, 96], [98, 112], [70, 108], [50, 130], [48, 165], [26, 176], [14, 120]], "run": 12}
+ ],
+ "ways": [
+  {"id": "w0", "name": "Over the Arch", "kind": "bridge", "w": 10, "tide": "", "houses": 0, "pts": [[120, 176], [142, 156], [160, 134], [178, 112], [202, 92]], "up": 5},
+  {"id": "w1", "name": "Basin Row", "kind": "street", "w": 10, "tide": "", "houses": 0.7, "pts": [[202, 92], [234, 82], [264, 92], [278, 130], [264, 170], [236, 184], [202, 176]], "side": -1, "z": [0, 0, 0, 0, 0, 0, 0]},
+  {"id": "w2", "name": "Under the Arch", "kind": "street", "w": 10, "tide": "", "houses": 0, "pts": [[202, 176], [180, 156], [160, 134], [140, 112], [118, 92]], "z": [0, 0, 0, 2, 4]},
+  {"id": "w3", "name": "Net Hill", "kind": "street", "w": 10, "tide": "", "houses": 0.85, "pts": [[118, 92], [86, 82], [56, 92], [42, 132], [56, 172], [86, 186], [120, 176]], "side": 1, "z": [4, 6, 7, 6, 3, 1, 0]},
+  {"id": "w4", "name": "From The Divide", "kind": "street", "w": 7, "tide": "", "houses": 0.5, "pts": [[0, 140], [42, 136]], "z": [4, 6]},
+  {"id": "w5", "name": "Net Bridge", "kind": "street", "w": 5, "tide": "", "houses": 0, "pts": [[0, 48], [30, 58], [54, 86]], "z": [8, 8, 6.4]},
+  {"id": "w6", "name": "Bell Steps", "kind": "street", "w": 5, "tide": "", "houses": 0.6, "pts": [[150, 0], [146, 40], [124, 90]], "z": [14, 11, 4]},
+  {"id": "w7", "name": "Piling Row", "kind": "mud path", "w": 4, "tide": "low", "houses": 0, "pts": [[206, 178], [226, 150], [234, 122], [232, 82]]},
+  {"id": "w8", "name": "Quay Pontoons", "kind": "planks", "w": 5, "tide": "", "houses": 0, "pts": [[184, 159], [174, 196], [152, 236], [150, 280]]},
+  {"id": "w9", "name": "The Boneyard", "kind": "street", "w": 6, "tide": "", "houses": 0, "pts": [[272, 170], [286, 196], [268, 206]]}
+ ],
+ "pins": [
+  {"id": "xDivide", "kind": "exit", "name": "The Divide", "x": 0, "y": 140, "z": 4},
+  {"id": "xCypress", "kind": "exit", "name": "Cypress Banks", "x": 0, "y": 48, "z": 8},
+  {"id": "xSluice", "kind": "exit", "name": "Sluice Works", "x": 150, "y": 0, "z": 14},
+  {"id": "xMarket", "kind": "exit", "name": "Floating Market", "x": 150, "y": 280},
+  {"id": "b4", "kind": "building", "name": "Bell tower", "x": 160, "y": 104, "w": 11, "d": 11, "a": 0, "fixed": true, "h": 26},
+  {"id": "b5", "kind": "building", "name": "Listing House", "x": 222, "y": 168, "w": 8, "d": 6, "a": 14, "fixed": true},
+  {"id": "p6", "kind": "place", "name": "Boat graveyard, with foes", "x": 268, "y": 204},
+  {"id": "r7", "kind": "boulder", "name": "Boulder", "x": 64, "y": 120, "r": 2.5},
+  {"id": "r8", "kind": "boulder", "name": "Boulder", "x": 116, "y": 134, "r": 3},
+  {"id": "r9", "kind": "boulder", "name": "Boulder", "x": 246, "y": 98, "r": 2.5},
+  {"id": "r10", "kind": "boulder", "name": "Boulder", "x": 218, "y": 130, "r": 2.5},
+  {"id": "r11", "kind": "boulder", "name": "Boulder", "x": 292, "y": 60, "r": 4},
+  {"id": "r12", "kind": "boulder", "name": "Boulder", "x": 190, "y": 58, "r": 3},
+  {"id": "r13", "kind": "boulder", "name": "Boulder", "x": 60, "y": 218, "r": 3},
+  {"id": "r14", "kind": "boulder", "name": "Boulder", "x": 238, "y": 204, "r": 3}
+ ],
+ "shots": [
+  ["1_from_the_divide", 10, 140, 1, -0.05, "mid"],
+  ["2_top_of_net_hill", 58, 92, 1, 0.2, "mid"],
+  ["3_over_the_arch", 160, 134, 0.6, -0.7, "mid"],
+  ["4_under_the_arch", 180, 156, -0.7, -0.7, "mid"],
+  ["5_basin_row", 264, 170, -1, -0.5, "mid"],
+  ["6_bell_steps", 146, 30, 0, 1, "mid"],
+  ["7_piling_row_low", 226, 150, 0.2, -1, "low"]
+ ]
+}

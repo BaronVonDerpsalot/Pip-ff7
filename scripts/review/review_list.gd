@@ -35,6 +35,12 @@ const STOPS := {
 	"divide_land": "The cliff, cave and estuary",
 	"road": "The Strand road east, and fights",
 	"strand": "Spawnbury's Strand, the beach",
+	"reach": "Croaksworth's Reach, in plain grey",
+	"quay": "Bell Tower Quay, in plain grey",
+	"sluice": "Sluice Works, in plain grey",
+	"floating_market": "Floating Market, in plain grey",
+	"cypress": "Cypress Banks, in plain grey",
+	"sunken": "Sunken Quarter, in plain grey",
 	"divide_tests": "The two test towns",
 	"anywhere": "Anywhere: moving, noises and talk",
 	"menus": "Anywhere: menus and screens",
@@ -60,7 +66,8 @@ const STOPS := {
 const SPOT_NO := {"divide_town": 501, "tad": 502, "divide_race": 503, "divide_blocks": 504, "divide_land": 505, "road": 506,
 		"divide_tests": 507, "anywhere": 508, "menus": 509, "talk": 510, "title": 511, "marsh": 512, "valley": 513,
 		"market": 514, "bluebells": 515, "quests": 516, "festival": 517, "finale": 518, "rooms": 519, "games": 520,
-		"lake_and_races": 521, "surprises": 522, "sounds": 523, "looks": 524, "world": 525, "strand": 526, "other": 599}
+		"lake_and_races": 521, "surprises": 522, "sounds": 523, "looks": 524, "world": 525, "strand": 526,
+		"reach": 527, "quay": 528, "sluice": 529, "floating_market": 530, "cypress": 531, "sunken": 532, "other": 599}
 ## How to find a spot without knowing the place names.
 const WHERE := {
 	"divide_town": "The causeway is the long path you walk in on. The river and both banks are ahead of you.",
@@ -70,6 +77,12 @@ const WHERE := {
 	"divide_land": "The high ground at the north end. Each item's page also teleports to its cave, waterfall and reeds.",
 	"road": "The road that leaves The Divide eastwards, from the Duchess's bank.",
 	"strand": "At the far end of the Strand road. The row of houses and the beach are ahead of you.",
+	"reach": "The causeway runs straight ahead of you, up to the manor.",
+	"quay": "The road ahead climbs Net Hill. The tall red block is the bell tower.",
+	"sluice": "You are at the bottom. The locks climb away from you, with a towpath on each side.",
+	"floating_market": "You are up on the bluff. The town and the water are below you.",
+	"cypress": "You are at the top, behind the manor. The road zigzags down to the water, 22 metres below.",
+	"sunken": "You are on top of the old breakwater, with the drowned town below. Turn the tide with Talk: it's only walkable at low.",
 	"divide_tests": "Test scenes of their own. Jumping to an item takes you there.",
 	"anywhere": "Nothing here needs a particular place.",
 	"menus": "Press Start or Tab for the pause menu. Nothing here needs a particular place.",
