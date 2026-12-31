@@ -24,6 +24,7 @@ var lines := ""              ## the file of conversations
 var react := NpcReact.new()
 var firefly: Firefly3D
 var trouble: InTrouble             ## whoever here needs help, and calls out for it
+var work: TownWork                ## the strangers with jobs, once `set_to_work` has found them some
 var cinematic := false             ## a scene is framing its own shots: the corner map stays out of them
 var firefly_at := Vector3.INF        ## where a scene wants her to hover, instead of at his shoulder
 var talking := false
@@ -207,6 +208,13 @@ func _paved(c: Vector2i) -> bool:
 	return _cells[c]
 
 
+## Gives up to `n` of the town's strangers something to do (TownWork) and says how many got it: call it before `add`, with that many fewer.
+func set_to_work(n: int) -> int:
+	work = TownWork.new(self)
+	add_child(work)
+	return work.hire(n)
+
+
 # --- Every frame ------------------------------------------------------------------------------------------------------------------
 
 func tick(delta: float, cam: Camera3D, pip: Vector3) -> void:
@@ -230,6 +238,8 @@ func tick(delta: float, cam: Camera3D, pip: Vector3) -> void:
 		if n.has("stops") and not n.has("busy") and not talking and (n["stops"] as Array).size() > 1 and _clock > float(n["until"]) and body.position.distance_to(pip) > TALK + 0.6:
 			_go_on(n)
 	super(delta, cam, pip)
+	if work != null:
+		work.tick(delta, cam)
 	_strangers(pip)
 	var side := (cam.global_basis.x * 0.75 + Vector3.UP * 1.55) if cam != null else Vector3.UP * 1.55
 	if view.size() == 2:   # beside him on the side away from whoever he talks to, and never between them and the camera
