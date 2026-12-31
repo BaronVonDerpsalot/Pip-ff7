@@ -5,8 +5,9 @@
 
 == th_ox_quiet
 near: ox
-Pip: I said hello, and he just breathed.
-Firefly: That was hello. You were standing in it.
+Pip: I said hello, and the ox just breathed on me.
+Firefly: That's how an ox says hello.
+Pip: Then I'm COVERED in hello!
 
 == th_ox_shade
 near: ox
