@@ -742,6 +742,7 @@ func jump(it: Dictionary, arrived := false) -> void:
 
 ## Turns a Tidesend town's light to one of TownDusk's looks, whatever the story says the time is.
 func _light(to: String) -> void:
+	TownDusk.held = to
 	for i in 40:   # the town may still be going up
 		var dusks := get_tree().root.find_children("TownDusk", "CanvasLayer", true, false)
 		for d in dusks:

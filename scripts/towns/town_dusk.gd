@@ -32,6 +32,7 @@ const SHOOT_TWICE := 0.22                ## how often another follows at once
 ## The water's own colours by day.
 const TEA := {"tea_shallow": Color(0.60, 0.46, 0.26), "tea_deep": Color(0.27, 0.25, 0.14), "bank_shade": Color(0.35, 0.38, 0.23), "lap": Color(0.95, 0.91, 0.77)}
 
+static var held := ""   ## a look that the review list holds the whole town to, whatever the story says the time is
 var look := "day"
 var _town: Node3D
 var _sheet := ColorRect.new()
@@ -42,6 +43,24 @@ var _shoot := -1.0      ## how far the one in the sky has got; under 0 there is 
 var _shoot_secs := 1.0
 var _dressed: Material  ## the sky and the tier the stars were last told about
 var _tier := -1
+
+
+## The one a district has, made now if it has none. Next door it stays out of sight until he walks in, as the rest of that district's layers do.
+static func of(town: Node3D) -> TownDusk:
+	var had := found(town)
+	if had != null:
+		return had
+	var dusk := TownDusk.new(town)
+	town.add_child(dusk)
+	if bool(town.get("asleep")):
+		dusk.visible = false
+		(town.get("_tucked") as Array).append(dusk)
+	return dusk
+
+
+static func found(town: Node3D) -> TownDusk:
+	var quest := town.get("quest") as DivideQuest
+	return quest.tad.dusk if quest != null else town.get_node_or_null("TownDusk") as TownDusk
 
 
 func _init(town: Node3D) -> void:
@@ -59,8 +78,15 @@ func _init(town: Node3D) -> void:
 
 
 func _exit_tree() -> void:
-	TownEffects.light(Color.WHITE)
-	WindowRooms.light(LOOKS["day"]["hour"])
+	if not bool(_town.get("asleep")):   # one next door that is put away takes no light with it
+		TownEffects.light(Color.WHITE)
+		WindowRooms.light(LOOKS["day"]["hour"])
+
+
+## The district's sky and air, which it has put by while it sleeps (grey_town.gd, _tuck).
+func _env() -> Environment:
+	var we := _town.get_child(1) as WorldEnvironment
+	return we.environment if we.environment != null else we.get_meta("kept") as Environment
 
 
 ## Turns the light to one of LOOKS, over `secs`.
@@ -82,7 +108,7 @@ func _mix(t: float, from: Dictionary, to: Dictionary) -> void:
 		_now[k] = lerp(from[k], to[k], t)
 	_sheet.color = _now["wash"]
 	_sheet.visible = _now["wash"] != Color.WHITE
-	var env := (_town.get_child(1) as WorldEnvironment).environment
+	var env := _env()
 	var how: Vector3 = _now["strength"]   # the sun, the air, the water
 	env.fog_light_color = _now["haze"]
 	env.ambient_light_color = _now["ambient"]
@@ -103,7 +129,6 @@ func _mix(t: float, from: Dictionary, to: Dictionary) -> void:
 	for k in Look3DAtmosphere.SKY_LIGHT:   # its sky stands in for the town's own
 		(env.sky.sky_material as ShaderMaterial).set_shader_parameter(k, _now[k])
 	_town.set("sky_up", _now["stars"])
-	WindowRooms.light(_now["hour"])
 	var air := _town.get("air") as Look3DAtmosphere
 	if air != null:
 		air.clear_sky = _now["stars"]
@@ -116,7 +141,11 @@ func _mix(t: float, from: Dictionary, to: Dictionary) -> void:
 		bare.set_shader_parameter("stars", _now["stars"])
 	var day: Dictionary = LOOKS["day"]
 	var high: float = how.x / (day["strength"] as Vector3).x
-	TownEffects.light(Color(_now["sun"].r / day["sun"].r, _now["sun"].g / day["sun"].g, _now["sun"].b / day["sun"].b) * high)
+	if _town.has_method("haze_is"):
+		_town.call("haze_is", _now["haze"], day["haze"])
+	if not bool(_town.get("asleep")):
+		TownEffects.light(Color(_now["sun"].r / day["sun"].r, _now["sun"].g / day["sun"].g, _now["sun"].b / day["sun"].b) * high)
+		WindowRooms.light(_now["hour"])
 	for k: String in TEA:
 		water.set_shader_parameter(k, Color((TEA[k] as Color) * how.z, 1.0))
 
@@ -138,7 +167,7 @@ func _tip_camera(night: bool, secs: float) -> void:
 
 ## Everything that has the night sky in it: the dome, and the water that mirrors it.
 func _sky_paints() -> Array[ShaderMaterial]:
-	var out: Array[ShaderMaterial] = [(_town.get_child(1) as WorldEnvironment).environment.sky.sky_material as ShaderMaterial]
+	var out: Array[ShaderMaterial] = [_env().sky.sky_material as ShaderMaterial]
 	out.append((_town.get("_water") as MeshInstance3D).material_override as ShaderMaterial)
 	var pond := _town.get("_pond_paint") as ShaderMaterial
 	if pond != null:
@@ -162,7 +191,7 @@ func _tell_stars() -> void:
 func _process(delta: float) -> void:
 	if _now["stars"] <= 0.0:
 		return
-	var env := (_town.get_child(1) as WorldEnvironment).environment
+	var env := _env()
 	if env.sky.sky_material != _dressed or Quality.current() != _tier:   # Look3DAtmosphere came after, or he changed the quality
 		_tell_stars()
 	if _shoot >= 0.0:

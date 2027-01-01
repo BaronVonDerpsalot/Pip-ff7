@@ -1,0 +1,52 @@
+{
+	"no": 362,
+	"who": "me",
+	"stop": "strand",
+	"title": "The walk home in the dusk",
+	"hint": "new: how Day 2 ends",
+	"look": [
+		"The barge is afloat and it's getting dark. Follow the trail home to The Divide. Is the light right all the way, and is the walk too long with nothing happening on it?",
+		"Coming into The Divide, can you see that Tad's window is lit, and does it make you want to go in?"
+	],
+	"card": "THE-456",
+	"added": "2027-01-01",
+	"order": 7,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand",
+		"needs": [
+			"day_after"
+		],
+		"at": [
+			20,
+			66
+		],
+		"heading": -1.57,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"strand": {
+				"heard": {
+					"st_duchess": 1,
+					"st_pennick": 1,
+					"st_pennick_form": 1,
+					"st_duchess_name": 1,
+					"st_larkin": 1,
+					"st_larkin_anchor": 1,
+					"st_arrive": 1,
+					"st_signs": 1,
+					"st_float": 1,
+					"st_home": 1,
+					"st_anchor_up": 1
+				},
+				"has_the": true,
+				"has_pair": true,
+				"has_us": true,
+				"signed": true,
+				"done": true
+			}
+		},
+		"told": true
+	}
+}

@@ -1,0 +1,53 @@
+{
+	"no": 363,
+	"who": "me",
+	"stop": "tad",
+	"title": "Supper, and Pip tries the bed",
+	"hint": "new: Tad's second night",
+	"look": [
+		"Talk to Tad at his door and go in. Does he come across as somebody who was waiting up, and would never say so?",
+		"Supper, the bell and the bed: watch for the moment where Tad says nothing. Too long, too short, or about right?",
+		"Three bits of talk are new and not agreed with you yet: Tad at the door, \"Supper's hot\", and Pip saying he's got to tell Tad. Right words?"
+	],
+	"card": "THE-456",
+	"added": "2027-01-01",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"needs": [
+			"day_after"
+		],
+		"at": [
+			34,
+			225
+		],
+		"heading": 3.14,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"strand": {
+				"heard": {
+					"st_duchess": 1,
+					"st_pennick": 1,
+					"st_pennick_form": 1,
+					"st_duchess_name": 1,
+					"st_larkin": 1,
+					"st_larkin_anchor": 1,
+					"st_arrive": 1,
+					"st_signs": 1,
+					"st_float": 1,
+					"st_home": 1,
+					"st_anchor_up": 1
+				},
+				"has_the": true,
+				"has_pair": true,
+				"has_us": true,
+				"signed": true,
+				"done": true
+			}
+		},
+		"told": true
+	}
+}

@@ -736,6 +736,10 @@ func _talk(n: Dictionary) -> void:
 				await play("dv_%s_pays" % n["id"])
 				paid(PAYS[n["id"]])
 				return
+		"tad":
+			if quest != null and TadDay.second_evening():
+				await quest.tad.supper_time()
+				return
 		"posy":
 			await posy.talk()
 			return

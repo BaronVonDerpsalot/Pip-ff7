@@ -370,6 +370,11 @@ Larkin: Welcome aboard!
 Firefly: Look at the beach, Pip.
 (There's nothing in the middle of it now. It just goes all the way along.)
 
+== st_home
+# Last of all, as the light goes (THE-456). Home is Tad's.
+Firefly: It's getting dark, Pip.
+Pip [surprised]: I've got to tell TAD!
+
 == st_bargehand
 Pennick: There's a bit on the form for who moved it. I've put "Bargehand". It's a small box.
 Pip [happy]: I can sit DOWN in that!

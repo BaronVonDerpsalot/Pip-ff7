@@ -35,6 +35,29 @@ func bed() -> void:
 	(func() -> void: await quest.tad._bed(); folk.talking = false).call()
 	await _roll("bed", 1500)
 	await _wait_frames(60); await _shot("bed_z")
+func _day_two() -> void:   # the barge is afloat, and it is evening
+	for id in ["dv_tad_flypast", "dv_tad_measure", "dv_tad", "dv_tad_bed", "dv_tad_night_1", "dv_tad_shelf"]: folk.heard[id] = 1
+	quest.done = true; quest._old = true; quest.morning = true; ground.freed = true; _set_gate(1.0); folk.bridge_moved(); set_tide("mid", true); quest._show()
+	GameState.towns["divide"] = {"done": true, "heard": folk.heard}   # the same one, so that it goes along
+	GameState.towns["strand"] = {"done": true}
+	GameState.set_flag("room_visitor_bonked"); quest.tad._comes_home(); quest.tad.dusk.turn("dusk")
+func home2() -> void:
+	_day_two()
+	for a: Array in [[Vector2(108, 206), -PI * 0.5], [Vector2(52, 222), -PI * 0.5], [Vector2(37, 224), -PI * 0.5], [Vector2(24, 226), 0.0]]:
+		put_pip(a[0]); _yaw = a[1]; _follow(1.0, true); await _wait_frames(20); await _shot("home_%d" % int(a[0].x))
+	var at: Vector3 = quest.tad.him()["pos"]
+	put_pip(Vector2(at.x, at.z) + race._hut._out * 1.5); _follow(1.0, true); await _wait_frames(20); await _shot("home_near")
+	print("near ", _near(), " ", guide.lines())
+	folk.talk(quest.tad.him())
+	await _roll("home2", 260)
+func _indoors(scene: Callable, what: String) -> void:
+	_day_two(); await _wait_frames(5)
+	folk.talking = true
+	(func() -> void: await quest.tad._indoors_with(scene); folk.talking = false).call()
+	await _roll(what, 1500)
+func morn1() -> void: await _indoors(TadSecondNight.first_morning, "morn1")
+func morn2() -> void: await _indoors(TadSecondNight.second_morning, "morn2")
+func night2() -> void: await _indoors(TadSecondNight.second_night, "night2")
 func night() -> void:   # the last picture of the day, and the sky over the harbour
 	_night()
 	quest.tad._outside()

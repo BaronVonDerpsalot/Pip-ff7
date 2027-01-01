@@ -51,7 +51,11 @@ bends the cloth, draws the streaks and leaves, and slows him when he runs into i
 what the save remembers, the levers and mud within reach, and three players at the washing. Pictures of every line:
 `scratch/divide_quest/scenes.tscn -- --out=<dir> washing|rod|toll|ferry|mudride|winch|flood|gate|sign|mimes|morning|game` (run the parts side by side, `--fixed-fps 60`).
 
-Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|runway|evening|bed|dusk|garage|hut`.
+**Day 2's end** (THE-456): the evening comes with the Strand's barge, `TadDay.supper_time()` is the door, and `tad_second_night.gd` is indoors and both
+mornings. The `kneel` clip is somebody getting up, so Tad is stopped on its first frame, and `sigh()` folds him up while he is. Saves, light and the way
+home over the whole of Tidesend: `scratch/tad_day/evening.tscn` (headless, a minute; `--pics=<dir>` for pictures).
+
+Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|runway|evening|bed|dusk|garage|hut|home2|morn1|morn2|night2`.
 
 ## Gotchas
 - **A review jump into the story** (2026-12-28): `jump.towns.divide` with `jump.district`; `scratch/divide_walk/jumps.tscn` checks both items that use it.

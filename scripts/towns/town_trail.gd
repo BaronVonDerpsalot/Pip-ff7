@@ -73,11 +73,12 @@ func how_far(to: Vector3) -> String:
 
 ## The strip's words, with the waypoint in front of the quest while he has one.
 func told(now: Dictionary) -> Dictionary:
-	var to := TownWaypoint.current()
+	var to := _bound()
 	if to.is_empty():
 		return now
+	var home := to.has("home")
 	var others: Array[String] = []
-	if String(now["text"]) != "":
+	if String(now["text"]) != "" and not home:
 		others.append(String(now["text"]))
 	for o: String in now["others"]:
 		if others.size() < QuestStrip.MORE:
@@ -89,7 +90,7 @@ func told(now: Dictionary) -> Dictionary:
 		where = "in %s, by the road out" % TownWaypoint.district_name(String(to["district"]))
 		if _goal == Vector3.INF:
 			where = "in %s: no way on foot at this tide" % TownWaypoint.district_name(String(to["district"]))
-	return {"text": "Go to: %s" % String(to["name"]), "where": where, "others": others}
+	return {"text": TadDay.HOMEWARD if home else "Go to: %s" % String(to["name"]), "where": where, "others": others}
 
 
 func _process(delta: float) -> void:
@@ -108,9 +109,15 @@ func _process(delta: float) -> void:
 	_place_arrow(town.get("cam") as Camera3D, busy)
 
 
+## Where he has said he is going, or home to Tad's of an evening.
+func _bound() -> Dictionary:
+	var own := TownWaypoint.current()
+	return TadDay.homeward() if own.is_empty() and district != DivideQuest.KEY else own
+
+
 ## Where to, this time.
 func _aim() -> void:
-	var to := TownWaypoint.current()
+	var to := _bound()
 	_out = Vector2.ZERO
 	flag = Vector2.INF
 	if to.is_empty():
