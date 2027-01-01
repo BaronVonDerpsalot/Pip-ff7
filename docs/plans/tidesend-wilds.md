@@ -10,7 +10,7 @@ The user walks the distances first (review items 312 and 313), because moving a 
 | The Salt Flats, between The Divide and the Floating Market | Four wrecks | **Yes** ("Love the salt flats") |
 | The High Moor, round the Bell road | An ordinary road, and one ride | **Interested, not agreed** ("I'm not against it!", "Not a bad idea!") |
 | The Dune Coast, north of the Strand | The gap in the stars | He loves the place, and asked for an easy puzzle in it; the one below has no answer yet |
-| The Broken Hills, east of The Divide | The camp | No answer yet |
+| The Broken Hills, east of The Divide | The camp | **Not agreed** ("I'm not sold"), being pitched again |
 
 What he said yes to is the pitch. Details marked **New** were added in writing this up, and he hasn't seen them.
 
@@ -64,7 +64,7 @@ The user asked for it (2027-01-01): "You have to protect her, but she has to lig
 **The wood: she watches his back.** Patience.
 - A lamp carrier stops if Pip is facing it **or her light is on it.** So two of them can watch two ways, and there are three carriers.
 - She is also the only way to tell the lamps apart from a distance: her light shows whether there are hands on one. Ahead checking the next lamp, or behind guarding him, and never both.
-- **They want her.** She is the best lamp they have ever seen. Left out too long, one puts her in a jar and walks off with her. The wood goes dark but for one light going away through the trees, and Pip goes after it. In the Mouldworks her glow was rationed, so this is the scene where his temper goes.
+- **They want her.** No plotting in it: they go to light the way moths do, and she is the brightest thing in the wood. Left out too long, one puts her in a jar and walks off with her. The wood goes dark but for one light going away through the trees, and Pip goes after it. In the Mouldworks her glow was rationed, so this is the scene where his temper goes.
 - **Too long in the dark himself,** and the murk creeps up him and slows him down. A fart shifts it.
 - **The clever move:** let one creep up, call her in behind him, and fart. It feeds her and she goes up like a flare, and every carrier in the clearing stops for a few seconds.
 
@@ -92,7 +92,9 @@ The user: "this sounds beautiful. Maybe an easy puzzle made up of gorgeous effec
 - **Easy on purpose:** any order works, an opened bud stays open, the trail only has to join them at the end, and a fart ring opens every bud it reaches. Nothing can go wrong, and somebody who never notices the gap has still had a nice run about.
 - **Needs:** the sky from `night-look.md`, and his trail kept as a small picture the flowers read. Its effects share the same 4 ms as the other two places.
 
-## The Broken Hills: the camp (no answer yet)
+## The Broken Hills: the camp (not agreed)
+The user, 2027-01-01: "I'm not sold, and it's a shame because it's an interesting idea. I don't think murk blobs blame each other about things. I know we gave them lives for mid battle, but they're mindless, for the most part." The pitch he turned down:
+
 A gang of murk blobs sits in a hollow on everything they have nicked off the roads. Pip is on the rocks above, and a fart rolls downhill: each ledge drops it on a different blob, and each blames his neighbour until they knock lumps out of each other. Done badly, he fights whoever is still standing, all at once. The loot belongs to people in town.
 
 ## Effects for the wood and the flats
