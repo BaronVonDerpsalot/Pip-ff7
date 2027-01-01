@@ -66,6 +66,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_comp
 It runs in the grey Strand and ends with ten crossings of all three fights, health carried. On 2026-12-28 the autopilot won all thirty, with 33 to 64 of 72 health left.
 
 ## Gotchas
+- **The game is paused in a fight, so a light or glow the place moves by itself stays hanging over it** (2027-01-01): Firefly's lamp in the Swamp Wood washed the whole fight gold. Add such a node to the fight's `hide` list.
 - (2026-12-30) Renaming a group in `encounters.json` leaves its old file in `data/battle/groups/`; the builder only tidies foes. Delete it, or `test_battle` fails.
 - (2026-12-30) Moving Pip in a probe counts as running, and wakes whatever dozes nearby. Set `road._was = Vector3.INF` after `put_pip`.
 - (2026-12-30) The user played the shows and never saw a long one: his menu had only Toot, and the rest were tucked away in the notes. A review item has to put the thing in the ordinary way of play, not behind a button.

@@ -1,0 +1,35 @@
+{
+	"no": 350,
+	"who": "me",
+	"stop": "divide_town",
+	"title": "A fart in the grass",
+	"look": [
+		"Fart in the grass. Does it go flat in a ring, and is the way it gets up again funny or just slow?",
+		"Look at the air round the cloud. Can you see it bend, and is it enough?"
+	],
+	"hint": "the grass lies down all round him, then sulks back up; the light wavers over the cloud",
+	"pr": 1103,
+	"card": "THE-457",
+	"added": "2027-01-01",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			36,
+			162
+		],
+		"told": true,
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1
+				}
+			}
+		}
+	},
+	"new": true
+}

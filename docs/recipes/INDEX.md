@@ -88,6 +88,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the renderer, the default look, or a full-screen shader | `renderer.md` |
 | change the graphics quality tiers, or check the laptop spec sheet | `quality-presets.md` |
 | change the ground grass, camera distance or house outline strength | `grass-jam.md` |
+| change how a fart bends the light or flattens the grass in Tidesend, or make something else feel one | `fart-effects.md` |
 | change how the grass or reeds move for Pip's feet and farts, or make another plant do it | `grass-stir.md` |
 | change the roads, cobbles, square floors or how they meet the grass | `roads.md` |
 | change the steam at the baths or the chimney smoke | `town-steam.md` |

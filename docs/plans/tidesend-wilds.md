@@ -43,6 +43,7 @@ Taken from the Boo levels in Mario at the user's suggestion: "Christine loves th
 **Built 2027-01-01 (THE-444), first playable pass, waiting for the user's verdict.** The one-clearing lamp test passed on its mechanic, and he asked for much more: towering trees walked through in a winding way, the lamps seen through the gaps, clearings, puzzles, fights on a touch, a wider fart gap, a quest or legendary item, and perhaps camps where Firefly rests.
 Now at about 400 by 570 in the wild's metres (`scripts/towns/swamp_wood.gd`; check it with `scratch/swamp_wood/check.tscn`): nine clearings, the stump (follow the swaying lamp three times), three posts to light, two camps, a chest off the way, and the old one at the far end. The prize is a jar lamp Pip wears on his back (agreed 2027-01-01).
 Claude's placeholders, for him to overrule: a touch is a fight and winning only lays the carrier out for 90 s; a tap of a fart reaches 3 m behind; the old one needs three big farts or three beatings; Talk sends Firefly ahead and calls her back, and she dims over 5 minutes until a camp rests her; the dusk, lamp light and mist are `wood_dusk`, `wood_lamps` and `wood_mist` in the effects switches.
+**Firefly's light (THE-452, 2027-01-01, waiting for the user's eye):** the one light with shadows is now hers, so the trees' shadows swing as she flies, and it hangs in the mist in beams the trunks cut (`scripts/towns/firefly_light.gd`). What she has left reads off it: 13 m and gold when full, 4.5 m, ember red and flickering when nearly out. A fart she is near enough to eat sends it up for about two seconds, even when she is full. What her light holds still is unchanged: the gold ring, not the whole pool. Switches: `wood_firefly`, `wood_beams`.
 Not built: Firefly being carried off in a jar, the moon, the secret false way out, and a lamplighter following him home.
 
 ## The Salt Flats: four wrecks, each further out
@@ -159,8 +160,9 @@ The user: "we can really push the boat out with beautiful environmental effects,
 
 | Swamp Wood, in the order we'd keep them | Share | How |
 |---|---|---|
-| Lamps that light the trees and the ground | 1.5 ms | At most 4 real lights near Pip, one with shadows. The rest are glows painted on cards |
+| Lamps that light the trees and the ground | 1.5 ms | At most 4 real lights near Pip, and Firefly's, which has the only shadows. The rest are glows painted on cards |
 | Fog lying between the trees | 1 ms | Cards and a height haze, as `tidesend_mist.gdshader` and `Look3DAtmosphere` do now. They must stay thin: layers over layers are what costs |
+| Firefly's beams in the mist | not measured | One box round her, up to 16 steps a pixel, one look-up each. None on Low, 8 steps on Medium |
 | Shafts through the leaves, moonlight | 0.5 ms | `town_shafts.gd`, one draw |
 | Wet bark and leaves that catch the lamps | 0.5 ms | In the paint they already wear |
 | Real volumetric fog | the last 0.5 ms, and likely more | Try it on Max only, and only if the rest leaves room |

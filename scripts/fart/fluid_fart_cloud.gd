@@ -6,6 +6,7 @@ extends Node3D
 ## The debug menu ("Fluid fart cloud") goes back to the old green ball. Recipe: docs/recipes/fluid-sim.md.
 
 static var enabled := true
+const FELT := &"feels_farts"    ## group: whoever has `fart_felt(at, size)` is told of each one let go in the open (TownGrass)
 
 const SIM_RES := 96
 const PRESSURE_ITERS := 8
@@ -37,6 +38,8 @@ var _dyes: Array[Color] = GREENS
 var _hanging := false   ## it stays, turning on itself, until drawn in or dropped
 var _turn := 0.0
 var _drawing: Tween
+var bends_light := true   ## set before it enters the tree. The old game's towns leave it out
+var _ripple: FartRipple
 
 
 func _ready() -> void:
@@ -61,10 +64,20 @@ func _ready() -> void:
 	_quad.extra_cull_margin = 100.0   # while it warms up it must be drawn wherever the camera looks
 	add_child(_quad)
 	_sim.stepping.connect(_on_step)
+	if bends_light:
+		_ripple = FartRipple.new()
+		add_child(_ripple)
 
 
 ## Lets one go behind Pip, who stands at `pip` facing `fwd`. A second one takes over from the first.
 func let_go(pip: Vector3, fwd: Vector3, size := 1.0) -> void:
+	_pour(pip, fwd, size)
+	if _ripple != null:
+		_ripple.set_off(pip - fwd * 0.6 + Vector3.UP * 0.7, size, pip)
+	get_tree().call_group(FELT, &"fart_felt", pip, size)
+
+
+func _pour(pip: Vector3, fwd: Vector3, size: float) -> void:
 	_stop_hanging()
 	_end_warm_up()
 	_big = size
@@ -85,7 +98,9 @@ func let_fly(at: Vector3, way: Vector3, size: float, dyes: Array[Color], jet := 
 	_dyes = dyes
 	_jet = jet
 	_lift = 0.0
-	let_go(at, -way, size)
+	_pour(at, -way, size)
+	if _ripple != null and size > 0.5:   # not the little ones of a tune
+		_ripple.set_off(at, size)
 	var cam := get_viewport().get_camera_3d()
 	var across := cam.global_basis.x.dot(way)
 	var up := cam.global_basis.y.dot(way)

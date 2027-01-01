@@ -12,6 +12,9 @@ const WHOLE := 44.0          ## metres to a cell's middle beyond which its blade
 const AT_ONCE := 3           ## cells being worked out at a time
 const BLADES := 9
 const TUFT := BLADES * 5     ## triangles in one near by
+const FART_REACH := 7.0      ## metres an everyday fart lays it flat all round; a bigger one that much further
+const FART_DOWN_S := 1.1     ## seconds it stays down before the first of it gets up
+const FART_OVER_S := 7.5     ## and by when all of it has (stir_sulk in grass_stir.gdshaderinc)
 const REEDS := Vector2(-1.4, 1.0)   ## how far inside the water's edge they stand
 
 var ground: TownGround
@@ -27,12 +30,14 @@ var _meshes: Array[Mesh] = []       ## grass and reeds as seen near
 var _far_meshes: Array[Mesh] = []   ## and far off
 var _whole_at := Vector2.INF
 var _patches := FastNoiseLite.new()
+var blasts: Array[Vector4] = []   ## farts it is getting over: x, z, seconds since, metres
 
 
 func _init(town: TownGround) -> void:
 	ground = town
 	_own = Rect2(-Vector2.ONE * TownGround.MARGIN, town.size + Vector2.ONE * TownGround.MARGIN * 2.0)
 	name = "TownGrass"
+	add_to_group(FluidFartCloud.FELT)
 	_patches.frequency = 0.045
 	_patches.seed = 5
 	for k in 2:
@@ -44,6 +49,7 @@ func _init(town: TownGround) -> void:
 		m.set_shader_parameter("color_base", [Color("56694a"), Color("5f6b3c")][k])
 		m.set_shader_parameter("color_tip", [Color("8fa45f"), Color("b3a56c")][k])
 		m.set_shader_parameter("gust_light", 0.2)
+		m.set_shader_parameter("blown_light", 0.5)
 		_meshes.append(_tuft(k + 1, m, 3))
 		_far_meshes.append(_tuft(k + 1, m, 1))
 
@@ -96,12 +102,40 @@ func _notification(what: int) -> void:
 		_settle()
 
 
+## A fart at `at` in the world lays the grass flat in a ring that rolls out from him. None on Low.
+func fart_felt(at: Vector3, size: float) -> void:
+	if not can_process() or density <= 0.0 or Quality.current() == Quality.Tier.LOW:
+		return
+	if blasts.size() >= GrassStir.BLASTS:
+		blasts.pop_front()
+	blasts.append(Vector4(at.x, at.z, 0.0, FART_REACH * size))
+
+
+func _process(delta: float) -> void:
+	for i in blasts.size():
+		blasts[i].z += delta
+	while not blasts.is_empty() and blasts[0].z > FART_OVER_S:
+		blasts.pop_front()
+
+
 ## Grows what is missing round `at`, a cell or so a frame, and bends the grass out of his way. A `budget` (microseconds) of a tenth of a second
 ## or more waits for it.
 func tick(at: Vector2, budget := 1500) -> void:
+	var far := 1.2
+	var where := PackedVector4Array()
+	var ways := PackedVector4Array()
+	for b in blasts:
+		far = maxf(far, at.distance_to(Vector2(b.x, b.y)) + b.w)
+		where.append(Vector4(b.x, b.y, b.z, 1.0))
+		ways.append(Vector4(0.0, 0.0, b.w, FART_DOWN_S))
+	where.resize(GrassStir.BLASTS)
+	ways.resize(GrassStir.BLASTS)
 	for mesh in _meshes:
 		var m := mesh.surface_get_material(0) as ShaderMaterial
-		m.set_shader_parameter("stir", Vector3(at.x, at.y, 1.2))
+		m.set_shader_parameter("stir", Vector3(at.x, at.y, far))
+		m.set_shader_parameter("stir_blast_count", blasts.size())
+		m.set_shader_parameter("stir_blasts", where)
+		m.set_shader_parameter("stir_ways", ways)
 		m.set_shader_parameter("stir_steps", PackedVector4Array([Vector4(at.x, at.y, 1.0, 1.1), Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO,
 				Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]))
 		m.set_shader_parameter("stir_step_count", 1)
