@@ -545,7 +545,21 @@ func _dress_way(mi: MeshInstance3D, w: Dictionary) -> void:
 		mi.mesh = ArrayMesh.new()
 
 
+## The foot of the warren's top stair has an open outer corner, and he could walk off it sideways.
+func _rail_warren() -> void:
+	for c in _houses.climbs:
+		if c["model"] == "warren":
+			var trail: PackedVector3Array = c["trail"]
+			var on := ((trail[13] - trail[12]) * Vector3(1, 0, 1)).normalized()   # 12 is the landing below that stair, 13 its head
+			var out := Vector3(-on.z, 0.0, on.x) * 0.3
+			var a := trail[12] + out + on * 0.5 + Vector3.DOWN * 0.3
+			var b := trail[12] + out + on * 2.4 + Vector3.DOWN * 0.3
+			var up := Vector3.UP * 2.2
+			_fence(PackedVector3Array([a, b, b + up, a, b + up, a + up]))
+
+
 func _build_gate() -> void:
+	_rail_warren()
 	_gate = Node3D.new()
 	add_child(_gate)
 	var w := _freed_way()
