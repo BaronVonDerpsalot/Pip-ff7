@@ -43,7 +43,7 @@ KEEP_ART = [
 ]
 # Road fights are in the game (scenes/combat/turn_based.tscn); these foes aren't yet, nor are these trial looks and unused creatures.
 DROP_CREATURES = ["baddies", "bog_organ_swirl", "fitchwell_cel", "foreman_cel", "grunt_green",
-                  "grunt_pale", "grunt_purple", "murk_brute", "murk_wraith",
+                  "grunt_pale", "grunt_purple", "murk_brute",
                   "murk_wraith_choir", "squirrel_cel_a", "the_clog",
                   "warden_club", "warden_whip", "warrior_shroom", "warrior_shroom_cel",
                   "minion_mouldling", "shroom_brute", "shroom_stalker", "shroom_jailer", "shroom_captain"]
