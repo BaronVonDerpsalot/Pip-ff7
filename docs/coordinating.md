@@ -6,7 +6,7 @@ For whichever agent plans, coordinates or starts threads for Pip FF7: a claude.a
 Planning, coordination, art direction, story, review, and Blender and Flow work. Game code is written in Claude Code (a session on the PC or a cloud thread).
 
 ## The chat's own model
-The coordinator chat runs on Sonnet 5.6, medium effort. Suggest Opus, once and in one line, when the chat turns into a long back-and-forth on story, design or planning, or when Sonnet has misread the user twice. A single meaty job goes to an Opus thread instead. Suggest going back to Sonnet when that's over. Only the user switches it.
+The coordinator chat runs on Sonnet 5.6, medium effort. Suggest Opus, once and in one line, when the chat turns into a long back-and-forth on story, design or planning, or when Sonnet has misread the user twice. A single meaty job goes to an Opus thread instead. Suggest going back to Sonnet when that's over. Each suggestion to switch, either way, also says what he'd do well to concentrate on chatting about once switched. Only the user switches it.
 
 ## Reaching the repo
 - A session that already has its own clone (Claude Code, a cloud thread) uses it. Otherwise work from your own clone, never the Project's GitHub sync (often stale) and never with git in the user's local Pip FF7 folder: the shell there can't delete git's lock files, and the folder is Code's working copy. The local folder is for looking at what's outside git (`kept-assets/`, `preprocessing/`, `builds/`).
