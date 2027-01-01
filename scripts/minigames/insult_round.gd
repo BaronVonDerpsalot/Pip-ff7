@@ -1,27 +1,31 @@
 class_name InsultRound
 extends RefCounted
-## One round of the Floating Market's insult game, without the picture (docs/plans/floating-market-insults.md, section 1): which boast
-## comes next, which four comebacks are offered, and what the one picked is worth. The words are in data/minigames/insult_bank.json:
-##   lines   id: text, by (whose they are, "" for a line that would do for anybody), at (the stall he hears it by)
-##   stalls  boasts: says, win (the line that answers it), also (others that would count), never (lines that would look right and aren't,
-##           so they are never offered beside it), does (what the stallholder does while saying it)
+## One round of the Floating Market's insult game, without the picture (docs/recipes/insult-market.md). The stallholder says something
+## about themselves (a cue), and the player builds Pip's insult out of three bits: "You walk like" + "someone's told you there's a step" +
+## "and won't say where". Any three make a sentence; how good a one is worth 0 to 3 laughs, one for each bit that is right:
+##   look   the opening is about what they just said
+##   like   the picture suits that opening
+##   land   the ending belongs to the picture
+## The bits and the stalls are in data/minigames/insult_bank.json: pictures have `suits` (openings), `tail` (their own ending), `thing`
+## (what a baffled stallholder asks about) and `one` (not for two people); tails have `also`, other pictures they end well.
 
 const BANK := "res://data/minigames/insult_bank.json"
-const OFFERED := 4
-const NEED := 3          ## winners that beat a stall
-const STRIKES := 3       ## misses that lose it
-const OLD_LINE := 0.3    ## how often one he has already used here is among the four
+const OFFERED := 3
+const NEED := 6          ## laughs that beat a stall: two perfect insults, or three good ones
+const STRIKES := 3       ## duds that lose it
+const HARD_NEED := 10    ## Mortlake
+const HARD_STRIKES := 2
+const DUD := 1           ## this many laughs or fewer is a dud
 
 static var _bank := {}
+static var _tired: Array[String] = []   ## pictures offered as the right one lately, here or at another stall
 
 var stall: Dictionary
-var owned: Array[String]          ## the market's own list, so a line taught here is his everywhere
-var used: Array[String] = []      ## said here this round, and won or wasted
-var points := 0
-var misses := 0
+var laughs := 0
+var duds := 0
 var need := NEED
 var strikes := STRIKES
-var hard := false                 ## Mortlake: a line for anybody is a miss too
+var hard := false
 var _queue: Array[Dictionary] = []
 var _rng: RandomNumberGenerator
 
@@ -33,54 +37,17 @@ static func bank() -> Dictionary:
 			_bank = read
 		else:
 			push_error("Can't read %s" % BANK)
-			_bank = {"lines": {}, "stalls": []}
+			_bank = {"openings": {}, "pictures": {}, "tails": {}, "stalls": []}
 	return _bank
 
 
-static func text_of(id: String, at: Dictionary = {}) -> String:
-	var own: Dictionary = at.get("reword", {})
-	return String(own.get(id, bank().lines[id].text))
-
-
-static func by(id: String) -> String:
-	return String(bank().lines[id].by)
-
-
-## What is heard by a stall, in the order it is shouted: what Mortlake needs comes first.
-static func heard_at(stall_id: String) -> Array[String]:
-	var first: Array[String] = []
-	var rest: Array[String] = []
-	var wanted: Array = (bank().stalls[-1].boasts as Array).map(func(b: Dictionary) -> String: return b.win)
-	for id: String in bank().lines:
-		if bank().lines[id].at == stall_id:
-			(first if wanted.has(id) else rest).append(id)
-	first.append_array(rest)
-	return first
-
-
-func _init(p_stall: Dictionary, p_owned: Array[String], rng: RandomNumberGenerator, opening := "") -> void:
+func _init(p_stall: Dictionary, rng: RandomNumberGenerator) -> void:
 	stall = p_stall
-	owned = p_owned
 	_rng = rng
 	hard = stall.id == "mortlake"
-	var can: Array[Dictionary] = []
-	var cannot: Array[Dictionary] = []
-	for b: Dictionary in stall.boasts:
-		(can if fit(b) != "" else cannot).append(b)
-	_shuffle(can)
-	_shuffle(cannot)
-	if can.size() >= 3 and not cannot.is_empty():
-		can.insert(1, cannot.pop_back())   # something new to learn, early on
-	_queue.assign(can + cannot)
 	if hard:
-		need = _queue.size()
-		strikes = 2
-		opening = stall.boasts[0].win
-	for b in _queue:
-		if b.win == opening:
-			_queue.erase(b)
-			_queue.push_front(b)
-			break
+		need = HARD_NEED
+		strikes = HARD_STRIKES
 
 
 func _shuffle(list: Array) -> void:
@@ -91,106 +58,109 @@ func _shuffle(list: Array) -> void:
 		list[k] = kept
 
 
-## Every line that answers a boast.
-static func answers(boast: Dictionary) -> Array:
-	return [boast.win] + (boast.get("also", []) as Array)
-
-
-## The line he has that answers it: "" for none.
-func fit(boast: Dictionary) -> String:
-	for id: String in answers(boast):
-		if owned.has(id) and not used.has(id):
-			return id
-	return ""
-
-
-## The next thing they say, {} when there is nothing left he could answer.
+## The next thing they say about themselves. Every one is heard before any comes round again.
 func next() -> Dictionary:
-	while not _queue.is_empty():
-		var b: Dictionary = _queue.pop_front()
-		if fit(b) != "" or not owned.has(b.win):
-			return b
-	return {}
+	if _queue.is_empty():
+		_queue.assign(stall.cues)
+		_shuffle(_queue)
+	return _queue.pop_front()
 
 
-## Up to four of his own lines, exactly one of which answers it (none, if he hasn't got it yet).
-func offer(boast: Dictionary) -> Array[String]:
-	var right := fit(boast)
-	var out: Array[String] = []
-	if right != "":
-		out.append(right)
-	var theirs: Array[String] = []
-	var anybody: Array[String] = []
+# --- The three bits offered: one right, and two that are wrong in a way worth hearing ---------------------------------------------
+
+func openings(cue: Dictionary) -> Array[String]:
 	var others: Array[String] = []
-	var old: Array[String] = []
-	for id in owned:
-		if answers(boast).has(id) or (boast.get("never", []) as Array).has(id):
+	for c: Dictionary in stall.cues:
+		if c.about != cue.about and not others.has(c.about):
+			others.append(c.about)
+	return _offer([cue.about] as Array[String], others)
+
+
+func pictures(about: String) -> Array[String]:
+	var right: Array[String] = []
+	var wrong: Array[String] = []
+	var two: bool = stall.get("both", false)
+	for id: String in bank().pictures:
+		var p: Dictionary = bank().pictures[id]
+		if two and p.get("one", false):
 			continue
-		if used.has(id):
-			old.append(id)
-		elif by(id) == stall.id or (hard and _wanted(id)):
-			theirs.append(id)
-		elif by(id) == "":
-			anybody.append(id)
-		else:
-			others.append(id)
-	for list: Array[String] in [theirs, anybody, others, old]:
-		_shuffle(list)
-	# About them but not what they said is the one worth thinking about, so there are two when he has them.
-	# Against Mortlake it is the lines that will answer something else she says.
-	out.append_array(theirs.slice(0, 2))
-	out.append_array(anybody.slice(0, 1))
-	if not old.is_empty() and _rng.randf() < OLD_LINE and out.size() >= OFFERED:
-		out[-1] = old.pop_back()
-	for id: String in others + theirs.slice(2) + anybody.slice(1) + old:
-		if out.size() >= OFFERED:
-			break
-		out.append(id)
+		(right if (p.suits as Array).has(about) else wrong).append(id)
+	_shuffle(right)
+	right.sort_custom(func(a: String, b: String) -> bool: return _tired.find(a) < _tired.find(b))   # -1 is fresh, then the longest ago
+	_tired.erase(right[0])
+	_tired.append(right[0])
+	return _offer(right.slice(0, 1), wrong)
+
+
+func tails(picture: String) -> Array[String]:
+	var own: String = bank().pictures[picture].tail
+	var wrong: Array[String] = []
+	for id: String in bank().tails:
+		if id != own:
+			wrong.append(id)
+	return _offer([own] as Array[String], wrong)
+
+
+func _offer(right: Array[String], wrong: Array[String]) -> Array[String]:
+	_shuffle(wrong)
+	var out: Array[String] = right + wrong.slice(0, OFFERED - right.size())
 	_shuffle(out)
 	return out
 
 
-func _wanted(id: String) -> bool:
-	return (stall.boasts as Array).any(func(b: Dictionary) -> bool: return b.win == id)
+# --- What he has built ------------------------------------------------------------------------------------------------------------
+
+func opening_text(about: String) -> String:
+	var t: String = bank().openings[about]
+	return t.replace("You ", "You two ") if stall.get("both", false) else t
 
 
-## Says it, and what came of it: "win", "taught" (he had nothing for it, and now he does), "heard", "spare", "one" (the Haddows: only about
-## one of them), "not_said" (about them, but not what they said) or "not_me" (about somebody else).
-func say(boast: Dictionary, id: String) -> String:
-	var had := fit(boast)
-	if answers(boast).has(id) and not used.has(id):
-		used.append(id)
-		points += 1
-		return "win"
-	_queue.append(boast)
-	if had == "":
-		owned.append(boast.win)
-		return "taught"
-	if used.has(id):
-		misses += 1
-		return "heard"
-	if by(id) == "" and not hard:
-		used.append(id)
-		return "spare"
-	misses += 1
-	if by(id) == stall.id:
-		return "not_said"
-	if by(id) != "":
-		used.append(id)
-	if stall.get("both", false):
-		points = maxi(0, points - 1)
-		return "one"
-	return "not_me"
+static func picture_text(id: String) -> String:
+	return bank().pictures[id].text
 
 
-func be_polite(boast: Dictionary) -> void:
-	misses += 1
-	_queue.append(boast)
+static func tail_text(id: String) -> String:
+	return bank().tails[id].text
+
+
+## The whole thing, as he says it.
+func said(about: String, picture: String, tail: String) -> String:
+	var end := "" if tail == "stop" else " " + tail_text(tail)
+	return "%s %s%s." % [opening_text(about), picture_text(picture), end]
+
+
+## {look, like, land, laughs}, and counts it.
+func judge(cue: Dictionary, about: String, picture: String, tail: String) -> Dictionary:
+	var p: Dictionary = bank().pictures[picture]
+	var out := {
+		"look": about == cue.about,
+		"like": (p.suits as Array).has(about),
+		"land": tail == p.tail or (bank().tails[tail].also as Array).has(picture),
+	}
+	out.laughs = int(out.look) + int(out.like) + int(out.land)
+	laughs = mini(need, laughs + int(out.laughs))
+	if out.laughs <= DUD:
+		duds += 1
+	return out
+
+
+func be_polite() -> void:
+	duds += 1
 
 
 func won() -> bool:
-	return points >= need
+	return laughs >= need
 
 
 func lost() -> bool:
-	return misses >= strikes
+	return not won() and duds >= strikes
+
+
+## When they give in he goes off on one: things they say, each answered before anybody has picked anything.
+func run_of(many: int) -> Array[Dictionary]:
+	var must: Array[Dictionary] = []
+	var rest: Array[Dictionary] = []
+	for r: Dictionary in stall.run:
+		(must if r.get("gull", false) else rest).append(r)
+	_shuffle(rest)
+	return (must + rest).slice(0, many)

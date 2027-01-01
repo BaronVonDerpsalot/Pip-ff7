@@ -46,10 +46,15 @@ renderer, frame cap). Menus, loading screens, the debug menu and time in another
 `results.json`, `results.md` and "Copy my reviews", where each setup is said once and lettered. A verdict given without
 going there, or after under 3 seconds of play, has none, and neither do older ones.
 
-## Full play-throughs, sparingly
-"I'd quite like to save up these 'full play through's and only do 1 or 2. A full playthrough to find 3-4 story points is
-too much" (the user, 2027-01-01). Batch story changes, ask for a start-to-end run once or twice, and give single story
-beats their own items with a jump.
+## Small items, and a full play-through only at the end
+The user, 2027-01-01: the trouble with a play-through item was that its subtasks "were massively far apart from each other
+either geographically or chronologically... Fixing them individually, or in small groups, with their own teleports, is much
+less daunting." A full play-through is for "okay, everything is fixed, have a full play through and say what you think.
+Don't forget to comment on X y and z". Many small tasks inside one play-through, with nothing to keep them apart, is "not my
+cup of tea".
+- One item asks about things that are close together in place and story, and has its own jump to them. Beats far apart
+  are separate items.
+- Add a full play-through item only once the fixes are in: their overall view, with a few named things to comment on.
 
 ## Open it (the user)
 On the PC, double-click **Review** in the Pip FF7 folder (it calls `tools/review/review.bat`). It gets the latest

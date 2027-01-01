@@ -1,130 +1,244 @@
 {
-	"lines": {
-		"boat": {"text": "You came by boat? What, IN it?", "by": "dolores", "at": ""},
-		"wedding": {"text": "I sat next to you at a wedding once. Everyone did.", "by": "dolores", "at": "haddows"},
-		"front": {"text": "I wouldn't say you're big. I've only seen the front.", "by": "dolores", "at": "florian"},
-		"moon": {"text": "We get two high tides a day here, madam. One is the moon. The other is your bath.", "by": "dolores", "at": "perpetua"},
-		"left": {"text": "I asked for directions and they told me to turn left at you.", "by": "dolores", "at": "griselda"},
-		"you_first": {"text": "I think it's waiting for you to go first, madam.", "by": "dolores", "at": "griselda"},
-		"opened": {"text": "Two teeth, and you sell toffee. How many did you have when you opened?", "by": "clement", "at": "dolores"},
-		"kept_two": {"text": "I notice you've kept two, sir. Sentimental reasons?", "by": "clement", "at": "perpetua"},
-		"church": {"text": "Your smile, sir, is a burgled church: dark, draughty, and nothing left worth stealing.", "by": "clement", "at": "quillon"},
-		"cider": {"text": "An apple? With those teeth? Do you just hold it in there till it's cider?", "by": "clement", "at": "florian"},
-		"fence": {"text": "Your smile looks like a fence that's been through a storm.", "by": "clement", "at": "quillon"},
-		"whistle": {"text": "With those teeth, I'm surprised you can stop.", "by": "clement", "at": "haddows"},
-		"thief": {"text": "How did he know?", "by": "clement", "at": "dolores"},
-		"how_old": {"text": "How old ARE you? Was the sea here? Did you have to wait for it?", "by": "perpetua", "at": "clement"},
-		"turnips": {"text": "I have seen prettier faces carved into turnips, madam, and those were for frightening children.", "by": "perpetua", "at": "haddows"},
-		"barnacles": {"text": "I've met prettier barnacles.", "by": "perpetua", "at": "dolores"},
-		"sorry": {"text": "I'm so sorry. Did nobody say anything?", "by": "perpetua", "at": "florian"},
-		"drowns": {"text": "It does, madam. I think everybody drowns.", "by": "perpetua", "at": "quillon"},
-		"husbands": {"text": "Did you check, madam, or were they just pretending?", "by": "perpetua", "at": "haddows"},
-		"morning": {"text": "Which morning did you set off?", "by": "perpetua", "at": "griselda"},
-		"drains": {"text": "I have met drains with a greater sense of occasion.", "by": "quillon", "at": "perpetua"},
-		"gets_away": {"text": "It does, sir. That's how everybody gets away.", "by": "quillon", "at": "griselda"},
-		"whose": {"text": "Whose?", "by": "quillon", "at": "clement"},
-		"started": {"text": "Goodness. What was it like when you started?", "by": "quillon", "at": "dolores"},
-		"looking": {"text": "Is that because somebody's still looking for him?", "by": "quillon", "at": "florian"},
-		"circle": {"text": "Is it a circle because nobody will stand any nearer?", "by": "quillon", "at": "haddows"},
-		"same_ears": {"text": "You and your husband have the same ears, madam. I do hope that's a coincidence.", "by": "haddows", "at": "griselda"},
-		"stump": {"text": "Your family tree, madam, is a stump with a guilty expression.", "by": "haddows", "at": "perpetua"},
-		"one_chin": {"text": "I've seen your family portrait, sir. One chin, passed around.", "by": "haddows", "at": "quillon"},
-		"windy": {"text": "Look at those EARS! What do you do when it's windy? Does somebody hold YOU?", "by": "haddows", "at": "clement"},
-		"parents": {"text": "How did your parents meet, sir? Or had they always shared a bedroom?", "by": "haddows", "at": "quillon"},
-		"side": {"text": "Which side did everybody sit on?", "by": "haddows", "at": "dolores"},
-		"wendy": {"text": "You stand like you've been caught in a Wendy house and decided to style it out.", "by": "florian", "at": "haddows"},
-		"step": {"text": "You walk like someone's told you there's a step and won't say where.", "by": "florian", "at": "dolores"},
-		"wasp": {"text": "You dance like you've a wasp in your trousers.", "by": "florian", "at": "clement"},
-		"hair": {"text": "Who cut your hair, and did you get a good look at them?", "by": "florian", "at": "dolores"},
-		"bed": {"text": "Did you try going back to bed?", "by": "florian", "at": "perpetua"},
-		"coat": {"text": "Why? What did you do to them?", "by": "florian", "at": "quillon"},
-		"gulls": {"text": "Even the gulls won't land on you, and I've seen what they land on.", "by": "griselda", "at": "dolores"},
-		"cheese": {"text": "Is that you or the cheese? Then why's the cheese stood over there?", "by": "griselda", "at": "clement"},
-		"whale": {"text": "I've stood downwind of a dead whale, madam, and at least it had an excuse.", "by": "griselda", "at": "quillon"},
-		"hello": {"text": "I thought something had died back here. Then you said hello.", "by": "griselda", "at": "florian"},
-		"voice": {"text": "Your voice could take the barnacles off a boat, and some of the boat.", "by": "griselda", "at": "perpetua"},
-		"pie": {"text": "I gave your pie to a beggar, madam. He handed it back, with a pebble, and said things would get better.", "by": "griselda", "at": "haddows"},
-		"breath": {"text": "I expect they were holding their breath.", "by": "griselda", "at": "clement"},
-		"neighbours": {"text": "Was that your idea, madam, or the neighbours'?", "by": "griselda", "at": "perpetua"},
-		"moved": {"text": "Did they just move the market?", "by": "mortlake", "at": "griselda"},
-		"natural": {"text": "You stand like someone told you to act natural, and then stayed to watch.", "by": "", "at": "start"},
-		"dark": {"text": "You look like you were put together in the dark by two people who weren't speaking.", "by": "", "at": "start"},
-		"ducks": {"text": "You look like you've been banned from a duck pond and the ducks won't talk about it.", "by": "", "at": "start"},
-		"crows": {"text": "I'd stand you in a field, but I've nothing against the crows.", "by": "", "at": "clement"},
-		"fancy": {"text": "You look like you went to a fancy dress party as yourself, and lost.", "by": "", "at": "haddows"},
-		"graveyard": {"text": "Your mouth looks like a graveyard where most of them got out.", "by": "", "at": "griselda"},
-		"eel": {"text": "You stand like there's an eel down your trousers and you've reached an agreement.", "by": "", "at": "dolores"},
-		"dressed": {"text": "You look like you got dressed falling down the stairs, and stopped when you landed.", "by": "", "at": "florian"}
+	"openings": {
+		"look": "You look like",
+		"sit": "You sit like",
+		"talk": "You talk like",
+		"laugh": "You laugh like",
+		"smile": "You smile like",
+		"whistle": "You whistle like",
+		"walk": "You walk like",
+		"stand": "You stand like",
+		"smell": "You smell like",
+		"dance": "You dance like",
+		"dress": "You dress like",
+		"sing": "You sing like",
+		"stare": "You stare like"
+	},
+	"pictures": {
+		"wendy": {"text": "you've been caught in a Wendy house", "thing": "WENDY HOUSE", "suits": ["stand", "dress", "look", "sit", "stare"], "tail": "style"},
+		"natural": {"text": "someone told you to act natural", "thing": "ACTING", "suits": ["stand", "walk", "smile", "talk", "stare", "laugh"], "tail": "watch"},
+		"eel": {"text": "there's an eel down your trousers", "thing": "EEL", "suits": ["stand", "walk", "dance", "sit", "smile", "sing", "laugh"], "tail": "deal"},
+		"step": {"text": "someone's told you there's a step", "thing": "STEP", "suits": ["walk", "dance", "stand"], "tail": "where"},
+		"wasp": {"text": "you've a wasp in your trousers", "thing": "WASP", "suits": ["dance", "walk", "sit", "stand", "sing"], "tail": "stop"},
+		"ducks": {"text": "you've been banned from a duck pond", "thing": "DUCK POND", "suits": ["look", "smell", "talk", "stare", "walk"], "tail": "ducks"},
+		"dark": {"text": "you were put together in the dark", "thing": "DARK", "suits": ["look", "dress"], "tail": "two"},
+		"fancy": {"text": "you went to a fancy dress party as yourself", "thing": "PARTY", "suits": ["look", "dress", "stand", "dance"], "tail": "lost", "one": true},
+		"stairs": {"text": "you got dressed falling down the stairs", "thing": "STAIRS", "suits": ["dress", "look", "walk"], "tail": "landed"},
+		"goose": {"text": "someone's sat on a goose", "thing": "GOOSE", "suits": ["laugh", "talk", "whistle", "sing"], "tail": "through"},
+		"foot": {"text": "someone's standing on your foot", "thing": "FOOT", "suits": ["smile", "talk", "laugh", "sing", "stand", "whistle", "stare"], "tail": "money"},
+		"leave": {"text": "one side of your face is trying to leave", "thing": "FACE", "suits": ["smile", "talk", "laugh", "stare", "whistle", "look"], "tail": "stop", "one": true},
+		"breath": {"text": "the boat's holding its breath", "thing": "BOAT", "suits": ["sit", "stand", "dance", "walk"], "tail": "mention"},
+		"drains": {"text": "the drains had a meeting", "thing": "MEETING", "suits": ["smell"], "tail": "outside"},
+		"tide": {"text": "low tide's been looking for you", "thing": "TIDE", "suits": ["smell", "look"], "tail": "things"},
+		"dead": {"text": "something's died back here", "thing": "DEAD THING", "suits": ["smell"], "tail": "hello"},
+		"dog": {"text": "you're calling a dog", "thing": "DOG", "suits": ["talk", "sing", "whistle", "laugh"], "tail": "moved"},
+		"sea": {"text": "you were here before the sea", "thing": "SEA", "suits": ["look", "walk", "talk", "sit", "stand"], "tail": "wait"},
+		"home": {"text": "your mother and father met at home", "thing": "MOTHER", "suits": ["look", "smile", "laugh", "stare", "dance"], "tail": "never"},
+		"chin": {"text": "there was only one chin", "thing": "CHIN", "suits": ["look", "smile", "laugh", "talk"], "tail": "turns"},
+		"church": {"text": "somebody's burgled a church", "thing": "CHURCH", "suits": ["smile", "whistle"], "tail": "door"},
+		"fence": {"text": "a storm's been through your fence", "thing": "FENCE", "suits": ["smile", "whistle"], "tail": "posts"}
+	},
+	"tails": {
+		"style": {"text": "and decided to style it out", "also": ["eel", "stairs", "fancy", "foot", "dark"]},
+		"watch": {"text": "and then stayed to watch", "also": ["goose", "stairs", "wendy", "step"]},
+		"deal": {"text": "and you've reached an agreement", "also": ["ducks", "foot", "tide"]},
+		"where": {"text": "and won't say where", "also": ["dead", "goose"]},
+		"ducks": {"text": "and the ducks won't talk about it", "also": []},
+		"two": {"text": "by two people who weren't speaking", "also": []},
+		"lost": {"text": "and lost", "also": []},
+		"landed": {"text": "and stopped when you landed", "also": []},
+		"through": {"text": "and decided to see it through", "also": ["eel", "foot", "wendy"]},
+		"money": {"text": "and you owe him money", "also": ["goose", "natural"]},
+		"mention": {"text": "and doesn't like to mention it", "also": ["goose", "foot", "dead", "step", "home"]},
+		"outside": {"text": "and asked you to step outside", "also": ["ducks"]},
+		"things": {"text": "and it wants its things back", "also": ["sea"]},
+		"hello": {"text": "and then said hello", "also": []},
+		"moved": {"text": "and the dog's moved house", "also": []},
+		"wait": {"text": "and had to wait for it", "also": []},
+		"never": {"text": "and never went out", "also": []},
+		"turns": {"text": "and everybody took turns", "also": ["goose"]},
+		"door": {"text": "and left the door open", "also": ["wendy"]},
+		"posts": {"text": "and left two posts", "also": []},
+		"stop": {"text": "(leave it there)", "also": []}
 	},
 	"stalls": [
-		{"id": "dolores", "name": "Dolores Gudge", "who": "Dolores", "sells": "Eels", "sign": "EELS", "boasts": [
-			{"says": "I came in on the early boat. Lovely and quiet.", "win": "boat", "never": ["you_first"]},
-			{"says": "I was at all the best weddings this year. Front row.", "win": "wedding", "never": ["side", "front"]},
-			{"says": "Go on, say it. I'm a big girl.", "win": "front", "also": ["left", "moon"], "never": ["hello", "voice"]},
-			{"says": "Two high tides a day, and neither one's ever shifted me.", "win": "moon", "also": ["you_first"], "never": ["boat"]},
-			{"says": "Everybody in this market knows where I am.", "win": "left", "never": ["neighbours"]},
-			{"says": "I'm only stopping till the tide turns.", "win": "you_first", "also": ["moon"], "never": ["morning"]}
-		]},
-		{"id": "clement", "name": "Clement Spratley", "who": "Clement", "sells": "Toffee", "sign": "TOFFEE", "boasts": [
-			{"says": "Two teeth left, and still the best toffee on the water!", "win": "opened", "also": ["kept_two"], "never": ["graveyard"]},
-			{"says": "The others all went. These two stayed.", "win": "kept_two", "also": ["opened"], "never": ["graveyard", "neighbours", "husbands"]},
-			{"says": "People cross the harbour for this smile.", "win": "church", "also": ["fence"], "never": ["graveyard", "gets_away", "gulls"]},
-			{"says": "An apple a day, that's my secret.", "win": "cider", "never": ["looking"]},
-			{"says": "I only smile for customers.", "win": "fence", "also": ["church"], "never": ["graveyard"]},
-			{"says": "I like to whistle while I work.", "win": "whistle", "never": ["voice"]},
-			{"says": "I bit a thief once.", "win": "thief", "never": ["husbands", "looking"]}
-		]},
-		{"id": "perpetua", "name": "Perpetua Marl", "who": "Perpetua", "sells": "Turnips, and lanterns carved out of them", "sign": "TURNIPS", "boasts": [
-			{"says": "I was selling here before there was a here, dear.", "win": "how_old", "never": ["started", "morning"]},
-			{"says": "I carve every face from life. Mostly mine.", "win": "turnips", "also": ["barnacles"]},
-			{"says": "I was the beauty of this harbour once.", "win": "barnacles", "also": ["turnips"], "never": ["sorry", "started"]},
-			{"says": "I've hardly changed since I was a girl.", "win": "sorry", "also": ["how_old"], "never": ["started", "barnacles", "turnips"]},
-			{"says": "They say my face tells a story, dear.", "win": "drowns", "never": ["barnacles", "turnips", "gets_away"]},
-			{"says": "I've buried four husbands.", "win": "husbands", "never": ["coat", "thief", "looking", "sorry"]},
-			{"says": "I walk the whole market every morning.", "win": "morning", "never": ["step"]}
-		]},
-		{"id": "quillon", "name": "Ignatius Quillon", "who": "Mr Quillon", "sells": "Scents, mostly his own", "sign": "SCENTS", "boasts": [
-			{"says": "Breathe in. Tell me I'm not an occasion.", "win": "drains", "never": ["whale", "hello", "cheese"]},
-			{"says": "My scent arrives before I do.", "win": "gets_away", "never": ["whale", "hello", "cheese", "drains"]},
-			{"says": "One bottle lasts a lifetime.", "win": "whose"},
-			{"says": "It took me thirty years to perfect.", "win": "started", "never": ["sorry", "drains"]},
-			{"says": "I can't tell you what's in it.", "win": "looking", "never": ["drains", "whale", "hello"]},
-			{"says": "I have a very refined circle of friends.", "win": "circle", "never": ["breath", "husbands"]}
-		]},
-		{"id": "haddows", "name": "Ambrose and Lettice Haddow", "who": "Ambrose", "who2": "Lettice", "sells": "Hats, with holes for the ears", "sign": "HATS", "both": true, "boasts": [
-			{"says": ["People say we look alike.", "They do say that."], "win": "same_ears", "also": ["one_chin"], "never": ["stump"]},
-			{"says": ["Very old family, the Haddows.", "Both of us."], "win": "stump", "also": ["one_chin", "parents"]},
-			{"says": ["That's Grandfather, in the frame.", "That's everybody, really."], "win": "one_chin", "also": ["stump"]},
-			{"says": ["Finest ears on the water.", "We can hear next week."], "win": "windy", "also": ["same_ears"]},
-			{"says": ["Mother and Father were just the same.", "Inseparable."], "win": "parents", "also": ["stump"], "never": ["one_chin", "same_ears"]},
-			{"says": ["It was a small wedding.", "Just family."], "win": "side", "also": ["stump"], "never": ["wedding", "parents"]}
-		]},
-		{"id": "florian", "name": "Florian Tibbs", "who": "Florian", "sells": "Second-hand clothes, all of which he's wearing", "sign": "CLOTHES", "boasts": [
-			{"says": "Notice how I hold myself.", "win": "wendy", "also": ["natural", "eel"], "never": ["step"]},
-			{"says": "Watch the walk. Are you watching the walk?", "win": "step", "never": ["eel", "natural"], "does": "walk"},
-			{"says": "And look, it MOVES with you!", "win": "wasp", "never": ["eel"], "does": "dance_swing"},
-			{"says": "I've had something done. Guess what.", "win": "hair", "never": ["dressed", "dark", "coat"]},
-			{"says": "I woke up like this.", "win": "bed", "also": ["dressed"], "never": ["dark", "sorry"]},
-			{"says": "This coat was made for me.", "win": "coat", "never": ["dressed", "dark", "fancy", "sorry"]}
-		]},
-		{"id": "griselda", "name": "Griselda Rime", "who": "Griselda", "sells": "Cheese", "sign": "CHEESE", "boasts": [
-			{"says": "Nothing comes near this stall. Not rats, not gulls.", "win": "gulls", "also": ["whale"], "never": ["circle", "gets_away", "breath"]},
-			{"says": "Can you smell something?", "win": "cheese", "also": ["whale", "hello"], "never": ["drains"]},
-			{"says": "I'll have a wash when there's a reason.", "win": "whale", "never": ["cheese", "hello", "moon"]},
-			{"says": "HELLO, my lovely.", "win": "hello", "also": ["voice"], "never": ["cheese"], "does": "pop"},
-			{"says": "They say I've a beautiful speaking voice.", "win": "voice", "also": ["hello"], "never": ["gets_away"]},
-			{"says": "Whatever I can't sell, I give to the poor.", "win": "pie"},
-			{"says": "I've never had one complaint.", "win": "breath", "never": ["neighbours", "sorry"]},
-			{"says": "I live on my own. I like the quiet.", "win": "neighbours", "also": ["gulls"], "never": ["circle", "whose"]}
-		]},
-		{"id": "mortlake", "name": "Old Mortlake", "who": "Mortlake", "sells": "Nobody knows", "sign": "", "reword": {"church": "Your smile, madam, is a burgled church: dark, draughty, and nothing left worth stealing.", "barnacles": "I've met prettier barnacles. They must get it from their father."}, "last": ["You're HORRIBLE. Can I come back tomorrow?", "You've got a face like a dropped pie, and I like it.", "You're the ugliest person I've met all day, and I've met everybody.", "You smell of pond. The BAD bit of the pond."], "boasts": [
-			{"says": "I have never once been asked to leave.", "win": "moved", "never": ["gets_away"]},
-			{"says": "I have hunted this water all my life. Nothing hears me step.", "win": "step"},
-			{"says": "I stand on one leg. I have never needed the other.", "win": "wendy", "also": ["natural", "eel"]},
-			{"says": "This crest has made grown pike weep.", "win": "hair", "never": ["barnacles"]},
-			{"says": "Look down this beak, little one. My suppers do.", "win": "church", "never": ["fence", "graveyard", "barnacles"]},
-			{"says": "I have stood here so long that the barnacles call me Mother.", "win": "barnacles", "never": ["how_old", "moved"]},
-			{"says": "No creature has dared to touch me in forty years.", "win": "gulls", "never": ["whale", "moved"]}
-		]}
+		{
+			"id": "dolores",
+			"name": "Dolores Gudge",
+			"who": "Dolores",
+			"sells": "Eels",
+			"sign": "EELS",
+			"cues": [
+				{"says": "Go on, say it. I'm a big girl.", "about": "look"},
+				{"says": "Two high tides a day, and neither one's ever shifted me.", "about": "sit"},
+				{"says": "Loveliest voice on the water. Ask the eels.", "about": "talk"},
+				{"says": "I laugh, and the whole harbour joins in.", "about": "laugh"}
+			],
+			"run": [
+				{"says": "I came in on the early boat. Lovely and quiet.", "reply": "You came by boat? What, IN it?"},
+				{"says": "I was at all the best weddings this year. Front row.", "reply": "I sat next to you at a wedding once. Everyone did."},
+				{"says": "Go on, say it. I'm a big girl.", "reply": "I wouldn't say you're big. I've only seen the front."},
+				{"says": "Two high tides a day, and neither one's ever shifted me.", "reply": "We get two high tides a day here, madam. One is the moon. The other is your bath."},
+				{"says": "Everybody in this market knows where I am.", "reply": "I asked for directions and they told me to turn left at you."},
+				{"says": "I'm only stopping till the tide turns.", "reply": "I think it's waiting for you to go first, madam."}
+			]
+		},
+		{
+			"id": "clement",
+			"name": "Clement Spratley",
+			"who": "Clement",
+			"sells": "Toffee",
+			"sign": "TOFFEE",
+			"cues": [
+				{"says": "People cross the harbour for this smile.", "about": "smile"},
+				{"says": "I like to whistle while I work.", "about": "whistle"},
+				{"says": "I only smile for customers.", "about": "smile"},
+				{"says": "I laugh all day, me. HA! See?", "about": "laugh"},
+				{"says": "I do all my own talking.", "about": "talk"}
+			],
+			"run": [
+				{"says": "Two teeth left, and still the best toffee on the water!", "reply": "Two teeth, and you sell toffee. How many did you have when you opened?"},
+				{"says": "The others all went. These two stayed.", "reply": "I notice you've kept two, sir. Sentimental reasons?"},
+				{"says": "People cross the harbour for this smile.", "reply": "Your smile, sir, is a burgled church: dark, draughty, and nothing left worth stealing."},
+				{"says": "An apple a day, that's my secret.", "reply": "An apple? With those teeth? Do you just hold it in there till it's cider?"},
+				{"says": "I only smile for customers.", "reply": "Your smile looks like a fence that's been through a storm."},
+				{"says": "I like to whistle while I work.", "reply": "With those teeth, I'm surprised you can stop."},
+				{"says": "I bit a thief once.", "reply": "How did he know?"}
+			]
+		},
+		{
+			"id": "perpetua",
+			"name": "Perpetua Marl",
+			"who": "Perpetua",
+			"sells": "Turnips, and lanterns carved out of them",
+			"sign": "TURNIPS",
+			"cues": [
+				{"says": "I walk the whole market every morning.", "about": "walk"},
+				{"says": "I was the beauty of this harbour once.", "about": "look"},
+				{"says": "I've stood in this spot since I was a girl.", "about": "stand"},
+				{"says": "I've a story for every turnip, dear. Shall I start?", "about": "talk"}
+			],
+			"run": [
+				{"says": "I was selling here before there was a here, dear.", "reply": "How old ARE you? Was the sea here? Did you have to wait for it?"},
+				{"says": "I carve every face from life. Mostly mine.", "reply": "I have seen prettier faces carved into turnips, madam, and those were for frightening children."},
+				{"says": "I was the beauty of this harbour once.", "reply": "I've met prettier barnacles."},
+				{"says": "I've hardly changed since I was a girl.", "reply": "I'm so sorry. Did nobody say anything?"},
+				{"says": "They say my face tells a story, dear.", "reply": "It does, madam. I think everybody drowns."},
+				{"says": "I've buried four husbands.", "reply": "Did you check, madam, or were they just pretending?"},
+				{"says": "I walk the whole market every morning.", "reply": "Which morning did you set off?"}
+			]
+		},
+		{
+			"id": "quillon",
+			"name": "Ignatius Quillon",
+			"who": "Mr Quillon",
+			"sells": "Scents, mostly his own",
+			"sign": "SCENTS",
+			"cues": [
+				{"says": "My scent arrives before I do.", "about": "smell"},
+				{"says": "Breathe in. Tell me I'm not an occasion.", "about": "smell"},
+				{"says": "I'm told I have a way with words.", "about": "talk"},
+				{"says": "One doesn't simply walk. One GLIDES.", "about": "walk"}
+			],
+			"run": [
+				{"says": "Breathe in. Tell me I'm not an occasion.", "reply": "I have met drains with a greater sense of occasion."},
+				{"says": "My scent arrives before I do.", "reply": "It does, sir. That's how everybody gets away."},
+				{"says": "One bottle lasts a lifetime.", "reply": "Whose?"},
+				{"says": "It took me thirty years to perfect.", "reply": "Goodness. What was it like when you started?"},
+				{"says": "I can't tell you what's in it.", "reply": "Is that because somebody's still looking for him?"},
+				{"says": "I have a very refined circle of friends.", "reply": "Is it a circle because nobody will stand any nearer?"}
+			]
+		},
+		{
+			"id": "haddows",
+			"name": "Ambrose and Lettice Haddow",
+			"who": "Ambrose",
+			"who2": "Lettice",
+			"sells": "Hats, with holes for the ears",
+			"sign": "HATS",
+			"both": true,
+			"cues": [
+				{"says": ["People say we look alike.", "They do say that."], "about": "look"},
+				{"says": ["We laugh at all the same things.", "At the same time."], "about": "laugh"},
+				{"says": ["We had the first dance.", "And the second."], "about": "dance"},
+				{"says": ["We smile in all our portraits.", "The same one."], "about": "smile"}
+			],
+			"run": [
+				{"says": ["People say we look alike.", "They do say that."], "reply": "You and your husband have the same ears, madam. I do hope that's a coincidence."},
+				{"says": ["Very old family, the Haddows.", "Both of us."], "reply": "Your family tree, madam, is a stump with a guilty expression."},
+				{"says": ["That's Grandfather, in the frame.", "That's everybody, really."], "reply": "I've seen your family portrait, sir. One chin, passed around."},
+				{"says": ["Finest ears on the water.", "We can hear next week."], "reply": "Look at those EARS! What do you do when it's windy? Does somebody hold YOU?"},
+				{"says": ["Mother and Father were just the same.", "Inseparable."], "reply": "How did your parents meet, sir? Or had they always shared a bedroom?"},
+				{"says": ["It was a small wedding.", "Just family."], "reply": "Which side did everybody sit on?"}
+			]
+		},
+		{
+			"id": "florian",
+			"name": "Florian Tibbs",
+			"who": "Florian",
+			"sells": "Second-hand clothes, all of which he's wearing",
+			"sign": "CLOTHES",
+			"cues": [
+				{"says": "Notice how I hold myself.", "about": "stand"},
+				{"says": "Watch the walk. Are you watching the walk?", "about": "walk", "does": "walk"},
+				{"says": "And look, it MOVES with you!", "about": "dance", "does": "dance_swing"},
+				{"says": "This coat was made for me.", "about": "dress"},
+				{"says": "I woke up like this.", "about": "look"}
+			],
+			"run": [
+				{"says": "I've had something done. Guess what.", "reply": "Who cut your hair, and did you get a good look at them?"},
+				{"says": "I woke up like this.", "reply": "Did you try going back to bed?"},
+				{"says": "This coat was made for me.", "reply": "Why? What did you do to them?"}
+			]
+		},
+		{
+			"id": "griselda",
+			"name": "Griselda Rime",
+			"who": "Griselda",
+			"sells": "Cheese",
+			"sign": "CHEESE",
+			"cues": [
+				{"says": "Can you smell something?", "about": "smell"},
+				{"says": "They say I've a beautiful speaking voice.", "about": "talk"},
+				{"says": "I'll have a wash when there's a reason.", "about": "smell"},
+				{"says": "I sing in the bath. I sing INSTEAD of the bath.", "about": "sing"},
+				{"says": "HELLO, my lovely.", "about": "talk", "does": "pop"}
+			],
+			"run": [
+				{"says": "Nothing comes near this stall. Not rats, not gulls.", "reply": "Even the gulls won't land on you, and I've seen what they land on.", "gull": true},
+				{"says": "Can you smell something?", "reply": "Is that you or the cheese? Then why's the cheese stood over there?"},
+				{"says": "I'll have a wash when there's a reason.", "reply": "I've stood downwind of a dead whale, madam, and at least it had an excuse."},
+				{"says": "HELLO, my lovely.", "reply": "I thought something had died back here. Then you said hello."},
+				{"says": "They say I've a beautiful speaking voice.", "reply": "Your voice could take the barnacles off a boat, and some of the boat."},
+				{"says": "Whatever I can't sell, I give to the poor.", "reply": "I gave your pie to a beggar, madam. He handed it back, with a pebble, and said things would get better."},
+				{"says": "I've never had one complaint.", "reply": "I expect they were holding their breath."},
+				{"says": "I live on my own. I like the quiet.", "reply": "Was that your idea, madam, or the neighbours'?"}
+			]
+		},
+		{
+			"id": "mortlake",
+			"name": "Old Mortlake",
+			"who": "Mortlake",
+			"sells": "Nobody knows",
+			"sign": "",
+			"last": [
+				"You're HORRIBLE. Can I come back tomorrow?",
+				"You've got a face like a dropped pie, and I like it.",
+				"You're the ugliest person I've met all day, and I've met everybody.",
+				"You smell of pond. The BAD bit of the pond."
+			],
+			"cues": [
+				{"says": "I have hunted this water all my life. Nothing hears me step.", "about": "walk"},
+				{"says": "I stand on one leg. I have never needed the other.", "about": "stand"},
+				{"says": "This crest has made grown pike weep.", "about": "look"},
+				{"says": "I look at a fish until it gives up.", "about": "stare"},
+				{"says": "I said good morning once. They still talk about it.", "about": "talk"}
+			],
+			"run": [
+				{"says": "I have never once been asked to leave.", "reply": "Did they just move the market?"},
+				{"says": "Look down this beak, little one. My suppers do.", "reply": "Your smile, madam, is a burgled church: dark, draughty, and nothing left worth stealing."},
+				{"says": "I have stood here so long that the barnacles call me Mother.", "reply": "I've met prettier barnacles. They must get it from their father."}
+			]
+		}
 	]
 }
