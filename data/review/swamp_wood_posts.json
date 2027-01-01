@@ -6,7 +6,7 @@
 	"look": [
 		"Coming in from the first camp, read the note. Then find all three posts. Can you see the dark ones, and does the note say enough?"
 	],
-	"hint": "fixed: dark posts show, a note explains them, and the bottom line counts",
+	"hint": "fixed: two posts were lighting themselves before he got there, so only some could be lit; all three are his now, and a note explains them",
 	"card": "THE-444",
 	"added": "2027-01-01",
 	"order": 1,
@@ -17,8 +17,12 @@
 			500,
 			662
 		],
-		"heading": -1.17
+		"heading": -1.17,
+		"flags": {
+			"wood_free": false,
+			"wood_posts": false
+		}
 	},
-	"rev": 2,
+	"rev": 3,
 	"new": true
 }
