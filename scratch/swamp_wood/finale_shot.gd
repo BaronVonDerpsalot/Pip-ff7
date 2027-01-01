@@ -1,6 +1,6 @@
 extends "res://scratch/swamp_wood/camp_shot.gd"
 ## The old one's scenes, played as the player gets them, with pictures on the way and the state checked after.
-##   xvfb-run -a godot --path . res://scratch/swamp_wood/finale_shot.tscn -- --pics=<dir> --only=meet|rounds|end|skip_meet|skip_end     (headless: no pictures)
+##   xvfb-run -a godot --path . res://scratch/swamp_wood/finale_shot.tscn -- --pics=<dir> --only=meet|rounds|end|fight|fight_end|skip_meet|skip_end     (headless: no pictures)
 
 const AWAY := Vector2(421, 616.5)
 
@@ -44,7 +44,7 @@ func _run() -> void:
 	if end:
 		wood.old_hurt = 2
 	await _stand(AWAY, Vector2(0, -1))
-	if _at != "rounds" and not end:
+	if _at.ends_with("meet"):
 		_ok(wood._busy, "walking in starts it")
 	match _at:
 		"meet":
@@ -59,15 +59,31 @@ func _run() -> void:
 			await _snap()
 			for i in 2:
 				_big_one()
-				for k in 4:
-					await _frames(25)
+				for k in 7:
+					await _frames(32)
 					await _snap()
+				_ok(not wood._busy and not wild.held and wild.cam.current and wood.scene_dark < 0.0, "and it is his again")
 			_ok(wood.old_hurt == 2 and wood._dark_now() and not wood._roamers[0]["c"].visible, "two down, and only his lamp is lit")
 			wood.old_one.down = 0.0
 			await _frames(30)
 			wild.place_pip(wood.ground_at(Vector2(420, 606)), PI)
 			await _frames(30)
 			await _snap()
+		"fight", "fight_end":   # a round won by letting him touch Pip, fought for real
+			Combat.autopilot = true
+			wood.old_one.at = wood._pip() - wood._ahead() * 1.5
+			wood._touched(wood.old_one)
+			while not get_tree().paused:
+				await get_tree().process_frame
+			while get_tree().paused:
+				await get_tree().process_frame
+			if end:
+				_ok(await _watch(40) > 4, "the third win plays the end")
+			else:
+				for k in 8:
+					await _frames(32)
+					await _snap()
+				_ok(wood.old_hurt == 1, "a win counts as a round")
 		"end":
 			_big_one()
 			_ok(await _watch(40) > 4, "they talk")

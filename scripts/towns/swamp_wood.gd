@@ -580,8 +580,7 @@ func _people() -> void:
 		var r: Vector3 = ROOMS[room]
 		for off: Vector2 in LIVES[room]:
 			var big := room == "old"
-			var c := LampCarrier.new((WoodFinale.SMALL if GameState.get_flag("wood_free") else WoodFinale.TALL) if big else 2.2)
-			c.big = big
+			var c := LampCarrier.new((WoodFinale.SMALL if GameState.get_flag("wood_free") else WoodFinale.TALL) if big else 2.2, big)
 			c.home = Vector2(r.x, r.y) + off
 			c.at = c.home
 			c.room = r
@@ -594,6 +593,7 @@ func _people() -> void:
 			if big:
 				old_one = c
 				c.crack(old_hurt)
+				c.clears(true)
 	teacher = LampCarrier.new(2.2)
 	teacher.home = TEACHER
 	teacher.at = TEACHER
@@ -1135,12 +1135,22 @@ func _hurt_old() -> void:
 	old_hurt += 1
 	var c := old_one
 	if old_hurt < OLD_NEEDS:
+		if quick:
+			c.crack(old_hurt)
+		else:
+			_busy = true
+			sent = Vector2.INF
+			host.held = true
+			await finale.reels(old_hurt)
+			if not is_inside_tree():
+				return
+			host.held = false
+			host.still_for = 0.3
+			_busy = false
 		c.down = 7.0
 		c.at = c.home
 		c.position = ground_at(c.at)
 		c.pose(1.0, false)
-		c.crack(old_hurt)
-		finale.burst(old_hurt)
 		GameState.set_flag("wood_old_hurt", old_hurt)
 		_read("Firefly: \"%s\"" % ("That's one. Two more like that." if old_hurt == 1 else "That's two. One more. Everybody else has gone out."))
 		_save()
@@ -1213,7 +1223,7 @@ func _meet_old() -> void:
 		return
 	host.held = false
 	host.still_for = 0.6
-	_read("Turn his back on it, let it come close, then hold for a big one. Beating it in a fight counts too.")
+	_read("Turn his back on it, let it come close, then hold for a big one.")
 	await _blink(true)
 	_busy = false
 
@@ -1427,6 +1437,7 @@ func hit(size: float) -> void:
 		if not c.big:
 			c.down = FARTED_DOWN
 		elif size > 1.0:
-			_hurt_old()
+			if not _busy:   # he is still reeling from the last
+				_hurt_old()
 		else:
 			host.say("It doesn't so much as blink. It'll take a bigger one. Hold it.")

@@ -29,11 +29,14 @@ func _frames(n: int) -> void:
 
 func _shot(named: String) -> void:
 	get_viewport().disable_3d = false
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED   # the cloud hazes it all over with it on (renderer.md)
+	RenderingServer.render_loop_enabled = true   # off in between, which is a lot quicker; needs --fixed-fps 60
 	for i in 4:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_dir, named])
 	get_viewport().disable_3d = true
+	RenderingServer.render_loop_enabled = not OS.get_cmdline_args().has("--fixed-fps")
 
 
 func _press(what: String) -> void:

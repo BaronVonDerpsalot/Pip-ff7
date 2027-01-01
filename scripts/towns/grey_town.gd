@@ -1111,7 +1111,7 @@ func _follow(delta: float, now := false) -> void:
 		if _in_rock(cave, at):
 			at = _off_the_walls(cave, at, 0.4)
 	cam.position = at
-	cam.look_at(_focus, Vector3.UP)
+	cam.look_at(to_global(_focus), Vector3.UP)
 	if _pitch < FLAT:
 		cam.rotate_object_local(Vector3.RIGHT, FLAT - _pitch)
 
