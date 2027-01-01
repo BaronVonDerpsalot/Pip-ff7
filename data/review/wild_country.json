@@ -1,26 +1,27 @@
 {
-	"parked": "waiting on a fix: the far side loads only at the border (pop-in and a slowdown), climbing speed",
 	"no": 312,
 	"who": "me",
 	"stop": "wilds",
-	"title": "Tidesend on one map, and the wilds between",
-	"look": [
-		"Everything you can see is really there. Head for the tower, off the road, straight over the hills. Does it feel like proper country, or a long walk in a field?",
-		"The districts are now 240 m to 1 km apart by road. Too far, not far enough, or about right?",
-		"The hills are steeper than the roads. Does Pip get up them the way you'd expect?",
-		"Walk into the Quay over its edge, not by its road. Does anything jump, stutter or not line up where the two meet?"
-	],
-	"hint": "plain grey for now, with nothing living in it",
 	"card": "THE-439",
 	"added": "2026-12-31",
 	"order": 1,
+	"title": "Walking up to The Divide from far off",
+	"look": [
+		"You start on the road by the Floating Market, looking over the water at The Divide. Are its real houses and trees there from the start, or do any appear as you get near?",
+		"Run down the road and in. Does anything slow or stutter on the way, as you cross in, or in the first ten seconds after?",
+		"Then go back the way you came. Does The Divide stay dressed behind you?"
+	],
+	"hint": "districts now build in the background from much further off and stay standing; give it a few seconds after the jump, which is the one time it starts from nothing",
+	"rev": 2,
+	"new": true,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "wild",
 		"at": [
-			1180,
-			560
+			790,
+			1205
 		],
-		"heading": 2.31
+		"heading": 2.94,
+		"told": true
 	}
 }

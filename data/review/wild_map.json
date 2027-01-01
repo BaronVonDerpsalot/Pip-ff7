@@ -1,0 +1,25 @@
+{
+	"no": 341,
+	"who": "me",
+	"stop": "wilds",
+	"card": "THE-439",
+	"added": "2027-01-01",
+	"order": 1,
+	"title": "The full map shows next door",
+	"look": [
+		"Open the full map (Start, or O) and zoom out once. Are the neighbouring districts there with their names?",
+		"Does it open quickly, or does it hang?"
+	],
+	"hint": "zooming right out now takes in 250 m round the district",
+	"rev": 1,
+	"new": true,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			110,
+			200
+		],
+		"told": true
+	}
+}

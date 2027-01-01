@@ -468,6 +468,7 @@ func _put_away(id: String) -> void:
 
 ## Frees a district from its twigs down. `slice` 0: at once, unless some of it is still being made on another thread.
 static func _drop(town: Node3D, tree: SceneTree, slice := 0) -> void:
+	town.set("let_go", true)
 	if town.get_parent() != null:
 		town.get_parent().remove_child(town)
 	while town.has_method("busy_apart") and town.call("busy_apart"):

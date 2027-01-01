@@ -2,7 +2,7 @@ extends Node
 ## Pictures towards The Divide from some way off, with it standing and (as it was until 1 Jan 2027) with its plain boxes, and the full map.
 ##   LIMIT=... xvfb-run ... --fixed-fps 60 --rendering-method forward_plus res://scratch/district_loading/look.tscn -- --out=<dir>
 
-const FROM: Array[Vector2] = [Vector2(95, -190), Vector2(400, 128), Vector2(60, -75)]   ## the world's metres
+const FROM: Array[Vector2] = [Vector2(50, 445), Vector2(118, 363)]   ## the world's metres
 
 
 func _ready() -> void:
@@ -20,7 +20,7 @@ func _ready() -> void:
 	var wild: Node3D = whole.get("here")
 	while not bool(wild.get("built")):
 		await get_tree().process_frame
-	wild.call("put_pip", FROM[2] - WildGround.corner("wild"))
+	wild.call("put_pip", FROM[1] - WildGround.corner("wild"))
 	while not (whole.get("others") as Dictionary).has("divide"):
 		await get_tree().process_frame
 	whole.set_physics_process(false)

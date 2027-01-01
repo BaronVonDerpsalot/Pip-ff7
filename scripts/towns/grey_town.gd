@@ -570,6 +570,15 @@ func _fit() -> void:
 func _exit_tree() -> void:
 	if get_child_count() > 0 and get_child(0) is DirectionalLight3D:
 		Quality.unfit(get_child(0) as DirectionalLight3D)
+	_finish_apart()
+
+
+## The game is closing, or he is off somewhere else, with a piece still being made on another thread. That thread can be waiting for
+## the drawing to take a mesh from it, which only happens here, so closing the game then hung for good (1 Jan 2027).
+func _finish_apart() -> void:
+	while not let_go and _task >= 0 and not WorkerThreadPool.is_task_completed(_task):
+		RenderingServer.force_sync()
+		OS.delay_msec(1)
 
 
 ## There is no saving in a town opened by itself (a test), but the menu and its options are there (GameMenu).
@@ -1155,6 +1164,9 @@ func _apart(work: Callable) -> Variant:
 	_slice_from = Time.get_ticks_msec()
 	_piece_from = Time.get_ticks_usec()
 	return got[0]
+
+
+var let_go := false   ## taken down by something that waits until it isn't `busy_apart`
 
 
 ## Something of it is still being made on another thread, so it can't be freed yet.
