@@ -1,0 +1,38 @@
+# The Xbox dev mode test app (tools/xbox/README.md). A throwaway certificate signs it on the build machine.
+name: Xbox probe
+on:
+  push:
+    paths:
+      - 'tools/xbox/**'
+      - '.github/workflows/xbox-probe.yml'
+  workflow_dispatch:
+
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/xbox
+          lfs: false
+      - name: Check the Xbox app tools are on this machine
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Workload.Universal -property installationPath
+          if (-not $vs) { throw "No Universal Windows Platform workload on this runner" }
+          "MSBUILD=$vs\MSBuild\Current\Bin\MSBuild.exe" >> $env:GITHUB_ENV
+      - name: Build and sign the package
+        shell: pwsh
+        working-directory: tools/xbox/probe
+        run: |
+          $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=PipProbe" -KeyUsage DigitalSignature -CertStoreLocation "Cert:\CurrentUser\My" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+          & $env:MSBUILD PipProbe.csproj /restore /p:Configuration=Release /p:Platform=x64 /p:AppxBundle=Never /p:UapAppxPackageBuildMode=SideloadOnly /p:PackageCertificateThumbprint=$($cert.Thumbprint) "/p:AppxPackageDir=$PWD\out\" /v:minimal
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem out -Recurse -Include *.msix, *.appx, *.cer | ForEach-Object { $_.FullName }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pip-probe
+          path: tools/xbox/probe/out
+          if-no-files-found: error
+          retention-days: 14
