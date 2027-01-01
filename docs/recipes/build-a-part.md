@@ -48,6 +48,8 @@ Each step ends at something the user can see or play. Don't start the next befor
 says steps can overlap. Anything over one session inside a step is still cut into MVP, test, polish (`staged-build.md`).
 
 ### 1. Agree what it is
+- **Before starting a new district or region, or as soon as the user calls The Divide ready to copy:** remind him of THE-475
+  (building one from a single sentence, with three stops). A reminder only: the test doesn't start without his yes.
 - The user's yes to start, and the part's milestone made active, with its "Done when" rewritten for 3D (`CLAUDE.md`, "The board").
 - Count open `polish-due` cards. Past the cap, still build, and tell the user the number in one line (`staged-build.md`, "Enforcement").
   One finished district opened eight (The Divide, by 28 Dec), so plan when they get cleared.
@@ -255,6 +257,9 @@ An empty box means nobody knows yet, so don't copy that thing into a second dist
 | Tad's voice, and his talk coming out with the story | 5 | Tweak, 29 Dec: needs a way to trigger him at his spot to judge it. Good, 31 Dec: love the voice, though syllables sometimes repeat over each other |
 | The sound mix: one voice at a time, music under it | 5 | Good, 28 Dec |
 | The Divide as a whole: is it ready to copy? | 5 | No, 28 Dec (the Heron's stall blocks the bridge) |
+
+**Before starting a new district or region, or as soon as the user calls The Divide ready to copy:** remind him of THE-475
+(building one from a single sentence, with three stops). A reminder only: the test doesn't start without his yes.
 
 ## Open for the user
 Ask at step 1, once per part. Answers go in `DECISIONS.md`, not here.
