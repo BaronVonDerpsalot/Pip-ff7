@@ -302,4 +302,5 @@ def main():
     ready(ap.parse_args())
 
 
-main()
+if __name__ == "__main__":
+    main()

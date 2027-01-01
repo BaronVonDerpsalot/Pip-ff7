@@ -15,6 +15,7 @@ const TOWER_BIG := 1.2      ## how big the bell tower is close to,
 const TOWER_FAR := 2.6      ## and from half a kilometre off
 
 var wood: SwampWood          ## the Swamp Wood, once it stands
+var giant: Giant             ## the giant in the Broken Hills, once he stands
 var holes: Array[Rect2] = [] ## where the districts are, with the ground each draws past its edge: never solid here
 var _stand_ins := {}         ## district -> what is seen of it from far off
 var _wet := {}
@@ -105,6 +106,9 @@ func _build() -> void:
 	await _breath()
 	await _squares(1)
 	wood = SwampWood.attach(self)
+	await _breath()
+	giant = Giant.attach(self)
+	await giant.build()
 
 
 ## All of the ground, a corner every `every` cells: fine near him, a quarter as fine from FINE_TO on.
@@ -318,7 +322,7 @@ func _check(only := "") -> void:   # =roads or =country for one half of it
 				if holes.any(func(r: Rect2) -> bool: return r.grow(2.0).has_point(at)):
 					break   # a district begins
 				var ahead := at + Vector2.from_angle(TAU * k / 8.0) * 4.0
-				if gone < 2.0 and ground.firm(ahead) and ground.height(ahead) > ground.level:
+				if gone < 2.0 and ground.firm(ahead) and ground.height(ahead) > ground.level and not giant.is_cliff(ahead):
 					stuck += 1
 					print("  stuck at %s on the way %d from %s" % [pip.position.round(), k, named])
 					break

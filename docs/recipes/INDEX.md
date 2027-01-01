@@ -20,6 +20,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | stage a big moment in 3D (planned shots, light, band, parade, murk) or change the barrow race | `cinematics-3d.md` |
 | change how Pip walks, runs or looks (moods, blinks, his talking picture), or put him in a new scene | `pip-loops.md`; new clips or props from his rig: `pip-blender.md` |
 | make or change Pip's LoRA training set | `pip-lora.md` |
+| change the sleeping giant in the cliff, give him another head, or bury anything else huge in the land | `giant.md` |
 | find a bone, axis or weight limit on Pip's rig | `pip-rig.md` (work on a copy) |
 | change or retune the murk fight (nine to keep awake before the push) | `murk-fight.md` |
 | change how the village looks after dark (windows, lamp halos, stars, moon), add a house model, or change Tidesend's night sky | `night-look.md` |

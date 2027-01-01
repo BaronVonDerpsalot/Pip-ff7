@@ -12,7 +12,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-FOLDERS = ["creatures", "new_models", "houses", "rooms", "props", "mole", "pip/hat"]
+FOLDERS = ["creatures", "new_models", "houses", "rooms", "props", "mole", "pip/hat", "giant"]
 # A picture out of a .glb (barrel_0.jpg, frog_live_frog_base.png), or another skin for one.
 MODEL = re.compile(r"(_\d+|_base)\.(png|jpe?g)$|/skins/[^/]+\.png$")
 DATA = re.compile(r"/palettes/|/repaint/|_areas\.png$")

@@ -105,7 +105,7 @@ A sleeping giant with the murk in his dreams. Pip goes through his head and clea
 
 **What he looks like** comes from the user's own old artwork: "the giant is upright and buried up to his neck in the side of a mountain or cliff. He's friendly but sleepy, and his face is huge compared to pips entire body. He's wearing what appears to be an army jumper, and has messy, straw like hair and stubble."
 - The jumper, from the photo he sent: olive green ribbed wool, a round neck, and plain cloth patches on the shoulders and elbows.
-- The artwork itself hasn't been seen yet. Get it before modelling him.
+- **The picture to go by** is one the user sent on 2027-01-01 ("This is a closer representation of him!"): a long lined face, short messy brown hair, a big round red nose, big ears, grey half-shut eyes and a small smile. Moss grows on his hair, brows, cheeks and jaw, roots run down his neck, and only the jumper's ribbed collar shows above the soil, with a tree at his shoulder. He is modelled from it (`../recipes/giant.md`).
 - He is friendly, so he is never scary (`../planning.md`, "Creature mood"). The nightmare can be.
 
 **The way through (yes):**
@@ -118,7 +118,7 @@ A sleeping giant with the murk in his dreams. Pip goes through his head and clea
 Nobody ever finds out. Pip gets back to town covered in something and says he went for a walk. The murk is there because it goes for memories it can sour.
 
 **He has to look like part of the land, or this gets rethought.** The user, 2027-01-01: "the giant's implementation may actually depend on what we can do with his model and the world. If we can't make him a Convincing part of the landscape, then we might have to rethink his setup. I love the idea of his arm being a bridge, but I wouldn't want him looking superimposed. If the animation isn't right, we could do a start and end frame animation in flow...."
-- So the first thing made is a test of his face in a cliff, before anything else here. It has its own thread, "Test the giant in the cliff", and his whole setup is provisional until the user has judged it.
+- So the first thing made is a test of his face in a cliff, before anything else here. It stands in the wild off the Quay road (THE-451, `../recipes/giant.md`), and his whole setup is provisional until the user has judged it.
 - He can't roll over, as first pitched, now that he is buried upright. Instead he wakes at the end and frees one arm, and his hand is a bridge for good.
 - If that movement doesn't work in the game, it can be a Flow clip from a start frame to an end frame.
 
