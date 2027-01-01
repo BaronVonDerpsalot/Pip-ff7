@@ -43,3 +43,7 @@ gently next door, is `district-joins.md`. Drawing a district is `town-map.md`.
 - **Anything that holds the game up while a district is built** is timed piece by piece with `scratch/district_loading/build_cost.tscn`, and the walk in and the seconds after it
   with `walk.tscn` (1 Jan 2027: no frame over about 65 ms in the cloud while building, 35 on crossing in). `appear.tscn` says how long after a teleport each one stands (about 10 s for The Divide from
   the market road, 30 for all of them), and `look.tscn` takes pictures from the market road with the real thing and with the box.
+
+## Gotchas from the New Year review
+- A district built next door has its environment put by as it builds, so anything that dresses it (`Look3DAtmosphere`) reads the kept one, and dresses before he arrives. Left to `_untuck` it snapped in front of him.
+- What grows between districts is `scripts/towns/wild_growth.gd`: looks only, nothing solid. `scratch/ny_review/wild.tscn` takes pictures of it.

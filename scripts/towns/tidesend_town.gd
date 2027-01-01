@@ -114,6 +114,18 @@ func _build_map() -> void:
 		hud.data.picture()
 
 
+## One built next door gets its sky, haze and water dressed here, out of sight. Left until Pip walked in, they changed in front of him, with a stutter.
+func stand_next_door(at: Vector2) -> void:
+	if air == null and dressing != null:
+		_open_air()
+		air.rest(true)
+		for i in 2:   # it dresses at the end of a frame, and needs the sky before this is put by
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+	await super(at)
+
+
 func _open_air() -> void:
 	air = Look3DAtmosphere.new()
 	air.name = "Atmosphere"
