@@ -1,0 +1,23 @@
+{
+	"no": 350,
+	"who": "me",
+	"stop": "wilds",
+	"title": "Swamp Wood: the big one's shockwave",
+	"look": [
+		"Hold the fart button as long as it goes, then let go. Is the shockwave too much, or not enough?"
+	],
+	"hint": "the colours split as it goes past; a tap has only a ripple",
+	"card": "THE-457",
+	"added": "2027-01-01",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			527,
+			648
+		],
+		"heading": -1.17
+	},
+	"new": true
+}

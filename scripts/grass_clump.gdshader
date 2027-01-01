@@ -18,11 +18,13 @@ uniform vec4 color_base : source_color = vec4(0.247, 0.431, 0.149, 1.0);
 uniform vec4 color_tip : source_color = vec4(0.643, 0.769, 0.333, 1.0);
 uniform float color_variation = 0.35;
 uniform float gust_light = 0.7;
+uniform float blown_light = 0.0;   // how much paler still it shows laid flat (Tidesend, whose own wind hardly lights it)
 uniform float fade_start = 24.0;
 uniform float fade_end = 34.0;
 
 varying float v_gust;
 varying float v_rnd;
+varying float v_blown;
 
 float gr_hash(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -58,6 +60,7 @@ void vertex() {
 	off += stir_move(lean, mat3(MODEL_MATRIX) * VERTEX);
 	VERTEX += inverse(mat3(MODEL_MATRIX)) * off;
 	v_gust = max(g, lean.z);   // blown flat it shows its pale side, as in a gust
+	v_blown = lean.z;
 	v_rnd = rnd;
 }
 
@@ -66,6 +69,7 @@ void fragment() {
 	vec3 c = mix(color_base.rgb, color_tip.rgb, pow(h, 0.8));
 	c *= 1.0 - color_variation * (v_rnd - 0.5);
 	c += color_tip.rgb * v_gust * gust_light * h * 0.6;
+	c += color_tip.rgb * v_blown * blown_light * (0.35 + 0.65 * h);
 	ALBEDO = c;
 	ROUGHNESS = 0.9;
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
