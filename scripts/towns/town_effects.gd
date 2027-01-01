@@ -1,6 +1,6 @@
 class_name TownEffects
 extends RefCounted
-## Four small effects of Tidesend's, each with a switch (debug menu, "Light, sky and fog"), so that they can be compared (THE-358): wobbly light under
+## Small effects of Tidesend's, each with a switch (debug menu, "Light, sky and fog"), so that they can be compared (THE-358): wobbly light under
 ## clear water, a bright edge on Pip and the villagers, the sun through leaves and cloth, and light falling into a cave. All are faked in the
 ## shaders that were there already, by a uniform that is 0 everywhere else: nothing before The Divide has them.
 ## Whoever makes a material tells `add`. A switch, or a change in the light, then reaches every one that is still alive.
@@ -10,6 +10,7 @@ const NAMES := {
 	"edge": ["Bright edge", "A thin bright edge on the sunny side of Pip and the villagers."],
 	"through": ["Sun through leaves", "Leaves, lily pads and washing glow when the sun is behind them."],
 	"shafts": ["Light shafts", "Beams of light falling into the cave, with dust in them. Painted cards, not real fog."],
+	"puddles": ["Puddles that reflect", "The lanes' puddles hold the town upside down. Off, they hold only the sky."],
 	"wood_dusk": ["Swamp Wood: the dark", "The day goes out under the trees."],
 	"wood_lamps": ["Swamp Wood: real lamps", "The four nearest lamps light the trees and ground. Off, they only glow."],
 	"wood_mist": ["Swamp Wood: mist", "Haze between the trees and low mist lying in the clearings."],
@@ -19,10 +20,10 @@ const NAMES := {
 const EDGE := Color(1.0, 0.92, 0.8)   ## the edge's colour by day
 const TOON := "res://scripts/pip_toon.gdshader"
 
-static var on := {"ripples": true, "edge": true, "through": true, "shafts": true, "wood_dusk": true, "wood_lamps": true, "wood_mist": true, "wood_firefly": true, "wood_beams": true}
+static var on := {"ripples": true, "edge": true, "through": true, "shafts": true, "puddles": true, "wood_dusk": true, "wood_lamps": true, "wood_mist": true, "wood_firefly": true, "wood_beams": true}
 static var sun := Color.WHITE        ## how much of the day's sun there is, and its colour against the day's (TownDusk)
 static var sun_way := Vector3.UP    ## towards it (tidesend_town.gd)
-static var _all := {"ripples": [], "edge": [], "through": [], "shafts": [], "wood_dusk": [], "wood_lamps": [], "wood_mist": [], "wood_firefly": [], "wood_beams": []}   # of {m: WeakRef, name, full}
+static var _all := {"ripples": [], "edge": [], "through": [], "shafts": [], "puddles": [], "wood_dusk": [], "wood_lamps": [], "wood_mist": [], "wood_firefly": [], "wood_beams": []}   # of {m: WeakRef, name, full}
 
 
 ## `m`'s uniform `name` is `full` while the effect is on, and 0 while it is off.

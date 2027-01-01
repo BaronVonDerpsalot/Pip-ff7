@@ -1,0 +1,29 @@
+{
+	"no": 355,
+	"who": "me",
+	"stop": "divide_town",
+	"ask": "divide",
+	"card": "THE-453",
+	"added": "2027-01-01",
+	"order": 1,
+	"new": true,
+	"title": "The puddle that is a second late",
+	"look": [
+		"Run straight on through the puddle in front of you, stop just past it, and watch Pip in the water.",
+		"Is a second the right amount, and would you notice it without being told?"
+	],
+	"hint": "one puddle only, in Net Loft Alley; nobody in the game mentions it",
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			168.2,
+			198.6
+		],
+		"heading": 1.37,
+		"needs": [
+			"day_after"
+		],
+		"told": true
+	}
+}
