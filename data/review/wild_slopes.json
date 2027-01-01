@@ -1,25 +1,26 @@
 {
-	"parked": "waiting on a fix: hill-climb and sprint animations",
 	"no": 340,
 	"who": "me",
 	"stop": "wilds",
 	"card": "THE-439",
 	"added": "2027-01-01",
+	"new": true,
 	"order": 1,
-	"title": "Running up a steep hill, and along a road",
+	"title": "Climbing a steep hill, and sprinting",
 	"look": [
-		"Run straight at the hill in front of you. He slows on the steep part now: about right, too slow, or still flying?",
-		"Then run along the road beside you, and off it on the grass. Roads are a bit quicker than rough ground. Can you feel it, and is it enough?"
+		"Run straight at the hill in front of you. As it steepens he leans in, his knees come up and his head drops. Does he look like he's working for it, and like he's losing pace?",
+		"Turn round at the top and run back down. He leans back with his arms out, on quick braking feet. Good, or too much?",
+		"On the flat, turn sprint on (LB, or B on the keyboard). He now takes long leaps with fewer steps. Big enough, or bigger?"
 	],
-	"hint": "full tilt is 7.4 m/s on a road, 6.5 on rough ground, and under 3 up the steepest bits; it was 6.9 everywhere",
-	"rev": 1,
+	"hint": "the speeds haven't changed, only how he moves",
+	"rev": 2,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "wild",
 		"at": [
-			570,
-			286
+			588,
+			196
 		],
-		"heading": -0.26
+		"heading": 2.62
 	}
 }

@@ -65,6 +65,14 @@ func _row(clip: String, view: String, n: int, old: bool) -> Image:
 		dress(pip)
 		pip.position.x = (i - (n - 1) * 0.5) * tall
 		pip.rotation_degrees.y = YAWS[view]
+		var grade: float = PipLoops.numbers(clip).get("grade", 0.0)
+		if grade != 0.0:   # the hill under him
+			var hill := ground.duplicate() as MeshInstance3D
+			hill.mesh = BoxMesh.new()
+			(hill.mesh as BoxMesh).size = Vector3(1.5, 0.03, 3.4)
+			hill.rotation.x = -atan(grade)
+			hill.position.y = 0.12
+			pip.add_child(hill)
 		var anim := pip.get_node("AnimationPlayer") as AnimationPlayer
 		if not old:
 			PipLoops.learn(anim, false)

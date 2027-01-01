@@ -5,7 +5,8 @@ how he moves or what a mood looks like, change numbers, not Blender.
 
 ## The parts
 - `scripts/pip_loops.gd` (`PipLoops`): `GAITS` holds the numbers for walk, trot, run and creep, with what each one means above
-  them. `learn(anim)` gives a Pip these loops under the old names. `gait(speed, running)` picks the loop and its pace: give it
+  them. `CLIMB`, `BRACE` and `HILLS` turn the trot, run and sprint
+  into hill loops (below). `learn(anim)` gives a Pip these loops under the old names. `gait(speed, running)` picks the loop and its pace: give it
   metres a second divided by his scale. Playing a moving clip any other way makes him glide.
 - `scripts/pip_face.gd` (`PipFace`): `MOODS`, wandering eyes, blinks and a mouth that moves. `PipFace.wake(model)` does everything
   for a Pip in a 3D scene: loops, face, fidgets. Call it on every new instance of `pip_live.glb`.
@@ -23,6 +24,18 @@ how he moves or what a mood looks like, change numbers, not Blender.
   Put him about 12 cm forward of the stool's middle, so his legs hang over the edge.
 - A 3D cutscene shuts his eyes with `rest on` and opens them with `rest off` (`Cinema3D`). Standing, his chin comes up to blow.
   In words: he rests his eyes, he never sleeps, nods off, dreams or wakes. Others may say he slept; he'd deny it.
+
+## Hills and the sprint (Tidesend's districts and the wilds)
+- `pip_sprint` is a run with a `leap`: both feet off the ground between steps. Going faster means a longer `stride` and fewer `steps`,
+  not quicker legs (the user, 2027-01-01: "in a sprint, the leaps become bigger").
+- A hill loop is the flat one mixed towards `CLIMB` (up) or `BRACE` (down), with his feet laid along a slope of `grade`. `HILLS` says
+  where each starts. From steepness 0.75 up, and 0.48 down, every pace comes to one loop, `pip_climb` or `pip_brace`.
+- `GreyTown._footing` measures the steepness of the way he is going, eased; `PipLoops.hill` picks the loop. How much a hill slows
+  him is `CLIMB_PACE` there, which the user called "perfect, speed wise": leave it.
+- Change loops with `PipLoops.play`, which keeps his step, and read a loop's numbers with `PipLoops.numbers(clip)`: `GAITS` has no hills.
+- `TownWalker` used to ease his model up slopes as if they were steps, which left him wading uphill to the ankles. A slope's own rise now shows at once.
+- `scratch/pip_hills/walk.tscn` runs him up and down the hill of review item 340 and prints the loops and his feet's height; `-- --film=<dir>`
+  also takes pictures (slow: 5 minutes).
 
 ## Look before you play it
 - `tools/pip_loops/sheet.tscn`: a contact sheet of any clip (`old` shows the ones in the .glb), or of his `faces`.
