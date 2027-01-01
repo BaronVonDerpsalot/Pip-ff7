@@ -35,7 +35,7 @@ how he moves or what a mood looks like, change numbers, not Blender.
 - Change loops with `PipLoops.play`, which keeps his step, and read a loop's numbers with `PipLoops.numbers(clip)`: `GAITS` has no hills.
 - `TownWalker` used to ease his model up slopes as if they were steps, which left him wading uphill to the ankles. A slope's own rise now shows at once.
 - `scratch/pip_hills/walk.tscn` runs him up and down the hill of review item 340 and prints the loops and his feet's height; `-- --film=<dir>`
-  also takes pictures (slow: 5 minutes).
+  also takes pictures (slow: 5 minutes). `prints.tscn` beside it counts his footprints against his steps.
 
 ## Look before you play it
 - `tools/pip_loops/sheet.tscn`: a contact sheet of any clip (`old` shows the ones in the .glb), or of his `faces`.

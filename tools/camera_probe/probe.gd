@@ -73,20 +73,16 @@ func _pace(seconds: float) -> float:
 func _sprint() -> void:
 	GameSettings.set_value("camera_follow", 0)
 	_let_go()
-	Sprint.puff = 1.0
-	Sprint.blown = false
+	Sprint.wanted = false
 	var run: float = await _pace(2.0)
 	_ok(absf(run - 6.9) < 0.6, "the run is as it was: %.1f m/s" % run)
 	Input.action_press("sprint")
 	var fast: float = await _pace(2.0)
 	_ok(fast > 9.0, "sprinting: %.1f m/s" % fast)
-	_ok(Sprint.puff < 0.65 and Sprint.puff > 0.5, "puff after 2 s: %.2f" % Sprint.puff)
-	await _pace(3.5)
-	var spent: float = await _pace(0.5)
-	_ok(spent < 7.5, "run right out with the button still held, he runs: %.1f m/s, blown %s" % [spent, Sprint.blown])
+	_ok(_town.get("_gait") == "pip_sprint", "in his sprint's own leaps: %s" % _town.get("_gait"))
 	Input.action_release("sprint")
-	await _frames(240)
-	_ok(Sprint.puff > 0.99 and not Sprint.blown, "standing 4 s fills him: %.2f" % Sprint.puff)
+	_ok(await _pace(1.0) > 9.0, "it stays on once pressed")
+	Sprint.wanted = false
 
 
 func _follow() -> void:
