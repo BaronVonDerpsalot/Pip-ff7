@@ -168,6 +168,10 @@ the other districts in grey and joined up, then the main story roughly from star
 ### 9. Dress the other districts
 - One district at a time in the order of step 5, starting with its story page. What the kit, look and people recipes already do should come
   out by itself; what a district adds is its shape, landmark, people and quest. Shared files are the clashes: one thread at a time in each.
+- **Same kit, its own style.** Ordinary buildings come from The Divide's kit, changed for each district so it feels different but plainly
+  related: its own paint, trims, roofs and a few shapes nobody else has (the user, 2027-01-01, DECISIONS). Made by script in `tools/plank_kit/`,
+  so it costs no credits. Meshy is for what the kit can't make: the landmark and the odd things.
+- **Meshy models start from a picture made in Meshy**, asked for in the usual Ghibli wording (`new-models.md`, "The steps").
 - **Gate:** each district is seen by the user as it lands, not all at the end.
 
 ### 10. The big moments
