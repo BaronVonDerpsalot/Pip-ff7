@@ -49,3 +49,4 @@ twinkle), the Milky Way and a shooting star, and both skies and the water that m
 - 2026-12-31: The Divide in Forward+ takes the cloud's software card about ten minutes to show its first picture. Tune a sky in `dome.tscn`, and look at the game in Compatibility.
 - 2026-12-31: stars placed on a grid must keep their glow inside their own square, or it is cut off straight. Measure the distance to the star as an angle,
   not in the grid's units, or stars near a box corner come out as streaks.
+- 2027-01-01: the tilt-shift blur wipes out stars. Under a starry sky `tilt_shift_3d.gd` keeps everything above the horizon sharp (`starry`).

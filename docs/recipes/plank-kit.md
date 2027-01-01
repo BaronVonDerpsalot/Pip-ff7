@@ -124,3 +124,4 @@ its doors, furniture, chair, lamp, Pip's bed (blanket and dust sheet apart) and 
 - **Pip stuck on a flat landing** (2026-12-27): his floor ray hit a steep sliver between two boards, 2 cm up. `TownWalker` now minds a steep bit
   only if he would really rise on it.
 - Not tried: soft shapes, creatures, anything with a face.
+- 2027-01-01: Tad's hands curled on the plane's stick looked like a rude sign from outside, so the plane seat shrinks them away. Look at a posed hand from the player's distance.
