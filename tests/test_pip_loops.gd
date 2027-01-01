@@ -17,7 +17,28 @@ func test_the_loop_fits_his_speed() -> void:
 	check(PipLoops.gait(3.0, false)[0] == "pip_walk", "slow is a walk")
 	check(PipLoops.gait(14.7, false)[0] == "pip_trot", "the town's walk is a trot")
 	check(PipLoops.gait(29.4, true)[0] == "pip_run", "the town's run is a run")
+	check(PipLoops.gait(42.0, true, true)[0] == "pip_sprint", "flat out is a sprint")
+	check(PipLoops.gait(42.0, true, true)[1] < PipLoops.gait(42.0, true)[1], "and longer leaps, not faster legs")
 	check(PipLoops.gait(16.0, false)[1] > PipLoops.gait(12.0, false)[1], "faster ground, faster feet")
+	pip.queue_free()
+	await frames(2)
+
+
+func test_hills_have_their_own_loops() -> void:
+	check(PipLoops.hill(0.05) == 0 and PipLoops.hill(0.3) == 1 and PipLoops.hill(1.0) == 3, "the steeper, the harder he climbs")
+	check(PipLoops.hill(-0.3) == -1 and PipLoops.hill(-0.9) == -2, "and he brakes on the way down")
+	check(PipLoops.hill(0.12, 1) == 1 and PipLoops.hill(0.12, 0) == 0, "no flicking back and forth where it changes")
+	var pip := _pip()
+	PipFace.wake(pip)
+	var anim := pip.get_node("AnimationPlayer") as AnimationPlayer
+	for hill in range(-2, 4):
+		for how: Array in [[5.0, false, false], [15.0, false, false], [29.0, true, false], [42.0, true, true]]:
+			var clip: String = PipLoops.gait(how[0], how[1], how[2], hill)[0]
+			check(anim.has_animation(clip) and not PipLoops.numbers(clip).is_empty(), "he knows " + clip)
+	anim.play("pip_run")
+	anim.seek(anim.current_animation_length * 0.5, true)
+	PipLoops.play(anim, "pip_climb")
+	check(absf(anim.current_animation_position / anim.current_animation_length - 0.5) < 0.01, "a new loop carries on with the same step")
 	pip.queue_free()
 	await frames(2)
 

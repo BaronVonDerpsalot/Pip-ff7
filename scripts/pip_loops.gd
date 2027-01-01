@@ -4,7 +4,7 @@ extends RefCounted
 ## docs/recipes/pip-loops.md). The loops in pip_live.glb took tiny crossing steps with limp arms, and in the 3D town one of
 ## them played at a fixed rate whatever his speed, so he glided along on a shuffle.
 ## `learn` gives one Pip these loops under the same names (pip_walk, pip_run, pip_creep, pip_idle), plus pip_trot, which is
-## his walk at the town's pace. `gait` picks the loop and its pace from his real speed.
+## his walk at the town's pace, pip_sprint, and the ones for hills (HILLS). `gait` picks the loop and its pace from his real speed.
 ##
 ## Each moving loop is two steps long. His left foot lands at the start of the loop and his right one half way through.
 
@@ -22,6 +22,7 @@ const IDLE_SAMPLES := 32
 ## his legs, and tipping over the foot he stands on. `arm`, `elbow`, `out`: swing, bend, and how far his arms are held off his
 ## sides. `reach`: arms held out ahead. `ears`: their flap. `squash`: how much he stretches and squashes with the bob.
 ## `legs`: how long his legs are against the model's own, which are too short to stride. `nod`: his head with the bob.
+## `leap`: how high he sails between steps, feet and all. `droop`: his head hanging, in degrees.
 ## `steps`: steps a second at which it looks right. `stride`: the ground two steps cover then.
 const GAITS := {
 	"pip_walk": {"down": 0.56, "ahead": 0.62, "behind": 0.62, "lift": 0.17, "toe_up": 24.0, "kick": 50.0, "apart": 1.28,
@@ -33,10 +34,29 @@ const GAITS := {
 	"pip_run": {"down": 0.28, "ahead": 0.62, "behind": 0.88, "lift": 0.34, "toe_up": 8.0, "kick": 95.0, "apart": 1.1,
 		"legs": 1.34, "hips": 0.12, "bob": 0.15, "low": 0.14, "lean": 19.0, "yaw": 14.0, "roll": 3.0, "arm": 62.0, "elbow": 84.0, "out": 6.0,
 		"reach": 0.0, "ears": 18.0, "squash": 0.045, "nod": 4.0, "steps": 6.4, "stride": 9.0},
+	"pip_sprint": {"down": 0.17, "ahead": 0.85, "behind": 1.05, "lift": 0.30, "toe_up": 6.0, "kick": 100.0, "apart": 1.05, "leap": 0.72,
+		"legs": 1.5, "hips": 0.0, "bob": 0.07, "low": 0.085, "lean": 25.0, "yaw": 20.0, "roll": 3.0, "arm": 84.0, "elbow": 70.0, "out": 12.0,
+		"reach": 0.0, "ears": 30.0, "squash": 0.07, "nod": 5.0, "steps": 3.9, "stride": 22.0},
 	"pip_creep": {"down": 0.62, "ahead": 0.52, "behind": 0.42, "lift": 0.34, "toe_up": -26.0, "kick": 42.0, "apart": 1.25,
 		"legs": 1.25, "hips": 0.02, "bob": 0.045, "low": 0.3, "lean": 17.0, "yaw": 5.0, "roll": 6.0, "arm": 9.0, "elbow": 70.0, "out": 0.0,
 		"reach": 46.0, "ears": 5.0, "squash": 0.02, "nod": 2.0, "steps": 2.6, "stride": 1.3},
 }
+## What a hill makes of any of them, the more the steeper. Up: bent into it, knees high, shoulders heaving, head hanging, slower feet.
+const CLIMB := {"down": 0.62, "ahead": 0.72, "behind": 0.34, "lift": 0.36, "toe_up": -8.0, "kick": 42.0, "apart": 1.4, "leap": 0.0, "droop": 20.0,
+	"legs": 1.34, "hips": 0.02, "bob": 0.11, "low": 0.12, "lean": 42.0, "yaw": 17.0, "roll": 11.0, "arm": 60.0, "elbow": 58.0, "out": 9.0,
+	"reach": 12.0, "ears": 7.0, "squash": 0.06, "nod": 7.0, "steps": 3.7, "stride": 6.4}
+## Down: leaning back against it on quick stiff feet, arms out to keep his balance.
+const BRACE := {"down": 0.40, "ahead": 0.60, "behind": 0.42, "lift": 0.24, "toe_up": 16.0, "kick": 40.0, "apart": 1.45, "leap": 0.05, "droop": 8.0,
+	"legs": 1.3, "hips": 0.0, "bob": 0.08, "low": 0.18, "lean": -15.0, "yaw": 10.0, "roll": 8.0, "arm": 26.0, "elbow": 30.0, "out": 62.0,
+	"reach": 0.0, "ears": 24.0, "squash": 0.05, "nod": 4.0, "steps": 6.6, "stride": 8.2}
+## The steepnesses there are loops for. `grade`: metres up for each metre along. `much`: how far towards CLIMB or BRACE.
+## `from`: the steepness it starts at. At the steepest every pace comes to the same one loop.
+const HILLS := {
+	1: {"grade": 0.28, "much": 0.35, "from": 0.15}, 2: {"grade": 0.58, "much": 0.72, "from": 0.43}, 3: {"grade": 0.92, "much": 1.0, "from": 0.75},
+	-1: {"grade": -0.30, "much": 0.5, "from": -0.17}, -2: {"grade": -0.66, "much": 1.0, "from": -0.48},
+}
+const STAY := 0.05   ## a hill has to be this much gentler than where a loop started before he leaves it
+const ON_HILLS: Array[String] = ["pip_trot", "pip_run", "pip_sprint"]
 ## Below this speed (his model's units a second) he walks, above it he trots. The town's walk is about 15.
 const TROT_FROM := 6.5
 ## How far under his ankle the sole is.
@@ -47,6 +67,7 @@ const PACE := Vector2(0.55, 1.35)
 ## His loops as one library, made the first time they're asked for and shared by every Pip.
 static var _library: AnimationLibrary
 static var _lids := {}
+static var _hills := {}
 static var _open := {}
 
 
@@ -70,19 +91,68 @@ static func learn(anim: AnimationPlayer, smooth := true) -> void:
 ## The loop for a speed over the ground, and the speed_scale to play it at. `speed` is in his model's units a second (metres
 ## a second divided by his scale). His legs are too short to cover the ground he does at a run, so past `steps` they only
 ## quicken with the square root of his speed: any more would blur.
-static func gait(speed: float, running: bool) -> Array:
-	var clip := "pip_run" if running else ("pip_trot" if speed > TROT_FROM else "pip_walk")
+## `hill` is a key of HILLS, or 0 on the flat (`hill`).
+static func gait(speed: float, running: bool, sprinting := false, hill := 0) -> Array:
+	var clip := "pip_sprint" if sprinting else "pip_run" if running else ("pip_trot" if speed > TROT_FROM else "pip_walk")
+	if hill != 0:
+		clip = _on_hill("pip_trot" if clip == "pip_walk" else clip, hill)
 	return [clip, pace(clip, speed)]
+
+
+## Which of HILLS a slope is (metres up for each metre along, below 0 going down), given the one he is on now.
+static func hill(grade: float, now := 0) -> int:
+	var side := 1 if grade > 0.0 else -1
+	var at := 0
+	while HILLS.has(at + side):
+		var from := absf(HILLS[at + side]["from"])
+		if absf(grade) < (from - STAY if now * side >= absi(at + side) else from):
+			break
+		at += side
+	return at
+
+
+static func _on_hill(clip: String, hill: int) -> String:
+	if HILLS[hill]["much"] >= 1.0:
+		return "pip_climb" if hill > 0 else "pip_brace"
+	return "%s_%s%d" % [clip, "up" if hill > 0 else "down", absi(hill)]
+
+
+## The numbers behind a loop of steps: one of GAITS, or one of those on a hill. Empty for any other clip.
+static func numbers(clip: String) -> Dictionary:
+	if GAITS.has(clip):
+		return GAITS[clip]
+	if _hills.is_empty():
+		for hill: int in HILLS:
+			for base in ON_HILLS:
+				var g := {}
+				var to := CLIMB if hill > 0 else BRACE
+				for key: String in to:
+					g[key] = lerpf(float(GAITS[base].get(key, 0.0)), to[key], HILLS[hill]["much"])
+				g["grade"] = HILLS[hill]["grade"]
+				_hills[_on_hill(base, hill)] = g
+	return _hills.get(clip, {})
+
+
+## Starts a loop. From one loop of steps to another he carries on with the same step.
+static func play(anim: AnimationPlayer, clip: String) -> void:
+	var was := String(anim.current_animation)
+	var step := -1.0
+	if was != "" and not numbers(was).is_empty() and not numbers(clip).is_empty():
+		step = anim.current_animation_position / anim.current_animation_length
+	anim.play(clip)
+	if step >= 0.0:
+		anim.seek(step * anim.current_animation_length)
 
 
 ## The speed_scale at which a loop takes its own `steps` a second, for a Pip who is walked about by a script.
 static func beat(clip: String) -> float:
-	return float(GAITS[clip]["steps"]) * 0.5 * LENGTH if GAITS.has(clip) else 1.0
+	var g := numbers(clip)
+	return float(g["steps"]) * 0.5 * LENGTH if not g.is_empty() else 1.0
 
 
 ## As `beat`, quickened or slowed for how fast he is really going.
 static func pace(clip: String, speed: float) -> float:
-	var g: Dictionary = GAITS[clip]
+	var g := numbers(clip)
 	var natural: float = g["steps"] * 0.5 * g["stride"]
 	return beat(clip) * clampf(sqrt(speed / natural), PACE.x, PACE.y)
 
@@ -151,6 +221,9 @@ static func _make() -> AnimationLibrary:
 	lib.add_animation(&"pip_fart", from.get_animation(&"pip_fart"))
 	for clip: String in GAITS:
 		lib.add_animation(clip, _bake(sk, stand, root, LENGTH, SAMPLES, _step_pose.bind(GAITS[clip], clip == "pip_creep")))
+	numbers("")
+	for clip: String in _hills:
+		lib.add_animation(clip, _bake(sk, stand, root, LENGTH, SAMPLES, _step_pose.bind(_hills[clip], false)))
 	lib.add_animation(DANCE, _bake(sk, stand, root, DANCE_BEATS * 0.5, DANCE_SAMPLES, _dance_pose))
 	lib.add_animation(HANG, _bake(sk, stand, root, 1.2, 18, _hang_pose))
 	lib.add_animation(WAVE, _bake(sk, stand, root, 0.9, 18, _wave_pose))
@@ -332,7 +405,7 @@ static func _step_pose(sk: Skeleton3D, u: float, g: Dictionary, sneaking: bool) 
 	var over := sin((u + 0.5 - float(g["down"]) * 0.5 + 0.25) * TAU)   # 1 over his left foot, -1 over his right
 	var hips := sk.find_bone("hips")
 	var at := sk.get_bone_pose_position(hips)
-	at.y += float(g["hips"]) + float(g["bob"]) * rise
+	at.y += float(g["hips"]) + float(g["bob"]) * rise + _sail(u, g)
 	at.x += 0.03 * over
 	sk.set_bone_pose_position(hips, at)
 	turn(sk, "hips", Vector3.UP, -float(g["yaw"]) * stride)
@@ -355,7 +428,7 @@ static func _step_pose(sk: Skeleton3D, u: float, g: Dictionary, sneaking: bool) 
 
 	# Head: level and looking ahead, a beat behind his body.
 	var late := -cos((u - float(g["low"]) - 0.09) * 2.0 * TAU)
-	turn(sk, "head", Vector3.RIGHT, -float(g["lean"]) * 0.85 - float(g["nod"]) * late)
+	turn(sk, "head", Vector3.RIGHT, -float(g["lean"]) * 0.85 - float(g["nod"]) * late + float(g.get("droop", 0.0)))
 	turn(sk, "head", Vector3.UP, -float(g["yaw"]) * 0.7 * cos((u - 0.05) * TAU))
 	turn(sk, "head", Vector3.BACK, float(g["roll"]) * 0.45 * over)
 	var flap := cos((u - float(g["low"]) - 0.13) * 2.0 * TAU)
@@ -374,7 +447,13 @@ static func _step_pose(sk: Skeleton3D, u: float, g: Dictionary, sneaking: bool) 
 			turn(sk, "forearm" + s, Vector3.UP, -way * 16.0)
 		turn(sk, "ear_1" + s, Vector3.BACK, way * float(g["ears"]) * flap)
 		turn(sk, "ear_2" + s, Vector3.BACK, way * float(g["ears"]) * 0.8 * flap_tip)
-		turn(sk, "ear_1" + s, Vector3.UP, way * float(g["lean"]) * 0.9)   # blown back
+		turn(sk, "ear_1" + s, Vector3.UP, way * maxf(float(g["lean"]), 0.0) * 0.9)   # blown back
+
+
+## How high he sails at this moment: 0 with a foot down, and up and over in between.
+static func _sail(u: float, g: Dictionary) -> float:
+	var s := (fposmod(u, 0.5) - float(g["down"])) / maxf(0.5 - float(g["down"]), 0.01)
+	return 4.0 * s * (1.0 - s) * float(g.get("leap", 0.0)) if s > 0.0 else 0.0
 
 
 ## One leg: where its foot is `u` after it landed, and the knee bent to put it there.
@@ -396,13 +475,15 @@ static func _leg(sk: Skeleton3D, side: String, u: float, g: Dictionary, stood: V
 		up = float(g["lift"]) * pow(sin(pow(s, 0.8) * PI), 1.2)
 		tilt = lerpf(float(g["kick"]) * 0.75, float(g["kick"]), smoothstep(0.0, 0.25, s))
 		tilt = lerpf(tilt, -float(g["toe_up"]), smoothstep(0.3, 0.95, s))
+		up += _sail(u, g) * 1.35   # in the air his legs fold up and fling apart
 	# The foot rolls over its heel or its toes, whichever is lower: that lifts the ankle.
-	var a := deg_to_rad(tilt)
+	var grade: float = g.get("grade", 0.0)   # his foot lies along the hill, and goes up it
+	var a := deg_to_rad(tilt) - atan(grade)
 	var toe := Vector2(0.31, -SOLE)    # from the ankle: forward, up
 	var heel := Vector2(-0.12, -SOLE)
 	var pivot := toe if tilt > 0.0 else heel
 	var turned := Vector2(pivot.x * cos(a) + pivot.y * sin(a), -pivot.x * sin(a) + pivot.y * cos(a))
-	var ankle := Vector3(stood.x * float(g["apart"]), stood.y + (float(g["legs"]) - 1.0) * 0.2 - SOLE + up - turned.y, z + pivot.x - turned.x)
+	var ankle := Vector3(stood.x * float(g["apart"]), stood.y + (float(g["legs"]) - 1.0) * 0.2 - SOLE + up - turned.y + (z + pivot.x) * grade, z + pivot.x - turned.x)
 
 	_plant(sk, side, ankle, a, 7.0)
 

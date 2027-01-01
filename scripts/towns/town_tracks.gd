@@ -162,9 +162,12 @@ func _watch(pip: TownWalker) -> void:
 	_trough = Vector2.INF
 	_flat = false
 	var into := global_transform.affine_inverse()
+	var clip := PipLoops.numbers(String(town.get("_gait")))
+	var grade: float = clip.get("grade", 0.0)   # on a hill one foot is meant to be higher than the other
+	var ahead := Vector2(sin(pip.look.rotation.y), cos(pip.look.rotation.y))
 	for i in 2:
 		var toe := into * (_skeleton.global_transform * _skeleton.get_bone_global_pose(_toes[i]).origin)
-		var high := toe.y - pip.position.y - pip.look.position.y
+		var high := toe.y - pip.position.y - pip.look.position.y - grade * ahead.dot(Vector2(toe.x, toe.z) - at)
 		var was: Dictionary = _foot[i]
 		if was.get("down", false):
 			if high > UP:

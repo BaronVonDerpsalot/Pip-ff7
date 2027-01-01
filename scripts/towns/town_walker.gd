@@ -52,6 +52,7 @@ func walk(dir: Vector2, speed: float, delta: float) -> void:
 	var was := position.y
 	if is_instance_valid(under):
 		position = under.global_transform * _on   # carried along by whatever he stands on
+	var before := Vector2(position.x, position.z)
 	var go := Vector2.ZERO
 	if speed > 0.0 and dir != Vector2.ZERO:
 		var want := dir.normalized() * speed
@@ -67,6 +68,7 @@ func walk(dir: Vector2, speed: float, delta: float) -> void:
 		position.y = from.y
 		if not _open(position, from.distance_to(position)):   # a wall turned him somewhere he may not stand
 			position = from
+	var went := Vector2(position.x, position.z) - before
 	var hit := _floor(position)
 	if not hit.is_empty():
 		lie = hit["normal"]
@@ -87,7 +89,11 @@ func walk(dir: Vector2, speed: float, delta: float) -> void:
 		elif gap < INF:
 			position.y -= _fall * delta
 	# feet are exact at once; what we see follows in a moment
-	look.position.y = lerpf(look.position.y + (was - position.y if under != null else 0.0), 0.0, minf(1.0, delta * 14.0))
+	var jolt := was - position.y if under != null else 0.0
+	if under != null and lie.y != 0.0:   # a slope isn't a step: what it alone lifts him by is seen at once, or he wades up hills to the knees
+		var ramp := (lie.x * went.x + lie.z * went.y) / lie.y
+		jolt -= clampf(ramp, minf(jolt, 0.0), maxf(jolt, 0.0))
+	look.position.y = lerpf(look.position.y + jolt, 0.0, minf(1.0, delta * 14.0))
 
 
 ## The first floor below a step's height over his feet; nothing higher counts, so a bridge overhead is only a roof.

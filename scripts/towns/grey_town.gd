@@ -707,10 +707,10 @@ func step(dir: Vector2, delta: float) -> void:
 	var at := Vector2(pip.position.x, pip.position.z)
 	if moving:
 		pip.look.rotation.y = lerp_angle(pip.look.rotation.y, atan2(dir.x, dir.y), minf(1.0, delta * 12.0))
-	var gait: Array = PipLoops.gait(speed / KartPip.SIZE, (_run or sprint.on) and _mired <= 0.0) if moving and speed > 0.0 else ["pip_idle", 1.0]
+	var gait: Array = PipLoops.gait(speed / KartPip.SIZE, (_run or sprint.on) and _mired <= 0.0, sprint.on and _mired <= 0.0, _hill) if moving and speed > 0.0 else ["pip_idle", 1.0]
 	if gait[0] != _gait:
 		_gait = gait[0]
-		_anim.play(_gait)
+		PipLoops.play(_anim, _gait)
 	_anim.speed_scale = gait[1]
 	for p in ground.pins:
 		if p["kind"] == "exit" and moving and p["id"] == ground.data["start"] and ground.join(p["id"]).is_empty() and at.distance_to(Vector2(p["x"], p["y"])) < 2.5:
@@ -725,15 +725,22 @@ const ROUGH_PACE := 0.93     ## and a little slower off them
 const CLIMB := Vector2(0.14, 1.05)   ## metres up for each metre along: from here a climb slows him, and here it does so
 const CLIMB_PACE := 0.4      ## the most
 var _foot := 1.0
+var _grade := 0.0            ## how steep his way is, eased: metres up for each metre along
+var _hill := 0               ## what that is to his legs (PipLoops.HILLS)
 
 
 ## How much of his pace the ground leaves him (the user, 1 Jan 2027). Eased, so that no one stone can trip him up.
 func _footing(dir: Vector2, delta: float) -> float:
 	if dir == Vector2.ZERO or pip.under == null:
+		_grade = move_toward(_grade, 0.0, delta * 3.0)
+		_hill = PipLoops.hill(_grade, _hill)
 		return _foot
 	var to := dir.normalized()
 	var lie := pip.lie if pip.lie.y > 0.0 else -pip.lie   # some floors are felt from behind
-	var up := maxf(0.0, -(lie.x * to.x + lie.z * to.y) / maxf(lie.y, 0.2))
+	var rise := -(lie.x * to.x + lie.z * to.y) / maxf(lie.y, 0.2)
+	var up := maxf(0.0, rise)
+	_grade = lerpf(_grade, rise, 1.0 - exp(-7.0 * delta))
+	_hill = PipLoops.hill(_grade, _hill) if _mired <= 0.0 else 0
 	var want := (ROUGH_PACE if pip.under == _land else ROAD_PACE) * lerpf(1.0, CLIMB_PACE, smoothstep(CLIMB.x, CLIMB.y, up))
 	_foot = move_toward(_foot, want, delta * 2.5)
 	return _foot
@@ -1288,7 +1295,7 @@ func _paints() -> Array[ShaderMaterial]:
 
 ## How Pip, the camera and the water stand, for the district he is walking into.
 func hand_over() -> Dictionary:
-	return {"at": pip.position, "turn": pip.look.rotation.y, "ease": pip.look.position.y, "yaw": _yaw, "pitch": _pitch, "dist": _dist, "focus": _focus, "run": _run, "gait": _gait,
+	return {"at": pip.position, "turn": pip.look.rotation.y, "ease": pip.look.position.y, "yaw": _yaw, "pitch": _pitch, "dist": _dist, "focus": _focus, "run": _run, "gait": _gait, "grade": _grade, "hill": _hill,
 			"clip": _anim.current_animation, "clip_at": _anim.current_animation_position if _anim.current_animation != "" else 0.0,
 			"pace": _anim.speed_scale, "tide": ground.tide, "level": ground.level, "going": _going, "rest": _tide_level()}
 
@@ -1303,6 +1310,8 @@ func wake(from: Dictionary) -> void:
 	pip.look.rotation.y = from["turn"]
 	pip.look.position.y = from["ease"]
 	_gait = from["gait"]
+	_grade = from.get("grade", 0.0)
+	_hill = from.get("hill", 0)
 	if String(from["clip"]) != "":
 		_anim.play(from["clip"])
 		_anim.seek(from["clip_at"], true)

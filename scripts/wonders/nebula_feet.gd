@@ -220,7 +220,7 @@ func _shine(left: float) -> void:
 ## His left foot lands as a loop starts and his right one half way through (PipLoops).
 func _footfalls(left: float) -> void:
 	var clip := String(_anim.current_animation)
-	if not PipLoops.GAITS.has(clip):
+	if PipLoops.numbers(clip).is_empty():
 		_phase = -1.0
 		return
 	var phase := _anim.current_animation_position / _anim.current_animation_length
