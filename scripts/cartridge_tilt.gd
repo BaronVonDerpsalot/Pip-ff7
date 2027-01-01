@@ -84,10 +84,20 @@ func _exit_tree() -> void:
 static func present() -> bool:
 	if pretend >= 0:
 		return pretend == 1
+	return board() or PhoneLink.here()
+
+
+## The board itself, rather than the phone standing in for it (PhoneLink).
+static func board() -> bool:
 	for pad in Input.get_connected_joypads():
 		if is_cartridge(Input.get_joy_name(pad), Input.get_joy_info(pad)):
 			return true
 	return false
+
+
+## A game is watching for the board and there isn't one, so a phone will do.
+static func wants_phone() -> bool:
+	return _watchers > 0 and not board()
 
 
 ## True when the pad that just went was a cartridge and a game is watching for it, so nothing else need pause.

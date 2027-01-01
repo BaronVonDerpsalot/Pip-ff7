@@ -30,6 +30,8 @@ On from power-up: however the cartridge is held one second after switching on is
 ## When the board is missing
 A game with a `CartridgeTilt` node (zorbing, and the fakeout's blow scene) shows a "No cartridge" sign bottom right while none is connected. If it drops out mid-game the game pauses on a card: it resumes when the board comes back, or on any button. This relies on the computer dropping the pad when the board dies, not yet checked on Windows over Bluetooth.
 
+Pip's phone app can stand in for the board: same tilt, same blow, no sign once it has joined (`pip-phone.md`).
+
 ## Power banks
 A bank switches off when the draw is tiny. Off a computer the board is **greedy**: lights resting white, processor spinning, 32 MHz crystal on, DC/DC regulator off, radio at +8 dBm. `greedy off` (tuner log or serial; lost at power-off) stops it, which a LiPo would want. The extra draw is not measured and may still be under the bank's cut-off; if so the firm fix is a load resistor (100 ohm, half a watt or more, 5V to ground, about 50 mA).
 

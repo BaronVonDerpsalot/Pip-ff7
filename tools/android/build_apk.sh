@@ -11,6 +11,7 @@
 #                                                                      a small copy that holds one scene and what it needs
 #                                                                      (slim.py), as an app of its own: com.pipster.<id>
 #   --portrait, before --only, holds the phone upright (the app's scene must lay itself out for it)
+#   tools/android/build_apk.sh --pocket <name> <keystore> <out.apk>    Pip on the phone (docs/recipes/pip-phone.md), an app of its own
 #   tools/android/build_apk.sh --patch <base> <out.pck>                what changed since her copy (update.py --android)
 # Her copy also leaves <stamp>.pck, .json and .commit in PIP_ANDROID_BASE (../builds/android-base): updates are made
 # against them, so keep them. docs/recipes/updates.md.
@@ -19,6 +20,12 @@
 # The keystore is user androiddebugkey, password android. Keep using the same file, or the phone refuses to install
 # a new build over the old one, and removing the old one loses her saves.
 set -euo pipefail
+if [ "${1:-}" = --pocket ]; then   # Pip on the phone: his scene, everything he can wear, the tilt and the microphone
+	exec env PIP_POCKET=1 PIP_ARM64_ONLY="${PIP_ARM64_ONLY-1}" "$0" --portrait --only res://scenes/phone/pocket_pip.tscn pippocket "$2" "$3" "$4" \
+		'lines/*.cfg' lines/quests.txt lines/story.txt 'assets/fonts/alegreyasans/*' 'assets/houses/posy/*' 'assets/audio/pip/*' assets/pip/fart.wav 'assets/pip/live3d/*' 'assets/pip/hat/*' \
+		assets/houses/tidesend/plank_kit_base.png 'data/battle/scaling.json' assets/ui/ui_theme.tres \
+		'assets/new_models/'{stone_frog,rock_mossy,glow_reed,sym_cattail,sym_mushroom,ice_cream_cone,sundae}'*'
+fi
 gift="" kart="" only="" base="" keystore="" saves="" portrait=""
 if [ "${1:-}" = --portrait ]; then portrait=1; shift; fi   # held upright: a 1080x1920 screen that grows with the phone's
 case "${1:-}" in
@@ -88,7 +95,12 @@ if [ -n "$only" ]; then
 	if [ -n "$portrait" ]; then
 		sed -i 's#^window/size/viewport_width=.*#window/size/viewport_width=1080#; s#^window/size/viewport_height=.*#window/size/viewport_height=1920#
 			s#^window/stretch/mode=.*#&\nwindow/stretch/aspect="expand"\nwindow/handheld/orientation=1#' project.godot
-		sed -i 's#^permissions/internet=true#permissions/vibrate=true#' export_presets.cfg
+		if [ -n "${PIP_POCKET:-}" ]; then
+			sed -i 's#^permissions/internet=true#&\npermissions/vibrate=true\npermissions/record_audio=true\npermissions/change_wifi_multicast_state=true\npermissions/access_wifi_state=true\npermissions/access_network_state=true#' export_presets.cfg
+			printf '\n[audio]\n\ndriver/enable_input=true\n\n[input_devices]\n\nsensors/enable_accelerometer=true\nsensors/enable_gravity=true\n' >> project.godot
+		else
+			sed -i 's#^permissions/internet=true#permissions/vibrate=true#' export_presets.cfg
+		fi
 	fi
 else
 	python3 tools/android/add_preset.py $gift $kart
