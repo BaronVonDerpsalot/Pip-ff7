@@ -60,6 +60,15 @@ free with nothing visible lost, and to 5,699 (`--target`) with only small trim m
   preview paints one of its own first, and `meshy-n1` takes its colours from that. The wording is the concepts' (`concepts.py`): Ghibli style, flat colours, chunky shapes,
   sparse red-brown ink lines, one object, no ground, plain white background. Look at the grey preview before paying for the colour.
 
+- **Win: what made Bix friendly is his wording** (2027-01-01, `assets/houses/strand_things/bix.glb`, 30 credits, 4,467 triangles, a 512 px picture). `text_to_3d_preview`
+  (`latest`), then `text_to_3d_refine` (`meshy-n1`), then `ready.py`. The words: "Studio Ghibli style hand-painted character, flat cel-shaded cartoon colours, simple chunky
+  shapes, sparse dark red-brown ink lines. One small friendly hermit crab with no shell on, warm coral orange, big round hopeful eyes on two short thick stalks, a small shy
+  smile, [...] cheerful and slightly embarrassed, chunky toy-like proportions. One character only, no shell, no ground, no props, plain white background, clean readable
+  silhouette." So name a bright colour, the eyes, the smile and the mood.
+- **No Meshy setting makes a model lighter than `ready.py` does for free** (2027-01-01, read from the connector, not tried): `remesh_model` cuts triangles for 5 credits (not on T3),
+  `resize_model` changes the height in metres and not the weight, and textures start at 2K. The old animals are about 12,000 triangles with one 1024 px picture each.
+  `scratch/animal_audit/` lists every creature's triangles and pictures (`stats.py`, `textures.py`) and photographs them side by side (`sheet.tscn`).
+
 ## Shared clips
 There are 81 in `assets/creatures/_clips/`, in five files: the first two, `everyday_clips`, `mean_clips` and `fight_clips`. Any
 biped plays any of them (`KitCreature.action`, `SharedClips.act`). The files open one by one, the first time something in
