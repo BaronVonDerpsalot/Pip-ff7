@@ -329,7 +329,7 @@ func _autosave_tick(delta: float) -> void:
 	_autosave_seen = now
 	_autosave_free = 0.0 if save_spot().is_empty() or ScreenChanger.busy else _autosave_free + delta
 	if _autosave_due and _autosave_free >= AUTOSAVE_FREE and _autosave_wait <= 0.0 and get_tree().current_scene == self \
-			and _may_autosave():
+			and _may_autosave() and not against_the_clock():   # a race or the murk fight starts over on a load
 		_autosave_due = false
 		_autosave_wait = AUTOSAVE_GAP
 		SaveGame.autosave(self)
