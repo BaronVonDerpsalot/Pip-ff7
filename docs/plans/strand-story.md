@@ -70,7 +70,7 @@ Pip digs with his paws, left and right in turn, on the real beach. No other scre
 Most have one small secret behind the door, as in The Divide. Threads and stories wait until the whole town is laid out.
 
 ## What the repo hasn't got
-The barge, a beach hut and the other odd things come from Meshy, within 300 credits (DECISIONS, 2027-01-01). Ordinary houses are The Divide's kit in the Strand's own style.
+The barge, a beach hut and the other odd things come from Meshy, within 300 credits (DECISIONS, 2027-01-01). Ordinary houses are The Divide's kit in the Strand's own style. More shapes for the front, planned: `strand-buildings.md`.
 
 ## For whoever builds it
 - Board: THE-449. Ground: `../recipes/town-map.md`, "A beach". The order: `../recipes/build-a-part.md`, step 5.
