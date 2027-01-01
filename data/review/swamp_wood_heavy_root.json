@@ -1,0 +1,30 @@
+{
+	"no": 365,
+	"who": "me",
+	"stop": "wilds",
+	"new": true,
+	"title": "Swamp Wood: you lift, I'll look",
+	"look": [
+		"Walk on to the big fallen root and get it up. Try it without Firefly first. Tense, or a faff?",
+		"Once it's up: would you send her to a lamp again without being told? There's another root past the bog."
+	],
+	"hint": "new: lifting takes both hands, so she has to hold the lamp behind him",
+	"card": "THE-444",
+	"added": "2027-01-01",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			515,
+			643
+		],
+		"heading": -2.176,
+		"flags": {
+			"wood_free": false,
+			"wood_heavy": false,
+			"wood_told_heavy": false,
+			"wood_posts": false
+		}
+	}
+}

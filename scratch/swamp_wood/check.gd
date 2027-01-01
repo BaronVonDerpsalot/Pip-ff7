@@ -90,9 +90,82 @@ func _reach(shut: Array) -> Array:
 	return SwampWood.ROOMS.keys().filter(func(r: String) -> bool: return seen.has(Vector2i(_mid(r))))
 
 
+func _walk(to: Vector2, frames := 240) -> void:
+	for i in frames:
+		if (to - _here()).length() < 0.6:
+			return
+		wild.pip.walk(to - _here(), 6.9, 1.0 / 60.0)
+		await get_tree().physics_frame
+
+
+## Firefly's first trick: the roots he can't pass until she is sent to them.
+func _shy() -> void:
+	var g: Dictionary = wood._gates["shy"]
+	await _stand(Vector2(570, 650.5), Vector2(4, 16))
+	_ok(GameState.get_flag("wood_told_shy") == true, "Firefly says what the shy roots want")
+	await _shot("s1_shy_shut")
+	await _walk(Vector2(572.5, 661), 180)
+	_ok(_here().y < 655.0, "and he can't get by without her: %s" % _here())
+	await _stand(Vector2(570, 651), Vector2(4, 16))
+	wood.use()
+	await _frames(75)
+	_ok(g["up"] >= 1.0 and not g["open"], "sent to them, she makes them curl up")
+	await _shot("s2_shy_lit")
+	wood.use()
+	await _frames(75)
+	_ok(g["up"] <= 0.0, "called back before he is through, they come up again")
+	wood.use()
+	await _frames(75)
+	await _walk(Vector2(572.5, 661))
+	await _frames(5)
+	_ok(g["open"] and _here().y > 657.0, "and with her there he walks through, and they stay down")
+	wood.use()
+	_ok(wood.sent == Vector2.INF, "Talk calls her back")
+
+
+## Her second: she holds the one behind him while he has both hands full.
+func _heavy() -> void:
+	var g: Dictionary = wood._gates["heavy"]
+	var t := wood.teacher
+	t.at = t.home
+	var stand := Vector2(503.3, 640.1)
+	var way := Vector2(-10, 11)
+	await _stand(stand, way)
+	_ok(GameState.get_flag("wood_told_heavy") == true, "Firefly says what the heavy root wants")
+	_ok(wood.talk_offer()["id"] == "heave", "Talk offers to heave it up")
+	var fought := wood.fights
+	wood.use()
+	await _frames(150)
+	await _shot("h1_coming")
+	await _frames(300)
+	_ok(not g["open"] and wood.heaving == "" and g["up"] <= 0.0, "alone, he is made to let go and it comes down")
+	_ok(wood.fights == fought and t.at.distance_to(t.home) < 4.0, "with no fight, and the lamp goes back where it was")
+	await _stand(stand, t.at - stand)
+	_ok(wood.talk_offer()["id"] == "send", "facing the lamp, Talk sends her")
+	wood.use()
+	_ok(wood.sent.distance_to(t.at) < 1.6, "right up to it: %.1f m off" % wood.sent.distance_to(t.at))
+	_face(way)
+	wood.use()
+	_ok(wood.heaving == "heavy", "then he heaves")
+	await _frames(200)
+	await _shot("h2_held")
+	await _frames(200)
+	_ok(g["open"] and GameState.get_flag("wood_heavy") == true, "and with her watching, up it goes")
+	await _walk(Vector2(497, 647))
+	_ok(_here().distance_to(Vector2(497, 647)) < 1.0, "and he walks under it")
+	await _shot("h3_up")
+	wood.sent = Vector2.INF
+
+
 func _run() -> void:
 	var all := SwampWood.ROOMS.size()
 	_ok(_reach([]).size() == all, "every clearing can be walked to with the gates open: %s" % [_reach([])])
+	var east := _reach(["shy"])
+	_ok(east.has("first") and not east.has("stump"), "the shy roots hold him: %s" % [east])
+	var camp := _reach(["heavy"])
+	_ok(camp.has("camp1") and not camp.has("posts"), "the first heavy root holds him: %s" % [camp])
+	var bog := _reach(["bog"])
+	_ok(bog.has("bog") and bog.has("secret") and not bog.has("camp2"), "the bog's heavy root holds him: %s" % [bog])
 	var first := _reach(["stump", "posts"])
 	_ok(first.has("stump") and not first.has("camp1"), "the roots at the stump hold him: %s" % [first])
 	var second := _reach(["posts"])
@@ -108,6 +181,8 @@ func _run() -> void:
 	# walk the first two ways on foot, through the walls' gaps
 	await _stand(Vector2(626, 660), Vector2(-1, 0))
 	_ok(wood.inside, "in at the gate")
+	await _shy()
+	await _stand(Vector2(626, 660), Vector2(-1, 0))
 	var stuck := ""
 	for w in 2:
 		for p: Vector2 in SwampWood.WAYS[w]:
@@ -191,6 +266,8 @@ func _run() -> void:
 	_ok(wild._said.text.begins_with("A note"), "and says how")
 	await _shot("4b_note")
 
+	await _heavy()
+	_ok(wood.lit_posts.count(true) == 0, "no post has lit itself while he was elsewhere")
 	# the posts: lead one past a post and hold it there
 	await _stand(_mid("posts"), Vector2(1, 0))
 	for i in 3:
@@ -247,6 +324,16 @@ func _run() -> void:
 	for i in 100:
 		wood.her_lamp._look_round(Vector2(573, 658), FireflyLight.FULL)
 	print("      looking round takes %.2f ms here" % ((Time.get_ticks_usec() - start) / 100000.0))
+
+	# the bog's own heavy root, with nobody saying what to do
+	await _stand(Vector2(461.2, 615.1), Vector2(-14, -11))
+	for other in wood.carriers:
+		other.down = 90.0
+	wood.use()
+	await _frames(400)
+	_ok(GameState.get_flag("wood_bog") == true, "the bog's root heaves up too")
+	for other in wood.carriers:
+		other.down = 0.0
 
 	# the old one
 	var o := wood.old_one

@@ -1,0 +1,30 @@
+{
+	"no": 364,
+	"who": "me",
+	"stop": "wilds",
+	"new": true,
+	"title": "Swamp Wood: roots that don't like Firefly",
+	"look": [
+		"Walk on to the pale roots and get past them. Was it clear what to do, and is it clear why you'd send her ahead?",
+		"Read the talk. Do Pip and Firefly sound right?"
+	],
+	"hint": "new: he can't pass until Firefly is sent ahead; first of two lessons",
+	"card": "THE-444",
+	"added": "2027-01-01",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			573,
+			643.7
+		],
+		"heading": -0.885,
+		"flags": {
+			"wood_free": false,
+			"wood_shy": false,
+			"wood_told_shy": false,
+			"wood_stump": false
+		}
+	}
+}

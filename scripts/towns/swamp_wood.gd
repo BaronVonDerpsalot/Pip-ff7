@@ -32,19 +32,34 @@ const WAYS: Array = [
 	[Vector2(470, 622), Vector2(456, 611), Vector2(449, 627), Vector2(437, 640)],
 	[Vector2(437, 640), Vector2(423, 649), Vector2(408, 633), Vector2(421, 619), Vector2(420, 600)],
 ]
-## Walls of roots that sink: id -> [where, which way the way runs there, the flag that opens it].
-const GATES := {"stump": [Vector2(539.5, 654.5), Vector2(-11, -5), "wood_stump"], "posts": [Vector2(481.5, 652.0), Vector2(-5, -19), "wood_posts"]}
+## Walls across the ways: id -> [where, which way the way runs there, the flag that opens it, what it is].
+## "sinks" opens by itself when its puzzle is done. "shy" roots curl up only while Firefly's light is on them. A "heavy" one Pip heaves up
+## with both hands, his back to whatever is behind him. They teach her two tricks, in that order, and the bog asks for the second again.
+const GATES := {
+	"shy": [Vector2(571.0, 655.0), Vector2(4, 16), "wood_shy", "shy"],
+	"stump": [Vector2(539.5, 654.5), Vector2(-11, -5), "wood_stump", "sinks"],
+	"heavy": [Vector2(502.0, 641.5), Vector2(-10, 11), "wood_heavy", "heavy"],
+	"posts": [Vector2(481.5, 652.0), Vector2(-5, -19), "wood_posts", "sinks"],
+	"bog": [Vector2(459.6, 613.8), Vector2(-14, -11), "wood_bog", "heavy"],
+}
+const LINES := "res://lines/wood.txt"
+const SHY_OF := 5.0          ## metres from her at which the shy roots curl up
+const HEAVE := 6.0           ## seconds to get a heavy one up,
+const HEAVE_FROM := 2.8      ## how near he has to stand,
+const HURRY := 2.2           ## and how much faster they come while his hands are full
+const TEACHER := Vector2(509.7, 635.3)   ## the one that stands behind him at the first heavy one
+const TEACHER_ROOM := Vector3(506, 638, 9)
 const POSTS: Array[Vector2] = [Vector2(478, 661), Vector2(495, 664), Vector2(487, 678)]
 const STUMP_EXITS: Array[Vector2] = [Vector2(550, 643), Vector2(539, 686), Vector2(569, 688)]   ## where each dead end gives him back
 const STUMP_LAMPS: Array[Vector2] = [Vector2(556.8, 657), Vector2(546, 674), Vector2(560.5, 678.5)]
 const STUMP_NEEDED := 3
 const NOTE_AT := Vector2(499, 661.5)   ## what somebody left on the way in to the posts
-const NOTE := "A note: \"Their lamps will light the posts, mine won't. I turned my back, let one creep right up to a post, then looked at it. Two lit. Three posts.\""
+const NOTE := "A note: \"Their lamps will light the posts, mine won't. I turned my back, let one creep right up to a post, then looked at it. Up it went. There are three posts.\""
 const STUMP_NOTE := "Scratched on the stump: \"Two lamps are held. Go the way of the one that swings. Three times running.\""
 const PRIZE_AT := Vector2(420, 590)
 const CHEST_AT := Vector2(505, 588)
 ## Who lives where: room -> where each stands. The old one is on its own.
-const LIVES := {"first": [Vector2(-5, -4)], "posts": [Vector2(-9, -6), Vector2(9, -4)], "bog": [Vector2(-8, -3), Vector2(6, -8), Vector2(9, 5)],
+const LIVES := {"first": [Vector2(-5, -4)], "posts": [Vector2(-12, 0), Vector2(10, 7)], "bog": [Vector2(-8, -3), Vector2(6, -8), Vector2(9, 5)],
 		"old": [Vector2(0, -6)]}
 const ROAMERS := 16          ## lamps out among the trees, which come out through the trunks when his back is turned
 const HUNTS_FROM := 14.0     ## metres from Pip a roamer starts for him,
@@ -80,7 +95,9 @@ var hunters := 2             ## roamers that may be after him at once
 var quick := false           ## for the probe: no black between places, and no fights opened
 var _open_at := PackedFloat32Array()   ## per cell, metres inside open ground (negative: outside it)
 var _nx := 0
-var _gates := {}             ## id -> {node, body}
+var _gates := {}             ## id -> {node, shape, open, up (0 shut, 1 out of the way), side (which side of it he is)}
+var teacher: LampCarrier     ## never fights until the first heavy root is up: it only makes him let go
+var heaving := ""            ## the gate he has his hands under
 var _post_flames: Array[Node3D] = []
 var _stump_lamps: Array[Node3D] = []
 var _hands: Array[Node3D] = []
@@ -406,24 +423,33 @@ func _spot(at: Vector2) -> Node3D:
 func _furnish() -> void:
 	var wood := _flat(Color(0.28, 0.2, 0.14))
 	var pale := _flat(Color(0.78, 0.82, 0.74))
-	# the gates of roots
+	# the gates
 	for id: String in GATES:
 		var g: Array = GATES[id]
 		var node := _spot(g[0])
 		node.rotation.y = atan2((g[1] as Vector2).x, (g[1] as Vector2).y)
-		for i in 9:
-			_part(node, _rod(0.22, 3.2), wood, Vector3((i - 4) * 0.75, 1.1, sin(i * 2.7) * 0.25), Vector3(0, 0, (i % 2 * 2 - 1) * 0.35))
+		if g[3] == "heavy":
+			var bark := _flat(Color(0.33, 0.24, 0.17))
+			_part(node, _rod(0.62, 8.0, 9), bark, Vector3(0, 0.75, 0), Vector3(0, 0, PI / 2.0))
+			for i in 6:   # stubs of what it was the root of
+				_part(node, _rod(0.16, 1.5, 5), wood, Vector3((i - 2.5) * 1.15, 1.2, 0.1), Vector3((i % 3 - 1) * 0.5, 0, (i % 2 * 2 - 1) * 0.5))
+		else:
+			var paint := _flat(Color(0.56, 0.42, 0.52)) if g[3] == "shy" else wood
+			for i in 9:
+				_part(node, _rod(0.22, 3.2), paint, Vector3((i - 4) * 0.75, 1.1, sin(i * 2.7) * 0.25), Vector3(0, 0, (i % 2 * 2 - 1) * 0.35))
 		var body := StaticBody3D.new()
 		body.collision_layer = TownWalker.EDGE
+		body.position = node.position
+		body.rotation = node.rotation
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
 		box.size = Vector3(WIDE * 2.0 + 3.0, 6.0, 0.8)
 		shape.shape = box
 		shape.position.y = 2.0
 		body.add_child(shape)
-		node.add_child(body)
-		_gates[id] = {"node": node, "shape": shape, "open": false}
-		if GameState.get_flag(g[2]):
+		add_child(body)
+		_gates[id] = {"node": node, "shape": shape, "open": false, "up": 0.0, "side": 0.0, "foot": node.position}
+		if GameState.get_flag(g[2]) or GameState.get_flag("wood_free") or _past(id):
 			_open_gate(id, true)
 	# the stump, and the three lamps that argue about the way
 	var stump := _spot(Vector2(556, 668))
@@ -542,6 +568,14 @@ func _furnish() -> void:
 			_mist.append(card)
 
 
+## Has he been further in than this already, in a save from before it was there?
+func _past(id: String) -> bool:
+	match id:
+		"shy": return GameState.get_flag("wood_stump") == true
+		"heavy": return GameState.get_flag("wood_posts") == true
+	return false
+
+
 func _people() -> void:
 	for room: String in LIVES:
 		var r: Vector3 = ROOMS[room]
@@ -560,6 +594,15 @@ func _people() -> void:
 			carriers.append(c)
 			if big:
 				old_one = c
+	teacher = LampCarrier.new(2.2)
+	teacher.home = TEACHER
+	teacher.at = TEACHER
+	teacher.room = TEACHER_ROOM
+	teacher.freed = GameState.get_flag("wood_free")
+	teacher.position = ground_at(TEACHER)
+	add_child(teacher)
+	teacher.pose(1.0, false)
+	carriers.append(teacher)
 	# lamps out among the trees
 	var tries := 0
 	while _roamers.size() < ROAMERS and tries < 2000:
@@ -767,12 +810,12 @@ func _her_tick(delta: float) -> void:
 		var had := strength
 		strength = maxf(0.0, strength - delta / (HER_AHEAD if sent != Vector2.INF else HER_LASTS))
 		if had > 0.5 and strength <= 0.5:
-			host.say("Firefly's light is drawing in.")
+			host.say("Firefly's light is drawing in. She could do with a fart.")
 		elif had > 0.25 and strength <= 0.25:
-			host.say("Firefly is guttering. A camp would put her right.")
+			host.say("Firefly is guttering. Fart next to her, or find a camp.")
 	if sent != Vector2.INF and (strength <= 0.0 or sent.distance_to(_pip()) > 18.0):
 		sent = Vector2.INF
-		host.say("She comes back." if strength > 0.0 else "Firefly is nearly out. She needs a rest.")
+		host.say("She comes back." if strength > 0.0 else "Firefly is nearly out. Fart next to her, or find a camp.")
 	if host.firefly != null:
 		host.firefly.glow = lerpf(FireflyFollower.GLOW_REST * 0.2, FireflyFollower.GLOW_FLARE if sent != Vector2.INF else FireflyFollower.GLOW_REST, strength) * her_lamp.beat + her_lamp.flare
 	var out := sent != Vector2.INF
@@ -791,13 +834,16 @@ func _physics_process(delta: float) -> void:
 	_her_tick(delta)
 	var pip := _pip()
 	var free: bool = GameState.get_flag("wood_free") == true
+	_gates_tick(delta, pip, free)
+	if _busy:   # somebody has started talking
+		return
 	for c in carriers:
 		var seen := watched(c.at)
 		if c.down > 0.0:
 			c.down = maxf(0.0, c.down - delta)
 		var here := pip.distance_to(Vector2(c.room.x, c.room.y)) < c.room.z + 2.0
 		if c.down <= 0.0 and not seen and here and not free:
-			var step := c.at.move_toward(pip, (OLD_CREEP + 0.12 * old_hurt if c.big else CREEP) * (1.25 if strength <= 0.0 else 1.0) * delta)
+			var step := c.at.move_toward(pip, (OLD_CREEP + 0.12 * old_hurt if c.big else CREEP) * (1.25 if strength <= 0.0 else 1.0) * (HURRY if heaving != "" else 1.0) * delta)
 			for other in carriers:
 				if other != c and step.distance_to(other.at) < 0.9 and step.distance_to(other.at) < c.at.distance_to(other.at):
 					step = c.at + (c.at - other.at).normalized().orthogonal() * CREEP * delta
@@ -823,7 +869,7 @@ func _roamers_tick(delta: float, pip: Vector2, free: bool) -> void:
 		var c: LampCarrier = r["c"]
 		return c.down <= 0.0 and c.at.distance_to(pip) < HUNTS_FROM and c.home.distance_to(pip) < LEASH)
 	near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["c"] as LampCarrier).at.distance_squared_to(pip) < (b["c"] as LampCarrier).at.distance_squared_to(pip))
-	near = near.slice(0, 0 if free or at_camp else hunters)
+	near = near.slice(0, 0 if free or at_camp or heaving != "" or _learning(pip) else hunters)
 	for r in _roamers:
 		var c: LampCarrier = r["c"]
 		var seen := watched(c.at) and not free
@@ -849,7 +895,8 @@ func _roamers_tick(delta: float, pip: Vector2, free: bool) -> void:
 
 
 func _posts_tick(c: LampCarrier) -> void:
-	if c.down > 0.0 or c.big:
+	var r: Vector3 = ROOMS["posts"]   # only with him there to see it, or the ones that wander among the trees light them by themselves
+	if c.down > 0.0 or c.big or _pip().distance_to(Vector2(r.x, r.y)) > r.z + 2.0:
 		return
 	for i in POSTS.size():
 		if not lit_posts[i] and c.at.distance_to(POSTS[i]) < 2.6:
@@ -864,6 +911,119 @@ func _posts_tick(c: LampCarrier) -> void:
 				host.say("A post takes the light. %d to go." % left)
 
 
+## At the first heavy root there is the one behind him and nobody else.
+func _learning(pip: Vector2) -> bool:
+	return not _gates["heavy"]["open"] and pip.distance_to(Vector2(TEACHER_ROOM.x, TEACHER_ROOM.y)) < TEACHER_ROOM.z + 3.0
+
+
+func _gates_tick(delta: float, pip: Vector2, free: bool) -> void:
+	for id: String in _gates:
+		var g: Dictionary = _gates[id]
+		var kind: String = GATES[id][3]
+		if g["open"] or kind == "sinks":
+			continue
+		if free:
+			_open_gate(id)
+			continue
+		var at: Vector2 = GATES[id][0]
+		var far := pip.distance_to(at)
+		if far < 5.5 and id in ["shy", "heavy"] and not GameState.get_flag("wood_told_" + id):
+			_tell(id)
+			return
+		if kind == "shy":
+			_shy_tick(id, g, pip, far, delta)
+		elif heaving == id:
+			_heave_tick(id, g, pip, far, delta)
+		elif g["up"] > 0.0:
+			_lift(id, g, maxf(0.0, g["up"] - delta * 3.0))
+
+
+## Curled up while her light is on them, and for good once he has been through.
+func _shy_tick(id: String, g: Dictionary, pip: Vector2, far: float, delta: float) -> void:
+	var lit := sent != Vector2.INF and sent.distance_to(GATES[id][0]) < SHY_OF
+	var side := signf((pip - (GATES[id][0] as Vector2)).dot(GATES[id][1]))
+	if g["up"] <= 0.0:
+		g["side"] = side
+		if lit:
+			host.say("The roots curl up. They'll stay that way while she's there.")
+	elif g["up"] >= 1.0 and side != g["side"] and far > 1.2:
+		GameState.set_flag(GATES[id][2])
+		_open_gate(id)
+		host.say("Through. Talk calls her back. She burns down faster out there.")
+		return
+	_lift(id, g, move_toward(g["up"], 1.0 if lit or (g["up"] > 0.0 and far < 1.6) else 0.0, delta * 1.2))
+
+
+func _lift(id: String, g: Dictionary, to: float) -> void:
+	g["up"] = to
+	(g["shape"] as CollisionShape3D).set_deferred("disabled", to >= 0.9)
+	(g["node"] as Node3D).position = (g["foot"] as Vector3) + Vector3.UP * to * _goes(id)
+
+
+## How far each kind moves to be out of the way: roots into the ground, a heavy one over his head.
+func _goes(id: String) -> float:
+	return 2.5 if GATES[id][3] == "heavy" else -3.4
+
+
+func _heave(id: String) -> void:
+	heaving = id
+	var way := (GATES[id][0] as Vector2) - _pip()
+	host.pip.look.rotation.y = atan2(way.x, way.y)
+
+
+## Both hands full: he can't look round or send her anywhere. Moving lets go of it.
+func _heave_tick(id: String, g: Dictionary, pip: Vector2, far: float, delta: float) -> void:
+	if far > HEAVE_FROM + 0.5 or Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.5:
+		_let_go()
+		return
+	if _farting:
+		return
+	host.still_for = 0.1
+	if host._gait != "pip_creep":
+		host._gait = "pip_creep"
+		host._anim.play("pip_creep")
+	host._anim.speed_scale = 0.7
+	var was: float = g["up"]
+	_lift(id, g, minf(1.0, was + delta / HEAVE))
+	if int(was * 6.0) != int(g["up"] * 6.0):
+		Feel.rumble(&"fart", 0.2 + 0.3 * g["up"])
+	if g["up"] < 1.0:
+		return
+	_let_go()
+	GameState.set_flag(GATES[id][2])
+	_open_gate(id)
+	if id == "heavy":
+		_tell("heavy_up")
+	else:
+		host.say("Up it goes, and it stays up.")
+
+
+func _let_go() -> void:
+	heaving = ""
+
+
+## Firefly explains a trick, where it is first needed. What to press follows, for as long as it takes to read.
+func _tell(id: String) -> void:
+	GameState.set_flag("wood_told_" + id)
+	if quick:
+		return
+	_busy = true
+	host._gait = "pip_idle"
+	host._anim.speed_scale = 1.0
+	host._anim.play("pip_idle")
+	host.still_for = 0.2
+	var box := DialogueBox.open(get_tree(), "wood_" + id, false, LINES)
+	while is_instance_valid(box) and box.is_inside_tree():   # nothing else stops him walking off in the middle of it
+		host.still_for = 0.2   # and long enough that the press that shuts the box doesn't send her off as well
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+	_busy = false
+	match id:
+		"shy": _read("Face the roots. Talk sends Firefly ahead, the way Pip is looking.")
+		"heavy": _read("Face the lamp: Talk sends Firefly to it. Face the root: Talk heaves it up.")
+
+
 func _open_gate(id: String, at_once := false) -> void:
 	var g: Dictionary = _gates[id]
 	if g["open"]:
@@ -871,7 +1031,9 @@ func _open_gate(id: String, at_once := false) -> void:
 	g["open"] = true
 	(g["shape"] as CollisionShape3D).set_deferred("disabled", true)
 	var node: Node3D = g["node"]
-	var down := node.position + Vector3.DOWN * 3.4
+	var down: Vector3 = (g["foot"] as Vector3) + Vector3.UP * _goes(id)
+	if g["up"] >= 1.0:
+		return
 	if at_once or quick:
 		node.position = down
 	else:
@@ -919,6 +1081,13 @@ func _blink(back := false) -> void:
 
 ## It has him: a fight. Winning only lays it out for a while; running leaves it dazed.
 func _touched(c: LampCarrier) -> void:
+	var held := heaving
+	_let_go()
+	if c == teacher and not _gates["heavy"]["open"]:
+		Feel.rumble(&"fart", 0.8)
+		c.at = c.home
+		host.say("A cold hand on his shoulder. He lets go, and the root comes down." if held != "" else "A cold hand on his shoulder. He jumps, and so does it.")
+		return
 	_busy = true
 	fights += 1
 	host.still_for = 1.0
@@ -993,6 +1162,10 @@ func talk_offer() -> Dictionary:
 		return {"id": "note", "words": "read the note"}
 	if pip.distance_to(Vector2(ROOMS["stump"].x, ROOMS["stump"].y)) < 3.0 and not GameState.get_flag("wood_stump"):
 		return {"id": "scratches", "words": "read the stump"}
+	for id: String in _gates:
+		var to := (GATES[id][0] as Vector2) - pip
+		if GATES[id][3] == "heavy" and not _gates[id]["open"] and to.length() < HEAVE_FROM and _ahead().dot(to.normalized()) > 0.3:
+			return {"id": "heave", "words": "heave it up", "gate": id}
 	if sent != Vector2.INF:
 		return {"id": "call", "words": "call Firefly back"}
 	return {"id": "send", "words": "send Firefly ahead"}
@@ -1004,6 +1177,8 @@ func hint() -> String:
 	var room: Vector3 = ROOMS["posts"]
 	if not GameState.get_flag("wood_posts") and _pip().distance_to(Vector2(room.x, room.y)) < room.z + 2.0:
 		posts = "    ·    Posts lit %d of %d" % [lit_posts.count(true), POSTS.size()]
+	if heaving != "":
+		return "The Swamp Wood    ·    Both hands full    ·    Move to let go"
 	return "The Swamp Wood    ·    Firefly is %s%s    ·    Talk: %s" % [bright, posts, talk_offer()["words"]]
 
 
@@ -1014,10 +1189,15 @@ func use() -> void:
 		"camp": _camp()
 		"note": _read(NOTE)
 		"scratches": _read(STUMP_NOTE)
+		"heave": _heave(talk_offer()["gate"])
 		"call": sent = Vector2.INF
 		"send":
 			if strength <= 0.0:
-				host.say("She hasn't got it in her. Find a camp.")
+				host.say("She hasn't got it in her. Fart next to her, or find a camp.")
+				return
+			var lamp := _lamp_ahead()
+			if lamp != null:
+				sent = lamp.at.move_toward(_pip(), 1.0)
 				return
 			var to := _pip()
 			for i in 14:   # as far ahead as the open ground goes
@@ -1026,6 +1206,23 @@ func use() -> void:
 					break
 				to = next
 			sent = to
+
+
+## The nearest of them in front of him, which is what he means when he sends her that way.
+func _lamp_ahead() -> LampCarrier:
+	var best: LampCarrier = null
+	if GameState.get_flag("wood_free"):
+		return best
+	var pip := _pip()
+	var all := carriers.duplicate()
+	for r in _roamers:
+		all.append(r["c"])
+	for c: LampCarrier in all:
+		var to := c.at - pip
+		if c.down <= 0.0 and open_by(c.at) > -0.5 and to.length() < SEND + 3.0 and _ahead().dot(to.normalized()) > 0.85 \
+				and (best == null or to.length() < pip.distance_to(best.at)):
+			best = c
+	return best
 
 
 ## Longer up than the wild's other words, being longer.
