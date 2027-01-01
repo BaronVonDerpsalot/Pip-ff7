@@ -1,5 +1,4 @@
 {
-	"parked": "waiting on a fix: needs a face zoom on the line",
 	"no": 314,
 	"ask": "tad",
 	"who": "me",
@@ -7,7 +6,7 @@
 	"first": 15,
 	"title": "Crazy, not stupid",
 	"look": [
-		"Go into Tad's garage and sit through the seat and the holding-it-in talk. Pip says your Speed line at the end of it. Does the set-up line from Firefly earn it?"
+		"Sit through the seat and the holding-it-in talk. Does the zoom on \"Crazy. Not STUPID.\" land it?"
 	],
 	"card": "THE-364",
 	"added": "2026-12-31",
@@ -45,6 +44,7 @@
 			"kart": {}
 		}
 	},
-	"rev": 1,
-	"hint": "the last thing said in the garage"
+	"rev": 2,
+	"hint": "a face zoom on the line",
+	"new": true
 }

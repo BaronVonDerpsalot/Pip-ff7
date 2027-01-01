@@ -10,6 +10,8 @@ uniform float band = 0.16;         // half the sharp band's height, as a share o
 uniform float ramp = 0.35;         // how far past the band the blur takes to reach full
 uniform float max_blur = 7.0;      // pixels, at full blur
 uniform float top_bias = 1.25;     // the top (far away) blurs more than the bottom
+uniform float starry = 0.0;        // 1 under a starry sky, which is left sharp: blurred, the stars vanish
+uniform float sky_line = 0.0;      // where the horizon falls, as a share of the view; above it is sky
 // Words standing in the 3D picture, as (left, top, right, bottom) shares of the view: they are never blurred (TiltShift3D).
 const int KEEP_MAX = 32;
 uniform vec4 keep[KEEP_MAX];
@@ -20,6 +22,7 @@ void fragment() {
 	float d = SCREEN_UV.y - focus_y;
 	float amount = smoothstep(band, band + ramp, abs(d)) * (d < 0.0 ? top_bias : 1.0);
 	float r = max_blur * amount;
+	r *= 1.0 - starry * (1.0 - smoothstep(sky_line - 0.06, sky_line, SCREEN_UV.y));
 	for (int i = 0; i < kept; i++) {
 		vec2 out_by = max(max(keep[i].xy - SCREEN_UV, SCREEN_UV - keep[i].zw), vec2(0.0));
 		r *= smoothstep(0.0, keep_edge, length(out_by));

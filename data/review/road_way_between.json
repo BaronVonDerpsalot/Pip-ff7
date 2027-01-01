@@ -1,15 +1,13 @@
 {
-	"parked": "waiting on a fix: hats clip his head, a bridge he can't get up, gear page preview",
 	"no": 278,
 	"who": "me",
 	"stop": "road",
-	"title": "Strand road: new trees, and things to find off it",
+	"title": "Things to wear, and the Gear page",
 	"look": [
-		"Six new kinds of tree: willows, birches, blossom, rowan, dead ones and giant toadstools. Enough variety now, or does anything look wrong?",
-		"Twelve things to wear are on stumps well off the road, each under a shaft of light. Do they pull you off the road? Too easy to find, or about right?",
-		"Put a few on from the Gear page. Which look good on him, and which don't?"
+		"Find the paper boat and the bird's nest and wear them. Is the top of his head covered now?",
+		"On the Gear page, Pip stands in what he has on and each row is numbered. Change things with left and right. Right?"
 	],
-	"hint": "trees, and hats hidden off the road",
+	"hint": "hats refitted; the Gear page has a live Pip and left and right",
 	"card": "THE-436",
 	"added": "2026-12-31",
 	"order": 1,
@@ -25,5 +23,6 @@
 			"firefly_joined": true
 		}
 	},
-	"rev": 2
+	"rev": 3,
+	"new": true
 }

@@ -356,6 +356,18 @@ func _process(delta: float) -> void:
 		_set_glow(level)
 
 
+## Takes up the pose of where the clip stands at once, where a clip at a standstill would leave the old one.
+func show_now() -> void:
+	if _anim != null and _anim.current_animation != "":
+		_anim.seek(_anim.current_animation_position, true)
+		_pose_builds()
+
+
+## How far into the clip it is playing, in seconds.
+func clip_at() -> float:
+	return _anim.current_animation_position if _anim != null and _anim.current_animation != "" else 0.0
+
+
 ## Puts the swirls on a body that was built with them, or takes them off, without building it again.
 func show_swirl(on: bool) -> void:
 	if on == swirl_eyes:

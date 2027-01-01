@@ -416,23 +416,27 @@ def toadstool_cap(seed=91, crook=1.0):
 
 
 def paper_boat(seed=92, crook=1.0):
+    """His head is 0.9 round at the brim and 4.8 at the top: the boat goes outside all of it and has a deck above it."""
     k = Kit(seed, crook)
-    rim = [G(-1.7, 4.75, 0), G(-0.75, 4.55, 0.75), G(0.75, 4.55, 0.75), G(1.7, 4.75, 0), G(0.75, 4.55, -0.75), G(-0.75, 4.55, -0.75)]
-    foot = [G(-0.9, 4.18, 0), G(-0.6, 4.18, 0.6), G(0.6, 4.18, 0.6), G(0.9, 4.18, 0), G(0.6, 4.18, -0.6), G(-0.6, 4.18, -0.6)]
+    rim = [G(-1.85, 5.15, 0), G(-0.85, 4.92, 0.95), G(0.85, 4.92, 0.95), G(1.85, 5.15, 0), G(0.85, 4.92, -0.95), G(-0.85, 4.92, -0.95)]
+    foot = [G(-1.15, 4.22, 0), G(-0.75, 4.22, 1.05), G(0.75, 4.22, 1.05), G(1.15, 4.22, 0), G(0.75, 4.22, -1.05), G(-0.75, 4.22, -1.05)]
     loft(k, [foot, rim], "cream")
     loft(k, [foot, rim], "cream", inside=True)
+    k.poly([G(p.x * 0.96, 4.9, -p.y * 0.96) for p in rim], "cream_dot", towards=G(0, 1, 0))
     for z in (0.02, -0.02):
-        k.poly([G(-0.7, 4.55, z), G(0.7, 4.55, z), G(0.0, 5.75, z)], "cream_dot", towards=G(0, 0, 1 if z > 0 else -1))
+        k.poly([G(-0.75, 4.9, z), G(0.75, 4.9, z), G(0.0, 6.1, z)], "cream_dot", towards=G(0, 0, 1 if z > 0 else -1))
     return k
 
 
 def bird_nest(seed=93, crook=1.0):
+    """It sits on top of his head, with a floor, so none of him comes up through the middle."""
     k = Kit(seed, crook)
     for i in range(7):
-        y, r = 4.22 + i * 0.07, 0.9 + 0.14 * math.sin(i * 1.9) + i * 0.04
-        k.tube([p + UP * k.j(0.08) for p in round_(y, r, 14, frill=0.07)] , 0.075, "tan" if i % 3 else "brown", sides=4, caps=False)
+        y, r = 4.44 + i * 0.08, 0.96 + 0.12 * math.sin(i * 1.9) + i * 0.035
+        k.tube([p + UP * k.j(0.08) for p in round_(y, r, 14, frill=0.07)] , 0.085, "tan" if i % 3 else "brown", sides=4, caps=False)
+    lid(k, 4.86, 1.04, "brown", 14)
     for x, z, mat in ((-0.32, 0.12, "teal"), (0.3, 0.24, "cream"), (0.02, -0.3, "teal")):
-        ball(k, G(x, 4.66, z), 0.27, mat, 1.35, sides=9)
+        ball(k, G(x, 5.14, z), 0.27, mat, 1.35, sides=9)
     return k
 
 
@@ -477,10 +481,10 @@ def tin_crown(seed=96, crook=1.0):
 def wellington(seed=97, crook=1.0):
     """One boot, worn as a hat, toe forward."""
     k = Kit(seed, crook)
-    loft(k, [round_(4.16, 0.82, 16), round_(4.9, 0.72, 16), round_(5.6, 0.66, 16), round_(5.9, 0.62, 16)], "green")
+    loft(k, [round_(4.16, 0.98, 16), round_(4.9, 0.76, 16), round_(5.6, 0.66, 16), round_(5.9, 0.62, 16)], "green")
     lid(k, 5.9, 0.62, "green")
     k.tube([G(0, 5.55, 0.1), G(0, 5.6, 0.9), G(0, 5.58, 1.45)], [0.58, 0.46, 0.3], "green", sides=10, cap="green")
-    k.tube(round_(4.2, 0.86, 16) + round_(4.2, 0.86, 16)[:1], 0.08, "dark", sides=5, caps=False)
+    k.tube(round_(4.2, 1.01, 16) + round_(4.2, 1.01, 16)[:1], 0.08, "dark", sides=5, caps=False)
     k.bend(0, lambda q: (q.x + 0.16 * max(0, q.z - 4.3), q.y, q.z))
     return k
 

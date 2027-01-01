@@ -5,10 +5,13 @@ extends Node3D
 
 const SIZE := 0.235         ## as in the town: 1.15 m tall
 const HIPS := 1.45          ## model units from his feet to where he sits
+const CROSS := 16.0         ## degrees each eye turns in at the worst of holding one in
 
 var _size := Vector3.ZERO
 var shock := 0.0
 var standing := false       ## on his feet beside a kart: the origin is then the floor under him
+var act := &""              ## a face a talk puts on him (a PipFace mood); "" leaves it to the driving
+var act_strain := 0.0       ## holding one in for a talk, 0 to 1, as `body.windup` does on the road
 var _model: Node3D
 var _skeleton: Skeleton3D
 var _anim: AnimationPlayer
@@ -37,6 +40,12 @@ func _ready() -> void:
 	_skeleton = _model.find_children("*", "Skeleton3D", true, false)[0]
 
 
+## Where his face is in the world, for a camera to go to.
+func face_at() -> Vector3:
+	var head := _skeleton.find_bone("head")
+	return _skeleton.global_transform * (_skeleton.get_bone_global_pose(head).origin + Vector3(0.0, 0.5, 0.0))
+
+
 ## `steer` turns his hands and leans him; the faster he goes the more his ears stream.
 func sit(delta: float, steer: float, body: KartBody) -> void:
 	_t += delta
@@ -46,19 +55,20 @@ func sit(delta: float, steer: float, body: KartBody) -> void:
 	if _hull != null:
 		_hull.set_shader_parameter("seed", floorf(_t * 4.0))
 	# holding one in: he swells, trembles and clenches, more the bigger it is
-	var strain := 0.15 + 0.85 * body.windup if body.winding else 0.0
+	var strain := maxf(0.15 + 0.85 * body.windup if body.winding else 0.0, act_strain)
 	if _size == Vector3.ZERO:
 		_size = _model.scale
 	_model.scale = _size * Vector3(1.0 + 0.22 * strain, 1.0 - 0.12 * strain, 1.0 + 0.22 * strain)
 	_model.rotation = Vector3(0.0, 0.0, _lean * 0.13 + sin(_t * 47.0) * 0.12 * strain)
 	_model.position.x = sin(_t * 61.0) * 0.06 * strain   # and shakes (the user, 2026-12-31)
-	if _face == null and body.winding:
+	if _face == null and (body.winding or act != &""):
 		_face = PipFace.new()
 		_face.fidgets = false
 		_face.follows_talk = false
 		_skeleton.add_child(_face)
 	if _face != null:
-		_face.mood = &"strain" if body.winding else &"neutral"
+		_face.mood = act if act != &"" else &"strain" if body.winding else &"neutral"
+		_face.crossed = CROSS * (act_strain if act != &"" else strain)
 	shock = maxf(shock, strain)
 	for side: float in [1.0, -1.0]:
 		var end := "L" if side > 0.0 else "R"

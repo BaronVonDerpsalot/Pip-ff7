@@ -42,6 +42,8 @@ var talking := false
 var gaze := Vector2.ZERO
 var wander := true
 var own_blink := true
+## Degrees each eye turns in towards his nose (he crosses them holding one in, in Tad's garage).
+var crossed := 0.0
 ## 0 leaves his face to the clip (the fart pulls its own) or to sleep.
 var strength := 1.0
 ## Whether he scratches, stretches and looks round him when left standing. Off where something else moves his body.
@@ -270,7 +272,7 @@ func _process_modification() -> void:
 		_move(sk, "mouth_corner." + String(side[0]), k * Vector3((c.x - 0.03 * _open) * way, c.z + one * float(_now["smirk"]), c.y))
 		_move(sk, "brow." + String(side[0]), k * Vector3(0.0, float(_now["brow"]) + one * float(_now["quirk"]) + 0.015 * _open, maxf(float(_now["brow_turn"]), 0.0) * 0.0025))
 		_turn(sk, "brow." + String(side[0]), Vector3.BACK, k * -float(_now["brow_turn"]) * -way)
-		_turn(sk, "eye." + String(side[0]), Vector3.UP, k * _eyes.x)
+		_turn(sk, "eye." + String(side[0]), Vector3.UP, k * (_eyes.x - crossed * way))
 		_turn(sk, "eye." + String(side[0]), Vector3.RIGHT, k * -_eyes.y)
 
 

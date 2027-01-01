@@ -15,9 +15,9 @@ const LOOKS := {
 			"back_color_top": Color(0.30, 0.32, 0.60), "back_color_bottom": Color(0.96, 0.60, 0.44), "cloud_color_bright": Color(1.0, 0.70, 0.50), "cloud_color_dark": Color(0.70, 0.48, 0.60),
 			"hor_color_mix": Color(1.0, 0.76, 0.50, 0.4), "hor_color_add": Color(1.0, 0.7, 0.4, 0.06),
 			"sun": Color("ffa25e"), "ambient": Color("a893cc"), "strength": Vector3(0.52, 0.44, 0.80)},
-	"night": {"stars": 1.0, "wash": Color(0.80, 0.86, 1.0), "haze": Color(0.20, 0.24, 0.38), "sky_low": Color(0.20, 0.25, 0.42), "sky_high": Color(0.07, 0.09, 0.22),
+	"night": {"stars": 1.0, "wash": Color(0.80, 0.86, 1.0), "haze": Color(0.15, 0.20, 0.39), "sky_low": Color(0.12, 0.17, 0.39), "sky_high": Color(0.025, 0.045, 0.17),
 			"cloud_lit": Color(0.24, 0.29, 0.46), "cloud_shade": Color(0.12, 0.15, 0.29), "swamp_near": Color(0.08, 0.10, 0.17), "swamp_far": Color(0.14, 0.17, 0.28),
-			"back_color_top": Color(0.05, 0.07, 0.19), "back_color_bottom": Color(0.16, 0.21, 0.38), "cloud_color_bright": Color(0.20, 0.25, 0.42), "cloud_color_dark": Color(0.10, 0.13, 0.26),
+			"back_color_top": Color(0.02, 0.035, 0.15), "back_color_bottom": Color(0.11, 0.16, 0.37), "cloud_color_bright": Color(0.20, 0.25, 0.42), "cloud_color_dark": Color(0.10, 0.13, 0.26),
 			"hor_color_mix": Color(0.20, 0.24, 0.38, 0.3), "hor_color_add": Color(0.2, 0.24, 0.38, 0.05),
 			"sun": Color("93a4e0"), "ambient": Color("6272b4"), "strength": Vector3(0.10, 0.24, 0.30)},
 }

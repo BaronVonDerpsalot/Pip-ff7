@@ -1,13 +1,12 @@
 {
-	"parked": "waiting on a fix: the Duchess's side should have the Indian song",
 	"no": 229,
 	"ask": "divide",
 	"who": "me",
 	"stop": "divide_town",
 	"first": 16,
-	"title": "The Divide's two banks have their own songs",
+	"title": "The Duchess's side has the Indian songs",
 	"look": [
-		"Arrive at The Divide, then cross the water. Do you arrive to the French songs now, with the Indian ones on the far bank?"
+		"Arrive at The Divide, then cross the water. Does the Duchess's side play the Indian songs and the Archduke's the French?"
 	],
 	"pr": 917,
 	"card": "THE-365",
@@ -33,6 +32,7 @@
 			}
 		}
 	},
-	"hint": "the two banks have swapped songs",
-	"rev": 4
+	"hint": "the two banks' songs were crossed over",
+	"rev": 5,
+	"new": true
 }

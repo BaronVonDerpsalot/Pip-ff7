@@ -230,6 +230,9 @@ func _pose_builds() -> void:
 		var turn := _square * Basis(Quaternion(Vector3.BACK, glance.normalized())) * _square.inverse()
 		var to := (above.inverse() * turn * _skeleton.get_bone_global_rest(h).basis.orthonormalized()).get_rotation_quaternion()
 		_skeleton.set_bone_pose_rotation(h, _skeleton.get_bone_pose_rotation(h).slerp(to, _looks))
+	# No hands in the plane: curled on the stick and seen from outside, they looked to be making a rude sign (the user, 2027-01-01).
+	for side: String in ["Left", "Right"]:
+		_skeleton.set_bone_pose_scale(_skeleton.find_bone(side + "Hand"), Vector3.ONE * (0.02 if seat == Seat.PLANE else 1.0))
 	if after_clog:
 		_point("LeftArm", "LeftForeArm", Vector3(0.40, -0.65, 0.65))
 		_point("LeftForeArm", "LeftHand", Vector3(-0.62, 0.10, 0.78))

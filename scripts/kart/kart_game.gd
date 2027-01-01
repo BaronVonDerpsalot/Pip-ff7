@@ -22,6 +22,8 @@ var course_id := "grey_lap"
 var ground := Callable()
 var autopilot := false
 const TOOTS := 6             ## how many of the shortest takes the drift hop picks from
+const MUG := 240.0          ## the side of his picture by the tank, and where it sits
+const MUG_AT := Vector2(500.0, 800.0)
 var drifts := true          ## off where nobody has taught him the hop and the drift yet
 var farts := true           ## off where nobody has fitted the engine for them yet (The Divide, before Tad's seat)
 
@@ -60,6 +62,8 @@ var _hud_keys: Label
 var _tank_fill: ColorRect
 var _wind_fill: ColorRect
 var _wind_word: Label
+var _mug: TextureRect          ## his face while he holds one in: the camera only ever sees the back of his head
+var _portrait: PipPortrait
 var _card: Control
 var _card_title: Label
 var _card_body: Label
@@ -410,6 +414,16 @@ func _dress(delta: float) -> void:
 		_wind_fill.size.x = 396.0 * minf(body.wind_cost(), body.tank)
 		_wind_word.text = "parp" if body.windup < 0.34 else "PARRRP" if body.windup < 0.8 else "OH NO"
 		_wind_word.add_theme_font_size_override("font_size", int(lerpf(34.0, 84.0, body.windup)))
+	if body.winding != _mug.visible:
+		_mug.visible = body.winding
+		_portrait.show_him(body.winding)
+		_portrait.pull(&"strain" if body.winding else &"")
+	if body.winding:   # he swells, shakes and crosses his eyes, more the bigger it is
+		_portrait.pull(&"strain", KartPip.CROSS * body.windup)
+		var shake := 3.0 + 14.0 * body.windup
+		_mug.position = MUG_AT + Vector2(randf_range(-shake, shake), randf_range(-shake, shake))
+		_mug.scale = Vector2.ONE * (1.0 + 0.3 * body.windup)
+		_mug.modulate = Color.WHITE.lerp(Color(1.0, 0.62, 0.55), body.windup)
 	if state == State.RACE and time > 9.0:
 		_hud_keys.modulate.a = move_toward(_hud_keys.modulate.a, 0.0, delta)
 	var sliding := body.drift != 0 and state == State.RACE
@@ -552,6 +566,16 @@ func _build_hud() -> void:
 	_hud.add_child(_wind_fill)
 	_wind_word = _label(_hud, 34, Rect2(1180, 900, 420, 110))
 	_wind_word.visible = false
+	_portrait = PipPortrait.new()
+	add_child(_portrait)
+	_mug = TextureRect.new()
+	_mug.texture = _portrait.texture()
+	_mug.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_mug.size = Vector2(MUG, MUG)
+	_mug.pivot_offset = Vector2(MUG, MUG) * 0.5
+	_mug.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mug.visible = false
+	_hud.add_child(_mug)
 	_card = Control.new()
 	_card.size = Vector2(1920, 1080)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE

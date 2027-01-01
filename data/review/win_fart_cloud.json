@@ -1,0 +1,24 @@
+{
+	"no": 342,
+	"who": "me",
+	"ask": "fights",
+	"stop": "road",
+	"title": "The victory fart has its cloud",
+	"hint": "a green cloud on winning",
+	"look": [
+		"Win a fight on the road. Does the cloud come out with the victory fart, and can you see it before the reward box?"
+	],
+	"card": "THE-151",
+	"added": "2027-01-01",
+	"order": 1,
+	"new": true,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			56,
+			38
+		],
+		"heading": 1.91
+	}
+}

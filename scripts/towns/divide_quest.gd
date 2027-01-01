@@ -67,6 +67,7 @@ func _ready() -> void:
 	tad = TadDay.new(self)
 	recall()
 	_old = done and not tad.evening()
+	_sound.bus = GameSettings.bus("Effects")
 	add_child(_sound)
 	_build_levers()
 	_build_mud_handle()

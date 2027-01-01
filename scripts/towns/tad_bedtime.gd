@@ -23,9 +23,10 @@ var _day: TadDay
 var _was_off := false
 var _hushed := false
 var _mats: Array[ShaderMaterial] = []
-var _by := Vector3(0.6, 1.5, 0.3)             ## where Firefly keeps, from Pip
+var _by := Vector3(-0.7, 1.35, -0.5)             ## where Firefly keeps, from Pip
 var _steps := {}                               ## who -> the walk they are on
 var _over: Node3D                              ## the blanket, once it is on Pip
+const SMALL_FIREFLY := 0.6
 
 
 func _init() -> void:
@@ -73,6 +74,7 @@ func _ready() -> void:
 	_rest = PipRester.give(model)
 	_anim.play("pip_idle")
 	sub.add_child(firefly)
+	firefly.scale = Vector3.ONE * SMALL_FIREFLY   # at her full size her wings fill a small room (the user, 2027-01-01)
 	firefly.jump_to(pip.position + _by)
 	firefly.stay = true   # herself, not a spark: a small room can't take her brightest
 	firefly.settle()
@@ -301,7 +303,7 @@ func _sheet_off() -> void:
 
 func _goes_round() -> void:
 	_shot(Vector3(-0.9, 1.75, -2.6), Vector3(-3.2, 0.45, -4.35))
-	_by = Vector3(0.9, 1.6, 0.5)
+	_by = Vector3(-0.8, 1.35, -0.6)
 	_walk(tad, [Vector3(-1.5, 0, -6.1)], 1.0)
 	await _walk(pip, ROUND, 0.95)
 	var back := ROUND.duplicate()
@@ -331,7 +333,7 @@ func _lies_down() -> void:
 	tad.position = Vector3(-2.35, 0, -5.6)
 	_turn(tad, TadHome.FLOOR_SPOT, 0.3)
 	_face.mood = &"neutral"
-	_by = Vector3(-0.35, 0.95, 0.75)
+	_by = Vector3(-0.85, 0.9, -0.45)
 	var p := _rest.pose
 	var t := create_tween().set_parallel()
 	t.tween_property(p, "sit", 1.0, 0.7)
@@ -341,20 +343,34 @@ func _lies_down() -> void:
 	_rest.leaf.on = true
 
 
+## He fetches the quilt off the bed, and it settles over Pip as cloth does, taking his shape.
 func _blanket_over() -> void:
 	_down_now()
 	_shot(Vector3(-0.75, 1.25, -2.75), Vector3(-2.75, 0.55, -4.25))
 	var from := home._bed.position
 	home.make_bed(TadHome.Bed.BARE)
-	_over = TadKit.make("blanket", 0.007)
-	home.add_child(_over)
-	_over.position = from
+	var folded := TadKit.make("blanket", 0.007)
+	home.add_child(folded)
+	folded.position = from
 	tad.play_clip("pick_up")
+	var lifted := folded.create_tween()
+	lifted.tween_property(folded, "position", from + Vector3(0.35, 0.55, 0.0), 0.8).set_trans(Tween.TRANS_SINE)
+	await _wait(0.8)
+	folded.queue_free()
+	var skeleton := pip.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	_over = Node3D.new()
+	home.add_child(_over)
+	await skeleton.skeleton_updated   # the only moment his bones are where his lying down puts them
+	if not is_inside_tree():
+		return
+	var quilt := QuiltDrape.over(skeleton, 0.0)
+	_over.add_child(quilt)
+	quilt.position = -_over.global_position
+	var rest := _over.position
+	_over.position = rest + Vector3(0.25, 0.55, 0.05)
 	var t := _over.create_tween()
-	t.tween_property(_over, "position", from + Vector3(0.35, 0.55, 0.0), 0.8).set_trans(Tween.TRANS_SINE)
-	t.tween_property(_over, "position", TadHome.FLOOR_SPOT + Vector3(0, -0.24, -0.12), 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.parallel().tween_property(_over, "scale", Vector3(0.86, 1.0, 0.9), 1.1)
-	await _wait(1.6)
+	t.tween_property(_over, "position", rest, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await _wait(0.8)
 	tad.play_clip("kneel")
 
 

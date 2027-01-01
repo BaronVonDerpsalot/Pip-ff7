@@ -1,5 +1,4 @@
 {
-	"parked": "waiting on a fix: Tad's hands in the fly-over",
 	"no": 318,
 	"who": "me",
 	"ask": "divide",
@@ -7,7 +6,7 @@
 	"title": "Tad's goodbye and take-off",
 	"look": [
 		"Pull Drain and walk out on the mud to meet Tad. Does his goodbye and take-off feel like a proper send-off?",
-		"As he flies over, are his hands out of the way?"
+		"As he flies over, are his hands out of sight, and does he clear the trees and the bridge?"
 	],
 	"card": "THE-434",
 	"added": "2027-01-01",
@@ -42,5 +41,8 @@
 			}
 		},
 		"told": true
-	}
+	},
+	"rev": 2,
+	"new": true,
+	"hint": "no hands in the plane"
 }
