@@ -80,6 +80,11 @@ An APK for a phone or a Fire TV Stick on Fire OS (THE-328): the Prologue and Wic
   Pip's suggestions are always right and a wrong symbol goes red even where it fits, unlike the badger's rock. Look at it with
   `tools/pipdoku_probe/look.gd`. Pipdoku 1 (id `pipdoku`) was signed with wgv's key; from 2 on the id is `pipdoku2` and the key is
   m35's (`android/m35-test.keystore` in its project files), so 2 sits beside 1 and later ones install over 2.
+- **The full copy no longer fits by itself** (2027-01-01): arm64 only it was 537 MB, and the project files stop at exactly 524,156,928 bytes,
+  leaving a cut-off file behind. Building from a copy of the clone with `assets/houses/tenement_test` deleted (only the debug menu's test
+  town uses it) gave 519 MB, so the next one will need more cut. Signed with wgv's `android/debug.keystore`, app id `com.pipster.pipff7jan`.
+- **Screenshots of an APK without a phone:** unzip its `assets/`, run the Linux editor binary with `--path` on that folder under `xvfb-run`,
+  `--rendering-method gl_compatibility`, and send an `InputEventScreenTouch` to bring up the touch buttons.
 - **Gotcha** (2026-12-25): a `.gdignore` in a folder keeps it out of the export even when `include_filter` names it.
 
 ## itch.io
