@@ -15,7 +15,7 @@ func _open(place := SneakRooms.BANK) -> void:
 	_game = _arena.game as SneakHouse
 	await frames(2)
 	_game._talk()
-	_game.open_level(place, false)
+	_game.open_level(place)
 
 
 func _close() -> void:
@@ -28,7 +28,7 @@ func _close() -> void:
 func test_layouts() -> void:
 	await _open()
 	for n in SneakRooms.PLACES.size():
-		_game.open_level(n, false)
+		_game.open_level(n)
 		var from := _game.pip_at
 		var spots: Array = (_game._spec.loot as Array).duplicate()
 		for x: Dictionary in _game._spec.doors + _game._spec.hatches:
@@ -39,11 +39,11 @@ func test_layouts() -> void:
 			var way := _game.route(from, Vector3(p[0], 0, p[1]))
 			check(not way.is_empty() and way[-1].distance_to(Vector2(p[0], p[1])) < 0.75, "%s: he can walk to %s" % [_game._spec.name, p])
 		for x: Dictionary in _game._spec.doors + _game._spec.hatches:
-			_game.open_level(x.to, false)
+			_game.open_level(x.to)
 			check(_game.can_stand(x.land[0], x.land[1]), "%s: he lands on the floor at %s" % [_game._spec.name, x.land])
 			for d: Dictionary in _game._spec.doors:
 				check(Vector2(d.at[0] - x.land[0], d.at[1] - x.land[1]).length() > 0.9, "and not in a doorway: %s" % [x.land])
-			_game.open_level(n, false)
+			_game.open_level(n)
 	await _close()
 
 
@@ -77,7 +77,32 @@ func test_closet_and_box() -> void:
 		await get_tree().create_timer(0.05).timeout
 		if not _game._busy:
 			break
-	check(_game.level == SneakRooms.BANK and not _game.boxed, "caught, he is put outside without it")
+	check(_game.in_cell and not _game.boxed and _game._spec.name == SneakRooms.CELL.name, "caught, he is in the coal cellar without it")
+	await _close()
+
+
+## The way out through the floor: only while the one outside is busy.
+func test_the_grating() -> void:
+	await _open(SneakRooms.STUDY)
+	_game.opened[SneakRooms.DRAIN] = true
+	_game._carrier.visible = true
+	_game._busy = true
+	await _game._lock_in()
+	_game.set_process(false)
+	_game.pip_at = Vector3(SneakRooms.CELL.grate[0] + 0.3, 0, SneakRooms.CELL.grate[1])
+	check(_game.beside().get("what", "") == "grate", "he can get at the grating")
+	_game._use()
+	check(_game.in_cell and not _game._busy and _game.guards[0].state == "hear", "with somebody listening it only brings them in")
+	_game.guards[0].state = "beat"
+	_game.noise(Vector3(6.5, 0, 0), SneakTest.PEBBLE_REACH, _game.lights, _game.guards, "pebble")
+	check(_game.guards[0].state == "hear", "a pebble through the bars gets their attention")
+	_game.set_process(true)
+	_game._use()
+	for i in 100:
+		if not _game.in_cell and not _game._busy:
+			break
+		await get_tree().create_timer(0.03).timeout
+	check(not _game.in_cell and _game.level == SneakRooms.STUDY and _game.opened.has(SneakRooms.DRAIN), "and he comes up in the room he was caught in")
 	await _close()
 
 

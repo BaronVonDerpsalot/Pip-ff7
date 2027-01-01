@@ -1,0 +1,22 @@
+{
+	"no": 331,
+	"who": "me",
+	"stop": "divide_tests",
+	"new": true,
+	"hint": "starts in the kitchen; the study is through the far door",
+	"title": "Cypress Banks, the break-in: the last two rooms",
+	"look": [
+		"Try to run for it along the edge of the cones, like last time. Can you still cheat either room?",
+		"Now do both rooms properly. Do you feel like a spy, or is it only harder?",
+		"Get to the next room with nobody saying \"Hm?\". Is the little pat on the back worth having?"
+	],
+	"card": "THE-407",
+	"added": "2027-01-01",
+	"order": 3,
+	"jump": {
+		"scene": "res://scenes/grey/cypress_break_in.tscn",
+		"flags": {
+			"cypress_begin": "room:3"
+		}
+	}
+}
