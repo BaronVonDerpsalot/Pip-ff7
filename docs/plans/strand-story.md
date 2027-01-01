@@ -28,15 +28,20 @@ In The Divide both cousins say that everything is theirs. Here there is one thin
   ✓ Nobody remarks on it: it's there for the heist, where the stash is her letters (`tidesend-districts.md`).
 - **Miss Tuffet**, a rabbit, the milliner. Makes hats out of whatever the tide leaves.
 - **Grandad Mossop**, a toad, buried up to his hat by his grandchildren, who went in for tea. He was asleep, and he was happy.
-- **Winkle**, a hermit crab, who answers the buried front door. Possible friend, see below.
 
-## Somebody who keeps turning up (draft, for the user to judge)
-The user wants one person in each district who could become a great friend or come back later, while Tad stays the main friendship story
-(DECISIONS, 2027-01-01). Here it's **Winkle**.
-- Winkle moves house all the time and only ever takes the front door. Pip knocks on a door lying flat in the sand, and it opens upwards.
-- Winkle is delighted to have a visitor, asks him in, and looks round for somewhere to put him.
-- From then on the same door can stand anywhere in Tidesend: up a tree, on a roof, in the Swamp Wood. If he knocks, it's Winkle.
-- It's a small warm thing, met by chance. Tad is the one who needs Pip. Winkle is just always glad it's him.
+## Bix, who keeps turning up
+✓ The user's pick for the friend here ("Yeah, bix for the win!", 2027-01-01). A hermit crab with nowhere to live. Every time Pip meets him he has moved into
+something else: a teapot, a boot, and by the Gala, Croaksworth's hat. He can turn up anywhere.
+- On the Strand he's in a teapot first, and has moved by the time the name is dug up, and again by the time the barge floats.
+- He's always pleased with the new place, and there's always something wrong with it. He asks what Pip thinks, and means it.
+- He needs nothing and gives no quest. Tad stays the main friendship.
+
+## The house under the beach
+✓ The user "really like[s] the idea of an occupied house under the beach". No door standing up by itself, like a portal: he turned that down. It's a hatch, lying flat.
+- Pip digs down to it, knocks, and is asked in. It's a proper home, with a fire, a clock and two chairs.
+- **Mrs Hobday**, a badger, has lived there for years. She thinks the beach is her roof and would like people to stop walking on it. She takes the barge for
+  the neighbours upstairs, who moved in all at once one night and haven't shifted since.
+- Once the barge floats, she says it's ever so quiet up there. She rather misses them.
 
 ## The quest: The Barge Nobody Owns
 1. **See it.** From the front, Pip and Firefly watch the sea leave. The Duchess wants the barge off her beach. It isn't hers.
@@ -46,7 +51,7 @@ The user wants one person in each district who could become a great friend or co
 5. **The anchor.** Mr Larkin knows where it is: under the stern, where nobody has looked. The biggest dig, with the tide on its way back.
 6. **Up she comes.** The sea comes in, the barge lifts, and the beach is one beach again. Mr Larkin stays aboard, and lays a second place.
 
-Two more things are buried, outside the quest: Grandad Mossop, and a front door, lying flat, which somebody answers.
+Two more are down there, outside the quest: Grandad Mossop, and Mrs Hobday, under her hatch.
 
 **What it pays:** pebbles, and a title so small that he can sit down in it: Bargehand.
 **What it leaves open:** ✓ the floated barge is how the cousins reach Lowmere (`main-quest-chain.md`), and the Duchess lets slip that the Archduke "has something

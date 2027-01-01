@@ -6,6 +6,7 @@ Needs `pip install bpy pillow` (Python 3.13), or run it inside Blender: blender 
   python3 tools/plank_kit/build.py shop --out=/tmp/k --crook=1.6 --seed=4 --skin=teal --on=land --name=shop_teal
   python3 tools/plank_kit/build.py street --out=/tmp/k       every house in the skins and places street.gd shows
   python3 tools/plank_kit/build.py game                      the ones the game uses, into assets/houses/tidesend/
+  python3 tools/plank_kit/build.py strand                    the same houses in Spawnbury's seaside style, into assets/houses/strand/, with a picture and colours of their own
   python3 tools/plank_kit/build.py doors                     only where the game models' front doors are, into kit.json (needs no bpy)
   python3 tools/plank_kit/build.py tad                       Tad Fairweather's plane and home, into assets/houses/tad/ (they wear the town's picture)
   python3 tools/plank_kit/build.py posy                      Posy Pockett's cart and what she sells, into assets/houses/posy/ (they wear the town's picture)
@@ -169,6 +170,26 @@ def export_game(kit, name, out):
             "tall": round(max(v.z for v in kit.verts), 2), "triangles": tris, **({"fronts": doors} if doors else {}), **({"trail": trail} if trail else {})}
 
 
+# Spawnbury's Strand: The Divide's houses in a style of their own (parts.STRAND), stood up straighter, with the round one nobody else has.
+STRAND_HOUSES = {"shack": 2, "two_storey": 2, "corner": 1, "shop": 1, "row": 1, "lookout": 1, "grand": 1, "hut": 1, "lampshade": 1}
+
+
+def strand(out):
+    os.makedirs(out, exist_ok=True)
+    atlas.paint(os.path.join(out, "strand_kit_base.png"), palette="strand")
+    models_, seed = {}, 320
+    for model, deals in STRAND_HOUSES.items():
+        for i in range(deals):
+            seed += 1
+            name = model + ("" if i == 0 else f"_{i + 1}")
+            kit = models.MODELS[model](seed=seed, crook=0.55, skin="open", water=False, style="strand")
+            models_[name] = {"model": model, "water": False, **export_game(kit, name, out)}
+    line = lambda d: ",\n".join(f"\t\t{json.dumps(k)}: {json.dumps(v)}" for k, v in d.items())
+    skins = {s: [list(atlas.ROWS[r]) for r in parts.slots(s, parts.STRAND)] for s in parts.STRAND}
+    with open(os.path.join(out, "kit.json"), "w") as f:
+        f.write('{\n\t"picture": "strand_kit_base.png",\n\t"skins": {\n' + line(skins) + '\n\t},\n\t"models": {\n' + line(models_) + "\n\t}\n}\n")
+
+
 def game_houses():
     """The town's houses, one after another: name, model, whether it stands in water, and the thing itself."""
     seed = 20
@@ -246,6 +267,8 @@ def main():
         raise SystemExit(__doc__ + "\n\nModels: " + ", ".join(models.MODELS))
     if names == ["game"]:
         return game(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tidesend"))))
+    if names == ["strand"]:
+        return strand(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/strand"))))
     if names == ["doors"]:
         return doors(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tidesend"))))
     if names == ["tenements"]:
