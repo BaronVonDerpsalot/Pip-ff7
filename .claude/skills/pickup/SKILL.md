@@ -38,6 +38,8 @@ Which account this is: `docs/planning.md`, "Which account am I".
 - **Owner User:** anything waiting on the user, listed under "Needs you".
 - **Latest roll-up:** `get_status_updates` on the Pip FF7 project; read the newest roll-up first. It says what to start, in order, what waits on the user, and what the last coordinator was keeping track of. Check its "Only in the old account" list: fetch what was moved, and say under "Needs you" what still waits (`docs/planning.md`, "Nothing left behind").
 
+- **Look back:** read `docs/model-log.md`, "What it says so far", before naming models in step 5. If the roll-up says the look back wasn't done, do the part git can answer once the work is running (`docs/recipes/look-back.md`, "When").
+
 ## 3b. Polish debt
 `list_issues` with `team: "THE"`, `label: "polish-due"`, open states. List each with its age and its kind; name any
 older than 7 days first. Always give the count, and say if it is past the cap in `docs/recipes/staged-build.md`

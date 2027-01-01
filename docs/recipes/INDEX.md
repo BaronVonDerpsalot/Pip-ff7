@@ -116,6 +116,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | ask the user to record something, or use one of their recordings | `voice-studio.md` |
 | save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |
 | send Christine new content after she has the game | `updates.md` |
+| swap accounts ("nearly there", "swapping"), or ask whether past jobs had the right model | `look-back.md`, `../model-log.md` |
 | use the board, Linear, artifacts | `board-and-tools.md`, `review-pack.md` |
 | switch branches on the Windows PC | `branch-picker.md` |
 | compare a batch of generated style samples | `style-browser.md` (the browser is retired; its gotchas still apply) |
