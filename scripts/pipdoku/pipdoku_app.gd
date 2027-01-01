@@ -18,7 +18,7 @@ const PAD_ACROSS := 5
 const SIT_AFTER := 20.0
 const LIE_AFTER := 45.0
 ## Solved in Pipdoku 1, which was another app to the phone (Tadpole, Frog, Toad): added once to what this one has counted.
-const BROUGHT_OVER: Array[int] = [0, 0, 83]
+const BROUGHT_OVER: Array[int] = [83, 0, 0]
 const NEW_ONE := "I scratched this %s one myself, and I know where everything goes. Stuck? Ask me!"
 const WRONG_BUT_FITS := [
 	"I know it fits. So did I, in a drainpipe. {n} is still wrong.",

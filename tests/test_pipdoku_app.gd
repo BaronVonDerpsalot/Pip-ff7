@@ -67,19 +67,19 @@ func test_wrong_but_fits_is_flagged() -> void:
 
 
 func test_the_old_count_comes_over_once() -> void:
-	# Two Toads solved in Pipdoku 2 before the count came over
+	# Two Tadpoles solved in Pipdoku 2 before the count came over
 	var file := ConfigFile.new()
-	file.set_value("flags", "symbol_sudoku_solved_2", 2)
+	file.set_value("flags", "symbol_sudoku_solved_0", 2)
 	file.save("user://pipdoku.cfg")
-	var brought: int = _game_script().get_script_constant_map()["BROUGHT_OVER"][2]
+	var brought: int = _game_script().get_script_constant_map()["BROUGHT_OVER"][0]
 	for start in 2:
 		_game = (load(SCENE) as PackedScene).instantiate()
 		add_child(_game)
 		await frames(2)
-		check(_game.call("_solved", 2) == 2 + brought, "start %d: hers and the old ones" % (start + 1))
+		check(_game.call("_solved", 0) == 2 + brought, "start %d: hers and the old ones" % (start + 1))
 		_game.queue_free()
 		await frames(2)
-		GameState.clear_flag("symbol_sudoku_solved_2")
+		GameState.clear_flag("symbol_sudoku_solved_0")
 	DirAccess.remove_absolute("user://pipdoku.cfg")
 
 
