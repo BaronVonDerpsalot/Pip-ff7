@@ -1,5 +1,4 @@
 {
-	"parked": "waiting on a fix: no strain animation shows",
 	"no": 227,
 	"ask": "tad",
 	"who": "me",
@@ -7,7 +6,8 @@
 	"first": 12,
 	"title": "Holding it in: Pip's face",
 	"look": [
-		"In the kart, after the seat lesson, hold the fart in. Does Pip frown and shake enough?"
+		"In the garage, during the holding-it-in talk, the camera goes in on Pip's face. Is that the strain you wanted?",
+		"In a race, hold the fart. His face comes up at the bottom, swelling and going red. Too much, too little, in the way?"
 	],
 	"pr": 805,
 	"card": "THE-364",
@@ -54,6 +54,7 @@
 			"kart": {}
 		}
 	},
-	"rev": 3,
-	"hint": "he frowns and shakes while holding it in"
+	"rev": 4,
+	"hint": "strain face with crossed eyes, a zoom in the garage and his face in the race",
+	"new": true
 }

@@ -1,15 +1,15 @@
 {
-	"parked": "waiting on a fix: Tad flies through a tree and a pillar",
 	"no": 304,
 	"who": "me",
 	"stop": "divide_town",
 	"ask": "divide",
 	"order": 1,
 	"title": "Out of the mud, and the water coming back",
-	"hint": "Pip ends the Tad meeting on the winch house boards; a new sound for the flood",
+	"hint": "Tad's flight goes round the tree and pillar; Pip ends the Tad meeting on the winch house boards; a new sound for the flood",
 	"look": [
 		"Pull Drain, then get the handle out of the mud. After Tad, are you somewhere you can walk off from, not wading?",
-		"Pull Flood. Does the water coming in sound like water now, fading up and away without cutting out?"
+		"Pull Flood. Does the water coming in sound like water now, fading up and away without cutting out?",
+		"Watch Tad leave. Does he miss the tree and the bridge pillar now?"
 	],
 	"card": "THE-434",
 	"added": "2026-12-31",
@@ -43,5 +43,7 @@
 			}
 		},
 		"told": true
-	}
+	},
+	"rev": 2,
+	"new": true
 }

@@ -1,15 +1,12 @@
 {
-	"parked": "waiting on a fix: the moles should look at each other, not look around; visual polish and music",
 	"no": 302,
 	"who": "me",
 	"ask": "divide",
 	"stop": "divide_land",
-	"title": "The moles in the cave, and the digging",
-	"hint": "new: Wilf and Enid's story, the Dig Dug game, and the ending on the lookout bench",
+	"title": "The moles look at each other",
+	"hint": "they stand nose to nose once found",
 	"look": [
-		"Walk into the cave, talk to the mole and dig. Is the digging fun, and is it too easy or too hard?",
-		"Can you tell where the tapping is coming from?",
-		"Finish all three digs, then sit on the bench at the top. Does the ending land?"
+		"Finish the three digs and go up to the bench. Are Wilf and Enid looking at each other, and is it love?"
 	],
 	"card": "THE-437",
 	"added": "2026-12-31",
@@ -37,5 +34,7 @@
 			}
 		},
 		"told": true
-	}
+	},
+	"rev": 2,
+	"new": true
 }

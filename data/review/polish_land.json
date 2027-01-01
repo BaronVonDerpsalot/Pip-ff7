@@ -1,13 +1,12 @@
 {
-	"parked": "waiting on a fix: add cave echo to voices and sound effects",
 	"no": 266,
 	"who": "me",
 	"ask": "divide",
-	"hint": "the music echoes a little in the cave",
+	"hint": "voices and digging echo now, quietly",
 	"stop": "divide_land",
-	"title": "Music in the cave",
+	"title": "Echo in the cave",
 	"look": [
-		"Go into the cave with music playing. Does it get a bit of the cave's echo, and lose it as you leave? Too much, or too little?"
+		"In the cave, talk and dig. Is there some echo on the voices and sounds, quieter than the music's?"
 	],
 	"card": "THE-388",
 	"added": "2026-12-29",
@@ -36,5 +35,6 @@
 		},
 		"told": true
 	},
-	"rev": 2
+	"rev": 3,
+	"new": true
 }
