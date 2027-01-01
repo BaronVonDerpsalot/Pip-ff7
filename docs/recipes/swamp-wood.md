@@ -27,6 +27,7 @@ Switches are under F1 > Light, sky and fog (`wood_...`).
 - `teach_shot.tscn -- --pics=<dir> --only=shy|heavy` plays Firefly's two lessons with real talks and buttons. `fight_shot.tscn` and `light_shot.tscn` picture a fight and her light.
 - `camp_shot.tscn -- --pics=<dir> --only=first|horse|again|skip` plays a camp scene with real buttons and checks that everything is handed back. Headless it only checks.
 - `finale_shot.tscn -- --pics=<dir> --only=meet|rounds|end|fight|fight_end|skip_meet|skip_end` does the same for the old one. `fight` and `fight_end` win a round by a real fight on autopilot.
+- `jump.tscn` goes to review item 337 through the real review list, in Tidesend, and walks in.
 - Pictures need Forward+ (`apt-get install mesa-vulkan-drivers`), or the day's sky shows between the trunks. Add `--fixed-fps 60`: the shot scenes then draw only what they save.
 - Frame rate has never been measured on the user's laptop. Cloud pictures say nothing about it.
 
