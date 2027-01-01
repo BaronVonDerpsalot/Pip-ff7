@@ -55,7 +55,7 @@ Two more are down there, outside the quest: Grandad Mossop, and Mrs Burridge, un
 
 **What it pays:** pebbles, and a title so small that he can sit down in it: Bargehand.
 **What it leaves open:** ✓ the floated barge is how the cousins reach Lowmere (`main-quest-chain.md`), and the Duchess lets slip that the Archduke "has something
-of mine". ✓ Supper with Tad and the second night (`lines/tad.txt`) come after this quest and aren't wired up yet.
+of mine". ✓ Supper with Tad and the second night (`lines/tad.txt`) come after this quest (`scripts/towns/tad_second_night.gd`).
 
 **Changed from the old notes:** the Archduke used to give this quest and own the barge (B43 in `../story/story-all.md`). Here it is on the Duchess's beach.
 

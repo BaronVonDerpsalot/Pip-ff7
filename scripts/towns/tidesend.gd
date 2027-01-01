@@ -100,6 +100,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	TownDusk.held = ""
 	if is_instance_valid(_making):
 		_drop(_making, get_tree())
 	if _again or String(SaveGame._arrival.get("screen", "")) == scene_file_path:
@@ -268,6 +269,8 @@ func _watch(town: Node3D) -> void:
 func _physics_process(_delta: float) -> void:
 	if here == null or not bool(here.get("built")):
 		return
+	if Engine.get_physics_frames() % 15 == 0 and bool(here.call("at_ease")):
+		_keep_the_hour()
 	var at := _pip_at()
 	if wild == null:
 		if _coming == "":
@@ -458,8 +461,22 @@ func _cross(to_id: String) -> void:
 		wild.call("move_to", _spot_of(WILD))
 	here.call("move_to", Vector2.ZERO)
 	here.call("wake", from)
+	_keep_the_hour()
 	_cut_holes()
 	_remember()
+
+
+## Evening is the whole town's (TadDay.hour_now): whichever district he walks into has the light of the one he left. The scene that brings the
+## evening turns its own district's light slowly, and the rest have it by the time he can see them.
+func _keep_the_hour() -> void:
+	var divide := here.get("quest") as DivideQuest
+	var hour := divide.tad.hour() if divide != null else TadDay.hour_now()
+	if TownDusk.held != "":
+		hour = TownDusk.held
+	for town: Node3D in [here] + _standing():
+		var dusk := TownDusk.found(town)
+		if (dusk.look if dusk != null else "day") != hour:
+			TownDusk.of(town).turn(hour)
 
 
 ## Takes a district down, a little a frame, now that nobody can see it.

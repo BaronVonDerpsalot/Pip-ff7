@@ -36,6 +36,7 @@ const WALKS: Array[Array] = [
 const FLOOR_SPOT := Vector3(-2.55, 0, -4.05)         ## where Pip lies down instead
 
 var plane := TadPlane.new()
+var chair: Node3D
 var bed := Bed.NONE
 var dark := false
 var lamp := 0.0                                      ## 0 is out, by day; 1 is full
@@ -80,7 +81,7 @@ func _init() -> void:
 	plane.position = PLANE_AT
 	plane.rotation.y = PLANE_TURN
 	add_child(plane)
-	var chair := TadKit.make("chair", 0.009)
+	chair = TadKit.make("chair", 0.009)
 	chair.position = CHAIR_AT
 	chair.rotation.y = CHAIR_TURN
 	chair.scale = Vector3.ONE * CHAIR_BIG
@@ -115,7 +116,8 @@ func dusk() -> void:
 
 ## Where Tad's hips go when he sits in his chair (Tad.sit), leaning back a little.
 func chair_seat() -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, CHAIR_TURN) * Basis(Vector3.RIGHT, -0.10), CHAIR_AT + Basis(Vector3.UP, CHAIR_TURN) * Vector3(0, 0.73, -0.04))
+	var turn := Basis(Vector3.UP, chair.rotation.y)   # he turns it to the stove for supper (TadSecondNight)
+	return Transform3D(turn * Basis(Vector3.RIGHT, -0.10), CHAIR_AT + turn * Vector3(0, 0.73, -0.04))
 
 
 ## How far "the shelf" has got.

@@ -161,9 +161,14 @@ func place_words(_id: String) -> String:
 	return ""
 
 
+## Home to tell Tad, until the day is over (TadDay).
+func goes_on() -> bool:
+	return done and TadDay.second_evening()
+
+
 func next_step() -> String:
 	if done:
-		return ""
+		return TadDay.HOMEWARD if goes_on() else ""
 	if not day_two():
 		return "Have a look round the beach."
 	if signed:
@@ -411,6 +416,8 @@ func _up_she_comes() -> void:
 		elif text.begins_with("(The lanterns"):
 			folk.film = _angle(Vector3(146, 6.5, 118), Vector3(166, 5.0, 132))
 			_light_up(barge)
+			if not folk.quick and day_two():   # it is evening, and that is why they look so well
+				TownDusk.of(town).turn("dusk", 9.0)
 		elif text.begins_with("Welcome"):
 			folk.film = _angle(Vector3(150, 5.5, 126), Vector3(167, 4.6, 138))
 		elif text.begins_with("Look at the beach"):
@@ -436,12 +443,15 @@ func _up_she_comes() -> void:
 		n["pace"] = homes[id][3]
 	folk.view = []
 	folk.cinematic = false
-	folk.talking = false
-	_busy = false
 	folk.barge_moved()
 	folk.show_duchess(true)
 	await fade(0.0, 0.5)
 	folk.paid(PAID)
+	folk.look_between(pip.position, folk.firefly.position, 0.8)
+	await folk.play("st_home")
+	folk.view = []
+	folk.talking = false
+	_busy = false
 	keep()
 
 
@@ -591,7 +601,7 @@ func check(ok: Callable) -> void:
 	ok.call(h.depth < 5.0 and h.tug > 0.0, "digging while it pulls loses ground: %.1f" % h.depth)
 	# every talk there is can be found
 	var missing: Array[String] = []
-	for id: String in ["st_arrive", "st_signs", "st_duchess_name", "st_piece_first", "st_piece_the", "st_piece_pair", "st_piece_us", "st_pieces_done", "st_bell_first", "st_crust_first", "st_tide_beat", "st_anchor_up", "st_float", "st_bargehand", "st_bench", "st_bench_again",
+	for id: String in ["st_arrive", "st_signs", "st_duchess_name", "st_piece_first", "st_piece_the", "st_piece_pair", "st_piece_us", "st_pieces_done", "st_bell_first", "st_crust_first", "st_tide_beat", "st_anchor_up", "st_float", "st_bargehand", "st_home", "st_bench", "st_bench_again",
 			"st_door_1", "st_passing_1"]:
 		if not folk.has(id):
 			missing.append(id)

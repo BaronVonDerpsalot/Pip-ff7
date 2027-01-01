@@ -53,8 +53,15 @@ In the cloud The Divide costs about 2 s of the game's own time this way and the 
 - `the_divide.tscn` by itself is for checks: it saves nothing. Play `tidesend.tscn`.
 
 ## Still to do before the Strand is dressed
-- The Divide's dusk (Tad's evening) belongs to The Divide, so he is kept in until Pip has been to bed. The hour should belong to the whole town.
 - The Divide's song plays on next door.
+
+## The hour is the whole town's
+- `TadDay.hour_now()` says day or dusk from what is kept, and `tidesend.gd` (`_keep_the_hour`) gives it to the district he is in and those standing by.
+  Ask it, or `TownDusk.found(town)`. Don't turn one district's light by itself, except in the scene that brings the evening.
+- A district that is put by has handed in its environment, so `TownDusk` asks `_env()` for it. What all districts share (the sun in `TownEffects`, the
+  rooms in `WindowRooms`) follows the awake one only.
+- The first evening still keeps him in The Divide. Later ones don't: `TadDay.homeward()` is the trail and the strip in every other district.
+- `TownDusk.held` is the review list's own light (an item's `light`), and wins until he leaves Tidesend.
 
 ## Gotchas
 - **A district with several ways out** builds the neighbour he is nearest to, and swaps it once another is 25 m nearer (`SWAP`). New joins go at the end of `joins.json`: the check takes each district's first.

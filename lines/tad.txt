@@ -1,7 +1,7 @@
 # Everything Tad Fairweather says in The Divide (THE-360), from docs/plans/pilot-mentor.md. Same format as lines/slice.txt.
 # How he talks: docs/plans/voice-sheet.md, "Tad Fairweather". The user said yes to all of these on 2026-12-27.
-# Played so far (THE-362): all of Day 1, by scripts/towns/tad_day.gd, and what he says in the garage, by scripts/kart/kart_garage.gd.
-# Day 2 onwards waits to be built. Scenes are staged on how a line begins, so after changing one, run the check in docs/recipes/divide-quest.md.
+# Played so far: all of Day 1 (THE-362) and Day 2 (THE-456) but dv_tad_checking, by scripts/towns/tad_day.gd, and what he says in the garage, by
+# scripts/kart/kart_garage.gd. Day 3 onwards waits to be built. Scenes are staged on how a line begins, so after changing one, run the check in docs/recipes/divide-quest.md.
 #
 # Pip can meet him in any order, so every talk stands alone. The end of a name says when it plays, as in lines/divide.txt:
 #   dv_tad           the first talk                      dv_tad_1, _2     small talk, each when the story gets to it (TadDay.ready_for)
@@ -346,6 +346,21 @@ Tad: Now that one really is a shelf, Miss Firefly. It's for you.
 (There's a cushion on it, the size of a biscuit.)
 (Firefly glows so brightly that Tad has to look away.)
 Firefly: ...It's a good shelf.
+
+== dv_tad_barge
+# Pip comes home in the dusk, once he has floated the barge on the Strand. Tad is by his door, and has been for some time. Written for THE-456, and
+# not agreed by the user yet, nor is dv_tad_supper_ready.
+Tad: There you are. I was startin' to think that beach had kept you.
+Pip [happy]: Tad! TAD! I made a boat FLOAT!
+Tad: I know you did. I saw all her lanterns come on.
+Pip [surprised]: Were you WATCHING?
+Tad: I was only lookin' at the weather.
+Firefly: There isn't any.
+Tad: No, ma'am. I've been keepin' an eye on it.
+
+== dv_tad_supper_ready
+# The choice under it is "Go in" or "Not yet".
+Tad: Supper's hot. Are you comin' in?
 
 == dv_tad_ceiling
 # That evening, only if Pip hit the ceiling on the big bed in Wickwater (flag room_visitor_bonked).

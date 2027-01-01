@@ -227,6 +227,8 @@ func _offer(near: String) -> String:
 		return "look at the gate"
 	if near == "bench":
 		return "sit on the bench"
+	if near == "garage" and TadDay.second_evening():
+		return "home"
 	if near == "quest":
 		return quest.offer(quest.near(pip.position))
 	return {"": "", "again": "start again", "race": "the kart race", "garage": "Tad's garage", "folk": "talk", "stranger": "talk", "door": "knock", "words": "read"}.get(near, "") if near in ["", "again", "race", "garage", "folk", "stranger", "door", "words"] else super(near)
@@ -240,7 +242,7 @@ func _use() -> void:
 		"bench": _sit()
 		"again": quest.start_again()
 		"race": race.ask()
-		"garage": race.open_garage()
+		"garage": folk.talk(folk.who("tad")) if TadDay.second_evening() else race.open_garage()
 		"folk": folk.talk(folk.near(pip.position, true))
 		"stranger": folk.talk(folk.near(pip.position))
 		"words": folk.read_out(folk.words_near(pip.position))
@@ -345,7 +347,7 @@ func tide_wanted(now: String) -> String:
 	return quest.tide() if quest != null and not folk.away and quest.tide() != "" else now
 
 
-## Tad's evening belongs to this district: it is dusk here and nowhere else.
+## The first evening is spent here. After that he may wander about in the dusk as long as he likes (TadDay).
 func kept_in() -> String:
 	return "It's getting dark. Not tonight." if quest != null and quest.tad.evening() else ""
 

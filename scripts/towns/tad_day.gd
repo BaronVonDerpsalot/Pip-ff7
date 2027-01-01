@@ -4,6 +4,8 @@ extends Node3D
 ## lands on the harbour bottom and measures him for "a shelf", and at dusk fetches him off the bridge and gives him his bed. In between he stands by his boat.
 ## How far it has got is only which of his talks have been heard (`folk.heard`), so it is kept with the Jammed Gate (DivideQuest). Evening
 ## comes when the bridge is down, and the day is over when Pip goes home to bed, however long he takes. Nothing here runs on a clock.
+## The second day is the Strand's (strand_quest.gd). Its evening falls as the barge floats, over the whole town (`hour_now`), and there is a lamp in
+## his window and Tad by the door until Pip comes home (`supper_time`, and TadSecondNight for what happens indoors).
 
 const LINES := "res://lines/tad.txt"
 ## What his garage has to know, by the talk that says so. `HIS` are talks he has indoors, which come back from there.
@@ -24,6 +26,8 @@ const PIPS_PLACE := Vector2(103.4, 171.2)
 const MIDDLE := Vector2(117.1, 206.6)  ## of the bridge
 const LIE_AT := Vector2(117.1, 207.4)
 const TAPE := Color("f2c230")
+
+const HOMEWARD := "It's getting dark. Go home and tell Tad."   ## on the strip, wherever he is but The Divide
 
 const ENGINE_DB := 5.0
 const RUMBLE := 15.0   ## seconds the engine is still heard once she has gone over
@@ -46,6 +50,7 @@ var _indoors := false
 var _tape: MeshInstance3D
 var _hole: MeshInstance3D
 var _lamp: MeshInstance3D              ## the light his window throws
+var _waits := false                    ## he is by the door with the lamp lit, looking up the road
 
 
 func _init(for_quest: DivideQuest) -> void:
@@ -67,6 +72,8 @@ func _ready() -> void:
 		_comes_home()
 	if evening():
 		_evening_falls(0.0)
+	elif second_evening():
+		dusk.turn("dusk")
 
 
 func heard(id: String) -> bool:
@@ -76,6 +83,31 @@ func heard(id: String) -> bool:
 ## The bridge is down and he hasn't gone home yet.
 func evening() -> bool:
 	return quest.done and not heard("dv_tad_bed")
+
+
+## The Strand's barge is afloat, and he hasn't been to bed since. The whole town goes by it, so it is read from what is kept.
+static func second_evening() -> bool:
+	var day_one: Dictionary = (GameState.towns.get(DivideQuest.KEY, {}) as Dictionary).get("heard", {})
+	return bool((GameState.towns.get("strand", {}) as Dictionary).get("done", false)) and day_one.has("dv_tad_bed") and not day_one.has("dv_tad_night_2")
+
+
+## What the light is like all over Tidesend (TownDusk.LOOKS): by what is kept, and by what has just happened here.
+static func hour_now() -> String:
+	var divide: Dictionary = GameState.towns.get(DivideQuest.KEY, {})
+	var first: bool = divide.get("done", false) and not (divide.get("heard", {}) as Dictionary).has("dv_tad_bed")
+	return "dusk" if first or second_evening() else "day"
+
+
+func hour() -> String:
+	return "dusk" if evening() or second_evening() else "day"
+
+
+## Where the trail leads in the other districts once it is evening, as TownWaypoint has it; {} when he needn't go home.
+static func homeward() -> Dictionary:
+	if not second_evening():
+		return {}
+	var at: Array = KartTown.garage(DivideQuest.KEY)["at"]
+	return {"district": DivideQuest.KEY, "name": "Tad's garage", "at": [float(at[0]), float(at[1])], "home": true}
 
 
 func _told(id: String) -> void:
@@ -100,6 +132,8 @@ func forget() -> void:
 
 ## What to do next, "" when it isn't his business.
 func next_step() -> String:
+	if second_evening():
+		return "There's a light on in Tad's window."
 	return "It's getting dark. The cousins are out on the bridge, and they both want a word." if evening() else ""
 
 
@@ -133,8 +167,31 @@ func _process(_delta: float) -> void:
 	var door: Vector3 = him()["stops"][0]["at"]
 	if not out and heard("dv_tad_measure") and plane == null and not folk.talking and not folk.away and not _in_sight(door):
 		_comes_home()
+	if second_evening() != _waits and not folk.talking and out and plane == null:
+		_wait_up(second_evening())
 	if _had_one and (folk._pip.global_position - door).length() > ANOTHER_VISIT:
 		_had_one = false
+
+
+## The lamp in the window, and him by the door, looking up the road Pip will come by.
+func _wait_up(on: bool) -> void:
+	_waits = on
+	_window(on)
+	if on:
+		var hut: KartHut = (town.get("race") as KartTown)._hut
+		var at := hut._at + hut._out * 1.3 + Vector2(hut._out.y, -hut._out.x) * 1.5
+		_put(him(), at, at + hut._out * 3.0 + Vector2(6.0, 0.0))
+
+
+## His window lit, and the light it throws.
+func _window(on: bool) -> void:
+	var hut: KartHut = (town.get("race") as KartTown)._hut
+	hut.light_window(on)
+	if _lamp == null:
+		_lamp = DriftLight.glow(3.4, Color(1.0, 0.66, 0.28))
+		add_child(_lamp)
+	_lamp.position = hut.global_transform * KartHut.WINDOW + hut.global_basis.z * 0.35
+	_lamp.visible = on
 
 
 ## Until he has landed, met Pip and flown back there is nobody at the boat, and its doors are shut.
@@ -942,7 +999,7 @@ func cousins_wait() -> void:
 func bedtime() -> void:
 	folk.hush()
 	if folk.quick:
-		for id: String in ["dv_tad_whose_side", "dv_tad_fetches", "dv_tad_bed", "dv_tad_night_1"]:
+		for id: String in ["dv_tad_whose_side", "dv_tad_fetches", "dv_tad_bed", "dv_tad_night_1", "dv_tad_floor", "dv_tad_shelf"]:
 			await _say(id)
 		_morning()
 		return
@@ -1066,22 +1123,67 @@ func _bed() -> void:
 	await quest.fade(1.0, 1.2)
 	room.queue_free()
 	await _outside()
-	room = null
+	await _indoors_with(TadSecondNight.first_morning)
 	_morning()
 	await _wakes()
+
+
+## One of TadSecondNight's scenes, from black to black.
+func _indoors_with(scene: Callable) -> void:
+	var room := TadSecondNight.new()
+	room.scene = scene
+	add_child(room)
+	await get_tree().process_frame
+	quest.fade(0.0, 0.8)
+	await room.happens(self)
+	await quest.fade(1.0, 1.0)
+	room.queue_free()
+
+
+# --- The second evening ---------------------------------------------------------------------------------------------------------------
+
+## A word with Tad at his door, or the door itself: he hears about the barge, and then it is supper whenever Pip likes.
+func supper_time() -> void:
+	if not heard("dv_tad_barge"):
+		await _say("dv_tad_barge", Callable(), func(box: DialogueBox) -> void:
+			box.beats[box.line_with("I was only")] = _looks_up_the_road)
+	folk.alone = false
+	if folk.quick:
+		await _say("dv_tad_supper_ready")
+		for id: String in TadSecondNight.EVENING + TadSecondNight.MORNING:
+			if not (id == "dv_tad_shelf" and heard(id)) and (id != "dv_tad_ceiling" or GameState.get_flag("room_visitor_bonked") == true):
+				await _say(id)
+		_morning()
+		return
+	_tad_body().look(Vector3.ZERO, 0.3)
+	folk.frame_two(him()["pos"], him())
+	if not await folk.ask("dv_tad_supper_ready", "Go in", "Not yet"):
+		return
+	await quest.fade(1.0, 0.6)
+	dusk.turn("night")
+	await _indoors_with(TadSecondNight.second_night)
+	await _indoors_with(TadSecondNight.second_morning)
+	_wait_up(false)
+	_morning()
+	await _wakes()
+
+
+## Was he watching? He has a look at the road, and not at Pip.
+func _looks_up_the_road() -> void:
+	_moves(TownFolk.STAND)
+	_on_tad(0.3, 2.0, 1.5)
+	_tad_body().look(Vector3(-0.8, 0.12, 0.6), 0.8)
+	if await _linger(1.8, 0.04):
+		_tad_body().look_at_spot(folk._pip.global_position + Vector3.UP * 0.8, 0.9)
+		await _linger(1.3, 0.05)
 
 
 ## The last picture of the day: his boat, dark mud, and one lit window. They can still be heard.
 func _outside() -> void:
 	dusk.turn("night")
 	var hut: KartHut = (town.get("race") as KartTown)._hut
-	hut.light_window(true)
+	_window(true)
 	var pane := hut.global_transform * KartHut.WINDOW
-	if _lamp == null:
-		_lamp = DriftLight.glow(3.4, Color(1.0, 0.66, 0.28))
-		add_child(_lamp)
-	_lamp.position = pane + hut.global_basis.z * 0.35
-	_lamp.visible = true
 	_put_pip(Vector2(24, 226), Vector2(0, 226))
 	(town.get("pip") as Node3D).visible = false
 	folk.alone = true
@@ -1113,8 +1215,7 @@ func _outside() -> void:
 	folk.posy.visible = true
 	if posy_there:
 		folk.who("posy").erase("gone")
-	hut.light_window(false)
-	_lamp.visible = false
+	_window(false)
 	(town.get("pip") as Node3D).visible = true
 
 

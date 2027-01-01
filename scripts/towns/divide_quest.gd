@@ -157,7 +157,7 @@ func main_id() -> String:
 
 
 func goes_on() -> bool:
-	return tad.evening()
+	return tad.evening() or TadDay.second_evening()
 
 
 func place_words(_id: String) -> String:
@@ -193,7 +193,7 @@ func stuck() -> bool:
 
 ## What to do next, for the strip under the map (TownGuide.lines).
 func next_step() -> String:
-	if tad.evening():
+	if goes_on():
 		return tad.next_step()
 	if done:
 		return ""   # what else there is to do is in lines/quests.txt
@@ -247,6 +247,9 @@ func _gate_targets() -> Array[Dictionary]:
 	var winch := {"at": Vector3(108.6, TownGround.LAND + TownGround.LIFT, 197.1), "id": "winch", "kind": "step", "lift": 3.2}
 	if tad.evening():
 		folks.call(["archduke", "duchess"])
+		return out
+	if TadDay.second_evening():
+		folks.call(["tad"])
 		return out
 	if done:
 		return out

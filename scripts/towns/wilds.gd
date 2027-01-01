@@ -21,6 +21,7 @@ var _stand_ins := {}         ## district -> what is seen of it from far off
 var _wet := {}
 var _wet_by := {}            ## district -> the sheet of water where it lies
 var _tower: Node3D
+var _tower_coat: ShaderMaterial
 var _solids := {}            ## square -> its shape
 var _skin: ShaderMaterial
 
@@ -137,6 +138,12 @@ func _build_tower() -> void:
 			.replace("smoothstep(tide_mark - 0.12, tide_mark, high));", "smoothstep(tide_mark - 0.12, tide_mark, high));\n\tfloat lost = min(1.0 - exp(VERTEX.z * 0.0038), 0.45);\n\tALBEDO *= 1.0 - lost;\n\tEMISSION = haze * lost;")
 	coat.set_shader_parameter("haze", HAZE)
 	_houses.wear(_tower, coat)
+	_tower_coat = coat
+
+
+## The haze over the bell tower goes with the hour (TownDusk). `day` is what the air is by day, which the tower's own is a little off.
+func haze_is(now: Color, day: Color) -> void:
+	_tower_coat.set_shader_parameter("haze", Color(HAZE.r * now.r / day.r, HAZE.g * now.g / day.g, HAZE.b * now.b / day.b))
 
 
 ## Only the end of the world: a district's own edge is no wall any more.
