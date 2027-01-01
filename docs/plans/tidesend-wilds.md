@@ -126,8 +126,11 @@ Nobody ever finds out. Pip gets back to town covered in something and says he we
 
 **He has to look like part of the land, or this gets rethought.** The user, 2027-01-01: "the giant's implementation may actually depend on what we can do with his model and the world. If we can't make him a Convincing part of the landscape, then we might have to rethink his setup. I love the idea of his arm being a bridge, but I wouldn't want him looking superimposed. If the animation isn't right, we could do a start and end frame animation in flow...."
 - So the first thing made is a test of his face in a cliff, before anything else here. It stands in the wild off the Quay road (THE-451, `../recipes/giant.md`), and his whole setup is provisional until the user has judged it.
+- **At first he is hidden.** The user, on seeing him, 2027-01-01: "He looks great! I think at first, he should be much more set into the rock, camouflaged with moss and rocks... Pip approaching should wake him, loosening the muck from his face." How it is done: `../recipes/giant.md`, "Asleep, and waking".
 - He can't roll over, as first pitched, now that he is buried upright. Instead he wakes at the end and frees one arm, and his hand is a bridge for good.
 - If that movement doesn't work in the game, it can be a Flow clip from a start frame to an end frame.
+
+**His story (yes, 2027-01-01, "Number 1 is beautiful!"):** he's Norman (a working name), a lookout who nodded off a hundred years ago and has the same nightmare, that his friends found him asleep and left him. They had tucked him in: the cliff is a blanket. The whole quest, shot by shot, with draft lines the user hasn't judged yet: `norman.md`. He meets Pip awake, so "nobody ever finds out" now means the town.
 
 **Still open.** The climb: a draft has it going up by the collar, the stubble and the ear, with not farting on the way up as before. And whether he is a stranger or an old friend of Tad's: the user isn't sure yet.
 

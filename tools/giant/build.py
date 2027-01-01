@@ -236,7 +236,7 @@ def solid(place):
     chest = sstep(-1.0, 1.5, z) * (1 - sstep(4, 7, np.abs(x)))
     grip = (1.5 + 1.1 * noise(shape, (7, 7, 7), 8)) * (1 - 0.6 * np.maximum(clear, chest))
     land = smin(land, him + 0.4 + 0.5 * clear, np.maximum(grip, 0.6))
-    return dict(land=land, him=him, gx=gx, gy=gy, gz=gz, base=base, road=road, foot=foot, top=top, front=front)
+    return dict(land=land, beds=ledges + lumps, him=him, gx=gx, gy=gy, gz=gz, base=base, road=road, foot=foot, top=top, front=front)
 
 
 def sample(s, field, p):

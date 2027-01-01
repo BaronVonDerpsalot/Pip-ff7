@@ -19,6 +19,8 @@ uniform float breath = 0.0;          // 0 out, 1 in
 uniform float glad = 0.0;             // how pleased he is: 1 is a slow contented smile, right up to the eyes
 uniform vec2 turn = vec2(0.0);       // radians his head is turned to his left, and tipped down
 uniform vec3 neck = vec3(0.0, -0.50, -0.10);   // what it turns about, in his own units (giant.gd, NECK)
+uniform vec3 back = vec3(0.0);           // metres his head is drawn back into the rock: asleep, all the way (giant.gd)
+uniform float caked = 0.0;              // 1 is plastered in earth and moss, which flakes off him in patches
 uniform float band_mid = 0.08;
 uniform float band_lit = 0.50;
 uniform float lamp_gain = 1.0;
@@ -52,6 +54,7 @@ void vertex() {
 	mat3 round_to = turned(turn * with_head);
 	VERTEX = round_to * (VERTEX - neck * big) + neck * big;
 	NORMAL = round_to * NORMAL;
+	VERTEX += back * with_head;
 	// The jumper fills and his head rides up on it, by a hand or two. What the land holds doesn't move.
 	float chest = 1.0 - smoothstep(-0.75, -0.55, own.y);
 	float loose = 1.0 - smoothstep(0.35, 0.8, held.r);
@@ -95,12 +98,14 @@ void fragment() {
 	vec4 t = texture(paint_him, UV);
 	vec3 c = t.rgb;
 	vec3 lid = vec3(0.74, 0.40, 0.27);
+	vec3 shine = vec3(0.0);
 	float w = fwidth(t.a) * 0.7 + 0.01;
 	float skin = smoothstep(0.5 - w, 0.5 + w, t.a);
 	float lidded = 0.0;
 	if (skin < 1.0) {
 		vec4 e = eye(own.xy, lid);
 		lidded = e.w;
+		shine = e.rgb * (1.0 - e.w) * (1.0 - skin) * smoothstep(0.0, 0.5, caked) * 0.9;       // two eyes in a dark hole still catch the light
 		c = mix(e.rgb, c, skin);
 		// the eyeballs were modelled with hollows for pupils, which would show through a lid as shadows: light them as round
 		vec2 q = own.xy - (own.x < 0.0 ? eye_right : eye_left);
@@ -122,7 +127,13 @@ void fragment() {
 	float green = smoothstep(0.78, 1.0, held.g * max(held.b * 0.85, low * 0.75) + ragged * 0.7 + held.r * 0.35 * max(low, held.b));
 	aged = mix(aged, moss * mix(0.7, 1.15, grain), green * 0.65);
 	c = mix(c, aged, age * max(skin, lidded));
+	if (caked > 0.0) {
+		float flake = smoothstep(-0.03, 0.03, caked * 1.3 - 0.15 - (0.5 + (blot - 0.5) * 1.1 + (brush - 0.5) * 0.9));
+		vec3 cake = mix(stone * 0.42, moss * 0.7, smoothstep(0.45, 0.6, grain + held.g * 0.35));
+		c = mix(c, cake * mix(0.75, 1.15, brush), flake * max(skin, lidded));
+	}
 	ALBEDO = c;
+	EMISSION = shine;
 	ROUGHNESS = 1.0;
 }
 

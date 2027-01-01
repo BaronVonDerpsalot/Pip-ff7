@@ -1,7 +1,7 @@
 class_name LanternBits
 extends RefCounted
-## The things pinned to and hung on the game's windows (LanternPane): a scrap of paper, a dark name board, a portrait in a
-## barrel lid, a row of a gauge. All made of the map's materials (Rustic).
+## The things pinned to and hung on the game's windows (LanternPane): a small window for the corner of the screen, a scrap of
+## paper, a dark name board, a speaker's name plate, a portrait in a barrel lid, a row of a gauge. All made of the map's materials (Rustic).
 
 const RUST := Color("97341c")
 const TROUGH := Color("0a1030")
@@ -44,6 +44,39 @@ static func inked(label: Label, colour := Rustic.INK) -> Label:
 	label.add_theme_color_override("font_color", colour)
 	label.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
 	return label
+
+
+## A small window that takes the size of what is in it, for the corner of the screen. Its frame stands out from it
+## (LanternPane.outside), so keep it that far from the screen's edge.
+static func card() -> PanelContainer:
+	var out := PanelContainer.new()
+	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	out.add_theme_stylebox_override("panel", _padding(26.0, 20.0))
+	LanternPane.behind(out)
+	return out
+
+
+## `words` on a wooden plate of its own, as wide as they are. Show and hide the plate, not the label.
+static func name_plate(words: Label) -> PanelContainer:
+	var out := PanelContainer.new()
+	out.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	out.add_theme_stylebox_override("panel", _padding(46.0, 2.0))
+	var wood := board(Vector2(100, 60))
+	var behind := Node2D.new()   # a container lays out any Control put straight in it, and this isn't one
+	behind.add_child(wood)
+	out.add_child(behind, false, Node.INTERNAL_MODE_FRONT)
+	out.resized.connect(func() -> void: Rustic.fit(wood, out.size))
+	out.add_child(words)
+	return out
+
+
+static func _padding(across: float, down: float) -> StyleBoxEmpty:
+	var pad := StyleBoxEmpty.new()
+	pad.content_margin_left = across
+	pad.content_margin_right = across
+	pad.content_margin_top = down
+	pad.content_margin_bottom = down
+	return pad
 
 
 ## A dark wooden name board, `size` big, with a nail at each end.

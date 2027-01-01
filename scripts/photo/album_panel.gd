@@ -78,6 +78,9 @@ func _ready() -> void:
 func _build_pages() -> void:
 	_pages = Control.new()
 	add_child(_pages)
+	var head := LanternBits.board(Vector2(760, 84))
+	head.position = Vector2(580, 24)
+	_pages.add_child(head)
 	_title = _line(_pages, 46, Color(1.0, 0.95, 0.78), 36)
 	_under = _line(_pages, 38, Color.WHITE, 896)
 	for i in EACH_PAGE:
@@ -118,11 +121,7 @@ func _build_big() -> void:
 func _build_ask() -> void:
 	_ask = Control.new()
 	add_child(_ask)
-	var box := Panel.new()
-	box.add_theme_stylebox_override("panel", _paper(Color(0.13, 0.13, 0.24), Color(1.0, 0.95, 0.78), 5))
-	box.position = Vector2(510, 420)
-	box.size = Vector2(900, 210)
-	_ask.add_child(box)
+	_ask.add_child(BattleWindow.make(Vector2(510, 400), Vector2(900, 230)))
 	_line(_ask, 46, Color.WHITE, 452).text = "Throw this photo away?"
 	_line(_ask, 32, Color(0.85, 0.85, 0.92), 536).text = "It can't be got back."
 

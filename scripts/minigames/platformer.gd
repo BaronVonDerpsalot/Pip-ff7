@@ -164,7 +164,7 @@ var _gas_fill: ColorRect
 var _gas_flash := 0.0
 var _coin_run := 0          # coins taken in quick succession, and when the last was
 var _coin_at := -10.0
-var _card: Panel
+var _card: BattleWindow
 var _big: Label
 var _hint: Label
 var _pad := false                   # whether the player last touched a pad: prompts follow
@@ -180,6 +180,7 @@ var gas: GasMeter
 var _clouds: Array[Dictionary] = []  # {node, rect, age}
 
 var _picker: CanvasLayer
+var _picker_arm: MenuPicker   ## the lit arm and glove over the level picked
 var _picker_levels: Array[Dictionary] = []   # {path, meta}
 var _picker_index := 0
 var _picker_labels: Array[Label] = []
@@ -545,13 +546,7 @@ func _build_hud() -> void:
 	_help.size = Vector2(1920, 50)
 	_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hud.add_child(_help)
-	_card = Panel.new()
-	_card.position = Vector2(460, 300)
-	_card.size = Vector2(1000, 420)
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(INK, 0.8)
-	box.set_corner_radius_all(36)
-	_card.add_theme_stylebox_override("panel", box)
+	_card = BattleWindow.make(Vector2(460, 290), Vector2(1000, 480))
 	_hud.add_child(_card)
 	_big = _make_label(72, 16)
 	_big.position = Vector2(0, 335)
@@ -798,14 +793,24 @@ func _build_picker() -> void:
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.color = Color(INK, 0.68)
 	_picker.add_child(shade)
-	var head := _make_label(76, 16)
-	head.text = "Pip's platformer"
-	head.position = Vector2(120, 48)
-	_picker.add_child(head)
+	_picker.add_child(BattleWindow.make(Vector2(100, 176), Vector2(940, mini(_picker_levels.size(), 11) * 64.0 + 70.0)))
+	_picker.add_child(BattleWindow.make(Vector2(1090, 110), Vector2(760, 900)))
+	var board := LanternBits.board(Vector2(720, 100))
+	board.position = Vector2(100, 40)
+	_picker.add_child(board)
+	var head := UIStyle.label("Pip's platformer", 66, "name")
+	head.size = board.size
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	board.add_child(head)
 	for i in mini(_picker_levels.size(), 11):
-		var label := _make_label(42, 10)
-		label.position = Vector2(120, 190 + i * 64)
-		_picker.add_child(label)
+		var label := _make_label(42, 0)
+		label.custom_minimum_size.x = 820.0
+		var row := MarginContainer.new()   # room on the left for the glove
+		row.add_theme_constant_override("margin_left", int(MenuPicker.HAND_ROOM))
+		row.position = Vector2(126, 212 + i * 64)
+		row.add_child(label)
+		_picker.add_child(row)
 		_picker_labels.append(label)
 	var how := _make_label(40, 10)
 	how.text = "Run and jump to the flag.\nJump on blobs, snails and geese.\nKeep off the spikes.\nA tumble only costs you a walk back\nto the last little flag.\n\nPip's fart clears walkers behind him.\nIn mid-air it's one more jump!\nEvery level hides an ice cream."
@@ -816,8 +821,10 @@ func _build_picker() -> void:
 	_picker_keys.position = Vector2(1130, 650)
 	_picker.add_child(_picker_keys)
 	_picker_info = _make_label(30, 8)
-	_picker_info.position = Vector2(1130, 890)
+	_picker_info.position = Vector2(1130, 880)
 	_picker.add_child(_picker_info)
+	_picker_arm = MenuPicker.new()
+	_picker.add_child(_picker_arm)
 
 
 ## Whether the level the cursor is on is the one he left half way.
@@ -833,9 +840,11 @@ func _refresh_picker() -> void:
 		var idx := first + i
 		var meta: Dictionary = _picker_levels[idx]["meta"]
 		var best := _best_of(meta)
-		_picker_labels[i].text = ("> " if idx == _picker_index else "   ") + shown_name(meta) + (
+		_picker_labels[i].text = shown_name(meta) + (
 				"   (%s)" % _clock(best) if best > 0.0 else "") + ("   + ice cream" if _has_secret(meta) else "")
-		_picker_labels[i].modulate = GOLD if idx == _picker_index else (Color(0.72, 0.92, 0.7) if best > 0.0 else Color(0.92, 0.95, 1.0))
+		_picker_labels[i].modulate = Color.WHITE if idx == _picker_index else (Color(0.72, 0.92, 0.7) if best > 0.0 else Color(0.92, 0.95, 1.0))
+		if idx == _picker_index:
+			_picker_arm.point_at(_picker_labels[i].get_parent())
 	var chosen: Dictionary = _picker_levels[_picker_index]["meta"]
 	var by := "Level by %s" % chosen.get("author", "?")
 	if chosen.has("name") and chosen["name"] != chosen.get("title", ""):
