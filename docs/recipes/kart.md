@@ -73,3 +73,4 @@ Pictures: `builds.tscn -- out.jpg` (five karts), `garage.tscn -- <dir>` (outside
 - 2026-12-27: a rival's build must leave `colour` out, or its kart turns red and nobody can tell the sides apart. Only a picture of a race shows it.
 - 2026-12-27: `_melt` can't take a mesh it has already melted (no index), so hang everything on a node before its one `_melt`.
 - 2026-12-27: `KartGame.enter` calls `begin()` itself, so anything a race needs at the start is set in `_lay`, not after `super(...)`.
+- 2027-01-01: in the garage close-up the steering wheel hid Pip's mouth from a camera straight ahead, so the camera sits high and to one side. Check a face shot by picture.

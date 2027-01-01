@@ -57,3 +57,8 @@ A new trial or feature must not reuse these (checked 2026-12-10 and 2026-12-12; 
 
 ## Debug menu
 `DebugMenu` (F1, or L3 + R3 on the pad; then Select opens it and R3 slides it away). On the pad it, Options' Debug row, the review list and "Skip (debug)" stay hidden until L3 + R3 (`DebugMenu.shown()`; gate new debug buttons on it). It is a translucent right sidebar and stays in every build until launch through one flag, `DebugMenu.KEEP_IN_RELEASE` in `scripts/debug/debug_menu.gd` (DECISIONS, 2026-12-12). Tips for auto-listed settings live in `scripts/debug/debug_tips.gd`: add one when you add an export to Pip, ScreenFX, Weather, music or fart power. Number rows poll the held direction in `_process` (a held stick sends no echoes); Shift or R1 is x10, Ctrl or L1 x0.1, or type digits and Enter. The Pip page always lists, and says "No Pip on this scene" on minigames, title and labs. Vector2 exports get X and Y rows. Pad feel is untested from the cloud.
+
+## Gotchas
+
+- 2027-01-01: Tidesend has no `_apply_light`, so the debug menu's Time of day has to go through the scene's `set_hour()` there. A new kind of scene needs one or the other.
+- 2027-01-01: `town_folk.dress()` turns a swirl off, so a portrait renderer calls `show_swirl(true)` after dressing and waits a few frames (`tools/portraits/divide_folk.gd`).
