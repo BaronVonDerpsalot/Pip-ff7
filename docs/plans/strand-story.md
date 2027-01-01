@@ -28,6 +28,15 @@ In The Divide both cousins say that everything is theirs. Here there is one thin
   ✓ Nobody remarks on it: it's there for the heist, where the stash is her letters (`tidesend-districts.md`).
 - **Miss Tuffet**, a rabbit, the milliner. Makes hats out of whatever the tide leaves.
 - **Grandad Mossop**, a toad, buried up to his hat by his grandchildren, who went in for tea. He was asleep, and he was happy.
+- **Winkle**, a hermit crab, who answers the buried front door. Possible friend, see below.
+
+## Somebody who keeps turning up (draft, for the user to judge)
+The user wants one person in each district who could become a great friend or come back later, while Tad stays the main friendship story
+(DECISIONS, 2027-01-01). Here it's **Winkle**.
+- Winkle moves house all the time and only ever takes the front door. Pip knocks on a door lying flat in the sand, and it opens upwards.
+- Winkle is delighted to have a visitor, asks him in, and looks round for somewhere to put him.
+- From then on the same door can stand anywhere in Tidesend: up a tree, on a roof, in the Swamp Wood. If he knocks, it's Winkle.
+- It's a small warm thing, met by chance. Tad is the one who needs Pip. Winkle is just always glad it's him.
 
 ## The quest: The Barge Nobody Owns
 1. **See it.** From the front, Pip and Firefly watch the sea leave. The Duchess wants the barge off her beach. It isn't hers.
@@ -56,7 +65,7 @@ Pip digs with his paws, left and right in turn, on the real beach. No other scre
 Most have one small secret behind the door, as in The Divide. Threads and stories wait until the whole town is laid out.
 
 ## What the repo hasn't got
-Nothing is bought for this version. Wanted, if the user likes it: a proper barge, beach huts, parasols and deck chairs (by script first), a wading bird for the post.
+The barge, a beach hut and the other odd things come from Meshy, within 300 credits (DECISIONS, 2027-01-01). Ordinary houses are The Divide's kit in the Strand's own style.
 
 ## For whoever builds it
 - Board: THE-449. Ground: `../recipes/town-map.md`, "A beach". The order: `../recipes/build-a-part.md`, step 5.
