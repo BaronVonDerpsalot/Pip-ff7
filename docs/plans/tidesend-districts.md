@@ -181,7 +181,3 @@ The working plan is the coordinator's suggestion, open to change:
 - **He walks like a shopping trolley,** and Christine steers. He can fart, and is surprised every time.
 - **The end:** she has been sitting on his head since the first toast, and has had a lovely evening. He wakes on Tad's floor,
   next to the bed, with somebody's hat. Tad says nothing and slides over some toast.
-
-## Maybe: the doctor who counts
-Not agreed, and no district. A doctor examines Pip and counts something quietly, stops, starts again from the other side, and writes "fine" on the form.
-It rests on a joke that isn't canon. The user, 2027-01-01: "We've joked that he has cloacas, (yes, multiple) but it's not canon yet". So nobody in the game says the word or a number unless the user makes it canon.
