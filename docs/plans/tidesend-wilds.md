@@ -130,6 +130,8 @@ Nobody ever finds out. Pip gets back to town covered in something and says he we
 - He can't roll over, as first pitched, now that he is buried upright. Instead he wakes at the end and frees one arm, and his hand is a bridge for good.
 - If that movement doesn't work in the game, it can be a Flow clip from a start frame to an end frame.
 
+**His story (yes, 2027-01-01, "Number 1 is beautiful!"):** he's Norman (a working name), a lookout who nodded off a hundred years ago and has the same nightmare, that his friends found him asleep and left him. They had tucked him in: the cliff is a blanket. The whole quest, shot by shot, with draft lines the user hasn't judged yet: `norman.md`. He meets Pip awake, so "nobody ever finds out" now means the town.
+
 **Still open.** The climb: a draft has it going up by the collar, the stubble and the ear, with not farting on the way up as before. And whether he is a stranger or an old friend of Tad's: the user isn't sure yet.
 
 **To work out before building:** a bridge that is there for good touches the one map, its roads and the save. The brain is a place of its own, so it is the biggest job in the wilds. And the glide has to feel good, or it goes.
@@ -188,6 +190,9 @@ It has moved a bit every time you look. "Love the lighthouse. It should have a p
 ### Not settled
 - **A sky whale** over at dusk, while a villager just brings the washing in (Claude's pitch): "I'm not sold on the sky whale. Maybe towards the end, or as a simple starter for the next region." (the user, 2027-01-01) No card.
 - **An upside-down waterfall** that climbs the cliff at high tide (Claude's pitch): no answer either way.
+- **Cloud whales,** where everyone puts a hat on (one of m35's): not yet. "Not keen on the whales yet. They might become a wonder people pay attention to later in the game, but not yet." (the user, 2027-01-01)
+- **The Commuter,** something enormous wading along the horizon each dusk, which the shops shut by, and **the late moon,** a second moon that turns up late while people tut: left out. Asked whether both were in: "No, I think we leave them" (the user, 2027-01-01).
+- **The stopped wave,** with sheets drying on it (one of m35's): no answer either way.
 
 ## Effects for the wood and the flats
 The user: "we can really push the boat out with beautiful environmental effects, like lighting and fog and wet footprints etc?" Yes, with a catch. Fewer houses and villagers saves triangles, draw calls and script time. Fog, glow and reflections cost by the pixel, so an empty beach pays full price for them.

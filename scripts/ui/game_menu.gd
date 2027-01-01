@@ -145,7 +145,7 @@ func _players_run() -> bool:
 ## there is nowhere to save (a minigame, the title). Returns whether it saved.
 func save_for_quit() -> bool:
 	var scene := get_tree().current_scene
-	if scene == null or not SaveGame.autosave_enabled or ScreenChanger.busy or DialogueBox.is_open(get_tree()):
+	if scene == null or not SaveGame.autosave_enabled or ScreenChanger.busy or DialogueBox.is_open(get_tree()) or Cutscene.running:
 		return false
 	if scene.has_method("against_the_clock") and scene.call("against_the_clock"):
 		return false
@@ -942,7 +942,8 @@ func _near_save_point() -> bool:
 	if not _on_a_screen():
 		return false
 	if _in_3d():
-		return true
+		var scene := get_tree().current_scene
+		return not (scene.has_method("against_the_clock") and scene.call("against_the_clock"))
 	var pip := (get_tree().current_scene as Screen).pip as Node2D
 	for point in get_tree().get_nodes_in_group(&"save_point"):
 		if point is Node2D and (point as Node2D).global_position.distance_to(pip.global_position) <= SAVE_REACH:

@@ -297,7 +297,8 @@ static func latest() -> int:
 	var best_time := -1.0
 	for slot in range(AUTOSAVE, SLOTS + 1):
 		var data := read(slot)
-		if data.is_empty():
+		# a save on a scene that has since gone can't be loaded, so Continue passes it over
+		if data.is_empty() or not ResourceLoader.exists(String(data["save"]["screen"])):
 			continue
 		var t := float(data["save"].get("unix", 0.0))
 		if t > best_time:

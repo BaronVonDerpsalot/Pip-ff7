@@ -238,7 +238,11 @@ func set_tide(to: String, at_once := false) -> void:
 	super(to, at_once)
 	_clock = 0.0
 	_belled = false
-	say(TIDE_SAYS[to])
+	if quest != null:
+		if to == "high":
+			quest.sea_came_in()
+		quest.light_lamp()
+	say("The tide goes out. There's a lamp lit by Mrs Burridge's hatch." if quest != null and quest._lamp.visible else TIDE_SAYS[to])
 
 
 func _after_tide() -> void:
@@ -247,6 +251,7 @@ func _after_tide() -> void:
 		tide_time = TURN
 	if quest != null:
 		folk.show_mossop(quest.found_mossop)
+		quest.light_lamp()
 
 
 # --- The people, and what Talk does -----------------------------------------------------------------------------------------------------
