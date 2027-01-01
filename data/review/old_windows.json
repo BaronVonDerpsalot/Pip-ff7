@@ -1,0 +1,23 @@
+{
+	"no": 373,
+	"part": "shared",
+	"who": "me",
+	"stop": "looks",
+	"title": "The last old menus have the new windows",
+	"look": [
+		"Open the pause menu: its windows now drop in on ropes. Does that feel nice, or does it slow you down?",
+		"Talk to someone and look at the name on its wooden plate. In a fight, choose a foe: the pointer is the glove.",
+		"Open Pip's platformer and the title's Extras. Is anything still in the old flat blue look?"
+	],
+	"hint": "ropes, name plates, the glove over a foe, and no more flat blue boxes",
+	"card": "THE-404",
+	"added": "2027-01-01",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [36, 162],
+		"told": true
+	},
+	"new": true
+}

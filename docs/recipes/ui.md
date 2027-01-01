@@ -14,6 +14,10 @@ through the save slots (`recipes/saves.md`).
   them: `note` (paper), `board` (a dark plank for one line; `BattleWindow.as_board()`), `portrait` (a barrel lid) and `gauge`. The picked row is a `LitArm`: laid
   over the row, last, it reads the screen and turns pale words to ink, so it needs a dark window behind the row. It isn't for text straight over scenery (the title uses only the glove).
   Pictures of it all: `scratch/ui_looks/capture.tscn` and `rest.tscn`.
+- **Smaller pieces** (2027-01-01, THE-404): a box in the corner of the screen is `LanternBits.card()` (keep it 40 px
+  from the edges), a speaker's name `LanternBits.name_plate(label)`, and `UIWindow.hang()` puts a window near the top of
+  the screen on ropes. A Container lays out internal Control children too, so put anything behind one inside a Node2D
+  first. Pictures of the windows that were the last to change: `scratch/ui_looks/old.tscn`.
 - **New windows** are `UIWindow` (a PanelContainer): add children as usual. Pointers are `UICursor`, drawn
   rather than typed so a font without the glyph still works.
 - **Dialogue lines** keep the slice format (`lines/slice.txt`), plus choices: lines starting `>` straight after

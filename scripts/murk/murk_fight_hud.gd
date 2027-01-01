@@ -10,7 +10,7 @@ const LOW := Color(1.0, 0.66, 0.2)
 const GONE := Color(0.62, 0.36, 0.86)
 const BAR := Vector2(92, 15)
 const SONG := Vector2(620, 26)
-const TOP := 58.0
+const TOP := 70.0
 const EDGE := 74.0          ## how far in from the screen's edge an arrow sits
 const SHOUT_S := 3.0
 const HINT_FARTS := 4       ## the button is named until he has let this many off
@@ -22,6 +22,7 @@ var _shout := ""
 var _under := ""
 var _shout_t := 0.0
 var _farts_at := 0
+var _window: BattleWindow
 
 
 func setup(fight: MurkFight, host: Node3D) -> void:
@@ -30,6 +31,11 @@ func setup(fight: MurkFight, host: Node3D) -> void:
 	_farts_at = int(host.get("farts_let"))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# the tune's window, behind everything this draws
+	var wide := SONG.x + 68.0
+	_window = BattleWindow.make(Vector2.ZERO, Vector2(wide, 186.0))
+	_window.show_behind_parent = true
+	add_child(_window)
 
 
 func shout(text: String, under := "") -> void:
@@ -42,6 +48,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	if visible:
 		_shout_t = maxf(_shout_t - delta, 0.0)
+		_window.position = Vector2((size.x - _window.size.x) * 0.5, TOP - 44.0)
 		queue_redraw()
 
 
@@ -125,7 +132,6 @@ func _draw_song(rules: MurkFightRules) -> void:
 	var from := Vector2((size.x - SONG.x) * 0.5, TOP + 40.0)
 	var up := rules.awake()
 	var fine := up >= rules.need()
-	draw_style_box(_panel(), Rect2(from - Vector2(34, 66), SONG + Vector2(68, 128)))
 	_words(font, "Keep the music going!", Vector2(size.x * 0.5, from.y - 20.0), 38, Color(1.0, 0.93, 0.6))
 	var gap := 10.0
 	var one := (SONG.x - gap * (MurkFightRules.VERSES - 1)) / MurkFightRules.VERSES
@@ -140,17 +146,6 @@ func _draw_song(rules: MurkFightRules) -> void:
 	if not fine:
 		text += ", the tune needs %d" % rules.need()
 	_words(font, text, Vector2(size.x * 0.5, from.y + SONG.y + 40.0), 32, Color.WHITE if fine else Color(1.0, 0.7, 0.55))
-
-
-static var _box: StyleBoxFlat
-
-
-static func _panel() -> StyleBoxFlat:
-	if _box == null:
-		_box = StyleBoxFlat.new()
-		_box.bg_color = Color(0.09, 0.08, 0.2, 0.78)
-		_box.set_corner_radius_all(14)
-	return _box
 
 
 ## Words centred on `at` (their foot line), with an ink edge.

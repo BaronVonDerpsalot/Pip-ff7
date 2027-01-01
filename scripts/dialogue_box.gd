@@ -56,6 +56,7 @@ var _portrait: Control
 var _portrait_image: TextureRect
 var _portrait_initial: Label
 var _name: Label
+var _plate: PanelContainer
 var _text: Label
 var _choice_list: VBoxContainer
 var _choice_labels: Array[Label] = []
@@ -251,7 +252,8 @@ func _build() -> void:
 	column.add_theme_constant_override("separation", 6)
 	row.add_child(column)
 	_name = UIStyle.label("", 46, "name")
-	column.add_child(_name)
+	_plate = LanternBits.name_plate(_name)
+	column.add_child(_plate)
 	_text = UIStyle.label("", 0, "text")
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.custom_minimum_size.x = 400
@@ -403,7 +405,7 @@ func _take_choice() -> void:
 func _show() -> void:
 	var line: Dictionary = _lines[_at]
 	_name.text = line.speaker
-	_name.visible = line.speaker != ""
+	_plate.visible = line.speaker != ""
 	_portrait.visible = line.speaker != ""
 	var picture := portrait_for(line.speaker, line.get("expression", ""), _id)
 	if _pip == null and line.speaker == "Pip":
