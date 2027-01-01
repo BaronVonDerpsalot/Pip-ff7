@@ -29,9 +29,26 @@ OPEN = {"wall": ["@wall0"] * 5 + ["@wall1"], "odd": ["@odd0", "@odd1"], "deck": 
 SKINS["open"] = OPEN
 
 
-def slots(skin):
+# Spawnbury's Strand: a seaside resort that was told to stand up straight. Striped fronts like bathing huts, plain pale sides, and a
+# fringe round every roof like a lampshade's. wall1 is the second stripe, and the colour of the sides. (Its "red" is deep blue: atlas.PALETTES.)
+def _strand(wall, trim, door, roof, patch, cloth, sign, pale="cream"):
+    return {"wall": [wall, pale], "odd": [wall, pale], "trim": trim, "door": door, "shutter": wall if pale == "cream" else "cream", "deck": ["grey", "tan"],
+            "roof": roof, "patch": roof if patch is None else patch, "cloth_a": cloth, "cloth_b": "cream", "sign": sign}
+
+
+STRAND = {
+    "blue": _strand("red", "cream", "mustard", "rust", None, "mustard", "mustard"),
+    "rose": _strand("coral", "cream", "red", "rust", None, "red", "red"),
+    "sea": _strand("teal", "cream", "coral", "mosstin", None, "coral", "coral"),
+    "sand": _strand("mustard", "cream", "red", "tealtin", None, "red", "red"),
+    "sage": _strand("green", "cream", "coral", "tin", None, "red", "red"),
+    "grey": _strand("grey", "red", "red", "rust", None, "red", "red"),
+}
+
+
+def slots(skin, skins=None):
     """The picture row for each slot of a skin, in SLOTS' order."""
-    s = {k: v if isinstance(v, list) else [v] for k, v in SKINS[skin].items()}
+    s = {k: v if isinstance(v, list) else [v] for k, v in (skins or SKINS)[skin].items()}
     return [s[n[:-1]][0 if n[-1] == "0" else -1] if n[-1] in "01" else s[n][0] for n in SLOTS]
 
 
@@ -270,9 +287,12 @@ def shell(k, h, gaps=()):
 
 def plank_wall(k, h, y, out, gaps=()):
     """Upright planks up to the roof line; about one in sixteen came from somewhere else."""
-    x, z = -h["w"], h["deck"]
+    x, z, n = -h["w"], h["deck"], 0
+    strand = k.style == "strand"
+    even = 2 * h["w"] / max(3, 2 * round(h["w"] / 0.36) + 1)          # an odd number of stripes, so both corners match
     while x < h["w"] - 0.05:
-        w = k.r.uniform(0.22, 0.36)
+        w = even if strand else k.r.uniform(0.22, 0.36)
+        stripe = round((x + h["w"]) / even) if strand else 0
         for g in gaps:                                               # a plank ends where an opening starts or stops
             for e in g[:2]:
                 if x + 0.02 < e < x + w + 0.12:
@@ -281,6 +301,8 @@ def plank_wall(k, h, y, out, gaps=()):
             w = h["w"] - x
         c = x + w / 2
         mat = "odd" if k.r.random() < 0.06 else "wall"
+        if strand:
+            mat = "@wall0" if stripe % 2 == 0 and out < 0 else "@wall1"
         top = min(roof_z(h, x + 0.03), roof_z(h, x + w - 0.03)) - 0.03
         runs = [(z + 0.02 - k.r.uniform(0, 0.06) * k.crook, top)]
         for g0, g1, a, b in gaps:
@@ -299,6 +321,8 @@ def side_wall(k, h, side):
     while z < top - 0.06:
         t = min(k.r.uniform(0.24, 0.32), top - z)
         mat = "odd" if k.r.random() < 0.05 else "wall"
+        if k.style == "strand":
+            mat = "@wall1"
         a, b = h["front"] - k.r.uniform(-0.02, 0.05), h["back"] + k.r.uniform(-0.02, 0.05)
         if k.r.random() < 0.45:                                      # two short boards instead of one long one
             m = a + (b - a) * k.r.uniform(0.35, 0.65)
@@ -306,7 +330,7 @@ def side_wall(k, h, side):
         else:
             runs = [(a, b)]
         for p, q in runs:
-            k.beam((x, p, z + t / 2 + k.j(0.025)), (x, q, z + t / 2 + k.j(0.025)), t + 0.02, 0.07, mat if len(runs) == 1 else ("odd" if k.r.random() < 0.08 else "wall"),
+            k.beam((x, p, z + t / 2 + k.j(0.025)), (x, q, z + t / 2 + k.j(0.025)), t + 0.02, 0.07, mat if len(runs) == 1 or k.style == "strand" else ("odd" if k.r.random() < 0.08 else "wall"),
                    face=(side, 0, -0.16), segs=2, bow=0.004, skip="be", shade=z + t > top - 0.3)
         z += t - 0.01
 
@@ -318,6 +342,31 @@ def corners(k, h):
             k.beam((x + sx * 0.02, y + o * 0.02, h["deck"] - 0.02), (x + sx * 0.02, y + o * 0.02, roof_z(h, x) - 0.02), 0.17, 0.17, "trim", face=(0, o, 0), bow=0.008)
 
 # --- The roof
+
+def fringe(k, a, b, out, drop=0.24, each=0.34, mats=("@cloth_a", "@cloth_b")):
+    """A lampshade's edge hung from a to b: a band of cloth cut into scallops, in two colours by turns."""
+    a, b, o = V(a), V(b), V(out).normalized()
+    n = max(2, round((b - a).length / each))
+    d, down = (b - a) / n, V((0, 0, -1))
+    k.beam(a + o * 0.03, b + o * 0.03, 0.09, 0.05, mats[0], face=o, segs=1, bow=0.0, skip="b")
+    for i in range(n):
+        p = a + d * i
+        cut = [p, *[p + d * f + down * drop * g for f, g in ((0.0, 0.3), (0.2, 0.82), (0.5, 1.0), (0.8, 0.82), (1.0, 0.3))], p + d]
+        for side in (1, -1):
+            k.poly([c + o * 0.008 * side for c in cut], mats[i % 2], towards=o * side)
+
+
+def valance(k, h, y0, y1, eave):
+    """The fringe round a whole roof: along both eaves, and up and down the gable at the front."""
+    p = h["prof"]
+    for (x, z), (nx, nz), s in ((p[0], p[1], -1), (p[-1], p[-2], 1)):
+        way = V((x - nx, 0, z - nz)).normalized()
+        e = V((x, 0, z + 0.06)) + way * eave
+        if way.z <= 0.05:
+            fringe(k, e + V((0, y0, 0)), e + V((0, y1, 0)), (s, 0, 0))
+    for (x0, z0), (x1, z1) in zip(p, p[1:]):
+        fringe(k, (x0, y0 - 0.05, z0 - 0.06), (x1, y0 - 0.05, z1 - 0.06), (0, -1, 0), drop=0.2)
+
 
 def roof(k, h, over=0.5, eave=0.42):
     """Boards underneath, then sheets of tin laid by somebody in a hurry. Works along any roof line."""
@@ -354,6 +403,8 @@ def roof(k, h, over=0.5, eave=0.42):
                         "patch" if k.r.random() < 0.07 else "roof", waves=3, segs=2 if rows > 1 else 1)
                 y += w - 0.1
                 count += 1
+    if k.style == "strand":
+        valance(k, h, y0, y1, eave)
     for i in range(1, n_seg):                                        # ridges, capped in short bent lengths
         if p[i][1] <= max(p[i - 1][1], p[i + 1][1]):
             continue
@@ -376,6 +427,8 @@ def porch_roof(k, x0, x1, y, z, out=1.2, floor=None):
         k.sheet((x, y - 0.02, z + 0.1 + k.j(0.02)), V((k.j(0.06), -out, -0.4 + k.j(0.04))), V((w, 0, k.j(0.04))), "roof")
         x += w - 0.09
     k.beam((x0, y - out * 0.82, z - 0.3), (x1, y - out * 0.82, z - 0.3), 0.11, 0.09, "trim", bow=0.008)
+    if k.style == "strand":
+        fringe(k, (x0, y - out - 0.02, z - 0.28), (x1, y - out - 0.02, z - 0.28), (0, -1, 0))
     if floor is not None:
         n = max(2, round((x1 - x0) / 1.7) + 1)
         for i in range(n):
@@ -388,6 +441,15 @@ def porch_roof(k, x0, x1, y, z, out=1.2, floor=None):
 def awning(k, h, x, w=1.5, out=0.95, posts=True):
     z = h["deck"] + 2.02
     y = h["front"]
+    if k.style == "strand":                                          # striped cloth on a frame, and its edge cut like the roofs'
+        n, lip = 4, V((0, -out, -0.42))
+        for i in range(n):
+            a = V((x - w / 2 + w * i / n, y - 0.02, z + 0.16))
+            k.poly([a, a + V((w / n, 0, 0)), a + V((w / n, 0, 0)) + lip, a + lip], ("@cloth_a", "@cloth_b")[i % 2], thick=0.03, towards=(0, -0.4, 1), edge="cloth")
+        fringe(k, V((x - w / 2, y - 0.03, z + 0.14)) + lip, V((x + w / 2, y - 0.03, z + 0.14)) + lip, (0, -1, 0), drop=0.17, each=w / n)
+        for sx in (-1, 1):
+            k.beam((x + sx * w * 0.46, y, z - 0.45), (x + sx * w * 0.46, y - out * 0.95, z - 0.27), 0.05, 0.05, "trim", face=(sx, 0, 0), segs=1)
+        return
     k.sheet((x - w / 2, y - 0.02, z + 0.12), V((k.j(0.08), -out, -0.38)), V((w * 0.55, 0, k.j(0.08))), "roof")
     k.sheet((x - w / 2 + w * 0.47, y - 0.02, z + 0.14), V((k.j(0.08), -out * 0.94, -0.36)), V((w * 0.55, 0, k.j(0.08))), "roof")
     for sx in (-1, 1) if posts else ():
@@ -649,6 +711,8 @@ def lean(k, start, z0, tall, side=1, by=1.0):
 
 def roof_moss(k, h, x, y, size=0.4):
     """A cushion of moss on the tin, with something growing out of it."""
+    if k.style == "strand":                                          # somebody up there sweeps
+        return
     p = V((x, y, roof_z(h, x) + 0.2))
     k.tube([p - V((0, 0, 0.08)), p + V((0, 0, 0.03)), p + V((0, 0, 0.09))], [size * 0.8, size * 0.7, size * 0.3], "moss", sides=7)
     k.tuft(p + V((0, 0, 0.05)), size * 0.55, 5)
