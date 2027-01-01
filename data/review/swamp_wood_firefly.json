@@ -1,14 +1,13 @@
 {
-	"parked": "waiting on a fix: camp needs a scene, and teach sending Firefly ahead",
+	"parked": "waiting on a fix: camp needs a scene",
 	"no": 336,
 	"who": "me",
 	"stop": "wilds",
-	"title": "Swamp Wood: Firefly and camp",
+	"title": "Swamp Wood: making camp",
 	"look": [
-		"Talk sends her ahead, Talk calls her back. Does she help, and would you miss her?",
 		"Make camp at the clearing. Does resting her feel worth the walk?"
 	],
-	"hint": "first cut of her: her light holds one you are not looking at",
+	"hint": "sending her ahead is judged at 364 and 365 now",
 	"card": "THE-444",
 	"added": "2027-01-01",
 	"order": 2,

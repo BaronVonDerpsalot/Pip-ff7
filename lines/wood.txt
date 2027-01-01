@@ -1,0 +1,25 @@
+# What is said in the Swamp Wood (THE-444). Same format as lines/divide.txt. Draft: the user hasn't read any of it yet.
+# Each of these comes where one of Firefly's tricks is first needed (swamp_wood.gd, _tell). What to press is in the code, after the talk.
+
+== wood_shy
+# Roots right across the way, paler than the others.
+(Roots, all the way across. One of them flinches.)
+Pip [surprised]: It MOVED.
+Firefly: It doesn't like my light.
+Pip [worried]: I like your light.
+Firefly: Thank you, Pip. Send me over there, and they'll get out of your way.
+
+== wood_heavy
+# A great fallen root, and a lamp somewhere behind them.
+Firefly: This one doesn't care about light. It wants lifting.
+Pip [happy]: I can lift it!
+Firefly: With both hands. And there's a lamp behind us.
+Pip [worried]: I can't lift AND look at it.
+Firefly: You lift. I'll look at it. It won't move while I'm shining on it.
+
+== wood_heavy_up
+# The root is up, and the lamp never got there.
+Pip [happy]: Did you see me lift it?
+Firefly: No. I was looking at the other one. That was the whole idea.
+Pip: It was REALLY good.
+Firefly: I heard it, Pip.

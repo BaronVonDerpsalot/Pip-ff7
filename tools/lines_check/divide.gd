@@ -3,7 +3,7 @@ extends Node
 ## Lines nobody says, choices that go nowhere, and tags left in names. The town's own `--check=folk` plays the Divide's.
 
 const FILES: Array[String] = ["res://lines/divide.txt", "res://lines/tad.txt", "res://lines/posy.txt", "res://lines/strand.txt",
-		"res://lines/strand_street.txt", "res://lines/strand_doors.txt", "res://lines/strand_passing.txt"]
+		"res://lines/strand_street.txt", "res://lines/strand_doors.txt", "res://lines/strand_passing.txt", "res://lines/wood.txt"]
 
 
 func _ready() -> void:
