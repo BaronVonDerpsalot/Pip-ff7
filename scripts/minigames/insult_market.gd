@@ -1,23 +1,23 @@
 class_name InsultMarket
 extends StageGame3D
-## The Floating Market's insult game, a first grey go (THE-428, docs/recipes/insult-market.md): seven boats along a pontoon, where an insult
-## is a compliment and being nice puts the price up, and Mortlake the heron at the far end. InsultRound has the rules, InsultPicker the
-## window, data/minigames/insult_bank.json the boasts and comebacks, lines/insult_market.txt everything else that is said.
-## Walking by a boat he overhears lines; the ones he has are what he is offered. How he says them goes by how many he has beaten (`stage`).
+## The Floating Market's insult game, in grey (THE-428, docs/recipes/insult-market.md): seven boats along a pontoon, where an insult is a
+## compliment and being nice puts the price up, and Mortlake the heron at the far end. Dolores teaches it once, in three (look, like,
+## land), and after that the player builds Pip's insults out of three bits, so the terrible ones are the player's own fault. When a stall
+## gives in Pip goes off on one by himself, longer the more he has beaten. InsultRound has the rules, InsultPicker the window,
+## data/minigames/insult_bank.json the bits, lines/insult_market.txt everything else that is said.
 ##   godot --headless --path . res://tests/run_tests.tscn -- only=insult
 ##   xvfb-run -a godot --path . --rendering-method gl_compatibility res://scenes/grey/insult_market.tscn -- --shot=<dir>
 
 const LINES := "res://lines/insult_market.txt"
-const TRY_MORTLAKE := "insults_try_mortlake"   ## story flag the review list sets: everybody else beaten, every line heard
+const TRY_MORTLAKE := "insults_try_mortlake"   ## story flag the review list sets: everybody else beaten
+const TRY_OWN := "insults_try_own"             ## the same: the lesson done, standing by the next boat
 const APART := 7.5                 ## metres from boat to boat
 const BOAT_Z := -2.7
 const SHORE_X := -6.0
 const HERON_X := 7 * APART + 5.0
 const WALK := Rect2(-7.0, 0.35, HERON_X + 9.0, 2.5)
 const PACE := 5.6
-const EARSHOT := 4.4
 const REACH := 2.4                 ## how near a counter Talk works
-const OVERHEARD := 4               ## lines a stall shouts before it is beaten; the rest after
 const FOR_MORTLAKE := 5            ## stalls to beat before she'll look at him
 const PRICE := 8                   ## pebbles
 const WATER := Color(0.33, 0.47, 0.52)
@@ -35,35 +35,50 @@ const LOOKS := {
 	"mortlake": [["teeterlow", "", 2.4, 1.0, 0.0, 0.55]],
 }
 const SHOPPERS := [["newt", 5.0], ["goat", 19.5], ["beetle", 33.5], ["mouse_child", 41.5]]
-const LAUGHS := ["HA!", "OOH!", "OH!", "HAAA!"]
+const LAUGHS := ["", "heh.", "HA!", "HAAAA!"]   ## by how good it was
+const NICE := "(say something nice instead)"
+## Dolores's lesson: what she says about herself, then for each part its conversation, the insult so far, the bits to pick from, and the
+## conversation each bit leads to ("" is the right one).
+const LESSON_SAYS := "I look WONDERFUL today."
+const LESSON := [
+	["lesson_look", "", ["You smell like ...", "You look like ...", "You look LOVELY"], ["lesson_look_smell", "", "lesson_look_nice"]],
+	["lesson_like", "You look like", ["someone's sat on a goose ...", "a very nice lady", "you were put together in the dark ..."],
+			["lesson_like_goose", "lesson_like_nice", ""]],
+	["lesson_land", "You look like you were put together in the dark", ["by two people who weren't speaking", "and it wants its things back",
+			"and I'm SO sorry"], ["", "lesson_land_things", "lesson_land_sorry"]],
+]
+const LESSON_SAID := "You look like you were put together in the dark by two people who weren't speaking."
 
 var stalls: Array[Dictionary] = []      ## the bank's, with `x`, `bodies`, `boat`, `beaten`, `met`, `price`
-var owned: Array[String] = []
 var round_now: InsultRound
-var boast_now := {}
+var cue_now := {}
+var worst := ""                         ## the worst thing he has said, for Firefly to bring up
+var offered: Array[String] = []         ## the ids behind the rows showing
 var met := false                        ## Dolores has told him the custom
 var gulled := false
 var finished_her := false
-## Tests: words are looked up but not shown, and `answer` picks instead of the player: (round, boast, offered) -> id, "" for something nice.
+## Tests: words are looked up but not shown, and `answer` picks instead of the player: (round, cue, slot, offered) -> id, "" for something
+## nice. `slot` is look, like or land.
 var quick := false
 var answer := Callable()
 
 var _busy := false
 var _with := -1                         ## the stall he is up against
 var _near := -1
-var _heard_in := 1.2
-var _shout_left := 0.0
-var _shout_from := -1
-var _shout_box: PanelContainer
-var _shout_text: Label
+var _bubble_left := 0.0
+var _bubble_over := Vector3.ZERO
+var _bubble_box: PanelContainer
+var _bubble_text: Label
+var _had_own := false
+var _worst_laughs := 2
 var _firefly: Firefly3D
 var _shore: KitCreature
+var _shoppers: Array[KitCreature] = []
 var _eye := Vector3.ZERO
 var _look := Vector3.ZERO
 var _fov := 42.0
 var _stand := Vector3.ZERO              ## where he goes while he is at it
 var _picker: InsultPicker
-var _said_before := 0
 var _bot_to := INF                      ## the picture run: walk here
 
 
@@ -82,20 +97,19 @@ func _build() -> void:
 	for s: Array in SHOPPERS:
 		var kc := _creature(s[0], "", 1.0, Vector3(s[1], DECK, 2.7), 2.6, func(c: KitCreature) -> void: c.walking = true)
 		kc.play_clip("idle")
+		_shoppers.append(kc)
 	_shore = _creature("hedgehog", "", 1.0, Vector3(SHORE_X, DECK, 0.6), 0.9, func(c: KitCreature) -> void: c.walking = true)
 	_shore.play_clip("idle")
 	_firefly = Firefly3D.new()
 	add_child(_firefly)
 	_firefly.glow = FireflyFollower.GLOW_DIM
-	_build_shout()
+	_build_bubble()
 	pip_at = Vector3(-4.6, DECK, 1.6)
 	pip_yaw = PI * 0.5
-	for id: String in bank.lines:
-		if bank.lines[id].at == "start":
-			owned.append(id)
-	if GameState.get_flag(TRY_MORTLAKE):
-		_ready_for_mortlake()
-		GameState.clear_flag(TRY_MORTLAKE)   # for this visit only
+	for flag: String in [TRY_OWN, TRY_MORTLAKE]:
+		if GameState.get_flag(flag):
+			_start_late(flag == TRY_MORTLAKE)
+			GameState.clear_flag(flag)   # for this visit only
 	_murmur_level = 0.3
 	_aim_camera(1.0)
 	_refresh()
@@ -158,39 +172,37 @@ func _build_stall(s: Dictionary, i: int) -> void:
 		(s.bodies as Array[KitCreature]).append(kc)
 	if s.id == "perpetua":   # a terrapin, if you squint
 		var shell := SphereMesh.new()
-		shell.radius = 0.42
-		shell.height = 0.8
+		shell.radius = 0.3
+		shell.height = 0.56
 		_part(s.bodies[0], shell, Vector3(0, 0.5, -0.36), _flat(Color(0.42, 0.44, 0.36)))
 	stalls.append(s)
 
 
-func _build_shout() -> void:
-	_shout_box = PanelContainer.new()
+func _build_bubble() -> void:
+	_bubble_box = PanelContainer.new()
 	var plate := StyleBoxFlat.new()
 	plate.bg_color = Color(0.06, 0.05, 0.1, 0.8)
 	plate.set_corner_radius_all(22)
 	plate.set_content_margin_all(18)
-	_shout_box.add_theme_stylebox_override("panel", plate)
-	_shout_text = UIStyle.menu_font_on(Label.new())
-	_shout_text.add_theme_font_size_override("font_size", 36)
-	_shout_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_shout_text.custom_minimum_size.x = 720
-	_shout_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_shout_box.add_child(_shout_text)
-	_shout_box.visible = false
-	_hud_layer.add_child(_shout_box)
+	_bubble_box.add_theme_stylebox_override("panel", plate)
+	_bubble_text = UIStyle.menu_font_on(Label.new())
+	_bubble_text.add_theme_font_size_override("font_size", 36)
+	_bubble_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bubble_text.custom_minimum_size.x = 720
+	_bubble_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bubble_box.add_child(_bubble_text)
+	_bubble_box.visible = false
+	_hud_layer.add_child(_bubble_box)
 
 
-## Everybody but the heron beaten, for looking at the end of it.
-func _ready_for_mortlake() -> void:
+## For looking at the later parts: the lesson done, and everybody but the heron beaten if it's her he has come to see.
+func _start_late(all: bool) -> void:
 	met = true
 	for s in stalls:
-		s.met = true
-		s.beaten = s.id != "mortlake"
-	for id: String in InsultRound.bank().lines:
-		if not owned.has(id):
-			owned.append(id)
-	pip_at.x = HERON_X - 6.5
+		s.beaten = s.id == "dolores" or (all and s.id != "mortlake")
+		s.met = s.beaten
+	_had_own = all
+	pip_at.x = HERON_X - 6.5 if all else float(stalls[1].x) - 3.5
 
 
 ## Nothing leads here but the review list and the debug menu, so the pause menu is the way out.
@@ -214,33 +226,6 @@ func stage_name() -> String:
 	return ["cautious", "warm", "brilliant"][stage()]
 
 
-func learn(id: String) -> bool:
-	if owned.has(id):
-		return false
-	owned.append(id)
-	return true
-
-
-## The lines Mortlake needs that he hasn't got.
-func missing() -> Array[String]:
-	var out: Array[String] = []
-	for b: Dictionary in stalls[-1].boasts:
-		if not owned.has(b.win):
-			out.append(b.win)
-	return out
-
-
-## The next line he'd overhear by a stall, "" when it has no more for him.
-func next_shout(i: int) -> String:
-	if i < 0 or stalls[i].id == "mortlake":
-		return ""
-	var all := InsultRound.heard_at(stalls[i].id)
-	for id in (all if stalls[i].beaten else all.slice(0, OVERHEARD)):
-		if not owned.has(id):
-			return id
-	return ""
-
-
 # --- Walking about --------------------------------------------------------------------------------------------------------------
 
 func _talk() -> void:
@@ -253,6 +238,7 @@ func _talk() -> void:
 			_say("")
 		"playing":
 			if _busy:
+				_bubble_left = 0.0   # on with it
 				return
 			if _near >= 0:
 				duel(_near)
@@ -277,9 +263,8 @@ func _words() -> String:
 	match _state:
 		"idle":
 			return ("In this market an insult is a compliment. Being nice puts the price up.\n"
-					+ "They say something about themselves. Pick the insult that answers it: all of them are good, but only one fits.\n"
-					+ "Pip only knows what he's heard, so stand by the boats and listen.\n"
-					+ "Move with %s. %s: talk, and say it. Beat a few, then try the far end.\n%s: start%s") \
+					+ "You build Pip's insults, a bit at a time. The good ones get laughs. The bad ones are your fault.\n"
+					+ "Move with %s. %s: talk, and pick.\n%s: start%s") \
 					% ["the left stick" if _pad else "the arrows or WASD", _button(&"talk"), _button(&"talk"), _leave_words()]
 		"won":
 			return "Mortlake is beaten, and the whole market is rude to her every morning. She's very happy.\n%s: carry on%s" % [_button(&"talk"), _leave_words()]
@@ -317,11 +302,12 @@ func _step(delta: float) -> void:
 	pip_at.y = DECK
 	if _with < 0:
 		pip_tall = move_toward(pip_tall, 1.0, delta)
+	for kc in _shoppers:
+		kc.visible = _with < 0   # the camera comes round to where they stand
 	_firefly.position = _firefly.position.lerp(pip_at + Vector3(-0.75, 1.55 + sin(_clock * 2.1) * 0.08, 0.35), 1.0 - exp(-4.0 * delta))
 	if _state == "playing" and not _busy:
 		_look_for_near()
-		_listen(delta)
-	_show_shout(delta)
+	_show_bubble(delta)
 	_aim_camera(1.0 - exp(-3.2 * delta))
 
 
@@ -337,54 +323,39 @@ func _look_for_near() -> void:
 		duel(0)
 
 
-## Standing by a boat he hears what it shouts across the water, one after another.
-func _listen(delta: float) -> void:
-	_heard_in -= delta
-	if _heard_in > 0.0 or not met:
+## Something said over somebody's head, which goes by itself; talk hurries it along. For what would be a slog a box at a time.
+func _aloud(speaker: String, words: String, over: Vector3) -> void:
+	if quick:
+		await get_tree().process_frame
 		return
-	for i in stalls.size():
-		if absf(stalls[i].x - pip_at.x) > EARSHOT:
-			continue
-		var id := next_shout(i)
-		if id != "":
-			_shout(i, id)
+	_bubble_text.text = words
+	_bubble_over = over
+	_bubble_left = 0.9 + words.length() * 0.035
+	if Babble.has_voice(speaker):
+		_voice.say(speaker, words)
+	while _bubble_left > 0.0:
+		await get_tree().process_frame
+		if not is_inside_tree():
 			return
 
 
-func _shout(i: int, id: String) -> void:
-	learn(id)
-	var t := InsultRound.text_of(id)
-	_shout_text.text = "\"%s\"" % t
-	_shout_from = i
-	_shout_left = 1.8 + t.length() * 0.035
-	_heard_in = _shout_left + 0.5
-	_act(stalls[i].bodies[0], "wave_help")
-	_say_aloud(stalls[i].who, t)
-	_popup_flat("Firefly keeps that one", Vector2(960, 930), GOLD, 1.8)
+func _show_bubble(delta: float) -> void:
+	_bubble_left -= delta
+	_bubble_box.visible = _bubble_left > 0.0
+	if _bubble_box.visible:
+		_bubble_box.reset_size()
+		var at := on_screen(_bubble_over) if _bubble_over != Vector3.INF else Vector2(960, 1000)
+		var room := SIZE - _bubble_box.size - Vector2(30, 30)
+		_bubble_box.position = (at - Vector2(_bubble_box.size.x * 0.5, _bubble_box.size.y)).clamp(Vector2(30, 30), room)
 
 
-func _say_aloud(speaker: String, words: String) -> void:
-	if Babble.has_voice(speaker) and not quick:
-		_voice.say(speaker, words)
-
-
-func _show_shout(delta: float) -> void:
-	_shout_left -= delta
-	var on := _shout_left > 0.0 and not _busy
-	if _shout_from >= 0 and _shout_left <= 0.0:
-		_act(stalls[_shout_from].bodies[0], "idle")
-		_shout_from = -1
-	_shout_box.visible = on
-	if on:
-		_shout_box.reset_size()
-		var at := on_screen(_over(_shout_from))
-		var room := SIZE - _shout_box.size - Vector2(30, 30)
-		_shout_box.position = (at - Vector2(_shout_box.size.x * 0.5, _shout_box.size.y)).clamp(Vector2(30, 30), room)
-
-
-## Over a stallholder's sign, so the shout doesn't sit on it.
+## Over a stallholder's sign. Pip's own go along the bottom, where the player has just been building them.
 func _over(i: int) -> Vector3:
 	return Vector3(stalls[i].x, 3.55, BOAT_Z)
+
+
+func _over_pip() -> Vector3:
+	return Vector3.INF
 
 
 func _at_the_shore() -> void:
@@ -399,7 +370,6 @@ func _at_the_shore() -> void:
 func _free() -> void:
 	_busy = false
 	_with = -1
-	_heard_in = 0.8
 	_refresh()
 
 
@@ -501,7 +471,6 @@ func duel(i: int) -> void:
 	var s := stalls[i]
 	var heron: bool = s.id == "mortlake"
 	_busy = true
-	_shout_left = 0.0
 	_refresh()
 	if heron and s.beaten:
 		_with = i
@@ -515,34 +484,24 @@ func duel(i: int) -> void:
 		pip_at.x = HERON_X - REACH - 0.6
 		_free()
 		return
-	if heron and not missing().is_empty():
-		var at: String = InsultRound.bank().lines[missing()[0]].at
-		for o in stalls:
-			if o.id == at:
-				await _chat("mortlake_missing", {"stall": o.name})
-		_send_back()
-		return
 	_with = i
-	var opening := ""
-	await _wait(0.8)
+	await _wait(0.6)
 	if not met:
-		met = true
-		_act_all(i, "talk_big")
-		await _chat("intro")
-		learn("boat")
-		opening = "boat"
-	elif not s.met and not lines_first(s).is_empty():
+		await _lesson(i)
+		return
+	if not s.met and not lines_first(s).is_empty():
 		await _show_lines(lines_first(s))
 	s.met = true
-	if not s.beaten:
-		s.price = PRICE
-	round_now = InsultRound.new(s, owned, _rng, opening)
-	_said_before = 0
+	s.price = PRICE
+	round_now = InsultRound.new(s, _rng)
+	if not heron:
+		var madam: bool = stage() == 2 and s.id in ["dolores", "perpetua", "griselda"]
+		await _say_lines(lines_of("brilliant_before_madam") if madam else lines_of("%s_before" % stage_name(), {}, beaten()), i)
 	while not round_now.won() and not round_now.lost():
-		boast_now = round_now.next()
-		if boast_now.is_empty():
-			break
+		cue_now = round_now.next()
 		await _exchange(i)
+		if not is_inside_tree():
+			return
 	if round_now.lost():
 		await _lose(i)
 	elif heron:
@@ -552,6 +511,40 @@ func duel(i: int) -> void:
 	round_now = null
 
 
+## The custom, and then the one lesson there is. He can't fail it, only be told off.
+func _lesson(i: int) -> void:
+	var s := stalls[i]
+	met = true
+	s.met = true
+	_act_all(i, "talk_big")
+	await _chat("intro")
+	for part: Array in LESSON:
+		await _chat(part[0])
+		for told: String in part[3]:
+			if quick and told != "":
+				await _chat(told)
+		while not quick:
+			_open_picker(s, [LESSON_SAYS])
+			var bits: Array[String] = []
+			bits.assign(part[2])
+			var row: int = await _picker.choose(part[1], bits)
+			_picker.queue_free()
+			if part[3][row] == "":
+				_play(preload("res://assets/audio/pokes/ting.ogg"), 1.0, -6.0)
+				break
+			_act_all(i, "headache")
+			await _chat(part[3][row])
+	await _aloud("Pip", LESSON_SAID, _over_pip())
+	_laugh(i, 3)
+	await _chat("lesson_right")
+	_act_all(i, "victory")
+	await _chat("dolores_win")
+	await _chat("lesson_done")
+	s.beaten = true
+	_act_all(i, "idle")
+	_free()
+
+
 func lines_first(s: Dictionary) -> Array[Dictionary]:
 	return lines_of("%s_first" % s.id) if s.id == "haddows" else ([lines_of("mortlake_start")[0], lines_of("mortlake_start")[1]] as Array[Dictionary] if s.id == "mortlake" else [] as Array[Dictionary])
 
@@ -559,68 +552,112 @@ func lines_first(s: Dictionary) -> Array[Dictionary]:
 func _exchange(i: int) -> void:
 	var s := stalls[i]
 	var heron: bool = s.id == "mortlake"
-	_boast_clip(i, String(boast_now.get("does", "talk_big")))
-	var offered := round_now.offer(boast_now)
-	var id := await _pick(s, offered)
-	if id == "":
+	_boast_clip(i, String(cue_now.get("does", "talk_big")))
+	var built := await _build_insult(s)
+	if built.is_empty():
 		s.price += 4
-		round_now.be_polite(boast_now)
+		round_now.be_polite()
 		_act_all(i, "headache")
 		await _chat("%s_polite" % s.id)
 		return
-	var says := InsultRound.text_of(id, s)
-	var out: Array[Dictionary] = []
-	if not heron and (_said_before == 0 or (stage() == 0 and _said_before == 1)):
-		out.append_array(_before(s))
-	_said_before += 1
-	out.append({"speaker": "Pip", "expression": ["worried", "happy", "cheeky"][stage()], "mood": "", "text": says, "choices": []})
-	await _show_lines(out)
-	var came := round_now.say(boast_now, id)
-	if came == "win":
-		await _landed(i, id)
-		return
-	var fill := {"who": s.who}
+	var words := round_now.said(built[0], built[1], built[2])
+	await _aloud("Pip", words, _over_pip())
+	var was := round_now.laughs
+	var came := round_now.judge(cue_now, built[0], built[1], built[2])
+	var n: int = came.laughs
+	s.price = maxi(1, s.price - n)
+	_laugh(i, n)
+	await _wait(0.5)
+	var new_worst: bool = n < _worst_laughs
+	if new_worst:
+		worst = words
+		_worst_laughs = n
 	if heron:
-		_act_all(i, "idle")
-		if not round_now.lost():
+		if n <= InsultRound.DUD and not round_now.lost():
 			await _chat("mortlake_slip")
-		return
-	_act_all(i, "headache" if came == "one" else "agree")
-	match came:
-		"taught":
-			await _chat("taught", {"who": s.who, "line": InsultRound.text_of(boast_now.win, s)})
-		"heard":
-			await _chat("miss_heard", fill)
-		"spare":
-			await _chat("miss_spare", fill)
-		"one":
-			await _chat("haddows_one")
-		"not_said":
-			await _chat("miss_not_said", fill)
-		_:
-			await _chat("miss_not_me", fill)
+		for at: int in [3, 6, 9]:
+			if was < at and round_now.laughs >= at:
+				if at == 6:
+					_act_all(0, "sit")
+				await _chat("mortlake_%d" % at)
+	elif n < 3:
+		await _bad(i, built, came)
+		if new_worst:
+			await _say_lines(lines_of("worst_kept"), i)
+	elif not _had_own:
+		_had_own = true
+		await _chat("own_first")
+	elif was == 0 and stage() < 2:
+		await _say_lines(lines_of("%s_after" % stage_name(), {}, beaten()), i)
 
 
-func _pick(s: Dictionary, offered: Array[String]) -> String:
-	if answer.is_valid():
-		await get_tree().process_frame
-		return answer.call(round_now, boast_now, offered)
+## What the stallholder makes of one that wasn't right: about the first bit that went wrong.
+func _bad(i: int, built: Array[String], came: Dictionary) -> void:
+	var id := "bad_all"
+	if came.laughs > 0:
+		id = "bad_look" if not came.look else ("bad_like" if not came.like else "bad_land")
+	_act_all(i, "headache" if came.laughs <= InsultRound.DUD else "agree")
+	var fill := {"who": stalls[i].who, "thing": InsultRound.bank().pictures[built[1]].thing, "doing": String(cue_now.about).to_upper()}
+	await _say_lines(lines_of(id, fill, _rng.randi_range(0, 2)), i)
+
+
+## Lines said over heads rather than in the box.
+func _say_lines(lines: Array[Dictionary], i: int) -> void:
+	for l in lines:
+		var over := _over(i)
+		if l.speaker == "Pip":
+			over = _over_pip()
+		elif l.speaker == "Firefly":
+			over = _firefly.position + Vector3(0, 0.4, 0)
+		await _aloud(l.speaker, l.text, over)
+
+
+func _open_picker(s: Dictionary, says: Array) -> void:
 	_picker = InsultPicker.new()
 	_picker.who = s.name
-	_picker.says = boast_now.says if boast_now.says is Array else [boast_now.says]
+	_picker.says = says
 	_picker.speakers = [s.who, s.get("who2", s.who)]
-	_picker.ids = offered
-	for id in offered:
-		_picker.texts.append(InsultRound.text_of(id, s))
 	add_child(_picker)
-	return await _picker.picked
 
 
-## What he says to himself first, by how far he has come.
-func _before(s: Dictionary) -> Array[Dictionary]:
-	if stage() == 2 and s.id in ["dolores", "perpetua", "griselda"]:
-		return lines_of("brilliant_before_madam")
-	return lines_of("%s_before" % stage_name(), {}, _said_before)
+## The three bits he picked, [] for something nice.
+func _build_insult(s: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if not answer.is_valid():
+		_open_picker(s, cue_now.says if cue_now.says is Array else [cue_now.says])
+	for slot: String in ["look", "like", "land"]:
+		var rows: Array[String] = []
+		var so_far := ""
+		match slot:
+			"look":
+				offered = round_now.openings(cue_now)
+				for id in offered:
+					rows.append(round_now.opening_text(id) + " ...")
+				rows.append(NICE)
+			"like":
+				offered = round_now.pictures(out[0])
+				so_far = round_now.opening_text(out[0])
+				for id in offered:
+					rows.append(InsultRound.picture_text(id) + " ...")
+			"land":
+				offered = round_now.tails(out[1])
+				so_far = "%s %s" % [round_now.opening_text(out[0]), InsultRound.picture_text(out[1])]
+				for id in offered:
+					rows.append(InsultRound.tail_text(id))
+		var got := ""
+		if answer.is_valid():
+			await get_tree().process_frame
+			got = answer.call(round_now, cue_now, slot, offered)
+		else:
+			var row: int = await _picker.choose(so_far, rows)
+			got = offered[row] if row < offered.size() else ""
+		if got == "":
+			out.clear()
+			break
+		out.append(got)
+	if is_instance_valid(_picker):
+		_picker.queue_free()
+	return out
 
 
 func _boast_clip(i: int, does: String) -> void:
@@ -634,47 +671,56 @@ func _boast_clip(i: int, does: String) -> void:
 		tw.tween_property(kc, "position:y", up, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-func _landed(i: int, id: String) -> void:
-	var s := stalls[i]
-	var heron: bool = s.id == "mortlake"
-	s.price = maxi(1, s.price - 2)
-	if heron:
-		_murmur_level = 0.0
-		_shockwave(pip_at + Vector3(0, 0.1, 0), GOLD, 3.0)
-	else:
-		_act_all(i, "cheer")
-		_popup(LAUGHS[_rng.randi() % LAUGHS.size()], _over(i), GOLD, 1.3)
-		_burst(_over(i), GOLD, 18, 3.0)
-		_play(preload("res://assets/audio/pokes/ting.ogg"), 0.9 + 0.15 * round_now.points, -6.0)
-	if id == "gulls" and not gulled:
-		_gull(i)
-	await _wait(0.9)
-	if heron:
-		if round_now.points in [1, 3, 5]:
-			if round_now.points == 3:
-				_act_all(0, "sit")
-			await _chat("mortlake_%d" % round_now.points)
+## How it went down, 0 to 3.
+func _laugh(i: int, n: int) -> void:
+	if n <= InsultRound.DUD:
+		_play(preload("res://assets/audio/pokes/pop.ogg"), 0.5, -8.0)
 		return
-	if stage() == 0 and round_now.points < round_now.need:
-		await _show_lines(lines_of("cautious_after", {}, round_now.points - 1))
-	elif stage() == 1 and round_now.points == 1:
-		await _show_lines(lines_of("warm_after", {}, beaten()))
-	elif stage() > 0 and round_now.points == 2 and s.id in ["dolores", "florian"]:
-		await _chat("%s_more" % s.id)
+	if stalls[i].id == "mortlake":
+		_murmur_level = 0.0
+		_shockwave(pip_at + Vector3(0, 0.1, 0), GOLD, 1.0 + n)
+		return
+	_act_all(i, "cheer" if n == 3 else "agree")
+	_popup(LAUGHS[n], _over(i), GOLD, 1.3)
+	_burst(_over(i), GOLD, 6 * n, 3.0)
+	_play(preload("res://assets/audio/pokes/ting.ogg"), 0.7 + 0.2 * n, -6.0)
+
+
+## They have given in, and he can't stop: they say things, and he has answered before anybody picks anything. These are the lines the user
+## has passed whole. One when he's cautious, three by the end.
+func _off_on_one(i: int, many: int) -> void:
+	var s := stalls[i]
+	var k := 0
+	for b in round_now.run_of(many):
+		var says: Array = b.says if b.says is Array else [b.says]
+		_act_all(i, "talk_big")
+		for n in says.size():
+			await _aloud(s.who if n == 0 else s.get("who2", s.who), says[n], _over(i))
+		await _aloud("Pip", b.reply, _over_pip())
+		if s.id == "mortlake":
+			_shockwave(pip_at + Vector3(0, 0.1, 0), GOLD, 3.0 + k)
+		else:
+			_act_all(i, "cheer")
+			_popup(LAUGHS[3], _over(i), GOLD, 1.0)
+			_burst(_over(i), GOLD, 18 + 8 * k, 3.0 + k)
+		_play(preload("res://assets/audio/pokes/ting.ogg"), 1.3 + 0.2 * k, -6.0)
+		k += 1
+		if b.get("gull", false) and not gulled:
+			_gull(i)
+		await _wait(0.5)
+	if s.id in ["dolores", "florian"]:
+		await _say_lines(lines_of("%s_more" % s.id), i)
 
 
 func _win(i: int) -> void:
 	var s := stalls[i]
 	var was := stage_name()
 	var first_time: bool = not s.beaten
+	await _off_on_one(i, stage() + 1)
 	s.beaten = true
 	_act_all(i, "victory")
 	await _chat("%s_win" % s.id)
 	if first_time:
-		for id in InsultRound.heard_at(s.id):
-			if learn(id):
-				await _chat("win_gift", {"who": s.who, "line": InsultRound.text_of(id)})
-				break
 		await _chat("%s_win" % was)
 		if stage_name() != was:   # she has noticed the change in him
 			await _chat("%s_firefly" % stage_name())
@@ -691,9 +737,6 @@ func _lose(i: int) -> void:
 		_murmur_level = 0.3
 		_send_back()
 		return
-	var right := round_now.fit(boast_now)
-	if right != "":
-		await _chat("lose_tell", {"who": s.who, "line": InsultRound.text_of(right, s)})
 	if stage() > 0:
 		await _chat("%s_lose" % stage_name())
 	_act_all(i, "idle")
@@ -708,23 +751,21 @@ func _send_back() -> void:
 
 
 func _beat_mortlake(i: int) -> void:
+	await _off_on_one(i, 3)
 	await _chat("mortlake_last")
 	var last: Array = stalls[i]["last"]
 	var k := 0
 	if not answer.is_valid():
-		_picker = InsultPicker.new()
-		_picker.who = stalls[i].name
-		_picker.says = ["Not one of them has ever told me I was ugly."]
-		_picker.speakers = ["nobody at all"]   # she has said it already
-		_picker.nice = ""
-		for n in last.size():
-			_picker.ids.append(str(n))
-			_picker.texts.append(last[n])
-		add_child(_picker)
-		k = int(await _picker.picked)
+		_open_picker({"name": stalls[i].name, "who": "nobody at all"}, ["Not one of them has ever told me I was ugly."])   # she has said it already
+		var rows: Array[String] = []
+		rows.assign(last)
+		k = await _picker.choose("", rows)
+		_picker.queue_free()
 	await _show_lines([{"speaker": "Pip", "expression": "cheeky", "mood": "", "text": last[k], "choices": []}] as Array[Dictionary])
 	await _wait(2.6)
 	await _chat("mortlake_end")
+	if worst != "":
+		await _chat("worst_back", {"line": worst})
 	stalls[i].beaten = true
 	finished_her = true
 	GameState.set_flag(_done_flag)
@@ -781,9 +822,8 @@ func _draw_hud() -> void:
 	if _state != "playing":
 		return
 	if _with < 0:
-		_draw_plate(Rect2(26, 24, 420, 122))
-		_draw_left("Firefly's list: %s" % _count(owned.size(), "insult"), Vector2(48, 74), 38)
-		_draw_left("Beaten: %d of 7" % stalls.slice(0, -1).filter(func(s: Dictionary) -> bool: return s.beaten).size(), Vector2(48, 124), 38)
+		_draw_plate(Rect2(26, 24, 420, 72))
+		_draw_left("Beaten: %d of 7" % stalls.slice(0, -1).filter(func(s: Dictionary) -> bool: return s.beaten).size(), Vector2(48, 74), 38)
 		for i in stalls.size():
 			if stalls[i].beaten:
 				_draw_words("beaten", on_screen(_over(i)), 34, GOLD)
@@ -794,9 +834,9 @@ func _draw_hud() -> void:
 	_draw_plate(Rect2(26, 24, 660, 206))
 	_draw_left(s.name, Vector2(48, 78), 46)
 	for k in round_now.need:
-		_draw_face(Vector2(72 + k * 62, 130), k < round_now.points)
+		_draw_face(Vector2(72 + k * 62, 130), k < round_now.laughs)
 	for k in round_now.strikes:
-		var on := k < round_now.misses
+		var on := k < round_now.duds
 		_draw_left("x", Vector2(54 + k * 40, 212), 46, Color(1.0, 0.45, 0.4) if on else Color(1, 1, 1, 0.35))
 	if s.id != "mortlake":
 		_draw_left("Price: %s" % _count(s.price, "pebble"), Vector2(200, 208), 38, GOLD)
@@ -819,53 +859,75 @@ func _shots(dir: String) -> void:
 	await get_tree().create_timer(1.6).timeout
 	await _snap(dir, "0_card")
 	_talk()
-	met = true
-	stalls[0].met = true
-	learn("boat")
-	for n in stalls.size():
+	_start_late(false)
+	for n: int in [0, 2, 7]:
 		pip_at.x = stalls[n].x - 1.0
-		await get_tree().create_timer(1.6 if n == 0 else 0.5).timeout
+		await get_tree().create_timer(1.6).timeout
 		await _snap(dir, "1_walk_%d" % n)
-	for id: String in InsultRound.bank().lines:
-		learn(id)
-	# One boast at each stage, and what comes after it.
-	var plan := [[0, 0, "win"], [4, 0, "miss"], [5, 3, "win"], [6, 6, "win"], [7, 7, "win"]]
-	for p: Array in plan:
+	# One insult at each stage, good or bad, and what comes after it.
+	for p: Array in [[1, 1, true], [4, 3, false], [5, 5, true], [7, 7, true]]:
 		for k in stalls.size():
 			stalls[k].beaten = k < p[1]
 			stalls[k].met = true
 		pip_at = Vector3(stalls[p[0]].x - 1.0, DECK, 1.6)
 		duel(p[0])
-		await _until_picker()
-		if not is_inside_tree():
-			return
-		await get_tree().create_timer(1.0).timeout
-		await _snap(dir, "2_%s_pick" % stalls[p[0]].id)
-		var right := round_now.fit(boast_now)
-		var row := _picker.ids.find(right)
-		_picker.pick(row if p[2] == "win" else (row + 1) % 4)
-		await get_tree().create_timer(1.2).timeout
+		var built: Array[String] = []
+		for slot: String in ["look", "like", "land"]:
+			await _until_picker()
+			if not is_inside_tree():
+				return
+			await get_tree().create_timer(1.3 if slot == "look" else 0.3).timeout
+			await _snap(dir, "2_%s_%s" % [stalls[p[0]].id, slot])
+			var row := 0
+			for k in offered.size():
+				if _right(slot, offered[k], built) == p[2]:
+					row = k
+			built.append(offered[row])
+			_picker.pick(row)
+		await get_tree().create_timer(0.6).timeout
 		await _snap(dir, "3_%s_said" % stalls[p[0]].id)
-		get_tree().call_group(&"dialogue_box", "queue_free")   # the round is left hanging: only the pictures are wanted
-		round_now = null
-		_free()
-		await get_tree().create_timer(0.3).timeout
-	_gull(6)
-	pip_at.x = stalls[6].x
-	await get_tree().create_timer(1.15).timeout
-	await _snap(dir, "4_gull")
+		_bubble_left = 0.0
+		await get_tree().create_timer(0.9).timeout
+		await _snap(dir, "4_%s_after" % stalls[p[0]].id)
+		if p[0] == 7:
+			break
+		answer = func(now: InsultRound, _c: Dictionary, _s: String, ids: Array[String]) -> String:   # the rest of it, in a hurry
+			now.laughs = now.need
+			return ids[0]
+		while _busy:
+			_hurry()
+			if is_instance_valid(_picker) and _picker._asking:
+				_picker.pick(0)
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+		answer = Callable()
 	get_tree().quit()
 
 
+func _right(slot: String, id: String, built: Array[String]) -> bool:
+	match slot:
+		"look":
+			return id == cue_now.about
+		"like":
+			return (InsultRound.bank().pictures[id].suits as Array).has(built[0])
+	return InsultRound.bank().pictures[built[1]].tail == id
+
+
+func _hurry() -> void:
+	_bubble_left = 0.0
+	for b in get_tree().get_nodes_in_group(&"dialogue_box"):
+		if b is DialogueBox and not b.is_queued_for_deletion():
+			(b as DialogueBox).finished.emit()
+			b.queue_free()
+
+
 func _until_picker() -> void:
-	while not is_instance_valid(_picker) or not _picker.is_inside_tree() or _picker.is_queued_for_deletion():
+	while not is_instance_valid(_picker) or not _picker._asking:
+		_hurry()
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return
-		for b in get_tree().get_nodes_in_group(&"dialogue_box"):
-			if b is DialogueBox:
-				(b as DialogueBox).finished.emit()
-				b.queue_free()
 
 
 func _snap(dir: String, title: String) -> void:

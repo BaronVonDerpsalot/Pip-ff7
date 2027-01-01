@@ -1,6 +1,6 @@
 extends SmokeTest
-## The Floating Market's insult game (THE-428): the bank holds together, a round is worth what the plan says, and somebody who listens can
-## beat all seven stalls and Mortlake, while somebody who doesn't gets nowhere.
+## The Floating Market's insult game (THE-428): the bits fit together any way round, a good insult is worth more than a bad one, and
+## somebody who has understood Dolores can beat all seven stalls and Mortlake, while somebody who guesses mostly can't.
 
 const SCENE := "res://scenes/grey/insult_market.tscn"
 
@@ -9,7 +9,9 @@ var _game: InsultMarket
 var _rng := RandomNumberGenerator.new()
 
 
-func _open() -> void:
+func _open(flag := "") -> void:
+	if flag != "":
+		GameState.set_flag(flag)
 	_arena = (load(SCENE) as PackedScene).instantiate()
 	add_child(_arena)
 	_game = _arena.game as InsultMarket
@@ -22,129 +24,135 @@ func _close() -> void:
 	_arena.queue_free()
 	await frames(2)
 	GameState.clear_flag("insult_market_done")
-	GameState.clear_flag(InsultMarket.TRY_MORTLAKE)
+
+
+func _right(about: String, slot: String, ids: Array[String], built: Array[String]) -> String:
+	var b := InsultRound.bank()
+	for id in ids:
+		if slot == "look" and id == about or slot == "like" and (b.pictures[id].suits as Array).has(built[0]) \
+				or slot == "land" and b.pictures[built[1]].tail == id:
+			return id
+	return ""
 
 
 func test_bank() -> void:
-	var bank := InsultRound.bank()
-	var lines: Dictionary = bank.lines
-	var places: Array = (bank.stalls as Array).map(func(s: Dictionary) -> String: return s.id)
-	check(places.size() == 8 and places[-1] == "mortlake", "seven stalls, then Mortlake: %s" % [places])
-	var answered := {}
-	for s: Dictionary in bank.stalls:
-		for b: Dictionary in s.boasts:
-			answered[b.win] = true
-			for id: String in InsultRound.answers(b) + (b.get("never", []) as Array):
-				check(lines.has(id), "%s: no line called %s" % [s.id, id])
-			for id: String in b.get("never", []):
-				check(not InsultRound.answers(b).has(id), "%s: %s is both right and never offered" % [s.id, id])
-	for id: String in lines:
-		check(lines[id].by == "" or answered.has(id), "%s answers nothing" % id)
-		check(lines[id].at in places + ["start", ""], "%s is heard nowhere: %s" % [id, lines[id].at])
+	var b := InsultRound.bank()
+	check((b.stalls as Array).size() == 8 and b.stalls[-1].id == "mortlake", "seven stalls, then Mortlake")
+	for id: String in b.pictures:
+		var p: Dictionary = b.pictures[id]
+		check(b.tails.has(p.tail), "%s has no ending" % id)
+		for o: String in p.suits:
+			check(b.openings.has(o), "%s suits no such opening: %s" % [id, o])
+	for id: String in b.tails:
+		for p: String in b.tails[id].also:
+			check(b.pictures.has(p), "%s ends no such picture: %s" % [id, p])
+	for s: Dictionary in b.stalls:
+		var about := {}
+		for c: Dictionary in s.cues:
+			about[c.about] = true
+			check(b.openings.has(c.about), "%s talks about no such thing: %s" % [s.id, c.about])
+		check(about.size() >= 3, "%s needs three things to talk about, for three openings" % s.id)
+		check((s.run as Array).size() >= 3, "%s needs three for Pip to go off on" % s.id)
 
 
-func _round(stall: int, owned: Array[String]) -> InsultRound:
-	return InsultRound.new(InsultRound.bank().stalls[stall], owned, _rng)
+func test_bits() -> void:
+	for n in 40:
+		for s: Dictionary in InsultRound.bank().stalls:
+			var r := InsultRound.new(s, _rng)
+			var insults := 0
+			while not r.won():
+				var cue := r.next()
+				var built: Array[String] = []
+				for slot: String in ["look", "like", "land"]:
+					var ids: Array[String] = r.openings(cue) if slot == "look" else (r.pictures(built[0]) if slot == "like" else r.tails(built[1]))
+					check(ids.size() == 3, "three to pick from, not %s" % [ids])
+					var right := _right(cue.about, slot, ids, built)
+					check(right != "", "%s: nothing right among %s" % [s.id, ids])
+					built.append(right)
+				check(r.judge(cue, built[0], built[1], built[2]).laughs == 3, "three laughs")
+				insults += 1
+			check(insults == (4 if s.id == "mortlake" else 2) and not r.lost(), "two good ones beat %s, not %d" % [s.id, insults])
 
 
-func _all() -> Array[String]:
-	var out: Array[String] = []
-	out.assign(InsultRound.bank().lines.keys())
-	return out
+func test_what_it_sounds_like() -> void:
+	var r := InsultRound.new(InsultRound.bank().stalls[0], _rng)
+	check(r.said("walk", "step", "where") == "You walk like someone's told you there's a step and won't say where.", r.said("walk", "step", "where"))
+	check(r.said("dance", "wasp", "stop") == "You dance like you've a wasp in your trousers.", "he can leave it there")
+	check(r.judge({"about": "smell"}, "walk", "chin", "lost").laughs == 0 and r.duds == 1, "a terrible one is a dud")
+	check(r.judge({"about": "walk"}, "walk", "step", "lost").laughs == 2 and r.duds == 1, "a near one isn't")
+	check(r.judge({"about": "stand"}, "laugh", "goose", "mention").laughs == 2, "some endings do for more than their own")
+	var both := InsultRound.new(InsultRound.bank().stalls[4], _rng)
+	check(both.said("look", "chin", "turns").begins_with("You two look like"), "both of the Haddows")
 
 
-func test_offers() -> void:
-	for n in 60:
-		for stall in 8:
-			var r := _round(stall, _all())
-			for k in 3:
-				var b := r.next()
-				var offered := r.offer(b)
-				check(offered.size() == 4, "four choices, not %d" % offered.size())
-				var right := offered.filter(func(id: String) -> bool: return InsultRound.answers(b).has(id) and not r.used.has(id))
-				check(right.size() == 1, "one of them right, not %s, to %s" % [right, b.says])
-				check(r.say(b, right[0]) == "win", "and it wins")
-			check(r.won() == (stall < 7), "three wins beat a stall, not Mortlake")
-
-
-func test_what_a_line_is_worth() -> void:
-	var r := _round(0, _all())
-	var b: Dictionary = r.stall.boasts[1]   # the weddings
-	check(r.say(b, "ducks") == "spare" and r.misses == 0, "a line for anybody costs nothing")
-	check(r.say(b, "ducks") == "heard" and r.misses == 1, "but not twice")
-	check(r.say(b, "left") == "not_said" and r.misses == 2, "about her, but not what she said")
-	check(not r.used.has("left"), "and he can still use it when it fits")
-	check(r.say(b, "thief") == "not_me" and r.lost(), "about somebody else, and that is three")
-	var h := _round(4, _all())
-	h.say(h.stall.boasts[0], "same_ears")
-	check(h.say(h.stall.boasts[5], "church") == "one" and h.points == 0, "only one of the Haddows: a point lost")
-	var few: Array[String] = ["ducks", "dark"]
-	var t := _round(1, few)
-	check(t.say(t.stall.boasts[6], "ducks") == "taught" and few.has("thief") and t.misses == 0, "nothing for it: he is given it, free")
-
-
-## Walks by every boat first, or not, then takes them on in order. `skill` picks.
-func _play(listen: bool, skill: Callable) -> void:
+func test_somebody_who_listened_beats_everybody() -> void:
 	await _open()
-	_game.answer = skill
+	var built: Array[String] = []
+	_game.answer = func(_r: InsultRound, cue: Dictionary, slot: String, ids: Array[String]) -> String:
+		if slot == "look":
+			built.clear()
+		built.append(_right(cue.about, slot, ids, built))
+		return built[-1]
 	await _game.duel(0)
-	if listen:
-		for i in 7:
-			for k in InsultMarket.OVERHEARD:
-				var id := _game.next_shout(i)
-				if id != "":
-					_game.learn(id)
-
-
-func test_a_listener_beats_everybody() -> void:
+	check(_game.met and _game.stalls[0].beaten and _game.beaten() == 1, "Dolores gives the lesson, and that is her done")
 	var stages := []
-	await _play(true, func(r: InsultRound, b: Dictionary, offered: Array[String]) -> String:
-		var right := r.fit(b)
-		return right if right != "" else offered[0])
-	check(_game.met and _game.stalls[0].beaten, "Dolores is beaten first, with what she teaches him")
 	for i in range(1, 7):
 		stages.append(_game.stage())
 		await _game.duel(i)
-		check(_game.stalls[i].beaten, "%s can be beaten" % _game.stalls[i].name)
+		check(_game.stalls[i].beaten and not _game._busy, "%s can be beaten" % _game.stalls[i].name)
 	check(stages[0] == 0 and stages[-1] == 2, "he goes from mortified to unbearable: %s" % [stages])
-	check(_game.missing().is_empty(), "he has everything Mortlake needs: %s" % [_game.missing()])
+	check(_game.gulled, "there was a gull")
 	await _game.duel(7)
-	check(_game.finished_her and _game._state == "won" and _game.gulled, "Mortlake is beaten, and there was a gull")
+	check(_game.finished_her and _game._state == "won", "Mortlake is beaten")
 	await _close()
 
 
 func test_guessing_and_manners_get_nowhere() -> void:
-	await _play(true, func(_r: InsultRound, _b: Dictionary, _o: Array[String]) -> String: return "")
-	check(not _game.stalls[0].beaten and int(_game.stalls[0].price) > InsultMarket.PRICE, "nice puts the price up")
-	_game.duel(7)
-	await frames(6)
+	await _open(InsultMarket.TRY_OWN)
+	check(_game.met and not GameState.get_flag(InsultMarket.TRY_OWN), "the lesson is taken as done, for this visit only")
+	_game.answer = func(_r: InsultRound, _c: Dictionary, _s: String, _ids: Array[String]) -> String: return ""
+	await _game.duel(1)
+	check(not _game.stalls[1].beaten and int(_game.stalls[1].price) > InsultMarket.PRICE, "nice puts the price up")
+	_game.answer = func(_r: InsultRound, cue: Dictionary, slot: String, ids: Array[String]) -> String:
+		for id in ids:
+			if slot != "look" or id != cue.about:
+				return id
+		return ids[0]
+	await _game.duel(7)
 	check(not _game.stalls[7].met and not _game._busy, "Mortlake won't look at him yet")
 	await _close()
 	var won := 0
 	for n in 400:
-		var r := _round(n % 7, _all())
+		var r := InsultRound.new(InsultRound.bank().stalls[n % 7], _rng)
 		while not r.won() and not r.lost():
-			var b := r.next()
-			r.say(b, r.offer(b)[0])
+			var cue := r.next()
+			var o := r.openings(cue)[0]
+			var p := r.pictures(o)[0]
+			r.judge(cue, o, p, r.tails(p)[0])
 		won += int(r.won())
 	print("insult: guessing beats a stall %d times in 100" % roundi(won / 4.0))
-	check(won < 120, "guessing shouldn't win often: %d in 400" % won)
+	check(won < 200, "guessing shouldn't win most of the time: %d in 400" % won)
 
 
 func test_words_are_all_there() -> void:
-	await _open()
-	var ids := ["intro", "shore", "taught", "lose_tell", "win_gift", "miss_not_said", "miss_not_me", "miss_spare", "miss_heard", "haddows_first", "haddows_one",
-			"dolores_more", "florian_more", "warm_lose", "brilliant_lose", "warm_firefly", "brilliant_firefly", "brilliant_before_madam"]
+	await _open(InsultMarket.TRY_MORTLAKE)
+	check(_game.beaten() == 7, "everybody but Mortlake")
+	var ids := ["intro", "shore", "lesson_right", "lesson_done", "own_first", "bad_look", "bad_like", "bad_land", "bad_all", "worst_kept", "worst_back",
+			"haddows_first", "dolores_more", "florian_more", "warm_lose", "brilliant_lose", "warm_firefly", "brilliant_firefly",
+			"brilliant_before_madam", "cautious_after", "warm_after"]
+	for part: Array in InsultMarket.LESSON:
+		ids.append(part[0])
+		ids.append_array((part[3] as Array).filter(func(id: String) -> bool: return id != ""))
 	for s: Dictionary in _game.stalls:
 		ids.append_array(["%s_lose" % s.id, "%s_polite" % s.id])
 		if s.id != "mortlake":
 			ids.append("%s_win" % s.id)
 	for how: String in ["cautious", "warm", "brilliant"]:
 		ids.append_array([how + "_before", how + "_win"])
-	for k: String in ["early", "missing", "start", "1", "3", "5", "slip", "last", "end", "after"]:
+	for k: String in ["early", "start", "3", "6", "9", "slip", "last", "end", "after"]:
 		ids.append("mortlake_" + k)
 	for id: String in ids:
 		check(not _game.lines_of(id).is_empty(), "no %s" % id)
-	for l in _game.lines_of("taught", {"who": "Dolores", "line": "X"}):
-		check(l.speaker == "Dolores" and "\"X\"" in l.text and not "{" in l.text, "filled in: %s" % l)
+	for l in _game.lines_of("bad_like", {"who": "Dolores", "thing": "GOOSE"}):
+		check(l.speaker == "Dolores" and "GOOSE" in l.text and not "{" in l.text, "filled in: %s" % l)
 	await _close()
