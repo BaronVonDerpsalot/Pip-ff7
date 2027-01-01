@@ -56,6 +56,7 @@ once he likes the layout.
 ## A beach
 `maps/strand.json` (Spawnbury's Strand, `scripts/towns/strand.gd`) is the first. Draw a `sand` shape over the water's edge, from a few metres inland to as far out as
 the low tide should bare. `sand`, `side` and `climb` are only in the file so far: the page keeps them but can't draw them.
+- The sand goes on 6 m past its drawn edge, under the low tide (`APRON`), so that there are shallows to paddle in at low too.
 - It goes down 5 cm a metre (`BEACH` in `town_ground.gd`) to a flat bottom (`FLATS`): about 4 m of dry sand at high tide, 27 m at the middle one, and all of it at low. A map with no `sand` on it is untouched.
 - He may paddle 25 cm deep (`PADDLE`) and no deeper. When the tide comes in on him it walks him back up at 8 m/s (`_wade` in `grey_town.gd`), round rock and houses, never lifting him.
 - A `land` shape out on the sand is a bar that stays dry and is only reached at low.

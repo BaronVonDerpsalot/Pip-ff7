@@ -1,0 +1,49 @@
+{
+	"no": 359,
+	"who": "me",
+	"stop": "strand",
+	"title": "The sea lights up at night",
+	"hint": "new: this jump makes it night, as nothing in the story does that on the Strand yet",
+	"look": [
+		"It is night here for this one. Paddle about in the shallows. Is the blue glow round your feet lovely, or too much?",
+		"Fart while you stand in the water. Then look along the edge of the sea: does the glowing line suit the place?"
+	],
+	"card": "THE-454",
+	"added": "2027-01-01",
+	"order": 8,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand",
+		"at": [
+			205,
+			166
+		],
+		"heading": 0.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1
+				}
+			},
+			"strand": {
+				"heard": {
+					"st_arrive": 1,
+					"st_signs": 1
+				}
+			}
+		},
+		"told": true,
+		"light": "night"
+	},
+	"new": true
+}

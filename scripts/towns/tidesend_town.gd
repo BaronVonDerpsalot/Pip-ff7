@@ -19,6 +19,7 @@ var dressing: TownDressing
 var grass: TownGrass
 var scatter: TownScatter            ## rocks, gravel, shrubs, if the district has a recipe for them
 var sounds: PlaceSounds
+var tracks: TownTracks              ## prints in sand and mud, and rings and light in the shallows
 var air: Look3DAtmosphere            ## the clear haze, the blue sky and the paper grain, always on (the user, 28 Dec 2026)
 const FOV := 46.0
 var _cards_up := true
@@ -101,6 +102,8 @@ func _grow_grass() -> void:
 
 ## The minimap, and O or Start for the full map (review 153).
 func _build_map() -> void:
+	tracks = TownTracks.new(self)
+	add_child(tracks)
 	var hud := TownMapHud.new()
 	add_child(hud)
 	var maps: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/joins.json"))

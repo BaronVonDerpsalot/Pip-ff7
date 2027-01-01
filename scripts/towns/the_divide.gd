@@ -299,7 +299,7 @@ func _ride() -> void:
 
 
 func _under_way() -> void:
-	if quest != null:
+	if quest != null and not _auto:   # a check has nobody to press Talk, and the ferry waited for good
 		quest.about_susan(_boat)
 
 
