@@ -1,0 +1,43 @@
+{
+	"parked": "waiting on a fix: Pip teleports at Tolliver's stall",
+	"no": 317,
+	"who": "me",
+	"ask": "divide",
+	"stop": "divide_town",
+	"title": "Mr Tolliver at his toll hut",
+	"look": [
+		"Walk up the causeway to Mr Tolliver. Does Pip get to him naturally, with no jump behind the fence?",
+		"Do you know what he does, and why he keeps the money?"
+	],
+	"card": "THE-434",
+	"added": "2027-01-01",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			22,
+			229
+		],
+		"told": true,
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1
+				}
+			}
+		},
+		"see": [
+			{
+				"at": [
+					39,
+					205
+				],
+				"say": "Walk up to Mr Tolliver."
+			}
+		]
+	}
+}
