@@ -1,5 +1,5 @@
 class_name WoodCamp
-extends Node3D
+extends WoodScene
 ## A camp in the Swamp Wood (THE-444): a fire in a ring of stones with a log beside it, and what happens when Pip stops there for Firefly to rest.
 ## The first rest tells what a camp is for (lines/wood.txt, wood_camp1), the last one before the old one has the horse in it (wood_camp2), and any
 ## other is a few seconds with no words. Cancel or Menu skips any of them, and Talk a wordless one.
@@ -20,31 +20,23 @@ const NEAR := 9.6                             ## and how near they come. No near
 const LOW := 0.16                             ## her light, once she has put it down
 const LOG_SOUND := "res://assets/audio/rooms/fire.ogg"
 
-var wood: SwampWood
 var back := Vector2(0, 1)     ## from the fire towards the trees he sits with his back to: no way in or out on that side
-var her_at := Vector3.INF     ## where Firefly should be, in the wild's metres, while it plays
 var glow := 1.0               ## how much of her light she has up
-var playing := false
-var skipped := false
 var pip: Node3D               ## the stand-in, while it plays
 var lamps: Array[LampCarrier] = []
 var _flames: Array[MeshInstance3D] = []
 var _fire := OmniLight3D.new()
 var _halo: Sprite3D
 var _mist: MeshInstance3D
-var _cam: Camera3D
 var _anim: AnimationPlayer
 var _face: PipFace
 var _rest: PipRester
 var _puppet: PipTalkPose
 var _mats: Array[ShaderMaterial] = []
-var _box: DialogueBox
-var _wordless := false
 var _crackle := AudioStreamPlayer3D.new()
 var _lamps_to := FAR
 var _lamps_pace := 0.0
 var _t := 0.0
-var _moves: Array[Tween] = []  ## stopped when it ends, or a skip would leave them running on into the wood
 
 
 func _init(in_wood: SwampWood, behind: Vector2) -> void:
@@ -125,19 +117,6 @@ func _process(delta: float) -> void:
 		m.set_shader_parameter("point_col", [Vector4(WARM.r, WARM.g, WARM.b, 1.0) * 0.62 * beat])
 
 
-func _input(event: InputEvent) -> void:
-	if not playing or skipped or event.is_echo():
-		return
-	var out := event.is_action_pressed("cancel") or event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel")
-	if not out and not (_wordless and event.is_action_pressed("talk")):
-		return
-	get_viewport().set_input_as_handled()
-	skipped = true
-	if is_instance_valid(_box):
-		_box.finished.emit()
-		_box.queue_free()
-
-
 # --- Playing it ---------------------------------------------------------------------------------------------------------
 
 ## Plays `what`: wood_camp1, wood_camp2, or "" for the short one with no words. Called, and left, in the black.
@@ -154,8 +133,6 @@ func rest(what: String) -> void:
 
 
 func _set_out(what: String) -> void:
-	playing = true
-	skipped = false
 	_wordless = what == ""
 	glow = clampf(wood.strength, 0.6, 1.0)   # enough to see it go down
 	pip = Node3D.new()
@@ -199,57 +176,19 @@ func _set_out(what: String) -> void:
 	_lamps_to = FAR
 	_lamps_pace = 1000.0
 	_lamps_tick(1.0)
-	_cam = Camera3D.new()
-	_cam.fov = 42.0
-	_cam.far = 400.0
-	var air := wood._air().duplicate() as Environment   # the day showed through between the trunks
-	air.background_mode = Environment.BG_COLOR
-	air.background_color = Color(0.05, 0.075, 0.1)
-	_cam.environment = air
-	add_child(_cam)
-	_cam.make_current()
-	var layer := CanvasLayer.new()
-	layer.name = "Skip"
-	layer.layer = 41
-	add_child(layer)
-	var hint := ButtonHints.new()
-	hint.anchor_left = 1.0
-	hint.anchor_right = 1.0
-	hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	hint.offset_right = -36.0
-	hint.offset_top = 26.0
-	layer.add_child(hint)
-	hint.show_hints([[ButtonHints.BACK, "Skip"]])
-	hint.create_tween().tween_property(hint, "modulate:a", 0.0, 1.5).set_delay(5.0)
+	_roll()
 	_wide()
 
 
-func _moving() -> Tween:
-	var t := create_tween()
-	_moves.append(t)
-	return t
-
-
 func _clear_up() -> void:
-	playing = false
-	for t in _moves:
-		t.kill()
-	_moves.clear()
+	_cut()
 	wood.host.pip.visible = true
-	wood.host.cam.make_current()
-	var her: Firefly3D = wood.host.firefly
-	if her != null:
-		her.stay = false
-		her.watches = Vector3.INF
-	her_at = Vector3.INF
 	pip.queue_free()
 	pip = null
 	_mats.clear()
 	for c in lamps:
 		c.queue_free()
 	lamps.clear()
-	_cam.queue_free()
-	get_node("Skip").queue_free()
 	if _mist != null:
 		_mist.queue_free()
 		_mist = null
@@ -385,33 +324,6 @@ func _makes_a_horse() -> void:
 	_moving().tween_property(_puppet, "puppet", 0.0, 0.4)
 
 
-## A talk, with something done on each line (`act`, told its words) and a silence before some of them (`before`: words -> what).
-func _say(id: String, act: Callable, before: Dictionary) -> void:
-	if skipped:
-		return
-	_box = DialogueBox.open(get_tree(), id, false, SwampWood.LINES)
-	_box.line_shown.connect(func(i: int) -> void: act.call(_box.text_at(i)))
-	for words: String in before:
-		_box.beats[_box.line_with(words)] = before[words]
-	while is_instance_valid(_box) and _box.is_inside_tree() and not _box.is_queued_for_deletion():
-		await get_tree().process_frame
-		if not is_inside_tree():
-			return
-
-
-## Nobody speaks for `secs`, and the camera comes in by `push` of the way. Cut short by a skip.
-func _quiet(secs: float, push := 0.0) -> void:
-	var from := _cam.position
-	var to := from - _cam.basis.z * push * 8.0
-	var t := 0.0
-	while t < secs and not skipped:
-		await get_tree().process_frame
-		if not is_inside_tree():
-			return
-		t += get_process_delta_time()
-		_cam.position = from.lerp(to, smoothstep(0.0, 1.0, t / secs))
-
-
 func _lamps_tick(delta: float) -> void:
 	for c in lamps:
 		var was := c.room.z
@@ -423,20 +335,8 @@ func _lamps_tick(delta: float) -> void:
 
 # --- Where things are ---------------------------------------------------------------------------------------------------
 
-## A spot by the fire (x along, y towards the trees behind him), on the ground. In this node's own metres.
-func _on_ground(p: Vector2) -> Vector3:
-	var w := Vector2(position.x, position.z) + Vector2(p.x, p.y).rotated(-rotation.y)
-	return Vector3(p.x, wood.host.ground.height(w) - position.y, p.y)
-
-
 func _her_seat() -> Vector3:
 	return wood.to_local(to_global(_on_ground(LOG_AT) + Vector3.UP * HER_SEAT))
-
-
-func _shot(eye: Vector3, at: Vector3) -> void:
-	eye.y = maxf(eye.y, _on_ground(Vector2(eye.x, eye.z)).y + 0.35)
-	_cam.position = eye
-	_cam.basis = Basis.looking_at(at - eye + Vector3.DOWN * eye.distance_to(at) * 0.1)   # clear of the words
 
 
 func _wide() -> void:

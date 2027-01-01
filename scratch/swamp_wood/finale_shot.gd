@@ -1,0 +1,88 @@
+extends "res://scratch/swamp_wood/camp_shot.gd"
+## The old one's scenes, played as the player gets them, with pictures on the way and the state checked after.
+##   xvfb-run -a godot --path . res://scratch/swamp_wood/finale_shot.tscn -- --pics=<dir> --only=meet|rounds|end|skip_meet|skip_end     (headless: no pictures)
+
+const AWAY := Vector2(421, 616.5)
+
+
+## To the end of it, a picture every `every` frames. Returns the lines there were.
+func _watch(every: int) -> int:
+	var lines := 0
+	for i in 200:
+		await _frames(every)
+		if not wood._busy:
+			break
+		await _snap()
+		if DialogueBox.is_open(get_tree()) and DialogueBox.on_show.has("box"):
+			lines += 1
+			var was: Dictionary = DialogueBox.on_show
+			await _press("talk")
+			if DialogueBox.on_show == was:
+				await _press("talk")
+	return lines
+
+
+func _after() -> void:
+	_ok(not wood._busy and not wild.held and wild.cam.current and wood._resting() == null and wood.scene_dark < 0.0, "it hands everything back")
+	_ok(wild.firefly.watches == Vector3.INF and not wild.firefly.stay and wood.finale._ring.is_empty(), "nothing of it is left")
+
+
+func _big_one() -> void:
+	wood.old_one.down = 0.0
+	wood.old_one.at = wood._pip() - wood._ahead() * 3.0
+	wood.hit(1.5)
+
+
+func _run() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			_at = a.trim_prefix("--only=")
+	wild.position = Vector3(300, 0, -200)
+	var end := _at.ends_with("end")
+	if not _at.ends_with("meet"):
+		GameState.set_flag("wood_old")
+	if end:
+		wood.old_hurt = 2
+	await _stand(AWAY, Vector2(0, -1))
+	if _at != "rounds" and not end:
+		_ok(wood._busy, "walking in starts it")
+	match _at:
+		"meet":
+			_ok(await _watch(40) > 4, "they talk")
+			_ok(absf(wood.old_one.position.y - wood.ground_at(wood.old_one.at).y) < 0.1, "he stands on the ground")
+			await _frames(20)
+			_ok(not wood._busy, "and only once")
+			await _snap()
+		"rounds":
+			wild.place_pip(wood.ground_at(Vector2(420, 606)), 0.0)
+			await _frames(20)
+			await _snap()
+			for i in 2:
+				_big_one()
+				for k in 4:
+					await _frames(25)
+					await _snap()
+			_ok(wood.old_hurt == 2 and wood._dark_now() and not wood._roamers[0]["c"].visible, "two down, and only his lamp is lit")
+			wood.old_one.down = 0.0
+			await _frames(30)
+			wild.place_pip(wood.ground_at(Vector2(420, 606)), PI)
+			await _frames(30)
+			await _snap()
+		"end":
+			_big_one()
+			_ok(await _watch(40) > 4, "they talk")
+		"skip_meet", "skip_end":
+			if end:
+				_big_one()
+			await _frames(200)
+			await _press("cancel")
+			await _frames(120)
+	if end:
+		_ok(GameState.get_flag("wood_free") == true and not GameState.flags.has("wood_old_hurt"), "they are all free")
+		_ok(GameState.has_item("jar_lamp") and PipWear.on("back") == "jar_lamp" and not wood._prize.visible, "the jar is on his back")
+		_ok(wood.old_one.scale.x < 0.5 and wood._roamers[0]["c"].freed and wood._roamers[0]["c"].visible, "he is small, and the ones in the trees are free too")
+		await _frames(60)
+		_ok(wood._dark < 0.01, "and it is day")
+		await _snap()
+	await _after()
+	get_tree().quit()

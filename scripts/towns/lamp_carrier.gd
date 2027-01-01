@@ -20,6 +20,7 @@ var _body := Node3D.new()     ## what ducks and leans
 var _lamp := Node3D.new()
 var _halo := Sprite3D.new()
 var _t := 0.0
+var _cracks: Array[MeshInstance3D] = []
 
 
 func _init(height := 2.2) -> void:
@@ -68,6 +69,38 @@ static func glow(colour: Color, across: float) -> Sprite3D:
 	s.pixel_size = across / 128.0
 	s.modulate = Color(colour, 0.75)
 	return s
+
+
+## The old one's jar after `hurt` rounds: that many cracks in the glass, and less in it.
+func crack(hurt: int) -> void:
+	for c in _cracks:
+		c.queue_free()
+	_cracks.clear()
+	_lamp.get_child(0).scale = Vector3.ONE * (1.0 - 0.22 * hurt)
+	_halo.scale = Vector3.ONE * (1.0 - 0.18 * hurt)
+	var white := StandardMaterial3D.new()
+	white.albedo_color = Color(1.0, 0.97, 0.85)
+	white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for i in hurt * 2:
+		var a := i * 2.4 + 0.5
+		var from := Vector3(cos(a), 0.0, sin(a)) * tall * 0.092 + Vector3.UP * tall * 0.095
+		for k in 4:   # down the glass, this way and that
+			a += 0.5 if k % 2 == 0 else -0.28
+			var to := Vector3(cos(a), 0.0, sin(a)) * tall * 0.092 + Vector3.UP * tall * (0.095 - 0.042 * (k + 1))
+			var line := CylinderMesh.new()
+			line.top_radius = tall * 0.0035
+			line.bottom_radius = tall * 0.0035
+			line.height = from.distance_to(to)
+			line.radial_segments = 4
+			line.rings = 0
+			var mi := MeshInstance3D.new()
+			mi.mesh = line
+			mi.material_override = white
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.transform = Transform3D(Basis(Quaternion(Vector3.UP, (to - from).normalized())), (from + to) * 0.5)
+			_lamp.add_child(mi)
+			_cracks.append(mi)
+			from = to
 
 
 static func _bounds(node: Node, to: Transform3D) -> AABB:
