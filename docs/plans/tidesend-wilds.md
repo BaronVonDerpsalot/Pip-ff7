@@ -1,6 +1,6 @@
 # The wild country between Tidesend's districts: what happens out there
 
-Pitched and answered by the user on 2026-12-31 and 2027-01-01 (DECISIONS). **Nothing here is built.** The land itself is, in plain grey: `../recipes/one-map.md`.
+Pitched and answered by the user on 2026-12-31 and 2027-01-01 (DECISIONS). **Only the Swamp Wood's lamp test is built.** The land itself is, in plain grey: `../recipes/one-map.md`.
 The user walks the distances first (review items 312 and 313), because moving a district moves the ground under all of this.
 
 | Where | What | Where it stands |
@@ -10,7 +10,7 @@ The user walks the distances first (review items 312 and 313), because moving a 
 | The Salt Flats, between The Divide and the Floating Market | Four wrecks | **Yes** ("Love the salt flats") |
 | The High Moor, round the Bell road | An ordinary road, and one ride | **Interested, not agreed** ("I'm not against it!", "Not a bad idea!") |
 | The Dune Coast, north of the Strand | The gap in the stars | He loves the place, and asked for an easy puzzle in it; the one below has no answer yet |
-| The Broken Hills, east of The Divide | The camp | **Not agreed** ("I'm not sold"), being pitched again |
+| The Broken Hills, east of The Divide | Nothing yet | **Open.** The camp is dropped; new ideas are being pitched |
 
 What he said yes to is the pitch. Details marked **New** were added in writing this up, and he hasn't seen them.
 
@@ -38,7 +38,9 @@ Taken from the Boo levels in Mario at the user's suggestion: "Christine loves th
 - **The end.** Farted clean of the murk, they are the wood's old lamplighters, and terribly shy. They go back to lighting the way. One follows him home at a distance and hides whenever he looks round.
 - **New:** "looking" means the way Pip faces, not the camera, or the player can never see one move. Wickwater's shy statue (`scripts/shy_statue.gd`) is the nearest thing already built, but it goes by what is in view.
 
-**First build:** one plain grey clearing with three of them, and nothing else. If turning your back isn't horrible with three, more trees won't help. Not to be started until the user says so.
+**First build, made 2027-01-01 (THE-444), waiting for the user's verdict:** one plain grey clearing with three of them (`scripts/towns/lamp_clearing.gd`, at 452, 628 in the wild's metres; check it with `scratch/lamp_wood/check.tscn`). If turning your back isn't horrible with three, more trees won't help.
+Claude's placeholders, for him to overrule: being touched blacks the screen and starts all three again; a tap of a fart reaches 1.9 m behind him; Firefly is sent out of the clearing.
+Firefly joins by adding her light to `LampClearing.watchers()`.
 
 ## The Salt Flats: four wrecks, each further out
 The sea fills the channels behind him first, so the danger is the way back. Caught, he washes up at the nearest district without whatever he had just found.
@@ -92,10 +94,10 @@ The user: "this sounds beautiful. Maybe an easy puzzle made up of gorgeous effec
 - **Easy on purpose:** any order works, an opened bud stays open, the trail only has to join them at the end, and a fart ring opens every bud it reaches. Nothing can go wrong, and somebody who never notices the gap has still had a nice run about.
 - **Needs:** the sky from `night-look.md`, and his trail kept as a small picture the flowers read. Its effects share the same 4 ms as the other two places.
 
-## The Broken Hills: the camp (not agreed)
-The user, 2027-01-01: "I'm not sold, and it's a shame because it's an interesting idea. I don't think murk blobs blame each other about things. I know we gave them lives for mid battle, but they're mindless, for the most part." The pitch he turned down:
-
-A gang of murk blobs sits in a hollow on everything they have nicked off the roads. Pip is on the rocks above, and a fart rolls downhill: each ledge drops it on a different blob, and each blames his neighbour until they knock lumps out of each other. Done badly, he fights whoever is still standing, all at once. The loot belongs to people in town.
+## The Broken Hills: open
+The camp is dropped, so don't pitch it again in either form (the user, 2027-01-01: "I don't think it's for me").
+- **Murk blobs who blame each other:** "they're mindless, for the most part." That holds for blobs anywhere.
+- **A family of bickering thieves instead:** he was given a small demo of it, and it didn't change his mind.
 
 ## Effects for the wood and the flats
 The user: "we can really push the boat out with beautiful environmental effects, like lighting and fog and wet footprints etc?" Yes, with a catch. Fewer houses and villagers saves triangles, draw calls and script time. Fog, glow and reflections cost by the pixel, so an empty beach pays full price for them.
@@ -128,4 +130,4 @@ The user: "we can really push the boat out with beautiful environmental effects,
 - Every effect has a cheaper version or an off switch on Medium and Low (`../recipes/quality-presets.md`). Nothing the player needs to see can be one of them: on Low, a held lamp must still look different from a swaying one.
 
 ## Order
-Not agreed. Claude's suggestion: the lamp clearing (THE-444), then the High Road (THE-445; the brute, the gangs and the fights exist), then the first wreck (THE-446).
+Not agreed beyond the lamp clearing (THE-444, made). Claude's suggestion: then the High Road (THE-445; the brute, the gangs and the fights exist), then the first wreck (THE-446).

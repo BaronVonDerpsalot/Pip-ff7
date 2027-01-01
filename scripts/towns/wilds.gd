@@ -76,6 +76,7 @@ func _build() -> void:
 	_after_tide()
 	await _breath()
 	await _squares(1)
+	LampClearing.attach(self)
 
 
 ## All of the ground, a corner every `every` cells: fine near him, a quarter as fine from FINE_TO on.
