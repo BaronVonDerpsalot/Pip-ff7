@@ -1,6 +1,7 @@
-# The Divide's makeover: draft lines
+# The Divide's makeover: the lines
 
-**Drafts, sent to the user on 2027-01-01 for his answer. Not agreed and not in the game.** The story: `divide-story.md`, "The makeover". The format and naming are
+**The numbered lines are agreed (the user, 2027-01-01: "Lovely the lot of them :)"), and not in the game yet.** He was shown 1 to 21, and one line each from 22, 23 and 24
+(1 to 14, and the street, in shortened form). What he hasn't judged: the talks with no number of their own, and the other street lines. Don't call those agreed. The story: `divide-story.md`, "The makeover". The format and naming are
 those of `lines/divide.txt`, where the agreed ones go. Names and creatures are suggestions; goose, donkey and hedgehog models exist, cat, peacock and tortoise don't.
 
 ```
