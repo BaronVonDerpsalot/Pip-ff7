@@ -1,0 +1,30 @@
+{
+	"no": 349,
+	"who": "me",
+	"stop": "divide_town",
+	"ask": "divide",
+	"card": "THE-453",
+	"added": "2027-01-01",
+	"order": 1,
+	"new": true,
+	"title": "Puddles that reflect",
+	"look": [
+		"Stand at the far edge of a puddle in the lane, so it lies between Pip and the camera. Do the houses, trees and Pip upside down look right?",
+		"Run through a few. Too many of them, too few, too big?",
+		"Debug menu, \"Light, sky and fog\", \"Puddles that reflect\": off and on. Does the frame rate change?"
+	],
+	"hint": "flat lanes of The Divide, reflections from what is on screen; the frame rate decides if they stay",
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			63,
+			188
+		],
+		"heading": 3.0,
+		"needs": [
+			"day_after"
+		],
+		"told": true
+	}
+}
