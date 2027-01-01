@@ -1,0 +1,24 @@
+{
+	"no": 333,
+	"who": "me",
+	"stop": "wilds",
+	"title": "Swamp Wood: the fart gap and the fight",
+	"look": [
+		"Let one creep up behind you and fart. Is the gap between too soon and too late fair now?",
+		"Get touched on purpose. Is a fight the right nastiness, and is it down for about the right time after?"
+	],
+	"hint": "a beaten one only lies down for a minute and a half",
+	"card": "THE-444",
+	"added": "2027-01-01",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			596,
+			654
+		],
+		"heading": -1.8
+	},
+	"new": true
+}
