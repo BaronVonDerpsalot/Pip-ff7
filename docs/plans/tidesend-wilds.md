@@ -9,7 +9,7 @@ The user walks the distances first (review items 312 and 313), because moving a 
 | The Swamp Wood, between the Reach and Cypress Banks | The lamps | **Yes** ("Love the updated swamp wood idea") |
 | The Salt Flats, between The Divide and the Floating Market | Four wrecks | **Yes** ("Love the salt flats") |
 | The High Moor, round the Bell road | An ordinary road, and one ride | **Interested, not agreed** ("I'm not against it!", "Not a bad idea!") |
-| The Dune Coast, north of the Strand | Drawing in light | He loves the place; the version below has no answer yet |
+| The Dune Coast, north of the Strand | The gap in the stars | He loves the place, and asked for an easy puzzle in it; the one below has no answer yet |
 | The Broken Hills, east of The Divide | The camp | No answer yet |
 
 What he said yes to is the pitch. Details marked **New** were added in writing this up, and he hasn't seen them.
@@ -50,6 +50,32 @@ The sea fills the channels behind him first, so the danger is the way back. Caug
 
 **First build:** wreck 1 and the sea coming in behind him, in grey. The tide is the risk.
 
+## Firefly in the wood and on the flats (proposed, no answer yet)
+The user asked for it (2027-01-01): "You have to protect her, but she has to light the way. If she gets too far from you, you can get swamped or the murk can set in. If she stays too close, you don't get a heads up on something that needs it. High tension balancing acts across 2 scenes, each with a slightly different mechanic, both requiring teamwork with firefly." What follows is Claude's design for it.
+
+**The shared idea: one light between two.** In her own words, "I light the way, you keep me lit."
+- **Hold a button and she flies ahead,** the way Pip faces, further the longer it is held. Let go and she comes back, which takes as long as it took. That is the only new control. Which button is open: LB sprints and RB is spoken for in some places.
+- **Out there** she sees what he can't, but he stands in the dark and she burns down faster.
+- **By his side** he is safe, and walks into whatever he couldn't see.
+- **Only his farts fill her up,** and only when she is close enough to eat one (canon).
+- **No bars.** How she is doing is the size and beat of her light. How he is doing is on him: purple up his legs in the wood, wet sand up them on the flats.
+- **She always comes when he lets go** and never wanders off, so that losing her is never the game's fault. Nothing here is a game over, and she can't be lost for good.
+
+**The wood: she watches his back.** Patience.
+- A lamp carrier stops if Pip is facing it **or her light is on it.** So two of them can watch two ways, and there are three carriers.
+- She is also the only way to tell the lamps apart from a distance: her light shows whether there are hands on one. Ahead checking the next lamp, or behind guarding him, and never both.
+- **They want her.** She is the best lamp they have ever seen. Left out too long, one puts her in a jar and walks off with her. The wood goes dark but for one light going away through the trees, and Pip goes after it. In the Mouldworks her glow was rationed, so this is the scene where his temper goes.
+- **Too long in the dark himself,** and the murk creeps up him and slows him down. A fart shifts it.
+- **The clever move:** let one creep up, call her in behind him, and fart. It feeds her and she goes up like a flare, and every carrier in the clearing stops for a few seconds.
+
+**The flats: she reads the ground, then minds the sea.** Hurry.
+- **Walking out,** firm sand shines her light back and soft sand swallows it. So the wet sand effect is also the map. Too close, and he finds the soft patch with his legs, and has to fart himself out.
+- **The wind is her trouble here,** because of her torn wing. It pushes her off line the further out she is, and spray dims her. Pip is a windbreak if he walks on the right side of her.
+- **At a wreck he has to choose.** Take her in, and he can see but nobody is watching the tide. Leave her on the mast, and she flashes when the sea turns, but he is feeling his way round inside in the dark.
+- **The way home in fog:** he can't see her, and she can't see him. He farts, and she flashes back. He walks to the flash, and farts again.
+
+**Order:** the lamp test (THE-444) is first judged without her. If turning his back works with three carriers, she goes in next.
+
 ## The High Moor: an ordinary road, and one ride
 The user's reading: "a normal passage with regular enemies most of the time, but first time (or a special trigger time) it's the bike + bomb speed movie".
 - Most days it is a road with foes on it.
@@ -57,8 +83,14 @@ The user's reading: "a normal passage with regular enemies most of the time, but
 - **Open:** the first time he comes, or something that sets it off. **New, our pick:** something sets it off, so that he knows the road before it goes mad.
 - **Open:** whether he keeps the bicycle.
 
-## The Dune Coast: drawing in light (no answer yet)
-At dusk the flowers light where Pip runs and stay lit a minute or so. He slides down the dunes on his backside and leaves a glowing stripe; a fart goes out in a ring. From the highest dune he sees what he has drawn. No enemies, prize or timer.
+## The Dune Coast: the gap in the stars (proposed, no answer yet)
+The user: "this sounds beautiful. Maybe an easy puzzle made up of gorgeous effects?" What follows is Claude's design for it.
+- **What the place does anyway:** the flowers light where Pip runs and stay lit for a minute or so. He slides down dunes on his backside and leaves a glowing stripe, and a fart goes out in a ring.
+- **The puzzle:** there is a gap in the night sky over the sea, where some stars have gone out. On the dunes below are a few big shut buds, in the shape of the gap. Running through one opens it, and it sings a note. Joined up by his trail, the shape lifts off the sand and goes up into the gap.
+- **Three of them:** a fish (three buds), a boat (five), and one he can't make out until he climbs the highest dune and looks back. It is Pip, with a small light at his shoulder. Pip: "It's a potato." Firefly: "Yes. It's a potato."
+- **They stay up there.** The three are in Tidesend's night sky for the rest of the game, over every district.
+- **Easy on purpose:** any order works, an opened bud stays open, the trail only has to join them at the end, and a fart ring opens every bud it reaches. Nothing can go wrong, and somebody who never notices the gap has still had a nice run about.
+- **Needs:** the sky from `night-look.md`, and his trail kept as a small picture the flowers read. Its effects share the same 4 ms as the other two places.
 
 ## The Broken Hills: the camp (no answer yet)
 A gang of murk blobs sits in a hollow on everything they have nicked off the roads. Pip is on the rocks above, and a fart rolls downhill: each ledge drops it on a different blob, and each blames his neighbour until they knock lumps out of each other. Done badly, he fights whoever is still standing, all at once. The loot belongs to people in town.
