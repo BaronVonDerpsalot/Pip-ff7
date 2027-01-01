@@ -16,10 +16,10 @@
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",
 		"at": [
-			108.4,
-			58.3
+			107.4,
+			57.6
 		],
-		"heading": 2.45,
+		"heading": 2.4,
 		"needs": [
 			"day_after"
 		],

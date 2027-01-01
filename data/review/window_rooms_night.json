@@ -5,7 +5,7 @@
 	"ask": "divide",
 	"title": "Rooms behind the windows, by lamplight",
 	"look": [
-		"Walk slowly past this window, then along the street. Do the rooms look properly deep?",
+		"Step onto the walkway and go slowly past the windows. Do the rooms look properly deep?",
 		"Are the windows a good brightness at night, or too much?"
 	],
 	"hint": "new: a room behind every window in Tidesend",
@@ -16,10 +16,10 @@
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",
 		"at": [
-			44.6,
-			151.4
+			45.8,
+			151.7
 		],
-		"heading": -0.36,
+		"heading": -0.45,
 		"needs": [
 			"day_after"
 		],

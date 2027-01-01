@@ -28,12 +28,21 @@ func _ready() -> void:
 		var g := ground.height(stand)
 		if t.origin.y - g < 0.8 or t.origin.y - g > 2.0 or ground.house_at(stand, 0.5) >= 0 or ground.house_at(stand + Vector2(out.x, out.z) * 4.0, 0.3) >= 0:
 			continue
+		if not ground.can_walk(stand, 0.0) or not ground.can_walk(stand + Vector2(out.x, out.z) * 2.0, 0.0):   # a review item can put him there
+			continue
 		var near := 0
 		for k in rooms.panes.size():
 			if k != i and (rooms.global_transform * rooms._place(k)).origin.distance_to(t.origin) < 9.0:
 				near += 1
 		best.append([near, i])
 	best.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	for b: Array in best.slice(0, 14):
+		var t := rooms.global_transform * rooms._place(b[1])
+		var out := t.basis.z.normalized()
+		print("STAND ", snappedf(t.origin.x + out.x * 2.6, 0.1), ", ", snappedf(t.origin.z + out.z * 2.6, 0.1), " heading ", snappedf(atan2(-out.x, -out.z), 0.01), " windows near ", b[0], " height ", snappedf(t.origin.y, 0.1))
+	if OS.get_cmdline_user_args().has("--list"):
+		get_tree().quit()
+		return
 	var dusk := TownDusk.new(self)
 	add_child(dusk)
 	var picked: Array[Transform3D] = []
