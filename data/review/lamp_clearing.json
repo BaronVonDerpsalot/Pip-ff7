@@ -1,0 +1,26 @@
+{
+	"no": 315,
+	"who": "me",
+	"stop": "wilds",
+	"title": "Swamp Wood test: three lamp carriers",
+	"look": [
+		"Walk in, then turn your back on one and let it creep up. Is that properly horrible, or just a queue?",
+		"Fart when it is close behind you. Is the gap between too soon and too late about right?",
+		"Get touched on purpose. Is that the right sort of nasty, and is starting all three again fair?",
+		"With all three to mind at once: a puzzle you want to solve, or a muddle?"
+	],
+	"hint": "grey stand-ins on purpose: no fog, no lights, no noises of their own, and no Firefly yet",
+	"card": "THE-444",
+	"added": "2027-01-01",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			452,
+			643
+		],
+		"heading": 3.14159
+	},
+	"new": true
+}

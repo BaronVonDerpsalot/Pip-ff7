@@ -47,6 +47,7 @@ var _focus := Vector3.INF
 var _run := true
 var sprint: Sprint
 var _cam_help := CamFollow.new()
+var still_for := 0.0         ## seconds Pip stands where he is, whatever is pressed (a fart in the wilds)
 var held := false            ## a game has the camera, Pip and the tide (KartTown): the town only stands there
 var tide_time := TIDE_TIME
 var _riding := false
@@ -620,6 +621,9 @@ func _physics_process(delta: float) -> void:
 	_tide_tick(delta)
 	_wade(delta)
 	if _auto or _riding:
+		return
+	if still_for > 0.0:
+		still_for -= delta
 		return
 	if Input.is_action_just_pressed("run_toggle"):
 		_run = not _run

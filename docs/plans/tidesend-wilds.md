@@ -1,6 +1,6 @@
 # The wild country between Tidesend's districts: what happens out there
 
-Pitched and answered by the user on 2026-12-31 and 2027-01-01 (DECISIONS). **Nothing here is built.** The land itself is, in plain grey: `../recipes/one-map.md`.
+Pitched and answered by the user on 2026-12-31 and 2027-01-01 (DECISIONS). **Only the Swamp Wood's lamp test is built.** The land itself is, in plain grey: `../recipes/one-map.md`.
 The user walks the distances first (review items 312 and 313), because moving a district moves the ground under all of this.
 
 | Where | What | Where it stands |
@@ -38,7 +38,9 @@ Taken from the Boo levels in Mario at the user's suggestion: "Christine loves th
 - **The end.** Farted clean of the murk, they are the wood's old lamplighters, and terribly shy. They go back to lighting the way. One follows him home at a distance and hides whenever he looks round.
 - **New:** "looking" means the way Pip faces, not the camera, or the player can never see one move. Wickwater's shy statue (`scripts/shy_statue.gd`) is the nearest thing already built, but it goes by what is in view.
 
-**First build:** one plain grey clearing with three of them, and nothing else. If turning your back isn't horrible with three, more trees won't help. Not to be started until the user says so.
+**First build, made 2027-01-01 (THE-444), waiting for the user's verdict:** one plain grey clearing with three of them (`scripts/towns/lamp_clearing.gd`, at 452, 628 in the wild's metres; check it with `scratch/lamp_wood/check.tscn`). If turning your back isn't horrible with three, more trees won't help.
+Claude's placeholders, for him to overrule: being touched blacks the screen and starts all three again; a tap of a fart reaches 1.9 m behind him; Firefly is sent out of the clearing.
+Firefly joins by adding her light to `LampClearing.watchers()`.
 
 ## The Salt Flats: four wrecks, each further out
 The sea fills the channels behind him first, so the danger is the way back. Caught, he washes up at the nearest district without whatever he had just found.
@@ -128,4 +130,4 @@ The user: "we can really push the boat out with beautiful environmental effects,
 - Every effect has a cheaper version or an off switch on Medium and Low (`../recipes/quality-presets.md`). Nothing the player needs to see can be one of them: on Low, a held lamp must still look different from a swaying one.
 
 ## Order
-Not agreed. Claude's suggestion: the lamp clearing (THE-444), then the High Road (THE-445; the brute, the gangs and the fights exist), then the first wreck (THE-446).
+Not agreed beyond the lamp clearing (THE-444, made). Claude's suggestion: then the High Road (THE-445; the brute, the gangs and the fights exist), then the first wreck (THE-446).
