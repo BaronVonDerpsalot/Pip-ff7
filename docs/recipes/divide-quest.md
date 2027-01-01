@@ -23,6 +23,19 @@ rod and `DivideQuest.owes` wait for it. See it as a player would: `scratch/tad_d
   one new thing a visit. A visit ends once Pip has been 25 m away. With nothing new he says the last thing again. A new talk needs a line in both.
 - He isn't at his boat, and its doors are shut, until he has landed, met Pip and flown home (`tad_home`). The race starter leaves the garage off his list until then.
 
+## His quiet moments
+The user, 2027-01-01: "I'd like the moments where tad cares for pip to be more poignant, more thoughtful, and perhaps slower burning. It's okay for
+the camera to linger on tad as he thinks, and marvels at pip and firefly's endurance. It's good to see him catch a frog in his throat, or a sad sigh."
+- Each is a beat with the window away, before the line it leads to (`DialogueBox.beats`): `_looks_at_them`, `_tad_sighs` and `_linger` in `tad_day.gd`,
+  `_takes_a_moment`, `_looks_on` and `_linger` in `tad_bedtime.gd`. Talk moves on from one after `BEFORE_TALK` seconds.
+- What he can do meanwhile is in `tad.gd`: `look_at_spot`, `sigh`, `gulp`, `blink`. His sigh is breath made in code, since his voice bank has none.
+- When he looks down at Pip, put the camera under his face (`_on_tad`'s `low`), or his cap hides it.
+- Days 2 to 7 in `lines/tad.txt` aren't staged yet. Stage their tender scenes this way too.
+
+## Get the Washing In
+The wind takes each floor's washing in turn, the top one first (`TAKEN_AT`), and Pip starts at the top. `gust(floor)` is how hard it blows there: it
+bends the cloth, draws the streaks and leaves, and slows him when he runs into it. Pictures: `scratch/the434/probe.tscn`.
+
 ## A day ends at bed, not on a clock
 - Dusk falls when the main quest is done and stays until Pip has a word with either cousin. Everything else still works in the evening.
 - A save from before Tad, with the quest finished, goes back to the empty harbour with the handle still in the mud, so nobody misses him.
@@ -50,7 +63,7 @@ Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|
 - **Frame talkers 10% high** (2026-12-28): the dialogue box covers the bottom quarter, and hid Tad's beak. `_cut` does it for you.
 - **Stars and the garage at dusk** (THE-376): the stars are `night-look.md`, "Tidesend's night". `KartTown` asks the town `is_evening()` and `TadHome.dusk()` lights the garage to match. Pictures: `scratch/tad_day/scenes.tscn -- --out=<dir> night|gardusk`.
 - **Night is low light, not a dark sheet** (2026-12-28): multiplying the whole picture down turned Tad's lit window blue. `TownDusk` lowers the sun and the air instead.
-- **The town's water has holes where there's land** (2026-12-27): raising `_water` over a building showed nothing. The washing game has a sheet of its own.
+- **The town's water has holes where there's land** (2026-12-27): raising `_water` over a building showed nothing.
 - **Anything to find on a building's front goes outside the rail and unshaded** (2026-12-27): behind the rail, washing was lost among forty painted doors.
 - **`Node3D` as the type of a helper that owns typed arrays** (2026-12-27): setting `folk.view = []` failed at run time until `folk` was a `DivideFolk`.
 - **Don't re-bake `data/town_maps/divide.json`** (2026-12-27): it came from the user's drawing in the map page. New ways were baked from
@@ -62,6 +75,8 @@ Tad's scenes, the same way: `scratch/tad_day/scenes.tscn -- --out=<dir> flypast|
 - **Checks for round two** (2026-12-28): `scratch/divide_round2/` has the causeway walk (`probe`), the two banks (`murk`, one case a run), the isles reached on foot (`isles`) and pictures of the bench and boards (`bench`).
 - **A talk with a camera angle per line** (2026-12-28): the bench's `BENCH_SHOTS` in `the_divide.gd`, set from `play`'s `on_line`, so adding a line means adding a shot. `folk.cinematic` hides the corner map and `folk.firefly_at` keeps her still. See every shot: `scratch/divide_round2/talk.tscn` (press with an `InputEventAction` for `talk`).
 
+- **The talk camera steps round Pip** (2027-01-01): a close shot of Tad taken from where Pip was standing came out as the back of his head. Shoot from
+  the other side.
 - **A beat with the window away** (2026-12-31): `DialogueBox.beats[line number]` is an async Callable played before that line with the box hidden. Pip's asides to the player use it (`_to_us`, `_back_to_it` in `tad_day.gd`, face mood `aside`).
 - **Somebody who has turned to look counts as in the way** (2026-12-31): `look_between` now steps round them. If a talk still has a back across it, the speaker stands on somebody else's stop: the Duchess's was the sign's.
 - **Cloth that is pulled** (2026-12-31): `DustCloth` (`scripts/kart/dust_cloth.gd`): `hold()`, a `hand` to follow, `let_go()`. Tad's sheet uses it.

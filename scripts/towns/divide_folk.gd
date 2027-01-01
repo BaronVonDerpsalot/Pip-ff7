@@ -163,6 +163,10 @@ func street_talk() -> String:
 const MIME := "dv_mime_"
 const MIMING: Array[String] = ["pull", "open_door", "bow", "wave", "shrug", "pick_high"]   ## what they do where they stand
 
+func talks_shop(n: Dictionary) -> bool:
+	return super(n) and not n.has("mime")   # they never say a word, whatever they're doing
+
+
 func talks_of(n: Dictionary) -> String:
 	return MIME if n.has("mime") else street_talk()
 
@@ -1323,7 +1327,7 @@ func _swirl_in(n: Dictionary) -> void:
 # --- Checking it --------------------------------------------------------------------------------------------------------------------
 
 ## Talks that belong to the quest and its minigame (DivideQuest): just talking to people never plays them.
-const LATER: Array[String] = ["dv_dilly_susan", "dv_cuthbert_shouts", "dv_cuthbert_true_sign_again", "dv_sign_think", "dv_archduke_caught", "dv_duchess_caught", "dv_dilly_own_up", "dv_dilly_owned", "dv_nettle_fart", "dv_nettle_dry", "dv_nettle_bell", "dv_nettle_won",
+const LATER: Array[String] = ["dv_dilly_susan", "dv_cuthbert_shouts", "dv_cuthbert_true_sign_again", "dv_sign_think", "dv_archduke_caught", "dv_duchess_caught", "dv_dilly_own_up", "dv_dilly_owned", "dv_nettle_fart", "dv_nettle_dry", "dv_nettle_wind", "dv_nettle_won",
 		"dv_nettle_some", "dv_nettle_lost", "dv_nettle_pays", "dv_levers", "dv_start_again", "dv_mudges_reel", "dv_mudges_swap", "dv_mudges_again", "dv_winch_empty", "dv_winch_early", "dv_winch_two", "dv_handle_unknown", "dv_archduke_full", "dv_duchess_dry", "dv_duchess_full",
 		"dv_winch_waiting", "dv_row_west", "dv_row_east", "dv_tansley_fun", "dv_pobble_fun", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_wobble", "dv_gate_wobble_again", "dv_tolliver_soup", "dv_bench", "dv_bench_again", "dv_gate_down", "dv_gate_cousins", "dv_morning_after", "dv_firefly_warm"]
 
@@ -1462,6 +1466,20 @@ func check(ok: Callable, reached: Dictionary) -> void:
 						wrong.append("%s" % [said])
 		var missed := ids_in(set_[1]).keys().filter(func(id: String) -> bool: return not heard.has(id))
 		ok.call(missed.is_empty() and wrong.is_empty(), "all %d short talks in %s come round. Missed: %s. Wrong: %s" % [ids_in(set_[1]).size(), set_[1], missed, ", ".join(wrong.slice(0, 5))])
+	# whoever has a job says so before anything else, and then has something else to say
+	heard.clear()
+	var busy := street.filter(talks_shop)
+	for i in 6:
+		for n: Dictionary in busy:
+			n.erase("worked")
+			n.erase("told")
+			said.clear()
+			for k in 3:
+				await talk(n)
+			if not said[0].begins_with("work_%s_" % n["job"]) or said[2].begins_with("work_"):
+				wrong.append("%s: %s" % [n["job"], said])
+	var unheard := ids_in(WORK).keys().filter(func(id: String) -> bool: return not heard.has(id))
+	ok.call(busy.size() >= 8 and unheard.is_empty() and wrong.is_empty(), "%d with a job talk about it first. Never heard: %s. Wrong: %s" % [busy.size(), unheard, ", ".join(wrong.slice(0, 5))])
 	ground.freed = false
 	bridge_moved()
 	# strangers
