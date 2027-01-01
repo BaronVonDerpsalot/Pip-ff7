@@ -113,11 +113,15 @@ func test_a_bank_picks_its_song_up_where_it_left_off() -> void:
 	check(music.track_path == b, "the other bank's song is on")
 	await get_tree().create_timer(0.4).timeout
 	music.swap_pool([a], 0.1)
+	while music._requested != null:
+		await frames(1)
 	check(music.track_path == a and absf(music._player.get_playback_position() - was) < 0.3, "back again, from where it was: %.2f s, not %.2f" % [was, music._player.get_playback_position()])
 	music._pool_left = 0.0
 	await frames(2)
 	check(music.resting, "it rests as any pool does")
 	music.swap_pool([b], 0.1)
+	while music._requested != null:
+		await frames(1)
 	check(not music.resting and music.track_path == b, "and crossing ends the rest")
 	music.free()
 

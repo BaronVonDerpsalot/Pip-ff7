@@ -126,6 +126,8 @@ func test_a_playlist_plays_in_order_and_round_again() -> void:
 		# As if the track were all but over, without waiting three minutes for it.
 		music.track.loop_beats = 0.1
 		await frames(2)
+		while music._requested != null:   # it is being read on another thread
+			await frames(1)
 		check(music.track_path == want and not music.resting, "then %s, with no rest" % want.get_base_dir().get_file())
 	music.play_list([a, b], 0.2)
 	check(music.track_path == a, "asking again carries on where it is")

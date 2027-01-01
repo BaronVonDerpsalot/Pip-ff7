@@ -15,6 +15,7 @@ const FAR_DOWN := 60.0
 
 var may_stand := Callable()  ## (spot: Vector3, floor: CollisionObject3D) -> bool: what the town rules out, such as deep water
 var under: CollisionObject3D ## what he stands on, null in the air
+var lie := Vector3.UP        ## which way the floor under him faces
 var look: Node3D             ## his model hangs here, and eases over steps
 var _fall := 0.0
 var _on := Vector3.ZERO      ## where he stands on it, in its own space
@@ -67,6 +68,8 @@ func walk(dir: Vector2, speed: float, delta: float) -> void:
 		if not _open(position, from.distance_to(position)):   # a wall turned him somewhere he may not stand
 			position = from
 	var hit := _floor(position)
+	if not hit.is_empty():
+		lie = hit["normal"]
 	var gap: float = position.y - (hit["position"] as Vector3).y if not hit.is_empty() else INF
 	if gap <= (STEP if under != null else 0.0):
 		position.y -= gap

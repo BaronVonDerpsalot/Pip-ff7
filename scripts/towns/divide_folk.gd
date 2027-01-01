@@ -68,6 +68,7 @@ var _rod: Node3D
 var _tin: Node3D                         ## Tolliver's, for the onions
 var _coins: Array[Node3D] = []
 var _blank: Node3D                       ## Cuthbert's board before it says anything
+var _models: Array[Resource] = []        ## kept until everybody is made
 var _east := 0                           ## strangers on the Duchess's side so far
 var _counter := Vector3.ZERO
 var _counter_way := Vector3.ZERO
@@ -89,6 +90,8 @@ func _ready() -> void:
 		_blocks[c["model"]]["trail"] = c["trail"]
 	_make_swirl()
 	bridge_moved()
+	if bool(town.get("gently")):
+		await _fetch_models()
 	for part: Callable in [_greeters, _cousins, _landing, _shop, _fifteen, _far_bank, _moles]:
 		await part.call()
 	for id: String in PAYS:
@@ -97,10 +100,40 @@ func _ready() -> void:
 	person("tad", TAD, TadDay.stops(self))["gone"] = true
 	await town.call("_breath")
 	var long_ones := (town.get("_houses") as PlankHouses).climbs.filter(func(c: Dictionary) -> bool: return c["model"] == "longhouse")
-	add_upstairs(long_ones, 2)
-	add(STRANGERS - set_to_work(WORKERS))
-	add(HER_OWN, HER_SQUARE, 26.0)
+	await town.call("_apart", add_upstairs.bind(long_ones, 2))
+	work = TownWork.new(self)
+	add_child(work)
+	work.look_about()
+	await town.call("_breath")
+	await town.call("_apart", work.look_further)
+	var at_work: int = await town.call("_apart", work.hire.bind(WORKERS))
+	await town.call("_apart", add.bind(STRANGERS - at_work))
+	await town.call("_apart", add.bind(HER_OWN, HER_SQUARE, 26.0))
+	if bool(town.get("gently")):   # all of them now, or he would walk in among a new one every frame
+		while waiting():
+			(_due.pop_front() as Callable).call()
+			await town.call("_breath")
+	_models.clear()
 	settled = true
+
+
+## Everybody's model and clips, read on other threads before anybody is made: read one by one as they were wanted, each held the game up.
+func _fetch_models() -> void:
+	var files: Array[String] = []
+	files.assign(KitCreature.CLIP_FILES)
+	for w: Dictionary in [DUKE, DUKES_MAN, DUCHESS, DUCHESSS_MAID, TANSLEY, POBBLE, TOLLIVER, DILLY, NETTLE, ORRIN, MAUDIE, PLASHETT, OAKES, PELL, CUTHBERT, TAD, DivideCave.WILF, DivideCave.ENID, PosyCart.WHO]:
+		files.append_array(KitCreature.files(w["creature"], w.get("skin", "")))
+	for w in looks:
+		files.append_array(KitCreature.files(w[0], w[1]))
+	for file in files:
+		if ResourceLoader.exists(file) and not ResourceLoader.has_cached(file):
+			ResourceLoader.load_threaded_request(file)
+			while ResourceLoader.load_threaded_get_status(file) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				await Engine.get_main_loop().process_frame
+			_models.append(ResourceLoader.load_threaded_get(file))
+			await town.call("_breath")
+	while KitCreature.open_more_clips():
+		await town.call("_breath")
 
 
 ## The gate has come down, or jammed again: the town talks about something else.
@@ -899,7 +932,7 @@ func watch(pip: Vector3) -> bool:
 	if not _arrived and at.distance_to(GATE) < 6.5:
 		arrive()
 		return true
-	if _arrived and not explained() and at.distance_to(Vector2(_counter.x, _counter.z)) < 10.0:
+	if _arrived and not explained() and at.distance_to(Vector2(_counter.x, _counter.z)) < 15.0 and _open_to_counter(pip):
 		talking = true
 		_finish(toll)
 		return true
@@ -955,14 +988,46 @@ func raced_for_fun() -> bool:
 	return race.races > 0 and race.side == ""
 
 
+## Where Pip stands to hear Mr Tolliver out.
+func _at_counter() -> Vector3:
+	return _counter + _counter_way * 1.6
+
+
+## Nothing between him and the counter, so he can walk straight up. Off the end of the causeway, never through its rail.
+func _open_to_counter(from: Vector3) -> bool:
+	var to := _at_counter()
+	var q := PhysicsRayQueryParameters3D.create(from + Vector3.UP * 0.6, Vector3(to.x, from.y + 0.6, to.z), 1 | TownWalker.EDGE | TownWalker.RAILS)
+	return town.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## He walks up to the counter, where you can see him do it.
+func _walk_up() -> void:
+	var pip := town.get("pip") as TownWalker
+	var to := Vector2(_at_counter().x, _at_counter().z)
+	walking_him = true
+	var t := 0.0
+	while t < 10.0:
+		var gap := to - Vector2(pip.position.x, pip.position.z)
+		if gap.length() < 0.3:
+			break
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+		var delta := get_physics_process_delta_time()
+		t += delta
+		town.call("step", gap.normalized() * clampf(gap.length(), 0.4, 1.0), delta)
+	walking_him = false
+	town.call("step", Vector2.ZERO, get_physics_process_delta_time())
+
+
 ## Mr Tolliver, who isn't shouting: hello, and then what happened to the water.
 func toll() -> void:
 	var him := who("tolliver")
 	him["faces"] = _pip
-	if not quick:   # up to the counter, and a cut, so nobody sees him get there
-		var spot := _counter + _counter_way * 1.6
-		town.call("put_pip", Vector2(spot.x, spot.z))
-		(town.get("pip") as TownWalker).position.y = ground.stand(Vector2(spot.x, spot.z), -INF)
+	if not quick:   # on foot up to the counter, and then the two of them from the side
+		await _walk_up()
+		if not is_inside_tree():
+			return
 		var side := _counter_way.cross(Vector3.UP)
 		for s: float in [1.0, -1.0]:
 			var eye := _counter + _counter_way * 3.4 + side * 2.6 * s + Vector3.UP * 1.7

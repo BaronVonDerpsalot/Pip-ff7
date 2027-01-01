@@ -12,6 +12,7 @@ const HAZE_LAYER := 1 << 19       ## where the town camera's haze is put, for th
 var _port := SubViewport.new()
 var _cam := Camera3D.new()
 var _ground: TownGround
+var _whole: Node            ## all of Tidesend, if the district is only part of it (tidesend.gd)
 var _drawn := []
 var _sun: DirectionalLight3D
 var _behind: CanvasLayer   ## the still of the game, while it isn't being drawn
@@ -21,6 +22,7 @@ var _day := {}           ## the daytime light, if it is evening or night in town
 
 func _init(of: Node3D, ground: TownGround, map_size: Vector2) -> void:
 	_ground = ground
+	_whole = of.get_parent()
 	size = map_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	show_behind_parent = true
@@ -64,6 +66,8 @@ func _init(of: Node3D, ground: TownGround, map_size: Vector2) -> void:
 
 ## The game is paused under the map, so it is left as a still and not drawn again until the map goes.
 func _enter_tree() -> void:
+	if _whole != null and _whole.has_method("show_all"):
+		_whole.call("show_all")
 	var game := get_viewport()
 	if game.disable_3d:
 		return

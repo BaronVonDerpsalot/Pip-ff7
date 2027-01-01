@@ -565,6 +565,14 @@ static func open_clips() -> void:
 	_clip_source("")
 
 
+## One of them, for a scene that has frames to spread them over. False when all are open.
+static func open_more_clips() -> bool:
+	var i := _clip_src.size()
+	if i < CLIP_FILES.size():
+		_clip_src.append(_open_clips(CLIP_FILES[i], i == 0))
+	return _clip_src.size() < CLIP_FILES.size()
+
+
 static func _clip_source(which: String) -> Array:
 	for i in CLIP_FILES.size():
 		if i >= _clip_src.size():

@@ -136,7 +136,17 @@ func _exit_tree() -> void:
 		get_tree().node_added.disconnect(_on_node_added)
 
 
-func _noise(freq: float, normal := false, size := 256) -> NoiseTexture2D:
+## Makes one of the noises it will want, for a place built next door: Godot works the first picture of each out on the spot, 15 ms apiece, and
+## all four fell in the frame in which Pip walked in. False when there are no more.
+static func warm_one() -> bool:
+	for want: Array in [[0.02, false], [0.02, true], [0.03, true], [0.03, false]]:
+		if not _noises.has([want[0], want[1], 256]):
+			_noise(want[0], want[1])
+			return true
+	return false
+
+
+static func _noise(freq: float, normal := false, size := 256) -> NoiseTexture2D:
 	var key := [freq, normal, size]
 	if _noises.has(key):
 		return _noises[key]

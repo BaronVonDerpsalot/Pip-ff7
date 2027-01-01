@@ -1,13 +1,12 @@
 {
-	"parked": "waiting on a fix: steep valleys below can trap him",
 	"no": 305,
 	"stop": "cypress",
-	"title": "The Crown Walk lands on the rock",
+	"title": "Cypress: the steep valley below the rock",
 	"look": [
-		"Follow the high bridge onto the grassy rock, stand about, and carry on down the other side. Worth the stop?"
+		"From the rock, go down into the valleys below. Can you always walk back out?"
 	],
-	"hint": "The user asked for the bridge to link to the rock. It climbs to it from both ends now.",
-	"order": 14,
+	"hint": "Fixed: a ditch between two hills south of the middle is filled in.",
+	"order": 1,
 	"who": "me",
 	"card": "THE-427",
 	"added": "2026-12-31",
@@ -15,9 +14,11 @@
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "cypress",
 		"at": [
-			134,
+			125,
 			222
 		],
-		"heading": 3.4
-	}
+		"heading": 4.712
+	},
+	"rev": 2,
+	"new": true
 }

@@ -1,13 +1,13 @@
 {
-	"parked": "waiting on a fix: murk can be walked round or tide-spammed; make it a real chokepoint",
 	"no": 306,
 	"stop": "sluice",
-	"title": "Murk in the sea road",
+	"title": "The murk shuts the sea road",
 	"look": [
-		"Run at the lump in the road. Is it better than a sign, and is Pip's line right?"
+		"Try to get past the lump: walk round it, and spam the tide into it. Is there any way through?",
+		"Do the two steep banks look like they belong there?"
 	],
-	"hint": "Replaces \"isn't built yet\". It stays until the road beyond it is built, after the Clog.",
-	"order": 12,
+	"hint": "Fixed: steep banks now close both sides, and turning the tide no longer hops him over. Clearing the murk comes later.",
+	"order": 1,
 	"who": "me",
 	"card": "THE-427",
 	"added": "2026-12-31",
@@ -19,5 +19,7 @@
 			28
 		],
 		"heading": 3.142
-	}
+	},
+	"rev": 2,
+	"new": true
 }

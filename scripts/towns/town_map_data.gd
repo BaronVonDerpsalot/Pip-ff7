@@ -8,10 +8,12 @@ const FINE := 4                ## picture pixels to a metre, so the shores stay 
 const INK_WIDE := 3            ## and how many of them the inked line is
 
 var ground: TownGround
+var next_door: Array[Dictionary] = []   ## the other districts, where they lie from this one: {name, pos}
 var town: Node3D              ## the district: its `guide` says where the marks and people are
 var ferry_leg := PackedVector2Array()   ## the two ends of the ferry ride on the trail, if it takes one
 var _picture: Texture2D
 var _painted: Image
+var _small: Image             ## the same with its smaller copies, until it is a texture
 
 
 static func of(town_ground: TownGround, id: String, named: String, ways_out: Array[String]) -> TownMapData:
@@ -23,6 +25,11 @@ static func of(town_ground: TownGround, id: String, named: String, ways_out: Arr
 	m.unknown_blurb = String(blurbs.get("@unknown", ""))
 	m.districts.append({"short": id, "name": named, "blurb": String(blurbs.get(id, "")), "centre": town_ground.size * 0.5,
 			"rect": Rect2(town_ground.size * 0.2, town_ground.size * 0.6), "links": ways_out})
+	if not town_ground is WildGround and not ways_out.is_empty():   # that one has them as pins, and one that stands alone has none
+		var maps: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/joins.json"))
+		for other: String in WildGround.districts():
+			if other != id and other != "strand_road":
+				m.next_door.append({"name": String(maps["districts"][other]["name"]), "pos": WildGround.corner(other) + WildGround.size_of(other) * 0.5 - WildGround.corner(id)})
 	for p: Dictionary in town_ground.pins:
 		if p["kind"] == "building":
 			m.places.append({"pos": Vector2(p["x"], p["y"]), "name": String(p["name"]), "kind": "door", "district": id})
@@ -79,10 +86,17 @@ func _guide() -> TownGuide:
 ## The same as a texture, made the first time it is drawn.
 func picture() -> Texture2D:
 	if _picture == null:
-		var img := paint().duplicate() as Image
-		img.generate_mipmaps()   # the corner map shows it smaller than it is painted
-		_picture = ImageTexture.create_from_image(img)
+		make_ready()
+		_picture = ImageTexture.create_from_image(_small)
+		_small = null
 	return _picture
+
+
+## All the work of it but the last, for another thread: done when the map was first drawn, it held the game up as Pip walked in.
+func make_ready() -> void:
+	if _small == null:
+		_small = paint().duplicate() as Image
+		_small.generate_mipmaps()   # the corner map shows it smaller than it is painted
 
 
 ## The land, water, mud and cliffs, FINE pixels a metre, from PAD metres outside the map. Touches nothing in the scene, so a

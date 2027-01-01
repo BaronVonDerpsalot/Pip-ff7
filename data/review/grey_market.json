@@ -1,25 +1,34 @@
 {
-	"parked": "waiting on a fix: the market's walkways don't join up; smuggler's barge has no way back to the road",
 	"no": 296,
 	"who": "me",
 	"stop": "floating_market",
-	"title": "Floating Market, the clock hand",
+	"title": "Floating Market: planks join the islands",
 	"look": [
-		"Run down off the bluff, round the long bridge and out onto the boats. Is the way on plain to see before you get there?",
-		"Turn the tide with Talk and find the market again. Does it moving feel clever or annoying?"
+		"Follow the planks out to The Bar (the smuggler's barge). Can you step on to it and get back again?",
+		"Try Lantern Rock and Heron's Perch too, at whatever tide you like. Anywhere still leave you stuck?"
 	],
-	"hint": "Fixed: the bridge passed over the market with no way down. It now meets it, level, with the railing open. Small boats, sellers and lanterns come later.",
+	"hint": "Fixed: the walkways stopped just short of all three islands. Off the planks at low tide the mud is still slow going.",
 	"card": "THE-427",
 	"added": "2026-12-31",
-	"order": 13,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "market",
 		"at": [
-			22,
-			8
+			170,
+			238
 		],
-		"heading": 0.3
+		"heading": 0.0,
+		"see": [
+			{
+				"at": [
+					169,
+					263
+				],
+				"say": "The Bar: on and back."
+			}
+		]
 	},
-	"rev": 2
+	"rev": 3,
+	"new": true
 }

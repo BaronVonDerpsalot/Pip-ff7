@@ -10,6 +10,7 @@ const MUD := 6.0
 const OVER := 1.0            ## this far over what is under it, a deck is a floor of its own
 const ENOUGH := 12.0         ## a trail that can't get closer than this to where it is going is no use
 const BLOCK := 8.0           ## metres of town looked over for rails at once
+const TILE := 8              ## metres a side of the bit done at once. A whole row across The Divide took 12 ms, every frame for eight seconds
 
 var ground: TownGround
 var town: Node3D              ## the district, for its solid rails: the plan the trail is made from has none of them
@@ -19,7 +20,8 @@ var _next: AStar3D           ## the one being made
 var _key := []
 var _making := []
 var _level := INF
-var _row := 0
+var _lies := Vector3.INF      ## where the district lay when this one was begun: moved half way, its rails would be looked for in the wrong place
+var _bit := 0                ## tiles done
 var _joining := false
 var _wide := 0
 var _high := 0
@@ -54,18 +56,19 @@ func work(ms: float) -> void:
 		if key == _key:
 			return
 		_begin(key)
-	elif key != _making:
+	elif key != _making or (town != null and town.position != _lies):
 		_begin(key)
+		return   # and a step later, when whatever is solid has come along
 	var until := Time.get_ticks_usec() + int(ms * 1000.0)
 	while _next != null and Time.get_ticks_usec() < until:
 		if _joining:
-			_join(_row)
+			_join(_tile(_bit))
 		else:
-			_stand(_row)
-		_row += 1
-		if _row < _high:
+			_stand(_tile(_bit))
+		_bit += 1
+		if _bit < _tiles():
 			continue
-		_row = 0
+		_bit = 0
 		if _joining:
 			_ferry()
 			_graph = _next
@@ -77,21 +80,37 @@ func work(ms: float) -> void:
 
 func _begin(key: Array) -> void:
 	_making = key
+	_lies = town.position if town != null else Vector3.INF
 	_next = AStar3D.new()
 	_next.reserve_space(_wide * _high)
-	_row = 0
+	_bit = 0
 	_joining = false
 
 
-func _stand(z: int) -> void:
-	for x in _wide:
-		var p := Vector2(x, z)
-		var low := ground.stand(p, -INF)
-		if ground.can_walk(p, low):
-			_next.add_point(x + z * _wide, Vector3(x, low, z), _slow(p, low))
-		var high := ground.stand(p, INF)
-		if high > low + OVER and ground.can_walk(p, high):
-			_next.add_point(x + z * _wide + _wide * _high, Vector3(x, high, z), 1.0)
+func _tiles() -> int:
+	return ceili(float(_wide) / TILE) * ceili(float(_high) / TILE)
+
+
+func _tile(i: int) -> Rect2i:
+	var across := ceili(float(_wide) / TILE)
+	return Rect2i(i % across * TILE, i / across * TILE, TILE, TILE).intersection(Rect2i(0, 0, _wide, _high))
+
+
+func _stand(tile: Rect2i) -> void:
+	ground.lane_at(Vector2.ZERO)   # the first time, it is made from all the ways
+	var all := ground.ways
+	var box := Rect2(tile).grow(2.0)   # only those that come near: asking every one of them at every spot was most of the work
+	ground.ways = all.filter(func(w: Dictionary) -> bool: return (w["box"] as Rect2).intersects(box))
+	for z in range(tile.position.y, tile.end.y):
+		for x in range(tile.position.x, tile.end.x):
+			var p := Vector2(x, z)
+			var low := ground.stand(p, -INF)
+			if ground.can_walk(p, low):
+				_next.add_point(x + z * _wide, Vector3(x, low, z), _slow(p, low))
+			var high := ground.stand(p, INF)
+			if high > low + OVER and ground.can_walk(p, high):
+				_next.add_point(x + z * _wide + _wide * _high, Vector3(x, high, z), 1.0)
+	ground.ways = all
 
 
 func _slow(p: Vector2, y: float) -> float:
@@ -100,8 +119,10 @@ func _slow(p: Vector2, y: float) -> float:
 	return MUD if ground.soft(p) else GRASS
 
 
-func _join(z: int) -> void:
-	for x in _wide:
+func _join(tile: Rect2i) -> void:
+	for n in tile.get_area():
+		var x := tile.position.x + n % tile.size.x
+		var z := tile.position.y + n / tile.size.x
 		for up in 2:
 			var id := x + z * _wide + up * _wide * _high
 			if not _next.has_point(id):
