@@ -47,3 +47,22 @@ Pip: Do you want to see a horse?
 # He puts his arms up in front of the fire. Behind him it is as tall as the trees, with ears. All the lamps back away.
 Pip [surprised]: They don't like horses!
 Firefly: I've never seen them go backwards before.
+
+== wood_old
+# The first time he comes into the old one's clearing (wood_finale.gd). A round yellow light is coming up out of the mist at the far end.
+Pip [happy]: The moon's come up!
+Firefly: Somebody's holding it, Pip.
+# It goes on coming up, with the old one under it. All round the clearing, lamps come on.
+Pip [worried]: There's LOADS of him.
+Firefly: That jar's full of everybody's lights. Three big ones should break it.
+Pip [happy]: Big ones are my BEST ones.
+
+== wood_old_gone
+# The lights have all gone home, and it's day. Every lamplighter is looking at a tree. The old one, no bigger than the others, holds out his jar.
+(The old one holds out his jar. He's looking very hard at a tree.)
+Pip [surprised]: Is that for me?
+Firefly: It had everybody's lights in it. Now it's a jar.
+Pip [happy]: There's one left in the bottom!
+Firefly: He says that one's yours. For the walk home.
+# He hangs it on a stick and puts the stick over his shoulder.
+Pip [happy]: I look like I'm moving out.

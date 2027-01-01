@@ -100,6 +100,7 @@ var _nx := 0
 var _gates := {}             ## id -> {node, shape, open, up (0 shut, 1 out of the way), side (which side of it he is)}
 var teacher: LampCarrier     ## never fights until the first heavy root is up: it only makes him let go
 var camps := {}              ## id -> WoodCamp
+var finale: WoodFinale
 var heaving := ""            ## the gate he has his hands under
 var _post_flames: Array[Node3D] = []
 var _stump_lamps: Array[Node3D] = []
@@ -124,6 +125,7 @@ var _black: ColorRect
 var _kept_autosave := true
 var _rng := RandomNumberGenerator.new()
 var _t := 0.0
+var scene_dark := -1.0       ## a scene that has the camera says how dark it is; below 0, the wood does
 
 
 static func attach(to: Node3D) -> SwampWood:
@@ -149,6 +151,7 @@ func _ready() -> void:
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_black)
 	add_child(her_lamp)
+	old_hurt = int(GameState.get_flag("wood_old_hurt", 0))
 	_survey()
 	_wall()
 	_plant()
@@ -156,6 +159,9 @@ func _ready() -> void:
 	_furnish()
 	_people()
 	_lamps()
+	finale = WoodFinale.new(self)
+	finale.position = ground_at(Vector2(ROOMS["old"].x, ROOMS["old"].y))
+	add_child(finale)
 
 
 func _exit_tree() -> void:
@@ -574,8 +580,7 @@ func _people() -> void:
 		var r: Vector3 = ROOMS[room]
 		for off: Vector2 in LIVES[room]:
 			var big := room == "old"
-			var c := LampCarrier.new(4.6 if big else 2.2)
-			c.big = big
+			var c := LampCarrier.new((WoodFinale.SMALL if GameState.get_flag("wood_free") else WoodFinale.TALL) if big else 2.2, big)
 			c.home = Vector2(r.x, r.y) + off
 			c.at = c.home
 			c.room = r
@@ -587,6 +592,8 @@ func _people() -> void:
 			carriers.append(c)
 			if big:
 				old_one = c
+				c.crack(old_hurt)
+				c.clears(true)
 	teacher = LampCarrier.new(2.2)
 	teacher.home = TEACHER
 	teacher.at = TEACHER
@@ -608,6 +615,7 @@ func _people() -> void:
 		c.at = p
 		c.home = p
 		c.position = ground_at(p)
+		c.freed = GameState.get_flag("wood_free")
 		add_child(c)
 		_roamers.append({"c": c, "turn": _rng.randf() * TAU})
 
@@ -729,7 +737,7 @@ func her_reach() -> float:
 func _process(delta: float) -> void:
 	_t += delta
 	var resting := _resting()
-	var about: bool = host.pip != null and (not host.held or resting != null) and host.can_process()
+	var about: bool = host.pip != null and (not host.held or resting != null or scene_dark >= 0.0) and host.can_process()
 	var deep := -1.0   # metres inside the wood's square
 	if about:
 		var p := _pip()
@@ -739,7 +747,9 @@ func _process(delta: float) -> void:
 		_arrive()
 	elif deep < -3.0 and inside:
 		_leave()
-	if inside or _dark > 0.0:
+	if scene_dark >= 0.0:
+		_dim(scene_dark)
+	elif inside or _dark > 0.0:
 		_dim(move_toward(_dark, clampf((deep + 2.0) / 16.0, 0.0, 1.0) if TownEffects.on["wood_dusk"] and not GameState.get_flag("wood_free") else 0.0, delta * 1.5))
 	if not inside:
 		for l in _lights:
@@ -762,7 +772,7 @@ func _her_lamp_tick(delta: float) -> void:
 	var her: Firefly3D = host.firefly
 	if her == null:
 		return
-	if _resting() != null:   # the fire has the shadows, and she has put hers down
+	if _resting() is WoodCamp:   # the fire has the shadows, and she has put hers down
 		her_lamp.rest()
 		return
 	var dark := _dark if TownEffects.on["wood_firefly"] and her.visible else 0.0
@@ -777,7 +787,8 @@ func _light_nearest() -> void:
 	for c in carriers:
 		flames.append(c)
 	for r in _roamers:
-		flames.append(r["c"])
+		if r["c"].visible:
+			flames.append(r["c"])
 	flames.sort_custom(func(a: LampCarrier, b: LampCarrier) -> bool: return a.at.distance_squared_to(pip) < b.at.distance_squared_to(pip))
 	for i in _lights.size():
 		_lights[i].visible = TownEffects.on["wood_lamps"] and i < flames.size()
@@ -834,6 +845,9 @@ func _physics_process(delta: float) -> void:
 	_her_tick(delta)
 	var pip := _pip()
 	var free: bool = GameState.get_flag("wood_free") == true
+	if not quick and not free and not GameState.get_flag("wood_old") and _in_old():
+		_meet_old()
+		return
 	_gates_tick(delta, pip, free)
 	if _busy:   # somebody has started talking
 		return
@@ -869,9 +883,11 @@ func _roamers_tick(delta: float, pip: Vector2, free: bool) -> void:
 		var c: LampCarrier = r["c"]
 		return c.down <= 0.0 and c.at.distance_to(pip) < HUNTS_FROM and c.home.distance_to(pip) < LEASH)
 	near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["c"] as LampCarrier).at.distance_squared_to(pip) < (b["c"] as LampCarrier).at.distance_squared_to(pip))
-	near = near.slice(0, 0 if free or at_camp or heaving != "" or _learning(pip) else hunters)
+	near = near.slice(0, 0 if free or at_camp or _dark_now() or heaving != "" or _learning(pip) else hunters)
+	var out := _dark_now()
 	for r in _roamers:
 		var c: LampCarrier = r["c"]
+		c.visible = not out
 		var seen := watched(c.at) and not free
 		var hunting := near.has(r)
 		if c.down > 0.0:
@@ -1101,14 +1117,14 @@ func _touched(c: LampCarrier) -> void:
 		result = await RoadFight.open(get_tree(), "wood_old_one" if c.big else "wood_lamplighter", "", {"ground": stand, "at": _pip(), "hide": gone})
 		if not is_inside_tree():
 			return
-	after_fight(c, result)
+	await after_fight(c, result)
 	_busy = false
 
 
 func after_fight(c: LampCarrier, result: String) -> void:
 	if result in ["won", "freed"]:
 		if c.big:
-			_hurt_old()
+			await _hurt_old()
 		else:
 			c.down = BEATEN_DOWN
 	elif result != "lost":
@@ -1119,27 +1135,114 @@ func _hurt_old() -> void:
 	old_hurt += 1
 	var c := old_one
 	if old_hurt < OLD_NEEDS:
+		if quick:
+			c.crack(old_hurt)
+		else:
+			_busy = true
+			sent = Vector2.INF
+			host.held = true
+			await finale.reels(old_hurt)
+			if not is_inside_tree():
+				return
+			host.held = false
+			host.still_for = 0.3
+			_busy = false
 		c.down = 7.0
 		c.at = c.home
 		c.position = ground_at(c.at)
-		host.say("It reels. %s" % ("It is not finished." if old_hurt == 1 else "Once more."))
+		c.pose(1.0, false)
+		GameState.set_flag("wood_old_hurt", old_hurt)
+		_read("Firefly: \"%s\"" % ("That's one. Two more like that." if old_hurt == 1 else "That's two. One more. Everybody else has gone out."))
+		_save()
 		return
+	if not quick:
+		_busy = true
+		host.held = true
+		c.down = 7.0
+		c.pose(1.0, false)
+		await get_tree().create_timer(0.6).timeout
+		if not is_inside_tree():
+			return
+		await _blink()
+		if not is_inside_tree():
+			return
+		await finale.end()
+		if not is_inside_tree():
+			return
+	_free()
+	if quick:
+		return
+	take_jar()
+	host.held = false
+	host.still_for = 0.6
+	host.say("The Lamplighter's Jar. The Swamp Wood is light again.")
+	_save()
+	await _blink(true)
+	_busy = false
+
+
+## The murk is off all of them, for good.
+func _free() -> void:
+	GameState.flags.erase("wood_old_hurt")
 	GameState.set_flag("wood_free")
-	for other in carriers:
-		other.freed = true
-		other.down = 0.0
-		other.pose(1.0, false)
+	var all := carriers.duplicate()
+	for r in _roamers:
+		all.append(r["c"])
+	for c: LampCarrier in all:
+		c.freed = true
+		c.down = 0.0
+		c.pose(1.0, false)
+	old_one.scale = Vector3.ONE * WoodFinale.SMALL / old_one.tall
+	old_one.at = old_one.home
+	old_one.position = ground_at(old_one.at)
+	old_one.crack(0)
+	old_one.flame_at.visible = false   # Pip has it
+	strength = 1.0
 	sent = Vector2.INF
-	_prize.visible = not GameState.has_item("jar_lamp")
-	host.say("The murk comes off all of them at once. They look terribly embarrassed.")
+	_prize.visible = quick and not GameState.has_item("jar_lamp")
+
+
+func take_jar() -> void:
+	if not GameState.has_item("jar_lamp"):
+		GameState.add_item("jar_lamp")
+	PipWear.put_on("jar_lamp")
+
+
+## The first time he comes into the old one's clearing.
+func _meet_old() -> void:
+	_busy = true
+	sent = Vector2.INF
+	GameState.set_flag("wood_old")
+	host.still_for = 1.0
+	await _blink()
+	if not is_inside_tree():
+		return
+	host.held = true
+	await finale.meet()
+	if not is_inside_tree():
+		return
+	host.held = false
+	host.still_for = 0.6
+	_read("Turn his back on it, let it come close, then hold for a big one.")
+	await _blink(true)
+	_busy = false
+
+
+## Two rounds down, every lamp goes dark but his and hers.
+func _dark_now() -> bool:
+	return old_hurt == OLD_NEEDS - 1 and not GameState.get_flag("wood_free") and _in_old()
+
+
+func _in_old() -> bool:
+	var r: Vector3 = ROOMS["old"]
+	return _pip().distance_to(Vector2(r.x, r.y)) < r.z
 
 
 func _prize_tick() -> void:
 	var pip := _pip()
 	if _prize.visible and pip.distance_to(PRIZE_AT) < 1.8:
 		_prize.visible = false
-		GameState.add_item("jar_lamp")
-		PipWear.put_on("jar_lamp")
+		take_jar()
 		_sounds.fart(1.0)
 		host.say("The Lamplighter's Jar. He hangs it from a stick over his shoulder.")
 		_save()
@@ -1177,6 +1280,8 @@ func hint() -> String:
 	var room: Vector3 = ROOMS["posts"]
 	if not GameState.get_flag("wood_posts") and _pip().distance_to(Vector2(room.x, room.y)) < room.z + 2.0:
 		posts = "    ·    Posts lit %d of %d" % [lit_posts.count(true), POSTS.size()]
+	if not GameState.get_flag("wood_free") and _in_old():
+		posts = "    ·    The old one: %d to go" % (OLD_NEEDS - old_hurt)
 	if heaving != "":
 		return "The Swamp Wood    ·    Both hands full    ·    Move to let go"
 	return "The Swamp Wood    ·    Firefly is %s%s    ·    Talk: %s" % [bright, posts, talk_offer()["words"]]
@@ -1231,8 +1336,10 @@ func _read(words: String) -> void:
 	host._said_t = 10.0
 
 
-## The camp a scene is playing at, if any.
-func _resting() -> WoodCamp:
+## The scene that is playing, if any.
+func _resting() -> WoodScene:
+	if finale.playing:
+		return finale
 	for camp: WoodCamp in camps.values():
 		if camp.playing:
 			return camp
@@ -1330,6 +1437,7 @@ func hit(size: float) -> void:
 		if not c.big:
 			c.down = FARTED_DOWN
 		elif size > 1.0:
-			_hurt_old()
+			if not _busy:   # he is still reeling from the last
+				_hurt_old()
 		else:
 			host.say("It doesn't so much as blink. It'll take a bigger one. Hold it.")

@@ -12,7 +12,10 @@ Firefly's beams are in `tidesend-look.md` too, and her lamp in a fight in `road-
 | `scripts/towns/firefly_light.gd` | Firefly as a real lamp, the only light with shadows. How far she reaches says how much she has left |
 | `scripts/towns/swamp_tree.gdshader`, `firefly_beams.gdshader` | Trees that thin in front of the camera; beams in the mist |
 | `scripts/towns/wood_camp.gd` (`WoodCamp`) | A camp: fire, log, and the scenes when Firefly rests (`_first`, `_horse`, `_again`). `SwampWood._camp_scene` says which is due |
-| `lines/wood.txt` | What Firefly says when a trick is first needed, and the two camp talks |
+| `scripts/towns/wood_finale.gd` (`WoodFinale`) | The old one's scenes: `meet` (his entrance, once), `reels` (three seconds after rounds one and two), `end` (the lights go home, the day comes in, the jar). The wood's side is `_meet_old`, `_hurt_old`, `_free`, `_dark_now` |
+| `scripts/towns/wood_scene.gd` (`WoodScene`) | What the camps and the finale share: a camera, talks with something done on each line, silences, the skip |
+| `scripts/towns/light_swarm.gd` | Hundreds of flying lights in one draw |
+| `lines/wood.txt` | What Firefly says when a trick is first needed, the two camp talks and the old one's two |
 | `scripts/towns/wild_growth.gd` | The dark trees past the wood's edge. Looks only |
 
 Switches are under F1 > Light, sky and fog (`wood_...`).
@@ -23,6 +26,9 @@ Switches are under F1 > Light, sky and fog (`wood_...`).
 - `xvfb-run -a godot ... res://scratch/swamp_wood/check.tscn -- --pics=<dir>` takes pictures along the way. Under xvfb without `--fixed-fps` the two "Firefly's reach" lines fail falsely, as her light eases over real time.
 - `teach_shot.tscn -- --pics=<dir> --only=shy|heavy` plays Firefly's two lessons with real talks and buttons. `fight_shot.tscn` and `light_shot.tscn` picture a fight and her light.
 - `camp_shot.tscn -- --pics=<dir> --only=first|horse|again|skip` plays a camp scene with real buttons and checks that everything is handed back. Headless it only checks.
+- `finale_shot.tscn -- --pics=<dir> --only=meet|rounds|end|fight|fight_end|skip_meet|skip_end` does the same for the old one. `fight` and `fight_end` win a round by a real fight on autopilot.
+- `jump.tscn` goes to review item 337 through the real review list, in Tidesend, and walks in.
+- Pictures need Forward+ (`apt-get install mesa-vulkan-drivers`), or the day's sky shows between the trunks. Add `--fixed-fps 60`: the shot scenes then draw only what they save.
 - Frame rate has never been measured on the user's laptop. Cloud pictures say nothing about it.
 
 ## Gotchas
@@ -41,3 +47,7 @@ Switches are under F1 > Light, sky and fog (`wood_...`).
 - 2027-01-01: Pip's horse is his real shadow, from the fire's light on a lit, see-through card of mist (`_hang_mist`). Anything by the fire throws one as well, so the stones stop casting while he does it. Nearer to the fire is bigger.
 - 2027-01-01: a glow card (`LampCarrier.glow`) that looks right from the play camera is a fog over everything from 3 m. Shrink it for a close shot.
 - 2027-01-01: Firefly's `jump_to` takes a place in the world, `her_place` one in the wild's metres. In `wilds.tscn` they are the same and in Tidesend they aren't, so a probe there misses a mix-up (`camp_shot` moves the wild to catch it).
+- 2027-01-01: everything the old one does in play happens behind Pip, which is behind the camera or right on top of it. So a round cuts to a camera in front of Pip (`reels`), and his own materials thin out near the camera (`LampCarrier.clears`), which has to be off in a scene or he vanishes from close shots.
+- 2027-01-01: Firefly at full strength fills a low camera with orange fog. A scene sets `wood.strength` low and puts it back.
+- 2027-01-01: the old one's rounds are saved (`wood_old_hurt`). A review jump to him needs `wood_free`, `wood_old` and `wood_old_hurt` reset.
+- 2027-01-01: in Compatibility (phone) the day's sky shows behind the trees in these night scenes. Seen on cloud OpenGL only, not yet on a phone.

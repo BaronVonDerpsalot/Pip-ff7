@@ -35,7 +35,7 @@ func _play(camp: String, every: int) -> int:
 		if not wood._busy:
 			break
 		await _snap()
-		var camp_now := wood._resting()
+		var camp_now := wood._resting() as WoodCamp
 		if camp_now != null and not _sat and wood.to_local(wild.firefly.global_position).distance_to(camp_now._her_seat()) < 0.2:
 			_sat = true
 		if DialogueBox.is_open(get_tree()) and DialogueBox.on_show.has("box"):

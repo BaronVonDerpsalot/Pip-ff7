@@ -1,24 +1,32 @@
 {
-	"parked": "waiting on a fix: finale needs to feel big",
 	"no": 337,
 	"who": "me",
 	"stop": "wilds",
-	"title": "Swamp Wood: the old one and the jar",
+	"title": "Swamp Wood: the old one's finale",
 	"look": [
-		"Beat the old one at the far end. A proper finale, or a big ordinary one?",
-		"Put the jar lamp on. Is it a prize you would wear?"
+		"The whole thing, from his lamp coming up to walking off with the jar. Does it feel big enough?",
+		"Each of the three rounds cuts to him reeling, over Pip's shoulder. Good, or in the way?",
+		"How it sounds: the jar breaking, the lamps chiming on one by one. Nobody has heard it yet."
 	],
-	"hint": "little farts do nothing to him; hold for a big one, or win three fights",
+	"hint": "Walk on into the clearing. Face away, let him come close, hold for a big fart. Three times. Winning a fight with him counts too",
 	"card": "THE-444",
 	"added": "2027-01-01",
-	"order": 2,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "wild",
 		"at": [
-			436,
-			606
+			414.5,
+			626
 		],
-		"heading": -1.95
-	}
+		"heading": 2.39,
+		"flags": {
+			"wood_free": false,
+			"wood_old": false,
+			"wood_old_hurt": 0
+		}
+	},
+	"new": true,
+	"rev": 2,
+	"pr": 1142
 }
