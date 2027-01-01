@@ -31,8 +31,12 @@ static func _bake() -> Dictionary:
 		for i in n:   # each is kept as the step from the one before it in its row
 			cm = raw.decode_s16(i * 2) + (cm if i % nx > 0 else 0)
 			h[i] = cm * 0.01
-		_baked = {"box": d["box"], "cell": int(d["cell"]), "nx": nx, "ny": int(d["ny"]), "heights": h, "roads": d["roads"],
-				"at": (JSON.parse_string(FileAccess.get_file_as_string(WORLD)) as Dictionary)["at"]}
+		var at: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(WORLD)) as Dictionary)["at"]
+		var sizes := {}
+		for id: String in at:
+			sizes[id] = (JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/%s.json" % id)) as Dictionary)["size"]
+		_baked = {"sizes": sizes, "box": d["box"], "cell": int(d["cell"]), "nx": nx, "ny": int(d["ny"]), "heights": h, "roads": d["roads"],
+				"at": at}
 	_lock.unlock()
 	return _baked
 
@@ -41,6 +45,15 @@ static func _bake() -> Dictionary:
 static func corner(id: String) -> Vector2:
 	var at: Array = _bake()["box"].slice(0, 2) if id == "wild" else (_bake()["at"] as Dictionary).get(id, [])
 	return Vector2(at[0], at[1]) if at.size() == 2 else Vector2.INF
+
+
+static func districts() -> Array:
+	return (_bake()["at"] as Dictionary).keys()
+
+
+static func size_of(id: String) -> Vector2:
+	var s: Array = _bake()["sizes"][id]
+	return Vector2(s[0], s[1])
 
 
 ## Where the tide bell's tower stands in the world.

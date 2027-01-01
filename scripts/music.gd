@@ -128,6 +128,10 @@ var tempo := 1.0
 var _hurry_to := 1.0
 var _hurry_speed := 0.3
 var _hurry_frame := -10
+var _reading := -1                 ## a song being read on another thread, for _play_soon
+var _read_for: MusicTrack
+var _read := []                    ## its stems, as they come
+var _seek_to := -1.0               ## and where in it to start
 
 static var _instance: Music
 
@@ -171,11 +175,66 @@ func play_track(what: Variant, fade := 1.0) -> void:
 func _play(what: Variant, fade: float) -> void:
 	var next: MusicTrack = what if what is MusicTrack else MusicTrack.load_json(str(what))
 	track_path = "" if what is MusicTrack else str(what)
+	_seek_to = -1.0
 	if not is_node_ready():
 		_requested = next
 		_requested_fade = fade
 		return
+	_requested = null
 	_start(next, fade)
+
+
+## The same for a place's own songs, which nobody is counting beats to: what is on plays on until the new one has been read, on another
+## thread. Read on the spot, a song held the game still for a tenth of a second on a fast machine, and for nearly half of one on a laptop.
+func _play_soon(path: String, fade: float) -> void:
+	if not is_node_ready() or OS.has_feature("web"):   # a web page has no other threads
+		_play(path, fade)
+		return
+	track_path = path
+	_seek_to = -1.0
+	_requested = MusicTrack.load_json(path)
+	_requested_fade = fade
+	_fetch()
+
+
+## Has the song that was asked for last read. One thread at a time: another asked for meanwhile is read after it.
+func _fetch() -> void:
+	if _reading >= 0:
+		return
+	_read_for = _requested
+	_read = []
+	_reading = WorkerThreadPool.add_task(_read_stems.bind(_read_for.stem_files.duplicate(), _read), false, "a song")
+
+
+static func _read_stems(files: Array, into: Array) -> void:
+	for file: String in files:
+		into.append(_open_stem(file))
+
+
+func _step_fetch() -> void:
+	if _reading < 0 or not WorkerThreadPool.is_task_completed(_reading):
+		return
+	WorkerThreadPool.wait_for_task_completion(_reading)
+	_reading = -1
+	if _requested == null:   # something else has started since
+		_read = []
+	elif _requested != _read_for:
+		_fetch()
+	else:
+		var next := _requested
+		var at := _seek_to
+		_requested = null
+		_seek_to = -1.0
+		_start(next, _requested_fade)
+		_read = []
+		if at >= 0.0:
+			_seek(at)
+
+
+func _seek(at: float) -> void:
+	_player.seek(at)
+	for p in _layers.slice(1):
+		p.seek(at)
 
 
 ## Like play_track, but does nothing when that track is already playing: so every screen of a district can ask for
@@ -238,9 +297,10 @@ func swap_pool(paths: Array, fade := 3.0, parted := false) -> bool:
 		return true
 	_pool_play(was["path"], fade)
 	_pool_left = maxf(was["left"], fade)
-	_player.seek(was["at"])
-	for p in _layers.slice(1):
-		p.seek(was["at"])
+	if _requested != null:
+		_seek_to = was["at"]
+	else:
+		_seek(was["at"])
 	return true
 
 
@@ -271,7 +331,7 @@ func play_list(paths: Array, fade := 3.0) -> bool:
 	_pool_fade = fade
 	_in_order = true
 	if resting or track_path not in here:
-		_play(here[0], fade)
+		_play_soon(here[0], fade)
 	return true
 
 
@@ -291,7 +351,7 @@ func give_back(fade := 1.5) -> void:
 	if String(was["path"]) in ["", "none"]:
 		silence(fade)
 		return
-	_play(was["path"], fade)
+	_play_soon(was["path"], fade)
 	_pool.assign(was["pool"])
 	_pool_odd = was["odd"]
 	_in_order = was["in_order"]
@@ -303,11 +363,12 @@ func give_back(fade := 1.5) -> void:
 func _step_list() -> void:
 	if _requested != null or _pool.size() < 2 or music_time() < track.loop_seconds() - _pool_fade:
 		return
-	_play(_pool[(_pool.find(track_path) + 1) % _pool.size()], _pool_fade)
+	_play_soon(_pool[(_pool.find(track_path) + 1) % _pool.size()], _pool_fade)
 
 
 ## Fades the track that has had its turn right out and leaves the pool quiet for a while.
 func _rest() -> void:
+	_requested = null
 	resting = true
 	_pool_left = _pool_fade + randf_range(POOL_REST_S.x, POOL_REST_S.y)
 	_fade_out(_pool_fade)
@@ -327,7 +388,7 @@ func _next_in_pool() -> void:
 func _pool_play(path: String, fade: float) -> void:
 	if path in _pool:
 		_pool_last = path
-	_play(path, fade)
+	_play_soon(path, fade)
 	_pool_left = _turn_length(fade)
 
 
@@ -417,6 +478,9 @@ func _muffle() -> void:
 
 
 func _exit_tree() -> void:
+	if _reading >= 0:
+		WorkerThreadPool.wait_for_task_completion(_reading)
+		_reading = -1
 	var at := AudioServer.get_bus_index("Music")
 	for i in range(AudioServer.get_bus_effect_count(at) - 1 if at >= 0 else -1, -1, -1):
 		if AudioServer.get_bus_effect(at, i) == _low_pass:
@@ -490,6 +554,8 @@ func silence(fade := 1.5) -> void:
 	if track_path == "none":
 		return
 	track_path = "none"
+	if is_node_ready():
+		_requested = null
 	if not is_node_ready():
 		ready.connect(func() -> void: _fade_out(0.01), CONNECT_ONE_SHOT)
 		return
@@ -591,7 +657,13 @@ func _start_web() -> void:
 
 
 func _load_stem(i: int) -> AudioStream:
-	var path := track.stem_files[i]
+	if track == _read_for and i < _read.size():
+		return _read[i]
+	return _open_stem(track.stem_files[i])
+
+
+## May run on another thread.
+static func _open_stem(path: String) -> AudioStream:
 	var layer: AudioStream = null
 	if ResourceLoader.exists(path):
 		layer = load(path) as AudioStream
@@ -599,7 +671,7 @@ func _load_stem(i: int) -> AudioStream:
 		# A private track in local_music/ that the editor hasn't imported (or a build that carries it as a plain file).
 		layer = AudioStreamOggVorbis.load_from_file(path)
 	if layer == null:
-		push_warning("Music: missing %s" % track.stem_files[i])
+		push_warning("Music: missing %s" % path)
 		return null
 	if layer is AudioStreamOggVorbis:
 		(layer as AudioStreamOggVorbis).loop = true
@@ -637,6 +709,8 @@ func set_mood(mood: String, on := "bar", fade_beats := -1.0) -> float:
 	if track == null:
 		_requested_mood = mood
 		return 0.0
+	if _reading >= 0 and _requested != null:   # for the song on its way in too
+		_requested_mood = mood
 	var i := track.mood_index(mood)
 	if i < 0:
 		push_warning("Music: %s has no mood %s (it has %s)" % [track.name, mood, track.moods])
@@ -689,6 +763,7 @@ func mood_level(t: float) -> float:
 
 
 func _process(delta: float) -> void:
+	_step_fetch()
 	if track == null or _player == null:
 		return
 	if _in_order and not _pool.is_empty():

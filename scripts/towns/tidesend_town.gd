@@ -71,6 +71,9 @@ func _raise() -> void:
 	await _breath()
 	if not gently:   # one built next door opens its own when Pip comes in
 		_open_air()
+		return
+	while Look3DAtmosphere.warm_one():
+		await get_tree().process_frame
 
 
 func _grow_grass() -> void:
@@ -92,7 +95,9 @@ func _build_map() -> void:
 	var maps: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/joins.json"))
 	var id := String(call("_map_id") if has_method("_map_id") else get("MAP"))
 	hud.setup_town(self, id, String((maps["districts"].get(id, {}) as Dictionary).get("name", id.capitalize())))
-	await _apart((hud.data as TownMapData).paint)
+	if gently:
+		await _apart((hud.data as TownMapData).make_ready)
+		hud.data.picture()
 
 
 func _open_air() -> void:
@@ -249,9 +254,13 @@ func _wood(at: Node, mesh: Mesh, shade := false) -> MeshInstance3D:
 	return mi
 
 
+func _water_sheet() -> Mesh:
+	return ground.water_mesh()
+
+
 func _build_water() -> void:
 	_water = MeshInstance3D.new()
-	_water.mesh = ground.water_mesh()
+	_water.mesh = _sheet
 	var m := ShaderMaterial.new()
 	m.shader = WATER
 	m.set_shader_parameter("sky_paint", PAINT)
@@ -309,6 +318,12 @@ func _process(delta: float) -> void:
 
 
 # --- Next door ------------------------------------------------------------------------------------------------------------------------------
+
+## Pip goes by at `at` (in this map's own metres) without coming in: the grass along the edge is there before he is.
+func passed_by(at: Vector3) -> void:
+	if grass != null:
+		grass.tick(Vector2(at.x, at.z))
+
 
 func _tuck() -> void:
 	super()

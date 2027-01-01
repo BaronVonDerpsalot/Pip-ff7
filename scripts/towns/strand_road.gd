@@ -90,6 +90,7 @@ func _raise() -> void:
 	await _breath()
 	await _build()
 	_build_pip()
+	await _breath()
 	firefly = Firefly3D.new()
 	add_child(firefly)
 	firefly.visible = false
@@ -98,9 +99,13 @@ func _raise() -> void:
 		await _breath()
 	_build_words()
 	_build_sounds()
+	await _breath()
 	await _build_map()
+	await _breath()
 	_build_chest()
+	await _breath()
 	_build_finds()
+	await _breath()
 	if dressing != null and not gently:
 		_open_air()
 	# The foes (road-fights.md). Not in a district made from this script, and not under `-- --check`, which walks every clearing and would stop in a fight.

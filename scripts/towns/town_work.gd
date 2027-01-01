@@ -30,7 +30,8 @@ func _init(crowd: TownFolk) -> void:
 
 ## Sets `many` of them to work and says how many found some. Their bodies are made with the rest of the crowd's.
 func hire(many: int) -> int:
-	_find()
+	if _spots.is_empty():
+		_find()
 	var taken: Array[Vector2] = []
 	var i := 0
 	var dry := 0
@@ -72,6 +73,12 @@ func _take_on(job: Dictionary) -> void:
 # --- What wants doing --------------------------------------------------------------------------------------------------------------
 
 func _find() -> void:
+	look_about()
+	look_further()
+
+
+## First what stands there, and then `look_further`, which touches nothing in the scene and may run on another thread.
+func look_about() -> void:
 	_spots = {}
 	for kind: String in ORDER:
 		_spots[kind] = []
@@ -99,6 +106,9 @@ func _find() -> void:
 			if absf(folk.ground.stand(p, -INF) - (node as Node3D).position.y) < 0.4 and _fits(p):
 				_spots[THINGS[model][0]].append({"at": p, "look": c})
 				break
+
+
+func look_further() -> void:
 	_find_water()
 	_find_hauls()
 	for kind: String in _spots:

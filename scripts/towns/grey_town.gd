@@ -29,6 +29,7 @@ var _blur: TiltShift3D
 var _anim: AnimationPlayer
 var _gait := ""
 var _water: MeshInstance3D
+var _sheet: Mesh
 var _way_nodes := {}
 var _floats := {}            ## way id -> its corners at the three tides
 var _up_beach := Vector2.INF  ## where the tide is walking him back to
@@ -62,6 +63,7 @@ var joins: Array = []        ## the exits that lead into another district: {exit
 var alone := true            ## the scene itself, which answers --check and --shot, not a district of tidesend.gd's, on the one map with open country round it
 var gently := false          ## built a little a frame, unseen, while Pip is next door. Set before it is in the scene
 var slice := 4               ## milliseconds a frame that may take
+var waits := false           ## and none at all for now
 var built := false
 var asleep := false          ## Pip is next door: only the look of it and its solid ground are here
 var home := Vector2.ZERO     ## where its own map's corner is in the scene: not zero while it is next door
@@ -70,6 +72,7 @@ var _slice_from := 0
 var _task := -1              ## something of its being made on another thread
 var _late: Array[Callable] = []   ## solid ground still to lay
 var _tucked: Array[CanvasLayer] = []
+var _layers: Array[CanvasLayer] = []   ## all there are so far, while it is being built
 var _edge: StaticBody3D
 var _painted: Array[ShaderMaterial] = []
 
@@ -78,6 +81,7 @@ func _ready() -> void:
 	if gently:
 		process_mode = PROCESS_MODE_DISABLED   # nothing of it runs, and nothing of it is solid, until it is in its place
 		visible = false
+		get_tree().node_added.connect(_came)
 	await _raise()
 	_begin()
 	if not gently:
@@ -92,6 +96,7 @@ func _raise() -> void:
 	await _breath()
 	await _build()
 	_build_pip()
+	await _breath()
 	_build_words()
 	if ground.rocks.any(func(rock: TownRock) -> bool: return not rock.cave.is_empty()):
 		add_child(CaveEcho.new(func() -> bool: return not asleep and not held and _cave_round() != null))
@@ -202,6 +207,21 @@ func _solid(mi: MeshInstance3D) -> StaticBody3D:
 	return body
 
 
+## The same for a big one that never moves, in pieces, so that no frame has all of it to do.
+func _solid_bit_by_bit(mi: MeshInstance3D) -> void:
+	var body := StaticBody3D.new()
+	mi.add_child(body)
+	var all: PackedVector3Array = await _apart(mi.mesh.get_faces)
+	const PIECE := 1200
+	for i in range(0, all.size(), PIECE):
+		await _breath()
+		var shape := CollisionShape3D.new()
+		shape.shape = ConcavePolygonShape3D.new()
+		(shape.shape as ConcavePolygonShape3D).backface_collision = true
+		(shape.shape as ConcavePolygonShape3D).set_faces(all.slice(i, i + PIECE))
+		body.add_child(shape)
+
+
 func _faces(mesh: Mesh) -> ConcavePolygonShape3D:
 	var s := ConcavePolygonShape3D.new()
 	s.backface_collision = true
@@ -292,8 +312,10 @@ func _build() -> void:
 	await _breath()
 	var boxes := _show_mesh(await _apart(ground.houses_mesh))   # plain boxes to bump into, the size of what now stands there
 	boxes.visible = _plots_seen()
-	_solid(boxes)
+	await _breath()
+	await _solid_bit_by_bit(boxes)
 	_edges()
+	await _breath()
 	_build_stops()
 	for rock in ground.rocks:
 		await _breath()
@@ -329,7 +351,7 @@ func _build() -> void:
 		_solid(_way_nodes[w["id"]])
 		await _breath()
 		_dress_way(_way_nodes[w["id"]], w)
-	await _breath()
+	_sheet = await _apart(_water_sheet)
 	_build_water()
 	await _breath()
 	_build_gate()
@@ -390,6 +412,11 @@ func _lay_all() -> void:
 	for piece in _late:
 		piece.call()
 	_late.clear()
+
+
+## The water's own mesh, where it has one.
+func _water_sheet() -> Mesh:
+	return null
 
 
 func _build_water() -> void:
@@ -663,7 +690,7 @@ func step(dir: Vector2, delta: float) -> void:
 	var boost := sprint.step(moving, delta)
 	if boost > 1.0:
 		speed = RUN * boost
-	speed = _in_the_mud(speed, delta)
+	speed = _in_the_mud(speed * _footing(dir if moving else Vector2.ZERO, delta), delta)
 	pip.walk(dir, speed, delta)
 	var at := Vector2(pip.position.x, pip.position.z)
 	if moving:
@@ -679,6 +706,25 @@ func step(dir: Vector2, delta: float) -> void:
 	for s in ground.stops:
 		if moving and absf(pip.position.y - float(s["y"])) < 3.0 and at.distance_to(Geometry2D.get_closest_point_to_segment(at, s["a"], s["b"])) < TownGround.STOP_DEEP + 1.2:
 			say(s["says"])
+
+
+const ROAD_PACE := 1.07      ## on a road, a square or boards: a little quicker,
+const ROUGH_PACE := 0.93     ## and a little slower off them
+const CLIMB := Vector2(0.14, 1.05)   ## metres up for each metre along: from here a climb slows him, and here it does so
+const CLIMB_PACE := 0.4      ## the most
+var _foot := 1.0
+
+
+## How much of his pace the ground leaves him (the user, 1 Jan 2027). Eased, so that no one stone can trip him up.
+func _footing(dir: Vector2, delta: float) -> float:
+	if dir == Vector2.ZERO or pip.under == null:
+		return _foot
+	var to := dir.normalized()
+	var lie := pip.lie if pip.lie.y > 0.0 else -pip.lie   # some floors are felt from behind
+	var up := maxf(0.0, -(lie.x * to.x + lie.z * to.y) / maxf(lie.y, 0.2))
+	var want := (ROUGH_PACE if pip.under == _land else ROAD_PACE) * lerpf(1.0, CLIMB_PACE, smoothstep(CLIMB.x, CLIMB.y, up))
+	_foot = move_toward(_foot, want, delta * 2.5)
+	return _foot
 
 
 const MUD_PACE := 0.6        ## metres a second: so slow it is almost dull
@@ -1005,6 +1051,8 @@ func _in_rock(rock: TownRock, at: Vector3) -> bool:
 
 
 func _follow(delta: float, now := false) -> void:
+	if not is_inside_tree():   # taken down while it was still being built
+		return
 	var stick := Vector2.ZERO if _auto else Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	_yaw = wrapf(_yaw - stick.x * 2.2 * delta, -PI, PI)
 	_pitch = clampf(_pitch + stick.y * 0.9 * delta, _lowest(), deg_to_rad(65.0))
@@ -1063,19 +1111,40 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Lets the game have a frame, if this one has gone on long enough. Built all at once, it does nothing.
 func _breath() -> void:
+	_piece_done()
 	if not gently or Time.get_ticks_msec() - _slice_from < slice:
 		return
 	_tuck()
 	await Engine.get_main_loop().process_frame   # not get_tree(): it may be taken out of the scene meanwhile, and is then freed
-	while Combat.on_top:   # nothing goes up next door in the middle of a fight
+	while Combat.on_top or waits:   # nothing goes up next door in the middle of a fight
 		await Engine.get_main_loop().process_frame
 	_slice_from = Time.get_ticks_msec()
+	_piece_from = Time.get_ticks_usec()
+
+
+## For scratch/district_loading: how long each piece of the building holds the game up, by the line that asked for a breath after it.
+static var pieces: Dictionary = {}     ## line -> [longest, all of them, how many], in milliseconds
+static var time_pieces := false
+var _piece_from := 0
+
+
+func _piece_done() -> void:
+	if not time_pieces:
+		return
+	var took := (Time.get_ticks_usec() - _piece_from) / 1000.0
+	_piece_from = Time.get_ticks_usec()
+	var at := ""
+	for f: Dictionary in get_stack().slice(2, 5):
+		at += "%s:%d < " % [String(f["source"]).get_file(), f["line"]]
+	var row: Array = pieces.get_or_add(at, [0.0, 0.0, 0])
+	pieces[at] = [maxf(row[0], took), float(row[1]) + took, int(row[2]) + 1]
 
 
 ## Work that touches nothing in the scene, on another thread while it is being built gently.
 func _apart(work: Callable) -> Variant:
 	if not gently:
 		return work.call()
+	_piece_done()
 	_tuck()
 	var got := []
 	_task = WorkerThreadPool.add_task(func() -> void: got.append(work.call()))
@@ -1084,6 +1153,7 @@ func _apart(work: Callable) -> Variant:
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1
 	_slice_from = Time.get_ticks_msec()
+	_piece_from = Time.get_ticks_usec()
 	return got[0]
 
 
@@ -1094,8 +1164,9 @@ func busy_apart() -> bool:
 
 ## Puts out of sight what shows wherever it stands: words, light and sky.
 func _tuck() -> void:
-	for l: CanvasLayer in find_children("*", "CanvasLayer", true, false):
-		if l.visible:
+	var layers: Array = _layers if gently and not asleep else find_children("*", "CanvasLayer", true, false)   # looking for them each frame took longer than the building
+	for l: CanvasLayer in layers:
+		if is_instance_valid(l) and l.visible:
 			l.visible = false
 			_tucked.append(l)
 	for c in get_children():
@@ -1106,6 +1177,11 @@ func _tuck() -> void:
 			(c as WorldEnvironment).environment = null
 	if pip != null:
 		pip.visible = false
+
+
+func _came(n: Node) -> void:
+	if n is CanvasLayer and is_ancestor_of(n):
+		_layers.append(n)
 
 
 func _untuck() -> void:
@@ -1125,6 +1201,8 @@ func _untuck() -> void:
 ## Built, and now stood next door with its corner at `at`: there to be seen and walked on, a little a frame.
 func stand_next_door(at: Vector2) -> void:
 	asleep = true
+	if get_tree().node_added.is_connected(_came):
+		get_tree().node_added.disconnect(_came)
 	move_to(at)
 	_tuck()
 	for body in _bodies():

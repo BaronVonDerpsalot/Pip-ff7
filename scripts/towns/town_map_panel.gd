@@ -4,6 +4,7 @@ extends WorldMapPanel
 ## the one picked the waypoint (or drops it), and the trail and arrow lead there. Zooming is a steady glide about one point of the picture.
 
 const ROWS := 13              ## lines of the page at once, headings included
+const ROUND := 250.0          ## metres past the district that the widest view takes in, so that its neighbours are on it
 const EASE := 0.32            ## seconds a zoom takes
 
 var _places: Array[Dictionary] = []
@@ -19,6 +20,8 @@ func _ready() -> void:
 	for i in _places.size():
 		if TownWaypoint.is_current(_places[i]):
 			_pick = i
+	if not town.next_door.is_empty():
+		_zoom = 1
 	super()
 	for l in find_children("*", "Label", true, false):
 		if (l as Label).text.begins_with("Up / down"):
@@ -82,6 +85,11 @@ func _frame(at_once := false) -> void:
 	var was_px := view.px_per_m
 	var was_centre := view.centre
 	super(true)
+	if _zoom < 2 and not (data as TownMapData).next_door.is_empty():
+		var middle := view.centre
+		view.fit(data.bounds.grow(ROUND if _zoom == 0 else 0.0))
+		if _zoom == 1:
+			view.centre = middle
 	if _zoom > 1 and not _places.is_empty() and _places[_pick]["district"] == data.districts[0]["short"]:
 		var at: Array = _places[_pick]["at"]
 		view.centre = (Vector2(at[0], at[1]) + _pan).clamp(data.bounds.position, data.bounds.end)

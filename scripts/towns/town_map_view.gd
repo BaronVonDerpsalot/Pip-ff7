@@ -93,6 +93,10 @@ func _draw_marks(on: CanvasItem) -> void:
 	for g: Dictionary in town.gates:
 		_gate_icon(on, to_screen(g["pos"]), false)
 	var font := get_theme_default_font()
+	if _model != null:
+		for d: Dictionary in town.next_door:
+			if _inside(to_screen(d["pos"]), -40.0):
+				_name(on, font, String(d["name"]), to_screen(d["pos"]), 0.0, 24, Color("6b2a18"))
 	for p: Dictionary in town.places:
 		_place_icon(on, to_screen(p["pos"]), "door")
 		if full:
