@@ -129,6 +129,8 @@ Nobody ever finds out. Pip gets back to town covered in something and says he we
 - He can't roll over, as first pitched, now that he is buried upright. Instead he wakes at the end and frees one arm, and his hand is a bridge for good.
 - If that movement doesn't work in the game, it can be a Flow clip from a start frame to an end frame.
 
+**His story (yes, 2027-01-01, "Number 1 is beautiful!"):** he's Norman (a working name), a lookout who nodded off a hundred years ago and has the same nightmare, that his friends found him asleep and left him. They had tucked him in: the cliff is a blanket. The whole quest, shot by shot, with draft lines the user hasn't judged yet: `norman.md`. He meets Pip awake, so "nobody ever finds out" now means the town.
+
 **Still open.** The climb: a draft has it going up by the collar, the stubble and the ear, with not farting on the way up as before. And whether he is a stranger or an old friend of Tad's: the user isn't sure yet.
 
 **To work out before building:** a bridge that is there for good touches the one map, its roads and the save. The brain is a place of its own, so it is the biggest job in the wilds. And the glide has to feel good, or it goes.
