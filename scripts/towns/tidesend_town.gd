@@ -20,6 +20,7 @@ var grass: TownGrass
 var scatter: TownScatter            ## rocks, gravel, shrubs, if the district has a recipe for them
 var sounds: PlaceSounds
 var tracks: TownTracks              ## prints in sand and mud, and rings and light in the shallows
+var nebulas: NebulaPools              ## those on its map, if any (docs/recipes/nebula-pools.md)
 var air: Look3DAtmosphere            ## the clear haze, the blue sky and the paper grain, always on (the user, 28 Dec 2026)
 const FOV := 46.0
 var _cards_up := true
@@ -79,6 +80,11 @@ func _raise() -> void:
 	await _breath()
 	await _build_map()
 	await _breath()
+	if not ground.nebulas.is_empty():
+		nebulas = NebulaPools.new(self)
+		await _apart(nebulas.prepare)
+		add_child(nebulas)
+		await _breath()
 	if not gently:   # one built next door opens its own when Pip comes in
 		_open_air()
 		return

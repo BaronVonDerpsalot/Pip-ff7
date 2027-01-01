@@ -3,13 +3,16 @@ extends Node3D
 ## A Tidesend town's nebula pools (docs/recipes/nebula-pools.md): one for each shape on the map's "nebula" layer, and the paint on Pip's feet when he
 ## has been in one. They glow by night and glint by day, as the town's own light goes (TownDusk).
 
+const PLOPS: Array[AudioStream] = [preload("res://assets/audio/pip/move_splash_1.ogg"), preload("res://assets/audio/pip/move_splash_2.ogg"), preload("res://assets/audio/pip/move_splash_3.ogg")]
+const JUMPED := 0.7           ## a splash at least this hard is heard
+
 var pools: Array[NebulaPool] = []
 var feet: NebulaFeet
 var _town: Node3D
 var _ground: TownGround
 var _night := -1.0
 var _last := Vector2.INF
-
+var _sound := AudioStreamPlayer3D.new()
 
 func _init(town: Node3D) -> void:
 	name = "NebulaPools"
@@ -17,13 +20,23 @@ func _init(town: Node3D) -> void:
 	_ground = town.get("ground")
 
 
-func _ready() -> void:
+## The slow part, which the town does out of the way when it is built next door.
+func prepare() -> void:
 	for q in _ground.nebulas:
 		var mid: Vector2 = q["mid"]
 		var p := NebulaPool.make(q["reach"], func(at: Vector2) -> float: return inside(q["line"], at + mid))
 		p.position = Vector3(mid.x, q["y"], mid.y)
-		add_child(p)
 		pools.append(p)
+
+
+func _ready() -> void:
+	for p in pools:
+		add_child(p)
+	_sound.bus = GameSettings.bus("Effects")
+	_sound.unit_size = 5.0
+	_sound.max_distance = 22.0
+	_sound.volume_db = -12.0
+	add_child(_sound)
 	feet = NebulaFeet.on((_town.get("pip") as TownWalker).look.get_child(0) as Node3D, self)
 	feet.height = func(at: Vector2) -> float:
 		var here := _town.to_local(Vector3(at.x, 0.0, at.y))
@@ -55,6 +68,11 @@ func splash(at: Vector2, hard := 1.0) -> void:
 	if p != null:
 		var on := _town.to_global(Vector3(at.x, 0.0, at.y))
 		p.splash(Vector2(on.x, on.z), hard)
+		if hard >= JUMPED and not (_sound.playing and _sound.get_playback_position() < 0.12):   # somebody jumped: wading has its steps
+			_sound.position = Vector3(at.x, p.position.y, at.y)
+			_sound.stream = PLOPS.pick_random()
+			_sound.pitch_scale = randf_range(1.0, 1.25) / maxf(hard, 0.8)
+			_sound.play()
 
 
 func _process(_delta: float) -> void:
@@ -72,6 +90,6 @@ func _process(_delta: float) -> void:
 		feet.dip(TownGround.NEBULA_DEEP)
 		if _last == Vector2.INF or at.distance_to(_last) > 0.5:
 			_last = at
-			splash(at)
+			splash(at, 0.6)
 	else:
 		_last = Vector2.INF

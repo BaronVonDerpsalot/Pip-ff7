@@ -1,0 +1,31 @@
+{
+	"no": 374,
+	"who": "me",
+	"stop": "divide_town",
+	"ask": "divide",
+	"card": "THE-462",
+	"added": "2027-01-01",
+	"order": 2,
+	"new": true,
+	"title": "Quiet nebula pool, by night",
+	"look": [
+		"Paddle in, then walk away over the grass. Do you like having one with nobody in it?",
+		"Two pools in this town: enough, too many, or one more?"
+	],
+	"hint": "under the oak behind Tanners' Back, on the Archduke's side; the same water as the children's pool",
+	"pr": 1153,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			29.5,
+			172.5
+		],
+		"heading": 2.6,
+		"needs": [
+			"day_after"
+		],
+		"told": true,
+		"light": "night"
+	}
+}

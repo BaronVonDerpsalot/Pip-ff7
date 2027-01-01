@@ -14,8 +14,7 @@ var _kids: Array[Dictionary] = []
 func _raise() -> void:
 	RenderingServer.render_loop_enabled = false   # only the frames that are kept are drawn
 	await super()
-	_pools = NebulaPools.new(self)
-	add_child(_pools)
+	_pools = nebulas
 	_go.call_deferred()
 
 
