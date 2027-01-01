@@ -43,3 +43,4 @@ One row per thread that had a verdict, or went notably well or badly. No verdict
 | 2027-01-01 | session_01PnrRrG96rVttmGfh78dAoU | Climb and sprint animations | rework | Opus 5.6, medium | $3.9 | m35 |
 | 2027-01-01 | session_01PnrRrJAie4W9CvDGwJvw82 | Camp scene, and the finale part built | rework, then first version | Opus 5.6, medium | $9.2 | m35 |
 | 2027-01-01 | session_01QtXT7jLJTZMR3k41PNdsx4 | Strand buildings, Trial B: the plan and the rough picture (a Sonnet thread builds it) | plan | Opus 5.6, medium | at the look back | wgv |
+| 2027-01-01 | session_01QtXT7j4aQcMriE4NSv9BdZ | Trial A: hats on the Strand and gear polish | small, clear features and fixes | Sonnet 5.6, low | not read | wgv |
