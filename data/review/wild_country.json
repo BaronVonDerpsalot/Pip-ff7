@@ -1,5 +1,4 @@
 {
-	"parked": "waiting on a fix: a snap at the border: fog, light, stutter, minimap",
 	"no": 312,
 	"who": "me",
 	"stop": "wilds",
@@ -8,12 +7,10 @@
 	"order": 1,
 	"title": "Walking up to The Divide from far off",
 	"look": [
-		"You start by the Floating Market, looking over the water at The Divide. Wait about ten seconds while it stands itself up, then walk. Does anything else appear as you get near?",
-		"Run down the road and in. Does anything slow or stutter on the way, as you cross in, or in the first ten seconds after?",
-		"Then go back the way you came. Does The Divide stay dressed behind you?"
+		"Cross a border into a district and back. Is there still a snap in the fog or light, or a stutter? The minimap still changes on purpose."
 	],
-	"hint": "districts now build in the background from much further off and stay standing; the jump is the one time everything starts from nothing, so The Divide takes about ten seconds to stand there",
-	"rev": 2,
+	"hint": "fixed: each district's sky, haze and water are dressed before you get there",
+	"rev": 3,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "wild",
@@ -23,5 +20,6 @@
 		],
 		"heading": 2.94,
 		"told": true
-	}
+	},
+	"new": true
 }

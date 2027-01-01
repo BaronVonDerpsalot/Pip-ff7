@@ -56,6 +56,7 @@ var clear_sky := 0.0:
 			_fog_mat.set_shader_parameter("clear_sky", v)
 
 var _env: Environment
+var _resting := false
 var _on := {}   # which parts are dressed right now
 var _orig_sky: Sky
 var _orig_dome: Material      # what the sky was painted with
@@ -166,8 +167,10 @@ static func _noise(freq: float, normal := false, size := 256) -> NoiseTexture2D:
 ## Out of sight while its place stands next door to the one Pip is in (grey_town.gd, _tuck): the haze covers the whole picture, whoever's camera
 ## it hangs on.
 func rest(on: bool) -> void:
-	if is_instance_valid(_fog_quad):
-		_fog_quad.visible = not on
+	_resting = on
+	for n: Node in [_fog_quad, _paper_layer]:
+		if is_instance_valid(n):
+			n.set("visible", not on)
 
 
 func _dress() -> void:
@@ -177,7 +180,8 @@ func _dress() -> void:
 	if we.is_empty() or _cam == null:
 		push_warning("Look3DAtmosphere: needs a WorldEnvironment and a Camera3D in the parent scene")
 		return
-	_env = (we[0] as WorldEnvironment).environment
+	var holder := we[0] as WorldEnvironment
+	_env = holder.environment if holder.environment != null else holder.get_meta("kept") as Environment   # one next door has put its own by
 	_orig_sky = _env.sky
 	_orig_dome = _env.sky.sky_material if _env.sky != null else null
 	_orig_bg = _env.background_mode
@@ -327,6 +331,7 @@ func _dress_fog() -> void:
 	qi.extra_cull_margin = 16384.0
 	qi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	qi.position = Vector3(0, 0, -1)
+	qi.visible = not _resting
 	_cam.add_child(qi)
 	_fog_quad = qi
 
@@ -368,6 +373,7 @@ func _dress_paper() -> void:
 	cr.material = m
 	_paper_mat = m
 	cl.add_child(cr)
+	cl.visible = not _resting
 	add_child(cl)
 	_paper_layer = cl
 

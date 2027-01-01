@@ -1,5 +1,4 @@
 {
-	"parked": "waiting on a fix: districts don't blend: the ghoul forest is a rectangle, flat ground between",
 	"no": 341,
 	"who": "me",
 	"stop": "wilds",
@@ -8,11 +7,10 @@
 	"order": 1,
 	"title": "The full map shows next door",
 	"look": [
-		"Open the full map (Start, or O) and zoom out once. Are the neighbouring districts there with their names?",
-		"Does it open quickly, or does it hang?"
+		"Walk the open country between two districts, and round the Swamp Wood. Is it less flat and bare, and has the rectangle gone? Is the frame rate all right out there?"
 	],
-	"hint": "zooming right out now takes in 250 m round the district",
-	"rev": 1,
+	"hint": "new: grass, bushes, scrub and rocks between the districts, and the wood has a ragged edge",
+	"rev": 2,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",
@@ -21,5 +19,6 @@
 			229
 		],
 		"told": true
-	}
+	},
+	"new": true
 }
