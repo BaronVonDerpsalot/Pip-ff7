@@ -132,6 +132,13 @@ An old dear stands in a doorway with a plate, and can't be walked round. She jus
 - **"Cookies" and "garibaldi" are from our world,** which the canon otherwise leaves out until London. Taken as deliberate, since
   the joke is for her.
 
+The Strand's own story page, a draft the user hasn't read yet: `strand-story.md`.
+
+## A possible friend in each district
+Tad is the main friendship story here. Besides him, each district has one person who could become a great friend, or who turns up again later
+(the user, 2027-01-01, DECISIONS). They mustn't compete with him. Say who it is on the district's story page, for the user to judge.
+- Spawnbury's Strand: Winkle, a hermit crab who keeps moving house and takes only the front door (draft, `strand-story.md`).
+
 ## Order
 The Strand is shaped and built first (it is next in the story, and a beach is the place to get the tide right before five
 other places lean on it). Then a rough test of the sneak, the riskiest idea. The Sunken Quarter comes last.

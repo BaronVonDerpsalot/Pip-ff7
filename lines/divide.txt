@@ -584,13 +584,13 @@ Nettle: All I want is one dry day. I wouldn't even waste it. I'd wash the curtai
 Nettle: The newt upstairs told me I'd marry a goose. I wasn't having that. Then I met one, and he held the door for me.
 
 == dv_nettle_after
-Nettle: Every line in this building's full, and the tide comes in when that bell rings. It'll have the bottom row first.
+Nettle: I asked for a bit of wind, and now I've got all of it. Every line in this building's full, and it'll have the top one first.
 Pip [happy]: I'm quick on stairs!
-Nettle: Lowest first, then work your way up. I'll pay you in socks. They won't match.
+Nettle: Start at the top, then work your way down. I'll pay you in socks. They won't match.
 
-== dv_nettle_bell
-# The minigame starts: the bell rings.
-Nettle: That's the bell! It's coming up! Get the socks! Leave the crab, he can swim!
+== dv_nettle_wind
+# The minigame starts: the wind gets up.
+Nettle: Here it comes! Get the socks! Leave the crab, he's brought his own pegs!
 
 == dv_nettle_won
 Nettle: You got the lot! It's all in, and it's all dry. I don't know what to do with my hands.
@@ -601,10 +601,10 @@ Nettle: You got the lot! It's all in, and it's all dry. I don't know what to do 
 Nettle: And these were in the pockets. Nobody's asked for them, and I'm not going to bring it up.
 
 == dv_nettle_some
-Nettle: Well, that's most of it. The rest is on its way out to sea. Somebody's going to find a very nice vest.
+Nettle: Well, that's most of it. The rest is halfway to Wickwater. Somebody's going to find a very nice vest.
 
 == dv_nettle_lost
-Nettle: Never mind, dear. It was clean, and now it's extra clean. Shall we have another go when the bell rings?
+Nettle: Never mind, dear. It'll be lovely and dry, wherever it is. Shall we have another go when the wind gets up?
 
 # --- Reader Plashett, a newt in a bath ----------------------------------------------------------------------------------
 

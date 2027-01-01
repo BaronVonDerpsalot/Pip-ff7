@@ -1,0 +1,9 @@
+{
+ "name": "A lamp-bearer in the Swamp Wood",
+ "foes": [
+  "lamp_bearer"
+ ],
+ "can_run": true,
+ "intro": "A hand on your shoulder, and a lamp.",
+ "backdrop": "marsh"
+}

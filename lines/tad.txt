@@ -241,20 +241,29 @@ Tad: All my life I've been landin' on one little strip of mud. You've gone and m
 == dv_tad_measure
 # Straight after dv_tad_runway. The look at the player is the user's (2026-12-31): after "On the floor!" there are no words while Pip turns to the
 # camera with one eyebrow up and his head on one side (TadDay._to_us). Then "...Outside. Ahem.", and back to the story as if nothing had happened.
+# It takes its time (the user, 2027-01-01): the quiet looks between the lines are in TadDay._measures. "It runs in the family" is the frogs' (dv_tad_3).
 Tad: You're a long way from home. Where do you lay your head at night?
 Pip [happy]: On the floor!
-Pip [neutral]: ...Outside. Ahem.
+Pip [neutral]: ...Outside. Ahem. Wherever the game was saved last. Ahem.
 Tad: On the floor.
 Pip [happy]: It's a good floor. You can't fall off it.
-(Tad thinks about this. Then he gets out a tape measure.)
+Tad: And when it rains?
+Pip [happy]: Then it's a WET floor!
+Firefly: I did try being an umbrella. There isn't enough of me.
+(Tad starts to say something, and stops.)
+Firefly: Are you all right?
+Tad: Frog in my throat, Miss Firefly. It runs in the family.
+(He gets out a tape measure, and looks at it very hard for a while.)
 Tad: Young Master Pip, would you lie down for me a moment?
 (Pip lies down flat on the mud. Tad measures him from top to toe.)
+(He gets to Pip's feet, and stops. They're very small, to have come so far.)
 Pip [neutral]: What's it for?
 Tad: I'm puttin' up a shelf.
 Pip [happy]: I LOVE shelves!
 Tad: Now, do you curl up, or do you stretch out?
 Firefly: For a shelf.
 Tad: It's a very particular shelf, Miss Firefly.
+Pip [happy]: I curl up! It keeps the warm in.
 (Pip gets up. There's a Pip-shaped hole in the mud. Tad measures that too.)
 
 == dv_tad_goodbye
@@ -298,7 +307,9 @@ Pip [happy]: It's got a view.
 # Straight after dv_tad_whose_side, once the cousins have gone in.
 Tad: Well, hi there! How are you doin' this fine evenin'?
 Pip [happy]: I'm resting my eyes!
-Tad: So I see. I've finished that shelf. Would you care to come and look at it?
+Tad: So I see. Is it cold down there?
+Pip [happy]: Only underneath!
+Tad: I've finished that shelf. Would you care to come and look at it?
 Pip [happy]: Is it a good shelf?
 Tad: I believe it is.
 
@@ -597,11 +608,12 @@ Tad: Not at me, Young Master Pip. Over there. I'll be right behind you.
 # who admire each other, not a romance. Pip never sleeps, so he hears all of it, and that only comes out in dv_tad_night_7.
 
 == dv_tad_night_1
-# After the blanket (dv_tad_bed).
+# After the blanket (dv_tad_bed). "I can't remember" is the user's (2027-01-01).
 Tad: You can put your light down, Miss Firefly. I've got the door.
 Firefly: I don't put it down.
 Tad: When did you last have a rest?
-Firefly: ...What day is it?
+Firefly: ...I can't remember.
+Tad: Then I'll sit up with you.
 
 == dv_tad_night_2
 # Straight after dv_tad_reeds. Inside, for this one: we see her glow go down.

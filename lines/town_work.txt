@@ -1,0 +1,106 @@
+# What a villager with a job says about it, the first time Pip stops them (the user, 2027-01-01: "they should talk to you about their job first"). After
+# that they say what anybody says (lines/divide_passing.txt). For every Tidesend district. Played by TownFolk._short_for. Brainstorm wording, not canon.
+# work_<job>_1, and _1b is the same person the next time. The jobs are TownWork's: sweep, fish, polish (lamps), mend (nets and crab pots), count (crates and
+# barrels), water (boats full of flowers) and haul (crates). "Neighbour" is shown as whatever they are. True at any tide, and before and after the bridge.
+
+# --- Sweeping a front step ------------------------------------------------------------------------------------------------
+
+== work_sweep_1
+Neighbour: I sweep this step every morning.
+Pip [happy]: It's very clean!
+Neighbour: There used to be two.
+
+== work_sweep_2
+Neighbour: I'm sweeping next door's dust back to next door.
+Pip [surprised]: Do they know?
+Neighbour: They do nights.
+
+== work_sweep_2b
+Neighbour: It's always the same dust. I've started to recognise it.
+
+== work_sweep_3
+Neighbour: Everybody brings sand in on their feet. I've asked them to hop, and now it's half the sand.
+
+# --- Fishing ----------------------------------------------------------------------------------------------------------------
+
+== work_fish_1
+Pip [happy]: Have you caught anything?
+Neighbour: A boot, on Monday. I'm waiting for the other one.
+
+== work_fish_1b
+Neighbour: It came up! It doesn't match.
+
+== work_fish_2
+Neighbour: Shh. We've been looking at each other since breakfast, me and that fish.
+Pip [neutral]: Who's winning?
+Neighbour: He hasn't blinked.
+
+== work_fish_3
+Neighbour: I don't use a hook. I wouldn't know what to say to it.
+
+# --- Polishing a lamp -------------------------------------------------------------------------------------------------------
+
+== work_polish_1
+Neighbour: I know I've finished a lamp when I can see a face in it.
+(Pip has a look.)
+Pip [surprised]: There's somebody IN there!
+
+== work_polish_1b
+Neighbour: Is he still in there?
+Pip [happy]: He WAVED!
+
+== work_polish_2
+Neighbour: I polish this lamp so that people can find it in the dark.
+Firefly: It's a lamp.
+(The neighbour slowly stops polishing.)
+
+# --- Mending a net or a crab pot -------------------------------------------------------------------------------------------
+
+== work_mend_1
+Neighbour: I've mended every single hole in this.
+Pip [happy]: ALL of them?
+Neighbour: ...That might be why nothing's getting in.
+
+== work_mend_2
+Neighbour: Something bites its way out of this every night, and I mend it every morning.
+Pip [worried]: What IS it?
+Neighbour: Punctual.
+
+== work_mend_3
+Neighbour: My grandmother taught me this knot. She never told me how to get out of it.
+(It's got the neighbour's thumb in it.)
+
+# --- Counting crates and barrels ------------------------------------------------------------------------------------------
+
+== work_count_1
+Neighbour: Forty-one. Forty-two. Forty-three...
+Pip [happy]: Hoiiiiiii!
+Neighbour: ...One. Two.
+
+== work_count_1b
+Neighbour: Thirty-nine. Forty. Don't you dare.
+Pip [happy]: ...Hoi.
+Neighbour: One.
+
+== work_count_2
+Neighbour: There's one more here than there was last night. I'm trying to act normal.
+
+# --- Watering a boat full of flowers --------------------------------------------------------------------------------------
+
+== work_water_1
+Neighbour: This used to be my boat. I spent years getting the water out of it.
+
+== work_water_2
+Pip [happy]: Do the flowers like it in there?
+Neighbour: The tall one gets seasick.
+
+# --- Carrying crates ---------------------------------------------------------------------------------------------------------
+
+== work_haul_1
+Pip [happy]: What's in the box?
+Neighbour: Nobody's ever told me. It's been to more places than I have.
+
+== work_haul_2
+Neighbour: They want this lot over there. Yesterday they wanted it over here.
+Pip [happy]: Where do they want it tomorrow?
+Neighbour: I'm not allowed to know.

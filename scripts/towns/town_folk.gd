@@ -7,6 +7,7 @@ extends TownCrowd
 signal played(id: String)    ## a conversation is over
 signal farted(at: Vector2, near: int)   ## he let one go himself, with `near` of them close enough to be sick
 
+const WORK := "res://lines/town_work.txt"   ## what the ones with jobs say about them, in any town
 const TALK := 2.6            ## metres: near enough to talk to
 const KNOCK := 1.7
 const EARSHOT := 3.4         ## a stranger's line shows from here
@@ -470,7 +471,7 @@ func tags_at(_at: Vector3) -> Array[String]:
 func talk(n: Dictionary) -> void:
 	if talking:
 		return
-	var short := "" if n.get("named", false) or street_talk() == "" else next_short(talks_of(n), tags_at(n["pos"]), n)
+	var short := _short_for(n)
 	if not n.get("named", false) and short == "":
 		react.hello(n)
 		return
@@ -494,6 +495,23 @@ func talk(n: Dictionary) -> void:
 	n.erase("faces")
 	view = []
 	talking = false
+
+
+## Somebody with a job tells him about that first, and whatever else they have to say comes after it. "" for only a hello.
+func _short_for(n: Dictionary) -> String:
+	if n.get("named", false):
+		return ""
+	if talks_shop(n):
+		var times := int(n.get("worked", 0))
+		var told := String(n.get("told", ""))
+		if times == 0 or times == 1 and told.begins_with("work_") and has(told + "b"):
+			n["worked"] = times + 1
+			return next_short("work_%s_" % n["job"], tags_at(n["pos"]), n)
+	return "" if street_talk() == "" else next_short(talks_of(n), tags_at(n["pos"]), n)
+
+
+func talks_shop(n: Dictionary) -> bool:
+	return n.has("job")
 
 
 func _talk(n: Dictionary) -> void:
@@ -520,8 +538,8 @@ func _named_by_kind(box: DialogueBox, n: Dictionary) -> void:
 
 
 ## Which file a conversation is in, for somebody with one of their own.
-func file_of(_id: String) -> String:
-	return lines
+func file_of(id: String) -> String:
+	return WORK if id.begins_with("work_") else lines
 
 
 ## Shows a conversation and waits for its end. `on_line` is called with (its number, its text). Returns the last choice taken, -1 for none.

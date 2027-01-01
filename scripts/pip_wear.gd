@@ -6,7 +6,7 @@ extends BoneAttachment3D
 
 const FOLDER := "res://assets/houses/posy/"
 const PICTURE := "res://assets/houses/tidesend/plank_kit_base.png"
-const BONES := {"head": "head", "neck": "chest", "hand": "hand.R"}
+const BONES := {"head": "head", "neck": "chest", "back": "chest", "hand": "hand.R"}
 const FLAG := "wears_"               ## + the place: the item's id, "" for nothing
 
 ## What he is trying on in a shop, place -> item id. It goes over what he has on, and nothing keeps it.
@@ -70,6 +70,8 @@ static func dress(skeleton: Skeleton3D, to_model: Transform3D, squash := 1.0) ->
 
 ## One of them by itself, in his model's space, to stand on a shelf or put on him.
 static func model_of(id: String) -> MeshInstance3D:
+	if String(Inventory.item(id, "model", id)) == "jar_lamp":
+		return _jar_lamp()
 	if _paint == null:
 		_paint = StandardMaterial3D.new()
 		_paint.albedo_texture = load(PICTURE)
@@ -82,6 +84,41 @@ static func model_of(id: String) -> MeshInstance3D:
 		mi.set_surface_override_material(i, _paint)
 	scene.free()
 	return mi
+
+
+## The Lamplighter's Jar (THE-444): built here, in his model's space, high on his back and lit from inside.
+static func _jar_lamp() -> MeshInstance3D:
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.85, 0.93, 0.95, 0.28)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color(0.5, 0.36, 0.16)
+	brass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var lit := StandardMaterial3D.new()
+	lit.albedo_color = Color(1.0, 0.84, 0.42)
+	lit.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var root := MeshInstance3D.new()
+	root.mesh = ArrayMesh.new()  # nothing to draw itself, but the hat code counts every mesh
+	var parts := [[0.66, 1.3, glass, 0.0], [0.52, 0.24, brass, 0.76], [0.6, 0.16, brass, -0.68], [0.3, 0.64, lit, -0.12]]
+	for part: Array in parts:
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = part[0]
+		mesh.bottom_radius = part[0]
+		mesh.height = part[1]
+		mesh.radial_segments = 10
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = part[2]
+		mi.position = Vector3(0.0, 2.25 + float(part[3]), -1.15)
+		root.add_child(mi)
+	var light := OmniLight3D.new()
+	light.light_color = lit.albedo_color
+	light.omni_range = 3.5
+	light.light_energy = 0.7
+	light.position = Vector3(0.0, 2.1, -1.3)
+	root.add_child(light)
+	return root
 
 
 func _process(_delta: float) -> void:
