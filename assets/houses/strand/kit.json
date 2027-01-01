@@ -19,6 +19,13 @@
 		"lookout": {"model": "lookout", "water": false, "box": [-2.33, 3.37, -1.64, 2.62], "tall": 8.45, "triangles": 6744, "fronts": [[-0.29, 0.48, 1.27, 0.01]]},
 		"grand": {"model": "grand", "water": false, "box": [-3.88, 4.91, -2.25, 3.62], "tall": 6.65, "triangles": 9758},
 		"hut": {"model": "hut", "water": false, "box": [-1.76, 2.11, -1.21, 2.42], "tall": 4.11, "triangles": 3269, "fronts": [[0.61, 0.47, 1.02, -0.01]]},
-		"lampshade": {"model": "lampshade", "water": false, "box": [-2.65, 2.69, -2.14, 3.32], "tall": 6.21, "triangles": 4385, "fronts": [[0.0, 0.48, 1.78, 0.0]]}
+		"lampshade": {"model": "lampshade", "water": false, "box": [-2.65, 2.69, -2.14, 3.32], "tall": 6.21, "triangles": 4385, "fronts": [[0.0, 0.48, 1.78, 0.0]]},
+		"villa": {"model": "villa", "water": false, "asked": true, "box": [-6.52, 6.69, -2.65, 3.97], "tall": 9.79, "triangles": 11804},
+		"hat_shop": {"model": "hat_shop", "water": false, "asked": true, "box": [-2.69, 2.74, -2.15, 3.32], "tall": 5.97, "triangles": 1988, "fronts": [[0.0, 0.47, 1.73, 0.0]]},
+		"guesthouse": {"model": "guesthouse", "water": false, "asked": true, "box": [-2.4, 2.52, -2.05, 3.32], "tall": 9.0, "triangles": 7726, "fronts": [[-1.05, 0.48, 1.77, 0.0]]},
+		"guesthouse_2": {"model": "guesthouse", "water": false, "asked": true, "box": [-2.39, 2.58, -2.04, 3.33], "tall": 8.6, "triangles": 7654, "fronts": [[-1.05, 0.47, 1.77, -0.0]]},
+		"guesthouse_3": {"model": "guesthouse", "water": false, "asked": true, "box": [-2.52, 2.48, -2.05, 3.32], "tall": 6.61, "triangles": 6661, "fronts": [[-1.05, 0.47, 1.77, 0.0]]},
+		"net_loft": {"model": "net_loft", "water": false, "asked": true, "box": [-1.64, 1.67, -1.35, 2.1], "tall": 8.11, "triangles": 4592, "fronts": [[-0.01, 0.48, 1.17, -0.01], [-0.29, 2.63, 1.2, -0.02], [-0.47, 4.77, 1.23, -0.03]]},
+		"tearoom": {"model": "tearoom", "water": false, "asked": true, "box": [-4.94, 5.09, -2.06, 3.84], "tall": 6.62, "triangles": 8888, "fronts": [[0.0, 0.48, 1.67, 0.0]]}
 	}
 }

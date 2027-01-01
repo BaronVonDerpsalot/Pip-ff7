@@ -171,7 +171,12 @@ def export_game(kit, name, out):
 
 
 # Spawnbury's Strand: The Divide's houses in a style of their own (parts.STRAND), stood up straighter, with the round one nobody else has.
-STRAND_HOUSES = {"shack": 2, "two_storey": 2, "corner": 1, "shop": 1, "row": 1, "lookout": 1, "grand": 1, "hut": 1, "lampshade": 1}
+# a number is that many deals of the planks; a list is one deal per item, with its settings. The seeds run on down the table, so new rows go at the end
+STRAND_HOUSES = {"shack": 2, "two_storey": 2, "corner": 1, "shop": 1, "row": 1, "lookout": 1, "grand": 1, "hut": 1, "lampshade": 1,
+                 "villa": 1, "hat_shop": 1, "guesthouse": [dict(), dict(top="arch"), dict(top="barn", floors=2)], "net_loft": 1, "tearoom": 1}
+
+
+STRAND_ASKED = {"villa", "hat_shop", "guesthouse", "net_loft", "tearoom"}   # stood only where the map names one, never dealt to a plot
 
 
 def strand(out):
@@ -179,11 +184,11 @@ def strand(out):
     atlas.paint(os.path.join(out, "strand_kit_base.png"), palette="strand")
     models_, seed = {}, 320
     for model, deals in STRAND_HOUSES.items():
-        for i in range(deals):
+        for i, how in enumerate(deals if isinstance(deals, list) else [{}] * deals):
             seed += 1
             name = model + ("" if i == 0 else f"_{i + 1}")
-            kit = models.MODELS[model](seed=seed, crook=0.55, skin="open", water=False, style="strand")
-            models_[name] = {"model": model, "water": False, **export_game(kit, name, out)}
+            kit = models.MODELS[model](seed=seed, crook=0.55, skin="open", water=False, style="strand", **how)
+            models_[name] = {"model": model, "water": False, **({"asked": True} if model in STRAND_ASKED else {}), **export_game(kit, name, out)}
     line = lambda d: ",\n".join(f"\t\t{json.dumps(k)}: {json.dumps(v)}" for k, v in d.items())
     skins = {s: [list(atlas.ROWS[r]) for r in parts.slots(s, parts.STRAND)] for s in parts.STRAND}
     with open(os.path.join(out, "kit.json"), "w") as f:

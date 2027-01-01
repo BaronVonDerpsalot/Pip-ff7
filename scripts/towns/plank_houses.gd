@@ -159,7 +159,10 @@ func _house(h: Dictionary) -> void:
 	for i in 9:
 		var q := c + along * float(h["w"]) * (float(i % 3) * 0.4 - 0.4) + out * float(h["d"]) * (floorf(i / 3.0) * 0.4 - 0.4)
 		wet = wet or ground.height(q) < TownGround.LAND - 0.3
-	var model := _pick(h, wet)
+	# a plot may say what stands on it; asked first, so that _rng deals the others as it did
+	var model := String(h.get("model", ""))
+	if not _models.has(model):
+		model = _pick(h, wet)
 	var box: Array = _models[model]["box"]
 	var bw := float(box[1]) - float(box[0])
 	var bd := float(box[3]) - float(box[2])
@@ -176,9 +179,11 @@ func _house(h: Dictionary) -> void:
 	var mid := front - out * bd * s * 0.5 - along * side * 0.5
 	var at := mid - along * (float(box[0]) + float(box[1])) * 0.5 * s - out * (float(box[2]) + float(box[3])) * 0.5 * s
 	var foot := y - 1.55 * s + 0.1 if wet else y          # on stilts its floor is 1.55 up; keep that level with the town
-	var skin := _colour(c)
+	var skin := String(h.get("skin", ""))
+	if not _skins.has(skin):
+		skin = _colour(c)
 	var node := _put(model, skin, Vector3(at.x, foot, at.y), -float(h["a"]) + (PI if back else 0.0), s)
-	_age(node, model, skin, mid)
+	_age(node, model, skin, mid, int(h.get("wear", -1)))
 	placed.append({"model": model, "skin": skin, "c": mid, "wear": node.get_meta("wear"), "trim": node.get_meta("trim"), "roof": node.get_meta("roof")})
 	if side > 0.0:
 		var by := front + along * (bw * s * 0.5 + 0.02)
@@ -194,12 +199,12 @@ func _house(h: Dictionary) -> void:
 
 ## Gives a house its own state of repair, and doors, shutters and a roof in some other house's colours. Drawn from where it stands and what
 ## stands near, never from _rng, so that the town's plan stays as it is.
-func _age(node: Node3D, model: String, skin: String, c: Vector2) -> void:
+func _age(node: Node3D, model: String, skin: String, c: Vector2, asked := -1) -> void:
 	var luck := RandomNumberGenerator.new()
 	luck.seed = hash(Vector2i((c * 4.0).round()))
 	var best := []
 	var cost := INF
-	for state in WEAR.size():
+	for state: int in (range(WEAR.size()) if asked < 0 else [clampi(asked, 0, WEAR.size() - 1)]):
 		for trim: String in _skins:
 			var by := luck.randf() * 0.6
 			for p in placed:
@@ -403,7 +408,7 @@ func _pick(h: Dictionary, wet: bool) -> String:
 	for id: String in _models:
 		var m: Dictionary = _models[id]
 		var kind: String = m["model"]
-		if m.has("prop") or m.has("block") or bool(m["water"]) or kind == "privy":
+		if m.has("prop") or m.has("block") or m.has("asked") or bool(m["water"]) or kind == "privy":
 			continue
 		var bw := float(m["box"][1]) - float(m["box"][0])
 		var bd := float(m["box"][3]) - float(m["box"][2])
@@ -603,6 +608,8 @@ func _put(model: String, skin: String, at: Vector3, turn: float, big: float) -> 
 	var fronts: Array = m.get("fronts", [])
 	if model == "grand":   # its double doors, in the middle of the front
 		fronts = [[(float(m["box"][0]) + float(m["box"][1])) * 0.5, 0.5, float(m["box"][3]) - 0.9, 0.0]]
+	elif model == "villa":   # its double doors too, at z 2.05 in the model, between the towers
+		fronts = [[0.0, 0.5, 2.05, 0.0]]
 	for d: Array in fronts:
 		var way := turn + float(d[3])
 		# how far its porch and steps come out past the door: nobody gets nearer than that, so he knocks from there

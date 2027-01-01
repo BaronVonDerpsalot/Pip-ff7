@@ -91,6 +91,7 @@ func _ready() -> void:
 				cam.make_current()
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw
+			print("COST %s %d draw calls, %d triangles" % [v, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 			get_viewport().get_texture().get_image().save_jpg(dir.path_join(v + ("_after" if after else "") + ".jpg"), 0.9)
 			RenderingServer.render_loop_enabled = false
 		print("pic ", v)
