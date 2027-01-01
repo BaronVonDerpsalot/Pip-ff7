@@ -26,6 +26,10 @@ about ten minutes and no screenshots, because quota is nearly gone.
    back is normal and proves little by itself.
 2. **Why did things come back?** The brief left it out, the work missed it, or he only knew once he saw it. Only the
    middle one says anything about the model. The first is the coordinator's to fix.
+   Then check the two habits in `staged-build.md`, "Show it before building it" and "A stranger first": of the first
+   versions judged since, did those that had them come back less than those that didn't? Before them, 16 of 25 items
+   came back (1 January, evening review). Count fixes apart, and skipped steps too. No better after three look backs:
+   say so to the user.
 3. **What did he have to say twice?** That is a rule or a recipe line nobody wrote, or wrote where nobody looks.
 4. **What cost more than it should have?** Threads that ran too long, two doing the same thing, a wait, a red test that
    wasn't the job's fault.
