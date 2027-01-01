@@ -28,13 +28,13 @@ Planning, coordination, art direction, story, review, and Blender and Flow work.
 What a thread costs is mostly rereading itself, so group what shares files and let go of a thread once it is cold or full. Five rules (the user's yes, DECISIONS, 2027-01-01):
 1. **Group by place, not by type.** Jobs in the same place or the same files share a thread (ten hats); two jobs with only a Linear label in common don't (a hat and a kart). For 3D work that is one scene or one asset class.
 2. **Keep going while it's warm.** The next job is in the same place and the thread worked within the last hour: it stays there.
-3. **Drop it once it's cold,** about an hour's quiet, unless it is still small (under about 150,000 tokens). The next job starts a fresh thread from the baton and the recipe.
-4. **Drop it when it's half full** (about 250,000 of the 500,000 tokens), even if warm, when the next job is a big one. Small jobs can still go in.
+3. **Drop it once it's cold,** about an hour's quiet, unless it is still small (under about 200,000 tokens; a thread is born at about 130,000). The next job starts a fresh thread from the baton and the recipe.
+4. **Drop it when it's well filled** (about 300,000 of the 500,000 tokens), even if warm, when the next job is a big one. Small jobs can still go in.
 5. **Save up tiny jobs** until there are a few for the same place.
 
 - **Check before sending a thread more work:** `get_session` on it, between its turns: `context_usage.used_tokens` is how full it is, `updated_at` roughly when it last worked.
 - **His late feedback often finds the thread cold,** so a fresh one is only as good as the notes. A thread leaves its baton and recipe fit for a stranger before it stops.
-- **The cut-offs are a first go,** from five Opus threads on 2027-01-01; the look back rechecks them (`recipes/look-back.md`). Worked out from those threads' own cost estimates, not a price list: about $0.20 per million tokens reread warm, $8 loaded fresh, $20 written. So a fresh thread's first 90,000 tokens cost about $1, and waking a big cold one $2 to $3. Loading was about $23 of the Strand thread's $40, from waking cold and from compaction, which can't be told apart.
+- **The cut-offs are a first go,** from five Opus threads on 2027-01-01; the look back rechecks them (`recipes/look-back.md`). Worked out from those threads' own cost estimates, not a price list: about $0.20 per million tokens reread warm, $8 loaded fresh, $20 written. A fresh thread's first 130,000 tokens (measured on two Sonnet threads, 2027-01-01) cost about $1, or $1.50 once it has read up on the job, and waking a big cold one $2 to $3. Loading was about $23 of the Strand thread's $40, from waking cold and from compaction, which can't be told apart.
 - Run threads in parallel only when their jobs are independent. Unattended or overnight: a few threads with several related jobs each, each in milestone order, capped at three or four.
 - Before the user leaves, list the threads and what each will take, and get his confirmation.
 

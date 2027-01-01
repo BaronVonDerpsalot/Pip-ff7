@@ -29,9 +29,9 @@ about ten minutes and no screenshots, because quota is nearly gone.
 3. **What did he have to say twice?** That is a rule or a recipe line nobody wrote, or wrote where nobody looks.
 4. **What cost more than it should have?** Threads that ran too long, two doing the same thing, a wait, a red test that
    wasn't the job's fault.
-5. **Were threads dropped at the right time?** The cut-offs in `coordinating.md`, "Grouping work" (an hour's quiet, half
-   full, still small) are a first go. From step 1's `usage`, work out what share of the cost was `cache_write_tokens` for
-   the dear threads: high on one that was woken cold or kept past half full says drop sooner. A fresh thread that
+5. **Were threads dropped at the right time?** The cut-offs in `coordinating.md`, "Grouping work" (an hour's quiet,
+   200,000 tokens cold, 300,000 warm) are a first go. From step 1's `usage`, work out what share of the cost was `cache_write_tokens` for
+   the dear threads: high on one that was woken cold or kept past 300,000 says drop sooner. A fresh thread that
    relearned or broke what the old one knew says later, or better notes. Move a cut-off only when several threads agree,
    and tell the user.
 6. **Did the last look back's lessons get used?** If one didn't, move it to where it would have been read, or drop it.
