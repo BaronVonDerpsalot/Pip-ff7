@@ -134,6 +134,19 @@ The user, 2027-01-01: "I like the idea of him waking up somewhere", then, of how
 - **The picture:** a short painted clip the user found. An old man's face fills the frame, all oak leaves, with a leaf moustache and beard, red berries on thin vines and amber eyes. He glances sideways and slowly blinks. It is in the project files, `wilds/green-man-reference.mp4`, not in git.
 - **Where:** open; the user says "somewhere". Claude suggested the Swamp Wood, as a tree that only looks at you when you have stopped looking at it.
 
+## Wonders: huge, and ordinary to everyone who lives there
+The user, 2027-01-01: "I'd like to put some epic wonders like this into the game. Things that are huge, and seem amazing to us, but almost normal to the inhabitants of the game." **Wanted; nothing to build yet.**
+
+**The rule:** a wonder is not a story point, and mustn't look like the start of one. "I wouldn't want to tease Christine with them without a payoff. They're the payoff in themselves."
+
+His list:
+- **The giant in the mountain,** above. He is the one wonder that also has something to do in him, so he does have a payoff.
+- **A rainbow tree.**
+- **Nebula pools.**
+- **Meteor showers.** "Every once in a while, a meteor shower happens, and so long as pip's not talking to someone important, firefly gets pip to look. The effect could change every time". Single shooting stars are in already (`../recipes/night-look.md`). He suggests starting from an effect somebody has already made for Godot; nobody has looked for one yet.
+
+**Open:** whether wonders should only ever be far away, "so they can't be expected to be part of the game?" And which others join the list.
+
 ## Effects for the wood and the flats
 The user: "we can really push the boat out with beautiful environmental effects, like lighting and fog and wet footprints etc?" Yes, with a catch. Fewer houses and villagers saves triangles, draw calls and script time. Fog, glow and reflections cost by the pixel, so an empty beach pays full price for them.
 
