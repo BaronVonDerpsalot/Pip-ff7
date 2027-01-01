@@ -8,9 +8,9 @@ A test (THE-451): one giant's head in one cliff, to settle whether he looks like
 | What it writes | `assets/giant/`: `giant.glb`, `giant_base.png` (his paint, with the eye openings in its alpha), `crag.glb`, `crag.json` (where plants, the nest and the big oak go) |
 | The cliff over his face, in pieces | `tools/giant/muck.py`, after `build.py` (4 s): `assets/giant/muck.json`. It also takes the rock inside his head out of `crag.glb` |
 | Waking, breath, gaze, blinks, turning to Pip, the camera tipping up, plants | `scripts/towns/giant.gd`, added by `wilds.gd` |
-| His paint, eyes and lids; the land | `scripts/towns/giant.gdshader`, `giant_land.gdshader` (its body is in `giant_land.gdshaderinc`, shared with the pieces) |
+| His paint, eyes and lids; the land | `scripts/towns/giant.gdshader`, `giant_land.gdshader` and, for its outer edge, `giant_edge.gdshader` (the body of both is `giant_land.gdshaderinc`, shared with the pieces) |
 | How the pieces fall, and their dust | `giant_muck.gdshader`, `giant_dust.gdshader` |
-| Pictures: Pip's own view from the road to the chin, and free views | `scratch/giant/look.tscn` (`--pics=`, `--only=road,near,shut`). `left`, `right` and `under` have Pip there to be watched, and `film` is ten seconds of it, in about six minutes. `asleep_far`, `asleep_near`, `asleep_front` and `wake` are before and as he wakes; `wake` with `--times=5,6` takes only those seconds, and `--part=0/3` lets three run at once. `--only=check` with `--headless` tests that he wakes, and only when he should |
+| Pictures: Pip's own view from the road to the chin, and free views | `scratch/giant/look.tscn` (`--pics=`, `--only=road,near,shut`). `left`, `right` and `under` have Pip there to be watched, and `film` is ten seconds of it, in about six minutes. `asleep_far`, `asleep_near`, `asleep_front` and `wake` are before and as he wakes; `wake` with `--times=5,6` takes only those seconds, and `--part=0/3` lets three run at once. `--only=check` with `--headless` tests that he wakes, and only when he should. `--only=cost` says what each part of him costs to draw |
 
 The raw heads aren't in the repo. All four, and the user's picture of him, are in account m35's project files, `giant/`; the one in use is `head-4-mossy-raw.glb`.
 
@@ -43,4 +43,5 @@ Within 52 m (`CLOSE`) his eyes go to Pip, his head comes round after them and he
 - 2027-01-01: Pip's camera looks down and could not see a face 25 m up. `_heads_up` in `giant.gd` tips it up as Pip walks towards him, no further than keeps Pip in the picture.
 - 2027-01-01: the ground before him rises about a metre at 12 m out, which hid the collar. He is stood a metre proud of it (`SUNK`).
 - 2027-01-01: `wilds.tscn -- --check=country` runs Pip at everything and calls the crag's side "stuck", so it asks `Giant.is_cliff` first.
-- Not measured: the frame rate near him on the laptop. He is 30,000 triangles and his crag 42,000, with 12,000 more in the muck.
+- 2027-01-01: he slowed the user's game. The crag's shader had a `discard`, for its ragged outer edge, and that made every hidden face of the whole crag paint itself, in the picture and again in its shadows. Now only the edge has it (a surface of its own), and a plain stand-in of 7,000 triangles casts the crag's shadows (`Cast`). One picture from where he wakes went from 3,170 to 780 ms in the cloud, where the same view without him is 370. So: never a `discard` on something big; give it to the part that needs it.
+- Not measured: the frame rate on the laptop since then. Review item 361 records it.

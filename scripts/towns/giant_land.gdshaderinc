@@ -24,9 +24,11 @@ void vertex() {
 void fragment() {
 	float blot = texture(paint, world.xz * 0.019).r;
 	float flat_brush = texture(paint, world.xz * 0.12).g;
+#ifdef EDGE
 	if (UV.x < 9.0 && UV.x < blot * 7.0 + flat_brush * 5.0) {
 		discard;
 	}
+#endif
 	float mix_up = blot * 0.65 + flat_brush * 0.35;
 	vec3 grass = mix(grass_deep, grass_pale, smoothstep(0.30, 0.52, mix_up));
 	grass = mix(grass, grass_dry, smoothstep(0.62, 0.78, mix_up) * 0.75);

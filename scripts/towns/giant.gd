@@ -72,7 +72,9 @@ func build() -> void:
 	var land := ShaderMaterial.new()
 	land.shader = preload("res://scripts/towns/giant_land.gdshader")
 	skin.shader = preload("res://scripts/towns/giant.gdshader")
-	for m: ShaderMaterial in [land, skin]:
+	var edge := ShaderMaterial.new()
+	edge.shader = preload("res://scripts/towns/giant_edge.gdshader")
+	for m: ShaderMaterial in [land, edge, skin]:
 		m.set_shader_parameter("paint", host.PAINT)
 	# read from the disk on the other thread: together they are 12 MB
 	var files: Array = await host._apart(func() -> Array: return ["giant_base.png", "crag.glb", "giant.glb"].map(func(f: String) -> Resource: return load(FOLDER + f)))
@@ -82,7 +84,13 @@ func build() -> void:
 	_head.position = _neck()
 	add_child(_head)
 	var crag := _stand(files[1], land, 0.0)
+	crag.name = "Crag"
+	crag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # `Cast` does it (_bury)
+	crag.material_override = null
+	crag.set_surface_override_material(0, land)
+	crag.set_surface_override_material(1, edge)
 	var him := _stand(files[2], skin, _about["foot"])
+	him.name = "Him"
 	him.extra_cull_margin = 1.0
 	await host._breath()
 	await _tufts(_about["tufts"])
@@ -113,7 +121,11 @@ func _bury() -> void:
 		all[Mesh.ARRAY_TEX_UV] = open.call("uvs").to_vector2_array()
 		all[Mesh.ARRAY_CUSTOM0] = open.call("first").to_float32_array()
 		all[Mesh.ARRAY_CUSTOM1] = open.call("second").to_float32_array()
-		return [d["back"], d["pieces"], all])
+		var cast := []
+		cast.resize(Mesh.ARRAY_MAX)
+		cast[Mesh.ARRAY_VERTEX] = open.call("cast").to_vector3_array()
+		cast[Mesh.ARRAY_INDEX] = open.call("cast_of").to_int32_array()
+		return [d["back"], d["pieces"], all, cast])
 	_under = Vector3(got[0][0], got[0][1], got[0][2])
 	_pieces = got[1]
 	var mesh := ArrayMesh.new()
@@ -127,6 +139,17 @@ func _bury() -> void:
 	mi.material_override = _muck
 	mi.extra_cull_margin = 14.0
 	add_child(mi)
+	# the crag's shadows come from a far plainer one, and from its far side, so that it can't shade the real one in stripes
+	var dark := MeshInstance3D.new()
+	dark.name = "Cast"
+	var plain := ArrayMesh.new()
+	plain.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, got[3])
+	dark.mesh = plain
+	var only_back := StandardMaterial3D.new()
+	only_back.cull_mode = BaseMaterial3D.CULL_FRONT
+	dark.material_override = only_back
+	dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	add_child(dark)
 	_dust.shader = preload("res://scripts/towns/giant_dust.gdshader")
 	_dust.set_shader_parameter("paint", host.PAINT)
 	var puffs := MultiMesh.new()

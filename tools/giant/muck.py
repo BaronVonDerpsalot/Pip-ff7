@@ -40,20 +40,40 @@ def front_of(mesh, xs, ys, start):
 
 
 def hollowed(s, crag):
-    """Takes out the rock that build.py left inside him, which nobody could see until he drew his head back out of it. Rewrites crag.glb."""
+    """Takes out the rock that build.py left inside him, which nobody could see until he drew his head back out of it. And makes the outer edge,
+    which gives way in blots to the plain country, a surface of its own: a shader with `discard` in it is far dearer. Rewrites crag.glb."""
     at = np.array(crag.triangles)
     deep = build.sample(s, "him", at.reshape(-1, 3).astype(float)).reshape(-1, 3)
     gone = (deep.max(1) < 0.0) & (at[:, :, 1].mean(1) > s["foot"] - 0.55 * BIG)
     path = os.path.join(OUT, "crag.glb")
     g = ready.Glb(path)
-    i = g.prims()[0]["indices"]
-    t = g.read(i)
-    assert len(t) == len(gone) * 3
-    if gone.any():
-        g.replace(i, t.reshape(-1, 3)[~gone].reshape(-1, 1))
+    both = g.js["meshes"][0]["primitives"]
+    t = np.concatenate([g.read(q["indices"]) for q in both]).reshape(-1, 3)
+    assert len(t) == len(gone)
+    if gone.any() or len(both) == 1:
+        t = t[~gone]
+        edge = (g.read(both[0]["attributes"]["TEXCOORD_0"])[:, 0][t] < 12.5).any(1)
+        if len(both) == 1:
+            g.js["accessors"].append(dict(g.js["accessors"][both[0]["indices"]]))
+            g.js["materials"].append({**g.js["materials"][0], "name": "edge"})
+            both.append({**both[0], "indices": len(g.js["accessors"]) - 1, "material": len(g.js["materials"]) - 1})
+        for q, part in zip(both, (~edge, edge)):
+            g.replace(q["indices"], t[part].reshape(-1, 1))
         g.write(path)
+        print(int((~edge).sum()), "triangles of crag and", int(edge.sum()), "of its edge")
     print(int(gone.sum()), "triangles of rock taken out from inside him")
     return trimesh.Trimesh(crag.vertices, crag.faces[~gone], process=False)
+
+
+def shade(crag):
+    """A plain stand-in that casts the crag's shadows, a sixth of its triangles with their corners shared. Nobody sees it."""
+    m = trimesh.Trimesh(np.round(crag.vertices, 3), crag.faces, process=False)
+    m.merge_vertices(merge_tex=True, merge_norm=True)
+    v, t = np.array(m.vertices, np.float32), np.array(m.faces).reshape(-1).astype(np.uint32)
+    t = ready.simplify(np.ascontiguousarray(v), np.array(ready.corner_normals(v, t), np.float32), np.zeros((len(v), 2), np.float32), t, 7000)
+    used, t = np.unique(t, return_inverse=True)
+    print(len(t) // 3, "triangles and", len(used), "corners to cast the shadows")
+    return v[used], t.reshape(-1, 3)[:, ::-1].reshape(-1).astype(np.int32)
 
 
 def filled(grid, hole):
@@ -78,6 +98,7 @@ def main():
     awake = trimesh.Trimesh(place + [0, foot, 0], him.faces, process=False)
 
     crag = hollowed(s, crag)
+    cast, cast_of = shade(crag)
     xs, ys = np.arange(-17, 17.01, STEP), np.arange(info["front"] - 3, info["top"] + 7, STEP)
     gx, gy = np.meshgrid(xs, ys, indexing="ij")
     rock, face, was = (front_of(m, xs, ys, 15.0) for m in (crag, asleep, awake))
@@ -225,7 +246,8 @@ def main():
     flip = np.arange(len(pos)).reshape(-1, 3)[:, ::-1].reshape(-1)
     parts = dict(corners=pos[flip], normals=cat(normals)[flip], colours=(cat(colours).clip(0, 255) / 255)[flip], uvs=cat(uvs)[flip], first=cat(first)[flip], second=cat(second)[flip])
     data = {"about": "Made by tools/giant/muck.py. Metres in the giant's own frame.", "back": BACK.tolist(), "count": len(pos),
-            "pieces": lumps, **{n: [int(q.nbytes), pack(q.astype(np.float32))] for n, q in parts.items()}}
+            "pieces": lumps, **{n: [int(q.nbytes), pack(q.astype(np.float32))] for n, q in parts.items()},
+            "cast": [int(cast.nbytes), pack(cast)], "cast_of": [int(cast_of.nbytes), pack(cast_of)]}
     out = os.path.join(OUT, "muck.json")
     json.dump(data, open(out, "w"), separators=(",", ":"))
     print(len(lumps), "pieces,", len(pos) // 3, "triangles,", os.path.getsize(out) // 1024, "KB; last one down at %.1f s" % max(l[3] + l[8] for l in lumps))

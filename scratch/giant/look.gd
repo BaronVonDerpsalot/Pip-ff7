@@ -51,6 +51,10 @@ func _run() -> void:
 		await _check(giant)
 		get_tree().quit()
 		return
+	if _only.has("cost"):
+		await _cost(giant)
+		get_tree().quit()
+		return
 	giant.still = true
 	for pic in ["asleep_far", "asleep_near", "asleep_front"]:
 		if _only.is_empty() or _only.has(pic):
@@ -129,6 +133,53 @@ func _check(giant: Giant) -> void:
 		good = good and awake == s[3] and (giant.back == Vector3.ZERO) == s[3]
 		print("  %s: woke %.1f, back %s, shut %.2f, glad %.2f" % [s[0], giant.woke, giant.back, giant.shut, giant.glad])
 	print("GIANT CHECK %s" % ("PASS" if good else "FAIL"))
+
+
+## What he costs, by leaving parts of him out: milliseconds to draw one picture from where he wakes, here with no graphics card, so only the
+## shares mean anything; the triangles sent, shadows and all; and the milliseconds a step of the physics takes as Pip runs about before him.
+func _cost(giant: Giant) -> void:
+	giant.set_process(false)
+	await _stand_at(giant, giant.transform * Vector3(0.0, 0.0, 36.0))
+	var parts := {"everything": [], "no giant at all": [giant]}
+	for kid in giant.get_children():
+		if kid is VisualInstance3D:
+			var called := str(kid.name).rstrip("0123456789@").trim_prefix("@")
+			if kid is MultiMeshInstance3D:
+				called = "grass" if (kid as MultiMeshInstance3D).multimesh.instance_count > 34 else "plants"
+			(parts.get_or_add("without " + called, []) as Array).append(kid)
+			if kid is MeshInstance3D and (kid as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+				parts["without %s's shadow" % called] = [kid]
+	for named: String in parts:
+		for kid: Node3D in parts[named]:
+			if named.ends_with("shadow"):
+				(kid as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			else:
+				kid.visible = false
+		await get_tree().process_frame
+		RenderingServer.force_draw(true)
+		var took: Array[float] = []
+		for i in 4:
+			var from := Time.get_ticks_usec()
+			RenderingServer.force_draw(true)
+			get_viewport().get_texture().get_image()
+			took.append((Time.get_ticks_usec() - from) / 1000.0)
+		took.sort()
+		print("COST %-28s %6.0f ms %8d triangles %5d calls" % [named, took[1], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+		for kid: Node3D in parts[named]:
+			kid.visible = true
+			if named.ends_with("shadow"):
+				(kid as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for far: float in [88.0, 20.0]:
+		var at := giant.transform * Vector3(0.0, 0.0, far)
+		wild.put_pip(Vector2(at.x, at.z))
+		Input.action_press("move_left")
+		var all := 0.0
+		for i in 120:
+			await get_tree().physics_frame
+			all += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
+		Input.action_release("move_left")
+		print("COST physics, Pip %.0f m off: %.2f ms" % [far, all / 120.0 * 1000.0])
 
 
 ## Before he wakes: from the road and from where he stirs, as Pip sees it, and from straight in front.
