@@ -1,0 +1,69 @@
+{
+ "name": "The Old Lamplighter",
+ "tags": [
+  "murk"
+ ],
+ "look": {
+  "model": "res://assets/creatures/murk_wraith/murk_wraith_live.glb"
+ },
+ "size": {
+  "height": 2.6,
+  "scale": 1.9,
+  "frame": 800
+ },
+ "hp": 220,
+ "atb": 4.0,
+ "atb_angry": 3.2,
+ "angry_at": 0.5,
+ "sleep_resist": 0.5,
+ "moves": [
+  {
+   "name": "Wisp lash",
+   "dmg": [
+    9,
+    13
+   ],
+   "hit": 0.9,
+   "weight": 4,
+   "kind": "lunge"
+  },
+  {
+   "name": "Lantern lullaby",
+   "dmg": [
+    0,
+    0
+   ],
+   "hit": 1.0,
+   "weight": 3,
+   "angry_weight": 2,
+   "kind": "cast",
+   "effect": "sleepy",
+   "chance": 0.8
+  },
+  {
+   "name": "Swirl stare",
+   "dmg": [
+    0,
+    0
+   ],
+   "hit": 1.0,
+   "weight": 2,
+   "angry_weight": 4,
+   "kind": "cast",
+   "effect": "hypno",
+   "chance": 0.75
+  }
+ ],
+ "rewards": {
+  "exp": 120,
+  "pebbles": 60,
+  "drops": [
+   [
+    "pond_mint",
+    1.0
+   ]
+  ]
+ },
+ "intro": "The old one lowers the moon to have a proper look at you.",
+ "blurb": "It dazes and lulls. Bubble guff keeps the worst of it off."
+}

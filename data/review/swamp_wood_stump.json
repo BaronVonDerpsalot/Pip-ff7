@@ -1,0 +1,23 @@
+{
+	"no": 334,
+	"who": "me",
+	"stop": "wilds",
+	"title": "Swamp Wood: the stump puzzle",
+	"look": [
+		"Find your way past the stump. A puzzle, or a muddle?"
+	],
+	"hint": "watch the three lamps; one is not behaving like the others",
+	"card": "THE-444",
+	"added": "2027-01-01",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			566,
+			668
+		],
+		"heading": -1.57
+	},
+	"new": true
+}
