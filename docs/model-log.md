@@ -3,7 +3,7 @@
 Read the first section before picking a model for a job. The rules themselves are in `planning.md`, "Models and effort"; this is the evidence, and it changes no default: only the user does that. Kept up by the look back at each account swap (`recipes/look-back.md`).
 
 ## What it says so far
-Newest look back: 2027-01-01T19:30, m35 (31 Dec and 1 Jan, 23 threads, all at medium effort). "Sent back" means the user asked for a fix. Small numbers, and the jobs weren't equally hard, so these are hints.
+Newest look back: 2027-01-01T19:30, m35 (31 Dec and 1 Jan, 23 threads, all at medium effort), topped up at 20:10 UTC with two more threads and no new verdicts. "Sent back" means the user asked for a fix. Small numbers, and the jobs weren't equally hard, so these are hints.
 
 - **Fixes from his review notes: Sonnet holds up.** Four threads, 12 items passed and 9 sent back, about $19 in all. Opus on similar fixes: three threads, 3 passed and 5 sent back, about $38, on harder jobs (story scenes, district loading).
 - **A first version gets sent back whoever builds it.** Opus: four threads, 2 passed and 11 sent back. Sonnet: one thread, 0 and 6. So plan a second round, and keep the first one small.
@@ -40,3 +40,5 @@ One row per thread that had a verdict, or went notably well or badly. No verdict
 | 2027-01-01 | session_01PnrRrKUpbE4WV8VAdCpJoR | The giant in the cliff | first version | Opus 5.6, medium | $19.4 | m35 |
 | 2027-01-01 | session_01PnrRrHQZZ1ADqje9x6x2y8 | New Year's Day review faults | fixes | Sonnet 5.6, medium | $9.0 | m35 |
 | 2027-01-01 | session_01PnrRrFF8UXZSY3d56sWTeM | Firefly's tricks, taught | rework | Opus 5.6, medium | $4.1 | m35 |
+| 2027-01-01 | session_01PnrRrG96rVttmGfh78dAoU | Climb and sprint animations | rework | Opus 5.6, medium | $3.9 | m35 |
+| 2027-01-01 | session_01PnrRrJAie4W9CvDGwJvw82 | Camp scene, and the finale part built | rework, then first version | Opus 5.6, medium | $9.2 | m35 |
