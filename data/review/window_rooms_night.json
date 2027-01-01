@@ -1,0 +1,34 @@
+{
+	"no": 354,
+	"who": "me",
+	"stop": "divide_town",
+	"ask": "divide",
+	"title": "Rooms behind the windows, by lamplight",
+	"look": [
+		"Walk slowly past this window, then along the street. Do the rooms look properly deep?",
+		"Are the windows a good brightness at night, or too much?"
+	],
+	"hint": "new: a room behind every window in Tidesend",
+	"card": "THE-458",
+	"added": "2027-01-01",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			44.6,
+			151.4
+		],
+		"heading": -0.36,
+		"needs": [
+			"day_after"
+		],
+		"light": "night",
+		"told": true,
+		"towns": {
+			"divide": {
+				"morning": true
+			}
+		}
+	}
+}

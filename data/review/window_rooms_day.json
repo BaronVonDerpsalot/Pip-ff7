@@ -1,0 +1,34 @@
+{
+	"no": 355,
+	"who": "me",
+	"stop": "divide_town",
+	"ask": "divide",
+	"title": "Rooms behind the windows, by day",
+	"look": [
+		"By day the rooms are dimmer, with the sky on the glass. Can you still see in when you're close?",
+		"Now and then somebody is stood in one, about 37 in the whole town. Wait outside and they turn to look. Funny, or a bit much?"
+	],
+	"hint": "new: a room behind every window in Tidesend",
+	"card": "THE-458",
+	"added": "2027-01-01",
+	"order": 3,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			108.4,
+			58.3
+		],
+		"heading": 2.45,
+		"needs": [
+			"day_after"
+		],
+		"light": "day",
+		"told": true,
+		"towns": {
+			"divide": {
+				"morning": true
+			}
+		}
+	}
+}

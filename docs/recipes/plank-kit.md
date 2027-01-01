@@ -54,7 +54,7 @@ Boats, props and stilt houses come from the plain kit in the style's paint. See 
 `scripts/towns/plank_houses.gd` stands them in any town drawn on the map tool (`town-map.md`); The Divide is the first. Nobody
 places a house by hand: redraw the map, bake it, and it fills itself.
 - **The files:** `python3 tools/plank_kit/build.py game` writes `assets/houses/tidesend/` (the models, the one picture, and `kit.json`, whose `rows` say where each strip of the picture lies).
-  Then import, `python3 tools/art/model_textures.py`, import again.
+  Then import, `python3 tools/art/model_textures.py`, import again. If a window moved, `python3 tools/plank_kit/panes.py` as well (`window-rooms.md`), or its room hangs beside the frame.
 - **Front doors:** `kit.json`'s `fronts` says where each model's doors are, so Pip can knock (`town-folk.md`). `game` writes them; `build.py doors` writes only those.
 - **Colours are chosen in the game.** A face names a slot (wall, trim, roof), and `plank_houses.gdshader` looks up which strip of the
   picture that is for the skin. A new skin in `parts.SKINS` costs no new model.
