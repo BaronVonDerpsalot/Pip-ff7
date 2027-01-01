@@ -1,24 +1,22 @@
 {
-	"parked": "waiting on a fix: waits for the insult system rework",
 	"no": 290,
-	"who": "me",
-	"stop": "divide_tests",
-	"hint": "the last of the insult game: the heron nobody dares be rude to, with everybody else beaten",
-	"title": "Old Mortlake, the end of the insult game",
+	"rev": 2,
+	"hint": "the end of it: the heron nobody dares be rude to, with everybody else already beaten",
+	"title": "The insult market: Old Mortlake",
 	"look": [
-		"Walk to the heron at the far end and talk. Is she frightening?",
-		"She uses the insults you already know, turned on her. Is working out which one fits harder than the stalls, and fair?",
-		"Two slips and she sends you back. Too harsh?",
-		"Does the end land, once you've won?"
+		"Walk to the heron and insult her. Two bad ones and she sends you back. Fair?",
+		"Does the ending land?"
 	],
-	"card": "THE-428",
-	"pr": 1048,
+	"order": 3,
 	"added": "2026-12-31",
-	"order": 2,
 	"jump": {
 		"scene": "res://scenes/grey/insult_market.tscn",
 		"flags": {
 			"insults_try_mortlake": true
 		}
-	}
+	},
+	"who": "me",
+	"stop": "divide_tests",
+	"new": true,
+	"card": "THE-428"
 }
