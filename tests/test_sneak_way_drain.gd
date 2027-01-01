@@ -14,7 +14,7 @@ func _open(place := SneakRooms.BANK) -> void:
 	_game = _arena.game as SneakHouse
 	await frames(2)
 	_game._talk()
-	_game.open_level(place, false)
+	_game.open_level(place)
 
 
 func _close() -> void:

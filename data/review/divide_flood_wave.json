@@ -1,0 +1,54 @@
+{
+	"no": 319,
+	"who": "me",
+	"ask": "divide",
+	"stop": "divide_town",
+	"title": "The wave from the old boat",
+	"look": [
+		"The harbour is drained. Pull Flood at the winch house. Does the wave from the old boat make sense?"
+	],
+	"card": "THE-434",
+	"added": "2027-01-01",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			107.1,
+			197
+		],
+		"towns": {
+			"divide": {
+				"has_drain": true,
+				"has_flood": true,
+				"owned_up": true,
+				"put_drain": true,
+				"put_flood": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tolliver": 1,
+					"dv_archduke": 1,
+					"dv_duchess": 1,
+					"dv_winch_empty": 1,
+					"dv_dilly_own_up": 1,
+					"dv_drain": 1,
+					"dv_tad": 1,
+					"dv_tad_runway": 1,
+					"dv_tad_measure": 1,
+					"dv_tad_goodbye": 1,
+					"dv_hold_found": 1
+				},
+				"has_hold": true,
+				"drained": true,
+				"put_hold": false
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

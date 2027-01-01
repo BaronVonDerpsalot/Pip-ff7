@@ -1,0 +1,46 @@
+{
+	"parked": "waiting on a fix: Tad's hands in the fly-over",
+	"no": 318,
+	"who": "me",
+	"ask": "divide",
+	"stop": "divide_town",
+	"title": "Tad's goodbye and take-off",
+	"look": [
+		"Pull Drain and walk out on the mud to meet Tad. Does his goodbye and take-off feel like a proper send-off?",
+		"As he flies over, are his hands out of the way?"
+	],
+	"card": "THE-434",
+	"added": "2027-01-01",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			107.1,
+			197
+		],
+		"towns": {
+			"divide": {
+				"has_drain": true,
+				"has_flood": true,
+				"owned_up": true,
+				"put_drain": true,
+				"put_flood": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tolliver": 1,
+					"dv_archduke": 1,
+					"dv_duchess": 1,
+					"dv_winch_empty": 1,
+					"dv_dilly_own_up": 1
+				}
+			}
+		},
+		"told": true
+	}
+}

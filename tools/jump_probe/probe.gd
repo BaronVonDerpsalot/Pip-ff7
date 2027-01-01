@@ -16,11 +16,15 @@ func _ok(good: bool, what: String) -> void:
 		_bad += 1
 
 
+## The probe's own jumps: a review item is deleted once the user passes it, so none is read from data/review/.
+const ITEMS := {
+	"polish_land": {"id": "polish_land", "no": 266, "title": "Music in the cave", "look": ["Go into the cave with music playing. Does it get a bit of the cave's echo, and lose it as you leave? Too much, or too little?"], "jump": {"scene": "res://scenes/grey/tidesend.tscn", "district": "divide", "at": [127, 7], "towns": {"divide": {"heard": {"dv_arrive_sight": 1, "dv_arrive": 1, "dv_arrive_quarrel": 1, "dv_arrive_after": 1, "dv_tolliver_gate": 1, "dv_tad_flypast": 1, "dv_tad_runway": 1, "dv_tad": 1, "dv_tad_measure": 1}}}, "told": true}},
+	"fart_shows": {"id": "fart_shows", "no": 276, "title": "Every fart is a show", "look": ["Do a Bubble guff in a road fight with Firefly in it. Does she complain about being Dutch ovened? It's the first bubble of each fight that works."], "jump": {"scene": "res://scenes/grey/tidesend.tscn", "district": "strand_road", "at": [56, 38], "heading": 1.91, "flags": {"firefly_joined": true, "fart_stink": true, "fart_squeak": true, "fart_bubble": true, "fart_snooze": true, "fart_rhythm": true, "fart_tide_turner": true, "fart_compost": true, "battle_free_farts": true}}},
+}
+
+
 func _item(id: String) -> Dictionary:
-	for it in ReviewList.items(true):
-		if it["id"] == id:
-			return it
-	return {}
+	return (ITEMS[id] as Dictionary).duplicate(true)
 
 
 func _frames(n: int) -> void:
