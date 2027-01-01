@@ -1,5 +1,5 @@
 """Tad's other faces, painted on his own picture by place: python3 scratch/tad_look/faces.py (from the repo).
-wink: his left eye shut. after: after the Clog, so a scar over his right eye and a cracked lens. after_wink: both.
+wink: his left eye shut. shut: both, lids down, for a blink or a quiet moment. after: after the Clog, so a scar over his right eye and a cracked lens. after_wink: both.
 Places are in the model's own units, +x his left. His scarf is a mesh of its own (scarf.py), so nothing is painted out."""
 import os, sys
 import numpy as np
@@ -34,6 +34,16 @@ def wink(a):
     line(a, [(0.0450, 0.7868), (0.0490, 0.7838)], 0.0008, (48, 24, 16))
 
 
+def shut(a):
+    r, g, b = np.moveaxis(base, 2, 0)
+    for side in (1, -1):
+        d = np.hypot((x - side * 0.0325) / 0.0185, (y - 0.7895) / 0.0135)
+        k = ((1.0 - d) / 0.12 + 0.5).clip(0, 1) * face * ~((r > 220) & (b < 125))
+        a[:] = a * (1 - k[..., None]) + np.array([236, 192, 148]) * k[..., None]
+        t = np.linspace(0, 1, 14)
+        line(a, list(zip(side * (0.0200 + t * 0.026), 0.7885 - 0.0050 * (1 - (2 * t - 1) ** 2))), 0.0013, (48, 24, 16))
+
+
 def after(a):
     red = (168, 74, 56)
     line(a, [(-0.0460, 0.8200), (-0.0425, 0.8130), (-0.0405, 0.8045)], 0.0011, red)
@@ -47,7 +57,7 @@ def after(a):
 
 
 os.makedirs('assets/creatures/tad/skins', exist_ok=True)
-for name, jobs in {'wink': [wink], 'after': [after], 'after_wink': [after, wink]}.items():
+for name, jobs in {'wink': [wink], 'shut': [shut], 'after': [after], 'after_wink': [after, wink]}.items():
     a = base.copy()
     for j in jobs: j(a)
     Image.fromarray(a.clip(0, 255).astype('uint8')).save(f'assets/creatures/tad/skins/{name}.png')

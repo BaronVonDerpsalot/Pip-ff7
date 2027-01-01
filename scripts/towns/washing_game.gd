@@ -1,8 +1,8 @@
 class_name WashingGame
 extends Node3D
-## Get the Washing In (THE-368): a washing line on every floor of the Leaning Fifteen, one stair, and the tide coming in: it floods the street, and a
-## wave runs up the building for each floor's washing in turn, lowest first. The town stays where it is (THE-434). Pip runs along
-## to grab what hangs there, and a fart gives him a push. Played on the building itself, from the side, with the street cleared (DivideQuest owns it).
+## Get the Washing In (THE-368): a washing line on every floor of the Leaning Fifteen, one stair, and the wind getting up. It is worst at the top, so
+## a gust comes for each floor's washing in turn, highest first, and Pip works his way down (wind in place of a tide: the user, 2027-01-01,
+## "Wind threatening to blow her washing away works logically"). He runs along to grab what hangs there, and a fart gives him a push. Played on the building itself, from the side, with the street cleared (DivideQuest owns it).
 
 signal over(got: int, of: int)       ## `got` is -1 when he left before the end
 
@@ -14,9 +14,12 @@ const PUSH := 7.5                    ## with a fart behind him
 const PUSH_TIME := 0.55
 const REST := 2.2                    ## seconds before the next push
 const REACH := 0.55
-const TAKEN_AT: Array[float] = [13.0, 23.0, 33.0, 43.0, 53.0]   ## seconds until a wave has each floor's washing
-const BUILDS := 3.0                  ## seconds a wave is seen coming
-const FALLS := 0.9                   ## and going back down
+const TAKEN_AT: Array[float] = [53.0, 43.0, 33.0, 23.0, 13.0]   ## seconds until a gust has each floor's washing
+const BUILDS := 4.0                  ## seconds a gust is seen and heard coming
+const FALLS := 1.2                   ## and dying down
+const BREEZE := 0.10                 ## what there is of it the rest of the time
+const AGAINST := 0.35                ## how much of his speed a full gust takes when he runs into it, and
+const ALONG := 0.25                  ## how much it gives him the other way
 const EASY := 1.4                    ## times as long, in easy mode
 const LEFT_END: Array[float] = [-1.9, -3.9, -3.9, -2.4, -2.8]  ## a bath on the fourth floor and a telescope on the fifth
 const HANGS := 1.95                  ## the line, over the boards
@@ -48,11 +51,10 @@ var _pip_was := Vector3.ZERO
 var _fov_was := 46.0
 var _count: Label
 var _sound := AudioStreamPlayer.new()
-var _bell := AudioStreamPlayer.new()
+var _wind := AudioStreamPlayer.new()
 var _eye_y := -1.0
 var _firefly: Node3D
-var _sea := MeshInstance3D.new()    ## the town's own water has a hole in it wherever there is land
-var _waves: Array[MeshInstance3D] = []  ## one a floor, out of sight till it is its turn
+var _gusts: Array[Dictionary] = []   ## one a floor: {"streaks", "leaves"}
 var _leave: CanvasLayer
 var _done := false
 
@@ -73,11 +75,14 @@ func _ready() -> void:
 	_pip_was = (town.get("pip") as TownWalker).position
 	_fov_was = (town.get("cam") as Camera3D).fov
 	_hang_it_up()
-	_let_the_sea_in()
-	for a: AudioStreamPlayer in [_sound, _bell]:
+	_make_the_wind()
+	for a: AudioStreamPlayer in [_sound, _wind]:
+		a.bus = GameSettings.bus("Effects")
 		add_child(a)
-	_bell.stream = preload("res://assets/audio/places/tide_bell.ogg")
-	x = decks[0][1].x + 1.0
+	_wind.stream = preload("res://assets/audio/places/wind.ogg").duplicate()
+	(_wind.stream as AudioStreamOggVorbis).loop = true
+	floor_at = FLOORS - 1
+	x = decks[floor_at][0].x
 	town.set("held", true)
 	town.call("race_day", true)
 	town.call("say", "")
@@ -85,7 +90,8 @@ func _ready() -> void:
 	if not folk.quick:
 		MinigameLink.start_here(get_tree(), "divide_washing", _left)
 		_leave = MinigameLink.leave_button(self)
-		_bell.play()
+		_wind.volume_db = -30.0
+		_wind.play()
 		_frame()
 	going = true
 
@@ -129,119 +135,173 @@ func _hang_it_up() -> void:
 			var hook := Node3D.new()
 			add_child(hook)
 			hook.global_transform = _node.global_transform * Transform3D(Basis.IDENTITY, _spot(f, at) + Vector3(0, HANGS, OUT))
-			_cloth(hook, f * PER_FLOOR + i)
-			washing.append({"floor": f, "x": at, "node": hook})
+			washing.append({"floor": f, "x": at, "node": hook, "mats": _cloth(hook, f * PER_FLOOR + i), "bend": 0.0})
 
 
-## Shirts, towels and odd socks.
-func _cloth(hook: Node3D, i: int) -> void:
+## Shirts, towels and odd socks, soft enough to stream out in the wind. Returns their materials, whose `bend` is how far out.
+func _cloth(hook: Node3D, i: int) -> Array[ShaderMaterial]:
 	var colour := CLOTHS[i % CLOTHS.size()]
 	var bits: Array[Array] = []
 	match i % 3:
 		0: bits = [[Vector3(0.46, 0.62, 0.05), Vector3(0, -0.33, 0)], [Vector3(0.86, 0.2, 0.05), Vector3(0, -0.14, 0)]]
 		1: bits = [[Vector3(0.62, 0.72, 0.04), Vector3(0, -0.37, 0)], [Vector3(0.63, 0.09, 0.05), Vector3(0, -0.6, 0)]]
 		2: bits = [[Vector3(0.16, 0.5, 0.05), Vector3(-0.16, -0.26, 0)], [Vector3(0.28, 0.14, 0.05), Vector3(-0.1, -0.46, 0)], [Vector3(0.16, 0.5, 0.05), Vector3(0.18, -0.26, 0)], [Vector3(0.28, 0.14, 0.05), Vector3(0.24, -0.46, 0)]]
+	var mats: Array[ShaderMaterial] = []
 	for k in bits.size():
-		var bit: MeshInstance3D = folk._box(bits[k][0], colour.darkened(0.18) if i % 3 == 1 and k == 1 else colour, bits[k][1], Vector3.ZERO, hook)
-		bit.visibility_range_end = 0.0
-		var bright := StandardMaterial3D.new()   # this side of the building is in the shade all morning, and these are what he's after
-		bright.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		bright.albedo_color = (bit.material_override as ShaderMaterial).get_shader_parameter("base_colour")
-		bright.next_pass = bit.material_override.next_pass
-		bit.material_override = bright
+		var size: Vector3 = bits[k][0]
+		var box := BoxMesh.new()
+		box.size = size
+		box.subdivide_height = 7
+		box.subdivide_width = 3
+		var bit := MeshInstance3D.new()
+		bit.mesh = box
+		bit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bit.custom_aabb = AABB(Vector3(-1.2, -1.2, -0.6), Vector3(2.4, 2.4, 1.2))
+		hook.add_child(bit)
+		var fill := ShaderMaterial.new()   # unshaded: this side of the building is in the shade all morning, and these are what he's after
+		fill.shader = _shader("cull_back", "")
+		var ink := ShaderMaterial.new()
+		ink.shader = _shader("cull_front", "h += NORMAL * 0.018;")
+		fill.next_pass = ink
+		fill.set_shader_parameter("colour", colour.darkened(0.18) if i % 3 == 1 and k == 1 else colour)
+		ink.set_shader_parameter("colour", Color(0.13, 0.09, 0.08))
+		for m: ShaderMaterial in [fill, ink]:
+			m.set_shader_parameter("hangs", bits[k][1])
+			m.set_shader_parameter("own", i * 1.7)
+			mats.append(m)
+		bit.material_override = fill
+	return mats
 
 
-func _let_the_sea_in() -> void:
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(260, 260)
-	_sea.mesh = plane
-	var m := ShaderMaterial.new()
-	m.shader = Shader.new()
-	m.shader.code = """shader_type spatial;
-render_mode unshaded, cull_disabled, shadows_disabled;
-varying vec3 world;
-void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-void fragment() {
-	float a = sin(world.x * 1.9 + TIME * 1.1 + sin(world.z * 3.1 - TIME * 0.7) * 1.4);
-	float b = sin(world.z * 5.2 - TIME * 0.9 + sin(world.x * 0.7 + TIME * 0.5) * 1.6);
-	float crest = smoothstep(1.55, 1.75, a + b);
-	ALBEDO = mix(vec3(0.20, 0.33, 0.31), vec3(0.80, 0.85, 0.72), crest * 0.45);
-	ALPHA = 0.84;
+static var _shaders := {}
+
+## Everything is turned about the peg, and the further down the cloth the more it ripples.
+static func _shader(cull: String, more: String) -> Shader:
+	if not _shaders.has(cull):
+		var sh := Shader.new()
+		sh.code = """shader_type spatial;
+render_mode unshaded, shadows_disabled, %s;
+uniform vec3 colour : source_color;
+uniform vec3 hangs;
+uniform float own;
+uniform float bend;   // 0 hanging down, 1 straight out
+void vertex() {
+	vec3 h = VERTEX + hangs;
+	%s
+	float down = max(-h.y, 0.0);
+	float turn = -1.45 * bend + (0.05 + 0.42 * bend) * down * sin(TIME * mix(2.0, 15.0, bend) - down * 7.0 + own);
+	h.z += 0.16 * bend * down * sin(TIME * 11.0 - down * 9.0 + own * 2.0);
+	VERTEX = vec3(h.x * cos(turn) - h.y * sin(turn), h.x * sin(turn) + h.y * cos(turn), h.z);
 }
-"""
-	_sea.material_override = m
-	_sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_sea)
+void fragment() { ALBEDO = colour; }
+""" % [cull, more]
+		_shaders[cull] = sh
+	return _shaders[cull]
+
+
+## Streaks along each floor, and leaves in them.
+func _make_the_wind() -> void:
 	_firefly = DriftLight.glow(3.0, Color("ffcf70"))   # flying beside him, so that he can be found in all that wood
 	add_child(_firefly)
-	_sea.position = _node.global_transform * Vector3(0, water(), 0)
-	_make_the_waves()
-
-
-## A hump of water as long as each floor's line, which swells up the front of the building.
-func _make_the_waves() -> void:
-	var m := ShaderMaterial.new()
-	m.shader = Shader.new()
-	m.shader.code = """shader_type spatial;
+	if folk.quick:
+		return
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
-varying vec2 at;
-varying float high;
-void vertex() {
-	at = UV;
-	float hump = pow(sin(UV.y * PI), 1.5) * smoothstep(0.0, 0.22, UV.x) * smoothstep(1.0, 0.78, UV.x);
-	high = hump;
-	float tall = max(length(MODEL_MATRIX[1].xyz), 0.6);   // the sheet is stretched to its height: the ripples stay their own size
-	float chop = 0.14 * sin(UV.x * 23.0 + TIME * 5.0) + 0.07 * sin(UV.x * 51.0 - TIME * 8.0);
-	VERTEX.y += hump * (1.0 + chop / tall);
-}
+uniform float gust;
+uniform float own;
 void fragment() {
-	float foam = smoothstep(0.93, 0.995, high + 0.035 * sin(at.x * 61.0 + TIME * 4.0) + 0.02 * sin(at.x * 147.0 - TIME * 3.0));
-	ALBEDO = mix(vec3(0.20, 0.36, 0.35), vec3(0.90, 0.94, 0.87), foam);
-	ALPHA = mix(0.5, 0.85, foam) * smoothstep(0.0, 0.1, high);
+	float seen = 0.0;
+	for (int i = 0; i < 5; i++) {
+		float k = float(i);
+		float y = 0.14 + 0.18 * k + 0.035 * sin(UV.x * (5.0 + k) + TIME * 1.3 + k * 2.1 + own);
+		float at = fract(UV.x * 0.8 + TIME * (0.75 + 0.13 * k) + k * 0.37 + own);
+		float along = smoothstep(0.0, 0.12, at) * smoothstep(0.55, 0.12, at);
+		seen = max(seen, along * smoothstep(0.016, 0.004, abs(UV.y - y)));
+	}
+	ALBEDO = vec3(1.0, 0.99, 0.94);
+	ALPHA = seen * gust * 0.85 * smoothstep(0.0, 0.08, UV.x) * smoothstep(1.0, 0.92, UV.x);
 }
 """
 	for f in FLOORS:
-		var left := LEFT_END[f] - 0.6
-		var right: float = decks[f][0].x
-		var sheet := PlaneMesh.new()
-		sheet.size = Vector2(right - left, 1.6)
-		sheet.subdivide_width = 60
-		sheet.subdivide_depth = 16
-		var wave := MeshInstance3D.new()
-		wave.mesh = sheet
-		wave.material_override = m
-		wave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		wave.custom_aabb = AABB(Vector3(-20, -1, -2), Vector3(40, 30, 4))
-		wave.visible = false
-		add_child(wave)
-		wave.global_transform = _node.global_transform * Transform3D(Basis.IDENTITY, Vector3((left + right) * 0.5, water(), decks[f][0].z + OUT + 0.55))
-		_waves.append(wave)
+		var left := LEFT_END[f] - 2.5
+		var right: float = decks[f][0].x + 1.0
+		var mid := Vector3((left + right) * 0.5, _spot(f, 0.0).y + HANGS * 0.62, decks[f][0].z + OUT + 0.45)
+		var quad := QuadMesh.new()
+		quad.size = Vector2(right - left, 2.3)
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("own", f * 0.41)
+		var streaks := MeshInstance3D.new()
+		streaks.mesh = quad
+		streaks.material_override = m
+		streaks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		streaks.visible = false
+		add_child(streaks)
+		streaks.global_transform = _node.global_transform * Transform3D(Basis.IDENTITY, mid)
+		_gusts.append({"streaks": streaks, "leaves": _leaves(_node.global_transform * Transform3D(Basis.IDENTITY, Vector3(right, mid.y, mid.z)), right - left)})
 
 
-## How far up its floor a wave is, 0 to 1.
-func swell(f: int) -> float:
+func _leaves(at: Transform3D, far: float) -> CPUParticles3D:
+	var leaf := QuadMesh.new()
+	leaf.size = Vector2(0.27, 0.13)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.vertex_color_use_as_albedo = true
+	leaf.material = m
+	var p := CPUParticles3D.new()
+	p.mesh = leaf
+	p.amount = 22
+	p.emitting = false
+	p.local_coords = true
+	p.lifetime = far / 7.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(0.3, 1.0, 0.25)
+	p.direction = Vector3.LEFT
+	p.spread = 7.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 6.0
+	p.initial_velocity_max = 9.0
+	p.angular_velocity_min = -500.0
+	p.angular_velocity_max = 500.0
+	p.particle_flag_rotate_y = true
+	var shades := Gradient.new()
+	shades.set_color(0, Color("c8742c"))
+	shades.set_color(1, Color("8a9a3a"))
+	p.color_initial_ramp = shades
+	add_child(p)
+	p.global_transform = at
+	return p
+
+
+## How hard it is blowing along a floor, 0 to 1.
+func gust(f: int) -> float:
 	var t := clock / slack() - TAKEN_AT[f]
 	if t < -BUILDS or t > FALLS:
-		return 0.0
+		return BREEZE
 	if t > 0.0:
-		return 1.0 - t / FALLS
+		return lerpf(1.0, BREEZE, t / FALLS)
 	var u := 1.0 + t / BUILDS
-	return 0.35 * u + 0.65 * u * u * u * u   # it gathers, and then it goes for it
+	return BREEZE + (1.0 - BREEZE) * (0.55 * u + 0.45 * u * u * u)   # it gets up, and then it goes for it
 
 
-func _show_waves() -> void:
-	var sea := water()
+func _show_wind(delta: float) -> void:
+	var most := 0.0
 	for f in FLOORS:
-		var h := swell(f)
-		var wave := _waves[f]
-		wave.visible = h > 0.0
-		if not wave.visible:
-			continue
-		var top: float = maxf(decks[f][0].y, decks[f][1].y) + HANGS - 0.45   # to the washing's middle
-		var at := _node.global_transform.affine_inverse() * wave.global_position
-		at.y = sea
-		wave.global_position = _node.global_transform * at
-		wave.scale.y = maxf(0.01, (top - sea) * h)
+		var g := gust(f)
+		most = maxf(most, g)
+		var blows := g > BREEZE + 0.02
+		var streaks: MeshInstance3D = _gusts[f]["streaks"]
+		streaks.visible = blows
+		(streaks.material_override as ShaderMaterial).set_shader_parameter("gust", smoothstep(BREEZE, 0.6, g))
+		(_gusts[f]["leaves"] as CPUParticles3D).emitting = blows
+	for w in washing:
+		w["bend"] = lerpf(w["bend"], gust(w["floor"]), minf(1.0, delta * 5.0))
+		for m: ShaderMaterial in w["mats"]:
+			m.set_shader_parameter("bend", w["bend"])
+	_wind.volume_db = lerpf(_wind.volume_db, lerpf(-24.0, -3.0, most), minf(1.0, delta * 4.0))
+	_wind.pitch_scale = lerpf(0.9, 1.25, most)
 
 
 func _build_words() -> void:
@@ -251,7 +311,7 @@ func _build_words() -> void:
 	_count = town.call("_words", layer, 46, Rect2(1380, 30, 500, 70))
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var how: Label = town.call("_words", layer, 36, Rect2(260, 900, 1400, 110))
-	how.text = "Run along to grab the washing. Up and down take the stairs. Fart for a push."
+	how.text = "Run along to grab the washing, from the top down. Up and down take the stairs. Fart for a push."
 	var t := how.create_tween()
 	t.tween_interval(6.0)
 	t.tween_property(how, "modulate:a", 0.0, 0.8)
@@ -264,12 +324,6 @@ func _tell() -> void:
 
 func slack() -> float:
 	return EASY if MinigameAssist.easy() else 1.0
-
-
-## How high the sea stands, in the building's own metres: the street floods as the tide comes in, and no further.
-func water() -> float:
-	var top: float = minf(decks[0][0].y, decks[0][1].y) - 0.3
-	return lerpf(-0.4, maxf(top, -0.4), clampf(clock / slack() / TAKEN_AT[FLOORS - 1], 0.0, 1.0))
 
 
 func _physics_process(delta: float) -> void:
@@ -300,7 +354,7 @@ func play(stick: Vector2, fart: bool, delta: float) -> void:
 	else:
 		_on_a_deck(stick, speed * delta)
 	_grab()
-	_tide_takes()
+	_wind_takes()
 
 
 func _on_a_deck(stick: Vector2, step: float) -> void:
@@ -315,6 +369,8 @@ func _on_a_deck(stick: Vector2, step: float) -> void:
 		_take(up)
 		return
 	if absf(stick.x) > 0.2:
+		var g := gust(floor_at)
+		step *= 1.0 - AGAINST * g if stick.x > 0.0 else 1.0 + ALONG * g
 		x = clampf(x + signf(stick.x) * step, LEFT_END[floor_at], decks[floor_at][0].x)
 
 
@@ -370,27 +426,29 @@ func _grab() -> void:
 		_done = true
 
 
-func _tide_takes() -> void:
+func _wind_takes() -> void:
 	var gone := false
 	for w: Dictionary in washing.duplicate():
 		if clock / slack() >= TAKEN_AT[w["floor"]]:
 			washing.erase(w)
 			lost += 1
 			gone = true
-			_fly_off(w["node"], Vector3(-1.5 + 0.8 * (lost % 5), 0.2, 6.0), 2.4)
+			_fly_off(w["node"], Vector3(-11.0 - 1.3 * (lost % 5), 2.5 + 0.9 * (lost % 3), 2.0), 1.7, true)
 	if gone:
 		_tell()
-		_play("res://assets/audio/skim/plop.ogg", 0.6)
+		_play("res://assets/audio/places/flutter.ogg", 0.8)
 	if washing.is_empty():
 		_done = true
 
 
-func _fly_off(node: Node3D, by: Vector3, secs: float) -> void:
+func _fly_off(node: Node3D, by: Vector3, secs: float, tumbling := false) -> void:
 	if folk.quick:
 		node.queue_free()
 		return
 	var t := node.create_tween().set_parallel()
 	t.tween_property(node, "position", node.position + _node.global_basis * by, secs)
+	if tumbling:
+		t.tween_method(func(k: float) -> void: node.rotation = Vector3(k * 5.0, _node.global_rotation.y, k * 7.0), 0.0, 1.0, secs)
 	t.tween_property(node, "scale", Vector3.ONE * 0.05, secs).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	t.chain().tween_callback(node.queue_free)
 
@@ -422,11 +480,7 @@ func _show(delta: float) -> void:
 		_gait = gait[0]
 		_anim.play(_gait)
 	_anim.speed_scale = gait[1]
-	var t := Time.get_ticks_msec() / 1000.0
-	for w in washing:
-		(w["node"] as Node3D).rotation.x = 0.10 * sin(t * 2.0 + float(w["x"]))
-	_sea.position.y = (_node.global_transform * Vector3(0, water(), 0)).y + 0.05 * sin(t * 2.2)
-	_show_waves()
+	_show_wind(delta)
 	_frame()
 
 

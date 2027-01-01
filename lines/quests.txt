@@ -292,7 +292,7 @@ town: divide
 from: nettle
 area: The Divide, up the Leaning Fifteen
 starts: town:divide:done+dv_tad_bed
-about: Nettle's washing is out on every floor, and the tide's coming in.
+about: Nettle's washing is out on every floor, and the wind's getting up.
 step wash | town:divide:washed | Help Nettle get the washing in.
 done: It's in. Some of it is even dry.
 
