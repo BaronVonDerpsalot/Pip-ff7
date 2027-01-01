@@ -1,21 +1,31 @@
 extends Node3D
 ## The kit's animals as the game draws them, next to Bix, with their triangles under each.
-## xvfb-run -a godot --path . --rendering-method gl_compatibility --resolution 1400x900 res://scratch/animal_audit/sheet.tscn -- --out=/tmp/s.png --cols=7 badger:12000 ...
+## xvfb-run -a godot --path . --rendering-method gl_compatibility --resolution 1400x900 res://scratch/animal_audit/sheet.tscn -- --out=/tmp/s.png --cols=7 badger:badger:12,000 burridge:no_lines:6,000:0 ...
+## A fourth part is how thick the ink is, as a share of the usual line: 0 for none.
+
+var _bodies: Array[Node3D] = []
+
 
 func _ready() -> void:
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	var out := "/tmp/animals.png"
 	var cols := 7
 	var who: PackedStringArray = []
+	var action := "idle"
+	var turn := 18.0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.substr(6)
 		elif a.begins_with("--cols="):
 			cols = a.substr(7).to_int()
+		elif a.begins_with("--action="):
+			action = a.substr(9)
+		elif a.begins_with("--turn="):
+			turn = a.substr(7).to_float()
 		else:
 			who.append(a)
 	var wide := 1.5
-	var high := 1.75
+	var high := 1.6
 	for i in who.size():
 		var id := who[i].get_slice(":", 0)
 		var at := Vector3((i % cols) * wide, -(i / cols) * high, 0.0)
@@ -26,11 +36,12 @@ func _ready() -> void:
 			var kc := KitCreature.new()
 			kc.creature = id
 			kc.height = 1.1
-			kc.action = "idle"
+			kc.action = action
 			body = kc
 		add_child(body)
+		_bodies.append(body)
 		body.position = at
-		body.rotation_degrees.y = 18.0
+		body.rotation_degrees.y = turn
 		var l := Label3D.new()
 		l.text = who[i].get_slice(":", 1).replace("_", " ") + "\n" + who[i].get_slice(":", 2)
 		l.font_size = 40
@@ -55,8 +66,27 @@ func _ready() -> void:
 	RenderingServer.render_loop_enabled = false
 	for k in 30:
 		await get_tree().process_frame
+	for i in who.size():
+		if who[i].get_slice_count(":") > 3:
+			_ink(_bodies[i], who[i].get_slice(":", 3).to_float())
 	RenderingServer.render_loop_enabled = true
 	for k in 4:
 		await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png(out)
 	get_tree().quit()
+
+
+func _ink(body: Node3D, share: float) -> void:
+	for n in body.find_children("*", "MeshInstance3D", true, false) + body.get_children(true):
+		for m in ([n] if n is MeshInstance3D else n.find_children("*", "MeshInstance3D", true, false)):
+			var mi := m as MeshInstance3D
+			for k in mi.mesh.get_surface_count():
+				var mat := mi.get_active_material(k) as ShaderMaterial
+				if mat == null or mat.next_pass == null or mat.has_meta("inked"):
+					continue
+				mat.set_meta("inked", true)
+				if share <= 0.0:
+					mat.next_pass = null
+				else:
+					var line := mat.next_pass as ShaderMaterial
+					line.set_shader_parameter("thickness", float(line.get_shader_parameter("thickness")) * share)

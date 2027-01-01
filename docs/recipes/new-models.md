@@ -69,6 +69,11 @@ free with nothing visible lost, and to 5,699 (`--target`) with only small trim m
   `resize_model` changes the height in metres and not the weight, and textures start at 2K. The old animals are about 12,000 triangles with one 1024 px picture each.
   `scratch/animal_audit/` lists every creature's triangles and pictures (`stats.py`, `textures.py`) and photographs them side by side (`sheet.tscn`).
 
+- **Win: the same wording works on somebody who walks** (2027-01-01, `assets/creatures/burridge`, 36 credits): the new badger came out first time with "standing upright on two short
+  legs like a storybook animal person, arms held out a little away from the body, empty paws", no `pose_mode`. `ready.py walker --px 512 --budget=4500` took her from 30,000 triangles
+  to 6,092, and 512 px looked the same as 1024 at talking size. Her long skirt stretches between the legs in big fighting clips and squashes in `sit`; walking, talking and waving
+  look right. The usual ink line is too heavy for a finely drawn face: `LINE_SCALE` 0.35, or none.
+
 ## Shared clips
 There are 81 in `assets/creatures/_clips/`, in five files: the first two, `everyday_clips`, `mean_clips` and `fight_clips`. Any
 biped plays any of them (`KitCreature.action`, `SharedClips.act`). The files open one by one, the first time something in
