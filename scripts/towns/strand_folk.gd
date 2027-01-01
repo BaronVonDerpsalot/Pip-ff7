@@ -24,6 +24,7 @@ const BURIED := 0.34                     ## how much of Grandad Mossop is under 
 
 var quest: StrandQuest                   ## set by the town
 var settled := false
+var hat_stall: GearStall
 var bix := Node3D.new()
 var bix_home := ""
 var _crab: Node3D
@@ -88,24 +89,20 @@ func _front() -> void:
 	await town.call("_breath")
 	var shop := _at_door(ground.pin("hats"))
 	person("tuffet", TUFFET, [_stop(shop[0], shop[1], "talk")])
-	_hats(shop[0] + (shop[1] - shop[0]).normalized().orthogonal() * 1.3, _towards(shop[0], shop[1]))
+	_hats(shop[0], shop[1])
 
 
-## Miss Tuffet's wares, on poles. Some of it was a hat to begin with.
-func _hats(at: Vector2, turn: float) -> void:
-	var stand := Node3D.new()
-	stand.position = _on(at)
-	stand.rotation.y = turn
-	add_child(stand)
+## Miss Tuffet's wares, on poles (THE-449): a shop like The Divide's stalls (GearStall), on a stand of her own. She is where its keeper would be.
+func _hats(her: Vector2, ahead: Vector2) -> void:
+	var at := her - (ahead - her).normalized().orthogonal() * GearStall.BESIDE.x   # the stand is to her side, facing as she does
+	hat_stall = GearStall.new("tuffet", self, at, at + (ahead - her))
+	var stand := hat_stall
 	_box(Vector3(1.5, 0.08, 0.5), WOOD, Vector3(0, 0.5, 0), Vector3.ZERO, stand)
 	for x: float in [-0.65, 0.65]:
 		_box(Vector3(0.08, 0.5, 0.4), WOOD, Vector3(x, 0.25, 0), Vector3.ZERO, stand)
-	var tops: Array[Color] = [Color("c8553d"), Color("3f7f86"), Color("e0b64a")]
-	for i in 3:
-		var x := (i - 1) * 0.5
+	for x: float in [-0.5, 0.0, 0.5]:
 		_pole(0.025, 0.025, 0.5, WOOD, Vector3(x, 0.78, 0), Vector3.ZERO, stand)
-		_pole(0.24, 0.24, 0.03, tops[i], Vector3(x, 1.04, 0), Vector3(0.1 * i, 0, 0.12), stand)
-		_pole(0.13, 0.1, 0.18 + 0.1 * i, tops[i], Vector3(x, 1.14 + 0.04 * i, 0), Vector3(0.1 * i, 0, 0.12), stand)
+	add_child(stand)
 
 
 func _afloat() -> void:
@@ -263,6 +260,10 @@ func _talk(n: Dictionary) -> void:
 			if quest.signed and not quest.done and not heard.has("st_larkin_anchor"):
 				await play("st_larkin_anchor")
 				return
+		"tuffet":
+			if await ask(_next("st_tuffet"), "Look at the hats", "Not now"):
+				await hat_stall.browse()
+			return
 		"mossop":
 			await play(_next("st_mossop"))
 			return

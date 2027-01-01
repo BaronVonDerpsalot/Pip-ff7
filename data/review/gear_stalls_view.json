@@ -1,0 +1,41 @@
+{
+	"no": 368,
+	"who": "me",
+	"stop": "tad",
+	"title": "The two stalls: you can see who keeps them",
+	"look": [
+		"Look along Biff's shelf, then Mrs Tuck's.",
+		"Can you see the keeper, and is the screen clear of the map and key prompts?"
+	],
+	"card": "THE-414",
+	"added": "2027-01-01",
+	"order": 3,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			178,
+			154
+		],
+		"flags": {
+			"firefly_joined": true
+		},
+		"pebbles": 600,
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

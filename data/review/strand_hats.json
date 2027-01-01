@@ -1,0 +1,47 @@
+{
+	"no": 367,
+	"who": "me",
+	"stop": "strand",
+	"title": "Miss Tuffet's hats",
+	"look": [
+		"Talk to Miss Tuffet and choose Look at the hats.",
+		"Do the three hats, their prices and what she says about each feel right?"
+	],
+	"card": "THE-449",
+	"added": "2027-01-01",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand",
+		"at": [
+			122,
+			106
+		],
+		"flags": {
+			"firefly_joined": true
+		},
+		"pebbles": 200,
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1
+				}
+			},
+			"strand": {
+				"heard": {
+					"st_arrive": 1,
+					"st_signs": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

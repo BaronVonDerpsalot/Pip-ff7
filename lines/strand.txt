@@ -181,6 +181,24 @@ Tuffet: The Duchess came in for something simple. I gave her a lampshade to wear
 (She bites off a thread.)
 Tuffet: That was some years ago.
 
+== tuffet_fish_hat
+Tuffet: The fish is very comfortable. I asked.
+
+== tuffet_sandcastle_hat
+Tuffet: Don't go out in the rain. Or the sea. Or a sneeze.
+
+== tuffet_chair_hat
+Tuffet: Hold your head up. No, higher. There's the neck!
+
+== tuffet_sold
+Tuffet: Yours! Bring it back if the sea asks for it.
+
+== tuffet_short
+Tuffet: Not enough pebbles. The sea gets them free, but I don't.
+
+== tuffet_bye
+Tuffet: Mind the doorways.
+
 == st_tuffet_after
 Tuffet: I found a party hat where the barge was. It's got a name inside. It says "Mine", in two different people's writing.
 

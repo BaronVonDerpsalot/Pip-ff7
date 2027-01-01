@@ -11,10 +11,11 @@ shops are two stalls in The Divide, beside the way to Spawnbury Bridge: Biff's B
 | What he is seen in, and the thing in his hand | `scripts/pip_wear.gd`: `wears_head`, `wears_neck`; the hand only while `armed` (a fight) or tried on |
 | The stalls and their keepers | `scripts/towns/gear_stall.gd`, spots in `DivideFolk.STALLS`; their words `lines/gear.txt` |
 | Changing gear, and using one hat while showing another | the pause menu's Gear page, there once he owns any |
+| Miss Tuffet's hats on the Strand (looks only) | the same stall and screen with no model of its own: `StrandFolk._hats`, `[shop.tuffet]`, words in `lines/strand.txt` (`tuffet_*`) |
 | The models | `tools/plank_kit/posy.py`, `python3 tools/plank_kit/build.py posy` |
 
 - With something in his hand there is a second blow, Swing (`Combat.SWING`): the target in full and everybody else at 0.45, but 0.85 to hit where Bonk has 0.94. Its word in the menu
-  is the item's `swing` in `lines/menu.cfg` (Slash, Bong, Slap). It isn't in the simulator yet.
+  is the item's `swing` in `lines/menu.cfg` (Slash, Bong, Slap). `tools/battle_sim.py` uses it whenever two or more foes are up; its numbers are still first guesses.
 - The thing in his hand is put away before the victory dance (`_put_it_down`): the dance puts his hands to his head. Check: `scratch/gear/swing.tscn`.
 - Toughness takes a share: a blow is `damage x 20 / (20 + toughness)`. Bonk is added as it is.
 - The foes assume no gear, so never shopping is the fight as built. To retune, change `"gear"` and run both
@@ -27,5 +28,9 @@ shops are two stalls in The Divide, beside the way to Spawnbury Bridge: Biff's B
 - Check: `godot --headless --fixed-fps 60 --path . res://scenes/grey/the_divide.tscn -- --check=shop`. Pictures: `scratch/gear/scenes.tscn`.
 
 ## Gotchas
+- (2027-01-01) A keeper stands to the stall's side and the list covers the left of the screen: `GearStall.EYE` moves the camera so they stay in view.
+- (2027-01-01) A town's map, quest slip and key prompts stand down while any shelf is up (`ShopView.GROUP`, `ShopView.TOWN_WORDS`).
+- (2027-01-01) A big hat has to clear his head, which is 4.8 tall at the top, not just the brim at 4.2: the first chair sank into it. Look with `scratch/posy/look.tscn`.
+- (2027-01-01) Check the hats: `xvfb-run -a godot --path . --fixed-fps 60 res://scratch/strand/hats.tscn -- <dir>`.
 - (2026-12-30) Things held are modelled in the rest pose, arms out. The direction that comes out as up and forward in
   `pip_idle` is `LONG_WAY` in `posy.py`; `scratch/gear/pose.gd` works it out.

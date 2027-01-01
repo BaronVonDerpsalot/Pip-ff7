@@ -627,6 +627,7 @@ func put_pip(at: Vector2, from := INF) -> void:
 func _build_words() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 20
+	layer.add_to_group(ShopView.TOWN_WORDS)
 	add_child(layer)
 	_hint = _words(layer, 34, Rect2(40, 990, 1840, 60))
 	_said = _words(layer, 44, Rect2(260, 60, 1400, 120))
