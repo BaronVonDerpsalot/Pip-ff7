@@ -39,7 +39,7 @@ something else: a teapot, a boot, and by the Gala, Croaksworth's hat. He can tur
 ## The house under the beach
 ✓ The user "really like[s] the idea of an occupied house under the beach". No door standing up by itself, like a portal: he turned that down. It's a hatch, lying flat.
 - Pip digs down to it, knocks, and is asked in. It's a proper home, with a fire, a clock and two chairs.
-- **Mrs Hobday**, a badger, has lived there for years. She thinks the beach is her roof and would like people to stop walking on it. She takes the barge for
+- **Mrs Burridge**, a badger, has lived there for years. She thinks the beach is her roof and would like people to stop walking on it. She takes the barge for
   the neighbours upstairs, who moved in all at once one night and haven't shifted since.
 - Once the barge floats, she says it's ever so quiet up there. She rather misses them.
 
@@ -51,7 +51,7 @@ something else: a teapot, a boot, and by the Gala, Croaksworth's hat. He can tur
 5. **The anchor.** Mr Larkin knows where it is: under the stern, where nobody has looked. The biggest dig, with the tide on its way back.
 6. **Up she comes.** The sea comes in, the barge lifts, and the beach is one beach again. Mr Larkin stays aboard, and lays a second place.
 
-Two more are down there, outside the quest: Grandad Mossop, and Mrs Hobday, under her hatch.
+Two more are down there, outside the quest: Grandad Mossop, and Mrs Burridge, under her hatch.
 
 **What it pays:** pebbles, and a title so small that he can sit down in it: Bargehand.
 **What it leaves open:** ✓ the floated barge is how the cousins reach Lowmere (`main-quest-chain.md`), and the Duchess lets slip that the Archduke "has something
