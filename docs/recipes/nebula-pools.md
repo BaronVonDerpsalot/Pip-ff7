@@ -21,9 +21,14 @@ user's laptop can answer it. A cloud run proves that it runs; its numbers mean n
 `-- --film=<dir> [--time=day] [--at=pool|walk|close|feet|game] [--only=40,90]` with `--fixed-fps 30` saves stills.
 
 ## Gotchas
-- **Flashing** (2027-01-01): keep to 3 flashes a second over any quarter of the view. Measured on a filmed walk: 2 at most with a still camera. While
-  the camera moves the count is 4 with the glitter and 4 without it (`--plain`), because ground going past counts too, so film a control
-  before blaming the glints. Few shards lit at once and a low `turning` keep it down. Running hasn't been measured.
+- **Flashing** (settled 2027-01-01, THE-462): no more than 3 flashes a second over any quarter of a 10 degree window (WCAG 2.3.1). Film it with
+  `--film=<dir> --png --bare` and add `--run`, `--spin` (the camera stick held over), `--time=day`, `--at=game` or `--plain` (the control), then run
+  `python3 tools/flash_check.py <dir>`. `--bare` makes the land one grey, or the ground going past is counted too.
+  Before: the shards flashed over 84 to 96% of a window while he moved, against 5 to 40% without them. An earlier count of 2 had missed it.
+  Three things keep it down, so don't undo them: shards thin out the faster the picture slides (`NebulaPool._steady`) and all blaze when it is still,
+  rings come no closer than `RING_GAP`, whoever makes them, and a ring has one crest. Now 5 to 18% at worst, by day and by night, running and turning.
+- **In the town the walls count, not the pool** (2027-01-01): a pan across The Divide's planks and shingle marks 60% of a window by itself. Look at where the marks are
+  before blaming the pool.
 - **At the game's own camera distance** (12 m) his feet are a few pixels: the trail and the light on the ground carry it there, not the coat.
 - **A picture's 256 greys show as dashes** in threads this thin, so the night's threads come from worked-out noise.
 - **Compatibility** takes colours as shown, not as light: everything goes through `shown(colour, OUTPUT_IS_SRGB)`.

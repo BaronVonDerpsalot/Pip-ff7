@@ -35,6 +35,8 @@ const SHEER := 5.0           ## how steeply the bed drops beside a quay wall (`s
 
 const RIM := 0.3             ## a pond's bank stands this far over its water, whatever the ground was,
 const RIM_RUN := 6.0         ## and is back to the ground's own height after this many metres
+const NEBULA_DEEP := 0.19    ## a nebula pool comes up to his knees,
+const NEBULA_RUN := 3.0      ## and the ground is its own height again this far from it
 const STILL_BED := -1.0      ## how deep still water gets under its own surface
 
 const HEM: Array[Vector2] = [Vector2(0.12, 0.05), Vector2(0.42, 0.4), Vector2(0.7, 1.0)]   ## how the drawn ground goes down past its edge (_hem)
@@ -63,6 +65,8 @@ var rocks: Array[TownRock] = []      ## cliffs, and the caves in them (docs/reci
 var ponds: Array[Dictionary] = []    ## water the tide never reaches: {id, name, line, h}, and {to, half} for a stream
 var _pond := PackedFloat32Array()    ## metres inside still water; negative outside it. Empty where a town has none
 var _still := PackedFloat32Array()   ## and how high that water stands
+var nebulas: Array[Dictionary] = []  ## nebula pools (docs/recipes/nebula-pools.md): {id, name, line, mid, reach, y}. Shallow, so he walks in them: `water_at` leaves them out
+var _nebula := PackedFloat32Array()  ## metres inside one; negative outside. Empty where a town has none
 var graded := false                   ## its streets and squares have heights of their own (_grade)
 var _wall := PackedFloat32Array()    ## metres inside water with quay walls; negative outside it. Empty where a town has none
 var ways_before: Array[Dictionary] = []   ## the ways that aren't marked "late"
@@ -272,6 +276,7 @@ func _take(d: Dictionary) -> void:
 				else:
 					like[0][2] = _most(like[0][2], f)
 			"pond": ponds.append({"id": s["id"], "name": s["name"], "line": line, "h": float(s["h"])})
+			"nebula": nebulas.append({"id": s["id"], "name": s["name"], "line": line})
 			"cliff": rocks.append(TownRock.new(self, s))
 			"space": spaces.append({"id": s["id"], "name": s["name"], "line": line, "box": _box(line, 0.5), "h": float(s.get("h", 0.0))})
 	for w: Dictionary in d["ways"]:
@@ -342,6 +347,8 @@ func _take(d: Dictionary) -> void:
 				_bank_up(w)
 	for q in ponds:
 		_fill(q)
+	for q in nebulas:
+		_hollow(q)
 	if lies_at != Vector2.INF:
 		_join_the_wild()
 	for rock in rocks:
@@ -456,6 +463,29 @@ func _fill(q: Dictionary) -> void:
 		if d > _pond[i]:
 			_pond[i] = d
 			_still[i] = y
+
+
+## A nebula pool: a shallow dish in level ground, with its edge where it is drawn.
+func _hollow(q: Dictionary) -> void:
+	var line: PackedVector2Array = q["line"]
+	var box := _box(line, 0.0)
+	q["mid"] = box.get_center()
+	q["reach"] = maxf(box.size.x, box.size.y) * 0.5 + 0.5
+	q["y"] = height(box.get_center()) - 0.03
+	if _nebula.is_empty():
+		_nebula = _blank()
+	var own := _blank()
+	_stamp(own, line, 0.0, NEBULA_RUN + 1.0)
+	for i in own.size():
+		if own[i] > -NEBULA_RUN:
+			var dish: float = q["y"] - clampf(own[i] * 0.16, -0.05, NEBULA_DEEP)
+			_height[i] = lerpf(dish, _height[i], smoothstep(0.6, NEBULA_RUN, -own[i]))
+	_nebula = _most(_nebula, own)
+
+
+## Metres inside a nebula pool's edge; negative outside it.
+func nebula_at(p: Vector2) -> float:
+	return -99.0 if _nebula.is_empty() else _read(_nebula, p)
 
 
 func _add_house(c: Vector2, w: float, d: float, a: float, h: float, named: String) -> void:

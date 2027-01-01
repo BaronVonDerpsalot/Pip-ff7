@@ -196,7 +196,7 @@ func _by_shore(p: Vector2) -> float:
 func _room(p: Vector2, r: float, solid: bool) -> bool:
 	if p.x < r + 3.0 or p.y < r + 3.0 or p.x > ground.size.x - r - 3.0 or p.y > ground.size.y - r - 3.0:
 		return false
-	if ground.water_at(p) > -r - 0.3 or _foot(p) == INF or (solid and ground.rocks.any(func(rock: TownRock) -> bool: return rock.inside(p) > 0.0)):
+	if ground.water_at(p) > -r - 0.3 or ground.nebula_at(p) > -r - 0.3 or _foot(p) == INF or (solid and ground.rocks.any(func(rock: TownRock) -> bool: return rock.inside(p) > 0.0)):
 		return false
 	for rock in ground.rocks:
 		if rock.inside(p) < 0.0 and rock.inside(p) > -TownRock.OUT - r or (rock.by_mouth(p) and rock.inside(p) < 1.0):
@@ -296,7 +296,7 @@ func _thicket(line: PackedVector2Array) -> void:
 
 ## Clear of every way, wall and doorstep, for the odds and ends round something that already had room.
 func _clear(p: Vector2, r: float) -> bool:
-	return _foot(p) < INF and ground.water_at(p) < -0.2 - r and ground.space_at(p) < 0 and ground.lane_at(p) < -0.3 - r and dressing.off_lap(p) > LAP + r \
+	return _foot(p) < INF and ground.water_at(p) < -0.2 - r and ground.nebula_at(p) < -0.2 - r and ground.space_at(p) < 0 and ground.lane_at(p) < -0.3 - r and dressing.off_lap(p) > LAP + r \
 			and not houses.doors.any(func(d: Dictionary) -> bool: return p.distance_to(Vector2(d["at"].x, d["at"].z) + (d["out"] as Vector2) * 1.2) < 1.6 + r) \
 			and not ground.ways.any(func(w: Dictionary) -> bool: return (w["box"] as Rect2).grow(r + 0.3).has_point(p) and houses._off(w["line"], p, false) < float(w["w"]) * 0.5 + r + 0.3)
 
