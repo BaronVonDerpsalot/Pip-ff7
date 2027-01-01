@@ -10,7 +10,7 @@ The user walks the distances first (review items 312 and 313), because moving a 
 | The Salt Flats, between The Divide and the Floating Market | Four wrecks | **Yes** ("Love the salt flats") |
 | The High Moor, round the Bell road | An ordinary road, and one ride | **Interested, not agreed** ("I'm not against it!", "Not a bad idea!") |
 | The Dune Coast, north of the Strand | The gap in the stars | He loves the place, and asked for an easy puzzle in it; the one below has no answer yet |
-| The Broken Hills, east of The Divide | The hill that is asleep | **Yes** ("Oooooh I love it!"). The way through its head is a draft |
+| The Broken Hills, east of The Divide | The giant in the cliff | **Yes** ("Oooooh I love it!", and "This is superb!" of the way through his head) |
 
 What he said yes to is the pitch. Details marked **New** were added in writing this up, and he hasn't seen them.
 
@@ -95,16 +95,31 @@ The user: "this sounds beautiful. Maybe an easy puzzle made up of gorgeous effec
 - **Easy on purpose:** any order works, an opened bud stays open, the trail only has to join them at the end, and a fart ring opens every bud it reaches. Nothing can go wrong, and somebody who never notices the gap has still had a nice run about.
 - **Needs:** the sky from `night-look.md`, and his trail kept as a small picture the flowers read. Its effects share the same 4 ms as the other two places.
 
-## The Broken Hills: the hill that is asleep
-The user, 2027-01-01, on this with a short glide at the end: "Oooooh I love it! So does pip go through the giant's brain?"
-- **The climb.** Pip goes up a hill and slowly realises that is a shoulder, and that is a beard. It is a giant, asleep.
-- **Don't fart on the way up.** He can't hold one in, so that is the whole trouble with the climb.
-- **The nightmare.** The giant is having a murk nightmare. Pip goes in through its ear and clears it out.
-- **After.** It rolls over, and that bit of the map is a different shape for good. Its warm breath is what Pip glides home on: one short flight, no enemies.
+## The Broken Hills: the giant in the cliff
+A sleeping giant with the murk in his dreams. Pip goes through his head and clears it out. The user, 2027-01-01: "Oooooh I love it!", then "This is superb!" of the route below.
 
-**Draft, no answer yet: the way through.** In at the ear, through the brain, into the nightmare, sneezed out of the nose, and the glide. He asked about the brain, and hasn't answered this route.
+**He is the first giant.** The user: "I'd planned for giants to make it into part 3, or maybe part 4. This is a great introduction."
 
-**To work out before building:** the land changing shape for good touches the one map, its roads and the save. And the glide has to feel good, or it goes.
+**What he looks like** comes from the user's own old artwork: "the giant is upright and buried up to his neck in the side of a mountain or cliff. He's friendly but sleepy, and his face is huge compared to pips entire body. He's wearing what appears to be an army jumper, and has messy, straw like hair and stubble."
+- The jumper, from the photo he sent: olive green ribbed wool, a round neck, and plain cloth patches on the shoulders and elbows.
+- The artwork itself hasn't been seen yet. Get it before modelling him.
+- He is friendly, so he is never scary (`../planning.md`, "Creature mood"). The nightmare can be.
+
+**The way through (yes):**
+1. **The ear.** A dark warm tunnel, with the breathing going past like a slow train. There is a fair bit of wax. Pip wades.
+2. **The brain.** A quiet land of soft pink hills, dreaming. Wherever Pip treads a bit of dream lights up: a boat, a birthday, somebody waving. He is very old, so a lot of them have gone dim.
+3. **The nightmare.** The murk sits on one memory, and he has had the same bad dream for about a hundred years. Cleared, it shows what was underneath: something small and nice, somebody saying goodnight.
+4. **The way out.** Pip has been holding one in all this time. In the nose, it goes, and the giant sneezes.
+5. **The glide home,** on one enormous contented sigh. One short flight, no enemies.
+
+Nobody ever finds out. Pip gets back to town covered in something and says he went for a walk. The murk is there because it goes for memories it can sour.
+
+**Drafts, no answer yet.** He was first pitched as a hill lying down, who rolled over at the end. Buried upright, he can't, so:
+- The climb goes up by the collar, the stubble and the ear. Not farting on the way up still holds.
+- He wakes at the end and frees one arm, and his hand becomes a bridge for good.
+- Whether he is a stranger, or an old friend of Tad's who lay down for a nap and never got up.
+
+**To work out before building:** a bridge that is there for good touches the one map, its roads and the save. The brain is a place of its own, so it is the biggest job in the wilds. And the glide has to feel good, or it goes.
 
 **Dropped, so don't pitch again:** a camp in the hills, in either form (the user, 2027-01-01: "I don't think it's for me"). Murk blobs who blame each other: "they're mindless, for the most part", which holds for blobs anywhere. A family of bickering thieves: he played a small demo.
 
