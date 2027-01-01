@@ -1,7 +1,7 @@
 # Recipe: nebula pools, and the paint on Pip's feet (a test)
 
 What they are for: `docs/plans/tidesend-wilds.md`, "Wonders". The card is THE-455. Nothing in the world uses them yet: one pool stands in
-`scenes/grey/nebula_pool.tscn` (Review item 349, or F1, Minigames and fights, "Nebula pool"). Talk swaps night and day, Run swaps a close camera
+`scenes/grey/nebula_pool.tscn` (Review item 353, or F1, Minigames and fights, "Nebula pool"). Talk swaps night and day, Run swaps a close camera
 for the game's own distance, and Fart held for a second times it.
 
 - `scripts/wonders/nebula_pool.gd` is a pool: `NebulaPool.make(reach, shore)`, where `shore` gives metres in from its edge. `splash` makes rings.
