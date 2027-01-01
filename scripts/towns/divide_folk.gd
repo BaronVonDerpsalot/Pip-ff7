@@ -1135,11 +1135,16 @@ func _takes_it_their_own_way(n: Dictionary) -> bool:
 	return n["id"] in ["archduke", "duchess"]
 
 
+
+func _exit_tree() -> void:
+	DialogueBox.swirled.clear()
+
 ## The murk is in the cousins from the start, and their eyes show it (the user, 2027-01-01), except while a fart has it out of them.
 func murk_eyes(id: String) -> void:
 	var n := who(id)   # empty while the town is still being peopled
 	if not n.is_empty() and id in ["archduke", "duchess"]:
 		(n["body"] as KitCreature).show_swirl(true)
+		DialogueBox.swirled[id.capitalize()] = true
 
 
 ## A fart at a cousin knocks the murk out of them, and in it goes again.
@@ -1234,6 +1239,7 @@ func _swirl_out(n: Dictionary) -> void:
 	if quick:
 		return
 	(n["body"] as KitCreature).show_swirl(false)   # it has been knocked out of them, so for the moment their eyes are their own
+	DialogueBox.swirled.erase(String(n["id"]).capitalize())
 	swirled.emit(true)
 	var beside := _head(n) + ((view[0] - view[1]).cross(Vector3.UP).normalized() * -0.85 if view.size() == 2 else Vector3.RIGHT)
 	if FluidFartCloud.enabled:
@@ -1270,6 +1276,7 @@ func _swirl_in(n: Dictionary) -> void:
 	t.tween_callback(func() -> void:
 		_swirl.visible = false
 		body.show_swirl(true)
+		DialogueBox.swirled[String(n["id"]).capitalize()] = true
 		swirled.emit(false)
 		_flash.position = _head(n) + (view[0] - view[1]).normalized() * 0.8 if view.size() == 2 else _head(n)
 		_flash.visible = true

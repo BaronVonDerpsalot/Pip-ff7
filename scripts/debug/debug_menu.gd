@@ -876,6 +876,13 @@ func _light_rows() -> Array[Dictionary]:
 		rows.append(_pick("Time of day", "Morning to night: sun (moon), sky, fog and lamps together. Day follows the story: it moves on with each quest. The lamps switch on from golden hour and are brightest at night.", names,
 				func() -> int: return names.find(scene.get("_light_name")),
 				func(i: int) -> void: scene.call("_apply_light", names[i])))
+	if scene.has_method("set_hour"):   # Tidesend, whose light TownDusk turns
+		var looks: Array = [""] + TownDusk.LOOKS.keys()
+		rows.append(_header("Light"))
+		rows.append(_pick("Time of day", "Sun, sky, haze and water together, in every district. Story is the hour the story has got to.",
+				looks.map(func(l: String) -> String: return "Story" if l == "" else l.capitalize()),
+				func() -> int: return maxi(looks.find(TownDusk.held), 0),
+				func(i: int) -> void: scene.call("set_hour", looks[i])))
 	rows.append_array(_fairy_rows(scene))
 	if TownEffects.any():
 		rows.append(_header("The Divide's effects"))

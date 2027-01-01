@@ -5,6 +5,8 @@ extends Node3D
 const FACES := {
 	"archduke": [DivideFolk.DUKE, 0.96, 0.62, 0.4],
 	"duchess": [DivideFolk.DUCHESS, 0.93, 0.85, -0.35],
+	"archduke_swirl": [DivideFolk.DUKE, 0.96, 0.62, 0.4],   # the murk in their eyes
+	"duchess_swirl": [DivideFolk.DUCHESS, 0.93, 0.85, -0.35],
 	"tansley": [DivideFolk.TANSLEY, 0.96, 0.62, -0.35],
 	"pobble": [DivideFolk.POBBLE, 0.93, 0.85, 0.35],
 	"tolliver": [DivideFolk.TOLLIVER, 0.84, 0.46, 0.35],
@@ -51,6 +53,10 @@ func _ready() -> void:
 		body.rotation.y = f[3]
 		add_child(body)
 		DivideFolk.dress(body, f[0])
+		if id.ends_with("_swirl"):
+			body.show_swirl(true)
+			for i in 4:
+				await get_tree().process_frame
 		body.set_process(false)
 		body._process(0.4)
 		var tall := body.height

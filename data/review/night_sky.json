@@ -1,17 +1,16 @@
 {
-	"parked": "waiting on a fix: no way to change the time of day in the menu",
-	"rev": 3,
+	"rev": 4,
 	"no": 291,
 	"who": "me",
 	"stop": "divide_town",
 	"ask": "divide",
 	"title": "Tidesend's night sky",
 	"look": [
-		"Tilt up at the night sky. Is the blue dark enough, and do the stars look scattered rather than in a grid, even on Max?",
+		"Press F1, Light, sky and fog, and choose Night. Then tilt up: is the blue dark enough, and do the stars look scattered, even on Max?",
 		"Turn Tilt-shift on and off. Do the stars stay?",
 		"Two faint streaks of nebula: subtle enough, or not there at all?"
 	],
-	"hint": "darker, uneven stars, faint streaks, no blur on the sky",
+	"hint": "fixed: Time of day is back in the F1 menu, under Light, sky and fog",
 	"card": "THE-429",
 	"added": "2026-12-31",
 	"order": 1,
@@ -33,5 +32,6 @@
 				"morning": true
 			}
 		}
-	}
+	},
+	"new": true
 }
