@@ -38,12 +38,17 @@ const POSTS: Array[Vector2] = [Vector2(478, 661), Vector2(495, 664), Vector2(487
 const STUMP_EXITS: Array[Vector2] = [Vector2(550, 643), Vector2(539, 686), Vector2(569, 688)]   ## where each dead end gives him back
 const STUMP_LAMPS: Array[Vector2] = [Vector2(556.8, 657), Vector2(546, 674), Vector2(560.5, 678.5)]
 const STUMP_NEEDED := 3
+const NOTE_AT := Vector2(499, 661.5)   ## what somebody left on the way in to the posts
+const NOTE := "A note: \"Their lamps will light the posts, mine won't. I turned my back, let one creep right up to a post, then looked at it. Two lit. Three posts.\""
+const STUMP_NOTE := "Scratched on the stump: \"Two lamps are held. Go the way of the one that swings. Three times running.\""
 const PRIZE_AT := Vector2(420, 590)
 const CHEST_AT := Vector2(505, 588)
 ## Who lives where: room -> where each stands. The old one is on its own.
 const LIVES := {"first": [Vector2(-5, -4)], "posts": [Vector2(-9, -6), Vector2(9, -4)], "bog": [Vector2(-8, -3), Vector2(6, -8), Vector2(9, 5)],
 		"old": [Vector2(0, -6)]}
-const ROAMERS := 16          ## lamps out among the trees, only to be seen
+const ROAMERS := 16          ## lamps out among the trees, which come out through the trunks when his back is turned
+const HUNTS_FROM := 14.0     ## metres from Pip a roamer starts for him,
+const LEASH := 16.0          ## and how far from its own place it will go
 
 const CREEP := 0.8           ## metres a second
 const OLD_CREEP := 0.65
@@ -54,7 +59,7 @@ const REACH := 3.0           ## metres a tap of a fart reaches, times its size
 const FARTED_DOWN := 25.0    ## seconds out of it after a fart,
 const BEATEN_DOWN := 90.0    ## and after losing a fight
 const OLD_NEEDS := 3         ## big farts, or wins, to fell the old one
-const HER_LASTS := 300.0     ## seconds of Firefly by his side
+const HER_LASTS := 210.0     ## seconds of Firefly by his side
 const HER_AHEAD := 100.0     ## and out on her own
 const HER_LIGHT := 4.5       ## metres her light holds them, at her brightest
 const SEND := 7.0            ## how far ahead she goes
@@ -71,6 +76,7 @@ var stump_lamp := 1          ## which of the three is swaying
 var lit_posts := [false, false, false]
 var old_hurt := 0
 var fights := 0
+var hunters := 2             ## roamers that may be after him at once
 var quick := false           ## for the probe: no black between places, and no fights opened
 var _open_at := PackedFloat32Array()   ## per cell, metres inside open ground (negative: outside it)
 var _nx := 0
@@ -278,11 +284,11 @@ func _bark(colour: Color) -> ShaderMaterial:
 	return m
 
 
-## Many of one thing, in squares of 40 m so that what is behind the camera isn't drawn.
+## Many of one thing, in squares of 24 m so that what is behind the camera isn't drawn.
 func _many(mesh: Mesh, at: Array[Transform3D], paint: Material, shade: bool) -> void:
 	var squares := {}
 	for t in at:
-		squares.get_or_add(Vector2i(int(t.origin.x / 40.0), int(t.origin.z / 40.0)), []).append(t)
+		squares.get_or_add(Vector2i(int(t.origin.x / 24.0), int(t.origin.z / 24.0)), []).append(t)
 	for list: Array in squares.values():
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -355,7 +361,7 @@ func _plant() -> void:
 	var bark := _bark(Color(0.24, 0.2, 0.17))
 	_many(trunk, trunks, bark, true)
 	_many(root, roots, bark, false)
-	_many(bough, boughs, bark, true)
+	_many(bough, boughs, bark, false)
 	_many(head, heads, _bark(Color(0.11, 0.19, 0.14)), false)
 
 
@@ -455,6 +461,11 @@ func _furnish() -> void:
 		var at := _spot(POSTS[i])
 		_part(at, _rod(0.18, 2.0), wood, Vector3(0, 1.0, 0))
 		_part(at, _rod(0.26, 0.5), _flat(Color(0.14, 0.15, 0.16)), Vector3(0, 2.2, 0))
+		for y: float in [0.7, 1.15, 1.6]:   # pale rags and a dying ember, so that an unlit one can still be found
+			_part(at, _rod(0.22, 0.14), _flat(Color(0.8, 0.8, 0.7), true), Vector3(0, y, 0))
+		var ember := LampCarrier.glow(Color(0.75, 0.3, 0.12), 1.3)
+		ember.position.y = 2.6
+		at.add_child(ember)
 		var flame := Node3D.new()
 		flame.position.y = 2.2
 		flame.visible = false
@@ -465,6 +476,14 @@ func _furnish() -> void:
 		if GameState.get_flag("wood_posts"):
 			lit_posts[i] = true
 			flame.visible = true
+	var note := _spot(NOTE_AT)
+	_part(note, _rod(0.45, 0.55, 8), wood, Vector3(0, 0.27, 0))
+	var sheet := BoxMesh.new()
+	sheet.size = Vector3(0.6, 0.04, 0.46)
+	_part(note, sheet, _flat(Color(0.95, 0.92, 0.75), true), Vector3(0, 0.58, 0), Vector3(0, 0.5, 0))
+	var seen := LampCarrier.glow(LampCarrier.LAMPLIGHTER, 1.4)
+	seen.position.y = 0.9
+	note.add_child(seen)
 	# the camps: a ring of stones and a little fire
 	for camp: String in ["camp1", "camp2"]:
 		var r: Vector3 = ROOMS[camp]
@@ -541,7 +560,7 @@ func _people() -> void:
 			carriers.append(c)
 			if big:
 				old_one = c
-	# lamps out among the trees, which nobody can reach
+	# lamps out among the trees
 	var tries := 0
 	while _roamers.size() < ROAMERS and tries < 2000:
 		tries += 1
@@ -602,9 +621,10 @@ func _dim(to: float) -> void:
 		if to <= 0.0:
 			return
 		_day = {"sun": sun.light_energy, "colour": sun.light_color, "ambient": air.ambient_light_color, "energy": air.ambient_light_energy,
-				"sky": air.background_color, "fog": air.fog_light_color, "thick": air.fog_density}
+				"sky": air.background_color, "fog": air.fog_light_color, "thick": air.fog_density, "shadows": sun.shadow_enabled}
 	_dark = to
 	sun.light_energy = lerpf(_day["sun"], 0.16, to)
+	sun.shadow_enabled = _day["shadows"] and to < 0.85   # hardly there by then, and the whole wood was drawn again to make them
 	sun.light_color = (_day["colour"] as Color).lerp(Color(0.55, 0.68, 0.95), to)
 	air.ambient_light_color = (_day["ambient"] as Color).lerp(Color(0.36, 0.45, 0.62), to)
 	air.ambient_light_energy = lerpf(_day["energy"], 0.5, to)
@@ -744,7 +764,12 @@ func her_place() -> Vector3:
 func _her_tick(delta: float) -> void:
 	var free: bool = GameState.get_flag("wood_free") == true
 	if not free:
+		var had := strength
 		strength = maxf(0.0, strength - delta / (HER_AHEAD if sent != Vector2.INF else HER_LASTS))
+		if had > 0.5 and strength <= 0.5:
+			host.say("Firefly's light is drawing in.")
+		elif had > 0.25 and strength <= 0.25:
+			host.say("Firefly is guttering. A camp would put her right.")
 	if sent != Vector2.INF and (strength <= 0.0 or sent.distance_to(_pip()) > 18.0):
 		sent = Vector2.INF
 		host.say("She comes back." if strength > 0.0 else "Firefly is nearly out. She needs a rest.")
@@ -785,15 +810,42 @@ func _physics_process(delta: float) -> void:
 		c.position = ground_at(c.at)
 		c.pose(delta, seen and not free)
 		_posts_tick(c)
+	_roamers_tick(delta, pip, free)
+
+
+## The ones among the trees are no more solid than smoke, so the nearest couple come through the trunks for him. One that is looked at
+## while still in among them carries on to open ground before it stops, so that none is left stood inside a tree. The camps are safe.
+func _roamers_tick(delta: float, pip: Vector2, free: bool) -> void:
+	var at_camp: bool = ["camp1", "camp2"].any(func(id: String) -> bool:
+		var r: Vector3 = ROOMS[id]
+		return pip.distance_to(Vector2(r.x, r.y)) < r.z)
+	var near := _roamers.filter(func(r: Dictionary) -> bool:
+		var c: LampCarrier = r["c"]
+		return c.down <= 0.0 and c.at.distance_to(pip) < HUNTS_FROM and c.home.distance_to(pip) < LEASH)
+	near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["c"] as LampCarrier).at.distance_squared_to(pip) < (b["c"] as LampCarrier).at.distance_squared_to(pip))
+	near = near.slice(0, 0 if free or at_camp else hunters)
 	for r in _roamers:
 		var c: LampCarrier = r["c"]
-		var seen := watched(c.at)
-		if not seen:
-			r["turn"] += delta * 0.18
-			c.at = c.home + Vector2.from_angle(r["turn"]) * 1.6
-			c.position = ground_at(c.at)
-			c.rotation.y = atan2(pip.x - c.at.x, pip.y - c.at.y)
-		c.pose(delta, seen)
+		var seen := watched(c.at) and not free
+		var hunting := near.has(r)
+		if c.down > 0.0:
+			c.down = maxf(0.0, c.down - delta)
+		else:
+			var to := c.at
+			if hunting and (not seen or open_by(c.at) < 0.5):
+				to = c.at.move_toward(pip, CREEP * delta)
+			elif not hunting and not seen:
+				r["turn"] += delta * 0.18
+				to = c.at.move_toward(c.home + Vector2.from_angle(r["turn"]) * 1.6, CREEP * delta)
+			if to != c.at:
+				c.at = to
+				c.rotation.y = lerp_angle(c.rotation.y, atan2(pip.x - to.x, pip.y - to.y), minf(1.0, delta * 6.0))
+			if hunting and open_by(c.at) > 0.0 and c.at.distance_to(pip) < TOUCH:
+				_touched(c)
+				return
+		c.position = ground_at(c.at)
+		c.pose(delta, seen and (not hunting or open_by(c.at) >= 0.5))
+		_posts_tick(c)
 
 
 func _posts_tick(c: LampCarrier) -> void:
@@ -920,7 +972,7 @@ func _prize_tick() -> void:
 		GameState.add_item("jar_lamp")
 		PipWear.put_on("jar_lamp")
 		_sounds.fart(1.0)
-		host.say("The Lamplighter's Jar. It goes on his back.")
+		host.say("The Lamplighter's Jar. He hangs it from a stick over his shoulder.")
 		_save()
 	if _chest.visible and pip.distance_to(CHEST_AT) < 1.6:
 		_chest.visible = false
@@ -937,6 +989,10 @@ func talk_offer() -> Dictionary:
 		var r: Vector3 = ROOMS[camp]
 		if pip.distance_to(Vector2(r.x, r.y)) < 3.5:
 			return {"id": "camp", "words": "make camp"}
+	if pip.distance_to(NOTE_AT) < 2.2:
+		return {"id": "note", "words": "read the note"}
+	if pip.distance_to(Vector2(ROOMS["stump"].x, ROOMS["stump"].y)) < 3.0 and not GameState.get_flag("wood_stump"):
+		return {"id": "scratches", "words": "read the stump"}
 	if sent != Vector2.INF:
 		return {"id": "call", "words": "call Firefly back"}
 	return {"id": "send", "words": "send Firefly ahead"}
@@ -944,7 +1000,11 @@ func talk_offer() -> Dictionary:
 
 func hint() -> String:
 	var bright := "bright" if strength > 0.66 else "fading" if strength > 0.25 else "guttering" if strength > 0.0 else "out"
-	return "The Swamp Wood    ·    Firefly is %s    ·    Talk: %s" % [bright, talk_offer()["words"]]
+	var posts := ""
+	var room: Vector3 = ROOMS["posts"]
+	if not GameState.get_flag("wood_posts") and _pip().distance_to(Vector2(room.x, room.y)) < room.z + 2.0:
+		posts = "    ·    Posts lit %d of %d" % [lit_posts.count(true), POSTS.size()]
+	return "The Swamp Wood    ·    Firefly is %s%s    ·    Talk: %s" % [bright, posts, talk_offer()["words"]]
 
 
 func use() -> void:
@@ -952,6 +1012,8 @@ func use() -> void:
 		return
 	match talk_offer()["id"]:
 		"camp": _camp()
+		"note": _read(NOTE)
+		"scratches": _read(STUMP_NOTE)
 		"call": sent = Vector2.INF
 		"send":
 			if strength <= 0.0:
@@ -964,6 +1026,12 @@ func use() -> void:
 					break
 				to = next
 			sent = to
+
+
+## Longer up than the wild's other words, being longer.
+func _read(words: String) -> void:
+	host.say(words)
+	host._said_t = 10.0
 
 
 func _camp() -> void:

@@ -1,16 +1,15 @@
 {
-	"parked": "waiting on a fix: only two lamps can be found; explain the lamps first",
 	"no": 335,
 	"who": "me",
 	"stop": "wilds",
 	"title": "Swamp Wood: the three posts",
 	"look": [
-		"Light all three posts. Any fun being chased for it, or just fiddly?"
+		"Coming in from the first camp, read the note. Then find all three posts. Can you see the dark ones, and does the note say enough?"
 	],
-	"hint": "get a lamp carrier to follow you past a dark post",
+	"hint": "fixed: dark posts show, a note explains them, and the bottom line counts",
 	"card": "THE-444",
 	"added": "2027-01-01",
-	"order": 2,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "wild",
@@ -19,5 +18,7 @@
 			662
 		],
 		"heading": -1.17
-	}
+	},
+	"rev": 2,
+	"new": true
 }

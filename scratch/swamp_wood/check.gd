@@ -20,6 +20,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 	wood = wild.get_node("SwampWood")
 	wood.quick = true
+	wood.hunters = 0   # those among the trees are tried on their own, below
 	_run.call_deferred()
 
 
@@ -148,6 +149,30 @@ func _run() -> void:
 	await _frames(3)
 	_ok(wood.fights == 1 and c.down > 80.0, "a touch is a fight, and winning only puts it down for %.0f s" % c.down)
 
+	# one from among the trees: it comes out through them, and stops in the open when looked at
+	var r: Dictionary = wood._roamers.filter(func(one: Dictionary) -> bool: return wood.open_by((one["c"] as LampCarrier).home) > -4.5)[0]
+	var g: LampCarrier = r["c"]
+	var best := Vector2.ZERO   # open ground nearest to it
+	for k in 64:
+		for far in [6.0, 7.0, 8.0, 9.0, 10.0]:
+			var q: Vector2 = g.home + Vector2.from_angle(TAU * k / 64.0) * far
+			if wood.open_by(q) > 2.2 and (best == Vector2.ZERO or q.distance_to(g.home) < best.distance_to(g.home)):
+				best = q
+	await _stand(best, g.at - best)
+	wood.hunters = 16
+	var from := g.at
+	var earlier := wood.fights
+	await _frames(600)
+	_ok(g.at.distance_to(from) > 1.5 and wood.open_by(g.at) >= 0.4 and g.at.distance_to(_here()) > 1.0, "looked at, one in the trees comes out and stands: %.1f m, now %.1f inside" % [from.distance_to(g.at), wood.open_by(g.at)])
+	_ok(wood.fights == earlier, "and doesn't touch him while he looks")
+	var had_fights := wood.fights
+	_face(_here() - g.at)
+	await _frames(600)
+	_ok(wood.fights > had_fights, "and with his back to it, it reaches him")
+	wood.hunters = 0
+	for one in wood._roamers:
+		(one["c"] as LampCarrier).at = (one["c"] as LampCarrier).home
+
 	# the stump
 	for n in 4:
 		if GameState.get_flag("wood_stump"):
@@ -157,6 +182,14 @@ func _run() -> void:
 	_ok(GameState.get_flag("wood_stump") == true, "three right ways open the stump's roots")
 	await _stand(_mid("stump") + Vector2(6, -3), Vector2(-1, 0.1))
 	await _shot("4_stump")
+
+	await _stand(_mid("stump") + Vector2(2.2, 0), Vector2(-1, 0))
+	_ok(wood.talk_offer()["id"] != "scratches", "the stump has nothing more to say once it's done")
+	await _stand(SwampWood.NOTE_AT + Vector2(1.5, 0), Vector2(-1, 0))
+	_ok(wood.open_by(SwampWood.NOTE_AT) > 0.5 and wood.talk_offer()["id"] == "note", "the note about the posts can be read")
+	wood.use()
+	_ok(wild._said.text.begins_with("A note"), "and says how")
+	await _shot("4b_note")
 
 	# the posts: lead one past a post and hold it there
 	await _stand(_mid("posts"), Vector2(1, 0))
@@ -236,6 +269,20 @@ func _run() -> void:
 	await _frames(100)
 	_face(Vector2(0.5, -1))
 	await _shot("10_wearing")
+	if _dir != "":
+		var cam := Camera3D.new()
+		cam.fov = 35.0
+		add_child(cam)
+		for k in 2:
+			var me: Vector3 = wild.pip.look.global_position
+			var ahead: Vector3 = wild.pip.look.global_transform.basis.z.normalized()
+			var side := ahead.cross(Vector3.UP).normalized()
+			cam.global_position = me + (side if k == 0 else -ahead) * 5.0 + Vector3.UP * 1.6
+			cam.look_at(me + Vector3.UP * 0.9)
+			cam.make_current()
+			await _shot("10_close_%d" % k)
+		cam.queue_free()
+		wild.cam.make_current()
 	await _stand(SwampWood.CHEST_AT, Vector2(0, 1))
 	await _frames(5)
 	_ok(GameState.get_flag("wood_chest") == true and GameState.item_count("pond_mint") >= 3, "the hidden chest pays")

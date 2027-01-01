@@ -7,7 +7,7 @@ extends Node3D
 
 const LOOK := preload("res://scripts/towns/firefly_beams.gdshader")
 const FULL := 13.0           ## metres her light goes, at her best,
-const LAST := 4.5            ## and when she has next to nothing left
+const LAST := 3.5            ## and when she has next to nothing left
 const FLARE := 1.8
 const FLARED := 5.0          ## metres more at the top of a flare
 const GOLD := Color(1.0, 0.7, 0.34)
@@ -15,7 +15,7 @@ const EMBER := Color(1.0, 0.36, 0.1)
 const GUTTERS := 0.4         ## below this much left she starts to flicker
 const AROUND := 256          ## directions in the strip
 const CELL := 8.0
-const STEPS := [0, 8, 12, 16]   ## looks along each line of sight, by picture quality: none on Low
+const STEPS := [0, 6, 8, 12]   ## looks along each line of sight, by picture quality: none on Low
 
 var flare := 0.0             ## 1 as she eats, down to 0
 var beat := 1.0              ## the flicker, for whatever else of hers should keep time with it
@@ -77,14 +77,15 @@ func shine(her: Vector3, floor_y: float, left: float, dark: float, delta: float)
 	var up := flare * flare
 	var weak := clampf(1.0 - left / GUTTERS, 0.0, 1.0) * (1.0 - up)
 	beat = 1.0 - weak * (0.28 + 0.22 * sin(_t * 11.0) * sin(_t * 6.7) + 0.12 * sin(_t * 23.0))
-	var tint := EMBER.lerp(GOLD, smoothstep(0.0, 0.6, maxf(left, up)))
-	var reach := lerpf(LAST, FULL, left) * lerpf(1.0, beat, 0.4) + FLARED * up
+	var tint := EMBER.lerp(GOLD, smoothstep(0.1, 0.9, maxf(left, up)))
+	var full := pow(left, 1.5)   # it draws in sooner than it runs out, so that he can see it going
+	var reach := lerpf(LAST, FULL, full) * lerpf(1.0, beat, 0.4) + FLARED * up
 	var tier := Quality.current()
 	_light.visible = dark > 0.01
 	_light.position = her
 	_light.light_color = tint
 	_light.omni_range = reach
-	_light.light_energy = (lerpf(1.3, 5.5, left) * beat + 5.0 * up) * dark
+	_light.light_energy = (lerpf(1.0, 5.5, full) * beat + 5.0 * up) * dark
 	_light.shadow_enabled = tier > Quality.Tier.LOW
 	var steps: int = STEPS[tier]
 	_beams.visible = dark > 0.01 and steps > 0 and TownEffects.on["wood_beams"]
@@ -94,7 +95,7 @@ func shine(her: Vector3, floor_y: float, left: float, dark: float, delta: float)
 	_beams.position = her
 	_box.size = Vector3.ONE * reach * 2.0
 	_paint.set_shader_parameter("colour", Vector3(tint.r, tint.g * tint.g, tint.b * tint.b))
-	_paint.set_shader_parameter("strong", (lerpf(0.1, 0.36, left) * beat + 0.4 * up) * dark)
+	_paint.set_shader_parameter("strong", (lerpf(0.08, 0.36, full) * beat + 0.4 * up) * dark)
 	_paint.set_shader_parameter("reach", reach)
 	_paint.set_shader_parameter("ground", floor_y - her.y)
 	_paint.set_shader_parameter("steps", steps)

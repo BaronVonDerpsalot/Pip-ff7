@@ -1,15 +1,13 @@
 {
-	"parked": "waiting on a fix: stutters in the wood; Firefly's fading can't be seen",
 	"no": 349,
 	"who": "me",
 	"stop": "wilds",
 	"title": "Swamp Wood: Firefly's light",
 	"look": [
-		"Walk the winding way with her, then press Talk and watch the shadows swing as she flies off. Is that her light done properly?",
-		"Fart beside her. Does she go up like you've fed her?",
-		"Without looking at the words at the bottom, can you tell when she is running low?"
+		"Stay away from camps for a few minutes. Can you tell she is fading without reading the bottom line?",
+		"Does the wood run better, and does anything look worse for it?"
 	],
-	"hint": "she burns down over five minutes, faster when she is out ahead. F1, Light, sky and fog, turns her shadows and beams off to compare",
+	"hint": "changed: her light draws in sooner, she says so, and less is drawn to keep the frame rate up",
 	"card": "THE-452",
 	"added": "2027-01-01",
 	"order": 1,
@@ -21,5 +19,7 @@
 			658
 		],
 		"heading": -2.9
-	}
+	},
+	"rev": 2,
+	"new": true
 }
