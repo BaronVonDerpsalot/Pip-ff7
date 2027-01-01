@@ -11,6 +11,7 @@ const ENID := {"creature": "old_mole", "height": 0.86, "hue": 0.03, "bright": 1.
 const MIDDLE := Vector2(171, 6.6)        ## of the cave, about
 const FOUND: Array[String] = ["cave_flask", "cave_sandwich", "cave_found"]   ## what he comes back with from each dig
 const PAYS := 20
+const AHEAD := 0.12   ## seconds into the moles' idle, where the head points the way the body does
 const TAPS := 2.6                        ## seconds between them, in the cave
 const HEARD_FROM := 15.0
 
@@ -36,6 +37,7 @@ func _ready() -> void:
 	for rock in folk.ground.rocks:
 		if not rock.cave.is_empty() and rock.inside(MIDDLE) > 0.0:
 			_find_the_wall(rock)
+	_tap.bus = GameSettings.bus("Effects")
 	add_child(_tap)
 	_tap.stream = preload("res://assets/audio/rooms/knock.ogg")
 	_tap.unit_size = 5.0
@@ -117,11 +119,17 @@ func stand() -> void:
 	var view := Vector3(TownDressing.BENCH_VIEW.x - seat.x, 0, TownDressing.BENCH_VIEW.y - seat.z).normalized()
 	var side := view.cross(Vector3.UP)
 	var i := 0
+	var spots: Array[Vector3] = []
 	for id: String in ["enid", "wilf"]:
 		var at := seat - side * (1.25 + 0.72 * i) + view * 0.35
 		at.y = folk.ground.stand(Vector2(at.x, at.z), INF)
+		spots.append(at)
+		i += 1
+	i = 0
+	for id: String in ["enid", "wilf"]:
 		folk.who(id).erase("gone")
-		_put(id, _stop(at, at + view * 5.0))
+		# turned to each other, not the view: "that's love" (the user, 2027-01-01)
+		_put(id, _stop(spots[i], spots[1 - i] + view * 0.25))
 		i += 1
 
 
@@ -244,7 +252,28 @@ func _meet(wilf: Dictionary) -> void:
 
 # --- The tapping ---------------------------------------------------------------------------------------------------------------------------
 
+## The idle clip looks all round, which two moles who have just found each other wouldn't: once they are together it stays at
+## the one moment where the head is to the front, and only breathes about it.
+func _gaze() -> void:
+	var enid := folk.who("enid")
+	var together := not enid.is_empty() and not enid.has("gone")
+	for id: String in ["enid", "wilf"]:
+		var n := folk.who(id)
+		if n.is_empty() or not n.get("body") is KitCreature:
+			continue
+		var body := n["body"] as KitCreature
+		if not together:
+			if body.clip_speed != 1.0:
+				body.clip_speed = 1.0
+		elif absf(body.clip_at() - AHEAD) > 0.08:
+			body.play_clip("idle", 0.0, AHEAD, 0.0)
+			body.show_now()
+		else:
+			body.clip_speed = 0.1 * sin(Time.get_ticks_msec() * 0.002)
+
+
 func _process(delta: float) -> void:
+	_gaze()
 	if game != null or folk.quick or folk.away or folk.talking or met():
 		return
 	_next -= delta

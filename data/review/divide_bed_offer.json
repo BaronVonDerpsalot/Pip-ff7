@@ -1,16 +1,15 @@
 {
-	"parked": "waiting on a fix: Firefly's wings block the view, square solid blanket, 'I can't remember' line",
 	"no": 309,
 	"who": "me",
 	"stop": "divide_town",
 	"ask": "divide",
 	"order": 1,
 	"title": "The cousins' thanks, a bed on the bridge, and Tad's boat",
-	"hint": "rewritten: thanks first, then the bed; two asides to the player; Tad sits down properly; the cover is cloth",
+	"hint": "a smaller Firefly, and a blanket that drapes",
 	"look": [
-		"Talk to either cousin on the bridge. Do they thank Pip enough that a bed now follows from it?",
-		"Pip turns to you twice, about sleeping on the floor and about where the game was saved. Funny, and long enough?",
-		"At Tad's: watch the cover come off and Tad take his chair. Do both look right?"
+		"At Tad's, does the quilt settle over Pip like cloth?",
+		"Is Firefly's wingspan out of the way now?",
+		"Is \"I can't remember\" right for her answer about resting?"
 	],
 	"card": "THE-434",
 	"added": "2026-12-31",
@@ -25,5 +24,7 @@
 			206
 		],
 		"told": true
-	}
+	},
+	"rev": 2,
+	"new": true
 }

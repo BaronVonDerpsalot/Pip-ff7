@@ -1,11 +1,9 @@
 {
-	"parked": "waiting on a fix: swirl eyes only appear after a fart",
 	"no": 273,
 	"who": "me",
 	"title": "Swirl eyes stay swirled",
 	"look": [
-		"Fart at the Archduke or the Duchess. After the murk goes back in, do their eyes stay swirled? Walk away and come back.",
-		"Before you've done it, their eyes are their own, so nobody can tell. Is that right?"
+		"Look at the Archduke and the Duchess before farting at them. Are the swirl eyes there from the start, and still there after?"
 	],
 	"card": "THE-362",
 	"added": "2026-12-31",
@@ -18,7 +16,8 @@
 			}
 		}
 	},
-	"rev": 3,
+	"rev": 4,
 	"order": 1,
-	"hint": "swirl eyes stay once you've seen the murk go back in"
+	"hint": "the swirls are there before the fart too",
+	"new": true
 }

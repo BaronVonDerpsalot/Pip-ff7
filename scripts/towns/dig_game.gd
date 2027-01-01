@@ -107,8 +107,10 @@ func _build() -> void:
 		_pebbles[c] = _pebble(c)
 	for i in 3:
 		var a := AudioStreamPlayer.new()
+		a.bus = GameSettings.bus("Effects")   # where the cave's echo is (CaveEcho)
 		add_child(a)
 		_voice.append(a)
+	_tapper.bus = GameSettings.bus("Effects")
 	add_child(_tapper)
 	_tapper.stream = preload("res://assets/audio/rooms/knock.ogg")
 	add_child(_pips)

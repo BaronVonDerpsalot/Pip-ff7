@@ -1,17 +1,16 @@
 {
-	"parked": "waiting on a fix: tilt-shift kills stars; grid-like pattern; darker blue; nebula streaks",
-	"rev": 2,
+	"rev": 3,
 	"no": 291,
 	"who": "me",
 	"stop": "divide_town",
 	"ask": "divide",
 	"title": "Tidesend's night sky",
 	"look": [
-		"You judged this on Low, which drops the smallest stars and the reflections. On High or Max, are the stars still too big and too few?",
-		"It's night on the causeway. Tilt the camera up: at night it can look right up at the sky. Is it epic enough? Is the Milky Way too much or too little? There's a new moon behind you.",
-		"Watch for half a minute. Some stars twinkle and a shooting star goes over every 10 to 25 seconds: is that often enough to be a treat?"
+		"Tilt up at the night sky. Is the blue dark enough, and do the stars look scattered rather than in a grid, even on Max?",
+		"Turn Tilt-shift on and off. Do the stars stay?",
+		"Two faint streaks of nebula: subtle enough, or not there at all?"
 	],
-	"hint": "new sky at night: star blanket, twinkle, shooting stars, Milky Way, camera tilts up",
+	"hint": "darker, uneven stars, faint streaks, no blur on the sky",
 	"card": "THE-429",
 	"added": "2026-12-31",
 	"order": 1,
@@ -33,5 +32,6 @@
 				"morning": true
 			}
 		}
-	}
+	},
+	"new": true
 }
