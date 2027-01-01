@@ -154,7 +154,7 @@ def section_instructions() -> None:
     print("\n## Instructions version")
     text = (ROOT / "docs" / "planning.md").read_text(encoding="utf-8")
     m = re.search(r"Pip FF7 rules (v[\w-]+)", text)
-    print(f"- planning.md carries {m.group(1) if m else 'no version'}. If your own instructions say an older one, tell the user to paste the new block into this account.")
+    print(f"- planning.md carries {m.group(1) if m else 'no version'}. If your own instructions say an older one, update them (/pickup step 2).")
 
 
 def section_runpod() -> None:

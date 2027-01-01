@@ -1,6 +1,6 @@
 ---
 name: pickup
-description: Start-of-session brief for Pip FF7 on any of the user's Claude accounts. Runs the in-flight script, reads this account's Handoff inbox and the batons on In Progress issues, checks the instructions version and stale artifacts, says in one short page what is in play, then restarts the released work. Use at the start of every session, when the user hops accounts, says /pickup, "what's in flight", "where are we", "catch me up", or before answering any status question.
+description: Start-of-session brief for Pip FF7 on any of the user's Claude accounts. Runs the in-flight script, reads this account's Handoff inbox and the batons on In Progress issues, brings this project's instructions up to date, checks stale artifacts, says in one short page what is in play, then restarts the released work. Use at the start of every session, when the user hops accounts, says /pickup, "what's in flight", "where are we", "catch me up", or before answering any status question.
 ---
 
 # Pickup
@@ -15,7 +15,20 @@ In a claude.ai Project with no shell, follow these steps by hand with the GitHub
 `python3 tools/status/inflight.py` from the repo root (pull first). It prints open PRs with their kind (docs-only, tools-only, game, high-stakes), stacks, age and handover files; recent DECISIONS lines; the instructions version in `planning.md`; RunPod state; and, if it can reach Linear, the cards being worked on, released and lapsed, the Handoff inbox, polish debt and the newest roll-up. Read its output, not raw API calls.
 
 ## 2. Instructions version
-Compare the version it prints with the `Pip FF7 rules v…` line in your own instructions. If yours is older, the brief's first line says so: "This account carries vX; the repo has vY. Paste the block from `docs/coordinating.md`, 'The instructions', into this account."
+Compare the `Pip FF7 rules v…` line in your own instructions with the block in `docs/coordinating.md`, "The instructions", **on `origin/main`** (never a branch). Same version: nothing to do. The user's standing yes to update without asking is in `DECISIONS.md`, 2027-01-01.
+
+**Repo newer: update this project yourself.**
+1. A session with `get_project_settings` and `update_project_settings` (a Project's main chat) reads the current instructions, then writes the repo's block in their place.
+2. Keep the names line (the last line) exactly as this project has it. It never goes into the repo, a PR, a commit or the board.
+3. Check every line you would remove or change. A line that was never in any version of the repo's block (`git log -p docs/coordinating.md`) belongs to this project: don't drop it, stop and ask.
+4. If the new block loosens a limit or drops a rule, it needs a `DECISIONS.md` line showing the user said yes to that. None: don't update, ask.
+5. Pass the removed or changed lines word for word, as the tool asks, then read the settings back to check.
+
+**A thread can't reach the settings:** send the main chat one message saying the instructions are vX, `main` has vY, and to run this step. **No main chat or tool** (Cowork, a plain Code session, or the update is refused): give the user the full block to paste, without printing it anywhere public.
+
+**This project newer than `main`,** or the same version with different text: don't overwrite. Say which lines differ.
+
+Each account can only change its own project, so the others catch up at their own `/pickup`. The brief's first line says what happened, e.g. "Instructions updated from vX to vY: <what changed, one line>."
 
 ## 3. Linear
 **If the script printed its Linear section, steps 3 and 3b are done: don't open the connector or read each card's comments.** Read one card only when you are about to take it (`python3 tools/status/board.py show THE-12`). Its "Built, waiting on the user" cards are for him, not you. The list below is for when the script can't reach Linear.
@@ -39,7 +52,7 @@ If a baton or the roll-up names a test or build still to check on pushed work, c
 
 ## 4. The brief
 Send this before any chores. One short message, in this order, nothing else:
-1. **Needs you:** instructions out of date, the roll-up's questions for the user, Owner User issues, **polish debt** (the count, always; the oldest; past the cap or not).
+1. **Needs you:** instructions updated (one line) or an update that needs him, the roll-up's questions for the user, Owner User issues, **polish debt** (the count, always; the oldest; past the cap or not).
 2. **Broke while playing:** each new error, crash or freeze from step 3c, one line each, with what you'll do. Leave it out if there are none.
 3. **Starting now:** the jobs step 5 is about to start, each with its model.
 4. **Still claimed elsewhere:** In Progress issues another account hasn't released, one line each.
