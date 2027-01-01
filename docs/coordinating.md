@@ -25,11 +25,18 @@ Planning, coordination, art direction, story, review, and Blender and Flow work.
 - The cloud is for when he's away and for PC-free jobs. Ziva (the Godot tool) is only reachable from Claude Code on the PC, with the Godot editor open.
 
 ## Grouping work
-- Group related work into one thread or session. Run several in parallel only when their jobs are independent.
-- Batches: one thread per Linear Area label, taking the issues owned by Code, in milestone order.
-- One scene or one asset class per thread for 3D work, ending with its recipe (`planning.md`, "Saving tokens in the 3D era").
-- Unattended or overnight work: prefer a few threads with several related jobs each over many tiny ones. Every new thread starts about 90,000 tokens deep before it does anything (measured 25 Dec), so a five-minute job is cheaper added to a running thread than given its own. Use one thread per Linear Area, each working through its Code-owned issues in milestone order, and cap the number of threads (three or four).
-- Before the user leaves, list the threads and what each will take, and get his confirmation. Run threads in parallel only for truly independent jobs.
+What a thread costs is mostly rereading itself, so group what shares files and let go of a thread once it is cold or full. Five rules (the user's yes, DECISIONS, 2027-01-01):
+1. **Group by place, not by type.** Jobs in the same place or the same files share a thread (ten hats); two jobs with only a Linear label in common don't (a hat and a kart). For 3D work that is one scene or one asset class.
+2. **Keep going while it's warm.** The next job is in the same place and the thread worked within the last hour: it stays there.
+3. **Drop it once it's cold,** about an hour's quiet, unless it is still small (under about 150,000 tokens). The next job starts a fresh thread from the baton and the recipe.
+4. **Drop it when it's half full** (about 250,000 of the 500,000 tokens), even if warm, when the next job is a big one. Small jobs can still go in.
+5. **Save up tiny jobs** until there are a few for the same place.
+
+- **Check before sending a thread more work:** `get_session` on it, between its turns: `context_usage.used_tokens` is how full it is, `updated_at` roughly when it last worked.
+- **His late feedback often finds the thread cold,** so a fresh one is only as good as the notes. A thread leaves its baton and recipe fit for a stranger before it stops.
+- **The cut-offs are a first go,** from five Opus threads on 2027-01-01; the look back rechecks them (`recipes/look-back.md`). Worked out from those threads' own cost estimates, not a price list: about $0.20 per million tokens reread warm, $8 loaded fresh, $20 written. So a fresh thread's first 90,000 tokens cost about $1, and waking a big cold one $2 to $3. Loading was about $23 of the Strand thread's $40, from waking cold and from compaction, which can't be told apart.
+- Run threads in parallel only when their jobs are independent. Unattended or overnight: a few threads with several related jobs each, each in milestone order, capped at three or four.
+- Before the user leaves, list the threads and what each will take, and get his confirmation.
 
 ## Reporting
 - When several jobs run, hold their results and send one grouped summary: Needs you, Done, Failed, Still working.
