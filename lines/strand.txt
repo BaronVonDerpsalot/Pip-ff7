@@ -250,6 +250,39 @@ Burridge: Two chairs. I don't know why I got two.
 (Pip sits down in the other one.)
 Burridge: ...Well. There we are, then.
 
+== st_burridge_left
+# Back on the beach after that first visit. It says when there is a reason to come again.
+Firefly: Two chairs. And she doesn't know why she got two.
+Pip [happy]: We should come back! Every time the sea's been in and out!
+
+== st_burridge_stool
+# He has come back, and the sea has been in and out since. Each of these three is one tide after the last.
+(There's a little footstool in front of the other chair.)
+Pip [happy]: Is that for me?
+Burridge: Your feet don't reach the floor. I had to sit and look at them dangling.
+(Pip puts both feet on it.)
+Burridge: And twelve pebbles came through the ceiling. You have them. I've got quite enough beach.
+
+== st_burridge_hook
+(There are two hooks on the wall. One of them is very low down.)
+Pip: Who's the little hook for?
+Burridge: Anybody. Anybody who's about that high.
+(Pip goes and stands next to it. He's exactly that high.)
+Pip [happy]: It's ME! But I haven't got a coat.
+Burridge: Then it'll stay nice and tidy.
+(There's a sock on it already, with twenty pebbles in.)
+
+== st_burridge_key
+Burridge: You're late.
+Firefly: Late for what?
+Burridge: I don't know. I'd put the kettle on.
+(She puts something down next to Pip. It's a door key, on a loop of string.)
+Burridge: It's the knocking. It goes right through me.
+Pip [surprised]: Is that the key to your HOUSE?
+Burridge: It's so you don't have to knock.
+(The clock ticks.)
+Burridge: You'll still have to wipe your feet.
+
 == st_burridge_again
 Burridge: It's the neighbours upstairs I can't get on with. They moved in all at once, one night, with a great big bump. They've not so much as shifted since.
 Firefly: She means the barge.

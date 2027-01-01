@@ -77,6 +77,8 @@ static func dress(skeleton: Skeleton3D, to_model: Transform3D, squash := 1.0) ->
 static func model_of(id: String) -> MeshInstance3D:
 	if String(Inventory.item(id, "model", id)) == "jar_lamp":
 		return _jar_lamp()
+	if String(Inventory.item(id, "model", id)) == "burridge_key":
+		return _door_key()
 	if _paint == null:
 		_paint = StandardMaterial3D.new()
 		_paint.albedo_texture = load(PICTURE)
@@ -141,6 +143,48 @@ static func _jar_lamp() -> MeshInstance3D:
 	light.position = Vector3(0.6, 2.1, -1.3)
 	root.add_child(light)
 	return root
+
+
+## Mrs Burridge's front door key (THE-449), on a loop of string round his neck: built here, in his model's space.
+static func _door_key() -> MeshInstance3D:
+	var root := MeshInstance3D.new()
+	root.mesh = ArrayMesh.new()
+	var string := StandardMaterial3D.new()
+	string.albedo_color = Color("c94f3d")
+	string.roughness = 1.0
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color("e0b64a")
+	brass.roughness = 0.6
+	var loop := func(i: int) -> Vector3:
+		var a := TAU * i / 18.0
+		return Vector3(sin(a) * 0.74, 2.8 - 0.42 * maxf(0.0, cos(a)), 0.1 + cos(a) * 0.68)
+	for i in 18:
+		_rod(root, loop.call(i), loop.call(i + 1), 0.045, string)
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.11
+	ring.outer_radius = 0.21
+	var bow := MeshInstance3D.new()
+	bow.mesh = ring
+	bow.material_override = brass
+	bow.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 2.2, 0.9))
+	root.add_child(bow)
+	_rod(root, Vector3(0, 2.02, 0.9), Vector3(0, 1.45, 0.92), 0.055, brass)
+	for y: float in [1.5, 1.66]:
+		_rod(root, Vector3(0, y, 0.92), Vector3(0.2, y, 0.92), 0.05, brass)
+	return root
+
+
+static func _rod(on_what: Node3D, from: Vector3, to: Vector3, thick: float, paint: Material) -> void:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = thick
+	mesh.bottom_radius = thick
+	mesh.height = from.distance_to(to)
+	mesh.radial_segments = 6
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = paint
+	mi.transform = Transform3D(Basis(Quaternion(Vector3.UP, (to - from).normalized())), (from + to) * 0.5)
+	on_what.add_child(mi)
 
 
 func _process(_delta: float) -> void:
