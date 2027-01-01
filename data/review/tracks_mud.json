@@ -1,5 +1,6 @@
 {
 	"no": 360,
+	"part": "shared",
 	"who": "me",
 	"stop": "divide_town",
 	"title": "A trench in the mud",

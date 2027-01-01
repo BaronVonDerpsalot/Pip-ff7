@@ -30,6 +30,7 @@ const WORDS := {"good": "Good", "work": "Needs work", "skip": "Skipped"}
 const STOPS := {
 	"divide_town": "The Divide, where you arrive",
 	"tad": "Tad's garage and Posy's cart",
+	"swamp_wood": "The Swamp Wood",
 	"divide_race": "The kart race on the Landing",
 	"divide_blocks": "The tall shared blocks",
 	"divide_land": "The cliff, cave and estuary",
@@ -68,7 +69,7 @@ const SPOT_NO := {"divide_town": 501, "tad": 502, "divide_race": 503, "divide_bl
 		"divide_tests": 507, "anywhere": 508, "menus": 509, "talk": 510, "title": 511, "marsh": 512, "valley": 513,
 		"market": 514, "bluebells": 515, "quests": 516, "festival": 517, "finale": 518, "rooms": 519, "games": 520,
 		"lake_and_races": 521, "surprises": 522, "sounds": 523, "looks": 524, "world": 525, "strand": 526,
-		"reach": 527, "quay": 528, "sluice": 529, "floating_market": 530, "cypress": 531, "sunken": 532, "wilds": 533, "other": 599}
+		"reach": 527, "quay": 528, "sluice": 529, "floating_market": 530, "cypress": 531, "sunken": 532, "wilds": 533, "swamp_wood": 534, "other": 599}
 ## How to find a spot without knowing the place names.
 const WHERE := {
 	"divide_town": "The causeway is the long path you walk in on. The river and both banks are ahead of you.",
@@ -87,11 +88,26 @@ const WHERE := {
 	"wilds": "You are on the open moor. The tall tower ahead is at Bell Tower Quay; The Divide is behind you, to the south-west.",
 	"divide_tests": "Test scenes of their own. Jumping to an item takes you there.",
 	"anywhere": "Nothing here needs a particular place.",
+	"swamp_wood": "The great dark wood in the wild country, between Croaksworth's Reach and Cypress Banks.",
 	"menus": "Press Start or Tab for the pause menu. Nothing here needs a particular place.",
 }
 ## Where "Teleport to this spot" puts Pip: [scene, x, z].
 const SPOT_AT := {"divide_town": [DIVIDE, 22.0, 230.0], "tad": [DIVIDE, 38.0, 226.0], "divide_race": [DIVIDE, 39.5, 193.7],
-		"divide_blocks": [DIVIDE, 195.0, 72.0], "divide_land": [DIVIDE, 187.0, 13.0]}
+		"divide_blocks": [DIVIDE, 195.0, 72.0], "divide_land": [DIVIDE, 187.0, 13.0],
+		"swamp_wood": [DIVIDE, 622.0, 660.0]}
+## Parts: the list serves one at a time, in this order, and each is wrapped up and pasted on its own. A spot belongs
+## to its place's part, or to REST. An item that is about something met in more than one place says "part": "shared",
+## and is judged once, there. tools/review/spots.py reads these two tables for the review call.
+const PARTS := {
+	"swamp": "The Swamp Wood",
+	"strand": "Spawnbury's Strand",
+	"divide": "The Divide",
+	"shared": "Shared things, judged once",
+	"rest": "Everything else",
+}
+const SPOT_PART := {"swamp_wood": "swamp", "strand": "strand", "divide_town": "divide", "tad": "divide",
+		"divide_race": "divide", "divide_blocks": "divide", "divide_land": "divide"}
+const REST := "rest"
 const OTHER := "other"
 const OTHER_NAME := "Not sorted yet"
 ## A second item is "here" if it starts this near to where the last jump landed, set up the same way.
@@ -151,6 +167,8 @@ var page := Page.CLOSED
 var item := {}
 ## The stop whose sheet is up, or was last ("": none).
 var stop := ""
+## The part the list is showing. It stays put until he moves on, so a finished one can still be wrapped up.
+var part := ""
 var _judged := {}  # id -> verdict given since the game started, so a stop's sheet keeps them in sight
 var _at_jump := {}  # the "jump" of the item last gone to, while the scratch run is on
 var _kept := {}  # the real run while a scratch one is on
@@ -322,6 +340,37 @@ static func stops() -> Array[Dictionary]:
 	return out
 
 
+static func part_of(it: Dictionary) -> String:
+	var id := String(it.get("part", SPOT_PART.get(stop_of(it), REST)))
+	return id if PARTS.has(id) else REST
+
+
+## The pending items of a part; `fresh` leaves out the skipped ones.
+static func in_part(id: String, fresh := false) -> Array[Dictionary]:
+	var all := results()
+	return pending().filter(func(it: Dictionary) -> bool:
+		return part_of(it) == id and (not fresh or verdict_of(it, all) == ""))
+
+
+## The first part with something not yet looked at, else with something skipped.
+static func first_part() -> String:
+	for fresh: bool in [true, false]:
+		for id: String in PARTS:
+			if not in_part(id, fresh).is_empty():
+				return id
+	return REST
+
+
+## The part after `id` that has something pending, going round ("" for no other).
+static func part_after(id: String) -> String:
+	var ids: Array = PARTS.keys()
+	for i in range(1, ids.size()):
+		var next: String = ids[(ids.find(id) + i) % ids.size()]
+		if not in_part(next).is_empty():
+			return next
+	return ""
+
+
 ## A spot's number: "502".
 static func spot_no(id: String) -> int:
 	return int(SPOT_NO.get(id, SPOT_NO[OTHER]))
@@ -489,10 +538,14 @@ static func _draft_text(n: Dictionary) -> String:
 
 
 ## The notes waiting on items, a line each, for results.md and the copy.
-static func _draft_lines() -> PackedStringArray:
+static func _draft_lines(only := "") -> PackedStringArray:
 	var out := PackedStringArray()
 	var all := drafts()
-	for id: String in all:
+	var ids: Array = all.keys()
+	if only != "":
+		var theirs := items(true).filter(func(it: Dictionary) -> bool: return part_of(it) == only).map(func(it: Dictionary) -> String: return it["id"])
+		ids = ids.filter(func(id: String) -> bool: return theirs.has(id))
+	for id: String in ids:
 		for n: Dictionary in all[id]:
 			out.append('%s [%s]: "%s" | %s | %s' % [n.get("title", id), id, n["text"], n.get("where", ""), n["at"]])
 	return out
@@ -592,12 +645,17 @@ static func _note_text(n: Dictionary, before: Array) -> String:
 ## Every verdict and dialogue note saved on this device, as text to paste into the project chat: a phone's files can't
 ## be reached any other way. It reads what was saved, not the list, so items since changed or gone are in it too. The
 ## last line says how many there should be, so a paste that was cut shows. "" for nothing saved.
-static func copy_text() -> String:
+## With `only`, a part: its items' verdicts and waiting notes, and the notes not copied before, so the paste stays short.
+static func copy_text(only := "") -> String:
 	var path := results_dir().path_join("results.json")
 	var all := results()
 	var notes := line_notes()
 	var jotted := free_notes()
-	var waiting := _draft_lines()
+	var waiting := _draft_lines(only)
+	if only != "":
+		var before := _copied_notes()
+		notes = notes.filter(func(n: Dictionary) -> bool: return not before.has(n["key"]))
+		jotted = jotted.filter(func(n: Dictionary) -> bool: return not before.has(_free_key(n)))
 	var unread := ""
 	if all.is_empty() and FileAccess.file_exists(path):
 		var raw := FileAccess.get_file_as_string(path)
@@ -609,6 +667,10 @@ static func copy_text() -> String:
 	for it in items(true):
 		now[it["id"]] = it
 	var ids: Array = all.keys()
+	if only != "":
+		ids = ids.filter(func(id: String) -> bool: return now.has(id) and part_of(now[id]) == only)
+		if ids.is_empty() and notes.is_empty() and jotted.is_empty() and waiting.is_empty() and unread == "":
+			return ""
 	ids.sort_custom(func(a: String, b: String) -> bool:
 		var x := int(all[a].get("no", 0))
 		var y := int(all[b].get("no", 0))
@@ -649,6 +711,8 @@ static func copy_text() -> String:
 	for verdict: String in counts:
 		total.append("%d %s" % [counts[verdict], String(WORDS.get(verdict, verdict)).to_lower()])
 	lines.insert(0, "MY REVIEWS: %d%s" % [ids.size(), " (%s)" % ", ".join(total) if not total.is_empty() else ""])
+	if only != "":
+		lines.insert(1, "PART: %s" % PARTS[only])
 	for i in setups.size():
 		lines.append("SETUP %s: %s" % [String.chr("A".unicode_at(0) + i), setups[i]])
 	if unread != "":
@@ -675,17 +739,25 @@ static func copy_text() -> String:
 	return "\n".join(lines)
 
 
-func _copy() -> void:
-	var text := copy_text()
+func _copy(only := "") -> void:
+	var text := copy_text(only)
 	var count := results().size()
 	var notes := line_notes()
 	var jotted := free_notes()
+	var keys := notes.map(func(n: Dictionary) -> String: return n["key"])   # all are now copied, here or before
+	keys.append_array(jotted.map(_free_key))
+	if only != "":   # say what is in this paste
+		var before := _copied_notes()
+		var now := {}
+		for it in items(true):
+			now[it["id"]] = it
+		count = results().keys().filter(func(id: String) -> bool: return now.has(id) and part_of(now[id]) == only).size()
+		notes = notes.filter(func(n: Dictionary) -> bool: return not before.has(n["key"]))
+		jotted = jotted.filter(func(n: Dictionary) -> bool: return not before.has(_free_key(n)))
 	DisplayServer.clipboard_set(text)
 	if DisplayServer.clipboard_get() == text:
 		_copy_said = "Copied %d review%s, %d note%s and %d line note%s" % [count, "" if count == 1 else "s",
 				jotted.size(), "" if jotted.size() == 1 else "s", notes.size(), "" if notes.size() == 1 else "s"]
-		var keys := notes.map(func(n: Dictionary) -> String: return n["key"])
-		keys.append_array(jotted.map(_free_key))
 		DirAccess.make_dir_recursive_absolute(results_dir())
 		var f := FileAccess.open(results_dir().path_join("copied_notes.json"), FileAccess.WRITE)
 		if f != null:
@@ -1027,10 +1099,14 @@ func _open(which: Page) -> void:
 	match which:
 		Page.LIST:
 			var all := results()
-			var count := 0
+			if part == "":
+				part = first_part()
+			var count := in_part(part, true).size()
+			var skipped_here := in_part(part).size() - count
 			for group in stops():
-				var its: Array = group["items"]
-				count += its.size()
+				var its: Array = (group["items"] as Array).filter(func(it: Dictionary) -> bool: return part_of(it) == part)
+				if its.is_empty():
+					continue
 				var names := PackedStringArray()
 				for it: Dictionary in its.slice(0, 4):
 					names.append("%s %s" % [code(it).right(1), named(it)])
@@ -1040,7 +1116,24 @@ func _open(which: Page) -> void:
 				var mark := "  (%d skipped)" % skipped if skipped > 0 else ""
 				_rows.append({"text": "%d  %s  (%s)%s" % [spot_no(group["id"]), group["name"], letters(its), mark], "note": "\n".join(names),
 						"do": _open_stop.bind(group["id"]), "stop": group["id"]})
-			title = "To review: %d" % count if count > 0 else "Nothing left to review"
+			var wrap: Array[Dictionary] = []
+			if copy_text(part) != "":
+				wrap.append({"text": "Wrap up this part", "note": "Copies what you judged here, and any new notes, to paste into the project chat.",
+						"do": _copy.bind(part)})
+			var next := part_after(part)
+			if next != "":
+				wrap.append({"text": "Next part: %s  (%d)" % [PARTS[next], in_part(next).size()],
+						"note": "What you haven't judged here stays on the list.", "do": _show_part.bind(next)})
+			title = "Part %d of %d: %s\n" % [PARTS.keys().find(part) + 1, PARTS.size(), PARTS[part]]
+			if count > 0:
+				title += "To review: %d" % count
+			else:
+				title += ("All looked at, %d skipped." % skipped_here) if skipped_here > 0 else "All done."
+				title += " Wrap it up, then the next part." if not wrap.is_empty() else ""
+			if count == 0:   # done: wrapping up is the thing to do
+				_rows = wrap + _rows
+			else:
+				_rows.append_array(wrap)
 			_rows.append(_jot_row())
 			if not _kept.is_empty():
 				_rows.append({"text": "Finish reviewing", "note": "Back to where you were. Your save hasn't been touched.", "do": finish})
@@ -1250,13 +1343,13 @@ func _where_now() -> String:
 	return out
 
 
-## A stop's items: the pending ones, and those judged this time, so a verdict can be changed.
+## A stop's items in the part being shown: the pending ones, and those judged this time, so a verdict can be changed.
 func _on_stop(id: String) -> Array[Dictionary]:
 	var all := results()
 	var out: Array[Dictionary] = []
 	for it in items():
 		var verdict := verdict_of(it, all)
-		if stop_of(it) == id and (verdict == "" or verdict == "skip" or _judged.has(it["id"])):
+		if stop_of(it) == id and (part == "" or part_of(it) == part) and (verdict == "" or verdict == "skip" or _judged.has(it["id"])):
 			out.append(it)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("no", 0)) < int(b.get("no", 0)))
 	return out
@@ -1275,9 +1368,20 @@ func _is_there(it: Dictionary) -> bool:
 	return not _at_jump.is_empty() and (j == _at_jump or covered(j, _at_jump))
 
 
+func _show_part(id: String) -> void:
+	part = id
+	stop = ""
+	_open(Page.LIST)
+
+
 ## The sheet for a stop, with the cursor on the first item still to judge.
 func _open_stop(id: String) -> void:
 	stop = id
+	if _on_stop(id).is_empty():   # a spot of another part, such as one he was at before moving on
+		for it in pending():
+			if stop_of(it) == id:
+				part = part_of(it)
+				break
 	if not item.is_empty() and not _is_there(item):
 		item = {}
 	_open(Page.STOP)
@@ -1551,7 +1655,9 @@ static func _fit(panel: Control, room: float) -> float:
 
 ## The next stop's sheet (step 1) or the last one's (step -1), round and round.
 func _turn_stop(step: int) -> void:
-	var ids := stops().map(func(g: Dictionary) -> String: return g["id"])
+	var ids := stops().filter(func(g: Dictionary) -> bool:
+		return (g["items"] as Array).any(func(it: Dictionary) -> bool: return part_of(it) == part)) \
+		.map(func(g: Dictionary) -> String: return g["id"])
 	if not ids.is_empty():
 		var at := ids.find(stop)
 		_open_stop(ids[wrapi(at + step, 0, ids.size()) if at >= 0 else 0])

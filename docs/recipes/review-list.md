@@ -20,6 +20,13 @@ number: the user says "502" and works down a, b, c. An item keeps its own `#` nu
 with a place has **Teleport to this spot** (`SPOT_AT`) and a line on how to find it without knowing the names
 (`WHERE`). Teleporting in The Divide takes the walk-in story as told.
 
+## Parts
+The user, 2027-01-01: review in chunks by place, without judging shared things twice. The list shows one **part** at a
+time (`ReviewList.PARTS`, in order): the Swamp Wood, Spawnbury's Strand, The Divide, shared things, then everything else.
+**Wrap up this part** copies only that part's verdicts and waiting notes, plus notes not copied before. **Next part**
+moves on, and what isn't judged stays. An item's part follows its spot (`SPOT_PART`). Give one about something met in
+more than one place (an effect, gear, movement, a screen) `"part": "shared"`, so it is judged once.
+
 ## The old game
 Everything before The Divide was finished and played at Christmas, and the user wants none of it changed: "All review
 items from this point on are excluding the old game, unless they say so specifically" (2026-12-28). Its items carry
@@ -85,6 +92,7 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
 
 - `no`: the number shown beside the title, which the user reads out on a call. One more than the highest in
   `data/review/`; never changed or reused (`only=review` fails on a missing or doubled one).
+- `part` (optional): `"shared"` for something met in more than one place ("Parts").
 - `stop`: its spot, a key of `ReviewList.STOPS`: where it is judged from. One without it is listed under "Not sorted
   yet". Spots are listed by number.
 - `ask`: the big question it comes under on a review call (`divide`, `tad`, `race`, `fights`, `pip`, `talk`;
