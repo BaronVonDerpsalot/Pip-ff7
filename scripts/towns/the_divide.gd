@@ -8,6 +8,7 @@ const EAST := Rect2(112, 40, 118, 180)
 const STUCK := [0.86, 0.72]          ## radians each half of the gate stands at while it is jammed
 const LEAF := 25.0                   ## metres, hinge to tip, as the model is made
 const POST_OUT := 7.2                ## from the middle of the gate to its posts
+const LATE_PUDDLE := Vector2(174, 200)   ## the one puddle where his reflection is a second behind him (TownLatePip)
 const FALL := 2.4                    ## seconds it takes to come down
 
 var _down := 0.0                     ## 0 jammed, 1 lying flat
@@ -46,6 +47,10 @@ var race: KartTown                   ## the kart race, its starter and the winne
 
 func _raise() -> void:
 	await super()
+	var puddles := TownPuddles.new(self, LATE_PUDDLE)
+	await _apart(puddles.prepare)
+	add_child(puddles)
+	await _breath()
 	race = KartTown.new()
 	race.town = self
 	add_child(race)

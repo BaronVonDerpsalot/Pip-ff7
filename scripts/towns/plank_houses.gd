@@ -43,6 +43,10 @@ var _near := NEAR * Quality.reach()
 var climbs: Array[Dictionary] = []   ## {model, trail}: a walk up every stair and along every walkway, and back down
 var doors: Array[Dictionary] = []    ## every front door in the kit: {at: its sill, out: the way it looks, house: the node it is on}
 var _afloat: Array[Node3D] = []
+var _panes := {}                     ## folder to where the glass is on each of its models (tools/plank_kit/panes.py)
+var _glazed: Array[Dictionary] = []  ## every window's glass, for the rooms behind it: {node, at, round}
+var _windows: WindowRooms
+var _due := false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -88,6 +92,7 @@ func _init(town: TownGround, folder := KIT, more := {}) -> void:
 		_afloat_skins[skin] = m.duplicate()              # a boat rides over its own tide mark
 		m.set_shader_parameter("tide_mark", tide_mark)
 		_skins[skin] = m
+	WindowRooms.paint()          # its pictures are read here, off the main thread where the town is built on another
 	_ink = ShaderMaterial.new()
 	_ink.shader = HULL
 	_ink.set_shader_parameter("width", INK)
@@ -100,6 +105,43 @@ func _init(town: TownGround, folder := KIT, more := {}) -> void:
 	if _more.get("lamps", true):
 		_lamps()
 	tide_moved()
+
+
+func _ready() -> void:
+	_hang_rooms()
+
+
+## The rooms behind the windows (WindowRooms), once every house is where it stays. One stood up later gets its own in a moment.
+func _hang_rooms() -> void:
+	if _windows != null:
+		_windows.free()
+		_windows = null
+	var list := _glazed.filter(func(g: Dictionary) -> bool: return is_instance_valid(g["node"]) and (g["node"] as Node).get_parent() == self)
+	if list.is_empty():
+		return
+	for i in list.size():
+		var node := list[i]["node"] as Node3D
+		if i == 0 or list[i - 1]["node"] != node:
+			node.set_meta("panes", [] as Array[int])
+		(node.get_meta("panes") as Array).append(i)
+	_windows = WindowRooms.new(hash(String(ground.data["id"])))
+	add_child(_windows)
+	_windows.hang(list)
+
+
+func _glaze(node: Node3D, model: String) -> void:
+	var folder := _file(model).get_base_dir() + "/"
+	if not _panes.has(folder):
+		var file := folder + "panes.json"
+		_panes[folder] = JSON.parse_string(FileAccess.get_file_as_string(file)) if FileAccess.file_exists(file) else {}
+	for p: Array in (_panes[folder] as Dictionary).get(model, []):
+		var v: Array = (p as Array).slice(0, 3).map(func(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2]))
+		_glazed.append({"node": node, "round": float(p[3]), "at": Transform3D(Basis(v[1], v[2], (v[1] as Vector3).cross(v[2]).normalized()), v[0])})
+	if is_inside_tree() and _panes[folder].has(model) and not _due:
+		_due = true
+		(func() -> void:
+			_due = false
+			_hang_rooms()).call_deferred()
 
 
 # --- Houses -------------------------------------------------------------------------------------------------------------------
@@ -506,6 +548,8 @@ func _off_paths(p: Vector2) -> float:
 func tide_moved() -> void:
 	for b in _afloat:
 		b.position.y = maxf(ground.level - float(b.get_meta("draught")), ground.height(Vector2(b.position.x, b.position.z)))
+		if _windows != null:
+			_windows.moved(b)
 
 
 ## The rope ferry's raft, to hang on the body that moves. Its deck is 0.25 over its middle.
@@ -554,6 +598,7 @@ func _put(model: String, skin: String, at: Vector3, turn: float, big: float) -> 
 	n.scale = Vector3.ONE * big
 	n.set_meta("model", model)
 	add_child(n)
+	_glaze(n, model)
 	var m: Dictionary = _models[model]
 	var fronts: Array = m.get("fronts", [])
 	if model == "grand":   # its double doors, in the middle of the front

@@ -89,9 +89,11 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the graphics quality tiers, or check the laptop spec sheet | `quality-presets.md` |
 | change the ground grass, camera distance or house outline strength | `grass-jam.md` |
 | change how a fart bends the light or flattens the grass in Tidesend, or make something else feel one | `fart-effects.md` |
+| change the rooms behind Tidesend's windows, or who stands in them; or change a plank model that has a window | `window-rooms.md` |
 | change how the grass or reeds move for Pip's feet and farts, or make another plant do it | `grass-stir.md` |
 | change the roads, cobbles, square floors or how they meet the grass | `roads.md` |
 | change the steam at the baths or the chimney smoke | `town-steam.md` |
+| change Tidesend's puddles, give another district some, or touch the late one | `puddles.md` |
 | change the rain shower, or add other weather | `rain-shower.md` |
 | change a district's landmark (washing, brass pipes, lantern tree, maypole, flags), or add one | `landmarks.md` |
 | change the ponds' or the lake's water, the rings Pip leaves in it or the lamps' shine on it, or add a pond | `village-water.md` |

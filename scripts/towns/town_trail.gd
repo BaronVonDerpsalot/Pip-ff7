@@ -44,6 +44,8 @@ func _ready() -> void:
 	am.vertex_color_use_as_albedo = true
 	am.vertex_color_is_srgb = true
 	am.cull_mode = BaseMaterial3D.CULL_DISABLED
+	am.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA   # drawn after the puddles have read the screen, or it hangs upside down in them
+	am.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
 	_arrow.material_override = am
 	_arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_arrow.visible = false

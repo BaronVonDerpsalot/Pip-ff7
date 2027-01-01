@@ -22,6 +22,7 @@ Max is the look the game was built with and changes nothing. Each tier below onl
 | Tidesend's smallest stars, and its night sky in the water (`night-look.md`) | on | on | on, but no smallest stars in the water | **off** |
 | Glow of the lake's lanterns, and the festival's own (`lake-lanterns.md`; Pip's stay) | on | on | on | **off** |
 | Moving ponds, water rings, lamp shine on water (`village-water.md`) | on | on | on | **off** |
+| What Tidesend's puddles reflect (`puddles.md`) | town and sky | town and sky | town and sky | sky only |
 | Street-lamp lights | all | within 42 m | within 28 m | within 18 m |
 | Districts load out to (of 110 m) | 100% | 100% | 100% | 100% |
 | Small props and villagers drawn out to | all | all | 60 m | 45 m |
