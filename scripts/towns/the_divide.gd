@@ -8,7 +8,6 @@ const EAST := Rect2(112, 40, 118, 180)
 const STUCK := [0.86, 0.72]          ## radians each half of the gate stands at while it is jammed
 const LEAF := 25.0                   ## metres, hinge to tip, as the model is made
 const POST_OUT := 7.2                ## from the middle of the gate to its posts
-const FOV := 46.0
 const FALL := 2.4                    ## seconds it takes to come down
 
 var _down := 0.0                     ## 0 jammed, 1 lying flat
@@ -38,9 +37,6 @@ var _lit_steps := 12                 ## how many pairs of jars across the bridge
 var _murk: Node3D
 var _unlit: ShaderMaterial
 var folk: DivideFolk                 ## the people (THE-356)
-var _cards_up := true
-var _look_in := 0.0                  ## how far the camera has gone over to whoever is talking
-var _look_at := Transform3D.IDENTITY
 var quest: DivideQuest               ## the Jammed Gate (THE-368)
 var guide: TownGuide                 ## the marks to where the quest wants him, and Firefly's hotter and colder
 var _dark := false                   ## the gate is down and its jars aren't lit yet
@@ -197,7 +193,7 @@ func _sit() -> void:
 				var shot: Array = BENCH_ANGLES[shots[i]]
 				var from: Vector3 = her if shot[0] == "her" else him
 				folk.view = [from + turn * (shot[1] as Vector3), from + turn * (shot[2] as Vector3)]
-			_look_at = Transform3D(Basis.IDENTITY, folk.view[0]).looking_at(folk.view[1], Vector3.UP))   # a cut, not a swoop through him
+			_looking = Transform3D(Basis.IDENTITY, folk.view[0]).looking_at(folk.view[1], Vector3.UP))   # a cut, not a swoop through him
 	if kick != null:
 		kick.kill()
 		var up := create_tween()
@@ -316,41 +312,8 @@ func _process(delta: float) -> void:
 		_hint.text += "    ·    Fart"
 
 
-## While somebody talks the camera goes to them, and comes back after.
-func _follow(delta: float, now := false) -> void:
-	super(delta, now)
-	if folk == null:
-		return
-	if _cards_up == folk.talking:   # no names hanging in the air behind a scene
-		_cards_up = not folk.talking
-		get_tree().call_group(TownDressing.CARDS, "set_visible", _cards_up)
-	if folk.film.size() == 2:
-		cam.transform = folk.film[0]
-		cam.fov = folk.film[1]
-		_look_in = 0.0
-		return
-	if not held:
-		cam.fov = FOV
-	if folk.view.size() == 2:
-		var want := Transform3D(Basis.IDENTITY, folk.view[0]).looking_at(folk.view[1], Vector3.UP)
-		if _look_in > 0.99 and _look_at.origin.distance_to(want.origin) > 12.0:   # too far to fly: a cut
-			_look_at = want
-		_look_at = want if _look_in <= 0.0 else _look_at.interpolate_with(want, minf(1.0, delta * 5.0))
-	_look_in = move_toward(_look_in, 1.0 if folk.view.size() == 2 and not now else 0.0, delta * 2.2)
-	if now:
-		_look_in = 0.0
-	if _look_in > 0.0:
-		if folk.view.size() == 2 and _look_at.origin.distance_to(cam.position) > 25.0:
-			_look_in = 1.0
-		elif folk.view.is_empty() and _look_at.origin.distance_to(cam.position) > 25.0:
-			_look_in = 0.0
-			return
-		cam.transform = cam.transform.interpolate_with(_look_at, smoothstep(0.0, 1.0, _look_in))
-
-
-## A talk or a scene has faces near the top of the picture.
-func _blurred() -> bool:
-	return super() and (folk == null or folk.view.is_empty() and folk.film.is_empty())
+func _people() -> TownFolk:
+	return folk
 
 
 ## Where the camera stands and what it looks at, to see the bell tower over his head: to one side, or a cypress is in the way.

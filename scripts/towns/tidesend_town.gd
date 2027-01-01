@@ -20,6 +20,10 @@ var grass: TownGrass
 var scatter: TownScatter            ## rocks, gravel, shrubs, if the district has a recipe for them
 var sounds: PlaceSounds
 var air: Look3DAtmosphere            ## the clear haze, the blue sky and the paper grain, always on (the user, 28 Dec 2026)
+const FOV := 46.0
+var _cards_up := true
+var _look_in := 0.0                  ## how far the camera has gone over to whoever is talking
+var _looking := Transform3D.IDENTITY
 var _paint_ground: ShaderMaterial
 var _paint_rock: ShaderMaterial
 var _pond_paint: ShaderMaterial           ## the ponds' water, if there are any
@@ -322,6 +326,52 @@ func _process(delta: float) -> void:
 		scatter.tick(pip.position, delta)
 	if grass != null:
 		grass.tick(Vector2(pip.position.x, pip.position.z))
+
+
+# --- Its people ------------------------------------------------------------------------------------------------------------------------------
+
+## Who lives here, if the district has any (the_divide.gd, strand.gd). Null for none.
+func _people() -> TownFolk:
+	return null
+
+
+## While somebody talks the camera goes to them, and comes back after.
+func _follow(delta: float, now := false) -> void:
+	super(delta, now)
+	var folk := _people()
+	if folk == null:
+		return
+	if _cards_up == folk.talking:   # no names hanging in the air behind a scene
+		_cards_up = not folk.talking
+		get_tree().call_group(TownDressing.CARDS, "set_visible", _cards_up)
+	if folk.film.size() == 2:
+		cam.transform = folk.film[0]
+		cam.fov = folk.film[1]
+		_look_in = 0.0
+		return
+	if not held:
+		cam.fov = FOV
+	if folk.view.size() == 2:
+		var want := Transform3D(Basis.IDENTITY, folk.view[0]).looking_at(folk.view[1], Vector3.UP)
+		if _look_in > 0.99 and _looking.origin.distance_to(want.origin) > 12.0:   # too far to fly: a cut
+			_looking = want
+		_looking = want if _look_in <= 0.0 else _looking.interpolate_with(want, minf(1.0, delta * 5.0))
+	_look_in = move_toward(_look_in, 1.0 if folk.view.size() == 2 and not now else 0.0, delta * 2.2)
+	if now:
+		_look_in = 0.0
+	if _look_in > 0.0:
+		if folk.view.size() == 2 and _looking.origin.distance_to(cam.position) > 25.0:
+			_look_in = 1.0
+		elif folk.view.is_empty() and _looking.origin.distance_to(cam.position) > 25.0:
+			_look_in = 0.0
+			return
+		cam.transform = cam.transform.interpolate_with(_looking, smoothstep(0.0, 1.0, _look_in))
+
+
+## A talk or a scene has faces near the top of the picture.
+func _blurred() -> bool:
+	var folk := _people()
+	return super() and (folk == null or folk.view.is_empty() and folk.film.is_empty())
 
 
 # --- Next door ------------------------------------------------------------------------------------------------------------------------------

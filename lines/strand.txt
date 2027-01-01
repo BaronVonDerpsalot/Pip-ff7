@@ -292,6 +292,19 @@ Firefly: No. I'm the other bit.
 == st_bix_lamp_again
 Bix: I don't know how long I'll stop here. But if you see a door, or a hat, or anything, and it says hello, it's me.
 
+# --- Bench ------------------------------------------------------------------------------------------------------------------------
+
+== st_bench
+# Sitting down to let the tide go by.
+Pip [happy]: What are we waiting for?
+Firefly: The tide.
+Pip [worried]: Will it know we're here?
+Firefly: We could wave.
+(Pip waves. A wave comes in. He looks at Firefly with his mouth open.)
+
+== st_bench_again
+(They watch the sea go about its business.)
+
 # --- Digging ----------------------------------------------------------------------------------------------------------------------
 
 == st_piece_first
@@ -340,6 +353,10 @@ Firefly: Only the top half. It'll still be there next time.
 Pip [happy]: I've GOT it! It's got a ring on!
 (Something very big creaks above them.)
 Firefly: Pip. Run.
+
+== st_anchor_stuck
+# The anchor's place, before he knows about it: nothing to find yet.
+Firefly: There's something big under here. I wouldn't pull it till we know what it's holding.
 
 # --- Up she comes ---------------------------------------------------------------------------------------------------------------------
 

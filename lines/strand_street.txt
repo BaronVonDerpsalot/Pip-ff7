@@ -1,0 +1,29 @@
+# What strangers say on Spawnbury's Strand (THE-449). Same format and rule as lines/divide_street.txt: Pip hears ONE of these, with nothing
+# before it, so each says what it's about and makes one joke. `when:` uses strand_afloat, the flag for "the barge has gone". Draft: the user hasn't read any of it.
+
+== strand_anytime
+I've put my towel down to save my place. That was in spring.
+My husband's building a sandcastle. He's applied for a drawbridge.
+I came for the sea air. I've had some. Now what?
+That swan looked at me. I've said sorry, and I don't know what for.
+I buried a sandwich here last year. I'm not saying where. I'm just stood near it.
+The sea took my left shoe this morning. It had a look at the right one.
+A gull had my chips, and then it came back for the little fork.
+I've lost a grandad. Brown hat. He's probably under it.
+I can hear a clock ticking, if I lie with my ear on the sand. I've decided not to lie there.
+I paid for two hours in that hut. I can't get the door shut with me in it.
+The houses here have got fringes. I've got one as well. We noticed each other at once.
+My mum said to look out for the tide. I've seen it. It's massive.
+
+== strand_before
+when: !flag:strand_afloat
+To get to the other end of this beach, you go round that barge, and the sea gets your socks. I've stopped wearing them.
+There's somebody on that barge, folding napkins. I waved, and he folded one at me.
+I asked the Duchess whose boat it was. She asked me which boat.
+We play football up and down this beach. That barge is in goal. It's very good.
+
+== strand_after
+when: flag:strand_afloat
+The big barge has gone. I walked right along the beach and back, and then I didn't know what to do, so I did it again.
+I used to sit in the shade of that barge. I've gone quite pink.
+The barge is floating, and it's all lit up. I dropped my ice cream looking at it. Worth it.

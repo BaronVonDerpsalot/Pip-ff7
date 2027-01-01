@@ -245,7 +245,7 @@ func _cut(eye: Vector3, at: Vector3) -> void:
 	at += Vector3.DOWN * eye.distance_to(at) * 0.10   # clear of the words
 	folk.view = [eye, at] as Array[Vector3]
 	town.set("_look_in", 1.0)
-	town.set("_look_at", Transform3D(Basis.IDENTITY, eye).looking_at(at, Vector3.UP))
+	town.set("_looking", Transform3D(Basis.IDENTITY, eye).looking_at(at, Vector3.UP))
 
 
 func _film(eye: Vector3, at: Vector3, fov := 46.0) -> void:
@@ -580,7 +580,7 @@ func _linger(secs: float, push := 0.12) -> bool:
 			return false
 		var now := eye.lerp(at, push * smoothstep(0.0, 1.0, t / secs))
 		folk.view = [now, at] as Array[Vector3]
-		town.set("_look_at", Transform3D(Basis.IDENTITY, now).looking_at(at, Vector3.UP))
+		town.set("_looking", Transform3D(Basis.IDENTITY, now).looking_at(at, Vector3.UP))
 	return true
 
 

@@ -69,6 +69,8 @@ func _init(town: TownGround, plot: Dictionary) -> void:
 		body.add_child(wall)
 		_stuck_feet.append(wall)
 	_lanterns()
+	_table()
+	body.add_to_group("climb")   # the tide leaves him be up here
 
 
 ## Something solid on her that is already in the model.
@@ -104,6 +106,44 @@ func _step(on: Node3D, at: Vector3, dims: Vector3, slope: float) -> void:
 	var long := Vector3(RAIL / sin(slope), dims.y, dims.z)
 	_board(on, at, long, Vector3(0, 0, -slope), false)
 	slab(at, long, Vector3(0, 0, -slope))
+
+
+## Laid for a party. All the cups are clean.
+func _table() -> void:
+	var top := Vector3(2.3, DECK + 0.62, -0.6)
+	_board(self, top, Vector3(1.0, 0.08, 7.0), Vector3.ZERO, false)
+	slab(top + Vector3.DOWN * 0.3, Vector3(1.0, 0.7, 7.0))
+	_plain(BoxMesh.new(), Vector3(1.1, 0.03, 7.1), Color("f3ead2"), top + Vector3.UP * 0.05)
+	for z: float in [-3.0, 3.0]:
+		_board(self, top + Vector3(0, -0.35, z), Vector3(0.7, 0.6, 0.12), Vector3.ZERO, false)
+	for i in 7:
+		for side: float in [-1.0, 1.0]:
+			var at := top + Vector3(side * 0.34, 0.07, -3.0 + i)
+			_plain(CylinderMesh.new(), Vector3(0.24, 0.02, 0.24), Color("fbf7ea"), at)
+			_plain(CylinderMesh.new(), Vector3(0.1, 0.11, 0.1), Color("8fb7bd") if i % 2 == 0 else Color("e39a86"), at + Vector3(0, 0.06, 0.2))
+	_plain(CylinderMesh.new(), Vector3(0.42, 0.26, 0.42), Color("f0cf8a"), top + Vector3(0, 0.2, 0.5))   # the trifle
+	_plain(SphereMesh.new(), Vector3(0.38, 0.16, 0.38), Color("fbf7ea"), top + Vector3(0, 0.35, 0.5))
+
+
+func _plain(mesh: PrimitiveMesh, dims: Vector3, colour: Color, at: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.scale = dims
+	if mesh is CylinderMesh:
+		mi.scale = Vector3(dims.x, dims.y * 0.5, dims.z)
+		(mesh as CylinderMesh).radial_segments = 12
+		(mesh as CylinderMesh).rings = 1
+	elif mesh is SphereMesh:
+		(mesh as SphereMesh).radial_segments = 12
+		(mesh as SphereMesh).rings = 6
+	var m := ShaderMaterial.new()
+	m.shader = KitCreature.TOON
+	m.set_shader_parameter("use_texture", false)
+	m.set_shader_parameter("base_colour", colour)
+	mi.material_override = m
+	mi.position = at
+	mi.visibility_range_end = 60.0
+	add_child(mi)
 
 
 ## Paper lanterns along both rails, dull until she floats.
@@ -144,12 +184,17 @@ func lie(t: float) -> void:
 	transform = float_at.interpolate_with(Transform3D(moored.basis, Vector3(moored.origin.x, up, moored.origin.z)), k)
 
 
-## Free of the sand, at once: the gangplank is left behind.
-func set_afloat(on: bool) -> void:
-	afloat = on
+## Off the gangplank, which stays behind.
+func let_go(on := true) -> void:
 	gangplank.visible = not on
 	for s in _stuck_feet:
 		s.set_deferred("disabled", on)
+
+
+## Free of the sand and at her mooring, at once.
+func set_afloat(on: bool) -> void:
+	afloat = on
+	let_go(on)
 	light(lamps.size() if on else 0)
 	if on:
 		lie(1.0)

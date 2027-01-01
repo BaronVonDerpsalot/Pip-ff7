@@ -254,7 +254,8 @@ func _by_him() -> Vector3:
 
 
 func fall_asleep() -> void:
-	firefly.visible = false   # she goes where he goes
+	if firefly != null:
+		firefly.visible = false   # she goes where he goes
 	super()
 
 
