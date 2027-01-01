@@ -11,7 +11,7 @@ const ENID := {"creature": "old_mole", "height": 0.86, "hue": 0.03, "bright": 1.
 const MIDDLE := Vector2(171, 6.6)        ## of the cave, about
 const FOUND: Array[String] = ["cave_flask", "cave_sandwich", "cave_found"]   ## what he comes back with from each dig
 const PAYS := 20
-const STILL := 0.06                       ## how fast their idle runs once they are together
+const AHEAD := 0.12   ## seconds into the moles' idle, where the head points the way the body does
 const TAPS := 2.6                        ## seconds between them, in the cave
 const HEARD_FROM := 15.0
 
@@ -252,14 +252,24 @@ func _meet(wilf: Dictionary) -> void:
 
 # --- The tapping ---------------------------------------------------------------------------------------------------------------------------
 
-## The idle clip looks all round, which two moles who have just found each other wouldn't: once they are together it all but stops.
+## The idle clip looks all round, which two moles who have just found each other wouldn't: once they are together it stays at
+## the one moment where the head is to the front, and only breathes about it.
 func _gaze() -> void:
 	var enid := folk.who("enid")
 	var together := not enid.is_empty() and not enid.has("gone")
 	for id: String in ["enid", "wilf"]:
 		var n := folk.who(id)
-		if not n.is_empty() and n.get("body") is KitCreature:
-			(n["body"] as KitCreature).clip_speed = STILL if together else 1.0
+		if n.is_empty() or not n.get("body") is KitCreature:
+			continue
+		var body := n["body"] as KitCreature
+		if not together:
+			if body.clip_speed != 1.0:
+				body.clip_speed = 1.0
+		elif absf(body.clip_at() - AHEAD) > 0.08:
+			body.play_clip("idle", 0.0, AHEAD, 0.0)
+			body.show_now()
+		else:
+			body.clip_speed = 0.1 * sin(Time.get_ticks_msec() * 0.002)
 
 
 func _process(delta: float) -> void:
