@@ -44,6 +44,7 @@ var buttons: Array[Dictionary] = [
 ]
 
 static var _here: TouchControls
+static var _put_away := false   ## an app that is all touch of its own has no use for them
 
 var _stick_touch := -1
 var _stick_centre := STICK_HOME
@@ -67,6 +68,13 @@ static func in_use() -> bool:
 	return is_instance_valid(_here) and _here.visible
 
 
+## For a phone app with buttons of its own (Pocket Pip): none of these, and no touch taken by them.
+static func put_away() -> void:
+	_put_away = true
+	if is_instance_valid(_here):
+		_here.queue_free()
+
+
 ## What is written on the button that does `action`.
 static func word_for(action: StringName) -> String:
 	for b in _here.buttons:
@@ -76,6 +84,9 @@ static func word_for(action: StringName) -> String:
 
 
 func _ready() -> void:
+	if _put_away:
+		queue_free()
+		return
 	_here = self
 	layer = 110
 	process_mode = Node.PROCESS_MODE_ALWAYS
