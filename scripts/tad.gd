@@ -2,6 +2,7 @@ class_name Tad
 extends KitCreature
 ## Tad Fairweather (THE-362, docs/plans/pilot-mentor.md): the kit creature `tad`, with what only he does.
 ## `wink()` shuts his left eye. `after_clog` is how he looks once the Clog has had him: a scar, a cracked lens, and his scarf for a sling.
+## `look`, `sigh`, `gulp` and `blink` are for the quiet moments, when the camera stays on him and nobody speaks.
 ## `sit(Seat.CHAIR)` or `sit(Seat.PLANE)` sits him down: put the node where his hips go (TadHome.chair_seat(), TadPlane.BACK).
 ## +z is forwards. Built from the user's own picture of him (THE-431). His other faces are painted by scratch/tad_look/faces.py, and the hanging
 ## end of his scarf is a mesh of its own (scratch/tad_look/scarf.py), which comes off to be the sling.
@@ -15,6 +16,7 @@ const CREAM := Color(0.93, 0.87, 0.73)
 const TAIL := 1.7                   ## the picture's tail is a big one, and the model's is small
 const MIDDLE := 0.045               ## how far forward the middle of him is, in the model's units
 const FINGERS := ["Middle", "Ring", "Index", "Thumb"]   ## the rig's names, which aren't the right ones: Middle is the top finger
+const AHEAD := Vector3.BACK          ## his own forwards
 const BEND := [0.95, 1.25, 0.9]     ## knuckle, middle and end joint, in radians, for a fist
 
 var after_clog := false:
@@ -25,9 +27,17 @@ var winking := false:
 	set(v):
 		winking = v
 		_look()
+var shut := false:                  ## both eyes
+	set(v):
+		shut = v
+		_look()
+var breath := 0.0                   ## 1 is a chest full of air, and -1 is all of it let go
 var seat := Seat.NONE
 var _down := 1.0                    ## how far into his seat he is
 var glance := Vector3.ZERO          ## turns his face this way (his own directions, +z ahead, +x his left); zero leaves it to the clip
+var _looks := 1.0                   ## how much of `glance` is in it yet
+var _turning: Tween
+var _acting := 0                    ## a new breath or blink calls off the one before
 var _own_face: Texture2D
 var _sling: Node3D
 var _scarf: MeshInstance3D          ## the end that hangs down his front
@@ -66,6 +76,74 @@ func wink(secs := 0.55) -> void:
 	winking = false
 
 
+## Turns his face to `way` (as `glance`) in his own time. Zero gives it back to the clip.
+func look(way: Vector3, secs := 0.9) -> void:
+	if _turning != null:
+		_turning.kill()
+	_turning = create_tween()
+	if way == Vector3.ZERO:
+		_turning.tween_property(self, "_looks", 0.0, secs).set_trans(Tween.TRANS_SINE)
+		_turning.tween_callback(func() -> void:
+			glance = Vector3.ZERO
+			_looks = 1.0)
+		return
+	if glance == Vector3.ZERO:
+		glance = way.normalized()
+		_looks = 0.0
+	var from := glance.normalized()
+	_turning.set_parallel()
+	_turning.tween_property(self, "_looks", 1.0, secs).set_trans(Tween.TRANS_SINE)
+	_turning.tween_method(func(k: float) -> void: glance = from.slerp(way.normalized(), k), 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE)
+
+
+## ... to a place in the world.
+func look_at_spot(at: Vector3, secs := 0.9) -> void:
+	var eyes := global_position + Vector3.UP * (TALL * 0.79 - HIPS * TALL * (_down if seat != Seat.NONE else 0.0))
+	look((global_basis.orthonormalized().inverse() * (at - eyes)).limit_length(1.0), secs)
+
+
+func blink(secs := 0.13) -> void:
+	_acting += 1
+	var mine := _acting
+	shut = true
+	await get_tree().create_timer(secs).timeout
+	if mine == _acting:
+		shut = false
+
+
+## A long breath in, and a longer one out, with his eyes shut for the end of it. Awaitable, and about three seconds.
+func sigh() -> void:
+	_acting += 1
+	var mine := _acting
+	var was := glance if glance != Vector3.ZERO else AHEAD
+	var t := create_tween()
+	t.tween_property(self, "breath", 1.0, 1.0).set_trans(Tween.TRANS_SINE)
+	t.tween_interval(0.15)
+	t.tween_callback(func() -> void:
+		shut = mine == _acting
+		look(was + Vector3.DOWN * 0.38, 1.3))
+	t.tween_property(self, "breath", -1.0, 1.3).set_trans(Tween.TRANS_SINE)
+	t.tween_interval(0.35)
+	t.tween_callback(func() -> void:
+		if mine == _acting:
+			shut = false)
+	t.tween_property(self, "breath", 0.0, 1.2).set_trans(Tween.TRANS_SINE)
+	await get_tree().create_timer(2.9).timeout
+
+
+## Something in his throat: his chin goes down and comes up again, with a blink.
+func gulp() -> void:
+	var was := glance if glance != Vector3.ZERO else AHEAD
+	look(was + Vector3.DOWN * 0.34, 0.28)
+	blink(0.5)
+	var t := create_tween()
+	t.tween_property(self, "breath", 0.7, 0.28).set_trans(Tween.TRANS_SINE)
+	t.tween_property(self, "breath", 0.0, 0.5).set_trans(Tween.TRANS_SINE)
+	await get_tree().create_timer(0.45).timeout
+	look(was, 0.5)
+	await get_tree().create_timer(0.5).timeout
+
+
 ## Sits him down, or stands him up again with Seat.NONE. While he sits, the node's origin is his hips.
 func sit(where: Seat) -> void:
 	seat = where
@@ -90,7 +168,7 @@ func sit_down(there: Transform3D, where: Seat, secs := 1.2) -> void:
 func _look() -> void:
 	if _body_mats.is_empty():
 		return
-	var face := ("after" if after_clog else "") + ("_wink" if after_clog and winking else "wink" if winking else "")
+	var face := ("after" if after_clog else "") + ("_wink" if after_clog and winking else "wink" if winking else "shut" if shut and not after_clog else "")
 	_body_mats[0].set_shader_parameter("base_tex", _own_face if face == "" else load(FACES % face))
 	if _sling != null:
 		_sling.visible = after_clog
@@ -141,14 +219,30 @@ func _pose_builds() -> void:
 			_skeleton.set_bone_pose_rotation(b, stood[b].slerp(_skeleton.get_bone_pose_rotation(b), _down))
 	else:
 		_tuck(0.0, 1.0)
+	if breath != 0.0:
+		_breathe()
 	if glance != Vector3.ZERO:
+		if seat == Seat.NONE:   # standing about turns him half round, and then his face has to go the other way
+			var mid := _skeleton.find_bone("Hips")
+			_skeleton.set_bone_pose_rotation(mid, _skeleton.get_bone_pose_rotation(mid).slerp(_skeleton.get_bone_rest(mid).basis.get_rotation_quaternion(), 0.8 * _looks))
 		var h := _skeleton.find_bone("Head")
 		var above := _skeleton.get_bone_global_pose(_skeleton.get_bone_parent(h)).basis.orthonormalized()
 		var turn := _square * Basis(Quaternion(Vector3.BACK, glance.normalized())) * _square.inverse()
-		_skeleton.set_bone_pose_rotation(h, (above.inverse() * turn * _skeleton.get_bone_global_rest(h).basis.orthonormalized()).get_rotation_quaternion())
+		var to := (above.inverse() * turn * _skeleton.get_bone_global_rest(h).basis.orthonormalized()).get_rotation_quaternion()
+		_skeleton.set_bone_pose_rotation(h, _skeleton.get_bone_pose_rotation(h).slerp(to, _looks))
 	if after_clog:
 		_point("LeftArm", "LeftForeArm", Vector3(0.40, -0.65, 0.65))
 		_point("LeftForeArm", "LeftHand", Vector3(-0.62, 0.10, 0.78))
+
+
+## His chest comes up and back, and his shoulders with it, or it all goes down.
+func _breathe() -> void:
+	for b: Array in [["Spine01", 0.085], ["Spine", 0.05], ["LeftShoulder", 0.16], ["RightShoulder", 0.16]]:
+		var i := _skeleton.find_bone(b[0])
+		var above := _skeleton.get_bone_global_pose(_skeleton.get_bone_parent(i)).basis.orthonormalized()
+		var side := 1.0 if b[0] == "LeftShoulder" else -1.0 if b[0] == "RightShoulder" else 0.0
+		var axis := (above.inverse() * _square * (Vector3.LEFT if side == 0.0 else Vector3.BACK * side)).normalized()
+		_skeleton.set_bone_pose_rotation(i, Quaternion(axis, float(b[1]) * breath) * _skeleton.get_bone_pose_rotation(i))
 
 
 ## His tail up against his back and drawn in to `size`, out of the way of a seat.

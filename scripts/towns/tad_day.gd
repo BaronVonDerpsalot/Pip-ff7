@@ -549,15 +549,99 @@ func _two(near := 1.0) -> void:
 
 
 ## Somebody's face. `turn`: how far round from straight in front.
-func _face_of(at: Vector3, facing: float, tall: float, turn := 0.45, far := 1.9) -> void:
+func _face_of(at: Vector3, facing: float, tall: float, turn := 0.45, far := 1.9, up := 0.05) -> void:
 	folk.alone = true
 	var mid := at + Vector3.UP * tall
-	_cut(mid + Vector3(sin(facing + turn), 0.05, cos(facing + turn)) * far, mid)
+	_cut(mid + Vector3(sin(facing + turn), up, cos(facing + turn)) * far, mid)
 
 
-func _on_tad(turn := 0.45) -> void:
+## `low`: how far under his face the camera is, for when he looks down.
+func _on_tad(turn := 0.45, far := 2.7, tall := 1.38, low := 0.0) -> void:
 	var n := him()
-	_face_of(n["pos"], n["turn"], 1.38, turn, 2.7)
+	_face_of(n["pos"], n["turn"], tall, turn, far, 0.05 - low / far)
+
+
+# --- The quiet moments ------------------------------------------------------------------------------------------------------------------
+# "I'd like the moments where tad cares for pip to be more poignant, more thoughtful, and perhaps slower burning. It's okay for the camera to
+# linger on tad as he thinks" (the user, 2027-01-01). Each is a beat with the window away. Talk moves on from one.
+
+const BEFORE_TALK := 0.8   ## seconds before Talk does anything: the last press was for the line before
+
+## Nobody speaks for `secs`, and the camera comes in by `push` of the way. True if it ran to the end.
+func _linger(secs: float, push := 0.12) -> bool:
+	var eye: Vector3 = folk.view[0]
+	var at: Vector3 = folk.view[1]
+	var t := 0.0
+	while t < secs:
+		t += await _frame()
+		if not is_inside_tree():
+			return false
+		if t > BEFORE_TALK and Input.is_action_just_pressed("talk"):
+			return false
+		var now := eye.lerp(at, push * smoothstep(0.0, 1.0, t / secs))
+		folk.view = [now, at] as Array[Vector3]
+		town.set("_look_at", Transform3D(Basis.IDENTITY, now).looking_at(at, Vector3.UP))
+	return true
+
+
+func _tad_body() -> Tad:
+	return him()["body"] as Tad
+
+
+## He looks at Pip, and then at the little light beside him.
+func _looks_at_them() -> void:
+	var tad := _tad_body()
+	_moves(TownFolk.STAND)
+	_on_tad(0.32, 1.9, 1.5)
+	tad.look_at_spot(folk._pip.global_position + Vector3.UP * 0.8, 1.0)
+	if await _linger(1.7, 0.05):
+		tad.blink()
+		tad.look_at_spot(folk._pip.global_position + Vector3(0.35, 1.45, 0.2), 0.9)
+		await _linger(1.5, 0.07)
+
+
+func _tad_sighs(turn := 0.32) -> void:
+	var tad := _tad_body()
+	_moves(TownFolk.STAND)
+	_on_tad(turn, 1.8, 1.5, 0.75)
+	tad.look_at_spot(folk._pip.global_position + Vector3.UP * 0.3, 0.8)
+	if await _linger(0.9, 0.03):
+		tad.sigh()
+		_breath_out()
+		await _linger(3.0, 0.10)
+
+
+## Only air. The voices are made of words, so they have no sigh.
+func _breath_out() -> void:
+	var air := AudioStreamPlayer.new()
+	air.stream = _wave(_sighing())
+	(air.stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_DISABLED
+	air.volume_db = -14.0
+	air.bus = GameSettings.bus("Voice")
+	air.finished.connect(air.queue_free)
+	add_child(air)
+	air.play()
+
+
+## In for a second, and out for longer, lower.
+static func _sighing() -> PackedFloat32Array:
+	const RATE := 22050
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var out := PackedFloat32Array()
+	var low := 0.0
+	var band := 0.0
+	for i in int(RATE * 2.6):
+		var t := i / float(RATE)
+		var into := sin(clampf(t / 1.0, 0.0, 1.0) * PI) * 0.35
+		var away := smoothstep(1.15, 1.35, t) * pow(1.0 - clampf((t - 1.35) / 1.2, 0.0, 1.0), 1.6)
+		var pitch := lerpf(900.0, 1300.0, t) if t < 1.1 else lerpf(1000.0, 520.0, clampf((t - 1.1) / 1.4, 0.0, 1.0))
+		var f := 2.0 * sin(PI * pitch / RATE)
+		var high := rng.randf_range(-1.0, 1.0) - low - 0.55 * band
+		band += f * high
+		low += f * band
+		out.append(clampf(band * (into + away) * 0.5, -1.0, 1.0))
+	return out
 
 
 func _on_pip(turn := -0.45, far := 1.9) -> void:
@@ -578,34 +662,52 @@ func _measures() -> void:
 			_back_to_it()
 			_turn(HIS_PLACE)
 			_on_tad()
-		elif text.begins_with("It's a good"):
+		elif text.begins_with("It's a good") or text.begins_with("Then it's a WET"):
 			_on_pip()
-		elif text.begins_with("(Tad thinks"):
+		elif text.begins_with("And when it"):
+			_on_tad(0.32, 2.2)
+		elif text.begins_with("I did try") or text.begins_with("Are you all"):
+			_two(0.8)
+		elif text.begins_with("(Tad starts"):
+			_on_tad(0.25, 1.7, 1.5)
+			_moves(TownFolk.STAND)
+			_tad_body().gulp()
+		elif text.begins_with("Frog in my"):
+			_on_tad(0.25, 1.9, 1.45)
+		elif text.begins_with("(He gets out"):
 			_on_tad(0.3)
-			_moves("look_about")
+			_moves(TownFolk.STAND)
+			_tad_body().look(Vector3(0.45, -0.55, 0.8), 0.6)
 			_tape_from(him()["pos"] + Vector3(0.42, 0.55, 0.42), him()["pos"] + Vector3(0.62, 1.25, 0.62), 1.2)
 		elif text.begins_with("Young Master Pip, would"):
 			_tape.visible = false
+			_tad_body().look(Vector3.ZERO)
 			_two()
 		elif text.begins_with("(Pip lies down flat"):
 			folk.alone = false
 			_put_pip(down, down + Vector2(sin(facing), cos(facing)))
 			_lie(true, 0.8)
+			folk.firefly_at = at + Vector3(0.9, 0.95, -1.3)   # not in front of Tad
 			_put(him(), down + Vector2(-1.15, -0.1), down, "kneel")
 			_cut(at + Vector3(3.0, 2.2, 2.3), at + Vector3(-0.4, 0.75, -0.1))
 			_tape_from(at + Vector3(-0.42, 0.06, 0.62), at + Vector3(-0.42, 0.06, -0.72), 1.6)
+		elif text.begins_with("(He gets to Pip's feet"):
+			folk.alone = true
+			_cut(at + Vector3(0.5, 0.5, 1.75), at + Vector3(0.0, 0.10, 0.35))
+			_tape_from(at + Vector3(-0.30, 0.05, 0.40), at + Vector3(-0.30, 0.05, 0.72), 1.2)
 		elif text.begins_with("What's it for"):
 			folk.alone = true
 			_cut(at + Vector3(0.55, 1.75, -0.05), at + Vector3(0.0, 0.3, -0.35))
 		elif text.begins_with("I'm puttin' up"):
 			_on_tad(0.5)
-		elif text.begins_with("I LOVE"):
+		elif text.begins_with("I LOVE") or text.begins_with("I curl up"):
 			folk.alone = true
 			_cut(at + Vector3(0.55, 1.75, -0.05), at + Vector3(0.0, 0.3, -0.35))
 		elif text.begins_with("Now, do you"):
 			folk.alone = false
 			_cut(at + Vector3(3.1, 1.7, 2.1), at + Vector3(-0.45, 0.9, -0.1))
 		elif text.begins_with("(Pip gets up"):
+			_tad_body().look(Vector3.ZERO)
 			_lie(false, 0.5)
 			_make_hole(at, facing)
 			_put_pip(down + Vector2(1.0, -0.9), down)
@@ -614,7 +716,17 @@ func _measures() -> void:
 			_tape_from(at + Vector3(0.0, 0.07, 0.42), at + Vector3(0.0, 0.07, -0.95), 1.6)
 	await _say("dv_tad_measure", act, func(box: DialogueBox) -> void:
 		var it := folk._pip.global_position + Vector3.UP * 0.86
-		box.beats[box.line_with("...Outside")] = _to_us.bind(it + Vector3(1.25, 0.04, 1.0).normalized() * 1.25, it))
+		box.beats[box.line_with("...Outside")] = _to_us.bind(it + Vector3(1.25, 0.04, 1.0).normalized() * 1.25, it)
+		box.beats[box.line_with("And when it rains")] = func() -> void:
+			_back_to_it()
+			await _looks_at_them()
+		box.beats[box.line_with("(Tad starts")] = _looks_at_them
+		box.beats[box.line_with("I'm puttin' up")] = func() -> void:
+			_moves(TownFolk.STAND)
+			_on_tad(0.15, 2.0, 1.5, 0.75)
+			_tad_body().look_at_spot(at + Vector3.UP * 0.2, 0.8)
+			await _linger(2.4)
+		box.beats[box.line_with("(Pip gets up")] = _tad_sighs.bind(0.15))
 	await quest.fade(1.0, 0.5)
 	rest.pose.lie = 0.0
 	rest.pose.sit = 0.0
@@ -622,6 +734,7 @@ func _measures() -> void:
 	_face.fidgets = true
 	folk.alone = false
 	_tape.visible = false
+	folk.firefly_at = Vector3.INF
 	await _goodbye()
 
 
@@ -662,7 +775,9 @@ func _goodbye() -> void:
 			_two()
 		elif text.begins_with("I live by") or text.begins_with("Goodbye"):
 			_on_tad()
-	await _say("dv_tad_goodbye", act)
+	await _say("dv_tad_goodbye", act, func(box: DialogueBox) -> void:
+		box.beats[box.line_with("Goodbye, Young")] = _looks_at_them)
+	_tad_body().look(Vector3.ZERO, 0.1)
 	await quest.fade(1.0, 0.35)
 	him()["gone"] = true
 	out = false
@@ -911,19 +1026,33 @@ func _fetches() -> void:
 		walk.append(_deck(from.lerp(to, i / 7.0)))
 	n["hurry"] = true
 	folk.send(n, walk, atan2(LIE_AT.x - to.x, LIE_AT.y - 0.5 - to.y), TownFolk.STAND, 1.5)
-	await quest._wait(2.3)
+	await quest._wait(2.9)
+	# he doesn't say so straight away
+	_on_tad(-0.35, 2.0, 1.5)
+	_tad_body().look_at_spot(it + Vector3(0.0, 0.3, -0.5), 0.9)
+	if await _linger(2.6):
+		_cut(it + Vector3(1.1, 1.35, -1.6), it + Vector3(0.0, 0.5, -0.45))
+		await _linger(2.2, 0.06)
+	_tad_body().look(Vector3.ZERO, 0.6)
+	_cut(it + Vector3(2.5, 1.15, -2.4), it + Vector3(-0.9, 0.8, -0.3))
+	folk.alone = false
 	var act := func(text: String) -> void:
-		if text.begins_with("I'm resting"):
+		if text.begins_with("I'm resting") or text.begins_with("Only underneath"):
 			_cut(it + Vector3(1.1, 1.35, -1.6), it + Vector3(0.0, 0.5, -0.45))
-		elif text.begins_with("So I see"):
+		elif text.begins_with("So I see") or text.begins_with("I've finished"):
 			_on_tad(-0.5)
 		elif text.begins_with("Is it a good"):
 			_lie(false, 0.6)
 			_turn(to, 0.6)
+			_tad_body().look_at_spot(it + Vector3.UP * 0.9, 0.6)
 			_cut(it + Vector3(2.3, 1.3, -2.2), it + Vector3(-0.7, 0.9, -0.3))
 		elif text.begins_with("I believe"):
-			_on_tad(-0.4)
-	await _say("dv_tad_fetches", act)
+			print("DBG turn ", him()["turn"], " body ", _tad_body().global_rotation, " glance ", _tad_body().glance, " view ", folk.view)
+			_on_tad(-0.25, 1.5, 1.45)
+			print("DBG2 ", folk.view, folk._pip.global_position, " tad ", him()["pos"])   # this side of Pip's ears
+	await _say("dv_tad_fetches", act, func(box: DialogueBox) -> void:
+		box.beats[box.line_with("I've finished that")] = _tad_sighs.bind(-0.4))
+	_tad_body().look(Vector3.ZERO, 0.1)
 	n.erase("hurry")
 	await quest.fade(1.0, 0.8)
 
@@ -972,8 +1101,12 @@ func _outside() -> void:
 	folk.who("posy")["gone"] = true
 	quest.fade(0.0, 1.6)
 	await quest._wait(1.8)
-	await _say("dv_tad_night_1")
-	await quest._wait(1.4)
+	folk.view = [eye, pane] as Array[Vector3]   # for the quiet: `film` is what the camera follows
+	await _say("dv_tad_night_1", Callable(), func(box: DialogueBox) -> void:
+		box.beats[box.line_with("I can't remember")] = _linger.bind(1.8, 0.0)
+		box.beats[box.line_with("Then I'll sit")] = _linger.bind(3.2, 0.0))
+	folk.view = []
+	await quest._wait(2.6)
 	await quest.fade(1.0, 1.4)
 	folk.film = []
 	folk.alone = false
