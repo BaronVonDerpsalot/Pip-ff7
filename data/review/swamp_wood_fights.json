@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: ghouls trapped inside trees",
 	"no": 333,
 	"who": "me",
 	"stop": "wilds",
@@ -19,6 +20,5 @@
 			654
 		],
 		"heading": -1.8
-	},
-	"new": true
+	}
 }

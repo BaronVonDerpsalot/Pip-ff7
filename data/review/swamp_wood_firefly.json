@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: camp needs a scene, and teach sending Firefly ahead",
 	"no": 336,
 	"who": "me",
 	"stop": "wilds",
@@ -19,6 +20,5 @@
 			648
 		],
 		"heading": -1.17
-	},
-	"new": true
+	}
 }
