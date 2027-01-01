@@ -1,0 +1,25 @@
+{
+	"no": 349,
+	"who": "me",
+	"stop": "wilds",
+	"title": "Swamp Wood: Firefly's light",
+	"look": [
+		"Walk the winding way with her, then press Talk and watch the shadows swing as she flies off. Is that her light done properly?",
+		"Fart beside her. Does she go up like you've fed her?",
+		"Without looking at the words at the bottom, can you tell when she is running low?"
+	],
+	"hint": "she burns down over five minutes, faster when she is out ahead. F1, Light, sky and fog, turns her shadows and beams off to compare",
+	"card": "THE-452",
+	"added": "2027-01-01",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			574,
+			658
+		],
+		"heading": -2.9
+	},
+	"new": true
+}
