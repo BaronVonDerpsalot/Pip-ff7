@@ -73,9 +73,13 @@ An APK for a phone or a Fire TV Stick on Fire OS (THE-328): the Prologue and Wic
   scenes/combat/turn_based.tscn scripts/combat/turn_fight.gd 'assets/pip/live3d/*' assets/screens/marsh/marsh_willow_bg.jpg 'assets/music/olympus/*'`. To check it, run `scratch/road_fights/strand.gd` against the `.pck` (`--main-pack <pck> --script`): the
   first try went black, because Christine's exclude list left the fight's scene out. A one-scene build no longer uses that list (`add_preset.py`).
 - **Pipdoku as a phone app** (2026-12-27): portrait, touch only, `scripts/pipdoku/pipdoku_app.gd` on top of the badger's sudoku.
-  `build_apk.sh --portrait --only res://scenes/pipdoku/pipdoku_app.tscn pipdoku "Pipdoku <n>" <keystore> pipdoku-<n>.apk 'assets/pipdoku/*'
-  'assets/audio/pip/*' assets/pip/fart.wav 'lines/*' 'assets/minigames/platformer/kenney/*.ogg*' 'assets/new_models/sym_*' 'assets/new_models/ice_cream_cone*'`.
+  `build_apk.sh --portrait --only res://scenes/pipdoku/pipdoku_app.tscn pipdoku2 "Pipdoku <n>" <keystore> pipdoku-<n>.apk 'assets/pipdoku/*'
+  'assets/audio/pip/*' assets/pip/fart.wav 'lines/*' 'assets/minigames/platformer/kenney/*.ogg*' 'assets/new_models/sym_*' 'assets/new_models/ice_cream_cone*'
+  'assets/fonts/alegreyasans/*'`.
   Without the last two the symbols fall back to the plain built shapes, with no error. About 87 MB.
+  Pip's suggestions are always right and a wrong symbol goes red even where it fits, unlike the badger's rock. Look at it with
+  `tools/pipdoku_probe/look.gd`. Pipdoku 1 (id `pipdoku`) was signed with wgv's key; from 2 on the id is `pipdoku2` and the key is
+  m35's (`android/m35-test.keystore` in its project files), so 2 sits beside 1 and later ones install over 2.
 - **Gotcha** (2026-12-25): a `.gdignore` in a folder keeps it out of the export even when `include_filter` names it.
 
 ## itch.io
