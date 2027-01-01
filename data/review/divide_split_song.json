@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: the Duchess's side should have the Indian song",
 	"no": 229,
 	"ask": "divide",
 	"who": "me",
@@ -33,6 +34,5 @@
 		}
 	},
 	"hint": "the two banks have swapped songs",
-	"rev": 4,
-	"new": true
+	"rev": 4
 }

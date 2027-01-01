@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: no strain animation shows",
 	"no": 227,
 	"ask": "tad",
 	"who": "me",
@@ -54,6 +55,5 @@
 		}
 	},
 	"rev": 3,
-	"new": true,
 	"hint": "he frowns and shakes while holding it in"
 }

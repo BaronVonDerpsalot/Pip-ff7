@@ -1,10 +1,10 @@
 {
+	"parked": "waiting on a fix: cones too easy to run past; last dance too hard and unexplained",
 	"no": 288,
 	"who": "me",
 	"stop": "divide_tests",
 	"hint": "the big break-in, first grey go: a laundry, a kitchen, a long gallery with a butler and a sniffing newt, and a dance with Croaksworth",
 	"title": "The Cypress Banks heist, a grey test",
-	"new": true,
 	"look": [
 		"Get from the laundry to the letters on Croaksworth's desk. Does it feel like a proper place now, and are the rooms big enough?",
 		"Wear the cap, then carry the tray through the kitchen. Is being a maid fun, or does it make it too easy?",

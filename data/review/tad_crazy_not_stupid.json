@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: needs a face zoom on the line",
 	"no": 314,
 	"ask": "tad",
 	"who": "me",
@@ -45,6 +46,5 @@
 		}
 	},
 	"rev": 1,
-	"new": true,
 	"hint": "the last thing said in the garage"
 }

@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: the far side loads only at the border (pop-in and a slowdown), climbing speed",
 	"no": 312,
 	"who": "me",
 	"stop": "wilds",
@@ -21,6 +22,5 @@
 			560
 		],
 		"heading": 2.31
-	},
-	"new": true
+	}
 }

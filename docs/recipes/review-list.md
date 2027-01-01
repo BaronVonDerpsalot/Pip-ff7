@@ -46,6 +46,11 @@ renderer, frame cap). Menus, loading screens, the debug menu and time in another
 `results.json`, `results.md` and "Copy my reviews", where each setup is said once and lettered. A verdict given without
 going there, or after under 3 seconds of play, has none, and neither do older ones.
 
+## Full play-throughs, sparingly
+"I'd quite like to save up these 'full play through's and only do 1 or 2. A full playthrough to find 3-4 story points is
+too much" (the user, 2027-01-01). Batch story changes, ask for a start-to-end run once or twice, and give single story
+beats their own items with a jump.
+
 ## Open it (the user)
 On the PC, double-click **Review** in the Pip FF7 folder (it calls `tools/review/review.bat`). It gets the latest
 main, imports, and opens the game. It never discards or overwrites local work: if it can't update, it says why in

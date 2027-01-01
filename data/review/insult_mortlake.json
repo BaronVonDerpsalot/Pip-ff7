@@ -1,10 +1,10 @@
 {
+	"parked": "waiting on a fix: waits for the insult system rework",
 	"no": 290,
 	"who": "me",
 	"stop": "divide_tests",
 	"hint": "the last of the insult game: the heron nobody dares be rude to, with everybody else beaten",
 	"title": "Old Mortlake, the end of the insult game",
-	"new": true,
 	"look": [
 		"Walk to the heron at the far end and talk. Is she frightening?",
 		"She uses the insults you already know, turned on her. Is working out which one fits harder than the stalls, and fair?",

@@ -233,7 +233,7 @@ An empty box means nobody knows yet, so don't copy that thing into a second dist
 
 | What | Step | His verdict |
 |---|---|---|
-| Walking from one district into the next with no loading | 6 | |
+| Walking from one district into the next with no loading | 6 | Tweak, 1 Jan: the next district only loads near its far end, and dressing pops in at the border with a slowdown |
 | The road out of The Divide: its length and its three clearings | 6 | Good, 29 Dec: keep this length, vary other roads, give reasons to explore. Bends not mentioned |
 | Fights on that road: foes he can see, sneaking past, the battle itself | 6, 8 | Good, 28 Dec |
 | The Divide's landscape: cliff, cave, waterfall, ponds, estuary | 3 | Tweak, 28 Dec: reed isles hard to find, the lookout bench can't be sat on; the rest praised. Later the same day, on the phone: all good but the talk on the bench, which should be cinematic. Good, 29 Dec |

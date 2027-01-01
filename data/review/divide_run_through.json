@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: Tad's hands in the fly-over; Pip teleports at Tolliver's stall",
 	"no": 285,
 	"who": "me",
 	"stop": "divide_town",
@@ -20,7 +21,6 @@
 			243
 		]
 	},
-	"new": true,
 	"rev": 2,
 	"hint": "back after a fix: Tolliver's job is explained, Tad says goodbye and takes off, Dilly talks about Susan, the trail goes over water"
 }

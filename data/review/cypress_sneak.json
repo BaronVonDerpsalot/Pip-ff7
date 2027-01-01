@@ -1,10 +1,10 @@
 {
+	"parked": "waiting on a fix: hidden drops behind a cubicle door; spotlights shouldn't hear farts; spy music",
 	"no": 272,
 	"who": "me",
 	"stop": "divide_tests",
 	"hint": "caught, he is locked in the wash house and has to trick his way out; doors hide him, people notice him beside them, and the one who catches him carries him off",
 	"title": "The Cypress Banks sneak, a grey test",
-	"new": true,
 	"look": [
 		"Get caught. The frog who saw him carries him off and locks him in the wash house. Does that make sense of it now?",
 		"Get out: any noise makes them open up to look. Make it in a corner, stand near the door, and go when they're bent over it. Fun, or a chore the third time?",
