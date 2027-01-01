@@ -1,16 +1,14 @@
 {
-	"parked": "waiting on a fix: tide can be beaten from the stairs; use wind, not a one-house tide",
 	"no": 303,
 	"who": "me",
 	"stop": "divide_town",
 	"ask": "divide",
 	"order": 1,
-	"title": "Washing day, saving, and Dilly after the bridge",
-	"hint": "waves in place of the flood, a slower tide, saving works in the Review copy",
+	"title": "Nettle's washing, in the wind",
+	"hint": "wind in place of the tide, top floor first; nowhere on the stairs stops it",
 	"look": [
-		"Ask Nettle for the washing. Waves now climb the building one floor at a time and the town stays dry. Is the pace fair, and do the waves read?",
-		"Climb her stairs, open the menu and save. It should give you the slots, with no toad.",
-		"Talk to Dilly three or four times. Does everything she says know the bridge is down?"
+		"Ask Nettle for the washing. The wind now goes for each floor in turn, and you start at the top. Can you see and hear which floor is next?",
+		"Is the pace fair? Stand about on the spiral stairs as well: does the wind carry on regardless?"
 	],
 	"card": "THE-434",
 	"added": "2026-12-31",
@@ -25,5 +23,7 @@
 			165
 		],
 		"told": true
-	}
+	},
+	"rev": 2,
+	"new": true
 }

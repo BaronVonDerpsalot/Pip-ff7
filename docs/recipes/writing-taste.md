@@ -34,6 +34,12 @@ own lessons, and one moves between kinds only when both have evidence for it.
 - **Hunch: a joke may carry the feeling, but not dodge it.** "I'm a lamp" was helped by its joke (`b1-cold`). When Tad could
   joke his way out of "You got hurt because of me", the user picked the sincere answer, for more feeling (`b1-crash`).
 
+- **He said so: give it time.** Tad's care for Pip should be "more poignant, more thoughtful, and perhaps slower burning", with the camera
+  lingering on him "as he thinks, and marvels at pip and firefly's endurance", and "a frog in his throat, or a sad sigh" (2027-01-01). The slowness is
+  in the silences, not in more words: how is in `divide-quest.md`, "His quiet moments".
+- **He said so, for one line: a plain answer beats a clever one.** To "When did you last have a rest?", Firefly's "...What day is it?" became "I can't
+  remember" (2027-01-01).
+
 ### Menace
 - **Pattern: quiet, short and unexplained.** Three hits: the general's "Him." (the calm of it, `b1-him`), the neighbours in
   their doorways (the calm of it, and funny, then not: `b1-window`), Tad's folded map (left to the imagination, `b1-map`). In
@@ -47,6 +53,7 @@ own lessons, and one moves between kinds only when both have evidence for it.
   "It's not loads, which is obvious, so it has to be enough. Either for a reason, or simply because it's enough" (`b1-warm`).
 
 ### Everyday chatter
+- **He said so: somebody with a job talks about it first.** "they should talk to you about their job first" (2027-01-01, `lines/town_work.txt`).
 - **Hunch: one short, odd thing that is easy to picture.** The missing step (`b1-step`), the husband in lost property
   (`b1-husband`) and the waving brother (`b1-brother`) all hit. Two were tapped as easy to picture, one as short.
 - **Hunch: it has to be clear at once what a word points to.** The ox's "You were standing in it", meaning his breath: "Don't

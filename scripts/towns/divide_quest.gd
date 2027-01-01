@@ -1146,7 +1146,7 @@ func start_again() -> void:
 func get_the_washing_in() -> void:
 	if game != null:
 		return
-	await folk.nettle_says("dv_nettle_bell")
+	await folk.nettle_says("dv_nettle_wind")
 	GameState.flags.erase("skipped_divide_washing")
 	game = WashingGame.new(town, folk)
 	add_child(game)
@@ -1281,6 +1281,23 @@ func check(ok: Callable) -> void:
 		g.put_back()
 		g.queue_free()
 	ok.call(not bool(town.get("held")) and not folk.away and pip.position.distance_to(Vector3(100, 1.4, 200)) < 0.2, "and the town is as it was")
+	# nowhere on the stairs is out of the wind (the user stopped the old tide from there)
+	var stopped := 0
+	for stair in WashingGame.FLOORS - 1:
+		for part in 8:
+			var g := WashingGame.new(town, folk)
+			add_child(g)
+			g.floor_at = stair
+			g._stair = stair
+			for i in 60 * 56:
+				g._climb = WashingGame._long(g.stairs[stair]) * (part + 0.5) / 8.0
+				g.play(Vector2.ZERO, false, 1.0 / 60.0)
+			if not g._done or g.got > 0:
+				stopped += 1
+			g.going = false
+			g.put_back()
+			g.free()
+	ok.call(stopped == 0, "standing anywhere on the stairs, the wind still has the lot (%d places where it doesn't)" % stopped)
 	# one handle goes in by itself
 	_wipe()
 	has_flood = true
@@ -1303,13 +1320,13 @@ func check(ok: Callable) -> void:
 	ok.call(stinks and GameState.get_flag("fart_stink") == true and folk.said.has("dv_tolliver_soup"), "the soup teaches him Stink cloud")
 
 
-## Everything on a floor, then up.
+## Everything on a floor, then down.
 func _bot(g: WashingGame, how: String) -> Vector2:
 	if how == "idle":
 		return Vector2.ZERO
 	var here := g.washing.filter(func(w: Dictionary) -> bool: return w["floor"] == g.floor_at)
 	if g._climb >= 0.0 or here.is_empty():
-		return Vector2(0, -1)
+		return Vector2(0, 1)
 	if how == "slow" and fmod(g.clock, 3.0) < 1.1:   # looks round a lot
 		return Vector2.ZERO
 	here.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return absf(a["x"] - g.x) < absf(b["x"] - g.x))

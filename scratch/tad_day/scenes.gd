@@ -1,7 +1,7 @@
 extends "res://scratch/divide_quest/scenes.gd"
 ## Tad's Day 1 played for real, a picture every so often.  --fixed-fps 60 ... res://scratch/tad_day/scenes.tscn -- --out=<dir> [flypast runway evening bed dusk garage hut shut]
-## Lines are read at `READ` frames each, and only once the scene lets them be.
-const READ := 130
+## Lines are read at `read` frames each, and only once the scene lets them be.
+var read := 130   # --read=<frames> a line
 var every := 40   # --every=<frames> for fewer pictures and a quicker run
 func flypast() -> void:
 	folk._arrived = false
@@ -65,6 +65,7 @@ func garage() -> void:
 var from := 0
 func _roll(what: String, most: int) -> void:
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--read="): read = a.trim_prefix("--read=").to_int()
 		if a.begins_with("--every="): every = a.trim_prefix("--every=").to_int()
 		if a.begins_with("--from="): from = a.trim_prefix("--from=").to_int()   # no pictures before this frame
 	var k := 0
@@ -84,8 +85,8 @@ func _roll(what: String, most: int) -> void:
 		idle = 0
 		if box.get_instance_id() != which or box.at_line() != last:
 			which = box.get_instance_id(); last = box.at_line(); on = 0
-		on += 1
-		if on > READ + (260 if box.text_at(last).begins_with("(Pip walks") else 0) and box.is_processing_unhandled_input():
+		if box.visible: on += 1
+		if on > read + (260 if box.text_at(last).begins_with("(Pip walks") else 0) and box.is_processing_unhandled_input():
 			box._shown = 9999; box._text.visible_characters = -1
 			box._next()
 func hut() -> void:

@@ -147,7 +147,11 @@ func happens(day: TadDay) -> void:
 			if box.speaker_at(i) == "Tad":
 				tad.play_clip("talk")
 			elif box.speaker_at(i) != "":
-				tad.play_clip("idle")))
+				tad.play_clip("idle"))
+		box.beats[box.line_with("To keep.")] = _takes_a_moment
+		box.beats[box.line_with("(Tad doesn't say")] = _looks_on
+		box.beats[box.line_with("(He turns the lamp")] = _linger.bind(1.6))
+	tad.look(Vector3.ZERO, 0.3)
 	# the lamp is down, and nobody says anything
 	_shot(Vector3(-0.6, 1.3, -3.98), Vector3(-3.15, 0.98, -2.55))
 	var before := TadHome.CHAIR_AT + Basis(Vector3.UP, TadHome.CHAIR_TURN) * Vector3(0, 0, 0.62)
@@ -155,8 +159,66 @@ func happens(day: TadDay) -> void:
 	_turn(tad, tad.position + Basis(Vector3.UP, TadHome.CHAIR_TURN) * Vector3.BACK, 0.7)
 	await _wait(0.8)
 	await tad.sit_down(home.chair_seat(), Tad.Seat.CHAIR)
-	tad.glance = (tad.basis.inverse() * (pip.position + Vector3(0, 0.2, 0) - tad.position - Vector3(0, 0.6, 0))).normalized()
-	await _wait(2.6)
+	tad.look_at_spot(pip.global_position + Vector3(0, 0.25, 0), 1.2)
+	if not await _linger(2.4):
+		return
+	# and the last of it is his: he watches the leaf go up and down
+	var face := tad.position + Vector3(0, 0.62, 0)
+	var way := Vector3(sin(tad.rotation.y - 0.5), 0.02, cos(tad.rotation.y - 0.5))
+	_by = Vector3(0.55, 0.5, -0.7)   # out of the picture
+	firefly.jump_to(pip.position + _by)
+	_shot(face + way * 2.0, face)
+	if not await _linger(1.4, 0.05):
+		return
+	tad.sigh()
+	_day._breath_out()
+	if await _linger(3.2, 0.08):
+		tad.look_at_spot(pip.global_position + Vector3(0, 0.25, 0), 1.0)
+		await _linger(2.2, 0.04)
+
+
+## Nobody speaks, and the camera comes in a little. False if Talk was pressed.
+func _linger(secs: float, push := 0.06) -> bool:
+	var from := _cam.position
+	var to := from - _cam.basis.z * push * 2.0
+	var t := 0.0
+	while t < secs:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return false
+		t += get_process_delta_time()
+		if t > TadDay.BEFORE_TALK and Input.is_action_just_pressed("talk"):
+			return false
+		_cam.position = from.lerp(to, smoothstep(0.0, 1.0, t / secs))
+	return true
+
+
+## "To KEEP?" It takes him a little while to answer.
+func _takes_a_moment() -> void:
+	tad.play_clip("idle")
+	_on_tad(0.1, 1.6)
+	tad.look_at_spot(pip.global_position + Vector3(0, 0.8, 0), 0.7)
+	if await _linger(1.5):
+		tad.gulp()
+		await _linger(1.6)
+
+
+## Pip is on the floor, beside a bed. Tad looks at the one, and then at the other.
+func _looks_on() -> void:
+	_down_now()
+	tad.play_clip("idle")
+	tad.rotation.y = atan2(TadHome.FLOOR_SPOT.x - tad.position.x, TadHome.FLOOR_SPOT.z - tad.position.z)
+	_on_tad(0.35, 1.9)
+	tad.look_at_spot(TadHome.BED_AT + Vector3(0, 0.3, 0), 0.9)
+	if not await _linger(1.7):
+		return
+	tad.blink()
+	tad.look_at_spot(pip.global_position + Vector3(0, 0.2, 0), 1.0)
+	if not await _linger(1.5):
+		return
+	tad.sigh()
+	_day._breath_out()
+	await _linger(3.0)
 
 
 func _on_pip(turn := 0.4, far := 1.7) -> void:

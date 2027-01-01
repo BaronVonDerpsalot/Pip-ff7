@@ -167,6 +167,16 @@ Agreed by the user on 2026-12-27 (`pilot-mentor.md`). His lines: `lines/tad.txt`
 - **Tics:** "How are you doin' this fine mornin'?" at any hour. Pip is always "Young Master Pip"; everybody else is Mister or Miss.
 - **Never:** "I say, I say", "boy" or "son"; loud; talks over anybody; takes a side in the feud. Asked about Lowmere, he changes the subject.
 
+## The Strand (Tidesend)
+Draft, with `lines/strand.txt`: the user hasn't read either. The Duchess talks as she does in The Divide.
+- **Mr Pennick**, snail, tide clerk. Exact, unhurried and always just too late, which he takes for accuracy. Never flustered.
+- **Mr Larkin**, goat, steward. "Sir" and "miss". Says the saddest things as if they were about cutlery. Never complains, never sorry for himself.
+- **Twill**, mouse, the post. In a rush, in short bursts. Tells you what happens to the letters and has never wondered why.
+- **Miss Tuffet**, rabbit, milliner. Calm and a bit alarming. Everything is a hat, or could be.
+- **Grandad Mossop**, toad, buried. Perfectly comfortable. Talks as if from an armchair.
+- **Mrs Burridge**, badger, under the beach. House-proud and short with people until they sit down. Lonely, and has no idea that it shows.
+- **Bix**, hermit crab. Delighted with every new house, and asks what you think because he wants to know. Each house has one thing wrong with it, and he brings it up himself.
+
 ## Running gags: how often
 A gag lands when the player half expects it, and wears out when it's every talk. Proposed cadence:
 - "Hoiiiiiii!" / "HELLO!?!": on first meeting a named character, not on later talks (DECISIONS 2026-12-20). The

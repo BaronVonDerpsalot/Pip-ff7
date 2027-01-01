@@ -1,0 +1,358 @@
+# Everything the named folk of Spawnbury's Strand say (THE-449), from docs/plans/strand-story.md. Same format as lines/divide.txt.
+# How each one talks: docs/plans/voice-sheet.md, "The Strand". Draft: the user hasn't read any of it yet.
+#
+# Pip can meet anybody in any order, so nobody mentions a thing he may not have seen. The end of a name says when it plays:
+#   st_<who>         the first talk                      st_<who>_again   every talk after, until something changes
+#   st_<who>_1, _2   small talk on later visits          st_<who>_after   once the barge has floated
+# The name is in three pieces, THE, PAIR and OF US, and they come up in any order. Firefly reads, Pip can't.
+
+# --- Arriving -----------------------------------------------------------------------------------------------------------
+
+== st_arrive
+# On the front, the tide on its way out.
+Pip [surprised]: Firefly. The sea's LEAVING.
+Firefly: It does that here. It comes back.
+Pip [worried]: Does it know the way?
+Firefly: It's had a lot of practice.
+(The last of the water slides off the sand. It leaves behind some seaweed, a few shells, and an enormous boat.)
+Pip [happy]: It's forgotten its BOAT!
+
+== st_signs
+# By the barge, the first time. Two signs, stuck in the sand side by side.
+Firefly: "This is not the Duchess's barge."
+Firefly: "Nor is it the Archduke's."
+Pip [happy]: Whose is it, then?
+Firefly: There isn't a sign for that.
+
+# --- The Duchess, outside her house ---------------------------------------------------------------------------------------
+
+== st_duchess
+Pip [happy]: Hoiiiiiii!
+Duchess: There's a barge on my beach.
+Pip [happy]: I SAW it! It's got a little hat on each end!
+Duchess: It isn't mine. I should like that to be perfectly clear. I'd also like it to be somewhere else.
+Pip [happy]: We could push it!
+Duchess: You may see Mr Pennick about it. He's the tide clerk. He's the one who isn't moving.
+
+== st_duchess_again
+Duchess: It's still there. I can tell, because I'm not looking at it.
+
+== st_duchess_1
+Duchess: My front's all in a line, you'll notice. My cousin's houses lean. I think it's from listening at the wall.
+
+== st_duchess_2
+Duchess: That's my swan, by the steps. We don't speak. She started it.
+
+== st_duchess_3
+Pip [worried]: Where does all the sea GO?
+Duchess: To my cousin, I should think. It always comes back smelling of him.
+
+== st_duchess_name
+# He has all three pieces. Firefly lays them out on the steps.
+Firefly: "The Pair of Us."
+(The Duchess reads it. Then she reads it again, which she didn't need to.)
+Pip [happy]: It's the boat's NAME!
+Duchess: Yes. I chose the "us".
+(Nobody says anything for a bit. A gull walks past.)
+Duchess: I'll sign for the front half.
+Pip [surprised]: What about the back half?
+Duchess: The back half's stuck. That'll be his.
+
+== st_duchess_named
+Duchess: I've signed. Mr Larkin's on board, if you want to know what's holding it. He's been on board for some time.
+
+== st_duchess_after
+Duchess: It looks smaller, out there.
+Pip [happy]: You could wave at it!
+(She doesn't. She moves her hand a bit, in case of flies.)
+
+== st_duchess_letters
+# Once, after the barge has floated. The plant for the heist (docs/plans/tidesend-districts.md): only this, and nobody follows it up.
+Duchess: My cousin has something of mine. I wouldn't ask for it back. I'd only like to know that it's dry.
+
+# --- Mr Pennick, the tide clerk. A snail. -----------------------------------------------------------------------------------
+
+== st_pennick
+Pip [happy]: Hoiiiiiii!
+Pennick: One moment. I'm putting up the time of the next tide.
+(He writes a number. The bell rings, and the tide turns.)
+Pennick: That was it.
+
+== st_pennick_form
+# The Duchess has sent him.
+Pip [happy]: We want to move the big boat!
+Pennick: Certainly. Whose is it?
+Pip [happy]: Nobody's!
+Pennick: I can't move nobody's boat. Suppose nobody came back for it.
+Firefly: What would you need?
+Pennick: A name on the form. The boat's would do. It had one, on a board at the front, and then the sea had it. It's out there somewhere, in three bits.
+Pip [happy]: I'm BRILLIANT at digging!
+
+== st_pennick_again
+Pennick: Three bits of board, under the sand. If you hear my bell, the sea's on its way back. Don't finish what you're doing.
+
+== st_pennick_1
+Pennick: I've never missed a tide. I've been late for all of them, but I've never missed one.
+
+== st_pennick_2
+Pennick: People ask me if it's going in or coming out. I say yes. It gives me time to look.
+
+== st_pennick_signed
+Pennick: Half a signature. Well, that's half a form. I've stamped the half that's filled in.
+
+== st_pennick_after
+Pennick: Gone. I've written down what time. It'd gone by then, but I've written it down.
+
+# --- Mr Larkin, the barge's steward. A goat. --------------------------------------------------------------------------------
+
+== st_larkin
+Pip [happy]: Hoiiiiiii! Is this YOUR boat?
+Larkin: No, sir. I'm with the boat. Would you care to sit?
+(There's a long table, laid for a party. All the cups are clean.)
+Pip [happy]: Who's coming?
+Larkin: They both said "wait here", sir. So I'm expecting them both.
+
+== st_larkin_again
+Larkin: I do the cups in the morning. By the afternoon they've got sand in, and that's the afternoon sorted.
+
+== st_larkin_1
+Larkin: The Duchess got off at the front, and the Archduke got off at the back. I was in the middle, with a trifle.
+
+== st_larkin_2
+Pip [worried]: Don't you get lonely?
+Larkin: There's a place laid for everybody, sir. It's very hard to feel alone at a table like that.
+(He moves a spoon so that it's straight.)
+
+== st_larkin_anchor
+# After she has signed.
+Larkin: She signed, did she? Which half?
+Pip [happy]: The front!
+Larkin: She always did like the front.
+Larkin: It's the anchor that's holding us. It's under the back. Each of them thought the other one was seeing to it.
+Firefly: And nobody's looked?
+Larkin: Nobody's asked, miss.
+
+== st_larkin_after
+# Aboard, out on the water.
+Pip [happy]: You're FLOATING!
+Larkin: So we are, sir. I've had to hold on to the trifle.
+(He's laid two places at the top of the table, side by side. He looks at them, and moves them a bit further apart.)
+Larkin: We'll start there.
+
+# --- Twill, the post. A mouse. ----------------------------------------------------------------------------------------------
+
+== st_twill
+Pip [happy]: Hoiiiiiii!
+Twill: Can't stop! Letter!
+Pip [happy]: Is it for ME?
+Twill: Is your name "To Whom It Does Not Concern"?
+Pip [worried]: I don't think so.
+Twill: It's the Archduke's, then. She writes him one every morning.
+
+== st_twill_again
+Twill: He reads it at his gate. Then he folds it up ever so small, and I come home.
+
+== st_twill_1
+Twill: I used to do parcels as well, until I got one that was bigger than me. I had to be delivered with it.
+
+== st_twill_2
+Twill: I've got a whistle for emergencies. I've never used it. I might be saving it for the wrong one.
+
+== st_twill_after
+Twill: It's quicker, now there's no barge to go round. I got there so early today that he wasn't pretending not to wait yet.
+
+# --- Miss Tuffet, the milliner. A rabbit. -------------------------------------------------------------------------------------
+
+== st_tuffet
+Pip [happy]: Hoiiiiiii! What's THAT?
+Tuffet: It's a hat.
+Pip [happy]: It's got a fish in!
+Tuffet: The fish comes off for weddings.
+
+== st_tuffet_again
+Tuffet: I make them out of whatever the sea leaves. On Monday it left me a chair. That one's for somebody with a strong neck.
+
+== st_tuffet_1
+Tuffet: Hold still, I'm looking at your ears. I'm not going to DO anything. I'm just looking at them.
+
+== st_tuffet_2
+Tuffet: The Duchess came in for something simple. I gave her a lampshade to wear while she waited.
+(She bites off a thread.)
+Tuffet: That was some years ago.
+
+== st_tuffet_after
+Tuffet: I found a party hat where the barge was. It's got a name inside. It says "Mine", in two different people's writing.
+
+# --- Grandad Mossop, a toad, under the sand ------------------------------------------------------------------------------------
+
+== st_mossop_found
+# Pip digs, and there's a hat, and then there's a face.
+Mossop: Evening.
+Pip [surprised]: There's a MAN in here!
+Mossop: My grandchildren buried me. Then they went in for their tea.
+Pip [worried]: When?
+Mossop: Thursday.
+Pip [happy]: What is it now?
+Firefly: Not Thursday.
+Pip [happy]: I can dig you OUT!
+Mossop: You could. Or you could put back the bit by my neck. There's a draught.
+
+== st_mossop_again
+Mossop: When the tide comes in I hold my breath and have a think. I've got quite a lot sorted out.
+
+== st_mossop_1
+Mossop: If anybody asks, you haven't seen me. Tell them it was a hat.
+
+== st_mossop_after
+Mossop: That big boat's gone. I felt it go. It was like somebody getting off the other end of the bed.
+
+# --- Mrs Burridge, a badger, at home under the beach ------------------------------------------------------------------------------
+
+== st_hatch_found
+# He has dug down to a door, lying flat.
+Firefly: That's a front door.
+Pip [surprised]: It's having a lie DOWN.
+Firefly: There's a knocker. Pip, wait, let me...
+(He's knocked.)
+
+== st_burridge_hatch
+# It opens upwards. She looks out, at about the height of his feet.
+Burridge: Yes?
+Pip [happy]: Hoiiiiiii! You live in the BEACH!
+Burridge: I live in my house. You're stood on the roof.
+(Pip lifts up one foot. Then he lifts up the other one, and sits down.)
+Burridge: You'd better come in, before you go through the ceiling.
+
+== st_burridge
+# Inside, the first time.
+Burridge: Wipe your feet. Not on the mat, I've just done the mat.
+Pip [happy]: You've got a FIRE! And a clock! And a CHAIR!
+Burridge: Two chairs. I don't know why I got two.
+(Pip sits down in the other one.)
+Burridge: ...Well. There we are, then.
+
+== st_burridge_again
+Burridge: It's the neighbours upstairs I can't get on with. They moved in all at once, one night, with a great big bump. They've not so much as shifted since.
+Firefly: She means the barge.
+Pip [happy]: They've got a goat!
+Burridge: I thought I could hear hooves.
+
+== st_burridge_1
+Burridge: I get the sea through twice a day. It wipes its feet, which is more than some.
+
+== st_burridge_2
+# She has put something by for him.
+Burridge: I don't know what you lot eat, up on the roof. I've got a jar of gherkins.
+Pip [happy]: I LOVE gherkins!
+Burridge: That's lucky. I've got nothing else.
+
+== st_burridge_after
+Burridge: They've gone, upstairs. You can hear yourself think.
+(The clock ticks.)
+Burridge: I think it was nicer with the hooves.
+Pip [happy]: I could come and STAMP!
+(She looks at the ceiling for a while.)
+Burridge: Tuesdays would suit me.
+
+# --- Bix, a hermit crab. He's in a different house every time. ------------------------------------------------------------------------
+
+== st_bix
+# In the teapot, by the steps.
+Pip [happy]: Hoiiiiiii! That's a TEAPOT!
+Bix: It's a house! I only moved in this morning. What do you think? Be honest.
+Pip [happy]: I think it's the best teapot I've ever met!
+Bix: It's got a spout. I don't know what the spout's for. I've been putting my leg down it.
+(He puts his leg down it, to show them.)
+Bix: I'm Bix. I'd ask you in, only I'd have to come out.
+
+== st_bix_again
+Bix: There's a bit of an echo, in a teapot. I said good morning, and it said it back. So that's nice.
+
+== st_bix_bucket
+# Once he has dug up the first piece of the name. Bix has moved into a bucket.
+Pip [surprised]: Bix! You've MOVED!
+Bix: I had to. Somebody poured me.
+Pip [happy]: This one's got a HANDLE!
+Bix: That's what I said! You could go anywhere, with a handle.
+(He looks up.)
+Bix: It hasn't got a top. I'm sure it's fine. When does it rain?
+
+== st_bix_bucket_again
+Bix: I can see the sky from bed. I never had that in the teapot.
+
+== st_bix_lamp
+# After the barge has floated. He's in an old jar lamp.
+Pip [happy]: BIX! You're in a LAMP!
+Bix: You can see right in, that's the only thing. I've been sitting up straight since breakfast.
+Firefly: They're good, lamps.
+Bix: Are they? Do you live in one?
+Firefly: No. I'm the other bit.
+(Bix thinks about that. He shuffles over, to make room.)
+
+== st_bix_lamp_again
+Bix: I don't know how long I'll stop here. But if you see a door, or a hat, or anything, and it says hello, it's me.
+
+# --- Digging ----------------------------------------------------------------------------------------------------------------------
+
+== st_piece_first
+Firefly: There's paint on it. It's a bit of the name.
+Pip [happy]: What does it SAY?
+
+== st_piece_the
+Firefly: It says "The".
+Pip [happy]: The WHAT?
+Firefly: That's all it says.
+Pip [happy]: That's so EXCITING!
+
+== st_piece_pair
+Firefly: "Pair."
+Pip [happy]: I don't like pears.
+Firefly: The other sort. Two of something.
+
+== st_piece_us
+Firefly: "Of us."
+Pip [happy]: That's US! We're us!
+Firefly: I think it was somebody else, Pip. Before.
+
+== st_pieces_done
+Firefly: That's the lot. Let's show the Duchess.
+
+== st_bell_first
+# The first time the bell goes while he's out on the sand.
+(Up at the front, somebody rings a bell.)
+Firefly: That's the sea, coming back. We should go in.
+Pip [happy]: I've nearly FINISHED!
+Firefly: So's the beach.
+
+== st_crust_first
+# Sand that's baked too hard for his paws.
+Pip [worried]: It won't dig.
+Firefly: It's baked solid. You'd need something with a bit of force behind it.
+(She looks at him. She moves round to the other side.)
+
+== st_tide_beat
+# The sea got there first.
+Pip [worried]: It filled my HOLE in!
+Firefly: Only the top half. It'll still be there next time.
+
+== st_anchor_up
+# The big one, under the stern.
+Pip [happy]: I've GOT it! It's got a ring on!
+(Something very big creaks above them.)
+Firefly: Pip. Run.
+
+# --- Up she comes ---------------------------------------------------------------------------------------------------------------------
+
+== st_float
+# The sea comes in under her. Everybody has come down to the front.
+(The barge creaks. It leans one way, and then it leans the other way. Then it isn't leaning on anything.)
+Pip [happy]: She's UP!
+(The lanterns come on, one after another, all the way along. Nobody lit them.)
+Larkin: Welcome aboard!
+(He says it to nobody in particular. He's been practising.)
+Firefly: Look at the beach, Pip.
+(There's nothing in the middle of it now. It just goes all the way along.)
+
+== st_bargehand
+Pennick: There's a bit on the form for who moved it. I've put "Bargehand". It's a small box.
+Pip [happy]: I can sit DOWN in that!

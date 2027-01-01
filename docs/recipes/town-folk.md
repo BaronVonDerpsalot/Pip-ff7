@@ -20,7 +20,7 @@ later town can use. Wickwater's villagers are a different system (`npc-routines.
 `add(STRANGERS - set_to_work(WORKERS))`, so nobody is added. It finds the work itself: front doors (sweep), lamp posts (polish), crates and barrels
 (count, or carry one to another pile), net racks and crab pots (mend), flower boats (water) and the water's edge (fish). A district with none of
 a thing just has none of that job. `THINGS` says which model wants what; `ORDER` who gets picked first. The tools and movements are `NpcJobs`'.
-A worker is still a stranger, with the same lines; a hello, a fart or a talk puts the tool down until it's over.
+A worker tells Pip about the job first (`lines/town_work.txt`, `work_<job>_1`, in any district: `TownFolk._short_for`), and has a stranger's lines after that. A new job needs lines there. A hello, a fart or a talk puts the tool down until it's over.
 Check: part of `--check=folk`. Pictures and cost: `scratch/town_work/look.tscn -- --out=<dir>`, with and without `--bare`.
 The Divide, 14 at work (2026-12-31): about 8 more draw calls in a view beside a worker, the same triangles, at most 0.2 ms a frame more in a cloud
 machine. Tools are only drawn within 34 m.

@@ -1,20 +1,22 @@
 {
-	"parked": "waiting on a fix: capture should lead to a jail room; last two levels too easy past the frog cone",
 	"no": 275,
 	"who": "me",
 	"stop": "divide_tests",
-	"hint": "breaking into Croaksworth's house: a bank, a drain and two rooms, with closets, manholes and a box",
-	"title": "The Cypress Banks break-in, a grey test",
+	"new": true,
+	"hint": "starts with Pip being locked in the coal cellar, caught in Croaksworth's study",
+	"title": "Cypress Banks, the jail: the coal cellar",
 	"look": [
-		"Get to the gold ring in the study twice: once past the frog on the door, once down the manhole. Does it feel like a proper break-in?",
-		"Hide in a closet, then wear the box. Is each one fun, and is its catch funny or annoying? Try farting in the box.",
-		"Whistle (R, or Y on the pad) and throw a pebble (hold T, or R1). Do you use them, or do you just fart?",
-		"Get caught after opening the manhole in the study. Is starting outside again fair, now there's a short cut?"
+		"Get out. There's a grating in the floor and a frog outside the bars. Is it short enough, and clear what to do?",
+		"Once you're out you're back at the start of the study, where you were caught. Does that feel right?"
 	],
 	"card": "THE-407",
-	"added": "2026-12-29",
-	"order": 4,
+	"added": "2027-01-01",
+	"order": 2,
 	"jump": {
-		"scene": "res://scenes/grey/cypress_break_in.tscn"
-	}
+		"scene": "res://scenes/grey/cypress_break_in.tscn",
+		"flags": {
+			"cypress_begin": "cell:4"
+		}
+	},
+	"rev": 2
 }
