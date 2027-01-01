@@ -4,14 +4,16 @@ extends StageGame3D
 ## Three levels up a bank, each a scene of its own under a camera that never moves (SneakLevels has the layouts).
 ##
 ## The rules, all of them:
-##   - A pool of light or a person's gaze fills the ring over Pip's head. Full, he is caught. Out of sight it empties.
+##   - A pool of light or a person's gaze fills the ring over Pip's head. Full, he is caught. Out of sight it stays as it is for a
+##     moment, then empties. Any part of a gaze is enough to catch somebody who runs through it, its far edge too.
+##   - Somebody who has half seen him (GLIMPSE) says so, and comes to look where he was, with their eyes open.
+##   - Running is heard: STEPS metres off, whichever way they face. Creeping (the stick half way, or the creep key) only BESIDE.
 ##   - In a doorway the door shuts behind him, and nobody can see him.
-##   - Close beside somebody he is noticed whichever way they face: slower than in plain sight, and they turn round.
-##   - A noise (his fart, a board with bells, a pebble where it lands) makes everything within its reach go and look where it was
-##     made, then go back. A whistle brings the nearest person only, to where he whistled.
+##   - A noise (his fart, a board with bells, a pebble where it lands) makes everybody within its reach go and look where it was
+##     made, then go back. A whistle brings the nearest person only, to where he whistled. Lights only follow the bells.
 ##   - Caught, he is carried off under somebody's arm and locked in the wash house, and what he picked up on this level goes back.
 ##     Whoever locked him in stands outside. Any noise in there and they open up to see what it was, and then the door is open.
-##     Out, he is one level down from where he was caught, and until he gets up a level everybody notices him quicker (`alert`).
+##     Out, he is back at the start of the level he was caught on. From the third time (EASY_AFTER) nobody bothers to lock it.
 ## Lights and people are dictionaries moved by functions that touch nothing else (`_tick_light`, `_tick_guard`), so the autopilot
 ## can run copies of them ahead to see whether a dash would work; that is also how the test knows every level can be done.
 ##   godot --headless --path . res://tests/run_tests.tscn -- only=sneak
@@ -19,8 +21,12 @@ extends StageGame3D
 
 const PIP_TALL := 1.1
 const SIGHT := 6.0                 ## metres a person can see
-const BESIDE := 1.7               ## metres at which they notice him without looking
-const BESIDE_RATE := 0.75          ## rings a second for that
+const BESIDE := 1.5               ## metres at which they notice him without looking, when he creeps
+const STEPS := 3.2                 ## and when he runs: how far his feet are heard
+const QUIET := 3.2                 ## metres a second he can go and not be heard
+const CREEP := 0.5                 ## how much of his speed is left when he creeps
+const GLIMPSE := 0.3               ## how full the ring is when somebody comes to see what that was
+const HOLDS := 0.5                 ## seconds out of sight before the ring starts to empty
 const SIGHT_HALF := 0.5            ## radians either side of where they look (somebody who guards one spot sees wider)
 const HEAR := {FartMoves.Level.TOOT: 5.0, FartMoves.Level.BLAST: 10.5, FartMoves.Level.MEGA: 40.0}
 const BELL_REACH := 9.0
@@ -28,6 +34,7 @@ const WHISTLE_REACH := 8.0
 const PEBBLE_REACH := 6.5
 const THROW := 9.5                 ## metres he can throw
 const PEBBLES := 3                 ## to a level
+const BEGIN := "cypress_begin"      ## the flag a review item sets to begin somewhere else: see `_begin`
 const WHISTLE := &"sneak_whistle"
 const PEBBLE := &"sneak_pebble"
 const LAMP := Vector3(0, 13.0, -13.5)
@@ -37,18 +44,23 @@ const DECK := [Color(0.5, 0.5, 0.54), Color(0.57, 0.57, 0.6), Color(0.64, 0.64, 
 const HOUSE := Color(0.42, 0.43, 0.48)
 const DARK := Color(0.13, 0.13, 0.17)
 const LIT := Color(1.0, 0.86, 0.5)
+const IRON := Color(0.34, 0.36, 0.42)
 const WATCH := Color(1.0, 0.42, 0.3)
+const HUNTING := Color(1.0, 0.16, 0.2)
 const HID := Color(0.6, 0.85, 1.0)
 const CAUGHT_WORDS := ["I'll take that, sir. That being you.", "Down we go, sir.", "Evening, sir. Wrong floor.", "Up you come. And down you go.", "He did say nobody, sir."]
 const LOCKED_WORDS := ["There. Have a think about it.", "The laundry's very peaceful, sir.", "Mind the soap.", "Don't touch the smalls."]
 const AIR_WORDS := ["What ARE you doing in there?", "That door's coming open. For the smell.", "Right, what was that?"]
 const EMPTY_WORDS := ["...Sir? SIR?", "He was here a minute ago.", "Oh, he'll have my legs for this."]
-const ALERT := 0.2                 ## how much quicker everybody notices him, for each time he has got out
-const ALERT_MOST := 2
-const DOWN_WORDS := ["There we are. Mind the step.", "Same time again, sir?", "Do give my best to the bugs.", "We never saw each other."]
+const EASY_AFTER := 3              ## caught this often, he isn't locked in any more
+const EASY_WORDS := ["I'm not locking it. My supper's going cold.", "You know where the door is, sir.", "Same time tomorrow, sir?"]
+const GLIMPSE_WORDS := ["Hm?", "Who's that?", "I saw that.", "Hello?", "You there!"]
+const NOBODY_WORDS := ["Must have been the cat.", "We haven't got a cat.", "Nobody. Good.", "I need a sit down."]
+const GHOST_WORDS := ["Not a soul saw him.", "Like he was never there.", "Silky."]
 const HUH_WORDS := ["What was THAT?", "Who's there?", "Good heavens.", "Was that a duck?"]
 const SNIFF_WORDS := {
 	"fart": ["Oh, that's foul.", "Nobody. Just... that.", "My eyes.", "Must be the drains."],
+	"glimpse": NOBODY_WORDS,
 	"bells": ["Who rang?", "Nobody. The wind, then.", "Bells don't ring themselves. Do they?"],
 	"pebble": ["A pebble. Hm.", "It's just a little stone.", "Where did YOU come from?"],
 	"whistle": ["I could have sworn...", "Nice tune, whoever you are.", "Hello? ...Bird, probably."],
@@ -60,9 +72,11 @@ const SNIFF_WORDS := {
 }
 
 @export var pip_speed := 5.4
-## Seconds in the middle of a light, or in somebody's sight a few steps off, before he is caught.
-@export var light_seconds := 0.65
-@export var gaze_seconds := 0.75
+## Seconds in the middle of a light, or right under somebody's nose, before he is caught.
+@export var light_seconds := 0.45
+@export var gaze_near := 0.2
+## And at the far end of their gaze. Running across its edge has to take longer than this.
+@export var gaze_far := 0.45
 ## Seconds for a full ring to empty.
 @export var calm_seconds := 1.4
 ## How fast lights and people go against the numbers in SneakLevels.
@@ -100,10 +114,15 @@ var _carrier: KitCreature
 var _doors: Array[Node3D] = []     ## one to a house, shut while he is behind it
 var _under_arm := false
 var in_cell := false               ## locked in the wash house, or on his way out of it
-var alert := 0                     ## times he has been caught since he last got up a level
+var creeping := false              ## the autopilot is going quietly
+var glimpsed := 0                  ## times somebody has half seen him in this go
+var _room_glimpsed := 0            ## and how many there had been when he came into this room
+var _held_seen := 0.0              ## seconds the ring has still to stay as it is
+var _loud := false                 ## he is running, and can be heard
+var _step_ring: MeshInstance3D
+var _music: SneakMusic
 var _cell_door: Node3D
 var _door_open := false
-var _after_cell := false           ## he comes out where he'd be put down, not at the level's start
 var _pip_ring: Node3D
 var _here := 0.0                    ## seconds on this level, for its hint
 var _reach_ring: MeshInstance3D
@@ -149,6 +168,9 @@ func _build() -> void:
 	_reach_ring = _part(self, _ring_mesh(1.0, 0.03), Vector3.ZERO, _reach_mat)
 	_reach_ring.visible = false
 	_pip_ring = _part(pip, _ring_mesh(0.5 / PIP_SCALE, 0.07 / PIP_SCALE), Vector3(0, 0.12, 0), _glow(GOLD))
+	_step_ring = _part(self, _ring_mesh(STEPS, 0.05), Vector3.ZERO, _glow(Color(1, 1, 1, 0.3), true))
+	_step_ring.visible = false
+	_music = SneakMusic.new(self)
 	_carrier = _creature("frog", "spawnbury", CARRIER_TALL, Vector3.ZERO, 0.0, func(f: KitCreature) -> void:
 		f.action = "walk"
 		f.walking = true
@@ -165,7 +187,7 @@ func _build() -> void:
 	_gauge.position = Vector2(48, 96)
 	_aim_ring = _part(self, _ring_mesh(0.45, 0.1), Vector3.ZERO, _glow(HID))
 	_aim_ring.visible = false
-	open_level(0, false)
+	open_level(0)
 	_say(_title())
 
 
@@ -196,14 +218,20 @@ static func _add_actions() -> void:
 		InputMap.action_add_event(a[0], key)
 
 
-## Builds level `n` and stands Pip at its start, or where he is put down.
-func open_level(n: int, dropped: bool) -> void:
+## Builds level `n` and stands Pip at its start.
+func open_level(n: int) -> void:
 	level = n
 	in_cell = false
-	_open_spec(_levels()[n], dropped)
+	_room_glimpsed = glimpsed
+	_open_spec(_levels()[n])
 
 
-func _open_spec(spec: Dictionary, dropped: bool) -> void:
+func exit() -> Dictionary:
+	_music.stop()
+	return super()
+
+
+func _open_spec(spec: Dictionary) -> void:
 	_here = 0.0
 	_spec = spec
 	pebbles = PEBBLES
@@ -224,13 +252,15 @@ func _open_spec(spec: Dictionary, dropped: bool) -> void:
 		_add_light(l)
 	for g: Dictionary in _spec.guards:
 		_add_guard(g)
-	pip_at = _on_walk(_spec.drop if dropped else _spec.start)
+	pip_at = _on_walk(_spec.start)
 	pip_yaw = PI / 2
 	seen = 0.0
+	_held_seen = 0.0
+	creeping = false
 	_charging = false
 	_meter.fill()
 	_house_in = -1
-	_bot_i = _bot_from(_spec.drop) if dropped else 0
+	_bot_i = 0
 	_bot_path = PackedVector2Array()
 	_bot_wait = 0.3
 
@@ -480,11 +510,18 @@ func _tick_guard(g: Dictionary, delta: float) -> void:
 			if g.t >= 0.8:
 				g.state = "go"
 				g.way = route(g.at, g.to)
+				g.going = g.to
 		"go":
+			if (g.to as Vector3).distance_to(g.going) > 0.8:   # he has seen him again, further on
+				g.way = route(g.at, g.to)
+				g.going = g.to
 			if _walk(g, delta * 1.25):
 				g.state = "look"
 				g.t = 0.0
-		"look":   # nose down over it, then a look about at the last
+				g.base = g.yaw
+		"look":   # nose down over it; or, if it was Pip they half saw, a good look both ways
+			if g.what == "glimpse":
+				g.yaw = float(g.get("base", g.yaw)) + 1.1 * sin(g.t * 2.0)
 			if g.t >= look_seconds:
 				g.state = "beat"
 				g.wait = 0.0
@@ -503,6 +540,11 @@ func _tick_guard(g: Dictionary, delta: float) -> void:
 				if (g.way as PackedVector2Array).is_empty():
 					g.way = route(g.at, to)
 				_walk(g, delta)
+
+
+## Nose down over a noise, they see nothing.
+func _blind(g: Dictionary) -> bool:
+	return g.state == "gone" or (g.state == "look" and g.what != "glimpse")
 
 
 func _walk(g: Dictionary, delta: float) -> bool:
@@ -527,7 +569,7 @@ func _turn(g: Dictionary, to: Vector3, delta: float) -> void:
 		g.yaw = rotate_toward(g.yaw, atan2(d.x, d.y), 6.0 * delta)
 
 
-## How fast the ring fills for somebody standing at `at`, in rings a second (0: nobody sees him).
+## How fast the ring fills for somebody standing at `at`, in rings a second (0: nobody sees him). `_loud` says if he is running.
 func sight_of(at: Vector3, of_lights: Array[Dictionary], of_guards: Array[Dictionary]) -> float:
 	if _unseen(at):
 		return 0.0
@@ -535,26 +577,53 @@ func sight_of(at: Vector3, of_lights: Array[Dictionary], of_guards: Array[Dictio
 	for l in of_lights:
 		if absf(l.at.y - at.y) < 1.2 and Vector2(l.at.x - at.x, l.at.z - at.z).length() < float(l.r):
 			rate = maxf(rate, 1.0 / light_seconds)
+	var heard := STEPS if _loud else BESIDE
 	for g in of_guards:
-		if absf(g.at.y - at.y) > 1.0:
+		if absf(g.at.y - at.y) > 1.0 or g.state == "gone":
 			continue
 		var d := Vector2(at.x - g.at.x, at.z - g.at.z)
-		var near := d.length() < 0.7   # he walked into them
-		if not near and g.state != "look" and d.length() < BESIDE and not _behind_crate(g.at, at):
-			rate = maxf(rate, BESIDE_RATE)
-		if not near and (d.length() > SIGHT or absf(angle_difference(g.yaw, atan2(d.x, d.y))) > float(g.half) or _behind_crate(g.at, at)):
+		var gap := d.length()
+		if gap < 0.7:   # he walked into them
+			rate = maxf(rate, 1.0 / gaze_near)
 			continue
-		if g.state == "look" and not near:   # nose down, eyes watering
+		if _blind(g) or gap > SIGHT or _behind_crate(g.at, at):
 			continue
-		rate = maxf(rate, lerpf(3.0, 0.7, clampf(d.length() / SIGHT, 0.0, 1.0)) / gaze_seconds)
-	return rate * (1.0 + ALERT * alert)
+		if gap < heard:
+			rate = maxf(rate, lerpf(4.0, 0.9, clampf((gap - 0.7) / (heard - 0.7), 0.0, 1.0)))
+		if absf(angle_difference(g.yaw, atan2(d.x, d.y))) <= float(g.half):
+			rate = maxf(rate, 1.0 / lerpf(gaze_near, gaze_far, gap / SIGHT))
+	return rate
 
 
-## Somebody he is right beside turns to see what that was.
-func _turn_to_him(of_guards: Array[Dictionary], at: Vector3, delta: float) -> void:
+## The ring after `delta` seconds at `rate`, and how long it still holds before it empties: [ring, hold].
+func _ring_after(ring: float, hold: float, rate: float, delta: float) -> Array:
+	if rate > 0.0:
+		return [minf(ring + rate * delta, 1.0), HOLDS]
+	if hold > 0.0:
+		return [ring, hold - delta]
+	return [maxf(ring - delta / calm_seconds, 0.0), 0.0]
+
+
+## Whoever has half seen him comes to look where he was, and goes on after him while they can still see him. Returns who has just begun to.
+func _notice(of_guards: Array[Dictionary], at: Vector3) -> Array[Dictionary]:
+	var new: Array[Dictionary] = []
+	var none: Array[Dictionary] = []
 	for g in of_guards:
-		if g.state == "beat" and absf(g.at.y - at.y) < 1.0 and Vector2(g.at.x - at.x, g.at.z - at.z).length() < BESIDE:
-			_turn(g, at, delta * 0.45)
+		var after: bool = g.state in ["hear", "go", "look"] and g.get("what", "") == "glimpse"
+		if not after and g.state != "beat":
+			continue
+		if sight_of(at, none, [g] as Array[Dictionary]) <= 0.0:
+			continue
+		if after and g.state != "look":
+			g.to = at
+			continue
+		g.state = "hear"
+		g.t = 0.0 if not after else 0.5
+		g.to = at
+		g.what = "glimpse"
+		if not after:
+			new.append(g)
+	return new
 
 
 func _unseen(at: Vector3) -> bool:
@@ -575,7 +644,7 @@ func _behind_crate(from: Vector3, to: Vector3) -> bool:
 func _in_house(at: Vector3) -> int:
 	for i in (_spec.get("houses", []) as Array).size():
 		var h: Array = _spec.houses[i]
-		if SneakLevels.nook(h).has_point(Vector2(at.x, at.z)) and at.z < float(SneakLevels.TIER_Z[h[0]][0]) - 0.15:
+		if SneakLevels.nook(h).grow(0.05).has_point(Vector2(at.x, at.z)) and at.z < float(SneakLevels.TIER_Z[h[0]][0]) - 0.15:
 			return i
 	return -1
 
@@ -584,6 +653,8 @@ func _in_house(at: Vector3) -> int:
 func noise(at: Vector3, reach: float, of_lights: Array[Dictionary], of_guards: Array[Dictionary], what := "fart") -> int:
 	var heard := 0
 	for m: Dictionary in of_lights + of_guards:
+		if m.has("cone") and what != "bells" or m.state == "gone":
+			continue
 		# whoever stands outside the wash house hears anything made in it, however small
 		if (m.at as Vector3).distance_to(at) <= reach or (in_cell and _locked_in(at) and not of_guards.is_empty() and is_same(m, of_guards[0])):
 			m.state = "hear"
@@ -606,17 +677,31 @@ func _talk() -> void:
 		"idle":
 			_state = "playing"
 			_say("")
+			_begin(String(GameState.get_flag(BEGIN, "")))
 		"playing":
 			if not _busy:
 				_use()
 		"won":
 			carried_down = 0
-			alert = 0
+			glimpsed = 0
 			_time = 0.0
 			loot_got.clear()
 			_state = "playing"
 			_say("")
-			open_level(0, false)
+			open_level(0)
+			_begin(String(GameState.get_flag(BEGIN, "")))
+
+
+## Begins at "room:2" (the second one) or "cell:2" (just caught there), so a review item can go straight to it.
+func _begin(at: String) -> void:
+	if at == "":
+		return
+	open_level(clampi(int(at.get_slice(":", 1)) - 1, 0, _levels().size() - 1))
+	if at.begins_with("cell"):
+		_busy = true
+		_dark = 1.0
+		_carrier.visible = true
+		await _lock_in()
 
 
 func _press_event(event: InputEvent) -> void:
@@ -726,13 +811,19 @@ func _step(delta: float) -> void:
 	if on:
 		_touch_things()
 		var rate := 0.0 if _safe > 0.0 else sight_of(pip_at, lights, guards)
-		if rate > 0.0 and seen > 0.25:
-			_turn_to_him(guards, pip_at, delta)
-		seen = clampf(seen + (rate if rate > 0.0 else -1.0 / calm_seconds) * delta, 0.0, 1.0)
+		var ring := _ring_after(seen, _held_seen, rate, delta)
+		seen = ring[0]
+		_held_seen = ring[1]
+		if rate > 0.0 and seen >= GLIMPSE and not in_cell:
+			for g in _notice(guards, pip_at):
+				glimpsed += 1
+				_popup(GLIMPSE_WORDS[_rng.randi() % GLIMPSE_WORDS.size()], g.at + Vector3(0, 2.2, 0), WATCH.lightened(0.5), 1.4)
+				_music.sting("danger")
 		if seen >= 1.0:
 			_caught()
 		elif _spec.has("goal") and Vector2(pip_at.x - _spec.goal[0], pip_at.z - _spec.goal[1]).length() < 0.8:
 			_up()
+	_music.step()
 	_show(delta)
 
 
@@ -745,8 +836,10 @@ func _move_pip(delta: float, on: bool) -> void:
 	if on and not _aiming and (autopilot or _can_move()):   # the autopilot also presses Talk to get out of things
 		push = _bot(delta) if autopilot else Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var running := push.length() > 0.15
+	var speed := minf(push.length(), 1.0) * _pace_now() * (CREEP if _creeps() else 1.0) if running else 0.0
+	_loud = speed > QUIET
 	if running:
-		var step := push.limit_length(1.0) * _pace_now() * delta
+		var step := push.normalized() * speed * delta
 		if can_stand(pip_at.x + step.x, pip_at.z):
 			pip_at.x += step.x
 		if can_stand(pip_at.x, pip_at.z + step.y):
@@ -756,12 +849,16 @@ func _move_pip(delta: float, on: bool) -> void:
 	if _fart_time < (0.2 if running else 0.9):
 		pip_play("pip_fart", 1.3)
 	elif running:
-		pip_play("pip_creep" if push.length() < 0.6 else "pip_run", 0.6 if _charging else 1.1)
+		pip_play("pip_run" if _loud or _pace_now() * push.length() > QUIET and not _creeps() else "pip_creep", 0.6 if _charging else 1.1)
 	else:
 		pip_play("pip_idle")
 	var k := clampf(_held / float(FartMoves.INFO[FartMoves.Level.MEGA].hold), 0.0, 1.0) if _charging else 0.0
 	pip_tall = 1.0 - 0.14 * k
 	pip_lean = _rng.randf_range(-1, 1) * (0.015 + 0.05 * k) if _charging else 0.0
+
+
+func _creeps() -> bool:
+	return creeping if autopilot else Input.is_action_pressed("creep")
 
 
 func _can_move() -> bool:
@@ -822,14 +919,9 @@ func _fart_heard(how: FartMoves.Level) -> void:
 
 # --- The wash house -----------------------------------------------------------------------------------------------------------
 
-## Is being caught being locked up here? (The break-in still puts him back at the bank.)
-func _locks_up() -> bool:
-	return true
-
-
-## Which level he comes out of the wash house on, and whether where he'd be put down (true) or at its start.
-func _comes_out() -> Array:
-	return [maxi(level - 1, 0), level > 0]
+## What he is locked in.
+func _cell_spec() -> Dictionary:
+	return SneakLevels.CELL
 
 
 func _build_cell() -> void:
@@ -843,9 +935,15 @@ func _build_cell() -> void:
 	_box(_set, Vector3(room.size.x, 0.02, room.size.y), Vector3(room.get_center().x, 0.01, room.get_center().y), _lit(DECK[0].darkened(0.3)))
 	var wall := _lit(HOUSE.lightened(0.1))
 	var x := gap.position.x
+	var bars: bool = _spec.get("bars", false)
 	for r: Rect2 in [Rect2(x, room.position.y, 0.2, gap.position.y - room.position.y), Rect2(x, gap.end.y, 0.2, room.end.y - gap.end.y)]:
 		_solids.append(r)
-		_box(_set, Vector3(0.2, 1.5, r.size.y), Vector3(x + 0.1, 0.75, r.get_center().y), wall)
+		if not bars:
+			_box(_set, Vector3(0.2, 1.5, r.size.y), Vector3(x + 0.1, 0.75, r.get_center().y), wall)
+			continue
+		_box(_set, Vector3(0.12, 0.1, r.size.y), Vector3(x + 0.1, 1.5, r.get_center().y), _lit(IRON))
+		for k in floori(r.size.y / 0.3) + 1:
+			_box(_set, Vector3(0.07, 1.5, 0.07), Vector3(x + 0.1, 0.75, r.position.y + 0.05 + k * 0.3), _lit(IRON))
 	_box(_set, Vector3(room.size.x + 0.4, 2.2, 0.2), Vector3(room.get_center().x, 1.1, room.position.y - 0.1), wall)
 	_box(_set, Vector3(0.2, 1.5, room.size.y), Vector3(room.position.x - 0.1, 0.75, room.get_center().y), wall)
 	_box(_set, Vector3(room.size.x + 0.4, 0.3, 0.2), Vector3(room.get_center().x, 0.15, room.end.y + 0.1), wall)   # cut away, to see in
@@ -860,13 +958,35 @@ func _build_cell() -> void:
 		suds.height = 0.4
 		_part(_set, suds, Vector3(t[0], 0.7, t[1]), _lit(Color(0.92, 0.95, 1.0)))
 		_solids.append(Rect2(float(t[0]) - float(t[2]) * 0.4, float(t[1]) - float(t[2]) * 0.4, float(t[2]) * 0.8, float(t[2]) * 0.8))
-	_box(_set, Vector3(5.4, 0.04, 0.04), Vector3(-2.0, 1.95, -2.7), _lit(DARK))   # the line, and the smalls on it
-	for k in 5:
+	for c: Array in _spec.get("coal", []):
+		for k in 9:
+			var lump := SphereMesh.new()
+			lump.radius = float(c[2]) * (0.34 - 0.018 * k)
+			lump.height = lump.radius * 1.5
+			lump.radial_segments = 6
+			lump.rings = 2
+			var a := k * 2.4
+			_part(_set, lump, Vector3(c[0] + sin(a) * float(c[2]) * 0.045 * k, 0.12 + 0.07 * k, c[1] + cos(a) * float(c[2]) * 0.045 * k), _lit(Color(0.16, 0.16, 0.2).lightened(0.05 * (k % 3))))
+		_solids.append(Rect2(float(c[0]) - float(c[2]) * 0.4, float(c[1]) - float(c[2]) * 0.4, float(c[2]) * 0.8, float(c[2]) * 0.8))
+	if _spec.has("grate"):
+		_box(_set, Vector3(1.1, 0.02, 1.1), Vector3(_spec.grate[0], 0.03, _spec.grate[1]), _glow(DARK))
+		for k in 5:
+			_box(_set, Vector3(0.09, 0.06, 1.1), Vector3(_spec.grate[0] - 0.44 + k * 0.22, 0.05, _spec.grate[1]), _lit(IRON))
+		_part(_set, _ring_mesh(0.85, 0.07), Vector3(_spec.grate[0], 0.07, _spec.grate[1]), _glow(HID))
+	if not (_spec.tubs as Array).is_empty():   # the line, and the smalls on it
+		_box(_set, Vector3(5.4, 0.04, 0.04), Vector3(-2.0, 1.95, -2.7), _lit(DARK))
+	for k in 0 if (_spec.tubs as Array).is_empty() else 5:
 		_box(_set, Vector3(0.55, 0.5 + 0.15 * (k % 2), 0.03), Vector3(-4.0 + k, 1.65, -2.68), _lit([Color(0.9, 0.88, 0.82), Color(0.72, 0.5, 0.52), Color(0.55, 0.65, 0.75)][k % 3]))
 	_cell_door = Node3D.new()   # hinged at its far end
 	_set.add_child(_cell_door)
 	_cell_door.position = Vector3(x + 0.1, 0, gap.position.y)
-	_box(_cell_door, Vector3(0.12, 1.45, gap.size.y), Vector3(0, 0.73, gap.size.y * 0.5), _lit(Color(0.5, 0.36, 0.27)))
+	if bars:
+		for k in 6:
+			_box(_cell_door, Vector3(0.08, 1.45, 0.08), Vector3(0, 0.73, 0.05 + k * (gap.size.y - 0.1) / 5.0), _lit(IRON.lightened(0.2)))
+		for y: float in [0.3, 1.2]:
+			_box(_cell_door, Vector3(0.08, 0.1, gap.size.y), Vector3(0, y, gap.size.y * 0.5), _lit(IRON.lightened(0.2)))
+	else:
+		_box(_cell_door, Vector3(0.12, 1.45, gap.size.y), Vector3(0, 0.73, gap.size.y * 0.5), _lit(Color(0.5, 0.36, 0.27)))
 	_door_open = true
 	_cell_door.rotation.y = PI * 0.55
 	_part(_set, _ring_mesh(0.8, 0.14), _on_walk(_spec.goal) + Vector3(0, 0.06, 0), _glow(GOLD))
@@ -891,12 +1011,10 @@ func _swing_door(open: bool) -> void:
 
 
 ## Carried in through the door, put down, bowed to, and locked in. The one who does it is then the one who stands outside.
-func _lock_in(down: int, dropped: bool) -> void:
-	level = down
-	_after_cell = dropped
+func _lock_in() -> void:
 	in_cell = true
-	alert = mini(alert + 1, ALERT_MOST)
-	_open_spec(SneakLevels.CELL, true)
+	_open_spec(_cell_spec())
+	var easy := carried_down >= EASY_AFTER
 	var post: Dictionary = guards[0]
 	post.taken = true
 	(post.body as KitCreature).skin = _carrier.skin
@@ -914,7 +1032,8 @@ func _lock_in(down: int, dropped: bool) -> void:
 	_carrier.position = Vector3(there.x + 1.0, 0, 0)
 	_carrier.rotation.y = -PI / 2
 	_carrier.play_clip("bow", 1.4)
-	var says: String = LOCKED_WORDS[_rng.randi() % LOCKED_WORDS.size()]
+	var words: Array = EASY_WORDS if easy else LOCKED_WORDS
+	var says: String = words[_rng.randi() % words.size()]
 	_popup(says, there + Vector3(0.5, 2.7, 0), Color.WHITE, 2.4)
 	_voice.say("frog", says)
 	await get_tree().create_timer(1.0).timeout
@@ -922,14 +1041,21 @@ func _lock_in(down: int, dropped: bool) -> void:
 	_carrier.play_clip("walk", 1.6)
 	var tw := create_tween()
 	tw.tween_property(_carrier, "position", post.at, 1.1)
+	if easy:   # and off he goes
+		tw.tween_property(_carrier, "position", _on_walk(_spec.goal) + Vector3(0.6, 0, 0), 1.0)
+		tw.parallel().tween_property(_carrier, "scale", Vector3.ONE * 0.01, 0.3).set_delay(0.7)
 	await tw.finished
 	if _state == "leaving":
 		return
-	_swing_door(false)
 	_carrier.visible = false
+	_carrier.scale = Vector3.ONE
 	post.taken = false
-	post.state = "beat"
-	(post.body as Node3D).visible = true
+	if easy:
+		post.state = "gone"
+	else:
+		_swing_door(false)
+		post.state = "beat"
+		(post.body as Node3D).visible = true
 	_safe = 0.0
 	_here = 0.0
 	_busy = false
@@ -938,6 +1064,8 @@ func _lock_in(down: int, dropped: bool) -> void:
 ## A noise in there brings them to the door first; then it is open, and stays so till they've had their look and are back out.
 func _step_cell() -> void:
 	var g: Dictionary = guards[0]
+	if g.state == "gone":
+		return
 	if not _door_open:
 		if g.state == "hear" and _locked_in(g.to):
 			g.inner = g.to
@@ -949,6 +1077,7 @@ func _step_cell() -> void:
 			g.erase("inner")
 			g.state = "go"
 			g.way = route(g.at, g.to)
+			g.going = g.to
 	elif g.state == "beat" and g.at.x > float(_spec.step[0]):
 		if _locked_in(pip_at):
 			# Never shut on top of him: stood in the doorway, he is nudged back in first, or he could hold it open for good.
@@ -969,18 +1098,17 @@ func _heard(_count: int) -> void:
 # --- Up a level, and down one -------------------------------------------------------------------------------------------------
 
 func _up() -> void:
-	if in_cell:   # out, and back in by the back stairs
+	if in_cell:   # out, and back to where he was caught
 		_busy = true
 		_charging = false
 		await _fade(1.0)
 		if _state == "leaving":
 			return
-		open_level(level, _after_cell)
+		open_level(level)
 		_safe = 1.8
-		_popup("They'll be looking out for him now", pip_at + Vector3(0, 2.7, 0), GOLD, 2.6)
+		_popup("Where were we?", pip_at + Vector3(0, 2.7, 0), GOLD, 2.2)
 		_busy = false
 		return
-	alert = 0
 	for g in _loot:
 		if g.held:
 			loot_got["%d:%d" % [level, g.i]] = true
@@ -993,11 +1121,20 @@ func _up() -> void:
 		return
 	_busy = true
 	_charging = false
+	var ghost := glimpsed == _room_glimpsed
 	await _fade(1.0)
 	if _state == "leaving":
 		return
-	open_level(level + 1, false)
+	open_level(level + 1)
 	_busy = false
+	if ghost:
+		_praise()
+
+
+## He got through that room and nobody so much as said "Hm?".
+func _praise() -> void:
+	_popup(GHOST_WORDS[_rng.randi() % GHOST_WORDS.size()], pip_at + Vector3(0, 2.7, 0), GOLD, 2.4)
+	_music.sting("ghost")
 
 
 func _fade(to: float) -> void:
@@ -1006,12 +1143,13 @@ func _fade(to: float) -> void:
 	await tw.finished
 
 
-## Under somebody's arm, politely, to the wash house; he comes out of it one level down (the first level only has its own start).
+## Under somebody's arm, politely, to the wash house; he comes out of it where this level starts.
 func _caught() -> void:
 	_busy = true
 	_charging = false
 	_gauge.preview_cost = 0.0
 	carried_down += 1
+	_music.sting("caught")
 	Feel.vibrate(0.3 * rumble, 0.5 * rumble, 0.2)
 	_shockwave(pip_at + Vector3(0, 0.12, 0), WATCH, 2.0, 0.4)
 	var side := 1.0 if pip_at.x < 0.0 else -1.0
@@ -1037,40 +1175,14 @@ func _caught() -> void:
 	await _carry(pip_at.x - side * 0.4, pip_at.x - side * 0.4 + side * 4.0, pip_at.y, pip_at.z, true)
 	if _state == "leaving":
 		return
-	if _locks_up():
-		if in_cell:   # caught on the way out: back in, and no further down
-			await _lock_in(level, _after_cell)
-		else:
-			var out := _comes_out()
-			await _lock_in(out[0], out[1])
-		return
-	_put_down()
-	var there := pip_at
-	seen = 0.0
-	_safe = 60.0
-	await _carry(there.x - 3.2, there.x, there.y, there.z, false)
-	if _state == "leaving":
-		return
-	_under_arm = false
-	pip_at = there
-	pip_yaw = PI / 2
-	_carrier.play_clip("bow", 1.4)
-	_popup(DOWN_WORDS[_rng.randi() % DOWN_WORDS.size()], there + Vector3(0, 2.7, 0), Color.WHITE, 2.2)
-	_safe = 1.8
-	_busy = false
-	var tw := create_tween()
-	tw.tween_interval(1.4)
-	tw.tween_property(_carrier, "scale", Vector3.ONE * 0.01, 0.25)
-	tw.tween_callback(func() -> void:
-		_carrier.scale = Vector3.ONE
-		_carrier.visible = _busy)
+	await _lock_in()
 
 
 ## Whoever it is that has him: the nearest person on this walk, {} if a light found him with nobody by.
 func _catcher() -> Dictionary:
 	var best := {}
 	for g in guards:
-		if g.state != "out" and absf(g.at.y - pip_at.y) < 1.2 and (best.is_empty() or (g.at as Vector3).distance_to(pip_at) < (best.at as Vector3).distance_to(pip_at)):
+		if g.state not in ["out", "gone"] and absf(g.at.y - pip_at.y) < 1.2 and (best.is_empty() or (g.at as Vector3).distance_to(pip_at) < (best.at as Vector3).distance_to(pip_at)):
 			best = g
 	return best
 
@@ -1093,12 +1205,6 @@ func _come_over(who: Dictionary, to: Vector3) -> void:
 	await tw.finished
 	var look := pip_at - to
 	_carrier.rotation.y = atan2(look.x, look.z)
-
-
-## Opens the level he is carried down to, with him where he'll be put.
-func _put_down() -> void:
-	var down := maxi(level - 1, 0)
-	open_level(down, down < level)
 
 
 ## Walks him along x with Pip under the arm, fading out at the end or in at the start.
@@ -1137,7 +1243,7 @@ func _show(_delta: float) -> void:
 		_draw_cone(l)
 	for g in guards:
 		var body: KitCreature = g.body
-		var bent: float = 0.35 if g.state == "look" else 0.0
+		var bent: float = 0.35 if _blind(g) else 0.0
 		var moved := body.position.distance_to(g.at) > 0.002
 		body.position = g.at
 		body.rotation = Vector3(bent, g.yaw, 0)
@@ -1152,10 +1258,13 @@ func _show(_delta: float) -> void:
 		var fan: MeshInstance3D = g.fan
 		fan.position = g.at
 		fan.rotation.y = g.yaw
-		fan.visible = g.state not in ["look", "out"] and not g.get("taken", false)
+		fan.visible = not _blind(g) and g.state != "out" and not g.get("taken", false)
+		(g.mat as StandardMaterial3D).albedo_color = HUNTING if g.get("what", "") == "glimpse" and g.state != "beat" else WATCH
 	for x in _loot:
 		(x.node as Node3D).rotation.y = _clock * 2.0
 	_pip_ring.visible = not _under_arm
+	_step_ring.visible = _loud and not _busy and _state == "playing" and not in_cell
+	_step_ring.position = pip_at + Vector3(0, 0.1, 0)
 	pip.visible = _under_arm or _house_in < 0
 	for i in _doors.size():
 		_doors[i].visible = i == _house_in and not _under_arm
@@ -1171,7 +1280,7 @@ func _show(_delta: float) -> void:
 		var y := walk_y(_aim.x, _aim.y)
 		_aim_ring.position = Vector3(_aim.x, (pip_at.y if is_nan(y) else y) + 0.13, _aim.y)
 	var held := _loot.filter(func(g: Dictionary) -> bool: return g.held).size()
-	_label.text = "%s    Shiny: %d%s    Pebbles: %d    Caught: %d%s" % [_where(), loot_got.size(), " + %d" % held if held > 0 else "", pebbles, carried_down, "    (they're on the lookout)" if alert > 0 else ""]
+	_label.text = "%s    Shiny: %d%s    Pebbles: %d    Caught: %d" % [_where(), loot_got.size(), " + %d" % held if held > 0 else "", pebbles, carried_down]
 
 
 func _clip_for(g: Dictionary, moved: bool) -> String:
@@ -1180,7 +1289,7 @@ func _clip_for(g: Dictionary, moved: bool) -> String:
 
 func _where() -> String:
 	if in_cell:
-		return "The wash house"
+		return _spec.name
 	return "Level %d of %d" % [level + 1, _levels().size()]
 
 
@@ -1213,9 +1322,13 @@ func _words() -> String:
 		"playing":
 			return _spec.hint if _here < 12.0 else ""
 		"won":
-			return "%d:%02d, caught %s, %d of %d shiny things.\n(In the real thing it's every letter Spawnbury ever sent him, kept in order.)\n%s: again%s" \
-					% [int(_time) / 60, int(_time) % 60, "once" if carried_down == 1 else _count(carried_down, "time"), loot_got.size(), _all_loot(), _button(&"talk"), _leave_words()]
+			return "%d:%02d, caught %s, half seen %s, %d of %d shiny things.\n(In the real thing it's every letter Spawnbury ever sent him, kept in order.)\n%s: again%s" \
+					% [int(_time) / 60, int(_time) % 60, "once" if carried_down == 1 else _count(carried_down, "time"), _times_seen(), loot_got.size(), _all_loot(), _button(&"talk"), _leave_words()]
 	return ""
+
+
+func _times_seen() -> String:
+	return "never" if glimpsed == 0 else "once" if glimpsed == 1 else _count(glimpsed, "time")
 
 
 func _all_loot() -> int:
@@ -1226,8 +1339,12 @@ func _all_loot() -> int:
 
 
 func _card(move: String) -> String:
-	return "A rough grey test: is sneaking fun? Get to the gold ring at the top of each level.\nMove with %s. Hold %s and let go to fart: everyone goes to look where it was.\nDoorways hide you. Get caught and you're locked in the wash house, a level down.\n%s: whistle, and the nearest one comes. Hold %s, aim, let go: throw a pebble.\nThe green shiny things are extra. You drop them if you're caught.\n%s: start%s" \
-			% [move, _button(&"fart"), _button(WHISTLE), _button(PEBBLE), _button(&"talk"), _leave_words()]
+	return "A rough grey test: is sneaking fun? Get to the gold ring at the top of each level.\nMove with %s. Running is heard: %s to creep. Doorways hide you.\nHold %s and let go to fart: everybody goes to look where it was.\n%s: whistle, and the nearest one comes. Hold %s, aim, let go: throw a pebble.\nIf they half see you, they come looking. So don't be there.\n%s: start%s" \
+			% [move, _how_to_creep(), _button(&"fart"), _button(WHISTLE), _button(PEBBLE), _button(&"talk"), _leave_words()]
+
+
+func _how_to_creep() -> String:
+	return "push the stick half way" if _pad else "hold C"
 
 
 func _draw_hud() -> void:
@@ -1249,7 +1366,8 @@ func _draw_hud() -> void:
 			_hud.draw_arc(at, 44.0, -PI / 2, -PI / 2 + TAU * k, 32, FartMoves.colour(how), 8.0)
 		for m: Dictionary in lights + guards:
 			if m.state in ["hear", "go"]:
-				_draw_words("?", on_screen(m.at + Vector3(0, 2.0, 0)), 54, GOLD)
+				var him: bool = m.what == "glimpse"
+				_draw_words("!" if him else "?", on_screen(m.at + Vector3(0, 2.0, 0)), 54, HUNTING if him else GOLD)
 	if _dark > 0.0:
 		_hud.draw_rect(Rect2(-200, -200, SIZE.x + 400, SIZE.y + 400), Color(0.03, 0.04, 0.07, _dark))
 
@@ -1258,18 +1376,6 @@ func _draw_hud() -> void:
 
 func _stops() -> Array:
 	return _spec.bot
-
-
-## The first of the bot's stops after the one nearest `p`.
-func _bot_from(p: Array) -> int:
-	var best := 0
-	var gap := INF
-	for i in _stops().size():
-		var b: Array = _stops()[i]
-		if b[0] is float and Vector2(b[0] - p[0], b[1] - p[1]).length() < gap:
-			gap = Vector2(b[0] - p[0], b[1] - p[1]).length()
-			best = i
-	return best
 
 
 ## Waits somewhere safe until a dash to the next safe place would work, then makes it.
@@ -1283,7 +1389,7 @@ func _bot(delta: float) -> Vector2:
 		if d.length() < 0.16:
 			_bot_path.remove_at(0)
 			return Vector2.ZERO if _bot_path.is_empty() else _bot(delta)
-		return d.normalized() * minf(1.0, d.length() / (pip_speed * delta))
+		return d.normalized() * minf(1.0, d.length() / (pip_speed * (CREEP if creeping else 1.0) * delta))
 	_bot_wait -= delta
 	if _bot_wait > 0.0 or _bot_i >= _stops().size():
 		return Vector2.ZERO
@@ -1307,9 +1413,8 @@ func _bot(delta: float) -> Vector2:
 			"wait":
 				_bot_wait = stop[1]
 		return Vector2.ZERO
-	var to := Vector3(stop[-2], 0, stop[-1])
-	var path := route(pip_at, to)
-	if dash_works(path):
+	var path := _way_to(stop)
+	if _can_dash(path):
 		_bot_path = path
 		_bot_i += 1
 	else:
@@ -1317,8 +1422,30 @@ func _bot(delta: float) -> Vector2:
 	return Vector2.ZERO
 
 
-## Runs copies of everybody ahead while he goes along `path`: would he get there, the ring no fuller than `most`?
-func dash_works(path: PackedVector2Array, most := 0.66) -> bool:
+## The way to a stop: [x, z], or [x, z, x, z] to go round by the first.
+func _way_to(stop: Array) -> PackedVector2Array:
+	var to := Vector3(stop[-2], 0, stop[-1])
+	if stop.size() < 4:
+		return route(pip_at, to)
+	var via := Vector3(stop[0], 0, stop[1])
+	var path := route(pip_at, via)
+	path.append_array(route(via, to))
+	return path
+
+
+## Would `path` work, running or else creeping (which `creeping` then says), with a little to spare?
+func _can_dash(path: PackedVector2Array) -> bool:
+	for quietly: bool in [false, true]:
+		creeping = quietly
+		if dash_works(path, GLIMPSE * 0.6) and dash_works(path, GLIMPSE * 0.6, 1.04):
+			return true
+	return false
+
+
+## Runs copies of everybody ahead while he goes along `path`: would he get there, the ring never as full as `most`?
+## As it stands that is without anybody so much as half seeing him. `share` is how much of his speed he keeps up,
+## `stay` how long he stands there.
+func dash_works(path: PackedVector2Array, most := GLIMPSE * 0.9, share := 0.95, stay := 0.4) -> bool:
 	var ls: Array[Dictionary] = []
 	var gs: Array[Dictionary] = []
 	for l in lights:
@@ -1328,14 +1455,17 @@ func dash_works(path: PackedVector2Array, most := 0.66) -> bool:
 		copy.way = (g.way as PackedVector2Array).duplicate()
 		gs.append(copy)
 	var at := Vector2(pip_at.x, pip_at.z)
-	var ring := seen
+	var ring := [seen, _held_seen]
 	var way := path.duplicate()
+	var speed := _pace_now() * (CREEP if creeping else 1.0)
+	var was_loud := _loud
 	var extra := 0.0
 	const STEP := 0.05
-	while not way.is_empty() or extra < 0.4:
+	while not way.is_empty() or extra < stay:
 		if way.is_empty():
 			extra += STEP
-		var left := _pace_now() * STEP * 0.95
+		var left := speed * STEP * share
+		_loud = speed > QUIET and not way.is_empty()
 		while left > 0.0 and not way.is_empty():
 			var gap := at.distance_to(way[0])
 			at = at.move_toward(way[0], left)
@@ -1348,11 +1478,13 @@ func dash_works(path: PackedVector2Array, most := 0.66) -> bool:
 			_tick_guard(g, STEP)
 		var y := walk_y(at.x, at.y)
 		var rate := sight_of(Vector3(at.x, y, at.y), ls, gs)
-		if rate > 0.0 and ring > 0.25:
-			_turn_to_him(gs, Vector3(at.x, y, at.y), STEP)
-		ring = clampf(ring + (rate if rate > 0.0 else -1.0 / calm_seconds) * STEP, 0.0, 1.0)
-		if ring >= most:
+		ring = _ring_after(ring[0], ring[1], rate, STEP)
+		if ring[0] >= most:
+			_loud = was_loud
 			return false
+		if rate > 0.0 and ring[0] >= GLIMPSE:
+			_notice(gs, Vector3(at.x, y, at.y))
+	_loud = was_loud
 	return true
 
 
@@ -1364,11 +1496,16 @@ func _shots(dir: String) -> void:
 	await _snap(dir, "card")
 	_talk()
 	for n in SneakLevels.LEVELS.size():
-		open_level(n, false)
+		open_level(n)
 		await get_tree().create_timer(1.5).timeout
 		_safe = 5.0
 		await _snap(dir, "level_%d" % (n + 1))
-	open_level(1, false)
+	open_level(0)
+	Input.action_press(&"move_right")
+	await get_tree().create_timer(0.4).timeout
+	await _snap(dir, "running")
+	Input.action_release(&"move_right")
+	open_level(1)
 	pip_at = _on_walk([-7.5, 6.2])
 	_heard(noise(pip_at, 10.5, lights, guards))
 	_burst(pip_at, GOLD)
@@ -1377,7 +1514,7 @@ func _shots(dir: String) -> void:
 	pip_at = _on_walk([-5.5, 3.6])
 	await get_tree().create_timer(2.8).timeout
 	await _snap(dir, "hidden")
-	open_level(1, false)
+	open_level(1)
 	_safe = 0.0
 	pip_at = guards[0].at + Vector3(-3.0, 0, 0)
 	await get_tree().create_timer(0.35).timeout

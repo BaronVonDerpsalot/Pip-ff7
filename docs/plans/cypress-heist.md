@@ -58,8 +58,8 @@ so there is never a fourth meter to watch.
   them. Being caught costs a room, not the run.
 
 ## The study
-Croaksworth is practising for tonight and it's going badly, because a waltz needs two. A maid will do. He counts, Pip steps where he
-says, and on every third beat Pip may lead, one step at a time, toward the desk. The letters can only be lifted while Croaksworth's back is
+Croaksworth is practising for tonight and it's going badly, because a waltz needs two. A maid will do. He shows Pip how
+first. Then it is one step a bar: one of his, which Pip follows, and two of Pip's, which lead him toward the desk. The letters can only be lifted while Croaksworth's back is
 to them. He talks all the way through, never about what he's thinking about. Toes trodden on fill the ring.
 
 They are every letter Spawnbury ever sent him, worn soft from rereading. Pip puts them back and tells her only that they're safe. That
