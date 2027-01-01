@@ -1,0 +1,30 @@
+{
+	"no": 366,
+	"who": "me",
+	"stop": "wilds",
+	"new": true,
+	"title": "Swamp Wood: the last camp, and a horse",
+	"look": [
+		"Make camp. Watch the trees behind Pip, then the lamps. Does the horse land?",
+		"It's the last stop before the old one. Does it put you in the mood for him?"
+	],
+	"hint": "new: only the first time he rests here, after an earlier camp",
+	"card": "THE-444",
+	"added": "2027-01-01",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			443,
+			634
+		],
+		"heading": -0.785,
+		"flags": {
+			"wood_free": false,
+			"wood_camp1": true,
+			"wood_camp2": false
+		}
+	},
+	"pr": 1132
+}

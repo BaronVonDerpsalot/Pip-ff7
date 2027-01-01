@@ -23,3 +23,27 @@ Pip [happy]: Did you see me lift it?
 Firefly: No. I was looking at the other one. That was the whole idea.
 Pip: It was REALLY good.
 Firefly: I heard it, Pip.
+
+== wood_camp1
+# The first time he makes camp (wood_camp.gd). She has come down on to the log and let her light go low. Lamps among the trees.
+Firefly: I have to put my light down for a minute.
+Pip [worried]: Is it broken?
+Firefly: It's tired. A fart keeps me going. A sit by a fire puts me right.
+# They have come to the edge of the trees.
+Pip [worried]: They're all looking at us.
+Firefly: They won't come near a fire.
+Pip [happy]: I'll keep watch. You have a rest.
+# He lies down, shuts his eyes and puts his leaf up.
+Firefly: Your eyes are shut, Pip.
+Pip: I'm doing it with my ears.
+
+== wood_camp2
+# The last fire before the old one. There are more lamps, and nearer.
+Pip [worried]: There's LOADS of them.
+Firefly: Seven. They still won't come near a fire.
+Pip: Are you scared?
+Firefly: A bit.
+Pip: Do you want to see a horse?
+# He puts his arms up in front of the fire. Behind him it is as tall as the trees, with ears. All the lamps back away.
+Pip [surprised]: They don't like horses!
+Firefly: I've never seen them go backwards before.

@@ -56,6 +56,8 @@ const STUMP_NEEDED := 3
 const NOTE_AT := Vector2(499, 661.5)   ## what somebody left on the way in to the posts
 const NOTE := "A note: \"Their lamps will light the posts, mine won't. I turned my back, let one creep right up to a post, then looked at it. Up it went. There are three posts.\""
 const STUMP_NOTE := "Scratched on the stump: \"Two lamps are held. Go the way of the one that swings. Three times running.\""
+## The camps, and the way from each fire to the trees that Pip sits with his back to.
+const CAMPS := {"camp1": Vector2(-9, 13), "camp2": Vector2(11, 13)}
 const PRIZE_AT := Vector2(420, 590)
 const CHEST_AT := Vector2(505, 588)
 ## Who lives where: room -> where each stands. The old one is on its own.
@@ -97,6 +99,7 @@ var _open_at := PackedFloat32Array()   ## per cell, metres inside open ground (n
 var _nx := 0
 var _gates := {}             ## id -> {node, shape, open, up (0 shut, 1 out of the way), side (which side of it he is)}
 var teacher: LampCarrier     ## never fights until the first heavy root is up: it only makes him let go
+var camps := {}              ## id -> WoodCamp
 var heaving := ""            ## the gate he has his hands under
 var _post_flames: Array[Node3D] = []
 var _stump_lamps: Array[Node3D] = []
@@ -510,22 +513,12 @@ func _furnish() -> void:
 	var seen := LampCarrier.glow(LampCarrier.LAMPLIGHTER, 1.4)
 	seen.position.y = 0.9
 	note.add_child(seen)
-	# the camps: a ring of stones and a little fire
-	for camp: String in ["camp1", "camp2"]:
-		var r: Vector3 = ROOMS[camp]
-		var at := _spot(Vector2(r.x, r.y))
-		for i in 7:
-			_part(at, _rod(0.22, 0.3, 5), _flat(Color(0.5, 0.5, 0.48)), Vector3(cos(TAU * i / 7.0) * 0.8, 0.12, sin(TAU * i / 7.0) * 0.8))
-		_part(at, _rod(0.3, 0.6, 5), _flat(Color(1.0, 0.55, 0.15), true), Vector3(0, 0.3, 0))
-		var halo := LampCarrier.glow(Color(1.0, 0.6, 0.25), 4.0)
-		halo.position.y = 0.6
-		at.add_child(halo)
-		var light := OmniLight3D.new()
-		light.position.y = 1.4
-		light.light_color = Color(1.0, 0.65, 0.35)
-		light.omni_range = 11.0
-		light.light_energy = 1.6
-		at.add_child(light)
+	for id: String in CAMPS:
+		var r: Vector3 = ROOMS[id]
+		var camp := WoodCamp.new(self, CAMPS[id])
+		camp.position = ground_at(Vector2(r.x, r.y))
+		add_child(camp)
+		camps[id] = camp
 	# the hidden chest, and the prize
 	_chest = _spot(CHEST_AT)
 	var lid := BoxMesh.new()
@@ -735,7 +728,8 @@ func her_reach() -> float:
 
 func _process(delta: float) -> void:
 	_t += delta
-	var about: bool = host.pip != null and not host.held and host.can_process()
+	var resting := _resting()
+	var about: bool = host.pip != null and (not host.held or resting != null) and host.can_process()
 	var deep := -1.0   # metres inside the wood's square
 	if about:
 		var p := _pip()
@@ -752,7 +746,7 @@ func _process(delta: float) -> void:
 			l.visible = false
 		return
 	host._cam_help.looked()   # it mustn't swing round by itself while he is trying to turn his back
-	var mid: Vector3 = host.cam.global_transform.affine_inverse() * (host.pip.look.global_position + Vector3.UP * 0.6)
+	var mid: Vector3 = get_viewport().get_camera_3d().global_transform.affine_inverse() * (host.pip.look.global_position + Vector3.UP * 0.6)
 	for m in _paints:
 		m.set_shader_parameter("clear", mid)
 	for card in _mist:
@@ -767,6 +761,9 @@ func _process(delta: float) -> void:
 func _her_lamp_tick(delta: float) -> void:
 	var her: Firefly3D = host.firefly
 	if her == null:
+		return
+	if _resting() != null:   # the fire has the shadows, and she has put hers down
+		her_lamp.rest()
 		return
 	var dark := _dark if TownEffects.on["wood_firefly"] and her.visible else 0.0
 	var at := to_local(her.global_position)
@@ -799,6 +796,9 @@ func _light_nearest() -> void:
 
 ## Where Firefly should be, in the wild's own metres, and Vector3.INF for where she always is (wilds.gd).
 func her_place() -> Vector3:
+	var resting := _resting()
+	if resting != null:
+		return resting.her_at
 	if not inside or sent == Vector2.INF:
 		return Vector3.INF
 	return ground_at(sent) + Vector3.UP * 1.3
@@ -1157,7 +1157,7 @@ func talk_offer() -> Dictionary:
 	for camp: String in ["camp1", "camp2"]:
 		var r: Vector3 = ROOMS[camp]
 		if pip.distance_to(Vector2(r.x, r.y)) < 3.5:
-			return {"id": "camp", "words": "make camp"}
+			return {"id": "camp", "words": "make camp", "camp": camp}
 	if pip.distance_to(NOTE_AT) < 2.2:
 		return {"id": "note", "words": "read the note"}
 	if pip.distance_to(Vector2(ROOMS["stump"].x, ROOMS["stump"].y)) < 3.0 and not GameState.get_flag("wood_stump"):
@@ -1186,7 +1186,7 @@ func use() -> void:
 	if _busy:
 		return
 	match talk_offer()["id"]:
-		"camp": _camp()
+		"camp": _camp(talk_offer()["camp"])
 		"note": _read(NOTE)
 		"scratches": _read(STUMP_NOTE)
 		"heave": _heave(talk_offer()["gate"])
@@ -1231,20 +1231,54 @@ func _read(words: String) -> void:
 	host._said_t = 10.0
 
 
-func _camp() -> void:
+## The camp a scene is playing at, if any.
+func _resting() -> WoodCamp:
+	for camp: WoodCamp in camps.values():
+		if camp.playing:
+			return camp
+	return null
+
+
+## Which scene is due: the first rest says what a camp is for, a later one at the last camp has the horse. After that, and once they
+## are all free, nobody says anything.
+func _camp_scene(id: String) -> String:
+	if GameState.get_flag("wood_free"):
+		return ""
+	if not GameState.get_flag("wood_camp1"):
+		return "wood_camp1"
+	return "wood_camp2" if id == "camp2" and not GameState.get_flag("wood_camp2") else ""
+
+
+func _camp(id: String) -> void:
 	_busy = true
-	host.still_for = 2.0
 	sent = Vector2.INF
+	var what := _camp_scene(id)
+	host.still_for = 2.0
 	await _blink()
+	if not is_inside_tree():
+		return
+	if not quick:
+		host.held = true
+		await (camps[id] as WoodCamp).rest(what)
+		if not is_inside_tree():
+			return
+		host.held = false
+		host.still_for = 0.6
 	strength = 1.0
+	her_lamp.ate()
 	for flag in ["battle_hp", "battle_fp", "battle_light"]:
 		GameState.flags.erase(flag)
 	for c in carriers:
 		c.down = 0.0
 		c.at = c.home
 		c.position = ground_at(c.at)
+	if what != "":
+		GameState.set_flag(what)
 	_save()
-	host.say("Firefly rests. Pip pretends he wasn't worried.")
+	if what == "wood_camp1":
+		_read("Firefly is bright again, and Pip's bruises have gone. A camp does both, as often as he likes.")
+	else:
+		host.say("Firefly is bright again.")
 	await _blink(true)
 	_busy = false
 

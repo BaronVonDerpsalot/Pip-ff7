@@ -51,6 +51,7 @@ Claude's placeholders, for him to overrule: a touch is a fight and winning only 
 - **The heavy root,** after the first camp. Heaving it takes 6 s and both hands, and a lamp comes up behind him, faster while he lifts. It never fights there, it only makes him let go. Sent at a lamp, she now goes right up to it, and holds it while he lifts. A fart on the lamp first buys 25 s, which also works. A second heavy root on the way out of the bog asks for it again with nobody explaining.
 Feeding her isn't forced: the words that say she is fading now say that a fart beside her helps.
 Not built: Firefly being carried off in a jar, the moon, the secret false way out, and a lamplighter following him home.
+- **The camps are scenes** (2027-01-01, asked for in the review of item 336; the words are drafts). The first rest says what a camp does, and Pip keeps watch with his ears. At the last camp he makes a shadow horse for Firefly, and the lamps back away from it. The shadow is the user's idea ("Reckon pip could do some shadow puppets"). Every other rest is about five seconds, with no words.
 
 ## The Salt Flats: four wrecks, each further out
 The sea fills the channels behind him first, so the danger is the way back. Caught, he washes up at the nearest district without whatever he had just found.
