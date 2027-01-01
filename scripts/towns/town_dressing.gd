@@ -46,7 +46,10 @@ var start_says := "The way out"      ## on the post at the road he first came by
 var benches: Array[Vector3] = []   ## the seats at the tops of the climbs
 
 
-## `more`: {"lap": the ids of the streets a race would use, "keep": Vector3s (x, z, radius) to leave empty}.
+var _swamp := true                   ## cypresses, lilies and mist
+var _woods := 1.0
+
+## `more`: {"lap": the ids of the streets a race would use, "keep": Vector3s (x, z, radius) to leave empty, "swamp": false for a place by the open sea, "woods": how thick its oaks grow, against The Divide's}.
 func _init(town: TownGround, kit: PlankHouses, more := {}) -> void:
 	ground = town
 	houses = kit
@@ -61,6 +64,8 @@ func _init(town: TownGround, kit: PlankHouses, more := {}) -> void:
 	for id: String in more.get("broad", []):
 		_broad.append(ground.way(id))
 	_find_lap(more.get("lap", []))
+	_swamp = more.get("swamp", true)
+	_woods = more.get("woods", 1.0)
 	_rustle.stream = preload("res://assets/audio/pokes/rustle.ogg")
 	_rustle.unit_size = 5.0
 	add_child(_rustle)
@@ -73,8 +78,9 @@ func _init(town: TownGround, kit: PlankHouses, more := {}) -> void:
 	_washing()
 	_jar_strings()
 	_poles()
-	_lilies()
-	_mist()
+	if _swamp:
+		_lilies()
+		_mist()
 	_landscape()
 	_show(_ropes.built(), houses.paint("grey"), 70.0)
 
@@ -216,9 +222,9 @@ func _trees() -> void:
 			var wet := ground.water_before(p)
 			var thick := _thick.get_noise_2dv(p)
 			if wet > -1.6 and wet < 2.4:
-				if chance < 0.55 + thick and _apart(p, 9.5) and _free(p, 2.2, 1.4):
+				if _swamp and chance < 0.55 + thick and _apart(p, 9.5) and _free(p, 2.2, 1.4):
 					_tree(CYPRESSES[_rng.randi() % 3], p, _rng.randf_range(0.82, 1.2), 1.5)
-			elif wet < -4.0 and chance < 0.42 + thick * 1.2 and _apart(p, 10.5) and _free(p, 2.6, 1.2):
+			elif wet < -4.0 and chance < (0.42 + thick * 1.2) * _woods and _apart(p, 10.5) and _free(p, 2.6, 1.2):
 				_tree(OAKS[_rng.randi() % 2], p, _rng.randf_range(0.85, 1.2), 1.1)
 	# past the map's edge, where nobody walks, the swamp closes in
 	var m := float(TownGround.MARGIN)

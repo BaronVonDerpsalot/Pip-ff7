@@ -191,7 +191,7 @@ func _grow(key: Vector2i, thick: float, ways: Array[Dictionary], houses: Array[P
 			continue
 		if reeds and chance > (0.3 + 0.7 * smoothstep(-0.1, 0.1, _patches.get_noise_2dv(p * 1.7))) * minf(1.0, 4.5 / thick):   # a bank of reeds is thick enough
 			continue
-		if ground.gravel_at(p) > -0.35 + chance * 0.5 or ground.bare(p) or ground.space_at(p) >= 0 or _built(p, ways, houses):
+		if ground.gravel_at(p) > -0.35 + chance * 0.5 or ground.beach(p) > -0.6 - chance or ground.bare(p) or ground.space_at(p) >= 0 or _built(p, ways, houses):
 			continue
 		var big := rng.randf_range(1.5, 2.4) if reeds else rng.randf_range(0.7, 1.2)
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(minf(big, 1.2), big, minf(big, 1.2)))

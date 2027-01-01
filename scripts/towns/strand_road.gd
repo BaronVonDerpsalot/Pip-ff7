@@ -79,6 +79,9 @@ func _plots_seen() -> bool:
 
 ## A clearing's floor goes from grass at its edge to bare earth inside, so it needs corners inside as well.
 func _dress_space(mi: MeshInstance3D, s: Dictionary) -> void:
+	if not _earth().has(String(s["name"])):   # a district made from this script has squares of boards too
+		super(mi, s)
+		return
 	mi.mesh = ground.trodden(s)
 	mi.material_override = _paint_ground
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

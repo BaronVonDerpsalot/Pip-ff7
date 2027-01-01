@@ -1,18 +1,21 @@
 extends "res://scripts/towns/strand_road.gd"
-## Spawnbury's Strand in plain grey, to walk round before anything is dressed (docs/recipes/town-map.md, "A beach"). A long beach under one row of
-## houses, a barge that cuts it in two, and a headland with a cove behind it. Its shape is tools/town_map/maps/strand.json, and nothing here but the
-## barge knows a place by number. Talk turns the tide, until the tide has a mind of its own.
+## Spawnbury's Strand, Tidesend's second district (docs/plans/strand-story.md, docs/recipes/town-map.md, "A beach"): a long beach under one row of houses in a seaside
+## style of their own, a party barge that cuts it in two, and a headland with a cove behind it. Its shape is tools/town_map/maps/strand.json.
 ##   godot --headless --fixed-fps 60 --path . res://scenes/grey/strand.tscn -- --check       PASS or FAIL; =low, mid, high, sea or land for a part of it
 ##   ... --fixed-fps 60 ... -- --shot=<dir>                                                      pictures (needs a display)
 
 const TURN := 20.0           ## seconds from one tide to the next: the edge of the sea comes up the sand slower than he walks
 const BARGE := "The beached barge"
-const DECK := 3.0            ## metres its deck stands over the sand under its middle
 const OFF := 0.36            ## a side of the pier no higher than this over the sand has no rail
 const TIDE_SAYS := {"low": "The tide goes out, and leaves things behind.", "mid": "Middle tide. The barge cuts the beach in two.", "high": "The tide comes in. There's only the top of the beach left."}
 
-var barge: Node3D
-var _plank: PackedVector3Array   ## up the barge's gangplank and along its deck, for --check
+## Bathing huts, parasols and the rest: [model, where, how tall, turned by, how wide a thing to walk into].
+const ON_SAND: Array[Array] = [
+	["hut", Vector2(108, 122), 3.3, 0.15, 2.0], ["hut", Vector2(112.5, 121.6), 3.3, -0.05, 2.0], ["hut", Vector2(117, 121.8), 3.3, 0.1, 2.0], ["hut", Vector2(196, 117), 3.3, -0.2, 2.0], ["hut", Vector2(200.5, 116), 3.3, -0.1, 2.0],
+	["parasol", Vector2(100, 128), 2.7, 0.0, 0.3], ["parasol", Vector2(124, 130), 2.7, 0.7, 0.3], ["parasol", Vector2(188, 128), 2.7, 1.3, 0.3], ["parasol", Vector2(214, 130), 2.7, 2.0, 0.3], ["parasol", Vector2(238, 131), 2.7, 2.6, 0.3], ["parasol", Vector2(328, 100), 2.7, 0.4, 0.3],
+	["castle", Vector2(128, 133), 1.5, 2.9, 1.5], ["castle", Vector2(222, 133), 1.9, 0.2, 1.8], ["swan", Vector2(189.5, 99.5), 2.1, -0.5, 1.4]]
+
+var barge: StrandBarge
 
 
 func _map_id() -> String:
@@ -20,7 +23,7 @@ func _map_id() -> String:
 
 
 func _called() -> String:
-	return "Spawnbury's Strand, drawn plain"
+	return "Spawnbury's Strand"
 
 
 func _town() -> TownGround:
@@ -31,25 +34,24 @@ func _town() -> TownGround:
 	return g
 
 
-# Plain until it is dressed: take these four out, and _stand_houses, and it wears Tidesend's look.
 func _earth() -> Array[String]:
-	return []
+	return ["The Duchess's kart yard"]
 
 
-func _housed() -> void:
-	pass
+func _house_folder() -> String:
+	return "res://assets/houses/strand/"
 
 
-func _land_mesh() -> ArrayMesh:
-	return ground.ground_mesh()
+## Nothing of the swamp's out here: no cypresses, lilies or mist.
+func _dressing_rules() -> Dictionary:
+	var keep: Array[Vector3] = [Vector3(168, 120, 9.0)]
+	for t in ON_SAND:
+		keep.append(Vector3(t[1].x, t[1].y, 2.5))
+	return {"swamp": false, "woods": 0.3, "keep": keep}
 
 
-func _dress_land(_mi: MeshInstance3D) -> void:
-	_paint_ground = ShaderMaterial.new()   # nothing wears it
-
-
-func _dress_space(_mi: MeshInstance3D, _s: Dictionary) -> void:
-	pass
+func _scatter() -> Dictionary:
+	return {"boulders": 5.0, "stones": 10.0, "bushes": 16.0, "gorse": 26.0, "scrub": 40.0, "flowers": 16.0, "driftwood": 6.0}
 
 
 func _hill_stop() -> float:
@@ -57,11 +59,14 @@ func _hill_stop() -> float:
 
 
 func _stand_houses() -> PlankHouses:
-	var plots := ground.houses
-	ground.houses = []   # they stay plain boxes
-	var kit := PlankHouses.new(ground, PlankHouses.KIT, {"blocks": 0, "lamps": false, "boats": false})
-	ground.houses = plots
+	var hull: Dictionary = ground.houses.filter(func(h: Dictionary) -> bool: return h["name"] == BARGE)[0]
+	hull["block"] = "barge"   # no house is to be built on it
+	var kit := PlankHouses.new(ground, _house_folder(), {"tide_mark": TIDE_MARK, "blocks": 0, "boats": false})
 	_boards = PlankWays.new(ground, kit.rows)
+	for t in ON_SAND:
+		ground._add_house(t[1], t[4], t[4], t[3], t[2] * 0.8, "")
+	dressing = TownDressing.new(ground, kit, _dressing_rules())
+	_strew(kit)
 	return kit
 
 
@@ -73,10 +78,20 @@ func _raise() -> void:
 	_build_dig_spots()
 
 
+func _housed() -> void:
+	super()
+	for t in ON_SAND:
+		var thing := BeachThings.make(t[0], t[2])
+		thing.position = Vector3(t[1].x, ground.height(t[1]), t[1].y)
+		thing.rotation.y = t[3]
+		add_child(thing)
+
+
 ## The pier has rails he can't walk through. Its first stretch is open, where the sand is no more than a step down; then its sides are boarded to
 ## the ground, until there is room to walk under it.
-func _dress_way(_mi: MeshInstance3D, w: Dictionary) -> void:
+func _dress_way(mi: MeshInstance3D, w: Dictionary) -> void:
 	if w["kind"] != "bridge" or float(w["up"]) > 0.0:
+		super(mi, w)
 		return
 	var skirt := PackedVector3Array()
 	var line: PackedVector2Array = w["line"]
@@ -96,14 +111,7 @@ func _dress_way(_mi: MeshInstance3D, w: Dictionary) -> void:
 					var b1 := Vector3(b.x, top, b.y)
 					var down := Vector3.DOWN * (drop + 0.4)
 					skirt.append_array([a1 + down, b1 + down, b1, a1 + down, b1, a1])
-	var mi := MeshInstance3D.new()
-	mi.mesh = _boards.rails(w)
-	add_child(mi)
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color(0.45, 0.36, 0.30)
-	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mi.material_override = paint
-	_fence(_boards.rail_walls(w))
+	super(mi, w)   # its boards and rails, now that the gaps are known
 	if not skirt.is_empty():
 		var boards := SurfaceTool.new()
 		boards.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -112,68 +120,20 @@ func _dress_way(_mi: MeshInstance3D, w: Dictionary) -> void:
 		boards.generate_normals()
 		var sides := MeshInstance3D.new()
 		sides.mesh = boards.commit()
-		sides.material_override = paint
+		sides.material_override = BeachThings.shade(StrandBarge.WOOD)
 		add_child(sides)
 		_fence(skirt)
 
 
 # --- What stands on the sand ------------------------------------------------------------------------------------------------------------
 
-## A hull he can climb by its gangplank, sunk a little to one side, with a rail all round its deck.
 func _build_barge() -> void:
 	for h in ground.houses:
-		if h["name"] != BARGE:
-			continue
-		var c: Vector2 = h["c"]
-		var wide: float = h["w"]
-		var long: float = h["d"]
-		var down := Vector2.DOWN.rotated(h["a"])   # out to sea
-		var bow := ground.height(c - down * long * 0.4)
-		var stern := ground.height(c + down * long * 0.4)
-		barge = Node3D.new()
-		barge.position = Vector3(c.x, (bow + stern) * 0.5, c.y)
-		barge.rotation = Vector3(atan2(bow - stern, long * 0.8), -float(h["a"]), deg_to_rad(3.0))
-		var body := StaticBody3D.new()
-		barge.add_child(body)
-		var wood := Color(0.58, 0.40, 0.35)
-		var half := Vector2(wide, long) * 0.5
-		_slab(body, Vector3(0, DECK * 0.5 - 0.7, 0), Vector3(wide, DECK + 1.4, long), wood)
-		var rail := wood.darkened(0.25)
-		var gap := -half.y + 13.0                  # where the gangplank comes aboard, on the west side
-		_slab(body, Vector3(half.x - 0.15, DECK + 0.45, 0), Vector3(0.3, 0.9, long), rail)
-		for end: float in [-1.0, 1.0]:
-			_slab(body, Vector3(0, DECK + 0.45, end * (half.y - 0.15)), Vector3(wide, 0.9, 0.3), rail)
-		_slab(body, Vector3(-half.x + 0.15, DECK + 0.45, (gap - 1.5 - half.y) * 0.5), Vector3(0.3, 0.9, gap - 1.5 + half.y), rail)
-		_slab(body, Vector3(-half.x + 0.15, DECK + 0.45, (gap + 1.5 + half.y) * 0.5), Vector3(0.3, 0.9, half.y - gap - 1.5), rail)
-		_slab(body, Vector3(0.6, DECK + 1.5, half.y - 6.0), Vector3(wide - 4.0, 3.0, 7.0), wood.lightened(0.15))   # the cabin
-		_slab(body, Vector3(0, DECK + 6.0, -2.0), Vector3(0.6, 12.0, 0.6), rail)
-		_slab(body, Vector3(1.5, DECK + 0.05, 4.0), Vector3(4.0, 0.3, 4.0), rail)                                  # the hatch down to the hold
-		# the gangplank: a landing beside the gap, and a slope from it back up the beach
-		var out := -half.x - 1.25
-		_slab(body, Vector3(out, DECK - 0.15, gap), Vector3(2.5, 0.3, 3.0), rail)
-		_slab(body, Vector3(out - 1.15, DECK + 0.45, gap), Vector3(0.2, 0.9, 3.0), rail)
-		_slab(body, Vector3(out, DECK + 0.45, gap + 1.4), Vector3(2.5, 0.9, 0.2), rail)
-		var top := Vector3(out, DECK, gap - 1.5)
-		var foot := Vector3(out, -0.5, gap - 14.5)
-		var slope := _slab(body, (top + foot) * 0.5 + Vector3.DOWN * 0.15, Vector3(2.5, 0.3, top.distance_to(foot)), rail)
-		slope.rotation.x = -atan2(top.y - foot.y, top.z - foot.z)
-		add_child(barge)
-		for at: Vector3 in [Vector3(out, 0, gap - 16.0), foot, top, Vector3(out, DECK, gap), Vector3(-1.0, DECK, gap), Vector3(-3.0, DECK, 2.0), Vector3(-half.x + 1.4, DECK, half.y - 1.5)]:
-			var p := barge.transform * at
-			p.y = maxf(p.y, ground.stand(Vector2(p.x, p.z), -INF))
-			_plank.append(p)
-		if gently:
-			body.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
-
-
-func _slab(body: StaticBody3D, at: Vector3, dims: Vector3, colour: Color) -> CollisionShape3D:
-	var shape := CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	(shape.shape as BoxShape3D).size = dims
-	shape.position = at
-	body.add_child(shape)
-	_box(dims, colour, shape)
-	return shape
+		if h["name"] == BARGE:
+			barge = StrandBarge.new(ground, h)
+			add_child(barge)
+			if gently:
+				barge.body.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
 
 
 ## Mounds the sea covers and uncovers, where something is to be dug up.
@@ -188,24 +148,6 @@ func _build_dig_spots() -> void:
 			mi.material_override = (_box(Vector3.ONE * 0.12, Color(0.45, 0.36, 0.26), mi)).material_override
 			mi.position = Vector3(p["x"], ground.height(Vector2(p["x"], p["y"])), p["y"])
 			add_child(mi)
-
-
-## Names over everything, since there is nothing yet to know a place by. Seen from near by.
-func _build_signs() -> void:
-	var before := get_child_count()
-	for p in ground.pins:
-		var up: float = {"exit": 4.6, "building": 10.5, "place": 3.6}.get(p["kind"], 0.0)
-		if up > 0.0 and p["id"] != ground.data["start"]:
-			_sign(("To " if p["kind"] == "exit" else "") + String(p["name"]), Vector2(p["x"], p["y"]), up)
-	for s in ground.spaces:
-		_sign(String(s["name"]), (s["box"] as Rect2).get_center(), 6.0)
-	for s: Dictionary in ground.data["shapes"]:
-		if s["layer"] == "land":
-			_sign(String(s["name"]), TownGround._box(ground._points(s["line"]), 0.0).get_center(), 5.0)
-	for i in range(before, get_child_count()):
-		if get_child(i) is Label3D:
-			(get_child(i) as Label3D).visibility_range_end = 75.0
-			(get_child(i) as Label3D).position.y = maxf((get_child(i) as Label3D).position.y, 0.0)
 
 
 # --- The tide ---------------------------------------------------------------------------------------------------------------------------
@@ -246,8 +188,8 @@ func _check(only := "") -> void:
 		await _check_sea()
 	if part.call("land"):
 		await _check_land()
-		_ok(_climb(_plank), "up the barge's gangplank and along its deck")
-		var back := _plank.duplicate()
+		_ok(_climb(barge.climb()), "up the barge's gangplank and along its deck")
+		var back := barge.climb()
 		back.reverse()
 		_ok(_climb(back), "and back down to the beach")
 	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
@@ -371,7 +313,7 @@ func _check_sea() -> void:
 
 func _shots(dir: String) -> void:
 	await _pictures(dir, [["1_in_by_the_road", Vector2(26, 68), Vector2(1, 0.9), "mid"], ["2_the_front", Vector2(52, 92), Vector2(1, 0.25), "mid"],
-			["3_promenade_and_barge", Vector2(150, 106), Vector2(0.4, 1), "mid"], ["4_barge_at_low", Vector2(140, 150), Vector2(1, -0.35), "low"],
+			["3_promenade_and_barge", Vector2(146, 104), Vector2(0.6, 1), "mid"], ["4_barge_at_low", Vector2(136, 156), Vector2(1, -0.5), "low"],
 			["5_beach_at_low", Vector2(230, 140), Vector2(-1, 0.1), "low"], ["6_the_same_at_high", Vector2(212, 118), Vector2(-1, 0.3), "high"],
 			["7_from_the_headland", Vector2(294, 128), Vector2(-1, 0.05), "low"], ["8_the_cove", Vector2(330, 100), Vector2(-0.6, 1), "mid"],
 			["9_lace_backs", Vector2(120, 78), Vector2(1, 0.1), "mid"], ["10_tide_steps", Vector2(267, 150), Vector2(0.05, 1), "low"]], Vector3(178, 190, 268), Vector3(178, 0, 100))

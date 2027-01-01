@@ -32,6 +32,11 @@ func _house_rules() -> Dictionary:
 	return {}
 
 
+## The set of houses it is built of: The Divide's, or a style of its own (docs/recipes/plank-kit.md).
+func _house_folder() -> String:
+	return PlankHouses.KIT
+
+
 ## What TownDressing is told: {"lap", "keep", "broad"}.
 func _dressing_rules() -> Dictionary:
 	return {}
@@ -134,7 +139,7 @@ func _light() -> void:
 
 
 func _stand_houses() -> PlankHouses:
-	var kit := PlankHouses.new(ground, PlankHouses.KIT, {"tide_mark": TIDE_MARK}.merged(_house_rules()))
+	var kit := PlankHouses.new(ground, _house_folder(), {"tide_mark": TIDE_MARK}.merged(_house_rules()))
 	_boards = PlankWays.new(ground, kit.rows)
 	_boards.gaps = _rail_gaps()
 	dressing = TownDressing.new(ground, kit, _dressing_rules())
