@@ -1,6 +1,6 @@
 # The wild country between Tidesend's districts: what happens out there
 
-Pitched and answered by the user on 2026-12-31 and 2027-01-01 (DECISIONS). **Only the Swamp Wood's lamp test is built.** The land itself is, in plain grey: `../recipes/one-map.md`.
+Pitched and answered by the user on 2026-12-31 and 2027-01-01 (DECISIONS). **Only the Swamp Wood is built, as a first pass.** The land itself is, in plain grey: `../recipes/one-map.md`.
 The user walks the distances first (review items 312 and 313), because moving a district moves the ground under all of this.
 
 | Where | What | Where it stands |
@@ -38,9 +38,10 @@ Taken from the Boo levels in Mario at the user's suggestion: "Christine loves th
 - **The end.** Farted clean of the murk, they are the wood's old lamplighters, and terribly shy. They go back to lighting the way. One follows him home at a distance and hides whenever he looks round.
 - **New:** "looking" means the way Pip faces, not the camera, or the player can never see one move. Wickwater's shy statue (`scripts/shy_statue.gd`) is the nearest thing already built, but it goes by what is in view.
 
-**First build, made 2027-01-01 (THE-444), waiting for the user's verdict:** one plain grey clearing with three of them (`scripts/towns/lamp_clearing.gd`, at 452, 628 in the wild's metres; check it with `scratch/lamp_wood/check.tscn`). If turning your back isn't horrible with three, more trees won't help.
-Claude's placeholders, for him to overrule: being touched blacks the screen and starts all three again; a tap of a fart reaches 1.9 m behind him; Firefly is sent out of the clearing.
-Firefly joins by adding her light to `LampClearing.watchers()`.
+**Built 2027-01-01 (THE-444), first playable pass, waiting for the user's verdict.** The one-clearing lamp test passed on its mechanic, and he asked for much more: towering trees walked through in a winding way, the lamps seen through the gaps, clearings, puzzles, fights on a touch, a wider fart gap, a quest or legendary item, and perhaps camps where Firefly rests.
+Now at about 400 by 570 in the wild's metres (`scripts/towns/swamp_wood.gd`; check it with `scratch/swamp_wood/check.tscn`): nine clearings, the stump (follow the swaying lamp three times), three posts to light, two camps, a chest off the way, and the old one at the far end. The prize is a jar lamp Pip wears on his back (agreed 2027-01-01).
+Claude's placeholders, for him to overrule: a touch is a fight and winning only lays the carrier out for 90 s; a tap of a fart reaches 3 m behind; the old one needs three big farts or three beatings; Talk sends Firefly ahead and calls her back, and she dims over 5 minutes until a camp rests her; the dusk, lamp light and mist are `wood_dusk`, `wood_lamps` and `wood_mist` in the effects switches.
+Not built: Firefly being carried off in a jar, the moon, the secret false way out, and a lamplighter following him home.
 
 ## The Salt Flats: four wrecks, each further out
 The sea fills the channels behind him first, so the danger is the way back. Caught, he washes up at the nearest district without whatever he had just found.
@@ -76,7 +77,7 @@ The user asked for it (2027-01-01): "You have to protect her, but she has to lig
 - **At a wreck he has to choose.** Take her in, and he can see but nobody is watching the tide. Leave her on the mast, and she flashes when the sea turns, but he is feeling his way round inside in the dark.
 - **The way home in fog:** he can't see her, and she can't see him. He farts, and she flashes back. He walks to the flash, and farts again.
 
-**Order:** the lamp test (THE-444) is first judged without her. If turning his back works with three carriers, she goes in next.
+**Order:** turning his back passed (2027-01-01). A first cut of her is in: send and call, her light holds a carrier, farts feed her, camps rest her. The rest of this design has no answer yet.
 
 ## The High Moor: an ordinary road, and one ride
 The user's reading: "a normal passage with regular enemies most of the time, but first time (or a special trigger time) it's the bike + bomb speed movie".

@@ -1,0 +1,1017 @@
+class_name SwampWood
+extends Node3D
+## The Swamp Wood (THE-444, docs/plans/tidesend-wilds.md): a great dark wood in the wild between the Reach and Cypress Banks, walked
+## from its east side by winding ways under towering trees. Things with jar lamps live in it and only move while nobody is looking
+## (LampCarrier). One that touches him starts a fight; beating it, or farting on it from behind, only puts it out of it for a while.
+## In order: the first clearing, the stump where the wood cheats, a camp, three dark posts, the bog, a second camp, and the old one,
+## whose falling frees them all and leaves the jar lamp Pip wears on his back. Firefly burns down in here and rests at the camps; press
+## Talk and she holds a spot ahead of him, where her light keeps them still. Stands in the wild (wilds.gd), and only stirs while he is near.
+## Check: scratch/swamp_wood/check.tscn.
+
+const TREE := preload("res://scripts/towns/swamp_tree.gdshader")
+const BOUNDS := Rect2(398.0, 568.0, 232.0, 136.0)   ## in the wild's own metres
+const WIDE := 2.4            ## half the width of a way
+const CELL := 1.0            ## of the grid that says where he can't go
+## The clearings: middle and radius.
+const ROOMS := {
+	"gate": Vector3(622, 660, 5), "first": Vector3(590, 652, 11), "stump": Vector3(556, 668, 10), "camp1": Vector3(520, 645, 9),
+	"posts": Vector3(486, 668, 16), "bog": Vector3(470, 622, 13), "camp2": Vector3(437, 640, 9), "secret": Vector3(503, 590, 8),
+	"old": Vector3(420, 600, 18),
+}
+## The ways between them, point by point.
+const WAYS: Array = [
+	[Vector2(634, 660), Vector2(622, 660), Vector2(612, 648), Vector2(602, 659), Vector2(590, 652)],
+	[Vector2(590, 652), Vector2(580, 638), Vector2(569, 647), Vector2(573, 663), Vector2(556, 668)],
+	[Vector2(556, 668), Vector2(545, 657), Vector2(534, 652), Vector2(520, 645)],        # behind the stump's roots
+	[Vector2(556, 668), Vector2(557, 652), Vector2(548, 640)],                           # three ways that go nowhere
+	[Vector2(556, 668), Vector2(543, 676), Vector2(537, 689)],
+	[Vector2(556, 668), Vector2(561, 682), Vector2(574, 691)],
+	[Vector2(520, 645), Vector2(507, 636), Vector2(497, 647), Vector2(506, 660), Vector2(486, 668)],
+	[Vector2(486, 668), Vector2(481, 649), Vector2(494, 636), Vector2(483, 627), Vector2(470, 622)],
+	[Vector2(470, 622), Vector2(485, 610), Vector2(478, 596), Vector2(491, 586), Vector2(503, 590)],
+	[Vector2(470, 622), Vector2(456, 611), Vector2(449, 627), Vector2(437, 640)],
+	[Vector2(437, 640), Vector2(423, 649), Vector2(408, 633), Vector2(421, 619), Vector2(420, 600)],
+]
+## Walls of roots that sink: id -> [where, which way the way runs there, the flag that opens it].
+const GATES := {"stump": [Vector2(539.5, 654.5), Vector2(-11, -5), "wood_stump"], "posts": [Vector2(481.5, 652.0), Vector2(-5, -19), "wood_posts"]}
+const POSTS: Array[Vector2] = [Vector2(478, 661), Vector2(495, 664), Vector2(487, 678)]
+const STUMP_EXITS: Array[Vector2] = [Vector2(550, 643), Vector2(539, 686), Vector2(569, 688)]   ## where each dead end gives him back
+const STUMP_LAMPS: Array[Vector2] = [Vector2(556.8, 657), Vector2(546, 674), Vector2(560.5, 678.5)]
+const STUMP_NEEDED := 3
+const PRIZE_AT := Vector2(420, 590)
+const CHEST_AT := Vector2(505, 588)
+## Who lives where: room -> where each stands. The old one is on its own.
+const LIVES := {"first": [Vector2(-5, -4)], "posts": [Vector2(-9, -6), Vector2(9, -4)], "bog": [Vector2(-8, -3), Vector2(6, -8), Vector2(9, 5)],
+		"old": [Vector2(0, -6)]}
+const ROAMERS := 16          ## lamps out among the trees, only to be seen
+
+const CREEP := 0.8           ## metres a second
+const OLD_CREEP := 0.65
+const TOUCH := 0.8
+const SEES := 0.2            ## how far round he can see: the dot of his facing and the way to it (about 78 degrees each side)
+const BEHIND := -0.4         ## what a fart reaches: within 66 degrees of straight behind
+const REACH := 3.0           ## metres a tap of a fart reaches, times its size
+const FARTED_DOWN := 25.0    ## seconds out of it after a fart,
+const BEATEN_DOWN := 90.0    ## and after losing a fight
+const OLD_NEEDS := 3         ## big farts, or wins, to fell the old one
+const HER_LASTS := 300.0     ## seconds of Firefly by his side
+const HER_AHEAD := 100.0     ## and out on her own
+const HER_LIGHT := 4.5       ## metres her light holds them, at her brightest
+const SEND := 7.0            ## how far ahead she goes
+const PITCH := 30.0
+
+var host: Node3D             ## the wild (grey_town.gd): Pip, his camera, his clips and Firefly
+var carriers: Array[LampCarrier] = []
+var old_one: LampCarrier
+var inside := false
+var strength := 1.0          ## Firefly's
+var sent := Vector2.INF      ## where she is holding, INF by his side
+var stump_right := 0         ## right ways taken in a row
+var stump_lamp := 1          ## which of the three is swaying
+var lit_posts := [false, false, false]
+var old_hurt := 0
+var fights := 0
+var quick := false           ## for the probe: no black between places, and no fights opened
+var _open_at := PackedFloat32Array()   ## per cell, metres inside open ground (negative: outside it)
+var _nx := 0
+var _gates := {}             ## id -> {node, body}
+var _post_flames: Array[Node3D] = []
+var _stump_lamps: Array[Node3D] = []
+var _hands: Array[Node3D] = []
+var _roamers: Array[Dictionary] = []
+var _lights: Array[OmniLight3D] = []
+var _her_light := OmniLight3D.new()
+var _her_ring: MeshInstance3D
+var _paints: Array[ShaderMaterial] = []
+var _mist: Array[Node3D] = []
+var _prize: Node3D
+var _chest: Node3D
+var _dark := 0.0             ## 0 day, 1 deep in the wood
+var _day := {}               ## the wild's own light, to put back
+var _fart: TownFart
+var _cloud := FluidFartCloud.new()
+var _sounds := PipSounds.new()
+var _farting := false
+var _busy := false           ## a fight, or being carried somewhere
+var _black: ColorRect
+var _kept_autosave := true
+var _rng := RandomNumberGenerator.new()
+var _t := 0.0
+
+
+static func attach(to: Node3D) -> SwampWood:
+	var w := SwampWood.new()
+	w.name = "SwampWood"
+	w.host = to
+	to.add_child(w)
+	return w
+
+
+func _ready() -> void:
+	_rng.seed = 444
+	add_child(_cloud)
+	add_child(_sounds)
+	TownEffects.wood = true
+	_fart = TownFart.give(self)
+	var layer := CanvasLayer.new()
+	layer.layer = 30
+	add_child(layer)
+	_black = ColorRect.new()
+	_black.color = Color(0, 0, 0, 0)
+	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_black)
+	_survey()
+	_wall()
+	_plant()
+	_litter()
+	_furnish()
+	_people()
+	_lamps()
+
+
+func _exit_tree() -> void:
+	TownEffects.wood = false
+	_leave()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DISABLED:
+		_leave()
+
+
+# --- Where he can go ----------------------------------------------------------------------------------------------------
+
+## Metres inside the open ground, negative outside it: the clearings and the ways.
+func open_by(p: Vector2) -> float:
+	var best := -100.0
+	for r: Vector3 in ROOMS.values():
+		best = maxf(best, r.z - p.distance_to(Vector2(r.x, r.y)))
+	for way: Array in WAYS:
+		for i in way.size() - 1:
+			best = maxf(best, WIDE - p.distance_to(Geometry2D.get_closest_point_to_segment(p, way[i], way[i + 1])))
+	return best
+
+
+func _survey() -> void:
+	_nx = int(BOUNDS.size.x / CELL)
+	var nz := int(BOUNDS.size.y / CELL)
+	_open_at.resize(_nx * nz)
+	_open_at.fill(-100.0)
+	var mark := func(box: Rect2, by: Callable) -> void:
+		var from := ((box.position - BOUNDS.position) / CELL).floor()
+		var to := ((box.end - BOUNDS.position) / CELL).ceil()
+		for z in range(maxi(0, int(from.y)), mini(nz, int(to.y))):
+			for x in range(maxi(0, int(from.x)), mini(_nx, int(to.x))):
+				var i := z * _nx + x
+				_open_at[i] = maxf(_open_at[i], by.call(BOUNDS.position + Vector2(x + 0.5, z + 0.5) * CELL))
+	for r: Vector3 in ROOMS.values():
+		var mid := Vector2(r.x, r.y)
+		mark.call(Rect2(mid, Vector2.ZERO).grow(r.z + 5.0), func(p: Vector2) -> float: return r.z - p.distance_to(mid))
+	for way: Array in WAYS:
+		for i in way.size() - 1:
+			var a: Vector2 = way[i]
+			var b: Vector2 = way[i + 1]
+			mark.call(Rect2(a, Vector2.ZERO).expand(b).grow(WIDE + 5.0), func(p: Vector2) -> float: return WIDE - p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)))
+
+
+func _cell(x: int, z: int) -> float:
+	if x < 0 or z < 0 or x >= _nx or z * _nx + x >= _open_at.size():
+		return -100.0
+	return _open_at[z * _nx + x]
+
+
+func ground_at(p: Vector2) -> Vector3:
+	return Vector3(p.x, host.ground.height(p), p.y)
+
+
+## An unseen wall round all the open ground, with thorns along it so that it shows. Only Pip feels it, so the camera isn't shoved about.
+func _wall() -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = TownWalker.EDGE
+	add_child(body)
+	var thorns: Array[Transform3D] = []
+	for z in _open_at.size() / _nx:
+		var run := -1
+		for x in _nx + 1:
+			var edge := false
+			if x < _nx and _cell(x, z) < 0.0:
+				for dz in [-1, 0, 1]:
+					for dx in [-1, 0, 1]:
+						edge = edge or _cell(x + dx, z + dz) >= 0.0
+			if edge and run < 0:
+				run = x
+			elif not edge and run >= 0:
+				var mid := BOUNDS.position + Vector2((run + x) * 0.5, z + 0.5) * CELL
+				var shape := CollisionShape3D.new()
+				var box := BoxShape3D.new()
+				box.size = Vector3((x - run) * CELL, 8.0, CELL)
+				shape.shape = box
+				shape.position = ground_at(mid) + Vector3.UP * 2.0
+				body.add_child(shape)
+				run = -1
+			if edge and (x + z * 3) % 2 == 0:
+				var p := BOUNDS.position + Vector2(x + 0.5, z + 0.5) * CELL + Vector2(_rng.randf_range(-0.3, 0.3), _rng.randf_range(-0.3, 0.3))
+				var size := _rng.randf_range(0.6, 1.3)
+				thorns.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).rotated(Vector3.RIGHT, _rng.randf_range(-0.3, 0.3)).scaled(Vector3.ONE * size), ground_at(p) + Vector3.UP * 0.35 * size))
+	_many(_fronds(7, 0.16, 1.15, 0.85), thorns, _bark(Color(0.15, 0.21, 0.12)), false)
+
+
+## A clump of blades leaning every way out of one root: thorns at the edge, ferns underfoot.
+func _fronds(count: int, thick: float, long: float, splay: float) -> ArrayMesh:
+	var blade := CylinderMesh.new()
+	blade.top_radius = 0.0
+	blade.bottom_radius = thick
+	blade.height = long
+	blade.radial_segments = 4
+	blade.rings = 0
+	var build := SurfaceTool.new()
+	for i in count:
+		var lean := splay * (0.35 + 0.65 * float(i % 3) / 2.0)
+		var turn := Basis(Vector3.UP, TAU * i / count) * Basis(Vector3.RIGHT, lean)
+		build.append_from(blade, 0, Transform3D(turn, turn * Vector3(0.0, long * 0.5, 0.0) - Vector3(0.0, 0.35, 0.0)))
+	return build.commit()
+
+
+## Ferns and small pale toadstools over the open ground, thick at the edges and thin down the middle of the ways.
+func _litter() -> void:
+	var ferns: Array[Transform3D] = []
+	var stalks: Array[Transform3D] = []
+	var caps: Array[Transform3D] = []
+	var z := BOUNDS.position.y
+	while z < BOUNDS.end.y:
+		var x := BOUNDS.position.x
+		while x < BOUNDS.end.x:
+			var p := Vector2(x, z) + Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0))
+			x += 2.6
+			var by := open_by(p)
+			if by < 0.2 or _rng.randf() > (0.75 if by < 3.0 else 0.2):
+				continue
+			var size := _rng.randf_range(0.35, 0.75)
+			ferns.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), ground_at(p) + Vector3.UP * 0.22 * size))
+			if _rng.randf() < 0.16 and by < 3.0:
+				for i in _rng.randi_range(2, 4):
+					var q := p + Vector2(_rng.randf_range(-0.6, 0.6), _rng.randf_range(-0.6, 0.6))
+					var h := _rng.randf_range(0.14, 0.34)
+					stalks.append(Transform3D(Basis().scaled(Vector3(1.0, h, 1.0)), ground_at(q) + Vector3.UP * h * 0.5))
+					caps.append(Transform3D(Basis().scaled(Vector3.ONE * (0.5 + h * 2.0)), ground_at(q) + Vector3.UP * h))
+		z += 2.4
+	var stalk := _rod(0.035, 1.0, 5)
+	var cap := CylinderMesh.new()
+	cap.top_radius = 0.02
+	cap.bottom_radius = 0.14
+	cap.height = 0.1
+	cap.radial_segments = 8
+	cap.rings = 0
+	_many(_fronds(6, 0.09, 1.0, 1.25), ferns, _bark(Color(0.24, 0.33, 0.19)), false)
+	_many(stalk, stalks, _flat(Color(0.62, 0.66, 0.55)), false)
+	_many(cap, caps, _flat(Color(0.5, 0.85, 0.74), true), false)
+
+
+func _bark(colour: Color) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = TREE
+	m.set_shader_parameter("paint", colour)
+	_paints.append(m)
+	return m
+
+
+## Many of one thing, in squares of 40 m so that what is behind the camera isn't drawn.
+func _many(mesh: Mesh, at: Array[Transform3D], paint: Material, shade: bool) -> void:
+	var squares := {}
+	for t in at:
+		squares.get_or_add(Vector2i(int(t.origin.x / 40.0), int(t.origin.z / 40.0)), []).append(t)
+	for list: Array in squares.values():
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = list.size()
+		for i in list.size():
+			mm.set_instance_transform(i, list[i])
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.material_override = paint
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+
+
+## Towering trees everywhere that isn't open, their heads far above the camera.
+func _plant() -> void:
+	var trunks: Array[Transform3D] = []
+	var heads: Array[Transform3D] = []
+	var roots: Array[Transform3D] = []
+	var boughs: Array[Transform3D] = []
+	var step := 3.4
+	var z := BOUNDS.position.y
+	while z < BOUNDS.end.y:
+		var x := BOUNDS.position.x
+		while x < BOUNDS.end.x:
+			var p := Vector2(x, z) + Vector2(_rng.randf_range(-1.1, 1.1), _rng.randf_range(-1.1, 1.1))
+			x += step
+			var girth := _rng.randf_range(0.7, 1.5)
+			var tall := _rng.randf_range(11.0, 19.0)
+			var by := open_by(p)
+			if by > -0.9 * girth:
+				continue
+			var foot := ground_at(p) + Vector3.DOWN * 0.3
+			var lean := Basis(Vector3.UP, _rng.randf() * TAU).rotated(Vector3.FORWARD, _rng.randf_range(-0.07, 0.07))
+			trunks.append(Transform3D(lean.scaled(Vector3(girth, tall, girth)), foot + Vector3.UP * tall * 0.5))
+			roots.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * girth), foot + Vector3.UP * 0.6 * girth))
+			if by > -6.0:   # boughs only where they can be seen from the ways
+				for i in _rng.randi_range(0, 2):
+					var long := _rng.randf_range(1.6, 3.4) * girth
+					var turn := Basis(Vector3.UP, _rng.randf() * TAU) * Basis(Vector3.RIGHT, _rng.randf_range(0.9, 1.35))
+					boughs.append(Transform3D(turn * Basis().scaled(Vector3(girth, long, girth)), foot + Vector3.UP * _rng.randf_range(3.5, 8.0) + turn * Vector3(0.0, long * 0.5, 0.0)))
+			if _rng.randf() < 0.55:
+				heads.append(Transform3D(lean.scaled(Vector3(girth, 1.0, girth) * _rng.randf_range(0.8, 1.2)), foot + Vector3.UP * (tall * 0.92)))
+		z += step * 0.9
+	var trunk := CylinderMesh.new()
+	trunk.bottom_radius = 0.55
+	trunk.top_radius = 0.22
+	trunk.height = 1.0
+	trunk.radial_segments = 7
+	trunk.rings = 0
+	var head := CylinderMesh.new()
+	head.bottom_radius = 2.8
+	head.top_radius = 0.0
+	head.height = 5.5
+	head.radial_segments = 7
+	head.rings = 0
+	var root := CylinderMesh.new()
+	root.bottom_radius = 1.15
+	root.top_radius = 0.36
+	root.height = 1.4
+	root.radial_segments = 5
+	root.rings = 0
+	var bough := CylinderMesh.new()
+	bough.bottom_radius = 0.16
+	bough.top_radius = 0.02
+	bough.height = 1.0
+	bough.radial_segments = 4
+	bough.rings = 0
+	var bark := _bark(Color(0.24, 0.2, 0.17))
+	_many(trunk, trunks, bark, true)
+	_many(root, roots, bark, false)
+	_many(bough, boughs, bark, true)
+	_many(head, heads, _bark(Color(0.11, 0.19, 0.14)), false)
+
+
+# --- What is in it ------------------------------------------------------------------------------------------------------
+
+func _flat(colour: Color, unlit := false) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = colour
+	m.roughness = 1.0
+	if unlit:
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return m
+
+
+func _part(to: Node3D, mesh: Mesh, paint: Material, at: Vector3, turn := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = paint
+	mi.position = at
+	mi.rotation = turn
+	to.add_child(mi)
+	return mi
+
+
+func _rod(r: float, h: float, sides := 7) -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = r * 0.8
+	c.bottom_radius = r
+	c.height = h
+	c.radial_segments = sides
+	c.rings = 0
+	return c
+
+
+func _spot(at: Vector2) -> Node3D:
+	var n := Node3D.new()
+	n.position = ground_at(at)
+	add_child(n)
+	return n
+
+
+func _furnish() -> void:
+	var wood := _flat(Color(0.28, 0.2, 0.14))
+	var pale := _flat(Color(0.78, 0.82, 0.74))
+	# the gates of roots
+	for id: String in GATES:
+		var g: Array = GATES[id]
+		var node := _spot(g[0])
+		node.rotation.y = atan2((g[1] as Vector2).x, (g[1] as Vector2).y)
+		for i in 9:
+			_part(node, _rod(0.22, 3.2), wood, Vector3((i - 4) * 0.75, 1.1, sin(i * 2.7) * 0.25), Vector3(0, 0, (i % 2 * 2 - 1) * 0.35))
+		var body := StaticBody3D.new()
+		body.collision_layer = TownWalker.EDGE
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(WIDE * 2.0 + 3.0, 6.0, 0.8)
+		shape.shape = box
+		shape.position.y = 2.0
+		body.add_child(shape)
+		node.add_child(body)
+		_gates[id] = {"node": node, "shape": shape, "open": false}
+		if GameState.get_flag(g[2]):
+			_open_gate(id, true)
+	# the stump, and the three lamps that argue about the way
+	var stump := _spot(Vector2(556, 668))
+	_part(stump, _rod(1.1, 0.9, 10), wood, Vector3(0, 0.45, 0))
+	var body := StaticBody3D.new()
+	var post := CollisionShape3D.new()
+	var round_ := CylinderShape3D.new()
+	round_.radius = 1.0
+	round_.height = 2.0
+	post.shape = round_
+	post.position = stump.position + Vector3.UP
+	body.add_child(post)
+	add_child(body)
+	for p in STUMP_LAMPS:
+		var at := _spot(p)
+		_part(at, _rod(0.09, 2.8), wood, Vector3(0, 1.4, 0))
+		var hang := Node3D.new()
+		hang.position.y = 2.75
+		at.add_child(hang)
+		_part(hang, _rod(0.02, 0.7, 4), wood, Vector3(0, -0.35, 0))
+		_part(hang, _rod(0.18, 0.4), _flat(LampCarrier.FLAME, true), Vector3(0, -0.85, 0))
+		var halo := LampCarrier.glow(LampCarrier.FLAME, 1.6)
+		halo.position.y = -0.85
+		hang.add_child(halo)
+		_stump_lamps.append(hang)
+		var hand := Node3D.new()
+		hand.position = Vector3(0, -0.85, 0)
+		hang.add_child(hand)
+		for side: float in [-1.0, 1.0]:
+			_part(hand, _rod(0.05, 0.5, 5), pale, Vector3(0.24 * side, -0.05, 0), Vector3(0, 0, 1.2 * side))
+		_hands.append(hand)
+	stump_lamp = _rng.randi() % 3
+	# the dark posts
+	for i in POSTS.size():
+		var at := _spot(POSTS[i])
+		_part(at, _rod(0.18, 2.0), wood, Vector3(0, 1.0, 0))
+		_part(at, _rod(0.26, 0.5), _flat(Color(0.14, 0.15, 0.16)), Vector3(0, 2.2, 0))
+		var flame := Node3D.new()
+		flame.position.y = 2.2
+		flame.visible = false
+		at.add_child(flame)
+		_part(flame, _rod(0.28, 0.52), _flat(LampCarrier.FLAME, true), Vector3.ZERO)
+		flame.add_child(LampCarrier.glow(LampCarrier.FLAME, 2.2))
+		_post_flames.append(flame)
+		if GameState.get_flag("wood_posts"):
+			lit_posts[i] = true
+			flame.visible = true
+	# the camps: a ring of stones and a little fire
+	for camp: String in ["camp1", "camp2"]:
+		var r: Vector3 = ROOMS[camp]
+		var at := _spot(Vector2(r.x, r.y))
+		for i in 7:
+			_part(at, _rod(0.22, 0.3, 5), _flat(Color(0.5, 0.5, 0.48)), Vector3(cos(TAU * i / 7.0) * 0.8, 0.12, sin(TAU * i / 7.0) * 0.8))
+		_part(at, _rod(0.3, 0.6, 5), _flat(Color(1.0, 0.55, 0.15), true), Vector3(0, 0.3, 0))
+		var halo := LampCarrier.glow(Color(1.0, 0.6, 0.25), 4.0)
+		halo.position.y = 0.6
+		at.add_child(halo)
+		var light := OmniLight3D.new()
+		light.position.y = 1.4
+		light.light_color = Color(1.0, 0.65, 0.35)
+		light.omni_range = 11.0
+		light.light_energy = 1.6
+		at.add_child(light)
+	# the hidden chest, and the prize
+	_chest = _spot(CHEST_AT)
+	var lid := BoxMesh.new()
+	lid.size = Vector3(1.0, 0.6, 0.65)
+	_part(_chest, lid, wood, Vector3(0, 0.3, 0))
+	_part(_chest, _rod(0.33, 1.0), _flat(Color(0.6, 0.48, 0.2)), Vector3(0, 0.6, 0), Vector3(0, 0, PI / 2.0))
+	_chest.visible = not GameState.get_flag("wood_chest")
+	_prize = _spot(PRIZE_AT)
+	var jar := PipWear.model_of("jar_lamp")
+	jar.scale = Vector3.ONE * 0.6
+	jar.position.y = 0.2
+	_prize.add_child(jar)
+	var halo := LampCarrier.glow(LampCarrier.LAMPLIGHTER, 3.0)
+	halo.position.y = 1.4
+	_prize.add_child(halo)
+	_prize.visible = GameState.get_flag("wood_free") and not GameState.has_item("jar_lamp")
+	# low mist lying in the bog and the old one's clearing
+	var wisp := GradientTexture2D.new()
+	wisp.fill = GradientTexture2D.FILL_RADIAL
+	wisp.fill_from = Vector2(0.5, 0.5)
+	wisp.fill_to = Vector2(0.5, 0.0)
+	var fade := Gradient.new()
+	fade.colors = PackedColorArray([Color(0.6, 0.72, 0.7, 0.2), Color(0.6, 0.72, 0.7, 0.0)])
+	wisp.gradient = fade
+	for room: String in ["bog", "old", "posts"]:
+		var r: Vector3 = ROOMS[room]
+		for i in 7:
+			var card := MeshInstance3D.new()
+			var quad := QuadMesh.new()
+			quad.size = Vector2(9, 9)
+			quad.orientation = PlaneMesh.FACE_Y
+			card.mesh = quad
+			var m := _flat(Color.WHITE, true)
+			m.albedo_texture = wisp
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			card.material_override = m
+			card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			card.position = ground_at(Vector2(r.x, r.y) + Vector2.from_angle(i * 2.4) * r.z * 0.6 * fposmod(i * 0.37, 1.0)) + Vector3.UP * (0.25 + 0.05 * i)
+			add_child(card)
+			_mist.append(card)
+
+
+func _people() -> void:
+	for room: String in LIVES:
+		var r: Vector3 = ROOMS[room]
+		for off: Vector2 in LIVES[room]:
+			var big := room == "old"
+			var c := LampCarrier.new(4.6 if big else 2.2)
+			c.big = big
+			c.home = Vector2(r.x, r.y) + off
+			c.at = c.home
+			c.room = r
+			c.freed = GameState.get_flag("wood_free")
+			c.position = ground_at(c.at)
+			c.rotation.y = PI * 0.5   # towards the way in
+			add_child(c)
+			c.pose(1.0, false)
+			carriers.append(c)
+			if big:
+				old_one = c
+	# lamps out among the trees, which nobody can reach
+	var tries := 0
+	while _roamers.size() < ROAMERS and tries < 2000:
+		tries += 1
+		var p := BOUNDS.position + Vector2(_rng.randf(), _rng.randf()) * BOUNDS.size
+		var by := open_by(p)
+		if by > -3.0 or by < -9.0:
+			continue
+		var c := LampCarrier.new(2.0)
+		c.at = p
+		c.home = p
+		c.position = ground_at(p)
+		add_child(c)
+		_roamers.append({"c": c, "turn": _rng.randf() * TAU})
+
+
+## Four real lamps, handed to whichever flames are nearest him, and one for Firefly out on her own.
+func _lamps() -> void:
+	for i in 4:
+		var l := OmniLight3D.new()
+		l.light_color = LampCarrier.FLAME
+		l.omni_range = 10.0
+		l.light_energy = 2.0
+		l.shadow_enabled = i == 0
+		l.visible = false
+		add_child(l)
+		_lights.append(l)
+	_her_light.light_color = Color(1.0, 0.92, 0.6)
+	_her_light.light_energy = 2.4
+	_her_light.visible = false
+	add_child(_her_light)
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.96
+	ring.outer_radius = 1.0
+	ring.rings = 48
+	ring.ring_segments = 3
+	var gold := _flat(Color(1.0, 0.86, 0.4, 0.5), true)
+	gold.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_her_ring = _part(self, ring, gold, Vector3.ZERO)
+	_her_ring.visible = false
+
+
+# --- The day in there ---------------------------------------------------------------------------------------------------
+
+func _sun() -> DirectionalLight3D:
+	return host.get_child(0) as DirectionalLight3D
+
+
+func _air() -> Environment:
+	return (host.get_child(1) as WorldEnvironment).environment
+
+
+## 0 the wild's own day, 1 deep dusk.
+func _dim(to: float) -> void:
+	var sun := _sun()
+	var air := _air()
+	if sun == null or air == null:
+		return
+	if _day.is_empty():
+		if to <= 0.0:
+			return
+		_day = {"sun": sun.light_energy, "colour": sun.light_color, "ambient": air.ambient_light_color, "energy": air.ambient_light_energy,
+				"sky": air.background_color, "fog": air.fog_light_color, "thick": air.fog_density}
+	_dark = to
+	sun.light_energy = lerpf(_day["sun"], 0.16, to)
+	sun.light_color = (_day["colour"] as Color).lerp(Color(0.55, 0.68, 0.95), to)
+	air.ambient_light_color = (_day["ambient"] as Color).lerp(Color(0.36, 0.45, 0.62), to)
+	air.ambient_light_energy = lerpf(_day["energy"], 0.5, to)
+	air.background_color = (_day["sky"] as Color).lerp(Color(0.07, 0.1, 0.14), to)
+	air.fog_light_color = (_day["fog"] as Color).lerp(Color(0.09, 0.13, 0.17), to)
+	air.fog_density = lerpf(_day["thick"], 0.018, to if TownEffects.on["wood_mist"] else 0.0)
+	if to <= 0.0:
+		_day = {}
+
+
+func _leave() -> void:
+	if not inside:
+		return
+	inside = false
+	SaveGame.autosave_enabled = _kept_autosave
+	_dim(0.0)
+	sent = Vector2.INF
+	_her_light.visible = false
+	_her_ring.visible = false
+
+
+func _arrive() -> void:
+	inside = true
+	host._pitch = deg_to_rad(PITCH)
+	GameState.set_flag(Combat.FIREFLY_FLAG, true)
+	_kept_autosave = SaveGame.autosave_enabled
+	_save()
+	SaveGame.autosave_enabled = false
+	host.say("The Swamp Wood.")
+
+
+func _save() -> void:
+	var scene := get_tree().current_scene
+	if scene != null and scene.scene_file_path.ends_with("tidesend.tscn"):
+		var was := SaveGame.autosave_enabled
+		SaveGame.autosave_enabled = true
+		SaveGame.autosave(scene)
+		SaveGame.autosave_enabled = was
+
+
+# --- Playing it ---------------------------------------------------------------------------------------------------------
+
+func _pip() -> Vector2:
+	return Vector2(host.pip.position.x, host.pip.position.z)
+
+
+func _ahead() -> Vector2:
+	var y: float = host.pip.look.rotation.y
+	return Vector2(sin(y), cos(y))
+
+
+## Is anybody holding whatever is at `at` still? Pip by facing it, Firefly by her light once she is out ahead.
+func watched(at: Vector2) -> bool:
+	if _ahead().dot((at - _pip()).normalized()) > SEES:
+		return true
+	return sent != Vector2.INF and at.distance_to(sent) < her_reach()
+
+
+func her_reach() -> float:
+	return HER_LIGHT * (0.45 + 0.55 * strength) if strength > 0.0 else 0.0
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	var about: bool = host.pip != null and not host.held and host.can_process()
+	var deep := -1.0   # metres inside the wood's square
+	if about:
+		var p := _pip()
+		deep = minf(minf(p.x - BOUNDS.position.x, BOUNDS.end.x - p.x), minf(p.y - BOUNDS.position.y, BOUNDS.end.y - p.y))
+	_fart.tick(delta, deep > 0.0 and not _farting and not _busy)
+	if deep > 0.0 and not inside:
+		_arrive()
+	elif deep < -3.0 and inside:
+		_leave()
+	if inside or _dark > 0.0:
+		_dim(move_toward(_dark, clampf((deep + 2.0) / 16.0, 0.0, 1.0) if TownEffects.on["wood_dusk"] and not GameState.get_flag("wood_free") else 0.0, delta * 1.5))
+	if not inside:
+		for l in _lights:
+			l.visible = false
+		return
+	host._cam_help.looked()   # it mustn't swing round by itself while he is trying to turn his back
+	var mid: Vector3 = host.cam.global_transform.affine_inverse() * (host.pip.look.global_position + Vector3.UP * 0.6)
+	for m in _paints:
+		m.set_shader_parameter("clear", mid)
+	for card in _mist:
+		card.visible = TownEffects.on["wood_mist"]
+	_light_nearest()
+	_stump_tick()
+	_prize_tick()
+
+
+func _light_nearest() -> void:
+	var pip := _pip()
+	var flames: Array = []
+	for c in carriers:
+		flames.append(c)
+	for r in _roamers:
+		flames.append(r["c"])
+	flames.sort_custom(func(a: LampCarrier, b: LampCarrier) -> bool: return a.at.distance_squared_to(pip) < b.at.distance_squared_to(pip))
+	for i in _lights.size():
+		_lights[i].visible = TownEffects.on["wood_lamps"] and i < flames.size()
+		if i < flames.size():
+			var c := flames[i] as LampCarrier
+			_lights[i].global_position = c.flame_at.global_position + Vector3.UP * 0.2
+			_lights[i].light_energy = 0.4 if c.down > 0.0 else 2.0
+			_lights[i].omni_range = 16.0 if c.big else 10.0
+	# the three at the stump: one sways, the others are held
+	for i in _stump_lamps.size():
+		var sways := i == stump_lamp
+		_stump_lamps[i].rotation.z = sin(_t * 2.3) * 0.34 if sways else 0.0
+		_hands[i].visible = not sways and not GameState.get_flag("wood_stump")
+
+
+## Where Firefly should be, in the wild's own metres, and Vector3.INF for where she always is (wilds.gd).
+func her_place() -> Vector3:
+	if not inside or sent == Vector2.INF:
+		return Vector3.INF
+	return ground_at(sent) + Vector3.UP * 1.3
+
+
+func _her_tick(delta: float) -> void:
+	var free: bool = GameState.get_flag("wood_free") == true
+	if not free:
+		strength = maxf(0.0, strength - delta / (HER_AHEAD if sent != Vector2.INF else HER_LASTS))
+	if sent != Vector2.INF and (strength <= 0.0 or sent.distance_to(_pip()) > 18.0):
+		sent = Vector2.INF
+		host.say("She comes back." if strength > 0.0 else "Firefly is nearly out. She needs a rest.")
+	if host.firefly != null:
+		host.firefly.glow = lerpf(FireflyFollower.GLOW_REST * 0.2, FireflyFollower.GLOW_FLARE if sent != Vector2.INF else FireflyFollower.GLOW_REST, strength)
+	var out := sent != Vector2.INF
+	_her_light.visible = out
+	_her_ring.visible = out
+	if out:
+		_her_light.position = ground_at(sent) + Vector3.UP * 1.8
+		_her_light.omni_range = her_reach() + 2.0
+		_her_ring.position = ground_at(sent) + Vector3.UP * 0.12
+		_her_ring.scale = Vector3(her_reach(), 1.0, her_reach())
+
+
+func _physics_process(delta: float) -> void:
+	if not inside or _busy:
+		return
+	_her_tick(delta)
+	var pip := _pip()
+	var free: bool = GameState.get_flag("wood_free") == true
+	for c in carriers:
+		var seen := watched(c.at)
+		if c.down > 0.0:
+			c.down = maxf(0.0, c.down - delta)
+		var here := pip.distance_to(Vector2(c.room.x, c.room.y)) < c.room.z + 2.0
+		if c.down <= 0.0 and not seen and here and not free:
+			var step := c.at.move_toward(pip, (OLD_CREEP + 0.12 * old_hurt if c.big else CREEP) * (1.25 if strength <= 0.0 else 1.0) * delta)
+			for other in carriers:
+				if other != c and step.distance_to(other.at) < 0.9 and step.distance_to(other.at) < c.at.distance_to(other.at):
+					step = c.at + (c.at - other.at).normalized().orthogonal() * CREEP * delta
+			var mid := Vector2(c.room.x, c.room.y)
+			c.at = mid + (step - mid).limit_length(c.room.z)
+			c.rotation.y = lerp_angle(c.rotation.y, atan2(pip.x - c.at.x, pip.y - c.at.y), minf(1.0, delta * 6.0))
+			if c.at.distance_to(pip) < TOUCH * (2.0 if c.big else 1.0):
+				_touched(c)
+				return
+		c.position = ground_at(c.at)
+		c.pose(delta, seen and not free)
+		_posts_tick(c)
+	for r in _roamers:
+		var c: LampCarrier = r["c"]
+		var seen := watched(c.at)
+		if not seen:
+			r["turn"] += delta * 0.18
+			c.at = c.home + Vector2.from_angle(r["turn"]) * 1.6
+			c.position = ground_at(c.at)
+			c.rotation.y = atan2(pip.x - c.at.x, pip.y - c.at.y)
+		c.pose(delta, seen)
+
+
+func _posts_tick(c: LampCarrier) -> void:
+	if c.down > 0.0 or c.big:
+		return
+	for i in POSTS.size():
+		if not lit_posts[i] and c.at.distance_to(POSTS[i]) < 2.6:
+			lit_posts[i] = true
+			_post_flames[i].visible = true
+			var left: int = lit_posts.count(false)
+			if left == 0:
+				GameState.set_flag("wood_posts")
+				_open_gate("posts")
+				host.say("All three alight. Something heavy moves out of the way.")
+			else:
+				host.say("A post takes the light. %d to go." % left)
+
+
+func _open_gate(id: String, at_once := false) -> void:
+	var g: Dictionary = _gates[id]
+	if g["open"]:
+		return
+	g["open"] = true
+	(g["shape"] as CollisionShape3D).set_deferred("disabled", true)
+	var node: Node3D = g["node"]
+	var down := node.position + Vector3.DOWN * 3.4
+	if at_once or quick:
+		node.position = down
+	else:
+		create_tween().tween_property(node, "position", down, 2.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		Feel.rumble(&"fart", 0.4)
+
+
+## Down a dead end at the stump: back where he started, and the wood keeps count.
+func _stump_tick() -> void:
+	if _busy or GameState.get_flag("wood_stump"):
+		return
+	for i in STUMP_EXITS.size():
+		if _pip().distance_to(STUMP_EXITS[i]) < 4.0:
+			_stump(i)
+			return
+
+
+func _stump(way: int) -> void:
+	_busy = true
+	host.still_for = 1.2
+	stump_right = stump_right + 1 if way == stump_lamp else 0
+	await _blink()
+	var r: Vector3 = ROOMS["stump"]
+	host.place_pip(ground_at(Vector2(r.x + 5.0, r.y - 2.0)), -PI * 0.5)
+	host._pitch = deg_to_rad(PITCH)
+	stump_lamp = (stump_lamp + 1 + _rng.randi() % 2) % 3
+	if stump_right >= STUMP_NEEDED:
+		GameState.set_flag("wood_stump")
+		_open_gate("stump")
+		host.say("The wood gives up. There was a way behind the stump all along.")
+	else:
+		host.say("The same stump." if stump_right == 0 else "The same stump. But fewer roots. (%d of %d)" % [stump_right, STUMP_NEEDED])
+	await _blink(true)
+	_busy = false
+
+
+func _blink(back := false) -> void:
+	if quick:
+		await get_tree().physics_frame
+		return
+	var t := create_tween()
+	t.tween_property(_black, "color:a", 0.0 if back else 1.0, 0.3)
+	await t.finished
+
+
+## It has him: a fight. Winning only lays it out for a while; running leaves it dazed.
+func _touched(c: LampCarrier) -> void:
+	_busy = true
+	fights += 1
+	host.still_for = 1.0
+	Feel.rumble(&"fart", 1.0)
+	var result := "won"
+	if not quick:
+		var gone: Array = [host.pip, c]
+		if host.firefly != null:
+			gone.append(host.firefly)
+		var stand := func(at: Vector2) -> float: return host.ground.stand(at)
+		result = await RoadFight.open(get_tree(), "wood_old_one" if c.big else "wood_lamplighter", "", {"ground": stand, "at": _pip(), "hide": gone})
+		if not is_inside_tree():
+			return
+	after_fight(c, result)
+	_busy = false
+
+
+func after_fight(c: LampCarrier, result: String) -> void:
+	if result in ["won", "freed"]:
+		if c.big:
+			_hurt_old()
+		else:
+			c.down = BEATEN_DOWN
+	elif result != "lost":
+		c.down = 6.0
+
+
+func _hurt_old() -> void:
+	old_hurt += 1
+	var c := old_one
+	if old_hurt < OLD_NEEDS:
+		c.down = 7.0
+		c.at = c.home
+		c.position = ground_at(c.at)
+		host.say("It reels. %s" % ("It is not finished." if old_hurt == 1 else "Once more."))
+		return
+	GameState.set_flag("wood_free")
+	for other in carriers:
+		other.freed = true
+		other.down = 0.0
+		other.pose(1.0, false)
+	sent = Vector2.INF
+	_prize.visible = not GameState.has_item("jar_lamp")
+	host.say("The murk comes off all of them at once. They look terribly embarrassed.")
+
+
+func _prize_tick() -> void:
+	var pip := _pip()
+	if _prize.visible and pip.distance_to(PRIZE_AT) < 1.8:
+		_prize.visible = false
+		GameState.add_item("jar_lamp")
+		PipWear.put_on("jar_lamp")
+		_sounds.fart(1.0)
+		host.say("The Lamplighter's Jar. It goes on his back.")
+		_save()
+	if _chest.visible and pip.distance_to(CHEST_AT) < 1.6:
+		_chest.visible = false
+		GameState.set_flag("wood_chest")
+		GameState.pebbles += 120
+		GameState.add_item("pond_mint", 3)
+		host.say("120 pebbles and three pond mints, and nobody looking.")
+
+
+## What Talk does here: {id, words}.
+func talk_offer() -> Dictionary:
+	var pip := _pip()
+	for camp: String in ["camp1", "camp2"]:
+		var r: Vector3 = ROOMS[camp]
+		if pip.distance_to(Vector2(r.x, r.y)) < 3.5:
+			return {"id": "camp", "words": "make camp"}
+	if sent != Vector2.INF:
+		return {"id": "call", "words": "call Firefly back"}
+	return {"id": "send", "words": "send Firefly ahead"}
+
+
+func hint() -> String:
+	var bright := "bright" if strength > 0.66 else "fading" if strength > 0.25 else "guttering" if strength > 0.0 else "out"
+	return "The Swamp Wood    ·    Firefly is %s    ·    Talk: %s" % [bright, talk_offer()["words"]]
+
+
+func use() -> void:
+	if _busy:
+		return
+	match talk_offer()["id"]:
+		"camp": _camp()
+		"call": sent = Vector2.INF
+		"send":
+			if strength <= 0.0:
+				host.say("She hasn't got it in her. Find a camp.")
+				return
+			var to := _pip()
+			for i in 14:   # as far ahead as the open ground goes
+				var next := to + _ahead() * (SEND / 14.0)
+				if open_by(next) < 0.3:
+					break
+				to = next
+			sent = to
+
+
+func _camp() -> void:
+	_busy = true
+	host.still_for = 2.0
+	sent = Vector2.INF
+	await _blink()
+	strength = 1.0
+	for flag in ["battle_hp", "battle_fp", "battle_light"]:
+		GameState.flags.erase(flag)
+	for c in carriers:
+		c.down = 0.0
+		c.at = c.home
+		c.position = ground_at(c.at)
+	_save()
+	host.say("Firefly rests. Pip pretends he wasn't worried.")
+	await _blink(true)
+	_busy = false
+
+
+# --- Farts --------------------------------------------------------------------------------------------------------------
+
+## For TownFart, which takes this for the district.
+func pip_node() -> Node3D:
+	return host.pip.look
+
+
+func let_fart(size := 1.0) -> void:
+	if _farting:
+		return
+	_farting = true
+	host.still_for = 1.1
+	var anim: AnimationPlayer = host._anim
+	anim.get_animation("pip_fart").loop_mode = Animation.LOOP_NONE
+	anim.speed_scale = 1.0
+	anim.play("pip_fart")
+	host._gait = "pip_fart"
+	await get_tree().create_timer(8.0 / 24.0).timeout
+	if not is_inside_tree():
+		return
+	var ahead := _ahead()
+	_cloud.let_go(host.pip.global_position, Vector3(ahead.x, 0.0, ahead.y), size)
+	_sounds.fart(size)
+	Feel.rumble(&"fart", minf(0.55 * size, 1.0))
+	if not _busy:
+		hit(size)
+	await get_tree().create_timer(0.8).timeout
+	_farting = false
+
+
+## What a fart of `size` does to whatever is behind him, and to Firefly if she is near enough to eat it.
+func hit(size: float) -> void:
+	var pip := _pip()
+	var ahead := _ahead()
+	var her := sent if sent != Vector2.INF else pip
+	if her.distance_to(pip) < 3.0 and strength < 1.0:
+		strength = minf(1.0, strength + 0.15 * size)
+	if GameState.get_flag("wood_free"):
+		return
+	for c in carriers:
+		var to := c.at - pip
+		if c.down > 0.0 or to.length() > REACH * size * (1.3 if c.big else 1.0) or ahead.dot(to.normalized()) > BEHIND:
+			continue
+		if not c.big:
+			c.down = FARTED_DOWN
+		elif size > 1.0:
+			_hurt_old()
+		else:
+			host.say("It doesn't so much as blink. It'll take a bigger one. Hold it.")

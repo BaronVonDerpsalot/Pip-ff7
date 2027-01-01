@@ -1,0 +1,9 @@
+{
+ "name": "The old one",
+ "foes": [
+  "lamp_old_one"
+ ],
+ "can_run": true,
+ "intro": "The moon comes down to look at you.",
+ "backdrop": "marsh"
+}
