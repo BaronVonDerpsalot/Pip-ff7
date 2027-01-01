@@ -1,13 +1,11 @@
 {
-	"parked": "waiting on a fix: Tuffet's hat and ears, buyable hats, more varied buildings",
 	"no": 343,
 	"who": "me",
 	"stop": "strand",
 	"title": "The Strand: the beach and its houses",
-	"hint": "new: the first district copied from The Divide",
+	"hint": "fixed: Tuffet's ears come through their hat",
 	"look": [
-		"You are at the near end of the front. Walk along the houses to the barge. Does it feel like its own place, and still like The Divide's cousin?",
-		"Sit on a bench (Talk) to see the tide change. Is that quick enough?"
+		"Find Tuffet nearby. Do the ears and hat sit properly now?"
 	],
 	"card": "THE-449",
 	"added": "2027-01-01",
@@ -38,5 +36,7 @@
 			}
 		},
 		"told": true
-	}
+	},
+	"rev": 2,
+	"new": true
 }

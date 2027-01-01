@@ -605,7 +605,9 @@ func _put(model: String, skin: String, at: Vector3, turn: float, big: float) -> 
 		fronts = [[(float(m["box"][0]) + float(m["box"][1])) * 0.5, 0.5, float(m["box"][3]) - 0.9, 0.0]]
 	for d: Array in fronts:
 		var way := turn + float(d[3])
-		doors.append({"at": n.transform * Vector3(d[0], d[1], d[2]), "out": Vector2(sin(way), cos(way)), "house": n})
+		# how far its porch and steps come out past the door: nobody gets nearer than that, so he knocks from there
+		var porch := maxf(0.0, float(m["box"][3]) - float(d[2])) * big if absf(float(d[3])) < 0.3 else 0.0
+		doors.append({"at": n.transform * Vector3(d[0], d[1], d[2]), "out": Vector2(sin(way), cos(way)), "house": n, "porch": porch})
 	return n
 
 

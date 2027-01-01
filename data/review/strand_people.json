@@ -1,17 +1,16 @@
 {
-	"parked": "waiting on a fix: doors can't be knocked on; the barge moves sideways",
 	"no": 345,
 	"who": "me",
 	"stop": "strand",
 	"title": "The Duchess, Mr Pennick and the shut doors",
-	"hint": "new: none of these lines has been seen by you yet",
+	"hint": "fixed: doors answer a knock, and the barge turns to face where it goes",
 	"look": [
-		"The Duchess is outside her house, close by. Talk to her about the barge.",
-		"Knock on a few doors along the front, and talk to anybody walking past. Which lines are duds?"
+		"Knock on a few doors along the front. Do they all answer now?",
+		"Talk to the Duchess about the barge. If you see it move later, does it point the way it travels?"
 	],
 	"card": "THE-449",
 	"added": "2027-01-01",
-	"order": 3,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "strand",
@@ -44,5 +43,7 @@
 			}
 		},
 		"told": true
-	}
+	},
+	"rev": 2,
+	"new": true
 }

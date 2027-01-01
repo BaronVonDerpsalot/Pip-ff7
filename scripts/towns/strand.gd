@@ -182,12 +182,20 @@ func _build_barge() -> void:
 			barge.moored = Transform3D(Basis(Vector3.UP, atan2(way.x, way.y)), Vector3(c.x, 0, c.y))
 			var on := mid + way * StrandBarge.GAP
 			_pier_side = Vector3(on.x, ground.stand(on, INF), on.y)
+			barge.make_ramp(_pier_side.y)
 
 
 func _build_signs_by_her() -> void:
 	var at := quest.signs()
 	folk._board("THIS IS NOT THE DUCHESS'S BARGE", folk._on(at + Vector2(-0.9, 0)), PI + 0.15, 1.6)
 	folk._board("NOR IS IT THE ARCHDUKE'S", folk._on(at + Vector2(1.1, 0.3)), PI - 0.12, 1.6)
+
+
+## The stuck barge's gangplank starts below the sand, where the plan says there is a barge and nobody may stand: a moving tide would hop him off it.
+func _ashore() -> void:
+	if barge != null and not barge.afloat and pip != null and barge.by_plank(pip.position) and pip.position.y > ground.level:
+		return
+	super()
 
 
 # --- The tide ---------------------------------------------------------------------------------------------------------------------------

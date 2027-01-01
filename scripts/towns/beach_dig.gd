@@ -162,7 +162,7 @@ func bury(id: String, at: Vector2, hole: Hole, thing: Node3D, sink := 1.1, peep 
 	add_child(node)
 	var heap := MeshInstance3D.new()
 	heap.mesh = _rim()
-	heap.material_override = BeachThings.shade(SAND)
+	heap.material_override = BeachThings.shade(SAND.darkened(0.16))   # turned over and still damp, so that it shows on the beach
 	node.add_child(heap)
 	var dark := MeshInstance3D.new()
 	var flat := CylinderMesh.new()
@@ -227,7 +227,7 @@ func show_hole(id: String) -> void:
 	var s: Dictionary = spots[id]
 	var h: Hole = s["hole"]
 	var part := 1.0 if s["gone"] else clampf(h.depth / h.need, 0.0, 1.0)
-	(s["heap"] as Node3D).scale = Vector3(lerpf(0.62, 1.0, part), lerpf(0.14, 0.5, part), lerpf(0.62, 1.0, part))
+	(s["heap"] as Node3D).scale = Vector3(lerpf(0.62, 1.0, part), lerpf(0.36, 0.5, part), lerpf(0.62, 1.0, part))
 	(s["dark"] as Node3D).scale = Vector3(1, 1, 1) * lerpf(0.5, 1.0, part)
 	(s["dark"] as Node3D).visible = part > 0.05
 	(s["crust"] as Node3D).visible = not s["gone"] and h.baked()

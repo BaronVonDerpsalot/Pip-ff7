@@ -1,17 +1,16 @@
 {
-	"parked": "waiting on a fix: needs a ramp to board",
 	"no": 348,
 	"who": "me",
 	"stop": "strand",
 	"title": "The barge floats, and you can go aboard",
-	"hint": "new: the end of the Strand's quest",
+	"hint": "fixed: a boarding ramp, and no more falling out or teleporting",
 	"look": [
-		"The anchor is the mound beside you, under the back of the barge. Dig it up, which is the longest dig, and watch what happens.",
-		"Does the barge floating feel like a big moment? Then walk out along the pier and go aboard with Talk."
+		"Dig up the anchor as before, then walk up the ramp from the pier. Is it obvious you can go aboard?",
+		"Walk round the deck, and try boarding again as the tide moves. Can you still get outside the hull or get thrown back?"
 	],
 	"card": "THE-449",
 	"added": "2027-01-01",
-	"order": 6,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "strand",
@@ -54,5 +53,7 @@
 			}
 		},
 		"told": true
-	}
+	},
+	"rev": 2,
+	"new": true
 }

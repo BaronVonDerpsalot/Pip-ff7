@@ -667,11 +667,14 @@ func door_near(pip: Vector3) -> Dictionary:
 		return best
 	for d: Dictionary in (town.get("_houses") as PlankHouses).doors:
 		var at: Vector3 = d["at"]
-		if absf(at.y - pip.y) > 1.3 or absf(at.x - pip.x) > KNOCK or absf(at.z - pip.z) > KNOCK:
+		var porch: float = d.get("porch", 0.0)
+		if absf(at.y - pip.y) > 1.3 or absf(at.x - pip.x) > KNOCK + porch or absf(at.z - pip.z) > KNOCK + porch:
 			continue
 		var off := Vector2(pip.x - at.x, pip.z - at.z)
-		if off.length() < bd and off.dot(d["out"]) > 0.0:
-			bd = off.length()
+		var ahead := off.dot(d["out"])
+		var far: float = (off - (d["out"] as Vector2) * clampf(ahead, 0.0, porch)).length()   # from the door, or the way up to it
+		if far < bd and ahead > 0.0:
+			bd = far
 			best = d
 	return best
 

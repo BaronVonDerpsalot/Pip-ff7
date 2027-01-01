@@ -877,9 +877,14 @@ func _at_counter() -> Vector3:
 
 ## Nothing between him and the counter, so he can walk straight up. Off the end of the causeway, never through its rail.
 func _open_to_counter(from: Vector3) -> bool:
-	var to := _at_counter()
-	var q := PhysicsRayQueryParameters3D.create(from + Vector3.UP * 0.6, Vector3(to.x, from.y + 0.6, to.z), 1 | TownWalker.EDGE | TownWalker.RAILS)
-	return town.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	var to := Vector3(_at_counter().x, from.y, _at_counter().z)
+	# as wide as he is: a single line slips past the end of a rail that his shoulder would not
+	var side := (to - from).cross(Vector3.UP).normalized() * (TownWalker.WIDE + 0.08)
+	for off: Vector3 in [Vector3.ZERO, side, -side]:
+		var q := PhysicsRayQueryParameters3D.create(from + off + Vector3.UP * 0.6, to + off + Vector3.UP * 0.6, 1 | TownWalker.EDGE | TownWalker.RAILS)
+		if not town.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+			return false
+	return true
 
 
 ## He walks up to the counter, where you can see him do it.
@@ -888,9 +893,14 @@ func _walk_up() -> void:
 	var to := Vector2(_at_counter().x, _at_counter().z)
 	walking_him = true
 	var t := 0.0
+	var mark := pip.position
+	var still := 0.0
 	while t < 10.0:
 		var gap := to - Vector2(pip.position.x, pip.position.z)
 		if gap.length() < 0.3:
+			break
+		if still > 0.6:   # caught on something: never leave him walking on the spot with the controls taken
+			town.call("put_pip", to, pip.position.y)
 			break
 		await get_tree().physics_frame
 		if not is_inside_tree():
@@ -898,6 +908,10 @@ func _walk_up() -> void:
 		var delta := get_physics_process_delta_time()
 		t += delta
 		town.call("step", gap.normalized() * clampf(gap.length(), 0.4, 1.0), delta)
+		still += delta
+		if pip.position.distance_to(mark) > 0.3:
+			mark = pip.position
+			still = 0.0
 	walking_him = false
 	town.call("step", Vector2.ZERO, get_physics_process_delta_time())
 

@@ -348,6 +348,27 @@ func _head_top() -> Vector3:
 	return Vector3(h.get_center().x, h.end.y, h.get_center().z)
 
 
+## The top of the skull itself: where the head splits in two above it (a rabbit's ears), a hat sits under the split and they come up through it.
+func _skull_top() -> Vector3:
+	var top := _head_top()
+	const SLICE := 0.017
+	var y := _round("Head").get_center().y
+	while y < top.y - SLICE:
+		var left := -INF   # the nearest of the head to the middle, each side
+		var right := INF
+		for v in _verts.size():
+			if _main[v] == "Head" and absf((_verts[v].y - _low) / _tall - y) < SLICE * 0.5:
+				var x := _verts[v].x / _tall
+				if x < 0.0:
+					left = maxf(left, x)
+				else:
+					right = minf(right, x)
+		if right - left > 0.06 and left > -INF and right < INF:
+			return Vector3(top.x, y, top.z)
+		y += SLICE
+	return top
+
+
 func _crown(on: Vector3, wide: float) -> Dictionary:
 	return {"colour": REED, "both": true, "wave": 0.035, "round": 14, "off": on, "rings": [[0.0, wide], [0.035, wide * 1.04], [0.075, wide * 1.16]]}
 
@@ -487,7 +508,7 @@ func _hard_hat(shell: Color, band: Color) -> void:
 ## A straw hat with a flower in it, for somebody with standards.
 func _straw() -> void:
 	var r := _round("Head").size.x * 0.36
-	_rigid("Head", _head_top() - Vector3(0, 0.03, 0), [
+	_rigid("Head", _skull_top() - Vector3(0, 0.03, 0), [
 		{"colour": Color("e3c97e"), "rings": [[0.09, 0.0], [0.08, r * 0.8], [0.0, r]]},
 		{"colour": Color("e3c97e"), "both": true, "wave": 0.006, "rings": [[0.004, r * 0.9], [-0.01, r * 1.75]]},
 		{"colour": Color("b8483f"), "rings": [[0.035, r * 0.96], [0.03, r * 1.03], [0.0, r * 1.08]]},

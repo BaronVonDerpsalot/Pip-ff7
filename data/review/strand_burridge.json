@@ -1,17 +1,16 @@
 {
-	"parked": "waiting on a fix: mound invisible until dug, door vanishes, a reason to return",
 	"no": 347,
 	"who": "me",
 	"stop": "strand",
 	"title": "The house under the beach",
-	"hint": "new: a hatch flat in the sand, and somebody at home",
+	"hint": "fixed: you can see the mound, and the hatch slides open",
 	"look": [
-		"The mound beside you hides a hatch. Dig down to it and go in.",
-		"Is Mrs Burridge right, and is her room somewhere you'd like to be?"
+		"Can you see the mound before you start digging?",
+		"Go in. Does the hatch and Mrs Burridge coming up look right, where the door used to just vanish?"
 	],
 	"card": "THE-449",
 	"added": "2027-01-01",
-	"order": 5,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "strand",
@@ -47,5 +46,7 @@
 			}
 		},
 		"told": true
-	}
+	},
+	"rev": 2,
+	"new": true
 }
