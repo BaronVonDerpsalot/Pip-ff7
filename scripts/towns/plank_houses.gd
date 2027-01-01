@@ -46,7 +46,9 @@ var _afloat: Array[Node3D] = []
 var _rng := RandomNumberGenerator.new()
 
 
-## `folder`: another set of models, with a kit.json of its own (scripts/towns/tenement_test.gd). The colours stay the kit's.
+## `folder`: another set of models, with a kit.json of its own (scripts/towns/tenement_test.gd). The colours stay the kit's, unless its
+## kit.json has `skins` and a `picture`: then it is a district's own style (assets/houses/strand/), and boats, props and what stands in water
+## come from the kit, in that style's paint.
 ## `more`: no moored boats or no jar lamps ({boats, lamps}: false), and shared blocks from a second set beside the first ({folder, models}), and room for more of them ({blocks, apart}).
 func _init(town: TownGround, folder := KIT, more := {}) -> void:
 	_folder = folder
@@ -59,6 +61,13 @@ func _init(town: TownGround, folder := KIT, more := {}) -> void:
 	homes = more.get("homes", {})
 	tide_mark = more.get("tide_mark", tide_mark)
 	_models = kit["models"] if folder == KIT else (JSON.parse_string(FileAccess.get_file_as_string(folder + "kit.json")) as Dictionary)["models"]
+	var style: Dictionary = {} if folder == KIT else JSON.parse_string(FileAccess.get_file_as_string(folder + "kit.json"))
+	if style.has("skins"):
+		kit["skins"] = style["skins"]
+		for id: String in kit["models"]:
+			var m: Dictionary = kit["models"][id]
+			if not _models.has(id) and (m.has("prop") or bool(m.get("water", false)) or m.has("block")):
+				_models[id] = m.merged({"folder": KIT})
 	if more.has("models"):
 		var others := (JSON.parse_string(FileAccess.get_file_as_string(String(more["folder"]) + "kit.json")) as Dictionary)["models"] as Dictionary
 		for id: String in more["models"]:
@@ -67,7 +76,7 @@ func _init(town: TownGround, folder := KIT, more := {}) -> void:
 		var things := (JSON.parse_string(FileAccess.get_file_as_string(String(more["props"]) + "kit.json")) as Dictionary)["models"] as Dictionary
 		for id: String in things:
 			_models[id] = (things[id] as Dictionary).merged({"folder": more["props"]})
-	var picture := load(KIT + "plank_kit_base.png") as Texture2D
+	var picture := load(folder + String(style["picture"]) if style.has("picture") else KIT + "plank_kit_base.png") as Texture2D
 	for skin: String in kit["skins"]:
 		var m := ShaderMaterial.new()
 		m.shader = FILL

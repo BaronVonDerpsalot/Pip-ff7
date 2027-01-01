@@ -136,8 +136,17 @@ The Strand's own story page, a draft the user hasn't read yet: `strand-story.md`
 
 ## A possible friend in each district
 Tad is the main friendship story here. Besides him, each district has one person who could become a great friend, or who turns up again later
-(the user, 2027-01-01, DECISIONS). They mustn't compete with him. Say who it is on the district's story page, for the user to judge.
-- Spawnbury's Strand: Winkle, a hermit crab who keeps moving house and takes only the front door (draft, `strand-story.md`).
+(the user, 2027-01-01, DECISIONS). They mustn't compete with him. Each was picked by the user from a few pitches (2027-01-01):
+- **Spawnbury's Strand: Bix,** a hermit crab with nowhere to live. Every time you meet him he has moved into something else: a teapot, a boot, and by the Gala,
+  Croaksworth's hat. He can turn up anywhere.
+- **Croaksworth's Reach: Wick,** the moth who lights the causeway lamps and has to be led gently away from every one. He and Firefly get on alarmingly well.
+- **Bell Tower Quay: Hesper,** a bat who sleeps inside the bell. Pip's first ring nearly kills her. By the third, she has left breakfast out for him.
+- **Sluice Works: Tansy,** Lodgemoor's tiny apprentice, who has been running the whole works alone since he went funny and hasn't told anyone.
+- **Floating Market: Humphrey,** a toad who can't insult anybody, so he has never sold a thing. Pip has to teach him. His first proper insult is dreadful, and everybody cheers.
+- **Cypress Banks: Posset,** the manor's cook. She knows that Pip is there, because gherkins go missing at exactly his height. She never says a word, she just starts
+  leaving them on the lower shelf.
+- **Sunken Quarter: Old Marrow,** an otter who walks down at every low tide to wind the clock in her old kitchen. One day her knees won't do it, and she asks Pip. Barely any jokes.
+- The Divide may have its friend already: Dilly, who threw the handle in the mud and owned up to it (Claude's suggestion, not picked).
 
 ## Order
 The Strand is shaped and built first (it is next in the story, and a beach is the place to get the tide right before five
