@@ -475,6 +475,7 @@ func _game_rows() -> Array[Dictionary]:
 	rows.append(_jump("The Cypress Banks break-in, a grey test", "res://scenes/grey/cypress_break_in.tscn", false))
 	rows.append(_jump("The Cypress Banks heist, a grey test", "res://scenes/grey/cypress_heist.tscn", false))
 	rows.append(_jump("The Floating Market's insult game, a grey test", "res://scenes/grey/insult_market.tscn", false))
+	rows.append(_jump("Nebula pool: paint on Pip's feet, night and day", "res://scenes/grey/nebula_pool.tscn", false))
 	return rows
 
 
