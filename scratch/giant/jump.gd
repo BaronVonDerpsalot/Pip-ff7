@@ -6,6 +6,7 @@ func _ready() -> void:
 	var tree := get_tree()
 	SaveGame.autosave_enabled = false
 	var it: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/review/giant_in_the_cliff.json"))
+	it["id"] = "giant_in_the_cliff"
 	reparent.call_deferred(tree.root)
 	await tree.process_frame
 	tree.current_scene = null
