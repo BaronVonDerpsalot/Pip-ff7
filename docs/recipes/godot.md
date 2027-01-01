@@ -11,6 +11,7 @@ Agents read images and logs as tokens, so keep both small (budget mode, 2026-12-
 - **Logs:** redirect Godot import, run and test output to a file and read only the errors and warnings or the tail, as `.github/workflows/tests.yml` does: `godot ... > out.log 2>&1; grep -iE "error|warning" out.log | head -40; tail -20 out.log`.
 
 ## Gotchas
+- **Talk can open a talk on the same step that something else starts** (2027-01-01, THE-467): `super(delta)` runs `_use()`, then the town's own watchers ran on and Tad's landing played over the talk just opened. After `super(delta)` in a `_physics_process`, return if `folk.talking`.
 - **A waiting loop must check it is still in the tree** (2026-12-23, THE-307): off the tree `get_tree()` is null. The editor stops the function with an error, but an exported game doesn't check, so `while x: await get_tree().process_frame` spins without ever waiting and the game freezes. Put `if not is_inside_tree(): return` straight after the await. `tests/test_left_scenes.gd` finds loops without it.
 - **Ziva needs a sign-in to see the game** (2026-11-13, M0): `run_scene` ran the game but failed at the screenshot, and `get_screenshot` and `view_image` failed outright with "Not signed in". When you see that, ask the user to sign in to Ziva in the Godot dock; the free Hobby plan is enough.
 - **Ziva won't run a game someone is playing** (2026-11-13, M1): `run_scene` refuses while the scene is already running in the editor, because starting it would close their game. When that happens, ask the person to stop their game, then run it.

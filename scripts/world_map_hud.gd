@@ -157,7 +157,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var pad_start := event is InputEventJoypadButton and event.is_action_pressed("menu")
 	if event.is_action_pressed(MAP_KEY) or pad_start:
-		if WorldMapPanel.current == null and not get_tree().paused and not DialogueBox.is_open(get_tree()):
+		# not during a swirl into a fight: closing the map would unpause the town under it
+		if WorldMapPanel.current == null and not get_tree().paused and not DialogueBox.is_open(get_tree()) and not ScreenChanger.busy:
 			get_viewport().set_input_as_handled()
 			open_full()
 	elif event.is_action_pressed(MINI_KEY):

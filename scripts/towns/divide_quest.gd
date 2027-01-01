@@ -209,6 +209,9 @@ func next_step() -> String:
 		return "Get the last handle out of the mud by the winch house."
 	if owned_up:
 		return "Pull the Drain lever at the winch house."
+	# the handles and the levers can be found before anybody has said what they are for
+	if folk.heard.has("dv_winch_empty") and not folk.explained():
+		return "Ask at the toll hut what's happened here."
 	if dilly_owes():
 		return "One handle to go. Take the ferry with Dilly."
 	if folk.heard.has("dv_winch_empty"):
@@ -270,6 +273,8 @@ func _gate_targets() -> Array[Dictionary]:
 		out.append(winch)
 	elif dilly_owes():
 		folks.call(["dilly"])
+	elif folk.heard.has("dv_winch_empty") and not folk.explained():
+		folks.call(["tolliver"])
 	elif folk.heard.has("dv_winch_empty"):
 		if not has_drain:
 			folks.call(["nettle"], "item")
