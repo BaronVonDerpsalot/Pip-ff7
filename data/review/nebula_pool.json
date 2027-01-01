@@ -1,0 +1,20 @@
+{
+	"no": 353,
+	"who": "me",
+	"stop": "wilds",
+	"new": true,
+	"title": "Nebula pool: paint on Pip's feet",
+	"hint": "a test on its own, not in the world yet: Talk swaps night and day",
+	"look": [
+		"Paddle, then walk off. At night, is the glowing paint on his feet right, and the drips and the prints?",
+		"Press Talk for day. Walk round the edge. Is the glinting too much, or not enough?",
+		"Press Run to see it from as far off as the game's own camera. Can you still see his feet?",
+		"Hold Fart for a second. It times itself for about 20 seconds and then says how long the pool takes the graphics card. Write the numbers in the note."
+	],
+	"card": "THE-455",
+	"added": "2027-01-01",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/nebula_pool.tscn"
+	}
+}

@@ -69,6 +69,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | join two Tidesend districts, change what is remembered there, or add a district to the walk | `district-joins.md` |
 | move a Tidesend district or a road between them, change the wild country, or after changing any district's map | `one-map.md` |
 | build or plan anything in the wild country between Tidesend's districts, or a wonder (a huge thing seen in passing) | `../plans/tidesend-wilds.md` (what goes where, and the effects budget), `one-map.md` |
+| change the nebula pools, or the glowing paint on Pip's feet | `nebula-pools.md` |
 | dress a road between two Tidesend districts (trees, signs, things left about) | `road-dressing.md` |
 | put foes on a road between districts, or open a battle on top of a town | `road-fights.md` |
 | add or bin something somebody says in a fight | `road-fights.md`, "What they say" |
@@ -88,9 +89,12 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the renderer, the default look, or a full-screen shader | `renderer.md` |
 | change the graphics quality tiers, or check the laptop spec sheet | `quality-presets.md` |
 | change the ground grass, camera distance or house outline strength | `grass-jam.md` |
+| change how a fart bends the light or flattens the grass in Tidesend, or make something else feel one | `fart-effects.md` |
+| change the rooms behind Tidesend's windows, or who stands in them; or change a plank model that has a window | `window-rooms.md` |
 | change how the grass or reeds move for Pip's feet and farts, or make another plant do it | `grass-stir.md` |
 | change the roads, cobbles, square floors or how they meet the grass | `roads.md` |
 | change the steam at the baths or the chimney smoke | `town-steam.md` |
+| change Tidesend's puddles, give another district some, or touch the late one | `puddles.md` |
 | change the rain shower, or add other weather | `rain-shower.md` |
 | change a district's landmark (washing, brass pipes, lantern tree, maypole, flags), or add one | `landmarks.md` |
 | change the ponds' or the lake's water, the rings Pip leaves in it or the lamps' shine on it, or add a pond | `village-water.md` |
