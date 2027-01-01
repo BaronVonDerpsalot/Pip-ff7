@@ -60,6 +60,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | strip signatures, fake sign lettering or people out of new paintings | `strip-painting.md` |
 | add motion to a painting (water, foliage, lanterns) | `motion-overlay.md`, `object-effects.md`, `fluid-sim.md` |
 | flash, pair or tune the cartridge board | `cartridge.md` |
+| change Pip's phone app (Pocket Pip), or let a game be tipped or blown on through the phone | `pip-phone.md` |
 | make new 3D models, slim one, put them in the town, or add shared animations | `new-models.md` |
 | give a Tidesend district its look (ground, water, trees, washing, lanterns, haze, landmark) | `tidesend-look.md` |
 | put ponds, streams, an estuary, cliffs or a cave into a Tidesend district | `town-land.md` |

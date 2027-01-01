@@ -1,0 +1,23 @@
+{
+	"no": 316,
+	"who": "me",
+	"stop": "anywhere",
+	"title": "Pip on the phone: tip it, blow on it, dress him",
+	"look": [
+		"Open Pocket Pip on the phone, on the same Wi-Fi as this computer. Within a few seconds it should ask to join in. Say yes.",
+		"You land at the top of the zorbing hill. Tip the phone to steer, blow on it to hop. Is the lean right, or too twitchy? Does talking set off a hop?",
+		"Then buy or be given anything he can wear. It should turn up on the phone by itself, already on him."
+	],
+	"hint": "the phone stands in for the cartridge",
+	"card": "THE-447",
+	"added": "2027-01-01",
+	"order": 1,
+	"new": true,
+	"jump": {
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"game": "zorbing"
+	}
+}
