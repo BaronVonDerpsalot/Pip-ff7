@@ -4268,6 +4268,7 @@ var race_left := 0.0
 var race_next := 0
 var race_fails := 0
 var _race_label: Label
+var _race_card: PanelContainer
 var _race_run: WorldPrompt   ## "(X) Run!" under the race's words, until he does
 var _race_show: BarrowRace
 var _race_music := false   # the race has its own track on
@@ -4287,7 +4288,7 @@ func race_tick(delta: float, at: Vector2) -> void:
 			race_left = 0.0
 		_end_race_show()
 		if _race_label != null:
-			_race_label.visible = false
+			_race_card.visible = false
 			_race_run.visible = false
 		return
 	if _race.is_empty() or _race != blk:
@@ -4368,22 +4369,19 @@ func _update_race_label(show: bool, n_checks := 0) -> void:
 		var layer := CanvasLayer.new()
 		layer.layer = 11
 		add_child(layer)
+		_race_card = LanternBits.card()
+		_race_card.position = Vector2(40, 96)
 		_race_label = Label.new()
-		_race_label.position = Vector2(20, 80)
 		_race_label.add_theme_font_size_override("font_size", 30)
 		_race_label.add_theme_color_override("font_color", Color("ffe9a8"))
 		_race_label.add_theme_color_override("font_outline_color", Color.BLACK)
 		_race_label.add_theme_constant_override("outline_size", 6)
-		var back := StyleBoxFlat.new()
-		back.bg_color = Color(0.09, 0.08, 0.2, 0.78)
-		back.set_corner_radius_all(10)
-		back.set_content_margin_all(12)
-		_race_label.add_theme_stylebox_override("normal", back)
-		layer.add_child(_race_label)
+		_race_card.add_child(_race_label)
+		layer.add_child(_race_card)
 		_race_run = WorldPrompt.new()
 		_race_run.say("{run_toggle} Run!")
 		layer.add_child(_race_run)
-	_race_label.visible = show
+	_race_card.visible = show
 	_race_run.visible = show and not _run
 	if show:
 		_race_label.text = "Barrow race: %d s   checkpoint %d of %d" % [ceili(race_left), mini(race_next + 1, n_checks + 1), n_checks + 1]
@@ -4392,7 +4390,8 @@ func _update_race_label(show: bool, n_checks := 0) -> void:
 			var left := ceili(race_left)
 			_race_label.text = "%s of %d     %d:%02d\nNext: %s" % [BarrowRace.ordinal(_race_show.place()), BarrowRace.RIVALS.size() + 1,
 					floori(left / 60.0), left % 60, to]
-		_race_run.position = _race_label.position + Vector2(0.0, _race_label.get_combined_minimum_size().y + 8.0)
+		_race_card.reset_size()
+		_race_run.position = _race_card.position + Vector2(0.0, _race_card.get_combined_minimum_size().y + 24.0)
 
 
 var _barrow: PipBarrow

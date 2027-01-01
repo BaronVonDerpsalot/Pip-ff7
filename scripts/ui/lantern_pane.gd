@@ -11,6 +11,7 @@ const ROPED := Vector2(620, 220)   ## a window at least this big has rope at its
 var _mat := ShaderMaterial.new()
 var _trim := Node2D.new()
 var _size := Vector2.ZERO
+var _hung := false
 
 
 ## Puts one behind everything in `window` and keeps it to the window's size.
@@ -20,6 +21,12 @@ static func behind(window: Control) -> LanternPane:
 	window.resized.connect(func() -> void: pane.fit(window.size))
 	pane.fit(window.size)
 	return pane
+
+
+## Hangs the window on two ropes that run up off the screen. For one near the top of it.
+func hang() -> void:
+	_hung = true
+	_trim.queue_redraw()
 
 
 ## How thick the wood of a window `size` big is.
@@ -72,6 +79,11 @@ func _draw_trim() -> void:
 	var from := Vector2.ONE * (half - o)
 	var to := _size + Vector2.ONE * (o - half)
 	var roped := _size.x >= ROPED.x and _size.y >= ROPED.y
+	if _hung:
+		var top := -(get_parent() as Control).global_position.y - 80.0   # still off the screen while a window drops in
+		for x: float in [lerpf(from.x, to.x, 0.12), lerpf(from.x, to.x, 0.88)]:
+			Rustic.cord(_trim, Vector2(x, top), Vector2(x, from.y), 6.0)
+			Rustic.nail(_trim, Vector2(x, from.y), 7.0)
 	for c: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
 		var at := Vector2(lerpf(from.x + 3.0, to.x - 3.0, c.x), lerpf(from.y, to.y, c.y))
 		if roped:

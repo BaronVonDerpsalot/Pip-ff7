@@ -4,7 +4,7 @@ extends Control
 ## Esc or B goes back. Pip shows the film and the code himself (PipPresents).
 
 const VIEW := Vector2(1920, 1080)
-const ROW := 90.0
+const WIDE := 860.0
 const DEV_LOG := "The headbutting dev log"
 const LORE := "Lore nobody told Pip"
 const FILM := "A film for Christine"
@@ -23,6 +23,7 @@ var _items: Array[Label] = []
 var _nav := MenuNav.new()
 var _hints := ButtonHints.new()
 var _page := Control.new()
+var _picker := MenuPicker.new()
 var _screen: PipPresents
 
 
@@ -40,11 +41,24 @@ func _ready() -> void:
 	var open := PrivateFilm.ending_watched()
 	choices.assign(([PRESENT] if PrivateFilm.present_offered() else []) + [DEV_LOG] + ([LORE] if open else []) \
 			+ ([FILM] if open and PrivateFilm.offered() else []) + ([CODE] if PrivateFilm.code_offered() else []) + [BACK])
-	_label("Extras", 120, 170.0, _page)
-	for i in choices.size():
-		var item := _label(choices[i], 54, 450.0 + i * ROW, _page)
-		item.pivot_offset = item.size * 0.5
+	var window := UIWindow.new()
+	window.theme = UIStyle.menu_theme()
+	window.position = Vector2((VIEW.x - WIDE) * 0.5, 150)
+	window.custom_minimum_size.x = WIDE
+	_page.add_child(window)
+	window.hang()
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 18)
+	window.add_child(rows)
+	rows.add_child(UIStyle.label("Extras", 76, "name"))
+	for words in choices:
+		var item := UIStyle.label(words, 50)
+		var indent := MarginContainer.new()
+		indent.add_theme_constant_override("margin_left", int(MenuPicker.HAND_ROOM))
+		indent.add_child(item)
+		rows.add_child(indent)
 		_items.append(item)
+	_page.add_child(_picker)
 	_highlight()
 	_hints.at_foot()
 	_hints.show_hints([[ButtonHints.PICK, "Choose"], [ButtonHints.BACK, "Back"]])
@@ -53,26 +67,8 @@ func _ready() -> void:
 	add_child(_nav)
 
 
-func _label(text: String, font_size: int, y: float, parent: Control) -> Label:
-	var l := Label.new()
-	UIStyle.menu_font_on(l)
-	l.text = text
-	l.size = Vector2(VIEW.x, font_size * 1.4)
-	l.position = Vector2(0, y)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", Color(1.0, 0.97, 0.9))
-	l.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.05, 0.9))
-	l.add_theme_constant_override("outline_size", maxi(6, font_size / 10))
-	parent.add_child(l)
-	return l
-
-
 func _highlight() -> void:
-	for i in _items.size():
-		var on := i == _choice
-		_items[i].text = ("›  %s  ‹" if on else "%s") % choices[i]
-		_items[i].modulate = Color(1.0, 0.86, 0.5) if on else Color(1, 1, 1, 0.85)
+	_picker.point_at(_items[_choice].get_parent())   # with the room for the hand
 
 
 func _on_moved(dir: Vector2i, repeated: bool) -> void:
