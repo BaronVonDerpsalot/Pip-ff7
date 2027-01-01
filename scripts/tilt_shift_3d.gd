@@ -125,10 +125,19 @@ func ease_to(on: bool, delta: float) -> void:
 func _process(delta: float) -> void:
 	var view := get_viewport()
 	_mat.set_shader_parameter("max_blur", BLUR_PX * strength * view.get_texture().get_height() / 1080.0)
+	# Under a town's stars (TownDusk sets `sky_up`), the sky stays sharp down to the horizon.
+	var starry: float = get_parent().get("sky_up") if get_parent().get("sky_up") != null else 0.0
+	var cam := view.get_camera_3d()
+	var line := 0.0
+	if starry > 0.0 and cam != null:
+		var ahead := -cam.global_basis.z
+		var flat := Vector3(ahead.x, 0.0, ahead.z).normalized()
+		line = cam.unproject_position(cam.global_position + flat * 1000.0).y / view.get_visible_rect().size.y
+	_mat.set_shader_parameter("starry", starry)
+	_mat.set_shader_parameter("sky_line", line)
 	# Focus on Pip's middle; on the middle of the picture's lower half when a cutscene looks elsewhere.
 	var want := 0.6
 	var pip := whom if whom != null else get_parent().get("_pip") as Node3D
-	var cam := view.get_camera_3d()
 	if cam != null:
 		var rects := keep_rects(cam, view.get_visible_rect().size)
 		_mat.set_shader_parameter("kept", rects.size())

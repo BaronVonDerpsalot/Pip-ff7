@@ -504,9 +504,9 @@ func _touch_down(box: DialogueBox) -> void:
 			return
 		var u := clampf(t / 2.5, 0.0, 1.0)
 		var r := clampf((t - 2.5) / 2.7, 0.0, 1.0)
-		var z := lerpf(88.0, TOUCH.z, u) if u < 1.0 else lerpf(TOUCH.z, STOP.z, 1.0 - (1.0 - r) * (1.0 - r))
+		var z := lerpf(102.0, TOUCH.z, u) if u < 1.0 else lerpf(TOUCH.z, STOP.z, 1.0 - (1.0 - r) * (1.0 - r))
 		var bump := 0.35 * absf(sin(r * 9.0)) * exp(-r * 6.0)
-		plane.position = Vector3(STOP.x, floor_y + 10.0 * pow(1.0 - u, 1.7) + bump, z)
+		plane.position = Vector3(STOP.x, floor_y + 14.0 * pow(1.0 - u, 1.7) + bump, z)
 		plane.pitch = -0.10 * (1.0 - u) + 0.10 * smoothstep(0.7, 1.0, u) * (1.0 - r) + TadPlane.SIT * smoothstep(0.55, 1.0, r)
 		plane.roll = 0.12 * sin(t * 3.0) * (1.0 - u)
 		plane.revs = lerpf(TadPlane.FULL, TadPlane.IDLE, r)
@@ -741,8 +741,8 @@ func _fly_out(t: float, floor_y: float) -> void:
 		_engine.pitch_scale = lerpf(0.5, 0.8, t / TURNS)
 	elif t < TURNS + RUNS:
 		var s := t - TURNS
-		var up := maxf(s - RUNS * 0.55, 0.0)
-		plane.position = Vector3(STOP.x - ROUND * 2.0, floor_y + 5.5 * up * up + 0.04 * absf(sin(t * 14.0)) * (1.0 if up == 0.0 else 0.0), STOP.z - 5.5 * s * s)
+		var up := maxf(s - RUNS * 0.42, 0.0)
+		plane.position = Vector3(STOP.x - ROUND * 2.0, floor_y + 9.0 * up * up + 0.04 * absf(sin(t * 14.0)) * (1.0 if up == 0.0 else 0.0), STOP.z - 5.5 * s * s)
 		plane.rotation.y = PI
 		plane.pitch = TadPlane.SIT * (1.0 - smoothstep(0.3, 1.2, s)) + 0.28 * smoothstep(0.0, 0.8, up)
 		plane.revs = TadPlane.FULL
@@ -750,10 +750,10 @@ func _fly_out(t: float, floor_y: float) -> void:
 		_engine.volume_db = ENGINE_DB
 	else:
 		var u := (t - TURNS - RUNS) / BACK_AGAIN
-		var way := Vector3(-0.30, 0.0, 1.0).normalized()
-		plane.position = Vector3(PIPS_PLACE.x, floor_y + 4.3 + 12.0 * maxf(u - 0.35, 0.0), PIPS_PLACE.y) + way * (u - 0.35) * 64.0
+		var way := Vector3(-0.04, 0.0, 1.0).normalized()
+		plane.position = Vector3(PIPS_PLACE.x, floor_y + 4.3 + 42.0 * maxf(u - 0.4, 0.0), PIPS_PLACE.y) + way * (u - 0.35) * 52.0
 		plane.rotation.y = atan2(way.x, way.z)
-		plane.pitch = 0.22 * smoothstep(0.3, 0.6, u)
+		plane.pitch = 0.36 * smoothstep(0.35, 0.6, u)
 		plane.roll = 0.5 * sin((u - 0.35) * 14.0) * smoothstep(0.35, 0.45, u) * (1.0 - smoothstep(0.85, 1.0, u))
 		_engine.pitch_scale = 1.15 - 0.3 * smoothstep(0.3, 0.5, u)
 

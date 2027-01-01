@@ -1170,10 +1170,10 @@ func _takes_it_their_own_way(n: Dictionary) -> bool:
 	return n["id"] in ["archduke", "duchess"]
 
 
-## Once Pip has seen the murk go back into a cousin, their eyes stay swirled (the user, 2026-12-31). Until then nobody can tell.
+## The murk is in the cousins from the start, and their eyes show it (the user, 2027-01-01), except while a fart has it out of them.
 func murk_eyes(id: String) -> void:
 	var n := who(id)   # empty while the town is still being peopled
-	if not n.is_empty() and heard.has("dv_%s_fart" % id):
+	if not n.is_empty() and id in ["archduke", "duchess"]:
 		(n["body"] as KitCreature).show_swirl(true)
 
 

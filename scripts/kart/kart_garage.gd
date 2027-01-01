@@ -46,6 +46,8 @@ var _stand: Node3D
 var _cam: Camera3D
 var _close := 0.0                    ## how far the camera has gone in on the seat
 var _want_close := 0.0
+var _face_in := 0.0                   ## how far the camera has gone in on Pip's face, 0 to 1
+var _want_face := 0.0
 var tad: Tad
 var _tap := 0.0                      ## seconds his mouth goes on
 var _says := false
@@ -219,7 +221,20 @@ func _explain_the_seat() -> void:
 ## Straights good, bends bad.
 func _explain_holding() -> void:
 	GameState.set_flag(HOLD_TOLD)
-	await _talk("dv_tad_seat_hold")
+	await _talk("dv_tad_seat_hold", _act_holding)
+	_want_face = 0.0
+	if kart != null:
+		kart.pip.act = &""
+		kart.pip.act_strain = 0.0
+
+
+## The camera goes in on his face while he holds it in, and again for his one bit of wisdom (the user, 2027-01-01).
+func _act_holding(text: String) -> void:
+	var holds := text.begins_with("(Pip holds it in") or text.begins_with("Pip, you've stopped") or text.begins_with("I can't do BOTH")
+	var crazy := text.begins_with("Crazy. Not STUPID")
+	_want_face = 1.0 if holds or crazy else 0.0
+	kart.pip.act = &"strain" if holds else &"cheeky" if crazy else &""
+	kart.pip.act_strain = 0.85 if holds else 0.0
 
 
 ## Out of the kart and stood beside the seat to look in it, or back at the wheel.
@@ -278,7 +293,8 @@ func _process(delta: float) -> void:
 	_body.drift = 1 if _show > 0.0 else 0
 	_body.speed = 7.0 if _show > 0.0 else 0.0
 	_close = move_toward(_close, _want_close, delta * 1.8)
-	if _close <= 0.0:
+	_face_in = move_toward(_face_in, _want_face, delta * 2.6)
+	if _close <= 0.0 and _want_face <= 0.0:
 		_turn = wrapf(_turn + delta * 0.55, -PI, PI)
 	else:
 		_turn = lerp_angle(_turn, 2.6, minf(delta * 5.0, 1.0))
@@ -287,6 +303,14 @@ func _process(delta: float) -> void:
 	var k := smoothstep(0.0, 1.0, _close)
 	var at := EYE.lerp(STAND + Vector3(0.15, 1.65, 1.15), k)
 	_cam.transform = Transform3D(Basis.IDENTITY, at).looking_at(LOOK.lerp(STAND + Vector3(0.0, 0.25, 0.0), k), Vector3.UP)
+	if _face_in > 0.0:
+		var face := kart.pip.face_at()
+		var ahead := kart.pip.global_basis.z.normalized()
+		var side := kart.pip.global_basis.x.normalized()
+		# a touch to one side, and low in the frame's top half: the box has the bottom
+		var close := Transform3D(Basis.IDENTITY, face + ahead * 1.25 + side * 0.35 + Vector3(0.0, 0.1, 0.0)) \
+				.looking_at(face + Vector3(0.0, -0.13, 0.0), Vector3.UP)
+		_cam.transform = _cam.transform.interpolate_with(close, smoothstep(0.0, 1.0, _face_in))
 	_tap = maxf(_tap - delta, 0.0)
 	if (_tap > 0.0) != _says:
 		_says = _tap > 0.0

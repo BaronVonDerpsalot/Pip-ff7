@@ -12,6 +12,8 @@ const TURN := 20.0
 const DOWN := 4.0
 
 var _live: PipLive3D
+var _pulled := &""       ## a face to pull whatever he is saying (the kart's inset while he holds one in)
+var _crossed := 0.0
 
 
 func _ready() -> void:
@@ -29,6 +31,14 @@ func _ready() -> void:
 	show_him(false)
 
 
+## Pulls a face of its own, eyes crossed `crossed` degrees, until told otherwise: "" goes back to the dialogue's.
+func pull(mood: StringName, crossed := 0.0) -> void:
+	_pulled = mood
+	_crossed = crossed
+	_live.face.follows_talk = mood == &""
+	_live.face.crossed = crossed
+
+
 func texture() -> Texture2D:
 	return _live.viewport.get_texture()
 
@@ -41,3 +51,5 @@ func show_him(on: bool) -> void:
 
 func _process(delta: float) -> void:
 	_live.step(Vector2.ZERO, "idle", 1.0, delta)
+	if _pulled != &"":
+		_live.face.flash(_pulled, 0.2)   # step() sets his mood from his gait, and a flash has the last word
