@@ -143,7 +143,9 @@ His list:
 - **The giant in the mountain,** above. He is the one wonder that also has something to do in him, so he does have a payoff.
 - **A rainbow tree.**
 - **Nebula pools.** Pip can paddle in one, and comes out with glowing feet for about five minutes. That is the whole reward. The user: "Love your addition to the nebula pools!"
-  - **The look:** wet, glossy rainbow paint, "coating pip's feet, and slowly dripping off as he leaves a trail of it behind him". The colours come from a record sleeve the user sent: the thin, bright glow under the edges of the lettering, running from red and orange through yellow and green to blue and violet on black. Not the metal of the letters. The picture is in the project files, `wilds/nebula-pools-colour-reference.jpg`, not in git.
+  - **By night:** wet, glossy rainbow paint, "coating pip's feet, and slowly dripping off as he leaves a trail of it behind him". The colours come from a record sleeve the user sent: the thin, bright glow under the edges of the lettering, running from red and orange through yellow and green to blue and violet on black. Not the metal of the letters. The picture is in the project files, `wilds/nebula-pools-colour-reference.jpg`, not in git.
+  - **By day** they do something different. The user: "incredible glinting that does chromatic aberration, pushed way up past maximum gain". So hard white glints on the water that split into colours at the edges, far too bright on purpose.
+  - Both looks are being tried in their own thread, "Test the nebula pools".
 - **Meteor showers.** "Every once in a while, a meteor shower happens, and so long as pip's not talking to someone important, firefly gets pip to look. The effect could change every time". Single shooting stars are in already (`../recipes/night-look.md`). He suggests starting from an effect somebody has already made for Godot; nobody has looked for one yet.
 
 **Open:** whether wonders should only ever be far away, "so they can't be expected to be part of the game?" And which others join the list.
