@@ -10,6 +10,8 @@ const PIP_AT := Vector3(-0.72, 0.0, 0.12)
 const HER_AT := Vector3(0.95, 0.0, -0.15)
 
 var folk: StrandFolk
+## How much of the room she has made ready for him: 1 the footstool, 2 a hook his height, 3 the key to her front door.
+var ready_for_him := 0
 var pip := Node3D.new()
 var her: KitCreature
 var firefly := Firefly3D.new()
@@ -72,6 +74,7 @@ func _ready() -> void:
 	firefly.stay = true
 	firefly.jump_to(pip.position + Vector3(-0.35, 1.45, 0.1))
 	firefly.settle()
+	_his_things()
 	wide()
 
 
@@ -239,6 +242,37 @@ func _room() -> void:
 		_drum(0.16, 0.03, [CREAM, Color("8fb7bd"), CREAM][i], Vector3(1.6 + i * 0.35, 1.7, -1.86), Vector3(PI * 0.5 - 0.15, 0, 0))
 	for i in 5:
 		_box(Vector3(0.07, 0.07, 0.62), BEAM, Vector3(-2.9, 0.35 + i * 0.5, 0.2))
+
+
+## What she has put out since he started calling, one thing for each tide he comes back after.
+func _his_things() -> void:
+	if ready_for_him >= 1:
+		var at := PIP_AT + Basis(Vector3.UP, 0.75) * Vector3(0, 0, 0.72)
+		_drum(0.25, 0.12, Color("c9783f"), at + Vector3(0, 0.25, 0))
+		_drum(0.26, 0.03, CREAM, at + Vector3(0, 0.25, 0))
+		for i in 3:
+			var leg := Vector3(0.16, 0, 0).rotated(Vector3.UP, i * TAU / 3.0)
+			_drum(0.03, 0.2, BEAM, at + leg + Vector3(0, 0.1, 0))
+	if ready_for_him >= 2:
+		# on the right-hand wall: hers, with her coat on it, and one as high as he is
+		for peg: Array in [[-1.15, 1.8], [-0.25, 1.05]]:
+			_box(Vector3(0.05, 0.26, 0.26), BEAM, Vector3(3.03, peg[1], peg[0]))
+			_drum(0.04, 0.22, Color("e0b64a"), Vector3(2.92, peg[1], peg[0]), Vector3(0, 0, PI * 0.5))
+		_drum(0.32, 1.0, Color("56708a"), Vector3(2.86, 1.32, -1.15), Vector3.ZERO, 0.1)
+	if ready_for_him >= 3:
+		_key(Vector3(0.3, 1.2, -1.45))
+
+
+## A front door key on a loop of string.
+func _key(at: Vector3) -> void:
+	var brass := Color("e0b64a")
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.045
+	ring.outer_radius = 0.085
+	_put(ring, brass, at + Vector3(0, 0.1, 0), Vector3(PI * 0.5, 0, 0))
+	_box(Vector3(0.035, 0.24, 0.035), brass, at + Vector3(0, -0.1, 0))
+	for y: float in [-0.13, -0.2]:
+		_box(Vector3(0.09, 0.03, 0.035), brass, at + Vector3(0.05, y, 0))
 
 
 func _chair(at: Vector3, turn: float, colour: Color) -> void:
