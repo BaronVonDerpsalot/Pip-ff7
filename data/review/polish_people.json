@@ -1,15 +1,13 @@
 {
-	"parked": "waiting on a fix: villagers should talk about their job first",
 	"no": 264,
 	"who": "me",
 	"ask": "divide",
-	"hint": "back after a fix: 14 of the strangers now sweep, fish, polish, mend, count, water or carry crates",
+	"hint": "16 new short talks; whoever is at work tells Pip about the job first",
 	"stop": "divide_town",
-	"title": "The Divide's villagers have jobs",
+	"title": "Villagers talk about their jobs",
 	"look": [
-		"Walk from the causeway into town and along the water. Do the people look busy enough, or do you want more or fewer at it?",
-		"Watch a few jobs close to: sweeping, fishing, the lamp duster, the crate carrier. Does any look wrong or silly in the bad way?",
-		"Talk to one mid-job. Should they have lines about the job itself?"
+		"Stop anybody who is sweeping, fishing, polishing, mending, counting, watering or carrying. They tell you about the job first. Any duds?",
+		"Talk to the same one again. Does what they say next still fit?"
 	],
 	"card": "THE-435",
 	"added": "2026-12-29",
@@ -38,5 +36,6 @@
 		},
 		"told": true
 	},
-	"rev": 2
+	"rev": 3,
+	"new": true
 }

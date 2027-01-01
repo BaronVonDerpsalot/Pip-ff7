@@ -1047,9 +1047,7 @@ func _fetches() -> void:
 			_tad_body().look_at_spot(it + Vector3.UP * 0.9, 0.6)
 			_cut(it + Vector3(2.3, 1.3, -2.2), it + Vector3(-0.7, 0.9, -0.3))
 		elif text.begins_with("I believe"):
-			print("DBG turn ", him()["turn"], " body ", _tad_body().global_rotation, " glance ", _tad_body().glance, " view ", folk.view)
-			_on_tad(-0.25, 1.5, 1.45)
-			print("DBG2 ", folk.view, folk._pip.global_position, " tad ", him()["pos"])   # this side of Pip's ears
+			_on_tad(0.55, 2.0, 1.45)   # not from where Pip stands: the camera would step round him
 	await _say("dv_tad_fetches", act, func(box: DialogueBox) -> void:
 		box.beats[box.line_with("I've finished that")] = _tad_sighs.bind(-0.4))
 	_tad_body().look(Vector3.ZERO, 0.1)

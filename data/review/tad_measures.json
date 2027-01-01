@@ -1,0 +1,49 @@
+{
+	"no": 331,
+	"who": "me",
+	"ask": "tad",
+	"stop": "divide_town",
+	"new": true,
+	"order": 1,
+	"title": "Tad and the tape measure, slower",
+	"hint": "Tad meets Pip on the mud: silent looks, a frog in his throat, a sigh, seven new lines",
+	"look": [
+		"Tad lands by himself. Watch him meet Pip and measure him for the shelf. Is it tender now, and is any silence too long?",
+		"Pip's aside now ends \"Wherever the game was saved last. Ahem.\" He says that again on the bridge. Too much?",
+		"Does Tad's sigh sound like breath, or like a puncture?"
+	],
+	"card": "THE-434",
+	"added": "2027-01-01",
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			97.0,
+			182.0
+		],
+		"towns": {
+			"divide": {
+				"has_drain": true,
+				"has_flood": true,
+				"owned_up": true,
+				"put_drain": true,
+				"put_flood": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tolliver": 1,
+					"dv_archduke": 1,
+					"dv_duchess": 1,
+					"dv_winch_empty": 1,
+					"dv_dilly_own_up": 1
+				},
+				"drained": true
+			}
+		},
+		"told": true
+	}
+}

@@ -1,0 +1,28 @@
+{
+	"no": 332,
+	"who": "me",
+	"ask": "tad",
+	"stop": "divide_town",
+	"new": true,
+	"order": 2,
+	"title": "Tad fetches Pip home, slower",
+	"hint": "from the bridge to the lit window: Tad's looks and sighs, and a new end to the night",
+	"look": [
+		"Talk to either cousin on the bridge, and watch through to the lit window. Does Tad get you, and where does it drag?",
+		"Firefly can't remember her last rest, and Tad has a new last line. Is it the right one to end the day on?"
+	],
+	"card": "THE-434",
+	"added": "2027-01-01",
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"needs": [
+			"evening"
+		],
+		"at": [
+			112,
+			206
+		],
+		"told": true
+	}
+}
