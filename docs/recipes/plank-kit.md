@@ -46,6 +46,11 @@ and a town asks for it with `PlankHouses.new(ground, "res://assets/houses/strand
 
 Boats, props and stilt houses come from the plain kit in the style's paint. See them side by side with `scratch/strand/style.tscn`.
 
+## The Strand's front (THE-449, 2027-01-01)
+`villa` (the Duchess's), `hat_shop`, `guesthouse` (three: gable, round and barn roof), `net_loft` and `tearoom`. They are `asked` in the style's kit.json
+(`STRAND_ASKED` in `build.py`): a plot never gets one by chance, only a map pin that names it. In `build.py` a row of `STRAND_HOUSES` is a number of deals, or a
+list of settings, one a model. The seeds run on down the table, so put new rows at the end.
+
 ## Looking at them
 - One by one: `tools/art3d/side_by_side.tscn` (`new-models.md`). Look from `--yaw=30`, `-35` and `160`: backs show what fronts hide.
 - Together: `tools/plank_kit/street.tscn` (command in the script), `--view=street` or `boats`.
@@ -61,6 +66,9 @@ places a house by hand: redraw the map, bake it, and it fills itself.
 - **A plot gets** the model that fills it best at 0.93 to 1.3 of its size, not one a neighbour has, with its front to the nearest street and
   its floor level with the ground at the door. `FEW` caps the showy ones. The plot is then cut down to what stands there, and
   that plain box is what Pip bumps into. Never give the models themselves collision.
+- **A pin can say which house stands there** (`"model"`, `"skin"`, `"wear"` on a `building` pin in the map). With no model it is dealt as usual. An empty
+  `name` makes it a plain house: no sign and no place on the map. To keep a dealt house exactly as it is when pins near it change the deal, pin it with its own
+  `x y w d a` from the baked `houses` (no `fixed`, so it still faces the street).
 - **Blocks** (`GAME_BLOCKS`) go in before the houses, up to `BLOCKS` a town and `APART` metres from each other, wherever 11 to 15 m of flat
   street front is free. The plots one covers become part of it. He can climb them all. `homes` ({model: Rect2 of the map}) keeps one to its own part of town, for a block the story gives an address.
 - **Climbable** is `k.climb = True` in a house's function. Decks, walls, rails, stairs and spirals then make plain unseen faces as well

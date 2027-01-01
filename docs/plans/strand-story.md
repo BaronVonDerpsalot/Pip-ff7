@@ -41,6 +41,7 @@ something else: a teapot, a boot, and by the Gala, Croaksworth's hat. He can tur
 - Pip digs down to it, knocks, and is asked in. It's a proper home, with a fire, a clock and two chairs.
 - **Mrs Burridge**, a badger, has lived there for years. She thinks the beach is her roof and would like people to stop walking on it. She takes the barge for
   the neighbours upstairs, who moved in all at once one night and haven't shifted since.
+- She never says she likes the company, but each tide he comes back after there is one more thing in her room for him: a footstool, a hook his height, her key.
 - Once the barge floats, she says it's ever so quiet up there. She rather misses them.
 
 ## The quest: The Barge Nobody Owns

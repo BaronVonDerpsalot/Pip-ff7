@@ -1,0 +1,49 @@
+{
+	"no": 371,
+	"who": "me",
+	"stop": "strand",
+	"title": "The Strand's new front",
+	"hint": "new buildings, from the picture you said yes to",
+	"look": [
+		"Walk the front from the pier to the cove.",
+		"Which building would you get rid of?"
+	],
+	"card": "THE-449",
+	"parked": "passed in chat: keep them all (2027-01-01)",
+	"added": "2027-01-01",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand",
+		"at": [
+			112,
+			108
+		],
+		"heading": 1.4,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1
+				}
+			},
+			"strand": {
+				"heard": {
+					"st_arrive": 1,
+					"st_signs": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

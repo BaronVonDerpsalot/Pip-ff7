@@ -326,7 +326,7 @@ These need Tidesend, Tendwell and beyond, so none of them can reach a Christmas 
   “Yes. But you’re back now.” / “It was the purple. It borrowed you.” / “Do you want to help me fix it?” *Settles how Pip tells people the truth about what they did.*
 - [ ] **82. Bellweather Ploop: “Something is breathing under us. We’re not to ask. What do you think it is?”**
 
-  “Someone asleep.” / “A really big frog.” / “It’s just water. Water does that.” *Settles which rumour the stilt village starts to believe.*
+  “Someone asleep.” / “A really big frog.” / “It’s just water. Water does that.” *Settles which rumour the stilt village starts to believe. Careful: to be one question with what the frogs sing to (`her-choices.md`).*
 - [ ] **83. A mapmaker: “How big was the mountain?”**
 
   “THIS big.” / “Not that big, once I was up it.” / “I don’t know. I was looking at my feet.” *Settles how it’s drawn on the map from then on.*

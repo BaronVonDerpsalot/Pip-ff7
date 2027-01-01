@@ -149,14 +149,47 @@ The user, 2027-01-01: "I'd like to put some epic wonders like this into the game
 
 His list:
 - **The giant in the mountain,** above. He is the one wonder that also has something to do in him, so he does have a payoff.
-- **A rainbow tree.**
+- **A rainbow tree,** below (THE-463).
+- **Lantern jellyfish,** below (THE-465).
+- **A lighthouse with legs,** below (THE-466).
 - **Nebula pools.** Pip can paddle in one, and comes out with glowing feet for about five minutes. That is the whole reward. The user: "Love your addition to the nebula pools!"
   - **By night:** wet, glossy rainbow paint, "coating pip's feet, and slowly dripping off as he leaves a trail of it behind him". The colours come from a record sleeve the user sent: the thin, bright glow under the edges of the lettering, running from red and orange through yellow and green to blue and violet on black. Not the metal of the letters. The picture is in the project files, `wilds/nebula-pools-colour-reference.jpg`, not in git.
   - **By day** they do something different. The user: "incredible glinting that does chromatic aberration, pushed way up past maximum gain". So hard white glints on the water that split into colours at the edges, far too bright on purpose.
   - Both looks are being tried in their own thread, "Test the nebula pools".
-- **Meteor showers.** "Every once in a while, a meteor shower happens, and so long as pip's not talking to someone important, firefly gets pip to look. The effect could change every time". Single shooting stars are in already (`../recipes/night-look.md`). He suggests starting from an effect somebody has already made for Godot; nobody has looked for one yet.
+- **Meteor showers,** below (THE-464). "Every once in a while, a meteor shower happens, and so long as pip's not talking to someone important, firefly gets pip to look. The effect could change every time". Single shooting stars are in already (`../recipes/night-look.md`). He suggests starting from an effect somebody has already made for Godot; nobody has looked for one yet.
 
-**Open:** whether wonders should only ever be far away, "so they can't be expected to be part of the game?" And which others join the list.
+**Open:** whether wonders should only ever be far away, "so they can't be expected to be part of the game?" The rainbow tree has something to do at it, as the giant has.
+
+### The rainbow tree
+"The rainbow tree should be somewhere in the wilds. It should be huge. Like, gigantic. Visible from outside nkdst districts (and from inside if memory allows). There should be a lovely side story there, nothing critical, and maybe some rainbow gear." (the user, 2027-01-01)
+- Read as: gigantic, seen from outside the nearest districts and between them, and from inside them too if the memory it costs can be spared.
+- A gentle side story at it, nothing the main story needs. Maybe rainbow gear (gear is a look now, `../recipes/gear.md`).
+- **Open:** which wild, what the story is, what the gear is.
+
+### Meteor showers
+"100% yes on the meteor showers, with the camera auto focusing. They should both comment on the colour and visuals of the shower, so we'll need a dialogue kit for that." (the user, 2027-01-01)
+- The camera turns to the shower and focuses by itself.
+- Pip and Firefly both remark on the colours and what it looks like.
+- **Needs a dialogue kit:** lines for each of them that fit whichever shower it is.
+
+### Lantern jellyfish
+Lantern jellyfish rise out of the sea on one night, and everyone treats it like bin day. "Love the jellyfish, but firefly and tad should join in. There should be a lesson on not becoming jaded by the beauty In life." (the user, 2027-01-01)
+- Firefly and Tad join in the night.
+- The lesson: don't grow jaded to the beauty in life. The villagers' bin-day shrug is what it is set against.
+- **Open:** where, when, and the words.
+
+### The lighthouse with legs
+It has moved a bit every time you look. "Love the lighthouse. It should have a plinth at the bottom that has some kind of clue about what's about to happen." (the user, 2027-01-01)
+- A plinth at its foot carries a clue.
+- Claude's reading, not confirmed: the clue is about what the lighthouse itself is about to do, so that it still pays off on its own.
+- **Open:** where it stands, what happens and what the clue says.
+
+### Not settled
+- **A sky whale** over at dusk, while a villager just brings the washing in (Claude's pitch): "I'm not sold on the sky whale. Maybe towards the end, or as a simple starter for the next region." (the user, 2027-01-01) No card.
+- **An upside-down waterfall** that climbs the cliff at high tide (Claude's pitch): no answer either way.
+- **Cloud whales,** where everyone puts a hat on (one of m35's): not yet. "Not keen on the whales yet. They might become a wonder people pay attention to later in the game, but not yet." (the user, 2027-01-01)
+- **The Commuter,** something enormous wading along the horizon each dusk, which the shops shut by, and **the late moon,** a second moon that turns up late while people tut: left out. Asked whether both were in: "No, I think we leave them" (the user, 2027-01-01).
+- **The stopped wave,** with sheets drying on it (one of m35's): no answer either way.
 
 ## Effects for the wood and the flats
 The user: "we can really push the boat out with beautiful environmental effects, like lighting and fog and wet footprints etc?" Yes, with a catch. Fewer houses and villagers saves triangles, draw calls and script time. Fog, glow and reflections cost by the pixel, so an empty beach pays full price for them.

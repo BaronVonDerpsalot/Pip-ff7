@@ -452,7 +452,7 @@ func _build_signs() -> void:
 	for p in ground.pins:
 		if p["kind"] == "exit" and p["id"] != ground.data["start"]:   # the way in would hang in front of his first view
 			_sign("To " + String(p["name"]), Vector2(p["x"], p["y"]), 4.6)
-		elif p["kind"] == "building":
+		elif p["kind"] == "building" and String(p["name"]) != "":
 			_sign(String(p["name"]), Vector2(p["x"], p["y"]), 9.5)
 	for s in ground.spaces:
 		var mid := Vector2.ZERO

@@ -364,6 +364,9 @@ func _take(d: Dictionary) -> void:
 		if p["kind"] == "building":
 			_add_house(Vector2(p["x"], p["y"]), float(p["w"]), float(p["d"]), deg_to_rad(float(p["a"])), float(p.get("h", 5.0)), String(p["name"]))
 			houses[-1]["fixed"] = p.get("fixed", false)   # its door looks where `a` says, not at the nearest street
+			for key: String in ["model", "skin", "wear"]:   # a pin may say which house stands here, and in what state
+				if p.has(key):
+					houses[-1][key] = p[key]
 	for h: Array in d["houses"]:
 		_add_house(Vector2(h[0], h[1]), float(h[2]), float(h[3]), float(h[4]), 3.6 + fposmod(float(h[0]) * 1.7 + float(h[1]) * 2.3, 2.6), "")
 	refit()

@@ -31,7 +31,7 @@ static func of(town_ground: TownGround, id: String, named: String, ways_out: Arr
 			if other != id and other != "strand_road":
 				m.next_door.append({"name": String(maps["districts"][other]["name"]), "pos": WildGround.corner(other) + WildGround.size_of(other) * 0.5 - WildGround.corner(id)})
 	for p: Dictionary in town_ground.pins:
-		if p["kind"] == "building":
+		if p["kind"] == "building" and String(p["name"]) != "":   # with no name it is a plain house, and no place
 			m.places.append({"pos": Vector2(p["x"], p["y"]), "name": String(p["name"]), "kind": "door", "district": id})
 	for j in town_ground.joins:
 		m.gates.append({"pos": (j["at"] as Vector2) - (j["out"] as Vector2) * 4.0, "text": "", "district": id, "exit": false})

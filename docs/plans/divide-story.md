@@ -31,6 +31,25 @@ Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page
 
 No models are paid for yet.
 
+## The makeover: two ways to live
+Agreed by the user on 2027-01-01 ("Niiiice! I love the whole lot!", to the pitch), from his idea: the Indian side cares about karma, spirituality and inner peace, the
+French side about art, enjoying yourself and food; each has hypocrites and "true" residents; and both are fed up with the cousins' bickering but won't drop
+the rivalry themselves. **Nothing here is in the game yet.** The lines, most of them agreed: `divide-makeover-lines.md`.
+
+- **The Archduke's bank is the French one, the Duchess's the Indian one,** as the music already has it. Nobody ever names a real country.
+- **What the cousins are really fighting over is who knows how to live.** The water is the excuse. Each preaches the thing they've lost: he hasn't enjoyed a meal
+  since the soup stopped, and she hasn't had a calm minute. Their fart scenes already show it and stay as they are.
+- **The Archduke's bank:** a food critic who sends back every dish and eats plain toast behind shut curtains; a café owner who times your relaxing with a
+  stopwatch; and the true one, who paints terrible ducks and has never been happier.
+- **The Duchess's bank:** a peacock who teaches humility and is at peace, in nine letters, with whoever moored in his spot; somebody who keeps count of her own
+  good deeds; and the true one, who sells tea, looks after everybody, and hasn't got time for karma because the kettle's on.
+- **The two true ones are secret friends.** They meet halfway over on Dilly's ferry, and Dilly tells nobody. Once the bridge is down they still take the boat.
+- **Everybody else:** "I'm sick of those two arguing. The sooner they stop, the sooner everyone can see we were right."
+- **The joke is always the hypocrisy,** never a country or a faith. No accents, no gods, and no frog jokes about the French, since both cousins are frogs. The
+  Indian bank gets food, colour, noise and bossy aunties too, so that it isn't only a joke about belief.
+- **What it changes:** the mimes move to the Archduke's bank (they were left behind when the songs were swapped). Mr Tolliver gets a few more lines, to explain the
+  two sides. Each bank gets street and door lines of its own, beside the ones there now. The quest, the ending and Tad's lines don't change.
+
 ## The landmark
 **The Jammed Gate**, at the harbour mouth, where the whole horseshoe looks at it: two tall crooked posts, a great wheel, and a gate stuck halfway up. When it's freed it comes down flat and lights up with jar lanterns. ✓ It becomes the bridge between the two tips. ✓ The bell tower stays on the skyline as the whole town's landmark.
 
@@ -63,7 +82,7 @@ Every other door answers a knock, but stays shut.
 
 The first two can be done in either order, even before Pip knows what the handles are for. He can try farting at either cousin when they catch him.
 
-**The Duchess's bank has mimes** (the user, 2026-12-31: "Not all, but a noticable amount"): stripes, white gloves and not a word. Pip believes every wall.
+**The Duchess's bank has mimes** (the user, 2026-12-31: "Not all, but a noticable amount"), until the makeover moves them to the Archduke's: stripes, white gloves and not a word. Pip believes every wall.
 
 **The ending.** Both cousins claim the bridge at once, no wiser than before. Cuthbert's true sign goes on it, and Pip chooses what it says. The Sopwells rub out their line.
 
