@@ -1,6 +1,6 @@
 extends SmokeTest
 ## The grey Cypress Banks sneak (THE-405): every level can be done without being caught, every shiny thing can be reached, and
-## being caught carries him down a level with his hands empty.
+## being caught costs him a short escape and the level he was on, no more.
 
 const SCENE := "res://scenes/grey/cypress_sneak.tscn"
 const STEP := 1.0 / 30.0
@@ -27,8 +27,7 @@ func test_each_level_can_be_done() -> void:
 	await _open()
 	_game.autopilot = true
 	for n in SneakLevels.LEVELS.size():
-		_game.open_level(n, false)
-		_game.alert = SneakTest.ALERT_MOST   # as hard as it gets
+		_game.open_level(n)
 		_game._state = "playing"
 		_game.set_process(false)
 		var t := 0.0
@@ -52,9 +51,9 @@ func test_each_level_can_be_done() -> void:
 func test_layouts() -> void:
 	await _open()
 	for n in SneakLevels.LEVELS.size():
-		_game.open_level(n, false)
+		_game.open_level(n)
 		var from := _game.pip_at
-		for p: Array in (_game._spec.loot as Array) + [_game._spec.goal, _game._spec.drop]:
+		for p: Array in (_game._spec.loot as Array) + [_game._spec.goal]:
 			check(_game.can_stand(p[0], p[1]) and _game.route(from, Vector3(p[0], 0, p[1])).size() > 1, "level %d: he can walk to %s" % [n + 1, p])
 		for h: Array in _game._spec.houses:
 			var z: float = float(SneakLevels.TIER_Z[h[0]][0]) - 0.9
@@ -65,7 +64,7 @@ func test_layouts() -> void:
 func test_caught() -> void:
 	await _open()
 	check(_arena.opens_menu(), "the pause menu opens over it, as the way out")
-	_game.open_level(1, false)
+	_game.open_level(1)
 	_game._loot[0].held = true
 	_game.pip_at = _game.guards[0].at + Vector3(-1.5, 0, 0)
 	for i in 400:
@@ -78,10 +77,29 @@ func test_caught() -> void:
 	check(_game.route(_game.pip_at, _game._on_walk(_game._spec.goal))[-1].x < 1.0, "there is no way out while it's shut")
 	await _break_out()
 	check(not _game.in_cell and _game.carried_down == 1, "a noise in the corner gets it open, and he gets out")
-	check(_game.alert == 1, "and they are on the lookout for him")
-	check(_game.level == 0, "stood in front of somebody, he is carried down a level")
+	_back_at(1)
 	check(_game.loot_got.is_empty(), "and what he had goes back")
-	check(Vector2(_game.pip_at.x - _game._spec.drop[0], _game.pip_at.z - _game._spec.drop[1]).length() < 0.6, "he is put down near the top of it")
+	await _close()
+
+
+func _back_at(n: int) -> void:
+	check(_game.level == n and not _game.in_cell, "he is back on level %d, where he was caught, not %d" % [n + 1, _game.level + 1])
+	check(Vector2(_game.pip_at.x - _game._spec.start[0], _game.pip_at.z - _game._spec.start[1]).length() < 0.6, "at the start of it")
+
+
+## The third time, nobody can be bothered to lock it.
+func test_caught_again_and_again() -> void:
+	await _open()
+	_game.open_level(2)
+	_game.carried_down = SneakTest.EASY_AFTER
+	_game._carrier.visible = true
+	_game._busy = true
+	await _game._lock_in()
+	check(_game._door_open and _game.guards[0].state == "gone", "the door is open and there's nobody at it")
+	_game.noise(_game.pip_at, 10.0, _game.lights, _game.guards)
+	check(_game.guards[0].state == "gone", "a noise doesn't bring him back")
+	await _walk_out()
+	_back_at(2)
 	await _close()
 
 
@@ -95,6 +113,11 @@ func _break_out() -> void:
 			break
 		_game._process(STEP)
 	check(_game._door_open and _game._locked_in(_game.guards[0].at), "they open up and go in to look")
+	await _walk_out()
+
+
+func _walk_out() -> void:
+	_game.set_process(false)
 	_game.autopilot = true
 	_game._bot_path = _game.route(_game.pip_at, _game._on_walk(_game._spec.goal))
 	for i in 200:
@@ -112,10 +135,10 @@ func _break_out() -> void:
 ## Doing nothing much in there never leaves him stuck: they lock up again, and it opens again.
 func test_the_wash_house_again() -> void:
 	await _open()
-	_game.open_level(2, false)
+	_game.open_level(2)
 	_game._carrier.visible = true
 	_game._busy = true
-	await _game._lock_in(1, true)
+	await _game._lock_in()
 	_game.set_process(false)
 	for go in 2:
 		_game.noise(_game.pip_at, 10.0, _game.lights, _game.guards)
@@ -128,17 +151,17 @@ func test_the_wash_house_again() -> void:
 		check(opened and not _game._door_open and _game._locked_in(_game.pip_at), "go %d: opened, looked, locked up again" % (go + 1))
 	_game.set_process(true)
 	await _break_out()
-	check(_game.level == 1 and not _game.in_cell, "then he gets out, one level down")
+	_back_at(2)
 	await _close()
 
 
 ## A toot too small to carry still reaches whoever is outside, and stood in the doorway he can't hold it open.
 func test_the_wash_house_door() -> void:
 	await _open()
-	_game.open_level(2, false)
+	_game.open_level(2)
 	_game._carrier.visible = true
 	_game._busy = true
-	await _game._lock_in(1, true)
+	await _game._lock_in()
 	_game.set_process(false)
 	var far := Vector3(-4.6, 0, 2.6)
 	_game.noise(far, SneakTest.HEAR[FartMoves.Level.TOOT], _game.lights, _game.guards)
@@ -160,7 +183,7 @@ func test_the_wash_house_door() -> void:
 ## In a doorway he is gone from sight; right beside somebody he isn't, even behind their back.
 func test_hidden_and_beside() -> void:
 	await _open()
-	_game.open_level(1, false)
+	_game.open_level(1)
 	var h: Array = _game._spec.houses[0]
 	_game.pip_at = Vector3(h[1], 0, float(SneakLevels.TIER_Z[h[0]][0]) - 0.8)
 	await frames(3)
@@ -177,7 +200,7 @@ func test_hidden_and_beside() -> void:
 
 func test_noise() -> void:
 	await _open()
-	_game.open_level(1, false)
+	_game.open_level(1)
 	var who: Dictionary = _game.guards[0]
 	_game.noise(_game.pip_at, 5.0, _game.lights, _game.guards)
 	check(who.state == "beat", "a toot is too quiet from the far end")
@@ -191,18 +214,51 @@ func test_noise() -> void:
 	await _close()
 
 
-## Somebody who stands guard has to be drawn off: running for it along either edge gets him caught.
-func test_no_running_past() -> void:
+## The lights are deaf to farts, and swing round for the bells.
+func test_what_lights_hear() -> void:
 	await _open()
-	for n: int in [1, 2]:
-		_game.open_level(n, false)
-		var who: Dictionary = _game.guards[0 if n == 1 else 2]
-		var walk: Array = SneakLevels.TIER_Z[0 if n == 1 else 2]
-		for z: float in [walk[0] + 0.02, (walk[0] + walk[1]) * 0.5, walk[1] - 0.02]:
-			_game.lights.clear()
-			_game.guards.assign([who])
-			_game.pip_at = Vector3(who.at.x - 7.0, who.at.y, z)
-			check(not _game.dash_works(PackedVector2Array([Vector2(who.at.x + 2.0, z)]), 1.0), "level %d: he can't run past at z %.1f" % [n + 1, z])
+	_game.open_level(1)
+	_game.noise(_game.lights[0].at, 40.0, _game.lights, _game.guards)
+	check(_game.lights[0].state == "beat" and _game.guards[0].state == "hear", "a fart is for noses, not lamps")
+	_game.noise(_game.lights[0].at, 5.0, _game.lights, _game.guards, "bells")
+	check(_game.lights[0].state == "hear", "bells bring the light")
+	await _close()
+
+
+## Anywhere in a doorway hides him, right to the back of it: it used to spit him out there.
+func test_the_back_of_a_doorway() -> void:
+	await _open()
+	for n in SneakLevels.LEVELS.size():
+		_game.open_level(n)
+		for h: Array in _game._spec.houses:
+			_game.pip_at = _game._on_walk([h[1], float(SneakLevels.TIER_Z[h[0]][0]) - 0.5])
+			for push: Vector2 in [Vector2(0, -1), Vector2(-1, -0.2), Vector2(1, -0.2)]:
+				for i in 40:   # as far as he can be pushed
+					var to := Vector2(_game.pip_at.x, _game.pip_at.z) + push * 0.06
+					if _game.can_stand(to.x, _game.pip_at.z):
+						_game.pip_at.x = to.x
+					if _game.can_stand(_game.pip_at.x, to.y):
+						_game.pip_at.z = to.y
+				check(_game._in_house(_game.pip_at) >= 0, "level %d: hidden at %s" % [n + 1, _game.pip_at])
+	await _close()
+
+
+## Running is heard, creeping isn't; and somebody who half sees him comes to look, and can see while they do.
+func test_heard_and_half_seen() -> void:
+	await _open()
+	_game.open_level(1)
+	var g: Dictionary = _game.guards[1]
+	var none: Array[Dictionary] = []
+	var him: Array[Dictionary] = [g]
+	var behind: Vector3 = g.at + Vector3(sin(g.yaw), 0, cos(g.yaw)) * -2.4
+	_game._loud = true
+	check(_game.sight_of(behind, none, him) > 0.0, "running up behind somebody is heard")
+	_game._loud = false
+	check(_game.sight_of(behind, none, him) == 0.0, "creeping isn't")
+	var ahead: Vector3 = g.at + Vector3(sin(g.yaw), 0, cos(g.yaw)) * 2.0
+	check(_game._notice(him, ahead).size() == 1 and g.state == "hear" and g.what == "glimpse", "half seen, he is gone after")
+	g.state = "look"
+	check(not _game._blind(g), "with their eyes open")
 	await _close()
 
 

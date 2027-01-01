@@ -11,7 +11,7 @@ extends RefCounted
 ##            frees: the place whose stuck lid this one opens for good
 ##   doors    {at, to, land}
 ##   box      where a box lies, or missing
-##   bots     ways through for the autopilot, by name: safe stops, and ["use"], ["whistle"], ["pebble", x, z], ["fart", level], ["wait", seconds]
+##   bots     ways through for the autopilot, by name: safe stops ([x, z, x, z]: go round by the first), and ["use"], ["whistle"], ["pebble", x, z], ["fart", level], ["wait", seconds]
 
 enum {BANK, DRAIN, KITCHEN, STUDY}
 
@@ -33,8 +33,8 @@ const PLACES: Array[Dictionary] = [
 		"bells": [], "loot": [[11.2, -3.6]],
 		"start": [-11.0, 5.6],
 		"bots": {
-			"door": [[-7.6, -3.8], [-4.4, -3.8], ["pebble", -4.6, 2.2], [0.3, -4.4]],
-			"drain": [[-7.5, 3.4], [-1.5, 3.2], [5.9, 2.0], [9.6, 4.6], ["use"]],
+			"door": [[-7.6, -3.8], [-4.4, -3.8], ["pebble", -3.2, 2.0], [0.3, -4.4]],
+			"drain": [[-7.5, 3.4], [-1.5, 3.2], [5.0, 3.0, 5.4, -0.9], [9.6, 4.6], ["use"]],
 		},
 	},
 	{
@@ -88,8 +88,23 @@ const PLACES: Array[Dictionary] = [
 		"bells": [[-7.4, 1.8, 1.4, 1.6], [-2.8, 1.4, 1.4, 1.6], [1.6, 0.6, 1.6, 1.8]], "loot": [[6.4, 3.8], [-2.8, 1.4]],
 		"start": [-9.2, 2.6], "goal": [9.6, 0.2],
 		"bots": {
-			"door": [[-9.4, -1.2], [-3.0, -3.6], ["use"], ["wait", 0.5], ["leave"], [1.8, -3.6], ["use"], ["wait", 0.5], ["leave"], ["pebble", 3.0, 0.4], [9.6, 0.2]],
-			"short": [[-3.0, -3.6], ["use"], ["wait", 0.5], ["leave"], [1.8, -3.6], ["use"], ["wait", 0.5], ["leave"], ["pebble", 3.0, 0.4], [9.6, 0.2]],
+			"door": [[-9.4, -1.2], [-3.0, -3.6], ["use"], ["wait", 0.5], ["leave"], [1.8, -3.6], ["use"], ["wait", 0.5], ["leave"], ["pebble", 3.0, 0.4], ["use"], ["wait", 1.5], ["leave"], [9.6, 0.2]],
+			"short": [[-3.0, -3.6], ["use"], ["wait", 0.5], ["leave"], [1.8, -3.6], ["use"], ["wait", 0.5], ["leave"], ["pebble", 3.0, 0.4], ["use"], ["wait", 1.5], ["leave"], [9.6, 0.2]],
 		},
 	},
 ]
+
+## The coal cellar he is locked in when he is caught. As SneakLevels.CELL, and: bars (the wall with the door in it can be seen and
+## thrown through), coal [x, z, wide] and grate, the way out through the floor.
+const CELL := {
+	"name": "The coal cellar",
+	"hint": "Locked in. There's a grating in the floor, but he'd hear it. Unless he was busy: pebbles go through bars.",
+	"floor": Rect2(-5.0, -3.0, 13.0, 6.0),
+	"room": Rect2(-5.0, -3.0, 6.0, 6.0),
+	"door": Rect2(0.9, -0.8, 0.2, 1.6),
+	"step": [1.8, 0.0],
+	"bars": true, "coal": [[-4.0, -2.0, 1.7], [-2.6, -2.4, 1.1], [-4.3, -0.6, 0.9]], "tubs": [], "grate": [-3.2, 1.9],
+	"lights": [], "loot": [], "bells": [], "crates": [], "houses": [], "doors": [], "hatches": [], "closets": [],
+	"guards": [{"path": [[3.6, 0.0]], "speed": 2.3, "hold": 0.0, "face": -PI / 2, "half": 0.9, "skin": "bulratha"}],
+	"start": [-1.6, 0.2], "goal": [7.2, -2.2],
+}

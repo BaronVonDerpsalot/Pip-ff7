@@ -1,0 +1,21 @@
+{
+	"no": 332,
+	"who": "me",
+	"stop": "divide_tests",
+	"new": true,
+	"hint": "starts in the long gallery with the maid's cap on, a butler ahead and a frog on the far door",
+	"title": "Cypress Banks, the heist: the long gallery",
+	"look": [
+		"Get to the study door at the far right. Is it tense in a good way, now you can't run past the edge of a cone?",
+		"Get caught on purpose. You should end up back in this gallery, with your cap. Is that fair?"
+	],
+	"card": "THE-415",
+	"added": "2027-01-01",
+	"order": 4,
+	"jump": {
+		"scene": "res://scenes/grey/cypress_heist.tscn",
+		"flags": {
+			"cypress_begin": "room:3"
+		}
+	}
+}
