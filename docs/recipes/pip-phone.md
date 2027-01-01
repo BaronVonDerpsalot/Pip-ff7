@@ -44,3 +44,5 @@ the app, so a thing made after an APK was built is kept on its list but shows on
 - (2027-01-01) The app targets Android API 36. From 37, Android wants a permission for talking to other devices at home
   (`ACCESS_LOCAL_NETWORK`): look again when Godot's template moves up.
 - (2027-01-01) A script run with `-s` can't see the autoloads, and anything that touches Pip then fails to compile. Probe from a scene.
+- (2027-01-01) The first copy showed the game's on-screen stick: ScreenChanger adds `TouchControls` to everything, and it shows itself only on a
+  phone or at a touch, so pictures taken on a computer had none. An app with buttons of its own calls `TouchControls.put_away()`.

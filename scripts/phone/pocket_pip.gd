@@ -78,6 +78,7 @@ var _asking := ""
 
 
 func _ready() -> void:
+	TouchControls.put_away()
 	_words = ConfigFile.new()
 	_words.load(WORDS)
 	PipWear.armed = 1          # here he may hold what he bonks with whenever he likes

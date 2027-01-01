@@ -23,6 +23,18 @@ func _go() -> void:
 	var shots: Array[Image] = []
 	await _wait(1.6)
 	shots.append(_shot())
+	# A real finger on the left half, where the game's stick would take it: on "Feed him"
+	var full: float = app.get("tummy")
+	var at := get_viewport().get_final_transform() * Vector2(200, get_viewport().get_visible_rect().size.y - 330.0)
+	for down: bool in [true, false]:
+		var finger := InputEventScreenTouch.new()
+		finger.position = at
+		finger.pressed = down
+		Input.parse_input_event(finger)
+		await _wait(0.1)
+	print("PROBE no stick: ", "PASS" if get_tree().root.find_children("*", "TouchControls", true, false).is_empty() else "FAIL")
+	print("PROBE a finger feeds him: ", "PASS" if float(app.get("tummy")) > full + 0.2 else "FAIL")
+	await _wait(2.8)
 	app.call("_on_given", ["duck_hat", "bow_tie", "frying_pan", "funky_hat", "magnificent_hat"])
 	app.call("wear", "duck_hat")
 	app.call("feed")
