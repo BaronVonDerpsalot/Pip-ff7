@@ -10,7 +10,7 @@ const PIP_AT := Vector3(-0.72, 0.0, 0.12)
 const HER_AT := Vector3(0.95, 0.0, -0.15)
 
 var folk: StrandFolk
-## How much of the room she has made ready for him: 1 the footstool, 2 a hook his height, 3 the key to her front door.
+## How much of the room she has made ready for him: 1 the footstool, 2 a hook his height, 3 and the key to her front door.
 var ready_for_him := 0
 var pip := Node3D.new()
 var her: KitCreature
@@ -22,6 +22,8 @@ var _was_off := false
 var _flames: Array[MeshInstance3D] = []
 var _hand: Node3D
 var _jar: Node3D
+var _her_key := Node3D.new()            ## on the footstool, for as long as it takes him to put it on
+var _sock := Node3D.new()               ## on the little hook, with his pebbles in
 var _t := 0.0
 
 
@@ -84,7 +86,7 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	firefly.fly_to(pip.position + Vector3(-0.5, 1.45, 0.05), delta, 3.0)
+	firefly.fly_to(Vector3(1.2, 1.5, -0.6) if pip.position.x > 2.0 else pip.position + Vector3(-0.5, 1.45, 0.05), delta, 3.0)
 	for i in _flames.size():
 		_flames[i].scale = Vector3(1, 1.0 + 0.25 * sin(_t * (7.0 + i * 2.3) + i), 1)
 	_hand.rotation.z = -floorf(_t) * TAU / 60.0
@@ -102,6 +104,14 @@ func _on_him() -> void:
 	_cam.look_at_from_position(Vector3(0.9, 1.3, 2.7), pip.position + Vector3(0.1, 0.72, 0))
 
 
+func _on_stool() -> void:
+	_cam.look_at_from_position(Vector3(0.95, 1.55, 3.2), PIP_AT + Vector3(0.35, 0.35, 0.3))
+
+
+func _on_hooks() -> void:
+	_cam.look_at_from_position(Vector3(0.1, 1.3, 2.7), Vector3(2.65, 0.62, 0.0))
+
+
 ## Sits Pip down in the chair nobody has sat in.
 func sit(at_once := false) -> void:
 	pip.position = PIP_AT
@@ -113,17 +123,40 @@ func sit(at_once := false) -> void:
 		create_tween().tween_property(_rest.pose, "perch", 1.0, 0.4)
 
 
-## One call on her: what she says, and who is looked at while she does.
+## Stands him by the little hook.
+func _by_the_hook() -> void:
+	create_tween().tween_property(_rest.pose, "perch", 0.0, 0.2)
+	pip.position = Vector3(2.62, 0.0, 0.02)
+	pip.rotation.y = -0.45
+
+
+## One call on her: what she says, and who is looked at while they do.
 func visit(talk: String) -> void:
 	if talk != "st_burridge":
 		sit(true)
 	_jar.visible = talk == "st_burridge_2" or folk.heard.has("st_burridge_2")
+	var said := DialogueBox.load_conversation(talk, folk.file_of(talk))
 	await folk.play(talk, func(i: int, text: String) -> void:
+		var who := String(said[i]["speaker"]) if i < said.size() else ""
 		if text.contains("sits down in the other one"):
 			sit()
-		if i == 0 or text.begins_with("("):
+		elif text.contains("puts both feet on it"):
+			create_tween().tween_property(pip, "position", PIP_AT + Basis(Vector3.UP, 0.75) * Vector3(0, 0, 0.34), 0.3)
+		elif text.contains("stands next to it"):
+			_by_the_hook()
+		elif text.contains("puts something down"):
+			_her_key.visible = true
+		elif text.contains("clock ticks") and talk == "st_burridge_key":
+			_her_key.visible = false
+			folk.quest.give_key()
+		if text.contains("footstool") or text.contains("both feet") or text.contains("puts something down") or text.contains("clock ticks") and talk == "st_burridge_key":
+			_on_stool()
+		elif text.contains("hooks on the wall") or text.contains("stands next to it") or text.contains("There's a sock"):
+			_sock.visible = text.contains("There's a sock") or _sock.visible
+			_on_hooks()
+		elif i == 0 and talk != "st_burridge_key" or who == "" or who == "Firefly":
 			wide()
-		elif i % 2 == 1:
+		elif who == "Pip":
 			_on_him()
 		else:
 			_on_her())
@@ -247,32 +280,48 @@ func _room() -> void:
 ## What she has put out since he started calling, one thing for each tide he comes back after.
 func _his_things() -> void:
 	if ready_for_him >= 1:
-		var at := PIP_AT + Basis(Vector3.UP, 0.75) * Vector3(0, 0, 0.72)
-		_drum(0.25, 0.12, Color("c9783f"), at + Vector3(0, 0.25, 0))
-		_drum(0.26, 0.03, CREAM, at + Vector3(0, 0.25, 0))
+		var at := PIP_AT + Basis(Vector3.UP, 0.75) * Vector3(0, 0, 0.56)
+		_drum(0.25, 0.12, Color("c9783f"), at + Vector3(0, 0.34, 0))
+		_drum(0.26, 0.03, CREAM, at + Vector3(0, 0.34, 0))
 		for i in 3:
 			var leg := Vector3(0.16, 0, 0).rotated(Vector3.UP, i * TAU / 3.0)
-			_drum(0.03, 0.2, BEAM, at + leg + Vector3(0, 0.1, 0))
+			_drum(0.03, 0.3, BEAM, at + leg + Vector3(0, 0.15, 0))
 	if ready_for_him >= 2:
 		# on the right-hand wall: hers, with her coat on it, and one as high as he is
-		for peg: Array in [[-1.15, 1.8], [-0.25, 1.05]]:
+		for peg: Array in [[-0.75, 1.8], [0.45, 1.05]]:
 			_box(Vector3(0.05, 0.26, 0.26), BEAM, Vector3(3.03, peg[1], peg[0]))
 			_drum(0.04, 0.22, Color("e0b64a"), Vector3(2.92, peg[1], peg[0]), Vector3(0, 0, PI * 0.5))
-		_drum(0.32, 1.0, Color("56708a"), Vector3(2.86, 1.32, -1.15), Vector3.ZERO, 0.1)
-	if ready_for_him >= 3:
-		_key(Vector3(0.3, 1.2, -1.45))
+		_drum(0.32, 1.0, Color("56708a"), Vector3(2.86, 1.32, -0.75), Vector3.ZERO, 0.1)
+	_sub.add_child(_sock)
+	_sock.position = Vector3(2.84, 1.0, 0.45)
+	_sock.visible = false
+	_part(_sock, _ball(0.1, 0.34), Color("c8553d"), Vector3(0, -0.16, 0))
+	_part(_sock, _ball(0.12, 0.2), Color("f0e2c0"), Vector3(-0.05, -0.33, 0.04))
+	_sub.add_child(_her_key)
+	_her_key.position = PIP_AT + Basis(Vector3.UP, 0.75) * Vector3(0, 0, 0.56) + Vector3(0, 0.43, 0)
+	_her_key.rotation = Vector3(-PI * 0.5, 0.6, 0)
+	_her_key.visible = false
+	var key := PipWear.model_of("burridge_key")
+	_her_key.add_child(key)
+	key.scale = Vector3.ONE * 0.3
+	key.position = Vector3(0, -0.6, -0.27)
 
 
-## A front door key on a loop of string.
-func _key(at: Vector3) -> void:
-	var brass := Color("e0b64a")
-	var ring := TorusMesh.new()
-	ring.inner_radius = 0.045
-	ring.outer_radius = 0.085
-	_put(ring, brass, at + Vector3(0, 0.1, 0), Vector3(PI * 0.5, 0, 0))
-	_box(Vector3(0.035, 0.24, 0.035), brass, at + Vector3(0, -0.1, 0))
-	for y: float in [-0.13, -0.2]:
-		_box(Vector3(0.09, 0.03, 0.035), brass, at + Vector3(0.05, y, 0))
+func _ball(r: float, tall: float) -> Mesh:
+	var b := SphereMesh.new()
+	b.radius = r
+	b.height = tall
+	b.radial_segments = 12
+	b.rings = 6
+	return b
+
+
+func _part(on: Node3D, mesh: Mesh, colour: Color, at: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = BeachThings.shade(colour)
+	mi.position = at
+	on.add_child(mi)
 
 
 func _chair(at: Vector3, turn: float, colour: Color) -> void:

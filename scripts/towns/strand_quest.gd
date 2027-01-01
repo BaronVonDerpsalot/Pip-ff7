@@ -8,7 +8,10 @@ const MAIN := "strand_barge"
 const PIECES := {"d2": "the", "d3": "pair", "d4": "us"}
 const WORDS := {"the": "THE", "pair": "PAIR", "us": "OF US"}
 const PAID := 90
-const KEPT: Array[String] = ["has_the", "has_pair", "has_us", "signed", "done", "found_mossop", "found_hatch", "half_dug"]
+const KEPT: Array[String] = ["has_the", "has_pair", "has_us", "signed", "done", "found_mossop", "found_hatch", "half_dug", "burridge_got", "sea_in"]
+const HERS: Array[String] = ["st_burridge_stool", "st_burridge_hook", "st_burridge_key"]   ## what Mrs Burridge has got ready for him, one for each tide he comes back after
+const HERS_PAY: Array[int] = [12, 20, 0]
+const KEY_ITEM := "burridge_key"
 const PEOPLE := {"duchess": "The Duchess", "pennick": "Mr Pennick", "larkin": "Mr Larkin", "twill": "Twill", "tuffet": "Miss Tuffet", "mossop": "Grandad Mossop"}
 const WATCH := Vector2(150, 110.5)       ## where Pip stands to see her go
 const LOOKING_ON := {"pennick": Vector2(151.8, 109.4), "duchess": Vector2(147.6, 109.6), "twill": Vector2(146.2, 110.9), "tuffet": Vector2(153.6, 110.4)}
@@ -20,11 +23,14 @@ var has_us := false
 var signed := false                      ## the Duchess has, for the front half
 var found_mossop := false
 var found_hatch := false
+var burridge_got := 0                    ## how many of HERS he has been shown
+var sea_in := false                      ## the sea has come in since she last had something for him
 var half_dug := {}                       ## dig id -> how deep he left it
 var town: Node3D
 var folk: StrandFolk
 var ground: TownGround
 var dig: BeachDig
+var _lamp: Node3D                        ## stands by her hatch while she has something new
 var _fade: ColorRect
 var _busy := false                       ## a scene of its own is running
 var _sound := AudioStreamPlayer.new()
@@ -57,6 +63,8 @@ func _ready() -> void:
 	dig.bury("d1", ground.pin("d1"), BeachDig.Hole.new(16), _hat(), 0.5, 0.22)
 	dig.bury("d5", ground.pin("d5"), BeachDig.Hole.new(28, [12.0]), _hatch(), 0.5, 0.06)
 	dig.bury("anchor", stern(), BeachDig.Hole.new(52, [18.0], [30.0, 43.0]), _anchor(), 1.9, 0.4)
+	_lamp = _hatch_lamp()
+	add_child(_lamp)
 	_show()
 
 
@@ -77,6 +85,7 @@ func recall() -> void:
 			set(k, type_convert(raw[k], typeof(get(k))))
 	for id: String in raw.get("heard", {}):
 		folk.heard[id] = int(raw["heard"][id])
+	sea_in = sea_in or folk.heard.has("st_burridge")   # he has been away, and the sea hasn't
 
 
 func keep() -> void:
@@ -133,6 +142,7 @@ func _show() -> void:
 	folk.show_mossop(found_mossop)
 	folk.barge_moved()
 	folk.settle_bix()
+	light_lamp()
 
 
 func has_piece(id: String) -> bool:
@@ -224,6 +234,8 @@ func near(pip: Vector3) -> String:
 
 
 func offer(what: String) -> String:
+	if what == "hatch" and GameState.has_item(KEY_ITEM):
+		return "go in"
 	return "knock" if what == "hatch" else "dig" if what != "anchor" or _may_lift() else "look"
 
 
@@ -326,6 +338,35 @@ func _got_piece(id: String) -> void:
 	keep()
 
 
+## The sea has come in (strand.gd). She has something new for him once it is out again.
+func sea_came_in() -> void:
+	if folk.heard.has("st_burridge"):
+		sea_in = true
+
+
+func _something_new() -> bool:
+	return sea_in and ground.tide == "low" and folk.heard.has("st_burridge") and burridge_got < HERS.size()
+
+
+## Lit while she has something new for him, so that he can see it from along the beach.
+func light_lamp() -> void:
+	_lamp.visible = found_hatch and _something_new()
+
+
+## What she says when he calls: her next thing for him if the sea has been, or the usual.
+func _her_talk() -> String:
+	if not folk.heard.has("st_burridge"):
+		return "st_burridge"
+	return HERS[burridge_got] if _something_new() else folk._next("st_burridge")
+
+
+## The key to her front door, on its string, round his neck. Asked for twice, it is given once.
+func give_key() -> void:
+	if not GameState.has_item(KEY_ITEM):
+		GameState.add_item(KEY_ITEM)
+		PipWear.put_on(KEY_ITEM)
+
+
 ## Mrs Burridge answers her door, and has him in.
 func call_on_her() -> void:
 	if folk.talking or _busy:
@@ -335,7 +376,7 @@ func call_on_her() -> void:
 	folk.hush()
 	var hole: Vector3 = dig.spots["d5"]["node"].position
 	var first := not folk.heard.has("st_burridge_hatch")
-	if not folk.quick:
+	if not folk.quick and not GameState.has_item(KEY_ITEM):
 		folk._knock.position = hole
 		folk._knock.play()
 		await _wait(0.6)
@@ -367,20 +408,36 @@ func call_on_her() -> void:
 			await shuts.finished
 		her.queue_free()
 	await fade(1.0, 0.35)
+	var talk := _her_talk()
+	var gift := HERS.find(talk)
+	if gift >= 0:
+		burridge_got = gift + 1
+		sea_in = false
 	if not folk.quick:
 		var home := BeachHome.new(folk)
+		home.ready_for_him = burridge_got
 		add_child(home)
 		await get_tree().process_frame
 		fade(0.0, 0.5)
-		await home.visit("st_burridge" if not folk.heard.has("st_burridge") else folk._next("st_burridge"))
+		await home.visit(talk)
 		await fade(1.0, 0.35)
 		home.queue_free()
 	else:
-		await folk.play("st_burridge" if not folk.heard.has("st_burridge") else folk._next("st_burridge"))
+		await folk.play(talk)
+	if talk == HERS[2]:
+		give_key()
+	light_lamp()
+	await fade(0.0, 0.5)
+	if talk == "st_burridge":
+		folk.look_between((town.get("pip") as TownWalker).position, folk.firefly.position, 0.8)
+		await folk.play("st_burridge_left")
 	folk.view = []
 	folk.talking = false
 	_busy = false
-	fade(0.0, 0.5)
+	if gift >= 0 and HERS_PAY[gift] > 0:
+		folk.paid(HERS_PAY[gift])
+	elif talk == HERS[2] and not folk.quick:
+		town.call("say", "You've got Mrs Burridge's front door key.")
 	keep()
 
 
@@ -580,6 +637,28 @@ func _hatch() -> Node3D:
 	return n
 
 
+## A little lamp on a stick, stood by her hatch.
+func _hatch_lamp() -> Node3D:
+	var n := Node3D.new()
+	n.position = (dig.spots["d5"]["node"] as Node3D).position + Vector3(1.15, 0, 0.9)
+	var stick := CylinderMesh.new()
+	stick.top_radius = 0.035
+	stick.bottom_radius = 0.045
+	stick.height = 1.5
+	_bit(stick, Color("7d5a3c"), Vector3(0, 0.6, 0), Vector3(0, 0, 0.06), n)
+	var glass := CylinderMesh.new()
+	glass.top_radius = 0.17
+	glass.bottom_radius = 0.21
+	glass.height = 0.36
+	_bit(glass, Color.WHITE, Vector3(-0.05, 1.46, 0), Vector3.ZERO, n).material_override = BeachThings.glow(Color("ff8a2b"))
+	var lid := CylinderMesh.new()
+	lid.top_radius = 0.03
+	lid.bottom_radius = 0.28
+	lid.height = 0.14
+	_bit(lid, Color("56708a"), Vector3(-0.05, 1.71, 0), Vector3.ZERO, n)
+	return n
+
+
 func _anchor() -> Node3D:
 	var n := Node3D.new()
 	var a := BeachThings.make("anchor", 2.0, 0.02, 90.0)
@@ -648,10 +727,32 @@ func check(ok: Callable) -> void:
 		for i in 4:
 			await folk.talk(folk.who(id))
 		ok.call(folk.heard.has("st_%s_after" % id), "%s has something to say about it" % id)
+	await _check_burridge(ok)
 	ok.call(folk.heard.has("st_duchess_letters"), "and she lets slip about the letters")
 	folk.settle_bix()
 	folk.talk_to_bix()
 	ok.call(folk.said[-1] == "st_bix_lamp", "Bix has moved: %s" % folk.said[-1])
+
+
+## Calling on Mrs Burridge again and again: nothing new until the sea has been, then one thing for each tide, and no more after the key.
+func _check_burridge(ok: Callable) -> void:
+	sea_in = false
+	burridge_got = 0
+	await call_on_her()
+	ok.call(burridge_got == 0 and not folk.said[-1] in HERS and not _lamp.visible, "straight back at Mrs Burridge's: nothing new (%s)" % folk.said[-1])
+	for i in HERS.size():
+		town.call("set_tide", "high", true)
+		ok.call(sea_in and not _lamp.visible, "the sea is in, and her lamp waits for it to go out")
+		town.call("set_tide", "low", true)
+		ok.call(_lamp.visible and GameState.has_item(KEY_ITEM) == false, "the lamp is lit for her next thing")
+		var had := GameState.pebbles
+		await call_on_her()
+		ok.call(folk.said[-1] == HERS[i] and GameState.pebbles - had == HERS_PAY[i] and not _lamp.visible, "after tide %d: %s, %d pebbles" % [i + 1, folk.said[-1], GameState.pebbles - had])
+	ok.call(GameState.has_item(KEY_ITEM) and PipWear.on("neck") == KEY_ITEM and offer("hatch") == "go in", "he has her key round his neck, and needn't knock")
+	town.call("set_tide", "high", true)
+	town.call("set_tide", "low", true)
+	await call_on_her()
+	ok.call(not folk.said[-1] in HERS and GameState.item_count(KEY_ITEM) == 1, "one key, and the usual talk after: %s" % folk.said[-1])
 
 
 ## Digs one up, about as fast as a person does.
