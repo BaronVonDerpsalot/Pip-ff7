@@ -56,6 +56,17 @@ var _party_window: Control
 var _busy := false  # the save slots are open over the menu
 
 
+var _gear_pip: PipLive3D   ## the Gear page's picture of him
+var _gear_time := 0.0
+
+
+func _process(delta: float) -> void:
+	if is_open and page == Page.GEAR and is_instance_valid(_gear_pip):
+		_gear_time += delta
+		var turn := sin(_gear_time * 0.8) * 1.3
+		_gear_pip.step(Vector2(sin(turn), cos(turn)), "idle", 1.0, delta)
+
+
 func _ready() -> void:
 	layer = 80
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -212,6 +223,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_moved(dir: Vector2i, repeated: bool) -> void:
 	if is_open and not _busy and dir.y != 0:
 		_move(dir.y, repeated)
+	elif is_open and not _busy and dir.x != 0 and page == Page.GEAR and not repeated:
+		_change_gear(dir.x)
 
 
 ## A press goes round from the last row to the first; a held direction stops at the end.
@@ -447,6 +460,9 @@ func _build_gear() -> void:
 		var words := "Nothing" if id == "" else String(Inventory.item(id, "name", id))
 		if spec[1] == "seen" and id == "" and spec[2] == "head" and PipHat.worn():
 			words = String(Inventory.item(PipHat.ITEM, "name", "His hat"))
+		var have := _gear_choices(spec)
+		if have.size() > 1:
+			words = "%s  (%d/%d)" % [words, maxi(have.find(id), 0), have.size() - 1]
 		var row := _pair(spec[0], words, 1100, "text")
 		_indent(column, row)
 		_rows.append(row)
@@ -456,15 +472,22 @@ func _build_gear() -> void:
 	var pip := _window(Rect2(1426, 242, 430, 0))
 	var c := _column(pip, 8)
 	c.add_child(UIStyle.label("Pip", 40, "name"))
+	# Him as he is in it all, turning from side to side (the user, 2027-01-01).
+	_gear_pip = PipLive3D.new()
+	c.add_child(_gear_pip)
+	_gear_pip.viewport.msaa_3d = Viewport.MSAA_4X
+	var picture := TextureRect.new()
+	picture.texture = _gear_pip.viewport.get_texture()
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.custom_minimum_size = Vector2(360, 360)
+	c.add_child(picture)
 	c.add_child(_pair("Bonk", str(Gear.bonk_shown()), 360))
 	c.add_child(_pair("Toughness", str(Gear.toughness()), 360))
 
 
-## On to the next thing he has for that row, and nothing after the last. Clothes he was also seen in change with them; a hat he
-## chose to be seen in instead stays where it is.
-func _change_gear() -> void:
-	var spec: Array = _rows[_sel].get_meta("spec")
-	var now := String(_rows[_sel].get_meta("id"))
+## Nothing ("") and then everything he has for that row, in the order it is numbered.
+func _gear_choices(spec: Array) -> Array[String]:
 	var choices: Array[String] = [""]
 	if spec[1] == "gear":
 		choices.append_array(Gear.owned(spec[2]))
@@ -473,10 +496,19 @@ func _change_gear() -> void:
 			var item := id.trim_prefix("item.")
 			if id.begins_with("item.") and PipWear.place_of(item) == spec[2] and GameState.has_item(item):
 				choices.append(item)
+	return choices
+
+
+## On to the next thing he has for that row (or back, `step` -1), and nothing between the last and the first. Clothes he was also
+## seen in change with them; a hat he chose to be seen in instead stays where it is.
+func _change_gear(step := 1) -> void:
+	var spec: Array = _rows[_sel].get_meta("spec")
+	var now := String(_rows[_sel].get_meta("id"))
+	var choices := _gear_choices(spec)
 	if choices.size() < 2:
 		_refused("Nothing else for that yet.")
 		return
-	var next := choices[(maxi(choices.find(now), 0) + 1) % choices.size()]
+	var next := choices[wrapi(maxi(choices.find(now), 0) + step, 0, choices.size())]
 	if spec[1] == "seen":
 		if next == "":
 			PipWear.take_off(spec[2])
