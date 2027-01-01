@@ -385,7 +385,8 @@ func _stop(p: Dictionary) -> void:
 			if line[i].distance_to(at) < 1.0:
 				while i < line.size() - 2 and line[i].distance_to(at) < STOP:
 					i += 1
-				var side := (line[i + 1] - line[i]).normalized().orthogonal() * (float(w["w"]) * 0.5 + 0.8)
+				# `half` on the pin: how far to each side it is packed, where the ground beside the road has to be shut too
+				var side := (line[i + 1] - line[i]).normalized().orthogonal() * float(p.get("half", float(w["w"]) * 0.5 + 0.8))
 				stops.append({"id": p["id"], "a": line[i] - side, "b": line[i] + side, "y": y[i], "says": p.get("says", "There's no getting past that.")})
 				return
 
@@ -396,6 +397,11 @@ func off_stop(p: Vector2) -> float:
 	for s in stops:
 		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, s["a"], s["b"])))
 	return best
+
+
+## Would going straight from a to b take him through something that stops a road?
+func past_stop(a: Vector2, b: Vector2) -> bool:
+	return stops.any(func(s: Dictionary) -> bool: return Geometry2D.segment_intersects_segment(a, b, s["a"], s["b"]) != null)
 
 
 ## The same line with a corner wherever it goes in or out of a square, so that a path over the mud is up at its paving when it gets there.

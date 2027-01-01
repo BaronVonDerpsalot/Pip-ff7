@@ -1,13 +1,12 @@
 {
-	"parked": "waiting on a fix: Pip teleports at Tolliver's stall",
 	"no": 317,
 	"who": "me",
 	"ask": "divide",
 	"stop": "divide_town",
 	"title": "Mr Tolliver at his toll hut",
 	"look": [
-		"Walk up the causeway to Mr Tolliver. Does Pip get to him naturally, with no jump behind the fence?",
-		"Do you know what he does, and why he keeps the money?"
+		"Walk up the causeway. Does Pip get to Mr Tolliver naturally, with no jump behind the fence?",
+		"Talk to anyone standing by Dilly's rope ferry. Do you stay on your side of the water?"
 	],
 	"card": "THE-434",
 	"added": "2027-01-01",
@@ -39,5 +38,8 @@
 				"say": "Walk up to Mr Tolliver."
 			}
 		]
-	}
+	},
+	"rev": 2,
+	"new": true,
+	"hint": "Fixed: the talk now starts once Pip is off the causeway, and he walks over. Talking near Dilly no longer rides the ferry."
 }

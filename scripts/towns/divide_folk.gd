@@ -932,7 +932,7 @@ func watch(pip: Vector3) -> bool:
 	if not _arrived and at.distance_to(GATE) < 6.5:
 		arrive()
 		return true
-	if _arrived and not explained() and at.distance_to(Vector2(_counter.x, _counter.z)) < 10.0:
+	if _arrived and not explained() and at.distance_to(Vector2(_counter.x, _counter.z)) < 15.0 and _open_to_counter(pip):
 		talking = true
 		_finish(toll)
 		return true
@@ -988,14 +988,46 @@ func raced_for_fun() -> bool:
 	return race.races > 0 and race.side == ""
 
 
+## Where Pip stands to hear Mr Tolliver out.
+func _at_counter() -> Vector3:
+	return _counter + _counter_way * 1.6
+
+
+## Nothing between him and the counter, so he can walk straight up. Off the end of the causeway, never through its rail.
+func _open_to_counter(from: Vector3) -> bool:
+	var to := _at_counter()
+	var q := PhysicsRayQueryParameters3D.create(from + Vector3.UP * 0.6, Vector3(to.x, from.y + 0.6, to.z), 1 | TownWalker.EDGE | TownWalker.RAILS)
+	return town.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## He walks up to the counter, where you can see him do it.
+func _walk_up() -> void:
+	var pip := town.get("pip") as TownWalker
+	var to := Vector2(_at_counter().x, _at_counter().z)
+	walking_him = true
+	var t := 0.0
+	while t < 10.0:
+		var gap := to - Vector2(pip.position.x, pip.position.z)
+		if gap.length() < 0.3:
+			break
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+		var delta := get_physics_process_delta_time()
+		t += delta
+		town.call("step", gap.normalized() * clampf(gap.length(), 0.4, 1.0), delta)
+	walking_him = false
+	town.call("step", Vector2.ZERO, get_physics_process_delta_time())
+
+
 ## Mr Tolliver, who isn't shouting: hello, and then what happened to the water.
 func toll() -> void:
 	var him := who("tolliver")
 	him["faces"] = _pip
-	if not quick:   # up to the counter, and a cut, so nobody sees him get there
-		var spot := _counter + _counter_way * 1.6
-		town.call("put_pip", Vector2(spot.x, spot.z))
-		(town.get("pip") as TownWalker).position.y = ground.stand(Vector2(spot.x, spot.z), -INF)
+	if not quick:   # on foot up to the counter, and then the two of them from the side
+		await _walk_up()
+		if not is_inside_tree():
+			return
 		var side := _counter_way.cross(Vector3.UP)
 		for s: float in [1.0, -1.0]:
 			var eye := _counter + _counter_way * 3.4 + side * 2.6 * s + Vector3.UP * 1.7

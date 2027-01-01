@@ -262,13 +262,16 @@ func _build_stops() -> void:
 		_wall((a + b) * 0.5, b - a, TownGround.STOP_DEEP * 2.0)
 		var n := maxi(2, ceili(a.distance_to(b) / 1.3))
 		for i in n + 1:
-			for up in 3:
-				var p := a.lerp(b, float(i) / n) + (b - a).normalized().orthogonal() * rng.randf_range(-0.5, 0.5)
+			var on := a.lerp(b, float(i) / n)
+			var foot := minf(float(s["y"]), ground.height(on))   # down to the ground, where the road is up on a causeway
+			var rows := 3 + ceili((float(s["y"]) - foot) / 1.0)
+			for up in rows:
+				var p := on + (b - a).normalized().orthogonal() * rng.randf_range(-0.5, 0.5)
 				var lump := MeshInstance3D.new()
 				lump.mesh = ball
 				lump.scale = Vector3(rng.randf_range(2.0, 4.0), rng.randf_range(1.6, 3.0), rng.randf_range(2.2, 3.6))
 				lump.rotation.z = rng.randf_range(-0.5, 0.5)
-				lump.position = Vector3(p.x, float(s["y"]) + 0.3 + up * rng.randf_range(0.8, 1.3), p.y)
+				lump.position = Vector3(p.x, foot + 0.3 + up * rng.randf_range(0.8, 1.3), p.y)
 				add_child(lump)
 
 
@@ -862,6 +865,9 @@ func _ashore() -> void:
 	var at := Vector2(pip.position.x, pip.position.z)
 	if ground.can_walk(at) if pip.under != _land else ground.firm(at):
 		return
+	# leaning on the murk is not being lost: hopping him "ashore" from there put him down beyond it
+	if pip.under != null and ground.off_stop(at) < TownGround.STOP_DEEP + 0.6 and ground.water_at(at) < 0.0:
+		return
 	if (pip.under == _land or pip.under == null) and ground.sandy(at):
 		if _up_beach == Vector2.INF or not _dry_sand(_up_beach):
 			_up_beach = _sand_above(at)
@@ -870,7 +876,7 @@ func _ashore() -> void:
 	for r in range(1, 160):   # the nearest firm spot
 		for k in 24:
 			var p := at + Vector2.from_angle(TAU * k / 24.0) * r * 0.5
-			if ground.can_walk(p) and ground.water_at(p) < 0.0:
+			if ground.can_walk(p) and ground.water_at(p) < 0.0 and not ground.past_stop(at, p):
 				put_pip(p)
 				say("Pip hops ashore.")
 				return
