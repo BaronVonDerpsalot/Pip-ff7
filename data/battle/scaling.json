@@ -43,17 +43,20 @@
   }
  },
  "gear": {
-  "wet_fish": {"slot": "bonk", "bonk": 3},
-  "frying_pan": {"slot": "bonk", "bonk": 6},
-  "wooden_sword": {"slot": "bonk", "bonk": 10},
+  "wet_fish": {"slot": "bonk", "bonk": 8},
+  "frying_pan": {"slot": "bonk", "bonk": 8},
+  "wooden_sword": {"slot": "bonk", "bonk": 8},
   "stop_sign": {"slot": "bonk", "bonk": 12},
-  "muffler": {"slot": "clothes", "tough": 2},
+  "muffler": {"slot": "clothes", "tough": 4},
   "colander": {"slot": "clothes", "tough": 4},
-  "coal_scuttle": {"slot": "clothes", "tough": 6},
-  "nose_peg": {"slot": "odd", "wards": ["stinky"]},
-  "swim_goggles": {"slot": "odd", "wards": ["murky"]}
+  "coal_scuttle": {"slot": "clothes", "tough": 4},
+  "nose_peg": {"slot": "odd", "wards": ["stinky", "murky"]},
+  "swim_goggles": {"slot": "odd", "wards": ["stinky", "murky"]},
+  "fish_hat": {"slot": "clothes", "tough": 6},
+  "sandcastle_hat": {"slot": "clothes", "tough": 6},
+  "chair_hat": {"slot": "clothes", "tough": 6}
  },
- "gear_note": "THE-384. All of gear's numbers: the game (scripts/gear.gd) and tools/battle_sim.py (--gear) both read them here; names and prices are in lines/menu.cfg. bonk adds to each Bonk. tough takes a share off a foe's blow: damage x 20 / (20 + tough). wards keeps a status off Pip. The roster's foes assume no gear, so a Pip who never shops meets the fight as built.",
+ "gear_note": "THE-384. All of gear's numbers: the game (scripts/gear.gd) and tools/battle_sim.py (--gear) both read them here; names and prices are in lines/menu.cfg. The best he owns counts by itself, and everything of one kind from one stall gives the same. bonk adds to each Bonk. tough takes a share off a foe's blow: damage x 20 / (20 + tough). wards keeps a status off Pip. The roster's foes assume no gear, so a Pip who never shops meets the fight as built.",
  "ref_turn_dmg": {
   "pip_alone": 23,
   "with_firefly": 30,

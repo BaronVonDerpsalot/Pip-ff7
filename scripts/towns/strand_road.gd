@@ -285,11 +285,11 @@ func guarded() -> bool:
 
 func _open_chest() -> void:
 	GameState.set_flag(CHEST_FLAG, true)
+	var better := Gear.bonk() < int(Gear.numbers(CHEST_GEAR).get("bonk", 0))
 	GameState.add_item(CHEST_GEAR)
 	GameState.pebbles += CHEST_PEBBLES
-	var better := Gear.bonk() < int(Gear.numbers(CHEST_GEAR).get("bonk", 0))
 	if better:
-		Gear.use(CHEST_GEAR)
+		PipWear.put_on(CHEST_GEAR)
 	say("A stop sign, and %d pebbles. %s" % [CHEST_PEBBLES, "Pip will bonk with it from now on." if better else "It's on the Gear page."])
 	_pop()
 	if crate != null:

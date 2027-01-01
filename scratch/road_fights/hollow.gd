@@ -56,7 +56,7 @@ func _look(road: RoadFoes, _only: Array, dir: String) -> void:
 		await tree.physics_frame
 	had = GameState.pebbles
 	town.call("_use")
-	ok(GameState.has_item("stop_sign") and Gear.used("bonk") == "stop_sign" and GameState.pebbles == had + 40, "beaten, the crate gives a stop sign and pebbles: %s" % town.get("_said").text)
+	ok(GameState.has_item("stop_sign") and Gear.held() == "stop_sign" and GameState.pebbles == had + 40, "beaten, the crate gives a stop sign and pebbles: %s" % town.get("_said").text)
 	for k in 60:
 		await tree.process_frame
 	await shot(dir, "3_opened")

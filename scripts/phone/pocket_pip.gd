@@ -168,7 +168,7 @@ func _save() -> void:
 		return
 	var file := ConfigFile.new()
 	var wears := {}
-	for flag: String in [PipWear.FLAG + "head", PipWear.FLAG + "neck", Gear.FLAG + "bonk", PipHat.OFF_FLAG]:
+	for flag: String in [PipWear.FLAG + "head", PipWear.FLAG + "neck", Gear.FLAG + "bonk", PipWear.FLAG + "hand", PipHat.OFF_FLAG]:
 		if GameState.get_flag(flag, null) != null:
 			wears[flag] = GameState.get_flag(flag)
 	file.set_value("app", "me", link.me)
@@ -713,7 +713,7 @@ func _on_shaken() -> void:
 func _place(id: String) -> String:
 	if id == PipHat.ITEM:
 		return "hat"
-	return "hand" if Gear.slot_of(id) == "bonk" else PipWear.place_of(id)
+	return PipWear.place_of(id)
 
 
 func _has_on(id: String) -> bool:
@@ -721,7 +721,7 @@ func _has_on(id: String) -> bool:
 		"hat":
 			return PipHat.worn()
 		"hand":
-			return Gear.used("bonk") == id
+			return Gear.held() == id
 		var where:
 			return PipWear.on(where) == id
 
@@ -734,11 +734,6 @@ func wear(id: String, on := true) -> void:
 				PipWear.take_off("head")
 			else:
 				GameState.set_flag(PipHat.OFF_FLAG)
-		"hand":
-			if on:
-				Gear.use(id)
-			else:
-				Gear.stop("bonk")
 		var where:
 			if on:
 				PipWear.put_on(id)

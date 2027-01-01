@@ -28,7 +28,8 @@ func _ready() -> void:
 			GameState.flags.clear()
 			for id in gear:
 				GameState.add_item(id)
-				Gear.use(id)
+				if PipWear.place_of(id) != "":
+					PipWear.put_on(id)
 			GameState.set_flag(Combat.FIREFLY_FLAG, true)
 			GameState.set_flag("battle_level", level)
 			var told := {}

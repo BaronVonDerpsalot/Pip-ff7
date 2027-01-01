@@ -33,7 +33,7 @@ static func could_be_a_gift(who: String, id: String) -> bool:
 	return price(id) <= int(about(who, "gift", 0)) and not has_all(id)
 
 
-## He takes it, puts it on if it goes on, and uses it if it is gear. "sold", or why not: "have", "short", "dear" (not for nothing).
+## He takes it, and puts it on or in his hand if it goes there. "sold", or why not: "have", "short", "dear" (not for nothing).
 static func buy(who: String, id: String, gift := false) -> String:
 	if has_all(id):
 		return "have"
@@ -45,8 +45,6 @@ static func buy(who: String, id: String, gift := false) -> String:
 	else:
 		GameState.pebbles -= price(id)
 	GameState.add_item(id)
-	if Gear.slot_of(id) != "":
-		Gear.use(id)
 	if to_wear(id):
 		PipWear.put_on(id)
 	return "sold"
