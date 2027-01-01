@@ -143,6 +143,8 @@ static func leave() -> void:
 		link.queue_free()
 		link._on_leave.call()
 		return
+	if ScreenChanger.busy:   # mid-fade, go() would do nothing and he would be left in the game with nothing running it
+		return
 	_leaving = true
 	var path: String = _return.get("screen", "")
 	await ScreenChanger.go(path, &"")
