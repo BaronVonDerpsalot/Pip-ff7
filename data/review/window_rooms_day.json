@@ -1,5 +1,6 @@
 {
 	"no": 357,
+	"part": "shared",
 	"who": "me",
 	"stop": "divide_town",
 	"ask": "divide",

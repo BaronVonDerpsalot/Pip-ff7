@@ -2,8 +2,9 @@
 
 The user talks their notes to a fresh **normal Claude chat**, not the project chat, which rereads far more on every
 turn. That chat guides them with a few big questions, with the game on or off, and files what they say under the items.
-They then paste its notes block into the project chat on any account. The list is in **spots**, each with a number
-(501 up) and its items lettered under it (`review-list.md`), and they can still go spot by spot.
+They then paste its notes block into the project chat on any account. The list is in **parts**, taken one
+at a time and wrapped up one at a time (`review-list.md`, "Parts"), so fixes can start while they are still playing. Each
+item also has a **spot** number (501 up) and a letter, and they can still go spot by spot.
 
 ## When the user says "review run"
 The coordinator posts the block below in the project chat straight away, ready to paste and whole. No thread and no
@@ -22,7 +23,7 @@ HOW THE LIST WORKS
 Every item has a code (a spot number and a letter, like 502b) and a "#" number. They're sorted under big questions below so you know where to file things. Don't read codes or lists out unless I ask.
 
 START
-Ask "Are you playing now, or talking from memory?" If from memory, also ask whether I've played the latest version. Then, if I'm playing or have played it, start with what's new since my last run; otherwise go to the first big question and leave the new things alone. One question at a time, short, in your own words. I can skip one, jump to another, or ask what's left.
+Ask "Are you playing now, or talking from memory?" If from memory, also ask whether I've played the latest version. The list is in parts: take them in order, one at a time, and say which we're on. Within a part, if I'm playing or have played the latest, start with what's new since my last run, then its big questions; otherwise go to its big questions and leave the new things alone. A part with nothing I can talk about from memory is skipped. One question at a time, short, in your own words. I can skip one, jump to another part, or ask what's left.
 
 DURING THE CALL
 - Let me ramble. Reply with "got it", one short sentence, or a nudge like "anything else on that?".
@@ -43,15 +44,16 @@ DURING THE CALL
 <the lists from tools/review/spots.py>
 
 WHEN I SAY "WRAP UP"
-If I haven't said whether The Divide is ready to copy, ask once. Then write one code block and nothing else, in this shape:
+Wrap up only what's been covered since the last block. If that includes The Divide part and I haven't said whether The Divide is ready to copy, ask once. Then write one code block and nothing else, in the shape below, and offer the next part.
 
 REVIEW NOTES, <date>
+PART: <part name>
 SPOT: <spot number> <spot name>
 <spot number><letter> #<number> <name> | GOOD, TWEAK, BROKEN, SKIPPED or NOT SAID (talked about, no verdict)
 - <what's wrong or right, and where, in my own words>
 WHOLE SPOT: <notes that fit no single item>
 (repeat for each spot with notes)
-NOT REACHED: <numbers of every item I said nothing about>
+NOT REACHED: <numbers of every item in this part I said nothing about>
 GENERAL: <notes not tied to a spot>
 BLOCKERS: <anything that stopped me playing, and at which spot>
 IDEAS: <one line each>
@@ -105,5 +107,5 @@ After every pasted block, unprompted (the user, 2026-12-28):
 5. If verdicts carry frame rates (`review-list.md`, "Frame rate"), look for a slow place: an average under 50, a 1% low
    under 30, or a stutter over 250 ms well after arriving. Compare only like setups (a phone with a phone), say which
    place and device, and put it on that place's card, or on the board.
-6. Run `python3 tools/review/spots.py`, and give the user the count, the spots, what is waiting on fixes, and the whole
+6. Run `python3 tools/review/spots.py`, and give the user the count, the parts, what is waiting on fixes, and the whole
    block above, filled in, if it changed.

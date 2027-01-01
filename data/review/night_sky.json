@@ -1,6 +1,7 @@
 {
 	"rev": 4,
 	"no": 291,
+	"part": "shared",
 	"who": "me",
 	"stop": "divide_town",
 	"ask": "divide",

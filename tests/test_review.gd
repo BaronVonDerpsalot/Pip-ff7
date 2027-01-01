@@ -146,6 +146,38 @@ func test_a_stop_is_judged_a_part_at_a_time() -> void:
 	DirAccess.remove_absolute(ReviewList.store.path_join("results.json"))  # the other tests start with nothing judged
 
 
+## The list serves one part at a time, and wrapping one up copies that part and no other.
+func test_parts_are_wrapped_up_on_their_own() -> void:
+	DirAccess.remove_absolute(ReviewList.store.path_join("results.json"))
+	for it in ReviewList.items(true):
+		check(String(it.get("part", "shared")) in ReviewList.PARTS, "%s: no part '%s'" % [it["id"], it.get("part", "")])
+	var count := 0
+	for id: String in ReviewList.PARTS:
+		count += ReviewList.in_part(id).size()
+	check(count == ReviewList.pending().size(), "an item is in no part, or two")
+	var first := ReviewList.in_part(ReviewList.first_part())[0]
+	var other := ReviewList.in_part(ReviewList.part_after(ReviewList.first_part()))[0]
+	ReviewList.install(get_tree())
+	var list := ReviewList.current()
+	list._show_part(ReviewList.part_of(first))
+	for row: Dictionary in list._rows:
+		if row.has("stop"):
+			list._open_stop(row["stop"])
+			check(list.part == ReviewList.part_of(first), "opening a spot of the part changed the part")
+			for r: Dictionary in list._rows:
+				if r.has("id"):
+					var shown: Dictionary = ReviewList.items().filter(func(i: Dictionary) -> bool: return i["id"] == r["id"])[0]
+					check(ReviewList.part_of(shown) == list.part, "%s is shown outside its part" % r["id"])
+			break
+	list._close()
+	ReviewList.record(first, "good")
+	ReviewList.record(other, "good")
+	var text := ReviewList.copy_text(ReviewList.part_of(first))
+	check(text.contains("[%s]" % first["id"]) and not text.contains("[%s]" % other["id"]), "wrapping up copied the wrong items:\n%s" % text)
+	check(text.contains("PART: ") and text.contains("END: 1 of 1"), "the part's copy isn't whole:\n%s" % text)
+	DirAccess.remove_absolute(ReviewList.store.path_join("results.json"))
+
+
 func test_verdicts_are_remembered() -> void:
 	var items := ReviewList.items()
 	var first := items[0]
