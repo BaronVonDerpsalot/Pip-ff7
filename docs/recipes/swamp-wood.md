@@ -11,7 +11,8 @@ Firefly's beams are in `tidesend-look.md` too, and her lamp in a fight in `road-
 | `scripts/towns/lamp_carrier.gd` | One of the people with a lamp |
 | `scripts/towns/firefly_light.gd` | Firefly as a real lamp, the only light with shadows. How far she reaches says how much she has left |
 | `scripts/towns/swamp_tree.gdshader`, `firefly_beams.gdshader` | Trees that thin in front of the camera; beams in the mist |
-| `lines/wood.txt` | What Firefly says when a trick is first needed |
+| `scripts/towns/wood_camp.gd` (`WoodCamp`) | A camp: fire, log, and the scenes when Firefly rests (`_first`, `_horse`, `_again`). `SwampWood._camp_scene` says which is due |
+| `lines/wood.txt` | What Firefly says when a trick is first needed, and the two camp talks |
 | `scripts/towns/wild_growth.gd` | The dark trees past the wood's edge. Looks only |
 
 Switches are under F1 > Light, sky and fog (`wood_...`).
@@ -21,6 +22,7 @@ Switches are under F1 > Light, sky and fog (`wood_...`).
 - `godot --headless --fixed-fps 60 --path . res://scratch/swamp_wood/check.tscn`. It walks the ways, works every puzzle and fights nothing (`quick`).
 - `xvfb-run -a godot ... res://scratch/swamp_wood/check.tscn -- --pics=<dir>` takes pictures along the way. Under xvfb without `--fixed-fps` the two "Firefly's reach" lines fail falsely, as her light eases over real time.
 - `teach_shot.tscn -- --pics=<dir> --only=shy|heavy` plays Firefly's two lessons with real talks and buttons. `fight_shot.tscn` and `light_shot.tscn` picture a fight and her light.
+- `camp_shot.tscn -- --pics=<dir> --only=first|horse|again|skip` plays a camp scene with real buttons and checks that everything is handed back. Headless it only checks.
 - Frame rate has never been measured on the user's laptop. Cloud pictures say nothing about it.
 
 ## Gotchas
@@ -35,3 +37,7 @@ Switches are under F1 > Light, sky and fog (`wood_...`).
 - 2027-01-01: a new gate needs `_past()` to answer for saves already further in, or it shuts behind them.
 - 2027-01-01: the wood notices Pip in `_process`, which needn't run between two physics ticks without `--fixed-fps`. A probe that moves him must also wait for process frames (`_stand` in the check).
 - 2027-01-01: a roamer reaching Pip opens a fight and upsets the check's fight count, so the check sets `hunters = 0` outside the roamer section.
+- 2027-01-01: `host.held = true` gives a scene the camera and Pip, but the wood took it for Pip having left and let the day back in. `_process` counts a camp that is playing (`_resting`) as being there. A new scene in the wood needs the same.
+- 2027-01-01: Pip's horse is his real shadow, from the fire's light on a lit, see-through card of mist (`_hang_mist`). Anything by the fire throws one as well, so the stones stop casting while he does it. Nearer to the fire is bigger.
+- 2027-01-01: a glow card (`LampCarrier.glow`) that looks right from the play camera is a fog over everything from 3 m. Shrink it for a close shot.
+- 2027-01-01: Firefly's `jump_to` takes a place in the world, `her_place` one in the wild's metres. In `wilds.tscn` they are the same and in Tidesend they aren't, so a probe there misses a mix-up (`camp_shot` moves the wild to catch it).

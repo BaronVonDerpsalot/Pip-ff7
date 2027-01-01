@@ -80,7 +80,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change gear, its numbers, or the bonk shop and outfitter | `gear.md` |
 | change levels, what gives experience, or what a level brings | `levels.md` |
 | change Spawnbury's Strand, its digging, its tide, its barge or who lives there | `strand.md` |
-| change the Swamp Wood: its lamps, posts, roots, or Firefly's light in it | `swamp-wood.md` |
+| change the Swamp Wood: its lamps, posts, roots, camps, or Firefly's light in it | `swamp-wood.md` |
 | put people in a Tidesend town: who stands where, talk, strangers, shut doors | `town-folk.md` |
 | make a Tidesend house, boat or dock prop out of planks and tin, by script, with no credits; or use Tad's plane, his home or Pip's bed | `plank-kit.md` |
 | use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |

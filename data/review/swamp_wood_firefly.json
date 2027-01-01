@@ -1,16 +1,19 @@
 {
-	"parked": "waiting on a fix: camp needs a scene",
 	"no": 336,
 	"who": "me",
 	"stop": "wilds",
-	"title": "Swamp Wood: making camp",
+	"new": true,
+	"rev": 2,
+	"title": "Swamp Wood: the first camp",
 	"look": [
-		"Make camp at the clearing. Does resting her feel worth the walk?"
+		"Make camp. What a camp is for should be plain by the end of it. Is it?",
+		"The words are a draft. Any that want changing? And Pip on watch: funny, or too much?",
+		"Make camp again: the short one, with no talk. Too long to sit through every time?"
 	],
-	"hint": "sending her ahead is judged at 364 and 365 now",
+	"hint": "new: making camp was only a flash, and now it's a scene. Cancel skips it",
 	"card": "THE-444",
 	"added": "2027-01-01",
-	"order": 2,
+	"order": 1,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "wild",
@@ -18,6 +21,11 @@
 			527,
 			648
 		],
-		"heading": -1.17
+		"heading": -1.17,
+		"flags": {
+			"wood_free": false,
+			"wood_camp1": false,
+			"wood_camp2": false
+		}
 	}
 }
