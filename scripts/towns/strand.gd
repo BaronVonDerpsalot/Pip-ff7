@@ -425,6 +425,12 @@ func wake(from: Dictionary) -> void:
 	_clock = 0.0
 
 
+## It is always low tide when he arrives, so a save made out on the low sand finds him out there.
+func place_pip(at: Vector3, turn: float) -> void:
+	set_tide("low", true)
+	super(at, turn)
+
+
 func fall_asleep() -> void:
 	quest.keep()
 	folk.firefly.visible = false

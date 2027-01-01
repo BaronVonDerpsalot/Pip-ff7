@@ -1,5 +1,5 @@
 {
-	"no": 343,
+	"no": 344,
 	"who": "me",
 	"stop": "strand",
 	"title": "Bix, in his teapot",
@@ -17,7 +17,7 @@
 			181,
 			109
 		],
-		"heading": 0.0,
+		"heading": 2.48,
 		"flags": {
 			"firefly_joined": true
 		},
@@ -32,6 +32,12 @@
 					"dv_tolliver_gate": 1,
 					"dv_tad_flypast": 1,
 					"dv_tad_bed": 1
+				}
+			},
+			"strand": {
+				"heard": {
+					"st_arrive": 1,
+					"st_signs": 1
 				}
 			}
 		},

@@ -1,5 +1,5 @@
 {
-	"no": 344,
+	"no": 345,
 	"who": "me",
 	"stop": "strand",
 	"title": "The Duchess, Mr Pennick and the shut doors",
@@ -18,7 +18,7 @@
 			192,
 			101
 		],
-		"heading": 0.0,
+		"heading": 2.09,
 		"flags": {
 			"firefly_joined": true
 		},
@@ -33,6 +33,12 @@
 					"dv_tolliver_gate": 1,
 					"dv_tad_flypast": 1,
 					"dv_tad_bed": 1
+				}
+			},
+			"strand": {
+				"heard": {
+					"st_arrive": 1,
+					"st_signs": 1
 				}
 			}
 		},

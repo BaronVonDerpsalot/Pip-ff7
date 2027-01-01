@@ -1,5 +1,5 @@
 {
-	"no": 342,
+	"no": 343,
 	"who": "me",
 	"stop": "strand",
 	"title": "The Strand: the beach and its houses",
@@ -18,7 +18,7 @@
 			46,
 			87
 		],
-		"heading": 0.0,
+		"heading": 1.2,
 		"flags": {
 			"firefly_joined": true
 		},

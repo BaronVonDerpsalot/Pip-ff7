@@ -41,6 +41,11 @@ func _go() -> void:
 	quest.has_the = true
 	(quest.dig.spots["d1"]["hole"] as BeachDig.Hole).depth = 0.5
 	quest.keep()
+	SaveGame.place_at(TIDESEND, Vector3(203, -0.6, 154), 0.0)   # out on the sand that only the low tide bares
+	var again := await open("strand")
+	var found: Vector3 = ((again.get("here") as Node).get("pip") as Node3D).position
+	ok(Vector2(found.x, found.z).distance_to(Vector2(203, 154)) < 1.0, "loaded out on the low sand, he is still there: %s" % found)
+	again.free()
 	ok(QuestLog.is_active("strand_barge"), "and it is once he has")
 	ok(SaveGame.save(1, all), "saved on the beach")
 	all.free()

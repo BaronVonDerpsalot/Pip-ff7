@@ -1,5 +1,5 @@
 {
-	"no": 346,
+	"no": 347,
 	"who": "me",
 	"stop": "strand",
 	"title": "The house under the beach",
@@ -18,7 +18,7 @@
 			115,
 			155
 		],
-		"heading": 0.0,
+		"heading": 0.64,
 		"flags": {
 			"firefly_joined": true
 		},
@@ -39,7 +39,9 @@
 				"heard": {
 					"st_duchess": 1,
 					"st_pennick": 1,
-					"st_pennick_form": 1
+					"st_pennick_form": 1,
+					"st_arrive": 1,
+					"st_signs": 1
 				}
 			}
 		},

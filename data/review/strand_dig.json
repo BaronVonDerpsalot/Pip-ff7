@@ -1,5 +1,5 @@
 {
-	"no": 345,
+	"no": 346,
 	"who": "me",
 	"stop": "strand",
 	"title": "Digging in the sand",
@@ -18,7 +18,7 @@
 			203,
 			154
 		],
-		"heading": 0.0,
+		"heading": 0.64,
 		"flags": {
 			"firefly_joined": true
 		},
@@ -39,7 +39,9 @@
 				"heard": {
 					"st_duchess": 1,
 					"st_pennick": 1,
-					"st_pennick_form": 1
+					"st_pennick_form": 1,
+					"st_arrive": 1,
+					"st_signs": 1
 				}
 			}
 		},
