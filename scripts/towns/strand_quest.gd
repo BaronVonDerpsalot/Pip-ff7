@@ -348,11 +348,24 @@ func call_on_her() -> void:
 		her.rotation.y = atan2(at.x, at.z)
 		add_child(her)
 		var lid: Node3D = dig.spots["d5"]["thing"]
-		lid.visible = false
+		var shut := lid.position
+		var up := her.position.y
+		var slow := 0.0 if folk.quick else 1.0
+		her.position.y = up - 1.5 * slow
 		folk.look_between((town.get("pip") as TownWalker).position, hole, 1.0)
+		# the door slides off sideways, and she comes up out of the hole
+		if slow > 0.0:
+			var open := create_tween()
+			open.tween_property(lid, "position", shut + Vector3(1.5, 0.1, 0.0), 0.6).set_trans(Tween.TRANS_SINE)
+			open.tween_property(her, "position:y", up, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			await open.finished
 		await folk.play("st_burridge_hatch")
+		if slow > 0.0:
+			var shuts := create_tween()
+			shuts.tween_property(her, "position:y", up - 1.5, 0.5).set_trans(Tween.TRANS_SINE)
+			shuts.tween_property(lid, "position", shut, 0.5).set_trans(Tween.TRANS_SINE)
+			await shuts.finished
 		her.queue_free()
-		lid.visible = true
 	await fade(1.0, 0.35)
 	if not folk.quick:
 		var home := BeachHome.new(folk)

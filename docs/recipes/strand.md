@@ -39,3 +39,5 @@ From when he has met her here until she has said her last thing (`st_duchess_let
   (`apt-get update`, then `mesa-vulkan-drivers`, `VK_ICD_FILENAMES` on `lvp_icd.json`, `--rendering-method forward_plus`).
 - 2027-01-01: a camera put seaward of a dig always sees the hole. From the land side the barge gets in the way.
 - 2027-01-01: a made-up save for The Divide needs `dv_tad_flypast` in `heard`, or it is taken for an old one and the finished gate is undone.
+- 2027-01-01: a plank house's porch box stops Pip short of its door, so "near the door" has to reach out to the porch's edge (`porch` in `plank_houses.gd`). The check had passed with one door in fourteen knockable.
+- 2027-01-01: anything he can stand on outside the shore line gets him walked up the beach by a moving tide, which reads as a teleport (the barge's ramp and gangplank). `scratch/ny_review/strand.tscn` boards at three tides.

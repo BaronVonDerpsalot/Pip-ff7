@@ -15,6 +15,7 @@ Firefly: It does that here. It comes back.
 Pip [worried]: Does it know the way?
 Firefly: It's had a lot of practice.
 (The last of the water slides off the sand. It leaves behind some seaweed, a few shells, and an enormous boat.)
+Firefly: It'll be back. If it's in your way when it is, sit on a bench. It goes out quicker if somebody's waiting.
 Pip [happy]: It's forgotten its BOAT!
 
 == st_signs
@@ -336,6 +337,7 @@ Firefly: That's the lot. Let's show the Duchess.
 Firefly: That's the sea, coming back. We should go in.
 Pip [happy]: I've nearly FINISHED!
 Firefly: So's the beach.
+Firefly: You can wait it out on a bench. Nobody's ever drowned on a bench.
 
 == st_crust_first
 # Sand that's baked too hard for his paws.
