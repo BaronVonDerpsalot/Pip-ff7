@@ -34,7 +34,7 @@ No models are paid for yet.
 ## The makeover: two ways to live
 Agreed by the user on 2027-01-01 ("Niiiice! I love the whole lot!", to the pitch), from his idea: the Indian side cares about karma, spirituality and inner peace, the
 French side about art, enjoying yourself and food; each has hypocrites and "true" residents; and both are fed up with the cousins' bickering but won't drop
-the rivalry themselves. **Nothing here is in the game yet.** Draft lines, not agreed: `divide-makeover-lines.md`.
+the rivalry themselves. **Nothing here is in the game yet.** The lines, most of them agreed: `divide-makeover-lines.md`.
 
 - **The Archduke's bank is the French one, the Duchess's the Indian one,** as the music already has it. Nobody ever names a real country.
 - **What the cousins are really fighting over is who knows how to live.** The water is the excuse. Each preaches the thing they've lost: he hasn't enjoyed a meal
