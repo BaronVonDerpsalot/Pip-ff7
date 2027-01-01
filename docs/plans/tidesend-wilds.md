@@ -1,0 +1,97 @@
+# The wild country between Tidesend's districts: what happens out there
+
+Pitched and answered by the user on 2026-12-31 and 2027-01-01 (DECISIONS). **Nothing here is built.** The land itself is, in plain grey: `../recipes/one-map.md`.
+The user walks the distances first (review items 312 and 313), because moving a district moves the ground under all of this.
+
+| Where | What | Where it stands |
+|---|---|---|
+| The High Road, Cypress Banks to the Quay, 1 km | The thing that walks | **Yes** ("I love this") |
+| The Swamp Wood, between the Reach and Cypress Banks | The lamps | **Yes** ("Love the updated swamp wood idea") |
+| The Salt Flats, between The Divide and the Floating Market | Four wrecks | **Yes** ("Love the salt flats") |
+| The High Moor, round the Bell road | An ordinary road, and one ride | **Interested, not agreed** ("I'm not against it!", "Not a bad idea!") |
+| The Dune Coast, north of the Strand | Drawing in light | He loves the place; the version below has no answer yet |
+| The Broken Hills, east of The Divide | The camp | No answer yet |
+
+What he said yes to is the pitch. Details marked **New** were added in writing this up, and he hasn't seen them.
+
+## For all of them
+- **The Strand road's rule** (`../recipes/road-fights.md`): the game saves as Pip leaves a district and not again until he reaches one. What he finds is only his once he has it home.
+- **One big thing per wild,** and the rest left quiet.
+- No references to the Odyssey: it may be a game of its own (the user, 2027-01-01).
+
+## The High Road: the thing that walks
+The long enemy road: about 2 minutes 25 at a run, with the usual gangs in clearings. One murk brute is on it as well.
+- It never sleeps and never runs. When it sees Pip it turns and walks towards him, and it doesn't stop.
+- **It is a menace for a long time.** Far too strong at first, and beaten much later. The user: "The idea of him being a menace until he's beatable, over a longer period, is superb." He also sees "a bit of spirited away in there".
+- Each time Pip gets away it has something new stuck in it: a signpost, a door, half a rowing boat.
+- Beaten, it gives up the lot, and the road is safe for good.
+- **New:** it has to be escapable every time, so it is slower than Pip's run and never stands across the only way on. Being caught is an ordinary fight he will lose, or can run from.
+- **New:** ordinary foes never get harder to match Pip, and nor does this. He grows; it doesn't. Which level beats it goes through the simulator (`battle-roster.md`).
+- It is a baddie, so it must look properly menacing (`../planning.md`, "Creature mood"). The junk is the only funny thing about it.
+
+## The Swamp Wood: the lamps
+Taken from the Boo levels in Mario at the user's suggestion: "Christine loves them."
+- **They only move when Pip isn't looking.** Pale things carry jar lamps through the trees. Face one and it stops dead and hides behind its lamp. Turn away and it comes. The player sees it over his shoulder; he can't.
+- **The fart comes out of the back,** and a fart is what stops them. So he has to turn round, let one creep right up, and hold his nerve.
+- **The wood cheats.** The path brings him back to the same stump until he follows the lamps that sway in the wind, not the ones being held. There is a false way out, and a secret one that leads to the good loot.
+- **The big one.** He has been steering by the moon. Then the moon hides behind its hands.
+- **The end.** Farted clean of the murk, they are the wood's old lamplighters, and terribly shy. They go back to lighting the way. One follows him home at a distance and hides whenever he looks round.
+- **New:** "looking" means the way Pip faces, not the camera, or the player can never see one move. Wickwater's shy statue (`scripts/shy_statue.gd`) is the nearest thing already built, but it goes by what is in view.
+
+**First build:** one plain grey clearing with three of them, and nothing else. If turning your back isn't horrible with three, more trees won't help. Not to be started until the user says so.
+
+## The Salt Flats: four wrecks, each further out
+The sea fills the channels behind him first, so the danger is the way back. Caught, he washes up at the nearest district without whatever he had just found.
+1. **The one on her side.** Every corridor is a shaft and every door a hatch. The mud boots are at the top (the user's idea, THE-433), and the furthest wreck can't be reached without them.
+2. **The one that isn't wrecked.** Stay aboard when the tide comes in and she floats, and carries him somewhere he can't walk to.
+3. **The one still sailing.** An old captain, nine years hard aground, thinks they're making good time. Pip can tell him, or be his crew for a bit. He knows Captain Oakes (`divide-story.md`).
+4. **The furthest.** Far too big, with door handles over Pip's head. In the wheelhouse a speaking tube goes down through the hull into the seabed. He says hello, and nothing. He farts in it. After a long time, from much too far down: "...Pip?" The first hint of what is in the Sunken Quarter (`tidesend-districts.md`).
+- **New:** the tide turns by itself until Day 4, and by Pip's bell after that, so the flats have to work both ways.
+
+**First build:** wreck 1 and the sea coming in behind him, in grey. The tide is the risk.
+
+## The High Moor: an ordinary road, and one ride
+The user's reading: "a normal passage with regular enemies most of the time, but first time (or a special trigger time) it's the bike + bomb speed movie".
+- Most days it is a road with foes on it.
+- Once, there is a bicycle at the top with a murk puffball in the basket. Once he is going, dropping below a certain speed sets it off. It is downhill to the Quay, through a washing line, a picnic and somebody's wedding.
+- **Open:** the first time he comes, or something that sets it off. **New, our pick:** something sets it off, so that he knows the road before it goes mad.
+- **Open:** whether he keeps the bicycle.
+
+## The Dune Coast: drawing in light (no answer yet)
+At dusk the flowers light where Pip runs and stay lit a minute or so. He slides down the dunes on his backside and leaves a glowing stripe; a fart goes out in a ring. From the highest dune he sees what he has drawn. No enemies, prize or timer.
+
+## The Broken Hills: the camp (no answer yet)
+A gang of murk blobs sits in a hollow on everything they have nicked off the roads. Pip is on the rocks above, and a fart rolls downhill: each ledge drops it on a different blob, and each blames his neighbour until they knock lumps out of each other. Done badly, he fights whoever is still standing, all at once. The loot belongs to people in town.
+
+## Effects for the wood and the flats
+The user: "we can really push the boat out with beautiful environmental effects, like lighting and fog and wet footprints etc?" Yes, with a catch. Fewer houses and villagers saves triangles, draw calls and script time. Fog, glow and reflections cost by the pixel, so an empty beach pays full price for them.
+
+**The machine:** his laptop, a GTX 1050 Ti Max-Q. On 31 December, before FXAA, the Strand road ran mostly at 57 to 60 and The Divide's arrival at 48 to 57, on Max at 75% scale (THE-433). Nothing in the wilds has been measured yet.
+
+**The budget.** Targets to test, not measurements. A frame at 60 is 16.7 ms. The place with no effects must come in under about 11 ms, and **all its effects together get 4 ms**, which leaves a little over. If a place goes over, the lowest row goes first.
+
+| Swamp Wood, in the order we'd keep them | Share | How |
+|---|---|---|
+| Lamps that light the trees and the ground | 1.5 ms | At most 4 real lights near Pip, one with shadows. The rest are glows painted on cards |
+| Fog lying between the trees | 1 ms | Cards and a height haze, as `tidesend_mist.gdshader` and `Look3DAtmosphere` do now. They must stay thin: layers over layers are what costs |
+| Shafts through the leaves, moonlight | 0.5 ms | `town_shafts.gd`, one draw |
+| Wet bark and leaves that catch the lamps | 0.5 ms | In the paint they already wear |
+| Real volumetric fog | the last 0.5 ms, and likely more | Try it on Max only, and only if the rest leaves room |
+
+| Salt Flats, in the order we'd keep them | Share | How |
+|---|---|---|
+| Wet sand with the sky in it | 1.5 ms | The sky's own picture looked up in the ground shader, as `tidesend_water.gdshader` does. No screen-space reflections |
+| The sea creeping in | 1 ms | The water we have, with a foam edge |
+| Footprints that fill with water | 0.5 ms | `marsh_steps.gd` and `marsh_footprint.gdshader`, from the Prologue: two draws in all |
+| Haze far off, and the wrecks looming out of it | 0.5 ms | The haze we have |
+| Shimmer and blown spray | 0.5 ms | Cards |
+
+**How it's tested**
+1. In the first grey clearing of each place, every effect gets its own switch in the debug menu (`TownEffects`).
+2. The user stands still, then runs, with the FPS log on (`../recipes/fps-logging.md`): once with everything off, once with each on alone, once with the lot. The cloud can't measure this.
+3. Real numbers replace the shares above.
+- **Pass:** 60 with 1% lows over 45 on his usual setting.
+- Every effect has a cheaper version or an off switch on Medium and Low (`../recipes/quality-presets.md`). Nothing the player needs to see can be one of them: on Low, a held lamp must still look different from a swaying one.
+
+## Order
+Not agreed. Claude's suggestion: the lamp clearing (THE-444), then the High Road (THE-445; the brute, the gangs and the fights exist), then the first wreck (THE-446).
