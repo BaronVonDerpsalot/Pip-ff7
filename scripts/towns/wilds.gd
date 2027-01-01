@@ -14,6 +14,7 @@ const HOLES := 10            ## every district there is, and one over
 const TOWER_BIG := 1.2      ## how big the bell tower is close to,
 const TOWER_FAR := 2.6      ## and from half a kilometre off
 
+var wood: SwampWood          ## the Swamp Wood, once it stands
 var holes: Array[Rect2] = [] ## where the districts are, with the ground each draws past its edge: never solid here
 var _stand_ins := {}         ## district -> what is seen of it from far off
 var _wet := {}
@@ -21,6 +22,33 @@ var _wet_by := {}            ## district -> the sheet of water where it lies
 var _tower: Node3D
 var _solids := {}            ## square -> its shape
 var _skin: ShaderMaterial
+
+
+# --- In the Swamp Wood -------------------------------------------------------------------------------------------------
+
+func _in_wood() -> bool:
+	return wood != null and wood.inside
+
+
+func _near() -> String:
+	return "wood" if _in_wood() else super()
+
+
+func _use() -> void:
+	if _in_wood():
+		wood.use()
+	else:
+		super()
+
+
+func _hint_words() -> String:
+	return wood.hint() if _in_wood() else super()
+
+
+## Firefly keeps by him, unless he has sent her ahead in the wood.
+func _by_him() -> Vector3:
+	var at := wood.her_place() if wood != null else Vector3.INF
+	return super() if at == Vector3.INF else to_global(at)
 
 
 func _map_id() -> String:
@@ -76,7 +104,7 @@ func _build() -> void:
 	_after_tide()
 	await _breath()
 	await _squares(1)
-	LampClearing.attach(self)
+	wood = SwampWood.attach(self)
 
 
 ## All of the ground, a corner every `every` cells: fine near him, a quarter as fine from FINE_TO on.

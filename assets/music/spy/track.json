@@ -1,0 +1,27 @@
+{
+	"name": "Spy (our own, tools/music/spy_tune.py)",
+	"bpm": 112,
+	"beats_per_bar": 4,
+	"loop_beats": 64,
+	"first_beat": 0.0,
+	"fade_beats": 2,
+	"stems": {
+		"bass": "spy_bass.ogg",
+		"brushes": "spy_brushes.ogg",
+		"vibes": "spy_vibes.ogg",
+		"guitar": "spy_guitar.ogg",
+		"brass": "spy_brass.ogg",
+		"drums": "spy_drums.ogg"
+	},
+	"parts": {"beat": ["brushes", "drums"], "low": ["bass"], "body": ["vibes", "brass"], "tune": ["guitar"]},
+	"moods": [
+		{"name": "explore", "mix": {"bass": 1.0, "brushes": 0.6, "vibes": 0.45}},
+		{"name": "tension", "mix": {"bass": 1.0, "brushes": 0.9, "vibes": 0.6, "guitar": 0.9}},
+		{"name": "battle", "mix": {"bass": 1.0, "brushes": 0.8, "guitar": 1.0, "brass": 0.9, "drums": 1.0}}
+	],
+	"stingers": {
+		"danger": {"file": "stinger_danger.ogg", "on": "now", "duck_db": -6},
+		"caught": {"file": "stinger_caught.ogg", "on": "now", "duck_db": -14},
+		"ghost": {"file": "stinger_ghost.ogg", "on": "beat", "duck_db": -6}
+	}
+}

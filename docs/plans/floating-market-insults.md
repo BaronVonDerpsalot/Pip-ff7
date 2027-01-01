@@ -2,6 +2,10 @@
 
 **Draft for the user to cut, 2026-12-31. The kept lines are in a first grey game (THE-428, `../recipes/insult-market.md`); the rest is still a draft.** The game itself is agreed in `tidesend-districts.md`, "Floating Market: the insult game". The tone and the lines marked ✓ come from the user's verdicts on the night of 30 to 31 December.
 
+**The rules changed on 1 January 2027.** Pip no longer collects insults. Dolores gives one lesson in three parts, and then the player builds Pip's
+insults from bits (the user's words and how it works: `../recipes/insult-market.md`). Sections 1 to 5 below still hold for the people, the lines and the
+verdicts, but "Heard at", one right answer out of four, and Mortlake using only old lines are out.
+
 **To add or judge lines,** use the `market-insults` skill (`.claude/skills/market-insults/SKILL.md`): how a line is made, and what gets one binned.
 
 **How to read the marks**

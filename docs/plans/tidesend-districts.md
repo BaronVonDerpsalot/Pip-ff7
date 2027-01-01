@@ -43,8 +43,9 @@ The user's idea; the details are the coordinator's, agreed.
 - One of the cousins greedily guards a stash, with spotlights and traps. **Croaksworth is the one** (the user, 2026-12-29).
 - The camera pulls out to a fixed angle so timing can be got right. Each level up the trees is its own scene, and people's
   houses are hiding places.
-- Forgiving: caught, Pip is politely carried off under the arm of whoever saw him and locked in the wash house. He tricks his way out, one
-  level down, and they are a bit more alert (the user's pick, 2026-12-31). Farts work as decoys.
+- Forgiving: caught, Pip is politely carried off under the arm of whoever saw him and locked in the wash house (the coal cellar, in the
+  house). He tricks his way out, a short job, and is back at the level he was caught on; getting caught never makes it harder (the user,
+  2027-01-01). Farts work as decoys for noses, not for spotlights.
 - Some good loot sits off the safe route, where getting it costs unnecessary risk.
 - The stash isn't gold. It is every letter Spawnbury ever sent him, kept in order. Both would rather die than have it known.
 
@@ -130,6 +131,13 @@ An old dear stands in a doorway with a plate, and can't be walked round. She jus
   Pip told off.
 - **"Cookies" and "garibaldi" are from our world,** which the canon otherwise leaves out until London. Taken as deliberate, since
   the joke is for her.
+
+The Strand's own story page, a draft the user hasn't read yet: `strand-story.md`.
+
+## A possible friend in each district
+Tad is the main friendship story here. Besides him, each district has one person who could become a great friend, or who turns up again later
+(the user, 2027-01-01, DECISIONS). They mustn't compete with him. Say who it is on the district's story page, for the user to judge.
+- Spawnbury's Strand: Winkle, a hermit crab who keeps moving house and takes only the front door (draft, `strand-story.md`).
 
 ## Order
 The Strand is shaped and built first (it is next in the story, and a beach is the place to get the tide right before five

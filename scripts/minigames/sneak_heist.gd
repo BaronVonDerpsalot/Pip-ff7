@@ -8,7 +8,7 @@ extends SneakHouse
 ##   - The newt can't see him. It goes after smells: a fart, and Pip himself for a while after one (`stink`). Soapy water washes it off.
 ##   - A fart into a pipe is only heard and smelt where the pipe comes out, in this room or another (`_piped`).
 ##   - A portrait is joined to another behind the wall; Croaksworth, met in a cap, wants to dance (SneakWaltz), and the letters are on his desk.
-##   - Caught, he is locked in the wash house, and comes out in the laundry. What he has opened stays open.
+##   - Caught, he is locked in the wash house, and comes out at the start of the room he was caught in, in his cap if he had it.
 ##   godot --headless --path . res://tests/run_tests.tscn -- only=heist
 ##   xvfb-run -a godot --path . --rendering-method gl_compatibility res://scenes/grey/cypress_heist.tscn -- --shot=<dir>
 
@@ -38,12 +38,16 @@ const NOT_TWICE := ["Not twice, sir.", "We've had that one, sir.", "Really, sir.
 const SCREAM_WORDS := ["AAAAAH! ...oh.", "EEEEEK!", "It's in my MOUTH!"]
 
 var capped := false
+var _had_cap := false              ## when he was last caught
 var cups := 0                      ## on the tray he has, 0: no tray
 var stink := 0.0                   ## seconds he'll still smell
 var wise := {}                     ## kinds of noise the butler won't go to again
 var newts: Array[Dictionary] = []
 var crumbs: Array[Dictionary] = [] ## smells left about: {at, t (seconds left)}
 var dance: SneakWaltz
+var taught := false                ## he has had the dancing lesson
+var _close := 0.0                  ## how far the camera has gone in on the dance
+var _close_view := {}
 var letters := false
 var _cap: Node3D                   ## on his head
 var _tray: Node3D                  ## in his hands
@@ -76,15 +80,20 @@ func _view() -> Dictionary:
 		return super()
 	var v: Dictionary = _spec.get("view", SneakHeistRooms.PLACES[0].view)
 	var along := Vector3(_cam_x, 0, 0)
-	return {"position": v.from + along, "look_at": v.at + along, "fov": v.fov, "glide": 1.2}
+	var wide := {"position": v.from + along, "look_at": v.at + along, "fov": v.fov, "glide": 1.2}
+	if _close > 0.0:
+		var k := smoothstep(0.0, 1.0, _close)
+		for what: String in ["position", "look_at", "fov"]:
+			wide[what] = lerp(wide[what], _close_view[what], k)
+	return wide
 
 
 func _card(move: String) -> String:
 	return ("Spawnbury's letters are on Croaksworth's desk, and he's in there practising his dancing.\nMove with %s. %s: hide, put on, pick up, hand over.\n"
 			+ "In a maid's cap nobody looks twice, unless you're right beside them. Farting blows it off.\n"
-			+ "Fart beside a brass pipe and it comes out somewhere else.\n"
+			+ "Running is heard: %s to creep. If they half see you, they come looking.\nFart beside a brass pipe and it comes out somewhere else.\n"
 			+ "%s: fart. %s: whistle. Hold %s: throw a pebble. The butler falls for each one once.\n%s: start%s") \
-			% [move, _button(&"talk"), _button(&"fart"), _button(WHISTLE), _button(PEBBLE), _button(&"talk"), _leave_words()]
+			% [move, _button(&"talk"), _how_to_creep(), _button(&"fart"), _button(WHISTLE), _button(PEBBLE), _button(&"talk"), _leave_words()]
 
 
 # --- The set ------------------------------------------------------------------------------------------------------------------
@@ -139,7 +148,7 @@ func _make_tray() -> Node3D:
 	return tray
 
 
-func _open_spec(spec: Dictionary, dropped: bool) -> void:
+func _open_spec(spec: Dictionary) -> void:
 	for n in newts:
 		(n.body as Node).queue_free()
 	newts.clear()
@@ -151,7 +160,7 @@ func _open_spec(spec: Dictionary, dropped: bool) -> void:
 	closet = -1
 	_gossip_i = 0
 	_gossip_t = 3.0
-	super(spec, dropped)
+	super(spec)
 	for n: Dictionary in _spec.get("newts", []):
 		_add_newt(n)
 	_cam_x = _cam_to()
@@ -353,6 +362,18 @@ func _talk() -> void:
 	super()
 
 
+## Also "dance": in the study with a cap on, about to be asked. Past the laundry, he has the cap he would have by then.
+func _begin(at: String) -> void:
+	if at == "dance":
+		open_level(SneakHeistRooms.STUDY)
+		taught = false
+		capped = true
+		pip_at = Vector3(-0.2, 0, 1.6)
+		return
+	await super(at)
+	capped = at != "" and level > 0 and not in_cell
+
+
 ## In a portrait, a push along the wall goes to the one it is joined to.
 func slip(way: float) -> bool:
 	if closet < 0 or _slipping or int(_spec.closets[closet][4]) < 0:
@@ -381,8 +402,6 @@ func _stop_slip() -> void:
 
 
 func _go(to: int, land: Array, by_lid: bool) -> void:
-	if to > level:
-		alert = 0
 	cups = 0   # the tray stays in the kitchen
 	super(to, land, by_lid)
 
@@ -393,20 +412,25 @@ func _put_away() -> void:
 	stink = 0.0
 
 
-func _locks_up() -> bool:
-	return true
+func _cell_spec() -> Dictionary:
+	return SneakLevels.CELL
 
 
-func _comes_out() -> Array:
-	return [SneakHeistRooms.LAUNDRY, false]
+## His cap was on the line with the rest of the washing.
+func _up() -> void:
+	var out := in_cell
+	await super()
+	if out and _state != "leaving" and _had_cap:
+		capped = true
 
 
 func _caught() -> void:
 	if dance != null:
 		dance.stop()
 		dance = null
+		_music.rest(false)
 	_stop_slip()
-	closet = -1
+	_had_cap = capped or (in_cell and _had_cap)
 	super()
 	_put_away()
 
@@ -643,6 +667,9 @@ func _step(delta: float) -> void:
 	delta = minf(delta, 0.1)
 	_cam_x = lerpf(_cam_x, _cam_to(), 1.0 - exp(-4.0 * delta))
 	if dance != null:
+		_close_view = dance.view()
+	_close = move_toward(_close, 1.0 if dance != null else 0.0, delta / 0.9) if level == SneakHeistRooms.STUDY and not in_cell else 0.0
+	if dance != null:
 		_dark = move_toward(_dark, 0.0, delta * 2.5)
 		_time += delta
 		_here += delta
@@ -718,7 +745,8 @@ func _ask_to_dance() -> void:
 	_gauge.preview_cost = 0.0
 	_here = 0.0
 	guards[0].taken = true
-	dance = SneakWaltz.new(self)
+	_music.rest(true)
+	dance = SneakWaltz.new(self, taught)
 
 
 ## SneakWaltz: he has lifted them off the desk.
@@ -727,6 +755,8 @@ func got_letters() -> void:
 	_popups.clear()
 	dance.stop()
 	dance = null
+	_music.rest(false)
+	_music.sting("ghost")
 	var lies := _set.get_node_or_null(^"Letters") as Node3D
 	if lies != null:
 		lies.visible = false
@@ -741,8 +771,8 @@ func _words() -> String:
 	if dance != null:
 		return dance.words()
 	if _state == "won":
-		return "Every letter Spawnbury ever sent him, worn soft from rereading. Pip puts them back.\n%d:%02d, caught %s, %d of %d shiny things.\n%s: again%s" \
-				% [int(_time) / 60, int(_time) % 60, "once" if carried_down == 1 else _count(carried_down, "time"), loot_got.size(), _all_loot(), _button(&"talk"), _leave_words()]
+		return "Every letter Spawnbury ever sent him, worn soft from rereading. Pip puts them back.\n%d:%02d, caught %s, half seen %s, %d of %d shiny things.\n%s: again%s" \
+				% [int(_time) / 60, int(_time) % 60, "once" if carried_down == 1 else _count(carried_down, "time"), _times_seen(), loot_got.size(), _all_loot(), _button(&"talk"), _leave_words()]
 	return super()
 
 
@@ -823,11 +853,11 @@ func _shots(dir: String) -> void:
 	await _snap(dir, "card")
 	_talk()
 	for n in _levels().size():
-		open_level(n, false)
+		open_level(n)
 		_safe = 9.0
 		await get_tree().create_timer(0.7).timeout
 		await _snap(dir, "place_%d" % n)
-	open_level(SneakHeistRooms.KITCHEN, false)
+	open_level(SneakHeistRooms.KITCHEN)
 	capped = true
 	cups = 3
 	pip_at = Vector3(-6.0, 0, 3.6)
@@ -837,7 +867,7 @@ func _shots(dir: String) -> void:
 	await _snap(dir, "tea")
 	cups = 0
 	capped = false
-	open_level(SneakHeistRooms.GALLERY, false)
+	open_level(SneakHeistRooms.GALLERY)
 	_safe = 20.0
 	pip_at = Vector3(-8.0, 0, 3.0)
 	_cam_x = -8.0
@@ -853,12 +883,24 @@ func _shots(dir: String) -> void:
 	_cam_x = 4.6
 	await get_tree().create_timer(0.3).timeout
 	await _snap(dir, "portrait")
-	open_level(SneakHeistRooms.STUDY, false)
+	open_level(SneakHeistRooms.STUDY)
 	capped = true
-	pip_at = Vector3(1.0, 0, 0.0)
+	pip_at = Vector3(-0.2, 0, 1.6)
 	autopilot = true
-	await get_tree().create_timer(6.0).timeout
+	await get_tree().create_timer(6.3).timeout
+	await _snap(dir, "lesson")
+	while dance != null and (dance.learning() or dance.asked() <= dance._from_bar):
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	await get_tree().create_timer(0.5).timeout
 	await _snap(dir, "dance")
+	while dance != null and not dance.by_desk():
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	await get_tree().create_timer(0.3).timeout
+	await _snap(dir, "desk")
 	while _state != "won" and _clock < 90.0:
 		await get_tree().process_frame
 		if not is_inside_tree():

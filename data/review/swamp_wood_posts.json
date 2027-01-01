@@ -1,0 +1,23 @@
+{
+	"no": 335,
+	"who": "me",
+	"stop": "wilds",
+	"title": "Swamp Wood: the three posts",
+	"look": [
+		"Light all three posts. Any fun being chased for it, or just fiddly?"
+	],
+	"hint": "get a lamp carrier to follow you past a dark post",
+	"card": "THE-444",
+	"added": "2027-01-01",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			500,
+			662
+		],
+		"heading": -1.17
+	},
+	"new": true
+}

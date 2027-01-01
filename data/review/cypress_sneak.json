@@ -1,22 +1,24 @@
 {
-	"parked": "waiting on a fix: hidden drops behind a cubicle door; spotlights shouldn't hear farts; spy music",
 	"no": 272,
 	"who": "me",
 	"stop": "divide_tests",
-	"hint": "caught, he is locked in the wash house and has to trick his way out; doors hide him, people notice him beside them, and the one who catches him carries him off",
-	"title": "The Cypress Banks sneak, a grey test",
+	"new": true,
+	"hint": "starts on the second level of the climb: running is heard now, and there's spy music",
+	"title": "Cypress Banks, the climb: sneaking past the frogs",
 	"look": [
-		"Get caught. The frog who saw him carries him off and locks him in the wash house. Does that make sense of it now?",
-		"Get out: any noise makes them open up to look. Make it in a corner, stand near the door, and go when they're bent over it. Fun, or a chore the third time?",
-		"Once he's out they notice him quicker until he gets up a level. Can you feel it, and is it fair?",
-		"Step into a doorway: a door shuts on him. And stand right beside somebody, outside the red. Are both plain and fair?",
-		"Not done yet: bigger levels, a camera that follows and more hiding places. Don't judge those."
+		"Try to just run past the first frog, along the very edge of the red. Does it catch you, and does that feel fair?",
+		"Creep instead (hold C, or push the stick half way). If a frog half sees you, they say so and come looking. Is getting away from that fun?",
+		"Step into a doorway and go right to the back. Does \"hidden\" stay on? And do the spotlights ignore your farts?",
+		"Listen to the music as somebody nearly sees you. Does it make you feel like a spy?"
 	],
 	"card": "THE-405",
-	"added": "2026-12-31",
+	"added": "2027-01-01",
 	"order": 1,
 	"jump": {
-		"scene": "res://scenes/grey/cypress_sneak.tscn"
+		"scene": "res://scenes/grey/cypress_sneak.tscn",
+		"flags": {
+			"cypress_begin": "room:2"
+		}
 	},
-	"rev": 3
+	"rev": 4
 }

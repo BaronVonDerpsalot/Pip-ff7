@@ -6,7 +6,9 @@ extends SneakTest
 ##   - A manhole lid clanks, at both ends. One lid only opens from above: once he has, it is a way back in.
 ##   - Under a box he is slow. Moving, he is seen; still, he is a box. Somebody who saw it move comes to look.
 ##   - They learn: after BOX_WISE looks at the box they lift it, and after CLOSET_WISE hidings they open closets near a noise.
-##   - Caught, he is put outside. What he has opened stays open.
+##   - Caught, he is locked in the coal cellar (SneakRooms.CELL). The door works as the wash house's does; and there is a grating in
+##     the floor, which he can only get up while whoever is outside is busy with something else: a pebble goes out through the bars.
+##     Out, he is back at the start of the room he was caught in. What he has opened stays open.
 ##   godot --headless --path . res://tests/run_tests.tscn -- only=sneak
 ##   xvfb-run -a godot --path . --rendering-method gl_compatibility res://scenes/grey/cypress_break_in.tscn -- --shot=<dir>
 
@@ -14,6 +16,7 @@ const CLANK := 6.0
 const BOX_WISE := 3
 const CLOSET_WISE := 5
 const CARD := Color(0.72, 0.55, 0.36)
+const OI_WORDS := ["Oi. Leave that.", "I can HEAR you, sir.", "That's load-bearing, that."]
 const BOX_WORDS := ["Was that box there before?", "Did that box just...?", "Hello, box."]
 const LIFT_WORDS := ["Aha. Not a box.", "It's never a box."]
 const CLOSET_WORDS := ["He's always in the closets.", "Let's try the closets."]
@@ -58,8 +61,8 @@ func _where() -> String:
 
 func _card(move: String) -> String:
 	return ("Croaksworth has a stash, and there are two ways into his house. Get to the gold ring in the study.\nMove with %s. %s opens closets, manholes and the box. Under the box, only move when nobody's looking.\n"
-			+ "Hold %s and let go: fart, and everyone goes to look. %s: whistle, and the nearest one comes.\nHold %s, aim, let go: throw a pebble.\nCaught, you're put outside. What you've opened stays open.\n%s: start%s") \
-			% [move, _button(&"talk"), _button(&"fart"), _button(WHISTLE), _button(PEBBLE), _button(&"talk"), _leave_words()]
+			+ "Running is heard: %s to creep. If they half see you, they come looking.\nHold %s and let go: fart, and everyone goes to look. %s: whistle, and the nearest one comes.\nHold %s, aim, let go: throw a pebble. What you've opened stays open.\n%s: start%s") \
+			% [move, _button(&"talk"), _how_to_creep(), _button(&"fart"), _button(WHISTLE), _button(PEBBLE), _button(&"talk"), _leave_words()]
 
 
 # --- The set ------------------------------------------------------------------------------------------------------------------
@@ -137,7 +140,7 @@ func _stuck(h: Dictionary) -> bool:
 ## What Talk would do here: {what, say, ...}, or {}.
 func beside() -> Dictionary:
 	if in_cell:
-		return {}
+		return {"what": "grate", "say": "lift the grating"} if _spec.has("grate") and _locked_in(pip_at) and _near(_spec.grate, 1.1) else {}
 	if closet >= 0:
 		return {"what": "out", "say": "step out"}
 	for h: Dictionary in _spec.hatches:
@@ -195,6 +198,20 @@ func _use() -> void:
 			_play(preload("res://assets/audio/pokes/rustle.ogg"), 1.0, -6.0)
 		"unbox":
 			_drop_box()
+		"grate":
+			_lift_grate()
+
+
+## Out through the floor, if whoever is outside has their mind on something else. If not, they come in to see.
+func _lift_grate() -> void:
+	var g: Dictionary = guards[0]
+	_play(preload("res://assets/audio/pokes/gong.ogg"), 1.7, -10.0, 0.0, 0.5)
+	if g.state == "beat":
+		_popup(OI_WORDS[_rng.randi() % OI_WORDS.size()], g.at + Vector3(0, 2.2, 0), WATCH.lightened(0.5), 1.8)
+		noise(pip_at, INF, [], guards, "bells")
+		return
+	_popup("down the hole", over_pip(1.7), HID)
+	_up()
 
 
 func _talk() -> void:
@@ -224,6 +241,7 @@ func _go(to: int, land: Array, by_lid: bool) -> void:
 	_busy = true
 	_charging = false
 	_aiming = false
+	var ghost := glimpsed == _room_glimpsed and to > level and not guards.is_empty()
 	for g in _loot:   # through a door, what he has is his
 		if g.held:
 			loot_got["%d:%d" % [level, g.i]] = true
@@ -231,7 +249,7 @@ func _go(to: int, land: Array, by_lid: bool) -> void:
 	if _state == "leaving":
 		return
 	var gas := _meter.gas
-	open_level(to, false)
+	open_level(to)
 	_meter.gas = gas
 	pip_at = Vector3(land[0], 0, land[1])
 	_was_at = pip_at
@@ -239,20 +257,23 @@ func _go(to: int, land: Array, by_lid: bool) -> void:
 	_busy = false
 	if by_lid:
 		_clank()
+	if ghost:
+		_praise()
 
 
-func open_level(n: int, dropped: bool) -> void:
+func open_level(n: int) -> void:
 	closet = -1
-	super(n, dropped)
+	super(n)
 
 
-func _locks_up() -> bool:
-	return false
+func _cell_spec() -> Dictionary:
+	return SneakRooms.CELL
 
 
-func _put_down() -> void:
+func _caught() -> void:
+	closet = -1
 	boxed = false
-	open_level(SneakRooms.BANK, false)
+	super()
 
 
 # --- Being seen, or not -------------------------------------------------------------------------------------------------------
@@ -265,9 +286,9 @@ func _unseen(at: Vector3) -> bool:
 	return closet >= 0 or (boxed and _still > 0.15)
 
 
-func dash_works(path: PackedVector2Array, most := 0.66) -> bool:
+func dash_works(path: PackedVector2Array, most := GLIMPSE * 0.9, share := 0.95, stay := 0.4) -> bool:
 	_ahead = true
-	var works := super(path, most)
+	var works := super(path, most, share, stay)
 	_ahead = false
 	return works
 
@@ -357,8 +378,6 @@ func _nearest() -> Dictionary:
 
 func _found(g: Dictionary, words: Array) -> void:
 	_popup(words[_rng.randi() % words.size()], g.at + Vector3(0, 2.2, 0), WATCH.lightened(0.5), 1.8)
-	closet = -1
-	boxed = false
 	_caught()
 
 
@@ -389,26 +408,27 @@ func _draw_hud() -> void:
 # --- The autopilot ------------------------------------------------------------------------------------------------------------
 
 func _stops() -> Array:
-	return (_spec.bots as Dictionary).get(bot_way, [])
-
-
-func _bot_from(_p: Array) -> int:
-	return 0
+	return (_spec.get("bots", {}) as Dictionary).get(bot_way, [])
 
 
 ## In a closet it waits for a dash to its next stop that would work, then steps out.
 func _bot(delta: float) -> Vector2:
 	if _bot_path.is_empty() and not _charging and _bot_wait <= delta and _bot_i < _stops().size() and String(_stops()[_bot_i][0] if _stops()[_bot_i][0] is String else "") == "leave":
 		var next: Array = _stops()[_bot_i + 1]
-		if next[0] is String:
-			_use()
-			_bot_i += 1
-		elif dash_works(route(pip_at, Vector3(next[0], 0, next[1]))):
-			_use()
-			_bot_i += 1
-			_bot_wait = 0.0
+		if next[0] is String:   # out to do something: long enough to do it
+			if dash_works(PackedVector2Array(), GLIMPSE * 0.6, 1.0, 1.8):
+				_use()
+				_bot_i += 1
+			else:
+				_bot_wait = 0.15
 		else:
-			_bot_wait = 0.15
+			var way := _way_to(next)
+			if _can_dash(way):
+				_use()
+				_bot_i += 1
+				_bot_wait = 0.0
+			else:
+				_bot_wait = 0.15
 		return Vector2.ZERO
 	return super(delta)
 
@@ -421,17 +441,17 @@ func _shots(dir: String) -> void:
 	await _snap(dir, "card")
 	_talk()
 	for n in _levels().size():
-		open_level(n, false)
+		open_level(n)
 		_safe = 9.0
 		await get_tree().create_timer(0.8).timeout
 		await _snap(dir, "place_%d" % n)
-	open_level(SneakRooms.KITCHEN, false)
+	open_level(SneakRooms.KITCHEN)
 	pip_at = Vector3(-3.0, 0, -4.0)
 	_use()
 	await get_tree().create_timer(0.4).timeout
 	await _snap(dir, "closet")
 	_use()
-	open_level(SneakRooms.KITCHEN, false)
+	open_level(SneakRooms.KITCHEN)
 	pip_at = Vector3(-6.6, 0, 1.9)
 	boxed = true
 	_box_lies.visible = false
@@ -441,7 +461,7 @@ func _shots(dir: String) -> void:
 	await get_tree().create_timer(0.5).timeout
 	await _snap(dir, "box")
 	boxed = false
-	open_level(SneakRooms.STUDY, false)
+	open_level(SneakRooms.STUDY)
 	_safe = 9.0
 	pip_at = Vector3(-2.0, 0, -3.4)
 	pip_yaw = PI / 2
@@ -450,4 +470,11 @@ func _shots(dir: String) -> void:
 	_aim = Vector2(4.5, -0.5)
 	await get_tree().create_timer(0.3).timeout
 	await _snap(dir, "aim")
+	_aiming = false
+	autopilot = false
+	await _begin("cell:4")
+	pip_at = Vector3(-2.4, 0, 1.7)
+	_heard(noise(Vector3(6.5, 0, 0), PEBBLE_REACH, lights, guards, "pebble"))
+	await get_tree().create_timer(1.6).timeout
+	await _snap(dir, "cellar")
 	get_tree().quit()

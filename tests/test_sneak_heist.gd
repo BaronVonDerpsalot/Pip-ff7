@@ -16,7 +16,7 @@ func _open(place: int) -> void:
 	_game = _arena.game as SneakHeist
 	await frames(2)
 	_game._talk()
-	_game.open_level(place, false)
+	_game.open_level(place)
 	_game.set_process(false)
 
 
@@ -29,7 +29,7 @@ func _close() -> void:
 func test_layouts() -> void:
 	await _open(R.LAUNDRY)
 	for n in R.PLACES.size():
-		_game.open_level(n, false)
+		_game.open_level(n)
 		var from := _game.pip_at
 		var spec := _game._spec
 		var spots: Array = (spec.loot as Array).duplicate()
@@ -47,11 +47,11 @@ func test_layouts() -> void:
 			var way := _game.route(from, Vector3(p[0], 0, p[1]))
 			check(not way.is_empty() and way[-1].distance_to(Vector2(p[0], p[1])) < 0.75, "%s: he can walk to %s" % [spec.name, p])
 		for x: Dictionary in (spec.doors as Array) + (spec.hatches as Array):
-			_game.open_level(x.to, false)
+			_game.open_level(x.to)
 			check(_game.can_stand(x.land[0], x.land[1]), "%s: he lands on the floor at %s" % [spec.name, x.land])
 			for d: Dictionary in _game._spec.doors:
 				check(Vector2(d.at[0] - x.land[0], d.at[1] - x.land[1]).length() > 0.9, "and not in a doorway: %s" % [x.land])
-			_game.open_level(n, false)
+			_game.open_level(n)
 		for c: Array in spec.closets:
 			if int(c[4]) >= 0:
 				check(int(spec.closets[c[4]][4]) == (spec.closets as Array).find(c), "%s: portraits are joined both ways" % spec.name)
@@ -147,11 +147,11 @@ func test_pipes_and_portraits() -> void:
 	_game._fart_heard(FartMoves.Level.BLAST)
 	check(_game.capped and _game.stink == 0.0, "down a pipe it costs him nothing")
 	check(_game.guards[1].state == "out", "and is smelt at the other end")
-	_game.open_level(R.KITCHEN, false)
+	_game.open_level(R.KITCHEN)
 	_game.pip_at = Vector3(9.6, 0, -5.2)
 	_game._fart_heard(FartMoves.Level.BLAST)
 	_game.wise.clear()
-	_game.open_level(R.GALLERY, false)
+	_game.open_level(R.GALLERY)
 	var round_it := _game.guards.filter(func(g: Dictionary) -> bool: return g.state == "look" and g.what == "pipe")
 	check(round_it.size() > 0, "from the next room, they're stood round it when he comes in: %d" % round_it.size())
 	_game.pip_at = Vector3(-17.0, 0, -4.0)
@@ -173,14 +173,15 @@ func test_caught() -> void:
 		await get_tree().create_timer(0.03).timeout
 		if not _game._busy:
 			break
-	check(_game.in_cell and not _game.capped and _game.level == R.LAUNDRY, "he is locked in the wash house, without the cap")
+	check(_game.in_cell and not _game.capped and _game.level == R.GALLERY, "he is locked in the wash house, without the cap")
 	check(_game.beside().is_empty() and _game.sight_of(_game.pip_at, _game.lights, _game.guards) == 0.0, "nobody minds him in there")
 	_game._up()
 	for i in 100:
 		await get_tree().create_timer(0.03).timeout
 		if not _game._busy:
 			break
-	check(not _game.in_cell and _game.level == R.LAUNDRY and _game.opened.has(R.LAUNDRY), "out, he is in the laundry, and the dumbwaiter still works")
+	check(not _game.in_cell and _game.level == R.GALLERY and _game.capped, "out, he is back in the gallery, and he has his cap")
+	check(_game.opened.has(R.LAUNDRY), "and the dumbwaiter still works")
 	await _close()
 
 
@@ -206,3 +207,29 @@ func test_the_fainted_arrest_nobody() -> void:
 		g.state = "out"
 	check(_game._catcher().is_empty(), "somebody out cold came to get him")
 	await _close()
+
+
+## What the review items set to go straight to one bit.
+func test_beginning_elsewhere() -> void:
+	for at: String in ["room:3", "cell:3", "dance"]:
+		GameState.set_flag(SneakTest.BEGIN, at)
+		await _open_idle()
+		_game._talk()
+		for i in 200:
+			if not _game._busy:
+				break
+			await get_tree().create_timer(0.03).timeout
+		check(_game.level == (R.STUDY if at == "dance" else R.GALLERY) and _game.in_cell == (at == "cell:3"), "%s begins in %s" % [at, _game._spec.name])
+		check(_game.capped != _game.in_cell, "%s: with a cap on, unless he is locked up" % at)
+		if at == "dance":
+			await get_tree().create_timer(0.2).timeout
+			check(_game.dance != null and _game.dance.learning(), "and is asked to dance, lesson first")
+		GameState.clear_flag(SneakTest.BEGIN)
+		await _close()
+
+
+func _open_idle() -> void:
+	_arena = (load(SCENE) as PackedScene).instantiate()
+	add_child(_arena)
+	_game = _arena.game as SneakHeist
+	await frames(2)

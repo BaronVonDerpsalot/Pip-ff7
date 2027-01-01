@@ -13,7 +13,7 @@ extends RefCounted
 ##   lights   {path, speed, hold (seconds at each point), r}: goes to the end of its path and back
 ##   guards   {path, speed, hold, face (radians, for one who stands still; 0 is the camera), half (radians they see either side), skin}
 ##   loot     [x, z]
-##   start, goal, drop (where he is put down when he is carried down to this level)
+##   start, goal
 ##   bot      how the autopilot gets through: [x, z] is somewhere safe to wait, ["fart", level] and ["pass", x, z] (don't stop there)
 
 ## Front and back edge of each walk, and how high it is.
@@ -39,7 +39,7 @@ const LEVELS: Array[Dictionary] = [
 				{"path": [[-5.5, -5.8], [6.5, -5.8]], "speed": 3.2, "hold": 0.8, "r": 1.7}],
 		"guards": [],
 		"loot": [[0.0, 3.6], [-11.3, -4.8]],
-		"start": [-11.0, 6.2], "goal": [11.2, -5.8], "drop": [10.0, 0.2],
+		"start": [-11.0, 6.2], "goal": [11.2, -5.8],
 		"bot": [[-5.0, 3.6], [2.5, 3.6], [10.0, 3.0], [10.0, 0.2], [4.0, -2.4], [-4.0, -2.4], [-10.0, 0.2], [-10.0, -2.5], [-2.0, -8.4], [11.2, -5.8]],
 	},
 	{
@@ -55,7 +55,7 @@ const LEVELS: Array[Dictionary] = [
 		"guards": [{"path": [[1.5, 6.2]], "speed": 2.3, "hold": 0.0, "face": -PI / 2, "half": 0.9, "skin": "bulratha"},
 				{"path": [[-6.0, -5.8], [7.5, -5.8]], "speed": 2.3, "hold": 1.6, "skin": "toad_grump"}],
 		"loot": [[0.8, 1.5], [0.0, -2.4]],
-		"start": [-11.0, 6.2], "goal": [11.2, -5.8], "drop": [10.0, 0.2],
+		"start": [-11.0, 6.2], "goal": [11.2, -5.8],
 		"bot": [["pass", -7.5, 6.2], ["fart", 2], [-5.5, 3.6], [10.0, 3.0], [10.0, 0.2], [5.0, -2.4], [-3.5, -2.4], [-10.0, 0.2], [-10.0, -2.5], [-4.5, -8.4], [4.0, -8.4],
 				[11.2, -5.8]],
 	},
@@ -74,7 +74,7 @@ const LEVELS: Array[Dictionary] = [
 				{"path": [[8.0, 6.6], [1.0, 6.6]], "speed": 2.4, "hold": 1.4, "skin": "toad_grump"},
 				{"path": [[9.0, -5.8]], "speed": 2.3, "hold": 0.0, "face": -PI / 2, "half": 0.9, "skin": "croaksworth"}],
 		"loot": [[-0.5, 3.6], [-1.0, -2.4], [-0.6, -1.1]],
-		"start": [-11.0, 6.2], "goal": [11.2, -5.8], "drop": [10.0, 0.2],
+		"start": [-11.0, 6.2], "goal": [11.2, -5.8],
 		"bot": [[-4.5, 3.6], [4.0, 3.6], [10.0, 3.0], [10.0, 0.2], [3.0, -2.4], [-4.5, -2.4], [-10.0, 0.2], [-10.0, -2.5], [-5.0, -8.4], ["pass", 0.5, -5.8], ["fart", 2],
 				[3.0, -8.4], [11.2, -5.8]],
 	},
@@ -92,8 +92,7 @@ const CELL := {
 	"tubs": [[-4.2, -2.3, 1.1], [-2.7, -2.4, 0.9], [-0.2, -2.4, 0.8]],
 	"lights": [], "loot": [], "bells": [], "crates": [], "houses": [],
 	"guards": [{"path": [[3.6, 0.0]], "speed": 2.3, "hold": 0.0, "face": 0.0, "half": 0.9, "skin": "bulratha"}],
-	"start": [-2.0, 0.2], "goal": [7.2, -2.2], "drop": [-2.0, 0.2],
-	"bot": [],
+	"start": [-2.0, 0.2], "goal": [7.2, -2.2],
 }
 
 

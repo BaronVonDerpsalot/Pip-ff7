@@ -1,16 +1,13 @@
 {
-	"parked": "waiting on a fix: much bigger wood, fights on a touch, wider fart gap, puzzles and a reward",
 	"no": 315,
 	"who": "me",
 	"stop": "wilds",
-	"title": "Swamp Wood test: three lamp carriers",
+	"title": "Swamp Wood: is it big and wood enough?",
 	"look": [
-		"Walk in, then turn your back on one and let it creep up. Is that properly horrible, or just a queue?",
-		"Fart when it is close behind you. Is the gap between too soon and too late about right?",
-		"Get touched on purpose. Is that the right sort of nasty, and is starting all three again fair?",
-		"With all three to mind at once: a puzzle you want to solve, or a muddle?"
+		"Walk in and follow the ways for a minute or two. Towering enough, winding enough, and big enough?",
+		"Do the lamps coming through the trees make you want to go and look, or leave?"
 	],
-	"hint": "grey stand-ins on purpose: no fog, no lights, no noises of their own, and no Firefly yet",
+	"hint": "first pass: flat grey-box paint, no sounds of its own",
 	"card": "THE-444",
 	"added": "2027-01-01",
 	"order": 1,
@@ -18,9 +15,11 @@
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "wild",
 		"at": [
-			452,
-			643
+			622,
+			660
 		],
-		"heading": 3.14159
-	}
+		"heading": -1.82
+	},
+	"rev": 1,
+	"new": true
 }

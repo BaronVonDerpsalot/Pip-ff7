@@ -1,0 +1,22 @@
+{
+	"no": 330,
+	"hint": "the lesson done, next to Clement: build Pip's insults a bit at a time",
+	"title": "The insult market: building your own",
+	"look": [
+		"Insult Clement, then the next boat along. Is building them from three bits fun, and can you tell which bits belong together?",
+		"Build the worst one you can. Is it funny, and does what they say back help?",
+		"When a stall gives in, Pip goes off on one by himself. Does that feel like him finding his sass?"
+	],
+	"order": 2,
+	"added": "2027-01-01",
+	"jump": {
+		"scene": "res://scenes/grey/insult_market.tscn",
+		"flags": {
+			"insults_try_own": true
+		}
+	},
+	"who": "me",
+	"stop": "divide_tests",
+	"new": true,
+	"card": "THE-428"
+}
