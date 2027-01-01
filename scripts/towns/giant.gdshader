@@ -16,6 +16,9 @@ uniform vec2 eye_left = vec2(0.195, 0.166);
 uniform vec2 look = vec2(0.0);       // where he looks: -1 to 1 across and up
 uniform float shut = 0.1;            // 0 as open as he gets, 1 asleep
 uniform float breath = 0.0;          // 0 out, 1 in
+uniform float glad = 0.0;             // how pleased he is: 1 is a slow contented smile, right up to the eyes
+uniform vec2 turn = vec2(0.0);       // radians his head is turned to his left, and tipped down
+uniform vec3 neck = vec3(0.0, -0.50, -0.10);   // what it turns about, in his own units (giant.gd, NECK)
 uniform float band_mid = 0.08;
 uniform float band_lit = 0.50;
 uniform float lamp_gain = 1.0;
@@ -23,9 +26,32 @@ uniform float lamp_gain = 1.0;
 varying vec3 own;
 varying vec3 held;
 
+float near_to(vec2 p, vec2 mid, vec2 wide) {
+	vec2 d = (p - mid) / wide;
+	return exp(-dot(d, d));
+}
+
+mat3 turned(vec2 a) {
+	mat3 tip = mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, cos(a.y), sin(a.y)), vec3(0.0, -sin(a.y), cos(a.y)));
+	return mat3(vec3(cos(a.x), 0.0, -sin(a.x)), vec3(0.0, 1.0, 0.0), vec3(sin(a.x), 0.0, cos(a.x))) * tip;
+}
+
 void vertex() {
 	own = VERTEX / big;
 	held = COLOR.rgb;
+	// The smile: the corners of his mouth up and out, his cheeks up under his eyes, his brows a little
+	float face = smoothstep(0.15, 0.3, own.z) * glad;
+	vec2 half_face = vec2(abs(own.x), own.y);
+	vec3 pull = vec3(0.018 * sign(own.x), 0.040, -0.004) * near_to(half_face, vec2(0.205, -0.205), vec2(0.075, 0.065));
+	pull += vec3(0.008 * sign(own.x), 0.026, 0.022) * near_to(half_face, vec2(0.235, -0.01), vec2(0.085, 0.075));
+	pull += vec3(0.0, 0.018, 0.0) * near_to(half_face, vec2(0.19, 0.33), vec2(0.13, 0.05));
+	pull.y -= 0.010 * near_to(own.xy, vec2(0.0, -0.235), vec2(0.09, 0.05));
+	VERTEX += pull * big * face;
+	// His head turns on his neck. The beard hangs forward over the collar and goes with the head, so how much goes by both height and depth.
+	float with_head = smoothstep(-0.70, -0.45, own.y + 0.25 * own.z);
+	mat3 round_to = turned(turn * with_head);
+	VERTEX = round_to * (VERTEX - neck * big) + neck * big;
+	NORMAL = round_to * NORMAL;
 	// The jumper fills and his head rides up on it, by a hand or two. What the land holds doesn't move.
 	float chest = 1.0 - smoothstep(-0.75, -0.55, own.y);
 	float loose = 1.0 - smoothstep(0.35, 0.8, held.r);
@@ -36,7 +62,7 @@ void vertex() {
 vec4 eye(vec2 p, vec3 lid) {
 	float side = sign(p.x);
 	vec2 q = p - (side < 0.0 ? eye_right : eye_left);
-	vec2 from = q - (vec2(0.0, 0.010) + look * vec2(0.032, 0.010));
+	vec2 from = q - (vec2(0.0, 0.010) + look * vec2(0.032, 0.015));
 	float r = length(from);
 	float w = fwidth(r) + 0.0005;
 	vec3 c = vec3(0.80, 0.78, 0.68);                                                  // old ivory, not white
@@ -57,6 +83,11 @@ vec4 eye(vec2 p, vec3 lid) {
 	lid *= mix(vec3(1.06), vec3(0.66, 0.58, 0.56), smoothstep(-0.012, 0.036, q.y));
 	float crease = min(abs(-under - 0.013 + q.x * q.x * 2.0), abs(-under - 0.025 + q.x * q.x * 4.0));
 	lid *= mix(vec3(0.62, 0.48, 0.44), vec3(1.0), smoothstep(0.0004, 0.0022 + fwidth(crease), crease));
+	// the lower lid, pushed up by his cheeks when he smiles
+	float rise = q.y - (mix(-0.060, -0.022, glad) - q.x * q.x * 5.0);
+	float low_h = fwidth(rise) + 0.0006;
+	c = mix(vec3(0.10, 0.045, 0.03), c, smoothstep(0.0022 - low_h, 0.0022 + low_h, rise));
+	open *= smoothstep(-low_h, low_h, rise);
 	return vec4(mix(lid, c, open), 1.0 - open);
 }
 
@@ -74,7 +105,7 @@ void fragment() {
 		// the eyeballs were modelled with hollows for pupils, which would show through a lid as shadows: light them as round
 		vec2 q = own.xy - (own.x < 0.0 ? eye_right : eye_left);
 		vec3 bulge = normalize(vec3(q.x * 5.0, q.y * 7.0 + 0.1, 1.0));
-		NORMAL = normalize(mix((VIEW_MATRIX * MODEL_MATRIX * vec4(bulge, 0.0)).xyz, NORMAL, skin));
+		NORMAL = normalize(mix((VIEW_MATRIX * MODEL_MATRIX * vec4(turned(turn) * bulge, 0.0)).xyz, NORMAL, skin));
 	}
 	vec3 at = own * big;
 	float brush = texture(paint, vec2(at.x + at.z, at.y) * 0.11).g;
