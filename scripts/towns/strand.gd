@@ -314,6 +314,9 @@ func _step_across(on_deck: bool) -> void:
 	await quest.fade(1.0, 0.25)
 	pip.put(_boarding(on_deck))
 	pip.look.position.y = 0.0
+	if on_deck:   # the camera out over the side, clear of her pavilion
+		_yaw = barge.rotation.y - PI * 0.5
+		pip.look.rotation.y = barge.rotation.y + PI * 0.5
 	_focus = Vector3.INF
 	await get_tree().physics_frame
 	folk.talking = false
@@ -418,7 +421,7 @@ func wake(from: Dictionary) -> void:
 	super(from)
 	folk.firefly.visible = true
 	folk.firefly.jump_to(pip.look.global_position + Vector3(0.7, 1.6, 0.4))
-	folk.show_duchess(quest.day_two())
+	folk.show_duchess(quest.duchess_here())
 	_clock = 0.0
 
 

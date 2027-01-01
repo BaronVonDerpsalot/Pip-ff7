@@ -1,0 +1,48 @@
+{
+	"no": 346,
+	"who": "me",
+	"stop": "strand",
+	"title": "The house under the beach",
+	"hint": "new: a hatch flat in the sand, and somebody at home",
+	"look": [
+		"The mound beside you hides a hatch. Dig down to it and go in.",
+		"Is Mrs Burridge right, and is her room somewhere you'd like to be?"
+	],
+	"card": "THE-449",
+	"added": "2027-01-01",
+	"order": 5,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand",
+		"at": [
+			115,
+			155
+		],
+		"heading": 0.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1
+				}
+			},
+			"strand": {
+				"heard": {
+					"st_duchess": 1,
+					"st_pennick": 1,
+					"st_pennick_form": 1
+				}
+			}
+		},
+		"told": true
+	}
+}

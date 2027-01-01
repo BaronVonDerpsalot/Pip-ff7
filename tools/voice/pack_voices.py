@@ -90,6 +90,9 @@ ALIASES |= {"archduke": "marshal", "duchess": "tamsin", "tolliver": "teeterlow",
 ALIASES |= {"nettle": "tuppence", "plashett": "fenwick", "captain oakes": "hobb", "pell": "squirrel", "cuthbert": "drummer", "mudge": "tadpole"}
 ALIASES |= {"another mudge": "tadpole", "smallest mudge": "pim", "behind the door": "villager", "behind the next door": "villager"}
 
+# and the people of Spawnbury's Strand (lines/strand.txt)
+ALIASES |= {"pennick": "hobb", "larkin": "gideon", "twill": "tuppence", "tuffet": "ottoline", "mossop": "toad", "burridge": "bulratha", "bix": "fenwick"}
+
 # and Posy Pockett of the travelling shop (lines/posy.txt)
 ALIASES |= {"posy": "dorrit"}
 

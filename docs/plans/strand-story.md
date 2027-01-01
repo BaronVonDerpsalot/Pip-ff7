@@ -74,6 +74,4 @@ The barge, a beach hut and the other odd things come from Meshy, within 300 cred
 
 ## For whoever builds it
 - Board: THE-449. Ground: `../recipes/town-map.md`, "A beach". The order: `../recipes/build-a-part.md`, step 5.
-- `TownGuide`, `DigGame` and `WashingGame` are typed to The Divide's own people and quest, so a second district can't use them as they are. The guide has to be freed
-  first. The Strand's dig shares nothing with the moles' tunnels.
-- The Duchess stands in The Divide as well. While this quest is on she has to be gone from there.
+- Built as a first version on 2027-01-01. How it works: `../recipes/strand.md`.

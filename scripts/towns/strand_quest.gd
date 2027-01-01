@@ -99,10 +99,15 @@ func day_two() -> bool:
 	return done or signed or folk.heard.has("st_duchess") or (bool(divide.get("done", false)) and (divide.get("heard", {}) as Dictionary).has("dv_tad_bed"))
 
 
-## Has she gone over there from The Divide? For DivideFolk: nobody is in two places at once.
+## Is she over here and not in The Divide? From when Pip has met her here until she has said what she stayed to say. Nobody is in two places at once.
 static func has_duchess() -> bool:
-	var raw: Dictionary = GameState.towns.get(KEY, {})
-	return (raw.get("heard", {}) as Dictionary).has("st_duchess") and not bool(raw.get("done", false))
+	var heard: Dictionary = (GameState.towns.get(KEY, {}) as Dictionary).get("heard", {})
+	return heard.has("st_duchess") and not heard.has("st_duchess_letters")
+
+
+## Her place on the beach. She never goes while he is looking: this is asked as he arrives.
+func duchess_here() -> bool:
+	return day_two() and not folk.heard.has("st_duchess_letters")
 
 
 ## Everything as the story has it.
@@ -124,7 +129,7 @@ func _show() -> void:
 	if done:
 		dig.emptied("anchor")
 		_moor()
-	folk.show_duchess(day_two())
+	folk.show_duchess(duchess_here())
 	folk.show_mossop(found_mossop)
 	folk.barge_moved()
 	folk.settle_bix()
@@ -168,7 +173,7 @@ func next_step() -> String:
 	if pieces() == 3:
 		return "Show the boat's name to the Duchess."
 	if not folk.heard.has("st_duchess"):
-		return "Somebody must know whose barge that is. Try the grand house on the front."
+		return "Somebody must know whose barge that is. Ask the Duchess, up on the front."
 	if not folk.heard.has("st_pennick_form"):
 		return "See Mr Pennick, the tide clerk, by the tide notices."
 	return "Dig the barge's name out of the sand. You've got %d of the 3 bits." % pieces() + _when_dry()
@@ -294,7 +299,7 @@ func _dug(id: String, how: String) -> void:
 
 func _look_at_hole(id: String) -> void:
 	var hole: Vector3 = dig.spots[id]["node"].position
-	folk.view = [hole + Vector3(1.6, 1.7, -3.4), hole + Vector3(-0.4, 0.45, 0)]
+	folk.view = [hole + Vector3(1.6, 1.7, -3.4 if id != "anchor" else 4.6), hole + Vector3(-0.4, 0.45 if id != "anchor" else 1.2, 0)]
 
 
 func _got_piece(id: String) -> void:
@@ -333,7 +338,7 @@ func call_on_her() -> void:
 		var her := TownFolk.body_for(StrandFolk.BURRIDGE)
 		her.action = "idle"
 		her.scale = Vector3.ONE * TownCrowd.SCALE
-		her.position = hole + Vector3(0, -0.72, -0.1)
+		her.position = hole + Vector3(0, -0.38, -0.1)
 		var at: Vector3 = (town.get("pip") as TownWalker).position - hole
 		her.rotation.y = atan2(at.x, at.z)
 		add_child(her)
@@ -394,7 +399,9 @@ func _up_she_comes() -> void:
 		if folk.quick:
 			return
 		her[0] = create_tween()
-		(her[0] as Tween).tween_method(barge.lie, float(barge.get_meta("lies", 0.0)), to, secs).set_trans(Tween.TRANS_SINE)
+		(her[0] as Tween).tween_method(func(t: float) -> void:
+			barge.lie(t)
+			folk.aboard_moves(), float(barge.get_meta("lies", 0.0)), to, secs).set_trans(Tween.TRANS_SINE)
 		barge.set_meta("lies", to)
 	_play("res://assets/audio/pokes/drum_low.ogg")
 	await folk.play("st_float", func(i: int, text: String) -> void:
@@ -408,8 +415,13 @@ func _up_she_comes() -> void:
 			folk.film = _angle(Vector3(150, 5.5, 126), Vector3(167, 4.6, 138))
 		elif text.begins_with("Look at the beach"):
 			folk.film = _angle(Vector3(136, 15, 92), Vector3(176, 0, 134))
-			moves.call(0.8, 9.0))
+			moves.call(1.0, 6.5), func(box: DialogueBox) -> void:
+				# what is said has to be there to see, however fast he presses
+				box.beats[box.line_with("She's UP")] = _settled.bind(her)
+				box.beats[box.line_with("nothing in the middle")] = _settled.bind(her))
 	await fade(1.0, 0.6)
+	if her[0] != null:
+		(her[0] as Tween).kill()   # or it would go on carrying her, mooring or no
 	done = true
 	_moor()
 	folk.film = []
@@ -431,6 +443,13 @@ func _up_she_comes() -> void:
 	await fade(0.0, 0.5)
 	folk.paid(PAID)
 	keep()
+
+
+## The sea is as far up as it is coming, and she has stopped moving.
+func _settled(her: Array) -> void:
+	var end := Time.get_ticks_msec() + 12000
+	while is_inside_tree() and Time.get_ticks_msec() < end and (ground.level < float(TownGround.LEVELS["high"]) - 0.03 or (her[0] != null and (her[0] as Tween).is_running())):
+		await get_tree().process_frame
 
 
 func _stand(n: Dictionary, at: Vector3, turn: float) -> void:
@@ -578,7 +597,7 @@ func check(ok: Callable) -> void:
 			missing.append(id)
 	ok.call(missing.is_empty(), "every scene has its lines %s" % [missing])
 	# in order
-	ok.call(next_step().contains("grand house") and targets().size() == 1, "it starts by sending him to the Duchess")
+	ok.call(next_step().contains("Duchess") and targets().size() == 1, "it starts by sending him to the Duchess")
 	await folk.talk(folk.who("duchess"))
 	ok.call(folk.said[-1] == "st_duchess" and targets()[0]["id"] == "pennick", "the Duchess sends him to Mr Pennick")
 	await folk.talk(folk.who("pennick"))

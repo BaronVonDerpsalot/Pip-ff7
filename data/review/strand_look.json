@@ -1,0 +1,41 @@
+{
+	"no": 342,
+	"who": "me",
+	"stop": "strand",
+	"title": "The Strand: the beach and its houses",
+	"hint": "new: the first district copied from The Divide",
+	"look": [
+		"You are at the near end of the front. Walk along the houses to the barge. Does it feel like its own place, and still like The Divide's cousin?",
+		"Sit on a bench (Talk) to see the tide change. Is that quick enough?"
+	],
+	"card": "THE-449",
+	"added": "2027-01-01",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand",
+		"at": [
+			46,
+			87
+		],
+		"heading": 0.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1
+				}
+			}
+		},
+		"told": true
+	}
+}

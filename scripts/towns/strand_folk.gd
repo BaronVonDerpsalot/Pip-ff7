@@ -11,16 +11,16 @@ const AFLOAT := "strand_afloat"          ## the flag for "the barge has gone"
 const STRANGERS := 20
 const WORKERS := 6
 const PENNICK := {"creature": "snail", "height": 1.05, "outfit": "cap"}
-const LARKIN := {"creature": "goat", "height": 1.3, "bright": 1.1, "outfit": "captain"}
-const TWILL := {"creature": "mouse_child", "height": 0.78, "outfit": "cap"}
-const TUFFET := {"creature": "rabbit", "height": 1.12, "outfit": "straw"}
+const LARKIN := {"creature": "goat", "height": 1.3, "bright": 1.55, "outfit": "captain"}
+const TWILL := {"creature": "mouse_child", "height": 0.78, "bright": 1.35, "outfit": "cap"}
+const TUFFET := {"creature": "rabbit", "height": 1.12, "bright": 1.5, "outfit": "straw"}
 const MOSSOP := {"creature": "frog", "skin": "toad_grump", "height": 1.0, "width": 1.15, "bright": 1.1, "outfit": "straw"}
 const BURRIDGE := {"creature": "badger", "height": 1.05}
 ## Where Bix has got to: what he lives in, where that stands and which way he looks.
 const BIX_AT := {"teapot": Vector2(184.5, 104.5), "bucket": Vector2(133.0, 121.0), "lamp": Vector2(80.0, 104.0)}
 const BIX_FACES := {"teapot": Vector2(184, 112), "bucket": Vector2(131, 130), "lamp": Vector2(84, 100)}
 const DECKED := Vector3(1.0, StrandBarge.DECK, 4.6)   ## Mr Larkin, aboard, in the barge's own metres
-const BURIED := 0.62                     ## how much of Grandad Mossop is under the sand
+const BURIED := 0.34                     ## how much of Grandad Mossop is under the sand
 
 var quest: StrandQuest                   ## set by the town
 var settled := false
@@ -137,7 +137,7 @@ func aboard_moves() -> void:
 
 func _under() -> void:
 	var at := ground.pin("d1")
-	var n := person("mossop", MOSSOP, [{"at": Vector3(at.x, ground.height(at) - BURIED, at.y), "turn": 0.4, "clip": STAND, "secs": 1.0}])
+	var n := person("mossop", MOSSOP, [{"at": Vector3(at.x, ground.height(at) - BURIED, at.y), "turn": 2.4, "clip": STAND, "secs": 1.0}])
 	n["gone"] = true
 	n["small"] = true     # a head to step round, not a man
 	n["reach"] = 0.4

@@ -82,6 +82,7 @@ func _as_he_left_it() -> void:
 	folk.bridge_moved()
 	if quest.tad.evening():   # they were stood before the bridge was down under them
 		quest.tad.cousins_wait()
+	_cousin_abroad()
 	folk.posy.stand()
 	folk.cave.stand()
 	set_tide(ground.tide, true)
@@ -348,8 +349,24 @@ func at_ease() -> bool:
 	return super() and folk != null and not folk.talking and not folk._farting and not folk.away and race.building == null
 
 
+## The Duchess and her maid are over on the Strand while there's a barge on it, unless she still has something to do here.
+func _cousin_abroad() -> void:
+	var away: bool = StrandQuest.has_duchess() and quest.done and not quest.owes("duchess") and not quest.tad.evening()
+	for id: String in ["duchess", "duchess_servant"]:
+		var n := folk.who(id)
+		if n.is_empty() or n.has("abroad") == away:
+			continue
+		if away:
+			n["gone"] = true
+			n["abroad"] = true
+		else:
+			n.erase("gone")
+			n.erase("abroad")
+
+
 func wake(from: Dictionary) -> void:
 	super(from)
+	_cousin_abroad()
 	folk.firefly.visible = true
 	folk.firefly.jump_to(pip.look.global_position + Vector3(0.7, 1.6, 0.4))
 

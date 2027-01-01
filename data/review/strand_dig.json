@@ -1,0 +1,48 @@
+{
+	"no": 345,
+	"who": "me",
+	"stop": "strand",
+	"title": "Digging in the sand",
+	"hint": "new: the Strand's own game",
+	"look": [
+		"A mound is right beside you, with a piece of the barge's name in it. Stand on it and press Talk, then left and right in turn.",
+		"Is the digging fun, and is it too easy or too hard? A fart breaks a hard crust."
+	],
+	"card": "THE-449",
+	"added": "2027-01-01",
+	"order": 4,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand",
+		"at": [
+			203,
+			154
+		],
+		"heading": 0.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1
+				}
+			},
+			"strand": {
+				"heard": {
+					"st_duchess": 1,
+					"st_pennick": 1,
+					"st_pennick_form": 1
+				}
+			}
+		},
+		"told": true
+	}
+}

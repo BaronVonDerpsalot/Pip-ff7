@@ -285,7 +285,8 @@ func begin(id: String) -> void:
 			break
 	pip.look.position.y = 0.0
 	pip.look.rotation.y = -side * PI * 0.5
-	folk.view = [hole + Vector3(-side * 1.9, 2.5, -4.0), hole + Vector3(side * 0.35, 0.35, 0)]
+	var back := -4.0 if ground.house_at(Vector2(hole.x, hole.z - 4.0), 2.0) < 0 else 4.4   # from the land, unless something stands there
+	folk.view = [hole + Vector3(-side * 1.9, 2.5, back), hole + Vector3(side * 0.35, 0.35, 0)]
 	folk.firefly_at = hole + Vector3(-side * 1.5, 1.15, 0.5)
 	_ui.visible = not folk.quick
 
