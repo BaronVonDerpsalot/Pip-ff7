@@ -85,7 +85,7 @@ func _front() -> void:
 	person("pennick", PENNICK, [_stop(notices + Vector2(1.6, 2.2), notices + Vector2(0, 0.4), STAND)])
 	_board("NEXT TIDE:\n(it was)", _on(notices), 0.1, 1.9)
 	await town.call("_breath")
-	person("twill", TWILL, [_stop(Vector2(146, 108.5), Vector2(146, 120), STAND, 12.0), _stop(Vector2(112, 101), Vector2(112, 90), STAND, 10.0), _stop(Vector2(186, 100), Vector2(190, 90), STAND, 12.0)])
+	person("twill", TWILL, [_stop(Vector2(146, 108.5), Vector2(146, 120), STAND, 12.0), _stop(Vector2(112, 101), Vector2(112, 90), STAND, 10.0), _stop(Vector2(187, 100.8), Vector2(190, 90), STAND, 12.0)])
 	await town.call("_breath")
 	var shop := _at_door(ground.pin("hats"))
 	person("tuffet", TUFFET, [_stop(shop[0], shop[1], "talk")])

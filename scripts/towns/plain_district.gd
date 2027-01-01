@@ -251,7 +251,7 @@ func _build_signs() -> void:
 	var before := get_child_count()
 	for p in ground.pins:
 		var up: float = SIGN_UP.get(p["kind"], 0.0)
-		if up > 0.0 and p["id"] != ground.data["start"]:
+		if up > 0.0 and p["id"] != ground.data["start"] and String(p["name"]) != "":
 			_sign(("To " if p["kind"] == "exit" else "") + String(p["name"]), Vector2(p["x"], p["y"]), maxf(up, float(p.get("h", 0.0)) + 5.5))
 	for s in ground.spaces:
 		_sign(String(s["name"]), (s["box"] as Rect2).get_center(), 6.0)

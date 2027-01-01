@@ -442,7 +442,7 @@ func _signs() -> void:
 					_stand("signpost", "grey", p, maxf(ground.height(p), 0.0), PI * 0.5 - into.angle(), 1.15, 0.3)
 					_card(start_says if start_says != "" and pin["id"] == ground.data["start"] else String(pin["name"]), Vector3(p.x, maxf(ground.height(p), 0.0) + 3.0, p.y), 26.0)
 					break
-		elif pin["kind"] == "building":
+		elif pin["kind"] == "building" and String(pin["name"]) != "":
 			_card(String(pin["name"]), Vector3(at.x, TownGround.LAND + 5.6, at.y), 20.0)
 
 
