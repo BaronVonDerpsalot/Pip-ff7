@@ -1,0 +1,25 @@
+{
+	"no": 340,
+	"who": "me",
+	"stop": "wilds",
+	"card": "THE-439",
+	"added": "2027-01-01",
+	"order": 1,
+	"title": "Running up a steep hill, and along a road",
+	"look": [
+		"Run straight at the hill in front of you. He slows on the steep part now: about right, too slow, or still flying?",
+		"Then run along the road beside you, and off it on the grass. Roads are a bit quicker than rough ground. Can you feel it, and is it enough?"
+	],
+	"hint": "full tilt is 7.4 m/s on a road, 6.5 on rough ground, and under 3 up the steepest bits; it was 6.9 everywhere",
+	"rev": 1,
+	"new": true,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			570,
+			286
+		],
+		"heading": -0.26
+	}
+}

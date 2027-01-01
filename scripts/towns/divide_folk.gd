@@ -68,6 +68,7 @@ var _rod: Node3D
 var _tin: Node3D                         ## Tolliver's, for the onions
 var _coins: Array[Node3D] = []
 var _blank: Node3D                       ## Cuthbert's board before it says anything
+var _models: Array[Resource] = []        ## kept until everybody is made
 var _east := 0                           ## strangers on the Duchess's side so far
 var _counter := Vector3.ZERO
 var _counter_way := Vector3.ZERO
@@ -89,6 +90,8 @@ func _ready() -> void:
 		_blocks[c["model"]]["trail"] = c["trail"]
 	_make_swirl()
 	bridge_moved()
+	if bool(town.get("gently")):
+		await _fetch_models()
 	for part: Callable in [_greeters, _cousins, _landing, _shop, _fifteen, _far_bank, _moles]:
 		await part.call()
 	for id: String in PAYS:
@@ -97,10 +100,40 @@ func _ready() -> void:
 	person("tad", TAD, TadDay.stops(self))["gone"] = true
 	await town.call("_breath")
 	var long_ones := (town.get("_houses") as PlankHouses).climbs.filter(func(c: Dictionary) -> bool: return c["model"] == "longhouse")
-	add_upstairs(long_ones, 2)
-	add(STRANGERS - set_to_work(WORKERS))
-	add(HER_OWN, HER_SQUARE, 26.0)
+	await town.call("_apart", add_upstairs.bind(long_ones, 2))
+	work = TownWork.new(self)
+	add_child(work)
+	work.look_about()
+	await town.call("_breath")
+	await town.call("_apart", work.look_further)
+	var at_work: int = await town.call("_apart", work.hire.bind(WORKERS))
+	await town.call("_apart", add.bind(STRANGERS - at_work))
+	await town.call("_apart", add.bind(HER_OWN, HER_SQUARE, 26.0))
+	if bool(town.get("gently")):   # all of them now, or he would walk in among a new one every frame
+		while waiting():
+			(_due.pop_front() as Callable).call()
+			await town.call("_breath")
+	_models.clear()
 	settled = true
+
+
+## Everybody's model and clips, read on other threads before anybody is made: read one by one as they were wanted, each held the game up.
+func _fetch_models() -> void:
+	var files: Array[String] = []
+	files.assign(KitCreature.CLIP_FILES)
+	for w: Dictionary in [DUKE, DUKES_MAN, DUCHESS, DUCHESSS_MAID, TANSLEY, POBBLE, TOLLIVER, DILLY, NETTLE, ORRIN, MAUDIE, PLASHETT, OAKES, PELL, CUTHBERT, TAD, DivideCave.WILF, DivideCave.ENID, PosyCart.WHO]:
+		files.append_array(KitCreature.files(w["creature"], w.get("skin", "")))
+	for w in looks:
+		files.append_array(KitCreature.files(w[0], w[1]))
+	for file in files:
+		if ResourceLoader.exists(file) and not ResourceLoader.has_cached(file):
+			ResourceLoader.load_threaded_request(file)
+			while ResourceLoader.load_threaded_get_status(file) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				await Engine.get_main_loop().process_frame
+			_models.append(ResourceLoader.load_threaded_get(file))
+			await town.call("_breath")
+	while KitCreature.open_more_clips():
+		await town.call("_breath")
 
 
 ## The gate has come down, or jammed again: the town talks about something else.

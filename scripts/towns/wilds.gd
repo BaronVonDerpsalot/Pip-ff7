@@ -10,7 +10,7 @@ const FINE_TO := 230.0       ## metres from its middle at which a square is draw
 const SOLID := 32            ## cells a side of one solid square: 64 m
 const LAID := 72.0           ## solid ground is laid this far round Pip
 const LIFTED := 200.0        ## and taken up again this far off
-const HOLES := 4
+const HOLES := 10            ## every district there is, and one over
 const TOWER_BIG := 1.2      ## how big the bell tower is close to,
 const TOWER_FAR := 2.6      ## and from half a kilometre off
 

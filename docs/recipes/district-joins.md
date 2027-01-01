@@ -5,8 +5,8 @@ How Pip walks from one district into another with no loading screen. For any tow
 
 ## How it works
 - **Where the districts stand, and the open country between them, is `one-map.md`** (31 Dec 2026). It replaced the walled passes and the seams.
-- **Each district stays a map and a scene of its own.** `scripts/towns/tidesend.gd` (`scenes/grey/tidesend.tscn`) holds the one Pip is in, builds the one he comes near a little a frame, and
-  takes it down again when he is far off. The wild country always stands; at most two districts do, and a second only when he is right by it.
+- **Each district stays a map and a scene of its own.** `scripts/towns/tidesend.gd` (`scenes/grey/tidesend.tscn`) holds the one Pip is in and builds all the others
+  behind him, a little a frame (`one-map.md`, "What gets built").
 - **At an edge he changes hands.** The district he is in always stands with its corner at the middle of the world, so all are moved, and
   he, the camera and the water carry on. That is why no district's code has to know where it is: write it in its own metres, as before.
 - **The one he has left is asleep:** still seen and solid, but nothing in it runs. Its people stand still.
@@ -31,12 +31,18 @@ A road with fights is **a map of its own between two districts**, joined at both
    frame. `python3 tools/run_tests.py tidesend` checks that every join fits. `-- --shot=<dir>` under `xvfb-run` takes nine pictures.
 
 ## Building a district without stopping the game
-Its building runs in `_raise()`, and three things keep that smooth. Leave one out and the frame it lands in is long:
+Its building runs in `_raise()`, and these things keep that smooth. Leave one out and the frame it lands in is long:
 - `await _breath()` between pieces. Built the ordinary way it does nothing.
 - `await _apart(work)` for work that touches nothing in the scene: it goes on another thread.
+- **The other thread can ask the drawing things** (a mesh, its size), and only the main one answers. `_apart` answers for a slice of each frame (`_serve`); left to the engine it is one
+  answer a frame, and The Divide took 24 s to stand instead of 7 (1 Jan 2027). For the same reason a game closed with such work going hung for good: `_finish_apart` sees it out
+  (`scratch/district_loading/quit_mid.tscn`).
 - The ground is made solid in 32 m squares, one at a time.
+- **A `NoiseTexture2D` makes its first picture on the spot** when a shader first needs it, threads or not (72 ms on crossing in, 1 Jan 2027): make it while building (`Look3DAtmosphere.warm_one`).
+- **The trail's path graph is worked out again when a district moves**, which ran for 8 s after he walked in. It is now done ahead of time, for the place the district will move to (`_show_near` in `tidesend.gd`).
+- **`find_children` over a whole district at every breath** costs more the more stands: keep a list from `node_added`.
 
-In the cloud The Divide, people and all, takes 4 s to build this way, with most frames under 33 ms and one of 67. Not measured on the phone.
+In the cloud The Divide costs about 2 s of the game's own time this way and the others well under 1 s each, spread over many frames (1 Jan 2027). Not measured on the phone.
 
 ## Saving
 - What a town remembers is in the player's save, in `GameState.towns`: `divide` (DivideQuest), `kart` (KartMemory), `tidesend` (which district). A new district adds a key.
