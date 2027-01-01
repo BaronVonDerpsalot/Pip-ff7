@@ -34,6 +34,9 @@ A road with fights is **a map of its own between two districts**, joined at both
 Its building runs in `_raise()`, and these things keep that smooth. Leave one out and the frame it lands in is long:
 - `await _breath()` between pieces. Built the ordinary way it does nothing.
 - `await _apart(work)` for work that touches nothing in the scene: it goes on another thread.
+- **The other thread can ask the drawing things** (a mesh, its size), and only the main one answers. `_apart` answers for a slice of each frame (`_serve`); left to the engine it is one
+  answer a frame, and The Divide took 24 s to stand instead of 7 (1 Jan 2027). For the same reason a game closed with such work going hung for good: `_finish_apart` sees it out
+  (`scratch/district_loading/quit_mid.tscn`).
 - The ground is made solid in 32 m squares, one at a time.
 - **A `NoiseTexture2D` makes its first picture on the spot** when a shader first needs it, threads or not (72 ms on crossing in, 1 Jan 2027): make it while building (`Look3DAtmosphere.warm_one`).
 - **The trail's path graph is worked out again when a district moves**, which ran for 8 s after he walked in. It is now done ahead of time, for the place the district will move to (`_show_near` in `tidesend.gd`).

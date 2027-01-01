@@ -1149,6 +1149,15 @@ func _piece_done() -> void:
 	pieces[at] = [maxf(row[0], took), float(row[1]) + took, int(row[2]) + 1]
 
 
+## Answers what the other thread asks of the drawing (a mesh, its size) for this frame's share. Left to the engine it is answered once a
+## frame, one question at a time, and The Divide's houses took 18 seconds to stand for want of 1,100 answers (1 Jan 2027).
+func _serve(task: int) -> void:
+	var from := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - from < slice and not WorkerThreadPool.is_task_completed(task):
+		RenderingServer.force_sync()
+		OS.delay_usec(50)
+
+
 ## Work that touches nothing in the scene, on another thread while it is being built gently.
 func _apart(work: Callable) -> Variant:
 	if not gently:
@@ -1158,6 +1167,8 @@ func _apart(work: Callable) -> Variant:
 	var got := []
 	_task = WorkerThreadPool.add_task(func() -> void: got.append(work.call()))
 	while not WorkerThreadPool.is_task_completed(_task):
+		if not Combat.on_top and not waits:
+			_serve(_task)
 		await Engine.get_main_loop().process_frame
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1

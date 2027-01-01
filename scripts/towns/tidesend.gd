@@ -25,7 +25,9 @@ const SWAP := 25.0               ## another must be this much nearer before it t
 const CLOSE := 30.0              ## this near one it is built even while another stands, and more of each frame goes into it
 const SLICE := 3                 ## milliseconds a frame for building one that is out of sight,
 const SOON_SLICE := 6            ## one he could soon see, and for putting away,
-const HURRY_SLICE := 10          ## and one he is all but in
+const HURRY_SLICE := 10          ## and one he is all but in, or that is in sight when a game has just been loaded
+const JUST_IN := 12000           ## milliseconds after loading that this goes on
+const DRESSED: Array[String] = ["divide", "strand_road"]   ## no longer plain grey, so their boxes show most: built first of those in sight
 const OVER := 0.6                ## metres past the edge before he changes hands, so he can't flicker between the two
 const SAVE_GAP := 10.0           ## seconds between autosaves at the least
 ## Until the story gets to Tidesend it keeps saves of its own here, so that looking round it never touches the player's game.
@@ -46,6 +48,7 @@ var next_id: String:             ## which that is, or the one being built
 	get: return _coming if others.is_empty() else _nearest(others.keys())
 var ready_next: bool:
 	get: return not others.is_empty()
+var _since := Time.get_ticks_msec()   ## when this was loaded
 var keeps_all := not (OS.has_feature("mobile") or OS.has_feature("web"))   ## all of them stand at once, or only those near him
 var building_ms := 0             ## how long the last one took, for the check
 var _maps: Dictionary
@@ -275,7 +278,7 @@ func _physics_process(_delta: float) -> void:
 	if _coming != "":
 		if is_instance_valid(_making):
 			var off := _far_off(_coming)
-			_making.set("slice", HURRY_SLICE if off < CLOSE * 2.0 else SOON_SLICE if off < SEEN else SLICE)
+			_making.set("slice", HURRY_SLICE if off < CLOSE * 2.0 or (off < _seen_from_afar() and Time.get_ticks_msec() - _since < JUST_IN) else SOON_SLICE if off < SEEN else SLICE)
 			_making.set("waits", held)   # a race wants the whole of every frame
 	elif not held:
 		var wanted := _wanted()
@@ -305,7 +308,10 @@ func _physics_process(_delta: float) -> void:
 ## The next one to build, or "".
 func _wanted() -> String:
 	if keeps_all:
-		return _nearest(_all().filter(func(id: String) -> bool: return not others.has(id)))
+		var left := _all().filter(func(id: String) -> bool: return not others.has(id))
+		var first := _nearest(left.filter(func(id: String) -> bool: return id in DRESSED and _far_off(id) < _seen_from_afar()))
+		var close := _nearest(left)
+		return first if first != "" and _far_off(close) > CLOSE else close
 	var nearest := _nearest(_all())
 	return nearest if not others.has(nearest) and _far_off(nearest) < (NEAR if others.is_empty() else CLOSE if others.size() < 2 else 0.0) else ""
 

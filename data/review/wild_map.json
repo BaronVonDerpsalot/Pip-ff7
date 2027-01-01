@@ -17,8 +17,8 @@
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",
 		"at": [
-			110,
-			200
+			22,
+			229
 		],
 		"told": true
 	}
