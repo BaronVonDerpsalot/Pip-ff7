@@ -114,10 +114,12 @@ A sleeping giant with the murk in his dreams. Pip goes through his head and clea
 
 Nobody ever finds out. Pip gets back to town covered in something and says he went for a walk. The murk is there because it goes for memories it can sour.
 
-**Drafts, no answer yet.** He was first pitched as a hill lying down, who rolled over at the end. Buried upright, he can't, so:
-- The climb goes up by the collar, the stubble and the ear. Not farting on the way up still holds.
-- He wakes at the end and frees one arm, and his hand becomes a bridge for good.
-- Whether he is a stranger, or an old friend of Tad's who lay down for a nap and never got up.
+**He has to look like part of the land, or this gets rethought.** The user, 2027-01-01: "the giant's implementation may actually depend on what we can do with his model and the world. If we can't make him a Convincing part of the landscape, then we might have to rethink his setup. I love the idea of his arm being a bridge, but I wouldn't want him looking superimposed. If the animation isn't right, we could do a start and end frame animation in flow...."
+- So the first thing made is a test of his face in a cliff, before anything else here. It has been offered to the user, not agreed.
+- He can't roll over, as first pitched, now that he is buried upright. Instead he wakes at the end and frees one arm, and his hand is a bridge for good.
+- If that movement doesn't work in the game, it can be a Flow clip from a start frame to an end frame.
+
+**Still open.** The climb: a draft has it going up by the collar, the stubble and the ear, with not farting on the way up as before. And whether he is a stranger or an old friend of Tad's: the user isn't sure yet.
 
 **To work out before building:** a bridge that is there for good touches the one map, its roads and the save. The brain is a place of its own, so it is the biggest job in the wilds. And the glide has to feel good, or it goes.
 
