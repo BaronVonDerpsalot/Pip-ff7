@@ -1,7 +1,7 @@
 extends "res://scripts/towns/strand_road.gd"
 ## Spawnbury's Strand, Tidesend's second district (docs/plans/strand-story.md, docs/recipes/town-map.md, "A beach"): a long beach under one row of houses in a seaside
 ## style of their own, a party barge that cuts it in two, and a headland with a cove behind it. Its shape is tools/town_map/maps/strand.json.
-##   godot --headless --fixed-fps 60 --path . res://scenes/grey/strand.tscn -- --check       PASS or FAIL; =low, mid, high, sea or land for a part of it
+##   godot --headless --fixed-fps 60 --path . res://scenes/grey/strand.tscn -- --check       PASS or FAIL; =low, mid, high, sea, land, tracks or quest for a part of it
 ##   ... --fixed-fps 60 ... -- --shot=<dir>                                                      pictures (needs a display)
 
 const TURN := 20.0           ## seconds from one tide to the next: the edge of the sea comes up the sand slower than he walks
@@ -453,6 +453,8 @@ func _check(only := "") -> void:
 		var back := barge.climb()
 		back.reverse()
 		_ok(_climb(back), "and back down to the beach")
+	if part.call("tracks"):
+		await _check_tracks()
 	if part.call("quest"):
 		folk.quick = true
 		folk.hurry()
@@ -460,6 +462,38 @@ func _check(only := "") -> void:
 		await _check_mooring()
 	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
 	get_tree().quit(1 if _bad > 0 else 0)
+
+
+## His feet leave prints in the sand, none on the pier, rings in the shallows, and the sea wipes them out (town_tracks.gd).
+func _check_tracks() -> void:
+	set_tide("low", true)
+	var go := func(from: Vector2, way: Vector2, secs: float) -> void:
+		put_pip(from)
+		for i in int(secs * 60.0):
+			step(way, 1.0 / 60.0)
+			await get_tree().physics_frame
+	var before := tracks.prints
+	await go.call(Vector2(200, 150), Vector2(1, 0), 2.0)
+	_ok(tracks.prints - before >= 8 and tracks.splashes == 0, "two seconds on the sand leave prints: %d" % (tracks.prints - before))
+	var last: Dictionary = tracks._kept[posmod(tracks._next - 1, TownTracks.MANY)]
+	_ok((last["at"] as Vector2).distance_to(_here()) < 1.2, "and the last is at his feet")
+	before = tracks.prints
+	var line: PackedVector2Array = ground.way("w7")["line"]
+	await go.call(line[line.size() - 1].lerp(line[line.size() - 2], 0.9), (line[line.size() - 2] - line[line.size() - 1]).normalized(), 1.0)
+	_ok(tracks.prints == before, "none on the pier's boards: %d" % (tracks.prints - before))
+	var z := 140.0
+	while ground.height(Vector2(205, z)) > ground.level - 0.1 and z < 199.0:
+		z += 0.05
+	await go.call(Vector2(205, z), Vector2(1, 0), 1.5)
+	_ok(tracks.splashes >= 5, "steps in the low tide's shallows splash: %d" % tracks.splashes)
+	var rings := tracks._next_wake
+	folk.farted.emit(_here(), 0)
+	_ok(tracks._next_wake != rings, "a fart in them makes a ring")
+	set_tide("high", true)
+	for i in 30:
+		await get_tree().process_frame
+	_ok(float(last["until"]) < tracks.now + TownTracks.WASHED, "the tide wipes them out")
+	set_tide("low", true)
 
 
 ## Across to her from the pier and back, at every tide.

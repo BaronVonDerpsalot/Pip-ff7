@@ -111,6 +111,9 @@ func _mix(t: float, from: Dictionary, to: Dictionary) -> void:
 	if dressing != null and dressing.mist != null:   # it shone white under the stars
 		dressing.mist.set_shader_parameter("colour", MIST.lerp(MIST_NIGHT, _now["stars"]))
 	_tell_stars()
+	var bare := _town.get("_paint_ground") as ShaderMaterial
+	if bare != null:   # wet sand lights up under a foot
+		bare.set_shader_parameter("stars", _now["stars"])
 	var day: Dictionary = LOOKS["day"]
 	var high: float = how.x / (day["strength"] as Vector3).x
 	TownEffects.light(Color(_now["sun"].r / day["sun"].r, _now["sun"].g / day["sun"].g, _now["sun"].b / day["sun"].b) * high)

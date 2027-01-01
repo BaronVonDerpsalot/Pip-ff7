@@ -24,6 +24,7 @@ const TILE := 32             ## metres a side of one solid piece of the ground
 
 const BEACH := 0.052         ## how gently a beach goes down, metres a metre: 44 m from the top of it to the low tide's edge
 const FLATS := -0.7          ## and how low it gets: all of a beach as drawn is bare at low tide
+const APRON := 6.0           ## the sand goes on this far past its edge, under the low tide: shallows to paddle in
 const PADDLE := 0.25         ## he may walk this deep in the sea on a beach
 
 ## Height a map gives its streets, squares and hills (docs/recipes/town-land.md, "Up and down").
@@ -258,7 +259,7 @@ func _take(d: Dictionary) -> void:
 			_stamp(_wall, line, 0.0, 5.0)
 		match String(s["layer"]):
 			"water": _stamp(_water, line, 0.0, 42.0 if beach else 8.0)   # a beach goes down by how far out it is
-			"sand": _stamp(_sand, line, 0.0, 5.0)
+			"sand": _stamp(_sand, line, 0.0, APRON + 4.0)
 			"mud": _stamp(_mud, line, 0.0, 4.0)
 			"land": _stamp(_isle, line, 0.0, 4.0)
 			"high":
@@ -322,7 +323,10 @@ func _take(d: Dictionary) -> void:
 			var dry := y
 			y = maxf(y - (wet * BANK if not sheer or _wall[i] <= 0.0 else maxf(wet * BANK, _wall[i] * SHEER)), lerpf(BED, MUD, smoothstep(-1.0, 1.5, _mud[i])))
 			if beach:
-				y = lerpf(y, maxf(dry - wet * BEACH, FLATS), smoothstep(-4.0, 1.0, _sand[i]))
+				var down := dry - wet * BEACH
+				y = lerpf(y, maxf(down, FLATS), smoothstep(-4.0, 1.0, _sand[i]))
+				if down < FLATS:
+					y = maxf(y, lerpf(BED, FLATS - maxf(0.0, 1.0 - _sand[i]) * BEACH, smoothstep(-APRON - 3.0, -APRON, _sand[i])))
 			y = maxf(y, minf(0.95, 0.95 + (_isle[i] - 1.0) * 0.5))
 		else:   # low hills all round, so the land doesn't stop at the map's edge
 			var x := float(i % _nx) - MARGIN
@@ -856,7 +860,17 @@ func firm(p: Vector2) -> bool:
 func sandy(p: Vector2) -> bool:
 	if outside(p):
 		return height(p) < WildGround.SHORE
-	return not _sand.is_empty() and _read(_sand, p) > 0.0 and water_at(p) >= 0.0
+	return not _sand.is_empty() and water_at(p) >= 0.0 and (_read(_sand, p) > 0.0 or (_read(_sand, p) > -APRON and _on_apron(height(p))))
+
+
+## So low that sand here is the beach going on under the sea, past its drawn edge.
+func _on_apron(y: float) -> bool:
+	return y <= FLATS + 0.01 and y > FLATS - (APRON + 2.0) * BEACH
+
+
+## What UV2.x says of sand: metres inside it and 2 more, with the apron as good as inside.
+func _sand_seen(sand: float, y: float) -> float:
+	return clampf(maxf(sand, minf(sand + APRON, 3.0) if _on_apron(y) else -2.0) + 2.0, 0.0, 9.0)
 
 
 ## Metres inside a beach as drawn, wet or dry; negative off it, and where a town has none.
@@ -1062,7 +1076,7 @@ func painted_ground() -> ArrayMesh:
 		var beach := PackedVector2Array()
 		beach.resize(uv.size())
 		for i in uv.size():
-			beach[i] = Vector2(clampf(_sand[i] + 2.0, 0.0, 9.0) if i < lanes.size() else 0.0, 0.0)
+			beach[i] = Vector2(_sand_seen(_sand[i], _height[i]) if i < lanes.size() else 0.0, 0.0)
 		a[Mesh.ARRAY_TEX_UV2] = beach
 	a[Mesh.ARRAY_COLOR] = null
 	var m := ArrayMesh.new()
@@ -1080,7 +1094,7 @@ func painted(mesh: ArrayMesh) -> ArrayMesh:
 	if not _sand.is_empty():
 		var beach_ := PackedVector2Array()
 		for v: Vector3 in a[Mesh.ARRAY_VERTEX]:
-			beach_.append(Vector2(clampf(_read(_sand, Vector2(v.x, v.z)) + 2.0, 0.0, 9.0), 0.0))
+			beach_.append(Vector2(_sand_seen(_read(_sand, Vector2(v.x, v.z)), v.y), 0.0))
 		a[Mesh.ARRAY_TEX_UV2] = beach_
 	a[Mesh.ARRAY_COLOR] = null
 	var m := ArrayMesh.new()

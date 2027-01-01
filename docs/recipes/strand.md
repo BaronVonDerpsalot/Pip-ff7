@@ -28,6 +28,7 @@ From when he has met her here until she has said her last thing (`st_duchess_let
 `the_divide.gd`, `_cousin_abroad`). Somebody else who travels can be done the same way. Both are only asked as he arrives, so she never vanishes in front of him.
 
 ## Check it
+- `strand.tscn -- --check=tracks` is for the footprints (`tracks.md`).
 - `strand.tscn -- --check=quest` has a test player do the whole quest, and steps aboard at every tide. `low`, `mid`, `high`, `sea` and `land` walk the beach. Run them side by side: all in one go takes over two minutes.
 - `scratch/strand/memory.tscn` saves and loads it inside the whole town, and looks for the Duchess in The Divide.
 - `scratch/strand/scenes.tscn -- --pics=<dir> --only=views` (or `talks`, `dig`, `found`, `bench`, `float`) takes pictures of it.
