@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: villagers should talk about their job first",
 	"no": 264,
 	"who": "me",
 	"ask": "divide",
@@ -37,6 +38,5 @@
 		},
 		"told": true
 	},
-	"rev": 2,
-	"new": true
+	"rev": 2
 }

@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: add cave echo to voices and sound effects",
 	"no": 266,
 	"who": "me",
 	"ask": "divide",
@@ -35,6 +36,5 @@
 		},
 		"told": true
 	},
-	"rev": 2,
-	"new": true
+	"rev": 2
 }

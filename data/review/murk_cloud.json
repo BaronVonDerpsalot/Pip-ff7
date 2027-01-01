@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: swirl eyes only appear after a fart",
 	"no": 273,
 	"who": "me",
 	"title": "Swirl eyes stay swirled",
@@ -19,6 +20,5 @@
 	},
 	"rev": 3,
 	"order": 1,
-	"hint": "swirl eyes stay once you've seen the murk go back in",
-	"new": true
+	"hint": "swirl eyes stay once you've seen the murk go back in"
 }

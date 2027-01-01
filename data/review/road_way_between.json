@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: hats clip his head, a bridge he can't get up, gear page preview",
 	"no": 278,
 	"who": "me",
 	"stop": "road",
@@ -24,6 +25,5 @@
 			"firefly_joined": true
 		}
 	},
-	"new": true,
 	"rev": 2
 }

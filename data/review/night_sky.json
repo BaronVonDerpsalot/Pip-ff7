@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: tilt-shift kills stars; grid-like pattern; darker blue; nebula streaks",
 	"rev": 2,
 	"no": 291,
 	"who": "me",
@@ -32,6 +33,5 @@
 				"morning": true
 			}
 		}
-	},
-	"new": true
+	}
 }

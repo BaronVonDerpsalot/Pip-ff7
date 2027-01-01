@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: murk can be walked round or tide-spammed; make it a real chokepoint",
 	"no": 306,
 	"stop": "sluice",
 	"title": "Murk in the sea road",
@@ -8,7 +9,6 @@
 	"hint": "Replaces \"isn't built yet\". It stays until the road beyond it is built, after the Clog.",
 	"order": 12,
 	"who": "me",
-	"new": true,
 	"card": "THE-427",
 	"added": "2026-12-31",
 	"jump": {

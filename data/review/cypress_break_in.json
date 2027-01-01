@@ -1,10 +1,10 @@
 {
+	"parked": "waiting on a fix: capture should lead to a jail room; last two levels too easy past the frog cone",
 	"no": 275,
 	"who": "me",
 	"stop": "divide_tests",
 	"hint": "breaking into Croaksworth's house: a bank, a drain and two rooms, with closets, manholes and a box",
 	"title": "The Cypress Banks break-in, a grey test",
-	"new": true,
 	"look": [
 		"Get to the gold ring in the study twice: once past the frog on the door, once down the manhole. Does it feel like a proper break-in?",
 		"Hide in a closet, then wear the box. Is each one fun, and is its catch funny or annoying? Try farting in the box.",

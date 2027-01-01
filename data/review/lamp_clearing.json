@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: much bigger wood, fights on a touch, wider fart gap, puzzles and a reward",
 	"no": 315,
 	"who": "me",
 	"stop": "wilds",
@@ -21,6 +22,5 @@
 			643
 		],
 		"heading": 3.14159
-	},
-	"new": true
+	}
 }

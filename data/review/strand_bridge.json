@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: the bridge over the road looks broken where it meets the hill",
 	"no": 313,
 	"who": "me",
 	"stop": "road",
@@ -22,6 +23,5 @@
 		"flags": {
 			"firefly_joined": true
 		}
-	},
-	"new": true
+	}
 }

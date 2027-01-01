@@ -1,9 +1,9 @@
 {
+	"parked": "waiting on a fix: tide can be beaten from the stairs; use wind, not a one-house tide",
 	"no": 303,
 	"who": "me",
 	"stop": "divide_town",
 	"ask": "divide",
-	"new": true,
 	"order": 1,
 	"title": "Washing day, saving, and Dilly after the bridge",
 	"hint": "waves in place of the flood, a slower tide, saving works in the Review copy",
