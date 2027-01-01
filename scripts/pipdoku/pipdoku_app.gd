@@ -3,6 +3,7 @@ extends "res://scripts/minigames/symbol_sudoku.gd"
 ## hints and symbols are the game's (symbol_sudoku.gd). Tap a square, then a symbol. A finished row or column, box or
 ## set of one symbol gets a fart, bigger for more; a solved puzzle gets the lot. The symbols are the numbers 1 to 9
 ## underneath, so a switch shows them as numbers, any time. Pip can't do numbers: they turn his eyes to swirls.
+## Unlike the badger's rock, Pip is always right here, and a wrong symbol goes red at once, even where it fits.
 ## Built with: tools/android/build_apk.sh --portrait --only res://scenes/pipdoku/pipdoku_app.tscn (recipes/delivery.md).
 
 const SAVE := "user://pipdoku.cfg"
@@ -16,6 +17,14 @@ const PAD_ACROSS := 5
 ## Seconds without a touch before Pip sits, then lies down.
 const SIT_AFTER := 20.0
 const LIE_AFTER := 45.0
+const NEW_ONE := "I scratched this %s one myself, and I know where everything goes. Stuck? Ask me!"
+const WRONG_BUT_FITS := [
+	"I know it fits. So did I, in a drainpipe. {n} is still wrong.",
+	"Not {a}. Nothing's in the way, it's just wrong.",
+	"{n}? It fits, but it doesn't belong there.",
+]
+## The long yes is in here twice, so it's half of them.
+const YES := ["react_yes_1", "react_yes"]
 
 var _safe_top := 0.0
 var _grid_y := 0.0
@@ -34,6 +43,7 @@ var _dazed_for := 0.0
 
 
 func _ready() -> void:
+	TouchControls.put_away()
 	_load()
 	_cell = PHONE_CELL
 	_rng.randomize()
@@ -133,7 +143,22 @@ func _begin(line: String) -> void:
 		_scored[key] = true
 
 
-## Every row, column, box and symbol that is complete and clashes with nothing.
+func _puzzle_made() -> void:
+	super()
+	_bubble.text = NEW_ONE % _level_word()
+
+
+## The red ones: every symbol that isn't the answer, whether or not anything is in its way yet. A puzzle has only one
+## solution, so a clash always has a wrong one in it, and the right one beside it stays clean.
+func _clashes() -> Dictionary:
+	var out := {}
+	for i in 81:
+		if _board[i] > 0 and _board[i] != _solution[i]:
+			out[i] = true
+	return out
+
+
+## Every row, column, box and symbol that is complete and right.
 func _finished() -> Array[String]:
 	var out: Array[String] = []
 	var clashes := _clashes()
@@ -153,7 +178,7 @@ func _finished() -> Array[String]:
 	return out
 
 
-## Called by _place for a symbol that clashes with nothing: flash and fart for whatever it has just finished.
+## Called by _place for a symbol that's right: flash and fart for whatever it has just finished.
 func _flash_finished(_at: int) -> void:
 	var lines := 0
 	var boxes := 0
@@ -180,14 +205,14 @@ func _flash_finished(_at: int) -> void:
 	if _board.count(0) == 0:
 		return   # the win has its own
 	if score == 0:
-		_say_later(["react_yes", "react_oh"], 0.05, 0.2, 8.0)
+		_say_later(YES, 0.05, 0.6, 2.0)
 		return
 	# A line is a small one; a box or a full set is bigger; several at once, bigger and more of them.
 	var size_of := clampi(score, 1, 4)
 	for k in mini(lines + boxes + symbols, 3):
 		_later(0.22 * k, _fart.bind(1.35 - 0.2 * size_of + 0.08 * k, -10.0 + 3.0 * size_of))
 	_bounce(0 if size_of < 3 else 2)
-	_say_later(["feel_laugh", "react_yay"], 0.9, 0.6 if size_of < 2 else 1.0)
+	_say_later(["feel_laugh", "react_yay", "react_yes_1"], 0.9, 0.6 if size_of < 2 else 1.0)
 
 
 func _place(value: int) -> void:
@@ -196,6 +221,8 @@ func _place(value: int) -> void:
 	super(value)
 	if changed and value > 0 and _state == "playing":
 		if _clashes().has(i):
+			if _clash_place(i) == "spot" and _board.has(0):
+				_bubble.text = _line(WRONG_BUT_FITS.pick_random(), value)
 			_live.face.flash(&"worried", 2.0)
 			_say_later(["react_uhoh", "react_no"], 0.15, 1.0, 3.0)
 		else:
@@ -229,6 +256,13 @@ func _pip_hint() -> void:
 	super()
 	_fart_act()
 	_say_later(["react_oh"], 0.8, 0.5)
+
+
+## Always the truth, and a wrong symbol on the board comes before a new one: guesses are too much to unpick at the end.
+func _guess() -> void:
+	_peek()
+	if _hint_symbol > 0:
+		_bubble.text = _line(PIP_LINES.pick_random(), _hint_symbol)
 
 
 # --- Numbers -----------------------------------------------------------------------------------------------
