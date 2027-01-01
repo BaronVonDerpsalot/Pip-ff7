@@ -10,7 +10,7 @@ The user walks the distances first (review items 312 and 313), because moving a 
 | The Salt Flats, between The Divide and the Floating Market | Four wrecks | **Yes** ("Love the salt flats") |
 | The High Moor, round the Bell road | An ordinary road, and one ride | **Interested, not agreed** ("I'm not against it!", "Not a bad idea!") |
 | The Dune Coast, north of the Strand | The gap in the stars | He loves the place, and asked for an easy puzzle in it; the one below has no answer yet |
-| The Broken Hills, east of The Divide | The giant in the cliff | **Yes** ("Oooooh I love it!", and "This is superb!" of the way through his head) |
+| The Broken Hills, east of The Divide | The giant in the cliff | **Yes** ("Oooooh I love it!", and "This is superb!" of the way through his head), if he can be made to look like part of the land |
 
 What he said yes to is the pitch. Details marked **New** were added in writing this up, and he hasn't seen them.
 
@@ -115,7 +115,7 @@ A sleeping giant with the murk in his dreams. Pip goes through his head and clea
 Nobody ever finds out. Pip gets back to town covered in something and says he went for a walk. The murk is there because it goes for memories it can sour.
 
 **He has to look like part of the land, or this gets rethought.** The user, 2027-01-01: "the giant's implementation may actually depend on what we can do with his model and the world. If we can't make him a Convincing part of the landscape, then we might have to rethink his setup. I love the idea of his arm being a bridge, but I wouldn't want him looking superimposed. If the animation isn't right, we could do a start and end frame animation in flow...."
-- So the first thing made is a test of his face in a cliff, before anything else here. It has been offered to the user, not agreed.
+- So the first thing made is a test of his face in a cliff, before anything else here. It has its own thread, "Test the giant in the cliff", and his whole setup is provisional until the user has judged it.
 - He can't roll over, as first pitched, now that he is buried upright. Instead he wakes at the end and frees one arm, and his hand is a bridge for good.
 - If that movement doesn't work in the game, it can be a Flow clip from a start frame to an end frame.
 
@@ -124,6 +124,12 @@ Nobody ever finds out. Pip gets back to town covered in something and says he we
 **To work out before building:** a bridge that is there for good touches the one map, its roads and the save. The brain is a place of its own, so it is the biggest job in the wilds. And the glide has to feel good, or it goes.
 
 **Dropped, so don't pitch again:** a camp in the hills, in either form (the user, 2027-01-01: "I don't think it's for me"). Murk blobs who blame each other: "they're mindless, for the most part", which holds for blobs anywhere. A family of bickering thieves: he played a small demo.
+
+## Idea, no place yet: the Green Man
+Saved on the user's yes (2027-01-01): "He just came up in my searches, and I like the idea of him waking up somewhere." **An idea only. Nothing to build.**
+- **Who:** a face made of leaves, who wakes up. He isn't the Broken Hills giant ("He's not the giant at all").
+- **The picture:** a short painted clip the user found. An old man's face fills the frame, all oak leaves, with a leaf moustache and beard, red berries on thin vines and amber eyes. He glances sideways and slowly blinks. It is in the project files, `wilds/green-man-reference.mp4`, not in git.
+- **Where:** open; the user says "somewhere". Claude suggested the Swamp Wood, as a tree that only looks at you when you have stopped looking at it.
 
 ## Effects for the wood and the flats
 The user: "we can really push the boat out with beautiful environmental effects, like lighting and fog and wet footprints etc?" Yes, with a catch. Fewer houses and villagers saves triangles, draw calls and script time. Fog, glow and reflections cost by the pixel, so an empty beach pays full price for them.
