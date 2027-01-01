@@ -98,7 +98,8 @@ The user asked for a mystical bit; the cult is the coordinator's, agreed (2026-1
   say anything.
 - One night he follows them down to the water by candlelight, the music comes in (on the private track list, THE-369), and for a
   minute it isn't funny at all: beautiful, a bit frightening, and they are singing to something in the Sunken Quarter that isn't him.
-- It is why somebody else rings the bell while Pip is down there. What they are really singing to is open.
+- It is why somebody else rings the bell while Pip is down there. What they are really singing to will be
+  Christine's answer to a question (`her-choices.md`).
 
 ## Mrs Consent: the cookie banner (Croaksworth's Reach)
 Asked for by the user, for Christine, who hates accepting cookies (2026-12-31). The pitch is the coordinator's, agreed. Nothing
