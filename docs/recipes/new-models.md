@@ -45,6 +45,7 @@ Meshy's bones the kit's names, and cuts triangles as far as the shape allows. It
 |---|---|---|
 | Houses, props, landmarks | concept, `image_to_3d` with `meshy-t2.5` + `meshy-n1`, then `ready.py` | 15 |
 | Something `ready.py` can't get under budget (thin awnings, many loose parts) | the same with `meshy-smart-topology-latest` (T3 preview), quads | 20 |
+| The same with the picture made inside Meshy, no pod | `text_to_3d_preview` (`latest`, a triangle count) then `text_to_3d_refine` with `meshy-n1`, then `ready.py` | 20 + 10 |
 | Characters | `meshy-t2.5` + `meshy-n1`, then `rig_model` | 15 + 5 |
 | Wells, carts, plain boxes | TRELLIS.2 on a pod; it tore the curved roofs (`house-models.md`) | pod time |
 
@@ -54,6 +55,10 @@ and Meshy's thumbnail hardly show it: photograph it with `side_by_side.tscn` at 
 
 Why not T3 for everything: the T3 bathhouse is 5,696 triangles, and the t2.5 one we already had goes to 8,870 for
 free with nothing visible lost, and to 5,699 (`--target`) with only small trim missing. Prices from Meshy's own balance call, 2026-12-25; look again before a batch.
+
+- **Win: seven out of seven from words alone** (2027-01-01, the Strand, 210 credits): the connector has no tool that makes a picture by itself, but a `latest`
+  preview paints one of its own first, and `meshy-n1` takes its colours from that. The wording is the concepts' (`concepts.py`): Ghibli style, flat colours, chunky shapes,
+  sparse red-brown ink lines, one object, no ground, plain white background. Look at the grey preview before paying for the colour.
 
 ## Shared clips
 There are 81 in `assets/creatures/_clips/`, in five files: the first two, `everyday_clips`, `mean_clips` and `fight_clips`. Any

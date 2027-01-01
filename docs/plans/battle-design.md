@@ -62,6 +62,7 @@ Keep what the spike has: time gauges with Wait mode, one command window per figh
   | Pond mint | cures Stinky, Sleepy, Hypnotised and Murky (Remedy) |
   | Sniff (a command, not a treat) | Pip sniffs the foe: shows its health and what it hates (Scan) |
   Pip hates savoury food, except gherkins (the user, 2026-12-17), so every treat he eats is sweet; the gherkin is the one exception. A savoury drop from a foe could be a gag item he refuses to eat but can throw.
+  Narrowed 2027-01-01: for anything new, he likes ice cream, ice lollies and pickles, gherkins most of all. The treats above stay.
   Most buffs also exist as fart or Firefly moves later (Bubble guff is already Protect), so treats are the early or emergency way to get them.
   The marsh berry and bog mint already in the menu stay as cheap early finds. Items from tails, side spots and the trader; cures (Pond mint) stay as in the lab.
 - **Keepsakes** (the lab's drops) stay as collectables, with no stats.

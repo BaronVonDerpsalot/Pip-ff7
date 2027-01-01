@@ -9,6 +9,8 @@ V = Vector
 
 
 def moss_along(k, h, side, ys, long=0.55):
+    if k.style == "strand":                                          # a fringe hangs there already
+        return
     x = side * (h["w"] + 0.33)
     for y in ys:
         k.moss((x, y, roof_z(h, side * h["w"]) - 0.17), long + k.r.uniform(0, 0.3), (side, 0, 0))
@@ -679,12 +681,64 @@ def warren(k, z):
     railing(k, -wide + 0.1, -0.8, -d - 1.5, z)
 
 
-HOUSE_FNS = {f.__name__: f for f in (shack, two_storey, corner, shop, row, boathouse, lookout, hut, winch_house, grand, houseboat, privy, tenement, longhouse, warren)}
+def lampshade(k, z):
+    """The Strand's own: a round room on a striped drum, under a roof that is, when you come down to it, a lampshade."""
+    stilts(k, -2.3, 2.3, -2.9, 2.1, z)
+    deck(k, -2.3, 2.3, -2.9, 2.1, z)
+    ladder(k, 0.0, -2.95, z)
+    start = k.mark()
+    sides, r, tall = 12, 1.75, 2.5
+    at = lambda a, rad, up: V((math.sin(a) * rad, -math.cos(a) * rad, up))
+    flat_r = r * math.cos(math.pi / sides)
+
+    def drum(z0, high, rad, mats):
+        k.tube([(0, 0, z0), (0, 0, z0 + high)], rad - 0.12, "ink", sides=sides, caps=False)
+        for i in range(sides * 2):                                   # two boards a side
+            a = math.tau * (i + 0.5) / (sides * 2)
+            p = at(a, rad - 0.04, z0)
+            k.beam(p, p + V((0, 0, high)), math.tau * rad / (sides * 2) * 1.03, 0.07, mats[i // 2 % 2], face=at(a, 1, 0), segs=2, bow=0.004, skip="be", ends=0.01, up=True)
+
+    def shade(z0, low, top, high):
+        """Panels from a wide hem to a narrow neck, a fringe round the hem, a hoop at the neck and a knob."""
+        for i in range(sides):
+            a, b = math.tau * (i - 0.5) / sides, math.tau * (i + 0.5) / sides
+            m = (low * 0.8 + top * 0.2, z0 + high * 0.42)
+            for (r0, h0), (r1, h1) in (((low, z0), m), (m, (top, z0 + high))):
+                k.poly([at(a, r0, h0), at(b, r0, h0), at(b, r1, h1), at(a, r1, h1)], ("@roof", "@cloth_b")[i % 2], thick=0.05, towards=at((a + b) / 2, 1, 0.5))
+            k.beam(at(a, low, z0 + 0.02), at(a, m[0], m[1] + 0.04), 0.07, 0.05, "trim", face=at(a, 1, 0.4), segs=1, bow=0.0)
+            k.beam(at(a, m[0], m[1] + 0.02), at(a, top, z0 + high + 0.02), 0.06, 0.05, "trim", face=at(a, 1, 0.3), segs=1, bow=0.0)
+            fringe(k, at(a, low, z0), at(b, low, z0), at((a + b) / 2, 1, 0), drop=0.26, each=0.48, mats=("@cloth_a", "@cloth_a"))
+        t = z0 + high
+        k.tube([(0, 0, t - 0.02), (0, 0, t + 0.12)], top + 0.06, "trim", sides=sides)
+        k.tube([(0, 0, t + 0.1), (0, 0, t + 0.3), (0, 0, t + 0.42), (0, 0, t + 0.56), (0, 0, t + 0.64)], [0.07, 0.07, 0.2, 0.17, 0.04], "mustard", sides=8)
+
+    drum(z, tall, r, ("@wall0", "@wall1"))
+    face = {"w": r, "front": -flat_r - 0.02, "back": flat_r, "deck": z, "prof": flat(r, z + tall)}
+    door(k, face, 0.0, w=0.84)
+    awning(k, face, 0.0, w=1.3, out=0.75)
+    for turn in (1, 2, 3, 4, 5):
+        a = math.tau * turn / 6
+        o = at(a, 1, 0)
+        window(k, at(a, flat_r + 0.03, z + 1.3), o, w=0.62, shutters=0, box=turn in (1, 5))
+    deckz = z + tall
+    k.tube([(0, 0, deckz - 0.04), (0, 0, deckz + 0.08)], r + 0.16, "trim", sides=sides)
+    drum(deckz + 0.08, 0.95, r * 0.86, ("@wall1", "@wall1"))         # a low ring of windows, lit, with the shade sitting over it
+    for i in range(sides):
+        a = math.tau * i / sides
+        window(k, at(a, r * 0.86 * math.cos(math.pi / sides) + 0.05, deckz + 0.5), at(a, 1, 0), w=0.5, tall=0.5, shutters=0)
+    shade(deckz + 0.92, 2.25, 0.85, 1.7)
+    k.solid_wall((-r, -r), (r, -r), z, z + tall)
+    lean(k, start, z, 5.6, by=0.35)
+    k.jar((0.75, -flat_r - 0.35, z + 1.9), 0.13)
+
+
+HOUSE_FNS = {f.__name__: f for f in (shack, two_storey, corner, shop, row, boathouse, lookout, hut, winch_house, grand, houseboat, privy, tenement, longhouse, warren, lampshade)}
 
 
 def make(name):
-    def build(seed=3, crook=1.0, skin="grey", water=True, **size):   # size: a tenement's floors and doors
+    def build(seed=3, crook=1.0, skin="grey", water=True, style="", **size):   # size: a tenement's floors and doors
         k = Kit(seed, crook, SKINS[skin])
+        k.style = style
         HOUSE_FNS[name](k, WATER if water else LAND, **size)
         if not water:                                                # what grows round it, along the front and the sides
             feet = [v for v in k.drawn()[1] if v.z < 0.6]

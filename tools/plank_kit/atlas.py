@@ -11,6 +11,11 @@ INK = "#4a2c20"              # the line: warm dark brown, never black
 WOOD = {"grey": "#b0a793", "grey2": "#968e7e", "brown": "#85583a", "tan": "#b78a58"}
 PAINT = {"teal": "#5fa197", "mustard": "#d6a245", "coral": "#cb6750", "red": "#a8452f", "green": "#6c8a54", "cream": "#e2d5b4"}
 TIN = {"rust": "#b45a33", "tin": "#96a39d", "tealtin": "#528f84", "mosstin": "#77874f"}
+# A district's own paint: the same picture, strip for strip, in other colours, so every model and the shader fit it as they are.
+PALETTES = {
+    "strand": {"grey": "#cfc3a9", "grey2": "#b7ab95", "brown": "#9c7552", "tan": "#d3b384", "teal": "#7fb9b4", "mustard": "#e6bd62", "coral": "#e0917f",
+               "red": "#34588f", "green": "#9db58a", "cream": "#f3ead2", "rust": "#3f6398", "tin": "#dccfae", "tealtin": "#6fa9ab", "mosstin": "#c98275"},
+}
 ROWS, _y = {}, 0
 for _n in [*WOOD, *PAINT]:
     for _k in ("", "_up", "_sh"):
@@ -186,16 +191,18 @@ def special(r, name, h):
     return s.img
 
 
-def paint(path, seed=7):
+def paint(path, seed=7, palette=""):
+    own = PALETTES.get(palette, {})
+    wood, coats, tins = ({n: own.get(n, c) for n, c in t.items()} for t in (WOOD, PAINT, TIN))
     out = Image.new("RGB", (W, H), rgb("#85583a"))
     for name, (top, h) in ROWS.items():
         r = random.Random(f"{seed} {name}")
         base, _, kind = name.partition("_")
         kind = "_" + kind if kind else ""
         if base in WOOD or base in PAINT:
-            img = board(r, h, (WOOD.get(base) or PAINT[base]), base in PAINT, kind)
+            img = board(r, h, (wood.get(base) or coats[base]), base in PAINT, kind)
         elif name in TIN:
-            img = tin(r, h, TIN[name])
+            img = tin(r, h, tins[name])
         else:
             img = special(r, name, h)
         out.paste(img.resize((W, h), Image.LANCZOS), (0, top))

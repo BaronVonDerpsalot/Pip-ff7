@@ -35,6 +35,17 @@ The user, on the first version: "not particularly Ghibli...y". What brought it n
 - **Warm brown lines**, never black, and painted light: damp green at the foot of each wall board, purple shade under the eaves (`_up` rows).
 - **Something growing:** flower boxes, a vine, moss on the tin, grass at the feet.
 
+## A district's own style
+Every district uses these houses in a style of its own (the user, 2027-01-01, DECISIONS). The Strand is the first: `build.py strand` writes `assets/houses/strand/`,
+and a town asks for it with `PlankHouses.new(ground, "res://assets/houses/strand/", ...)`. The next district adds four things, none of them paid for:
+1. **Its paint:** a row in `atlas.PALETTES`. It recolours the same strips, so the shader, the wear and every model fit as they are.
+2. **Its skins:** a table like `parts.STRAND`. One must be called `grey`, which the boardwalks and the ferry wear.
+3. **How it builds:** `k.style`, asked where a part is drawn. The Strand has striped fronts with plain sides, a cut fringe round every roof, cloth awnings,
+   no hanging moss, and stands at `crook` 0.55 against 1.
+4. **One shape nobody else has:** the Strand's is `lampshade`, a round house.
+
+Boats, props and stilt houses come from the plain kit in the style's paint. See them side by side with `scratch/strand/style.tscn`.
+
 ## Looking at them
 - One by one: `tools/art3d/side_by_side.tscn` (`new-models.md`). Look from `--yaw=30`, `-35` and `160`: backs show what fronts hide.
 - Together: `tools/plank_kit/street.tscn` (command in the script), `--view=street` or `boats`.
