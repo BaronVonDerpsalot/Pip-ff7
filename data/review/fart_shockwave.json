@@ -1,5 +1,5 @@
 {
-	"no": 350,
+	"no": 351,
 	"who": "me",
 	"stop": "wilds",
 	"title": "Swamp Wood: the big one's shockwave",
@@ -7,6 +7,7 @@
 		"Hold the fart button as long as it goes, then let go. Is the shockwave too much, or not enough?"
 	],
 	"hint": "the colours split as it goes past; a tap has only a ripple",
+	"pr": 1103,
 	"card": "THE-457",
 	"added": "2027-01-01",
 	"order": 2,

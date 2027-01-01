@@ -1,5 +1,5 @@
 {
-	"no": 351,
+	"no": 352,
 	"who": "me",
 	"ask": "fights",
 	"stop": "road",
@@ -8,6 +8,7 @@
 		"Use a few farts on the road's foes. Does the bent air add to the hit, or get in the way of seeing it?"
 	],
 	"hint": "the same ripple as in town, sized by the fart",
+	"pr": 1103,
 	"card": "THE-457",
 	"added": "2027-01-01",
 	"order": 2,

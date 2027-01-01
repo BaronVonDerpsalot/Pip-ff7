@@ -1,5 +1,5 @@
 {
-	"no": 349,
+	"no": 350,
 	"who": "me",
 	"stop": "divide_town",
 	"title": "A fart in the grass",
@@ -8,6 +8,7 @@
 		"Look at the air round the cloud. Can you see it bend, and is it enough?"
 	],
 	"hint": "the grass lies down all round him, then sulks back up; the light wavers over the cloud",
+	"pr": 1103,
 	"card": "THE-457",
 	"added": "2027-01-01",
 	"order": 1,
