@@ -6,7 +6,8 @@
 	"look": [
 		"Walk towards him from the road. Does he look like part of the hill, or stuck on?",
 		"Get right under his chin and look up. Is the join with the soil, the wool and the rock good close to?",
-		"Stand still for half a minute. Do the slow blinks, the breathing and the looking about feel alive?",
+		"Walk about in front of him, close to. Does he notice Pip, follow him round and look pleased to see him?",
+		"Go back to the road and watch. Do the slow blinks, the breathing and the looking about feel alive?",
 		"Is he big enough?"
 	],
 	"hint": "a test of his face only: no climb, no arm and nothing to do there yet",
@@ -22,6 +23,6 @@
 		],
 		"heading": 2.29
 	},
-	"rev": 1,
+	"rev": 2,
 	"new": true
 }

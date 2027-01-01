@@ -6,9 +6,9 @@ A test (THE-451): one giant's head in one cliff, to settle whether he looks like
 |---|---|
 | Makes him and his crag from the raw Meshy head, in about 10 s | `tools/giant/build.py <raw head.glb>`, then Godot's `--import` |
 | What it writes | `assets/giant/`: `giant.glb`, `giant_base.png` (his paint, with the eye openings in its alpha), `crag.glb`, `crag.json` (where plants, the nest and the big oak go) |
-| Breath, gaze, blinks, the camera tipping up, plants | `scripts/towns/giant.gd`, added by `wilds.gd` |
+| Breath, gaze, blinks, turning to Pip, the camera tipping up, plants | `scripts/towns/giant.gd`, added by `wilds.gd` |
 | His paint, eyes and lids; the land | `scripts/towns/giant.gdshader`, `giant_land.gdshader` |
-| Pictures: Pip's own view from the road to the chin, and free views | `scratch/giant/look.tscn` (`--pics=`, `--only=road,near,shut`) |
+| Pictures: Pip's own view from the road to the chin, and free views | `scratch/giant/look.tscn` (`--pics=`, `--only=road,near,shut`). `left`, `right` and `under` have Pip there to be watched, and `film` is ten seconds of it, in about six minutes |
 
 The raw heads aren't in the repo. All four, and the user's picture of him, are in account m35's project files, `giant/`; the one in use is `head-4-mossy-raw.glb`.
 
@@ -18,8 +18,11 @@ The raw heads aren't in the repo. All four, and the user's picture of him, are i
 - **The same paint picture** is brushed over him and the rock, in the same light and haze.
 - **Something whose size everybody knows** is beside him: an oak, toadstools, ferns.
 
+## Watching Pip
+Within 52 m (`CLOSE`) his eyes go to Pip, his head comes round after them and he smiles; past 62 m he lets him go, and the smile fades over six seconds. There are no bones or shape keys: `vertex()` in `giant.gdshader` turns everything above the collar about `neck` (`turn`) and pulls the corners of his mouth, his cheeks and brows up (`glad`). What sits on his head (the nest, the grass in his hair) hangs on `_head` in `giant.gd`, which turns with it.
+
 ## Another head
-1. Run `build.py` with it once to see that it loads, then `scratch/giant/flat.py` (front and side with a grid) for where the collar, ears and beard are, and set the heights in `build.py` by it.
+1. Run `build.py` with it once to see that it loads, then `scratch/giant/flat.py` (front and side with a grid) for where the collar, ears and beard are, and set the heights in `build.py` by it. The smile's places in `vertex()` and the height his neck turns at are read off the same grid.
 2. `scratch/giant/eyes.py` shows both eyes flat with a grid. Draw `EYES` in `build.py` round the openings, and set `eye_right` and `eye_left` in `giant.gdshader` and the 0.166 in `giant.gd`'s `_eye_height` to their middles.
 3. Build, run `python3 tools/art/model_textures.py --check` for `assets/giant`, import, and take `near`, `chin`, `shut` and `aside`.
 

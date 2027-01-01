@@ -2,11 +2,15 @@ class_name Giant
 extends Node3D
 ## The sleeping giant of the Broken Hills (THE-451, docs/plans/tidesend-wilds.md, docs/recipes/giant.md): a test of whether he looks like part of
 ## the land. His head and the collar of his jumper, and the crag he is buried in, which tools/giant/build.py makes round him. He breathes, blinks
-## slowly, gazes about, and now and then, if somebody small is standing there, has a slow look at him. Stands in the wild (wilds.gd).
+## slowly and gazes about. When Pip comes close he turns to him, smiles, and watches him wherever he goes. Stands in the wild (wilds.gd).
 ## Look at him: scratch/giant/look.tscn.
 
 const FOLDER := "res://assets/giant/"
-const SEES := 75.0           ## metres off at which he may notice Pip
+const CLOSE := 52.0          ## metres off at which he turns to Pip, smiles, and keeps watching him
+const LOSES := 62.0          ## and at which he lets him go again
+const NECK := Vector3(0.0, -0.50, -0.10)   ## what his head turns about, in his model's units
+const TURNS := 0.32          ## radians his head turns to either side; his eyes do the rest
+const NODS := 0.17           ## and tips down
 const BREATH := 7.5          ## seconds from one breath to the next
 const MOST_TILT := 22.0      ## degrees: more, and Pip drops out of the bottom of the picture
 const DOZY := 0.16           ## how far shut his eyes are when they are open
@@ -20,13 +24,18 @@ var host: Node3D
 var skin := ShaderMaterial.new()
 var gaze := Vector2.ZERO
 var shut := DOZY
+var turn := Vector2.ZERO     ## his head: radians to his left, and down
+var glad := 0.0              ## how pleased he is, 0 to 1
+var watching := false        ## Pip is close, and he has seen him
 var still := false           ## for pictures: he keeps the face he is given
+var _head := Node3D.new()    ## what sits on his head and has to go with it
 var _about: Dictionary
 var _to := Vector2.ZERO
 var _next_look := 4.0
 var _next_blink := 3.0
 var _blink := -1.0
 var _slow := 1.0
+var _turning := Vector2.ZERO ## how fast his head is going round
 var _tilt := 0.0             ## degrees the camera has been tipped up for him
 var _t := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -57,12 +66,18 @@ func build() -> void:
 	var files: Array = await host._apart(func() -> Array: return ["giant_base.png", "crag.glb", "giant.glb"].map(func(f: String) -> Resource: return load(FOLDER + f)))
 	skin.set_shader_parameter("paint_him", files[0])
 	skin.set_shader_parameter("big", _about["big"])
+	skin.set_shader_parameter("neck", NECK)
+	_head.position = _neck()
+	add_child(_head)
 	var crag := _stand(files[1], land, 0.0)
 	var him := _stand(files[2], skin, _about["foot"])
 	him.extra_cull_margin = 1.0
 	await host._breath()
 	await _tufts(_about["tufts"])
-	await _tufts(_about["on_him"])
+	var his := _about["on_him"] as Array
+	var on_head := func(q: Array) -> bool: return (float(q[1]) - float(_about["foot"]) + 0.25 * float(q[2])) / float(_about["big"]) > -0.57
+	await _tufts(his.filter(on_head), _head)
+	await _tufts(his.filter(func(q: Array) -> bool: return not on_head.call(q)))
 	_nest()
 	_scatter("res://assets/nature_kit/Mushroom_Common.gltf", _about["toadstools"])
 	_scatter("res://assets/nature_kit/Fern_1.gltf", _about["ferns"])
@@ -90,7 +105,7 @@ func _stand(file: PackedScene, paint: Material, up: float) -> MeshInstance3D:
 
 
 ## Long grass, in the same blades and wind as the rest of Tidesend's. Thinned far off: what stands out there is the ground's own colour.
-func _tufts(list: Array) -> void:
+func _tufts(list: Array, on: Node3D = self) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://scripts/grass_clump.gdshader")
 	m.set_shader_parameter("color_base", Color("56694a"))
@@ -116,7 +131,8 @@ func _tufts(list: Array) -> void:
 		mi.multimesh = mm
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = 125.0 * Quality.reach()
-		add_child(mi)
+		mi.position = -on.position if on != self else Vector3.ZERO
+		on.add_child(mi)
 
 
 ## One of the nature kit's plants, in many places: [x, y, z, size].
@@ -160,8 +176,8 @@ func _nest() -> void:
 	var nest := Node3D.new()
 	var at := _about["nest"] as Array
 	var out := Vector3(_about["nest_out"][0], 0.0, _about["nest_out"][2]).normalized()
-	nest.position = Vector3(at[0], at[1], at[2]) + out * 0.55
-	add_child(nest)
+	nest.position = Vector3(at[0], at[1], at[2]) + out * 0.55 - _head.position
+	_head.add_child(nest)
 	var build := SurfaceTool.new()
 	var twig := CylinderMesh.new()
 	twig.top_radius = 0.018
@@ -226,10 +242,15 @@ func _trees() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_heads_up(delta)
-	skin.set_shader_parameter("breath", 0.5 - 0.5 * cos(_t * TAU / BREATH))
+	var breath := 0.5 - 0.5 * cos(_t * TAU / BREATH)
+	skin.set_shader_parameter("breath", breath)
 	if not still:
 		_look_about(delta)
 		_lids(delta)
+	_head.position = _neck() + Vector3(0.0, 0.17, 0.05) * breath
+	_head.basis = Basis(Vector3.UP, turn.x) * Basis(Vector3.RIGHT, turn.y)
+	skin.set_shader_parameter("turn", turn)
+	skin.set_shader_parameter("glad", glad)
 	skin.set_shader_parameter("look", gaze)
 	skin.set_shader_parameter("shut", shut)
 
@@ -255,48 +276,69 @@ func _heads_up(delta: float) -> void:
 	host._pitch = clampf(host._pitch - deg_to_rad(_tilt - was), host._lowest(), deg_to_rad(65.0))
 
 
-## Mostly he gazes at nothing. Every so often he has a slow look to one side, or at Pip, if Pip is there to be looked at.
+## Left alone he gazes at nothing, with a slow look to one side every so often. When Pip is close his eyes find him first, his head comes round
+## after them, and then the smile arrives. It stays a while after Pip has gone.
 func _look_about(delta: float) -> void:
-	_next_look -= delta
-	if _next_look <= 0.0:
-		_next_look = _rng.randf_range(4.0, 8.0)
-		var pip := _pip_way()
-		if pip != Vector2.INF and _rng.randf() < 0.65:
-			_to = pip
-		elif _to.length() > 0.3:
-			_to = Vector2.ZERO
-		else:
-			_to = Vector2(_rng.randf_range(0.7, 1.0) * (1.0 if _rng.randf() < 0.5 else -1.0), _rng.randf_range(-0.3, 0.2))
-	gaze = gaze.lerp(_to, 1.0 - exp(-delta * 1.1))
+	var way := _pip_way()
+	var off := INF if way == Vector2.INF else Vector2(host.pip.position.x - position.x, host.pip.position.z - position.z).length()
+	watching = off < (LOSES if watching else CLOSE)
+	glad = move_toward(glad, 1.0 if watching else 0.0, delta / (2.5 if watching else 6.0))
+	var head := Vector2.ZERO
+	if watching:
+		head = Vector2(clampf(way.x * 0.7, -TURNS, TURNS), clampf(way.y * 0.5, 0.0, NODS))
+		# his eyes make up whatever his head hasn't done yet, so they stay on Pip while it comes round
+		_to = Vector2(clampf((way.x - turn.x) / 0.45, -1.0, 1.0), clampf((turn.y - way.y) / 0.5, -1.0, 0.6))
+		_next_look = 3.0
+	else:
+		_next_look -= delta
+		if _next_look <= 0.0:
+			_next_look = _rng.randf_range(4.0, 8.0)
+			if _to.length() > 0.3:
+				_to = Vector2.ZERO
+			else:
+				_to = Vector2(_rng.randf_range(0.7, 1.0) * (1.0 if _rng.randf() < 0.5 else -1.0), _rng.randf_range(-0.3, 0.2))
+	gaze = gaze.lerp(_to, 1.0 - exp(-delta * (3.0 if watching else 1.1)))
+	# he is the size of a church: his head gathers itself before it moves, and never hurries
+	_turning = _turning.lerp((head - turn) * 0.9, 1.0 - exp(-delta * 1.5))
+	turn += _turning * delta
 
 
-## Which way Pip is from his eyes, as far as they turn, or INF if he can't see him.
+## Which way Pip is from his eyes, in radians to his left and down, or INF if he can't see him.
 func _pip_way() -> Vector2:
 	if host.pip == null or not host.can_process():
 		return Vector2.INF
-	var to := transform.affine_inverse() * (host.pip.position as Vector3) - Vector3(0.0, _eye_height(), 6.0)
-	if to.length() > SEES or to.z < 1.0:
+	var to := transform.affine_inverse() * (host.pip.position as Vector3) - Vector3(0.0, _eye_height(), 3.0)
+	if to.z < 1.0:
 		return Vector2.INF
-	return Vector2(clampf(to.x / to.z * 1.1, -1.0, 1.0), clampf(to.y / to.length() * 1.6, -1.0, 0.6))
+	return Vector2(atan2(to.x, to.z), atan2(-to.y, Vector2(to.x, to.z).length()))
+
+
+func _neck() -> Vector3:
+	return NECK * float(_about["big"]) + Vector3(0.0, float(_about["foot"]), 0.0)
 
 
 func _eye_height() -> float:
 	return float(_about["foot"]) + 0.166 * float(_about["big"])
 
 
-## A blink is two seconds from start to end, and every third or so he very nearly drops off.
+## How far shut his eyes are between blinks: his lids follow his eyes down, and a smile softens them.
+func _at_rest() -> float:
+	return DOZY + maxf(0.0, -gaze.y) * 0.10 + glad * 0.08
+
+
+## A blink is two seconds from start to end, and every third or so he very nearly drops off, though not with Pip to look at.
 func _lids(delta: float) -> void:
 	if _blink < 0.0:
 		_next_blink -= delta
 		if _next_blink <= 0.0:
 			_blink = 0.0
-			_slow = 3.0 if _rng.randf() < 0.3 else 1.0
-		shut = DOZY + 0.05 * sin(_t * 0.4) + maxf(0.0, -gaze.y) * 0.12
+			_slow = 3.0 if _rng.randf() < 0.3 and not watching else 1.0
+		shut = _at_rest() + 0.05 * sin(_t * 0.4)
 		return
 	_blink += delta
 	var down := smoothstep(0.0, 0.6 * _slow, _blink)
 	var up := smoothstep(0.6 * _slow + 0.25 * _slow, (0.85 + 1.15) * _slow, _blink)
-	shut = lerpf(DOZY, 1.0, down * (1.0 - up))
+	shut = lerpf(_at_rest(), 1.0, down * (1.0 - up))
 	if up >= 1.0:
 		_blink = -1.0
 		_next_blink = _rng.randf_range(4.0, 9.0)
