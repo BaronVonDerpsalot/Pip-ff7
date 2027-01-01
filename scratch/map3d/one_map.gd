@@ -19,6 +19,8 @@ func _ready() -> void:
 	while game.get("here") == null or not bool((game.get("here") as Node).get("built")) or (id != "wild" and game.get("wild") == null):
 		await get_tree().process_frame
 	var town: Node3D = game.get("here")
+	while (game.get("others") as Dictionary).size() < 8 - (0 if id == "wild" else 1):   # the districts next door stand too
+		await get_tree().process_frame
 	if id == "wild":
 		town.call("put_pip", Vector2(1180, 560))
 	RenderingServer.render_loop_enabled = true
@@ -27,8 +29,7 @@ func _ready() -> void:
 	var hud := get_tree().get_first_node_in_group(WorldMapHud.GROUP) as TownMapHud
 	var map := WorldMapPanel.open(get_tree(), hud.data, hud.view.pip, hud.view.pip_dir, hud.view.trail)
 	for k in 2:
-		for i in 8:
-			await get_tree().process_frame
+		await get_tree().create_timer(0.6).timeout   # the zoom eases in
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg(dir.path_join("%s_%d.jpg" % [id, k]))
 		map._zoom_by(-3 if id == "divide" else 3)
