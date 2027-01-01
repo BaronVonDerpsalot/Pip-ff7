@@ -18,7 +18,8 @@ func _open() -> void:
 
 func _shut() -> void:
 	_game.queue_free()
-	GameState.clear_flag("symbol_sudoku_kept")
+	for flag: String in ["symbol_sudoku_kept", "symbol_sudoku_solved_0", "symbol_sudoku_solved_1", "symbol_sudoku_solved_2"]:
+		GameState.clear_flag(flag)
 	DirAccess.remove_absolute("user://pipdoku.cfg")
 	await frames(2)
 
@@ -63,3 +64,24 @@ func test_wrong_but_fits_is_flagged() -> void:
 	check((_game.call("_clashes") as Dictionary).is_empty(), "the right one clears it")
 	check(get_tree().root.find_children("*", "TouchControls", true, false).is_empty(), "no stick")
 	await _shut()
+
+
+func test_the_old_count_comes_over_once() -> void:
+	# Two Tadpoles solved in Pipdoku 2 before the count came over
+	var file := ConfigFile.new()
+	file.set_value("flags", "symbol_sudoku_solved_0", 2)
+	file.save("user://pipdoku.cfg")
+	var brought: int = _game_script().get_script_constant_map()["BROUGHT_OVER"][0]
+	for start in 2:
+		_game = (load(SCENE) as PackedScene).instantiate()
+		add_child(_game)
+		await frames(2)
+		check(_game.call("_solved", 0) == 2 + brought, "start %d: hers and the old ones" % (start + 1))
+		_game.queue_free()
+		await frames(2)
+		GameState.clear_flag("symbol_sudoku_solved_0")
+	DirAccess.remove_absolute("user://pipdoku.cfg")
+
+
+func _game_script() -> Script:
+	return load("res://scripts/pipdoku/pipdoku_app.gd")

@@ -120,13 +120,16 @@ func test_a_playlist_plays_in_order_and_round_again() -> void:
 	var b := "res://assets/music/lotis/track.json"
 	check(not music.play_list(["res://local_music/tracks/nothing/track.json"]), "a list with no track here says so")
 	check(music.play_list([a, b], 0.2) and music.track_path == a, "the first of the list comes first")
+	while music._requested != null:   # read on another thread: until then `track` is still the one before it
+		await frames(1)
 	await frames(3)
 	check(music.track_path == a, "it stays until its end")
 	for want: String in [b, a]:
 		# As if the track were all but over, without waiting three minutes for it.
 		music.track.loop_beats = 0.1
-		await frames(2)
-		while music._requested != null:   # it is being read on another thread
+		# Its end comes by the sound's own clock, which frames can outrun, and the next is read on another thread.
+		var give_up := Time.get_ticks_msec() + 5000
+		while (music.track_path != want or music._requested != null) and Time.get_ticks_msec() < give_up:
 			await frames(1)
 		check(music.track_path == want and not music.resting, "then %s, with no rest" % want.get_base_dir().get_file())
 	music.play_list([a, b], 0.2)

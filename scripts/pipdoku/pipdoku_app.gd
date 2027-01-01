@@ -17,6 +17,8 @@ const PAD_ACROSS := 5
 ## Seconds without a touch before Pip sits, then lies down.
 const SIT_AFTER := 20.0
 const LIE_AFTER := 45.0
+## Solved in Pipdoku 1, which was another app to the phone (Tadpole, Frog, Toad): added once to what this one has counted.
+const BROUGHT_OVER: Array[int] = [83, 0, 0]
 const NEW_ONE := "I scratched this %s one myself, and I know where everything goes. Stuck? Ask me!"
 const WRONG_BUT_FITS := [
 	"I know it fits. So did I, in a drainpipe. {n} is still wrong.",
@@ -37,6 +39,7 @@ var _scored := {}                # finished rows, columns, boxes and symbols alr
 var _muted := false
 var _backdrop: Texture2D
 var _numbers := false
+var _brought := false            # BROUGHT_OVER has been added
 var _daze: Node2D                # the swirls over his eyes and the question marks, above his picture
 var _eyes: Array[MeshInstance3D] = []
 var _dazed_for := 0.0
@@ -116,6 +119,13 @@ func _load() -> void:
 			GameState.set_flag(flag, file.get_value("flags", flag))
 		_muted = file.get_value("app", "muted", false)
 		_numbers = file.get_value("app", "numbers", false)
+		_brought = file.get_value("app", "brought_over", false)
+	if not _brought:
+		_brought = true
+		for level in BROUGHT_OVER.size():
+			if BROUGHT_OVER[level] > 0:
+				GameState.set_flag(SOLVED_FLAG + str(level), _solved(level) + BROUGHT_OVER[level])
+		_save()
 	AudioServer.set_bus_mute(0, _muted)
 
 
@@ -126,6 +136,7 @@ func _save() -> void:
 			file.set_value("flags", flag, GameState.get_flag(flag))
 	file.set_value("app", "muted", _muted)
 	file.set_value("app", "numbers", _numbers)
+	file.set_value("app", "brought_over", _brought)
 	file.save(SAVE)
 
 

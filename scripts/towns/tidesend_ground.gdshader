@@ -24,9 +24,17 @@ uniform vec3 sand_warm : source_color = vec3(0.85, 0.74, 0.55);
 uniform vec3 sand_wet : source_color = vec3(0.62, 0.52, 0.40);
 uniform vec3 shine : source_color = vec3(0.86, 0.86, 0.76);
 uniform vec3 tint_shade : source_color = vec3(0.62, 0.58, 0.78);
+uniform float tracks_on = 0.0;      // dents (TownTracks)
+uniform float glow_on = 0.0;        // the sea's light at night, and how much night there is
+uniform float stars = 0.0;
+uniform sampler2D wakes : filter_linear, repeat_disable;
+uniform vec3 wakes_at = vec3(0.0);
+uniform vec3 glow_blue : source_color = vec3(0.10, 0.62, 1.0);
 uniform float band_mid = 0.08;
 uniform float band_lit = 0.55;
 uniform float lamp_gain = 1.0;
+
+#include "res://scripts/towns/tracks.gdshaderinc"
 
 varying vec3 world;
 varying float up;
@@ -56,9 +64,27 @@ void vertex() {
 }
 
 void fragment() {
+	vec3 to_eye = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
+	// Where he has trodden the whole painting is looked up at the bottom of the dent, so that the sand goes down into it.
+	vec2 spot = world.xz;
+	float off = length(VERTEX);
+	float fine = tracks_on > 0.0 && UV.x < 0.0 ? track_fine(spot, off) : 0.0;
+	vec4 trod = fine > 0.0 ? track(spot) : vec4(0.0);
+	bool dented = trod.b > 0.004;
+	float dent_h = 0.0;
+	vec2 dent_slope = vec2(0.0);
+	float dent_sun = 1.0;
+	if (dented) {
+		spot = track_hit(spot, to_eye, fract(52.98 * fract(dot(FRAGCOORD.xy, vec2(0.0671, 0.00584)))));
+		trod = track(spot);
+		dent_h = track_height(spot);
+		const float NIB = 0.014;
+		dent_slope = vec2(track_height(spot + vec2(NIB, 0.0)) - track_height(spot - vec2(NIB, 0.0)), track_height(spot + vec2(0.0, NIB)) - track_height(spot - vec2(0.0, NIB))) / (2.0 * NIB);
+		dent_sun = track_sun(spot, dent_h);
+	}
 	float blot = texture(paint, world.xz * 0.019).r;
-	vec3 near = texture(paint, world.xz * 0.12).rgb;
-	float speck = texture(paint, world.xz * 0.31).b;
+	vec3 near = texture(paint, spot * 0.12).rgb;
+	float speck = texture(paint, spot * 0.31).b;
 	float brush = near.g;
 	float mix_up = blot * 0.65 + brush * 0.35;
 
@@ -80,7 +106,6 @@ void fragment() {
 	bank *= 1.0 - 0.13 * smoothstep(0.40, 0.48, line);
 	float wet = 1.0 - smoothstep(level + 0.05, level + 0.22, h);
 	bank *= 1.0 - 0.25 * wet;
-	vec3 to_eye = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	float grazing = pow(1.0 - clamp(to_eye.y, 0.0, 1.0), 3.0);
 	bank = mix(bank, shine, grazing * 0.45 * smoothstep(0.45, 0.7, blot) * (1.0 - smoothstep(0.1, 0.5, h)));   // pools left on the mud
 	c = mix(bank, c, smoothstep(high_tide + 0.30, high_tide + 0.42, h));
@@ -113,10 +138,43 @@ void fragment() {
 		c = mix(c, stone, smoothstep(-0.05, 0.08, in_gravel) * (1.0 - smoothstep(-0.2, 0.0, in_lane)));
 	}
 
+	vec3 lit = vec3(0.0);
+	float on_soft = 1.0 - smoothstep(-0.25, 0.0, in_lane);
+	if (tracks_on > 0.0 && on_soft > 0.0) {
+		float over = world.y - level;
+		if (fine < 1.0) {   // too far off for holes: darker spots, and a paler rim
+			vec4 t = track_far(world.xz) * (1.0 - fine);
+			c *= 1.0 - on_soft * 0.55 * clamp(t.r * 1.6, 0.0, 1.0);
+			c *= 1.0 + on_soft * 0.25 * t.g;
+		}
+		if (dented) {
+			float keep = on_soft * fine;
+			float deep = trod.r * keep;
+			// it is damper the further down you go, and trodden sand is darker than loose
+			vec3 under = mix(c * vec3(0.66, 0.59, 0.55), sand_wet * 0.74, 0.5 * (1.0 - smoothstep(0.1, 0.8, over)));
+			c = mix(c, under, smoothstep(0.0, 0.42, deep));
+			c *= mix(1.0, 1.10, trod.g * keep);
+			c *= mix(1.0, mix(0.55, 1.0, dent_sun), keep);
+			// the sea is not far down: it comes up in the heel first
+			float pool = smoothstep(0.004, -0.008, dent_h * keep + over - 0.045) * keep * smoothstep(0.02, 0.10, deep);
+			c = mix(c, mix(sand_wet * 0.62, shine, 0.25 + 0.5 * grazing), pool * 0.85);
+			dent_slope *= keep * (1.0 - pool) * smoothstep(0.10, 0.45, length(dent_slope));
+		}
+	}
+	if (glow_on * stars > 0.0) {
+		vec2 in_ = (world.xz - wakes_at.xy) / max(wakes_at.z, 0.01);
+		float g = wakes_at.z > 0.0 && in_ == clamp(in_, 0.0, 1.0) ? textureLod(wakes, in_, 0.0).g : 0.0;
+		float over = world.y - level;
+		lit = glow_blue * g * (0.35 + 1.5 * step(0.62, speck) * brush) * 2.0 * (1.0 - smoothstep(0.2, 0.5, over)) * glow_on * stars;
+	}
+	EMISSION = lit;
 	ALBEDO = c * mix(0.72, 1.0, smoothstep(0.35, 0.8, up));
 	ROUGHNESS = 1.0;
 	if (up > 0.6) {
 		NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.75));   // gentle slopes stay in one band of light
+		if (dented) {
+			NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(-dent_slope.x, 0.0, -dent_slope.y, 0.0)).xyz * 1.15);
+		}
 	}
 }
 

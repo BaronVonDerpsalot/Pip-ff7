@@ -10,7 +10,7 @@ Christine's copy.
 The card hides and shows with **U**, or by holding R3. In a game opened with **Review**, R3 works from the start.
 An item's page offers **Teleport** rows for places its lines name (`ReviewList.DIVIDE_PLACES`, Wickwater's squares), and
 **Make it happen now** for what would otherwise wait on chance (`"make": "rain"` or `"clock"`). Give a new item about
-something random a way to set it off.
+something random a way to set it off. `"light": "night"` in an item's `jump` makes it night in a Tidesend town, also where no story does.
 
 ## Spots, numbers and letters
 The list is grouped into **spots** (`ReviewList.STOPS`, an item's `"stop"`): things judged from about the same place.

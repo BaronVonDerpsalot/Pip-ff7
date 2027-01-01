@@ -1,0 +1,49 @@
+{
+	"no": 358,
+	"who": "me",
+	"stop": "strand",
+	"title": "Footprints in the sand",
+	"hint": "new: real dents, and the sea fills them",
+	"look": [
+		"Walk, jog and turn about on the dry sand, then on the darker damp sand near the water. Look back at your prints with the camera low. Do they look like real dents?",
+		"Stop at the water's edge and wait for the sea to take the last few. Is that a nice moment, or too slow?",
+		"Does the game still run smoothly here? If not, try the debug menu's Camera page with \"Prints in sand and mud\" off, and say whether that helps."
+	],
+	"card": "THE-454",
+	"added": "2027-01-01",
+	"order": 7,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand",
+		"at": [
+			204,
+			121
+		],
+		"heading": 0.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1
+				}
+			},
+			"strand": {
+				"heard": {
+					"st_arrive": 1,
+					"st_signs": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

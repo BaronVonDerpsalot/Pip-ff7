@@ -748,6 +748,12 @@ func _light(to: String) -> void:
 			d.call("turn", to)
 		if not dusks.is_empty():
 			return
+		var town: Node3D = get_tree().current_scene.get("here") if get_tree().current_scene != null else null
+		if i > 3 and town != null and town.get("built"):   # no story has made an evening here: it gets one for the look
+			var dusk := TownDusk.new(town)
+			town.add_child(dusk)
+			dusk.turn(to)
+			return
 		await get_tree().create_timer(0.5).timeout
 
 
