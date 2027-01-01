@@ -110,13 +110,30 @@ static func _jar_lamp() -> MeshInstance3D:
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
 		mi.material_override = part[2]
-		mi.position = Vector3(0.0, 2.25 + float(part[3]), -1.15)
+		mi.position = Vector3(0.6, 2.25 + float(part[3]), -1.15)
+		root.add_child(mi)
+	# a stick over his shoulder for it to hang from, and the cord
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.42, 0.29, 0.17)
+	wood.roughness = 1.0
+	for rod: Array in [[Vector3(1.05, 1.8, 1.0), Vector3(0.6, 3.6, -1.3), 0.1], [Vector3(0.6, 3.55, -1.15), Vector3(0.6, 3.1, -1.15), 0.035]]:
+		var from: Vector3 = rod[0]
+		var to: Vector3 = rod[1]
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = rod[2]
+		mesh.bottom_radius = rod[2]
+		mesh.height = from.distance_to(to)
+		mesh.radial_segments = 6
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = wood
+		mi.transform = Transform3D(Basis(Quaternion(Vector3.UP, (to - from).normalized())), (from + to) * 0.5)
 		root.add_child(mi)
 	var light := OmniLight3D.new()
 	light.light_color = lit.albedo_color
 	light.omni_range = 3.5
 	light.light_energy = 0.7
-	light.position = Vector3(0.0, 2.1, -1.3)
+	light.position = Vector3(0.6, 2.1, -1.3)
 	root.add_child(light)
 	return root
 
