@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: Pip looks at the camera with a slight smile",
 	"no": 314,
 	"ask": "tad",
 	"who": "me",
@@ -45,6 +46,5 @@
 		}
 	},
 	"rev": 2,
-	"hint": "a face zoom on the line",
-	"new": true
+	"hint": "a face zoom on the line"
 }

@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: finale needs to feel big; the carried jar floats and isn't explained",
 	"no": 337,
 	"who": "me",
 	"stop": "wilds",
@@ -19,6 +20,5 @@
 			606
 		],
 		"heading": -1.95
-	},
-	"new": true
+	}
 }
