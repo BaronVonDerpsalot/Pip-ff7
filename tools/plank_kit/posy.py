@@ -541,6 +541,56 @@ def ruff(seed=102, crook=1.0):
 
 
 
+# --- Miss Tuffet's, on the Strand (THE-449): made out of whatever the sea leaves ------------------------------------------------------------
+
+def fish_hat(seed=103, crook=1.0):
+    """A straw hat with a fish stood in it, nose to the sky. The fish comes off for weddings."""
+    k = Kit(seed, crook)
+    loft(k, [round_(4.2, 1.45, 20), round_(4.32, 1.02, 20), round_(4.85, 0.82, 20)], "mustard")
+    loft(k, [round_(4.2, 1.45, 20), round_(4.32, 1.02, 20)], "mustard", inside=True)
+    lid(k, 4.85, 0.82, "mustard", 20)
+    k.tube(round_(4.38, 1.03, 20) + round_(4.38, 1.03, 20)[:1], 0.08, "coral", sides=5, caps=False)
+    body = [G(0, 4.8, 0), G(0.04, 5.2, 0), G(0.08, 5.65, 0), G(0.02, 6.05, 0), G(-0.1, 6.35, 0)]
+    k.tube(body, [0.14, 0.36, 0.42, 0.28, 0.06], "teal", sides=10)
+    for s in (-1, 1):
+        k.poly([G(0, 4.98, 0), G(s * 0.62, 4.62 + 0.42, 0), G(s * 0.16, 4.86, 0)], "teal", thick=0.06, towards=G(0, 0, 1), edge="teal")
+        ball(k, G(0.02, 5.98, s * 0.25), 0.11, "cream", sides=8)
+        ball(k, G(0.02, 5.99, s * 0.33), 0.05, "ink", sides=6)
+    return k
+
+
+def sandcastle_hat(seed=104, crook=1.0):
+    """Somebody's sandcastle, still in the shape of the bucket, flag and all."""
+    k = Kit(seed, crook)
+    loft(k, [round_(4.18, 1.12, 20), round_(4.72, 0.98, 20)], "cork")
+    loft(k, [round_(4.18, 1.12, 20), round_(4.72, 0.98, 20)], "cork", inside=True)
+    lid(k, 4.72, 0.98, "cork", 20)
+    for i in range(6):
+        a = math.tau * i / 6
+        k.tube([G(math.sin(a) * 0.76, 4.7, math.cos(a) * 0.76), G(math.sin(a) * 0.76, 5.05, math.cos(a) * 0.76)], [0.2, 0.17], "cork", sides=8, cap="cork")
+    loft(k, [round_(4.72, 0.45, 12), round_(5.45, 0.38, 12)], "cork")
+    lid(k, 5.45, 0.38, "cork", 12)
+    k.tube([G(0, 5.4, 0), G(0, 6.35, 0)], 0.035, "brown", sides=5)
+    k.poly([G(0.02, 6.35, 0), G(0.68, 6.14, 0), G(0.02, 5.93, 0)], "red", thick=0.03, towards=G(0, 0, 1), edge="red")
+    return k
+
+
+def chair_hat(seed=105, crook=1.0):
+    """The chair the sea left on Monday. For somebody with a strong neck. His head is 4.8 at the top, so the seat sits above that
+    and its legs come down outside it."""
+    k = Kit(seed, crook)
+    seat = [G(-0.9, 4.85, 0.75), G(0.9, 4.85, 0.75), G(0.9, 4.85, -0.75), G(-0.9, 4.85, -0.75)]
+    k.poly(seat, "brown", thick=0.16, towards=G(0, 1, 0), edge="brown")
+    for x in (-0.8, 0.8):
+        k.beam(G(x, 4.85, 0.66), G(x * 1.35, 4.05, 0.72), 0.14, 0.14, "brown", face=G(0, 0, 1), segs=1)   # front legs
+        k.beam(G(x, 4.85, -0.66), G(x * 1.35, 4.05, -0.72), 0.14, 0.14, "brown", face=G(0, 0, 1), segs=1)
+        k.beam(G(x, 4.85, -0.66), G(x, 6.35, -0.82), 0.14, 0.14, "brown", face=G(0, 0, 1), segs=2)        # back posts
+    for y in (5.65, 6.2):
+        k.beam(G(-0.8, y, -0.76), G(0.8, y + k.j(0.04), -0.78), 0.24, 0.08, "tan", face=G(0, 0, 1), segs=1)
+    ball(k, G(0, 5.08, 0.05), 0.4, "coral", 0.45, sides=10)                                               # its cushion
+    return k
+
+
 POSY = {f.__name__: f for f in (toadstool_cap, paper_boat, bird_nest, flower_crown, lampshade, tin_crown, wellington, captain_cap,
-                               daisy_chain, sausages, life_ring, ruff, cart, tea_cosy, saucepan, duck_hat, magnificent_hat, bow_tie, ice_lolly, ice_cream, wet_fish, frying_pan,
+                               daisy_chain, sausages, life_ring, ruff, fish_hat, sandcastle_hat, chair_hat, cart, tea_cosy, saucepan, duck_hat, magnificent_hat, bow_tie, ice_lolly, ice_cream, wet_fish, frying_pan,
                                 wooden_sword, stop_sign, muffler, colander, coal_scuttle, nose_peg, swim_goggles, bonk_stall, outfit_stall)}

@@ -35,7 +35,7 @@ func active() -> bool:
 		return false
 	var cam := town.get("cam") as Camera3D
 	var folk := town.get("folk") as TownFolk   # no corner map over a scene that is framing itself
-	return not bool(town.get("asleep")) and not bool(town.get("held")) and cam != null and cam.current and not (folk != null and folk.cinematic)
+	return not bool(town.get("asleep")) and not bool(town.get("held")) and cam != null and cam.current and not (folk != null and folk.cinematic) and get_tree().get_first_node_in_group(ShopView.GROUP) == null
 
 
 func _process(delta: float) -> void:

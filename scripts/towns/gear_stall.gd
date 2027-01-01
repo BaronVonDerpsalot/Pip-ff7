@@ -1,7 +1,8 @@
 class_name GearStall
 extends Node3D
 ## A specialist shop in a town (THE-384, docs/recipes/gear.md): a stall with its keeper beside it and the things out on its counter. Who
-## keeps it and what is on the shelf is [shop.<id>] in lines/menu.cfg and `KEEPERS`; what they say is lines/gear.txt; the screen is ShopView.
+## keeps it and what is on the shelf is [shop.<id>] in lines/menu.cfg and `KEEPERS`; what they say is that shop's `lines`; the screen is ShopView.
+## A keeper with no `model` brings their own stand (Miss Tuffet's hat poles, on the Strand).
 
 const LINES := "res://lines/gear.txt"
 const FOLDER := "res://assets/houses/posy/"
@@ -12,9 +13,13 @@ const KEEPERS := {
 	"tuck": {"who": {"creature": "rabbit", "height": 1.1}, "model": "outfit_stall", "shelf": {
 		"muffler": [Vector3(-0.95, 0.93, 0.5), 0.2, 0.0], "colander": [Vector3(-0.3, 0.93, 0.5), 0.19, 0.2], "coal_scuttle": [Vector3(0.4, 0.93, 0.5), 0.18, -0.3],
 		"nose_peg": [Vector3(0.92, 0.93, 0.55), 0.22, 0.2], "swim_goggles": [Vector3(1.15, 0.93, 0.4), 0.2, -0.2]}},
+	"tuffet": {"model": "", "shelf": {
+		"fish_hat": [Vector3(-0.5, 1.03, 0.0), 0.2, 0.2], "sandcastle_hat": [Vector3(0.0, 1.03, 0.0), 0.2, 0.0], "chair_hat": [Vector3(0.5, 1.03, 0.0), 0.2, -0.3]}},
 }
 const BESIDE := Vector3(-1.95, 0, 0.35)      ## where the keeper stands
 const BUYER := Vector3(0.1, 0, 1.75)         ## where Pip stands to look along the shelf
+
+const EYE := -2.0        ## the camera's place along the stall: far enough over that the keeper stands clear of the list
 
 var id := ""
 var folk: TownFolk
@@ -35,7 +40,9 @@ func _init(of: String, for_folk: TownFolk, at: Vector2, face: Vector2) -> void:
 
 
 func _ready() -> void:
-	add_child(TadKit.make(KEEPERS[id]["model"], 0.012, FOLDER))
+	var own := String(KEEPERS[id]["model"]) != ""
+	if own:
+		add_child(TadKit.make(KEEPERS[id]["model"], 0.012, FOLDER))
 	var shelf: Dictionary = KEEPERS[id]["shelf"]
 	for item: String in shelf:
 		var s: Array = shelf[item]
@@ -56,6 +63,10 @@ func _ready() -> void:
 	board.modulate = Color("4a2c20")
 	board.position = Vector3(0, 2.36, 0.25)
 	UIStyle.paint_sign(board, "shop")
+	if not own:
+		board.position = Vector3(0, 1.9, 0)
+		board.outline_size = 12
+		board.outline_modulate = Color("efe2bd")
 	add_child(board)
 	stock_shelf()
 
@@ -89,7 +100,7 @@ func browse() -> bool:
 	pip.put(Vector3(at.x, folk.ground.stand(Vector2(at.x, at.z), pip.position.y), at.z))
 	var turn := rotation.y - 0.12
 	folk._pip.rotation.y = turn
-	folk.view = [transform * Vector3(-1.0, 1.55, 6.0), transform * Vector3(-1.0, 0.8, 1.2)] as Array[Vector3]
+	folk.view = [transform * Vector3(EYE, 1.55, 6.0), transform * Vector3(EYE, 0.8, 1.2)] as Array[Vector3]
 	folk.alone = true   # Firefly keeps from between him and the camera
 	view = ShopView.new(id)
 	var spin: Array[Tween] = [null]

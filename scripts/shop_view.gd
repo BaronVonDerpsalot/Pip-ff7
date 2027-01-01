@@ -9,6 +9,8 @@ signal looked(id: String)            ## at another thing on the shelf
 signal bought(id: String)
 
 const ROW := 70.0
+const GROUP := &"shop_view"       ## so a town's map and quest strip can stand down
+const TOWN_WORDS := &"town_words"  ## a town's key prompts and passing words: put away while a shelf is up
 const GUARD := 0.3                   ## seconds before a press counts, so that the one that opened it doesn't
 
 var who := ""
@@ -37,6 +39,8 @@ func _init(whose: String, for_nothing := false) -> void:
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
+	get_tree().set_group(TOWN_WORDS, "visible", false)
 	Inventory.ensure_started()
 	_build()
 	add_child(_nav)
@@ -51,6 +55,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	get_tree().set_group(TOWN_WORDS, "visible", true)
 	PipWear.trying = {}
 	_name_touch(false)
 

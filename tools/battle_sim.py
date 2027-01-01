@@ -90,6 +90,7 @@ class Foe:
 
 
 GEAR = S["gear"]
+SWING_HIT, SWING_REST = 0.85, 0.45   # Combat.SWING
 WORN = {}   # what Pip has on for this run: slot -> id (--gear)
 
 
@@ -283,7 +284,13 @@ def run_fight(group_ids, par, diff, tap, level):
                                 if x.hp <= 0: x.alive = False
                             tgt.swell = None if best["id"] == "squeak" else tgt.swell
                         else:
-                            if random.random() < 0.94:
+                            # Something in his hand gives the group blow too (Combat.SWING): used when it adds up to more.
+                            if gear("bonk", "bonk") and 1.0 + SWING_REST * (len(real) - 1) > 0.94 / SWING_HIT:
+                                if random.random() < SWING_HIT:
+                                    for x in real:
+                                        x.hp -= bonk(level, dm) * (1.0 if x is tgt else SWING_REST) * (0.5 if murky > 0 else 1.0) * (WEAK if "physical" in x.weak else 1.0)
+                                        if x.hp <= 0: x.alive = False
+                            elif random.random() < 0.94:
                                 tgt.hp -= bd
                                 if tgt.hp <= 0: tgt.alive = False
             # Firefly's turn
