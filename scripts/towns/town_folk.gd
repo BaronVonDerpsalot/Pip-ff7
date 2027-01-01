@@ -28,6 +28,7 @@ var work: TownWork                ## the strangers with jobs, once `set_to_work`
 var cinematic := false             ## a scene is framing its own shots: the corner map stays out of them
 var firefly_at := Vector3.INF        ## where a scene wants her to hover, instead of at his shoulder
 var talking := false
+var walking_him := false   ## a scene is walking Pip somewhere: he is not to be stood idle
 var away := false            ## race day: nobody is out
 var view: Array[Vector3] = []   ## where the camera stands and what it looks at, while somebody talks. Empty: it follows Pip
 var to_read: Array[Dictionary] = []   ## signs worth stopping at: {at, talk}

@@ -126,6 +126,14 @@ func _near() -> String:
 	if folk != null and _bench() != Vector3.INF:
 		return "bench"
 	var here := super()
+	if here == "ferry" and folk != null:
+		# somebody or something by a landing is still talked to or read: the press that meant them took him across the water
+		if not folk.words_near(pip.position).is_empty():
+			return "words"
+		if not folk.door_near(pip.position).is_empty():
+			return "door"
+		if not folk.near(pip.position).is_empty():
+			return "stranger"
 	if here in ["tide", "gate"] and folk != null:
 		if not folk.words_near(pip.position).is_empty():
 			return "words"
@@ -247,7 +255,7 @@ func _physics_process(delta: float) -> void:
 		super(delta)
 		return
 	if folk.talking or folk._farting:   # he stands still, and the water doesn't
-		if folk.talking and _gait != "pip_idle":
+		if folk.talking and not folk.walking_him and _gait != "pip_idle":
 			_gait = "pip_idle"
 			_anim.speed_scale = 1.0
 			_anim.play("pip_idle")
