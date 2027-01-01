@@ -87,6 +87,7 @@ Quota can end a session mid-step, so a handover is written as you go, not only a
 - After every batch of verdicts, pasted notes or in-game, tidy the list for next time without being asked: what wasn't reached stays in, what's being fixed waits off it (`recipes/review-call.md`, "Then tidy the list for next time").
 
 ### Reflect
+- Every merge that changes the game updates a recipe or says `Recipe: none (why)` (`CLAUDE.md`, "Commits"). That is separate from `/reflect`.
 - Run `/reflect` when a piece of work finishes only if it hit something new: a new tool, service or pipeline, a refusal or workaround, a redo, a correction from the user, or a gotcha not already in `docs/recipes/`. Skip it after clean recipe re-runs and report-only work.
 - Recipe gotchas and wins go straight in, and each is listed in the next summary so the user can veto it. Anything touching `DECISIONS.md` or `CLAUDE.md` needs his yes first.
 - Where several threads finish together, collect their gotchas in one place and write them once (`recipes/board-and-tools.md`, "collect reflects from several sessions").

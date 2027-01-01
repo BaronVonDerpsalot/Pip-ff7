@@ -40,6 +40,8 @@ Taken from the Boo levels in Mario at the user's suggestion: "Christine loves th
 - **The end.** Farted clean of the murk, they are the wood's old lamplighters, and terribly shy. They go back to lighting the way. One follows him home at a distance and hides whenever he looks round.
 - **New:** "looking" means the way Pip faces, not the camera, or the player can never see one move. Wickwater's shy statue (`scripts/shy_statue.gd`) is the nearest thing already built, but it goes by what is in view.
 
+**Notes on building it go in `docs/recipes/swamp-wood.md`,** not here: how it fits together, how to check it and what caught people out.
+
 **Built 2027-01-01 (THE-444), first playable pass, waiting for the user's verdict.** The one-clearing lamp test passed on its mechanic, and he asked for much more: towering trees walked through in a winding way, the lamps seen through the gaps, clearings, puzzles, fights on a touch, a wider fart gap, a quest or legendary item, and perhaps camps where Firefly rests.
 Now at about 400 by 570 in the wild's metres (`scripts/towns/swamp_wood.gd`; check it with `scratch/swamp_wood/check.tscn`): nine clearings, the stump (follow the swaying lamp three times), three posts to light, two camps, a chest off the way, and the old one at the far end. The prize is a jar lamp Pip wears on his back (agreed 2027-01-01).
 Claude's placeholders, for him to overrule: a touch is a fight and winning only lays the carrier out for 90 s; a tap of a fart reaches 3 m behind; the old one needs three big farts or three beatings; Talk sends Firefly ahead and calls her back, and she dims over 5 minutes until a camp rests her; the dusk, lamp light and mist are `wood_dusk`, `wood_lamps` and `wood_mist` in the effects switches.
