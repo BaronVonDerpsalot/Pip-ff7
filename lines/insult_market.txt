@@ -1,6 +1,6 @@
-# The Floating Market's insult game (THE-428, scripts/minigames/insult_market.gd). The boasts and the comebacks are in insult_bank.json.
-# The design and the user's verdicts: docs/plans/floating-market-insults.md. Pip's lines by stage, and most of what the stallholders say
-# when they win or lose, come from there and he hasn't judged them. {line} is the comeback being handed over.
+# The Floating Market's insult game (THE-428, scripts/minigames/insult_market.gd). What the stallholders say about themselves, the bits
+# the insults are built from and the lines Pip finishes on are in data/minigames/insult_bank.json. Design and the user's verdicts:
+# docs/plans/floating-market-insults.md. He hasn't judged most of what is in this file. {who} is whoever Pip is up against.
 
 == intro
 Pip: Hoiiiiiii! Lovely to meet you!
@@ -8,9 +8,40 @@ Dolores: "Lovely to meet you"? What have I ever done to YOU?
 Firefly: Pip. I think being nice is rude here.
 Dolores: An insult means you had a proper look at me. Nice means you didn't like what you saw, and I put the price up.
 Pip [worried]: Is this definitely allowed?
-Dolores: It's the custom. I say something about myself, and you ruin it. Try this one. "You came by boat? What, IN it?"
-Pip [surprised]: That's HORRIBLE!
-Dolores: I know. Keep it. They shout good ones across the water all day, so listen as you go by.
+Dolores: It's the custom. Stand there. I'll teach you in three, and then I've eels to see to.
+
+# --- The lesson, the only one there is: look, like, land. What he can pick is LESSON in insult_market.gd.
+== lesson_look
+Dolores: One. LOOK. I say something about myself, and that's where you aim. Ready?
+== lesson_look_smell
+Dolores: I never mentioned how I SMELL. I'm coming to that.
+== lesson_look_nice
+Dolores: That's manners, creeping back in. Again.
+== lesson_like
+Dolores: Two. LIKE. What do I look LIKE? Don't be kind, be accurate.
+== lesson_like_goose
+Dolores: Where does the GOOSE come into it? We're talking about my LOOKS.
+== lesson_like_nice
+Dolores: I've been called a lot of things, and nobody's ever been that cruel.
+== lesson_land
+Dolores: Three. LAND it. Give it an end that belongs to it, and then shut your mouth.
+== lesson_land_things
+Dolores: What things? You had me, and then you wandered off.
+== lesson_land_sorry
+Dolores: Take that back. Not the insult. The SORRY.
+== lesson_right
+(Nobody says anything. It goes on for ages.)
+Pip [surprised]: That's HORRIBLE! Where did that COME from?
+Dolores: Out of you. It's been in there a while, by the look of it.
+== lesson_done
+Dolores: Look, like, land. Nobody's giving you any more than that. You make up your own.
+Pip [worried]: What if there aren't any more in there?
+Dolores: Darling, I can HEAR them.
+
+# --- The first good one he makes without her.
+== own_first
+Firefly: Who told you that one?
+Pip [surprised]: Nobody! It was just IN there!
 
 # --- Round by round. win, lose and polite are said by whoever he is up against.
 
@@ -80,22 +111,28 @@ Griselda: I've had sharper words from a yoghurt.
 (Pip smiles, and breathes through his mouth.)
 Griselda: You're breathing through your mouth. That's the rudest thing you've done all day, and you did it by ACCIDENT.
 
-# --- Why a comeback didn't land. {who} is whoever he is up against.
+# --- What they make of a bad one. {thing} is the picture's, {doing} what they were talking about: "WALK". One line of each is picked.
 
-== miss_not_said
-{who}: True. But that isn't what I said.
-== miss_not_me
-{who}: That's a good one. It's somebody else's.
-== miss_spare
-{who}: That'd do for anybody.
-== miss_heard
-{who}: Heard it.
-== taught
-{who}: You haven't got one for that, have you? Here. "{line}" Keep it.
-== lose_tell
-{who}: You had it on you, too. "{line}"
-== win_gift
-{who}: Take this one, it's wasted on me. "{line}"
+== bad_look
+{who}: I was talking about how I {doing}. Were you listening?
+{who}: That's a different bit of me.
+== bad_like
+{who}: Hang on. Where does the {thing} come into it?
+{who}: What {thing}? I haven't got a {thing}.
+== bad_land
+{who}: You had me, and then you kept talking.
+{who}: Good start. Then the end fell off.
+{who}: I was nearly offended.
+== bad_all
+{who}: Are you all right, love?
+{who}: Was that an insult, or have you hurt yourself?
+{who}: I've forgotten what we were talking about. I think you have too.
+== worst_kept
+Firefly: I've written that one down, Pip. Not because it's good.
+== worst_back
+Firefly: I kept your worst one. "{line}"
+Pip [cheeky]: That was a GOOD one!
+Firefly: It was not.
 
 # --- Pip, by how many stalls he has beaten.
 
@@ -140,17 +177,14 @@ Pip [cheeky]: You laugh like someone's sat on a goose and decided to see it thro
 == mortlake_early
 (Everybody goes quiet. Dolores takes her hat off.)
 Firefly: Not yet, Pip. Beat more of the others first.
-== mortlake_missing
-Mortlake: Goodbye, little one.
-Firefly: You need more to throw at her, Pip. Go and listen by {stall}.
 == mortlake_start
 (Nobody knows what she sells. Nobody has ever got this far.)
-Firefly: She doesn't boast, she threatens. And there's nothing new for this one. You'll have to use what you've got.
-== mortlake_1
-(Nobody in the market breathes.)
+Firefly: She doesn't boast, she threatens. But it's the same as the others. Look, like, land.
 == mortlake_3
+(Nobody in the market breathes.)
+== mortlake_6
 (Dolores has to sit down. Several people move.)
-== mortlake_5
+== mortlake_9
 (Mortlake puts her other foot down. Somebody screams.)
 == mortlake_slip
 Mortlake: No.
