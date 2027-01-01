@@ -2,15 +2,14 @@
 	"no": 361,
 	"who": "me",
 	"stop": "wilds",
-	"title": "The giant in the cliff",
+	"title": "The giant wakes up",
 	"look": [
-		"Walk towards him from the road. Does he look like part of the hill, or stuck on?",
-		"Get right under his chin and look up. Is the join with the soil, the wool and the rock good close to?",
-		"Walk about in front of him, close to. Does he notice Pip, follow him round and look pleased to see him?",
-		"Go back to the road and watch. Do the slow blinks, the breathing and the looking about feel alive?",
-		"Is he big enough?"
+		"From the road, is there anything to see but a cliff? Would you walk past it?",
+		"Walk up to the cliff behind the big tree. Is his waking funny and friendly, and does it go on for the right time?",
+		"Does what falls off him look like rocks and moss coming off a face?",
+		"Do you wake him at the right distance?"
 	],
-	"hint": "a test of his face only: no climb, no arm and nothing to do there yet",
+	"hint": "walk up to the cliff from the road; he sleeps again each time you are sent here. No sound yet, and still a test of his face only",
 	"card": "THE-451",
 	"added": "2027-01-01",
 	"order": 1,
@@ -23,6 +22,6 @@
 		],
 		"heading": 2.29
 	},
-	"rev": 2,
+	"rev": 3,
 	"new": true
 }

@@ -1,13 +1,17 @@
 class_name Giant
 extends Node3D
 ## The sleeping giant of the Broken Hills (THE-451, docs/plans/tidesend-wilds.md, docs/recipes/giant.md): a test of whether he looks like part of
-## the land. His head and the collar of his jumper, and the crag he is buried in, which tools/giant/build.py makes round him. He breathes, blinks
-## slowly and gazes about. When Pip comes close he turns to him, smiles, and watches him wherever he goes. Stands in the wild (wilds.gd).
+## the land. His head and the collar of his jumper, and the crag he is buried in, which tools/giant/build.py makes round him. At first he is asleep,
+## drawn back into the rock with the cliff grown over his face (tools/giant/muck.py), and only breathes. Pip coming near wakes him: an eye, then the
+## other, then he shakes the muck off and puts his head out. From then on he blinks slowly and gazes about, and when Pip is close he turns to him,
+## smiles, and watches him wherever he goes. He is awake until the wild is next built. Stands in the wild (wilds.gd).
 ## Look at him: scratch/giant/look.tscn.
 
 const FOLDER := "res://assets/giant/"
 const CLOSE := 52.0          ## metres off at which he turns to Pip, smiles, and keeps watching him
 const LOSES := 62.0          ## and at which he lets him go again
+const STIRS := 42.0          ## and at which he first wakes, when Pip has him well in view
+const UP := 10.0              ## seconds from his first stirring until he is himself
 const NECK := Vector3(0.0, -0.50, -0.10)   ## what his head turns about, in his model's units
 const TURNS := 0.32          ## radians his head turns to either side; his eyes do the rest
 const NODS := 0.17           ## and tips down
@@ -27,9 +31,17 @@ var shut := DOZY
 var turn := Vector2.ZERO     ## his head: radians to his left, and down
 var glad := 0.0              ## how pleased he is, 0 to 1
 var watching := false        ## Pip is close, and he has seen him
+var woke := -1.0             ## seconds since he stirred; under 0 he is asleep under the muck, over UP it is all over
+var back := Vector3.ZERO     ## how far his head is drawn back into the rock
+var caked := 0.0             ## how much dirt is still on him
 var still := false           ## for pictures: he keeps the face he is given
 var _head := Node3D.new()    ## what sits on his head and has to go with it
 var _about: Dictionary
+var _muck := ShaderMaterial.new()
+var _dust := ShaderMaterial.new()
+var _dusty: MultiMeshInstance3D
+var _under := Vector3.ZERO   ## how far back his head is when he is asleep
+var _pieces: Array           ## of the muck: middle x, y, z, when it goes, where it lands x, y, z, what is left of it, how long it falls, its size
 var _to := Vector2.ZERO
 var _next_look := 4.0
 var _next_blink := 3.0
@@ -82,9 +94,114 @@ func build() -> void:
 	_scatter("res://assets/nature_kit/Mushroom_Common.gltf", _about["toadstools"])
 	_scatter("res://assets/nature_kit/Fern_1.gltf", _about["ferns"])
 	_trees()
+	await _bury()
 	await host._solid_bit_by_bit(crag)
 	await host._solid_bit_by_bit(him)
 	set_process(true)
+
+
+## The cliff over his face, and the dust that will come off it.
+func _bury() -> void:
+	var got: Array = await host._apart(func() -> Array:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOLDER + "muck.json"))
+		var open := func(part: String) -> PackedByteArray: return Marshalls.base64_to_raw(d[part][1]).decompress(int(d[part][0]), FileAccess.COMPRESSION_DEFLATE)
+		var all := []
+		all.resize(Mesh.ARRAY_MAX)
+		all[Mesh.ARRAY_VERTEX] = open.call("corners").to_vector3_array()
+		all[Mesh.ARRAY_NORMAL] = open.call("normals").to_vector3_array()
+		all[Mesh.ARRAY_COLOR] = open.call("colours").to_color_array()
+		all[Mesh.ARRAY_TEX_UV] = open.call("uvs").to_vector2_array()
+		all[Mesh.ARRAY_CUSTOM0] = open.call("first").to_float32_array()
+		all[Mesh.ARRAY_CUSTOM1] = open.call("second").to_float32_array()
+		return [d["back"], d["pieces"], all])
+	_under = Vector3(got[0][0], got[0][1], got[0][2])
+	_pieces = got[1]
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, got[2], [], {},
+			(Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+	_muck.shader = preload("res://scripts/towns/giant_muck.gdshader")
+	_muck.set_shader_parameter("paint", host.PAINT)
+	var mi := MeshInstance3D.new()
+	mi.name = "Muck"
+	mi.mesh = mesh
+	mi.material_override = _muck
+	mi.extra_cull_margin = 14.0
+	add_child(mi)
+	_dust.shader = preload("res://scripts/towns/giant_dust.gdshader")
+	_dust.set_shader_parameter("paint", host.PAINT)
+	var puffs := MultiMesh.new()
+	puffs.transform_format = MultiMesh.TRANSFORM_3D
+	puffs.use_custom_data = true
+	puffs.mesh = QuadMesh.new()
+	puffs.instance_count = _pieces.size() * 2
+	for i in _pieces.size():
+		var q: Array = _pieces[i]
+		var size: float = q[9]
+		puffs.set_instance_transform(i * 2, Transform3D(Basis.IDENTITY, Vector3(q[0], q[1], q[2] + 1.0)))
+		puffs.set_instance_custom_data(i * 2, Color(float(q[3]) - 0.1, size * 1.3, 1.5, _rng.randf()))
+		puffs.set_instance_transform(i * 2 + 1, Transform3D(Basis.IDENTITY, Vector3(q[4], float(q[5]) + 0.5, q[6])))
+		puffs.set_instance_custom_data(i * 2 + 1, Color(float(q[3]) + float(q[8]) - 0.05, 1.2 + size * 1.2, 2.2, _rng.randf()))
+	_dusty = MultiMeshInstance3D.new()
+	_dusty.multimesh = puffs
+	_dusty.material_override = _dust
+	_dusty.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_dusty.extra_cull_margin = 6.0
+	_dusty.visible = false
+	add_child(_dusty)
+	back = _under
+	caked = 1.0
+	shut = 1.0
+
+
+## He is awake already, for pictures.
+func be_awake() -> void:
+	woke = maxf(woke, UP)
+	back = Vector3.ZERO
+	caked = 0.0
+	shut = DOZY
+	_settled()
+
+
+## The stones that are still stones when they land stay there, and Pip has to go round them.
+func _settled() -> void:
+	_dusty.visible = false
+	var body := StaticBody3D.new()
+	add_child(body)
+	for q: Array in _pieces:
+		if float(q[7]) <= 0.0:
+			continue
+		var round_it := CollisionShape3D.new()
+		round_it.shape = SphereShape3D.new()
+		(round_it.shape as SphereShape3D).radius = float(q[9]) * float(q[7]) * 0.5
+		round_it.position = Vector3(q[4], q[5], q[6])
+		body.add_child(round_it)
+
+
+## His waking, by the second. The pieces over each eye, and when they go, are in tools/giant/muck.py (EYE_AT, FACE_AT, REST_AT).
+func _waking(delta: float) -> void:
+	var was := woke
+	woke += delta
+	if was < 0.9 or (was > 5.1 and was < 7.0):
+		Feel.rumble(&"tick")
+	_dusty.visible = true
+	# two eyes in a cliff, one uncovered before the other, and a blink; and when he is out he takes Pip in
+	var open := smoothstep(2.2, 3.0, woke) * 0.8 + smoothstep(6.7, 8.4, woke) * 0.2
+	var squeeze := smoothstep(3.5, 3.7, woke) * (1.0 - smoothstep(3.75, 4.05, woke)) + smoothstep(4.8, 5.3, woke) * (1.0 - smoothstep(6.5, 7.2, woke))      # screwed up tight for the shake
+	shut = lerpf(lerpf(1.0, _at_rest(), open), 1.0, squeeze)
+	var way := _pip_way()
+	if way != Vector2.INF and woke > 2.6:
+		gaze = gaze.lerp(Vector2(clampf((way.x - turn.x) / 0.45, -1.0, 1.0), clampf((turn.y - way.y) / 0.5, -1.0, 0.6)), 1.0 - exp(-delta * 2.5))
+	# out of the rock he comes, and shakes his head like a wet dog, if a wet dog were the size of a church
+	back = _under * (1.0 - smoothstep(4.7, 7.1, woke))
+	var shaking := smoothstep(5.1, 5.7, woke) * (1.0 - smoothstep(6.4, 7.8, woke))
+	turn = Vector2(0.30 * shaking * sin((woke - 5.1) * TAU / 1.05), 0.10 * smoothstep(4.7, 5.4, woke) * (1.0 - smoothstep(6.4, 7.8, woke)))
+	caked = 1.0 - smoothstep(4.4, 8.4, woke)
+	glad = smoothstep(8.2, UP, woke)
+	if woke >= UP:
+		watching = true
+		_turning = Vector2.ZERO
+		_next_blink = 1.5
+		_settled()
 
 
 ## Whether a spot on the map is his crag, whose sides nobody runs up.
@@ -245,14 +362,25 @@ func _process(delta: float) -> void:
 	var breath := 0.5 - 0.5 * cos(_t * TAU / BREATH)
 	skin.set_shader_parameter("breath", breath)
 	if not still:
-		_look_about(delta)
-		_lids(delta)
-	_head.position = _neck() + Vector3(0.0, 0.17, 0.05) * breath
+		if woke < 0.0:
+			if _pip_off() < STIRS and _pip_way() != Vector2.INF and not host.held:
+				woke = 0.0
+		elif woke < UP:
+			_waking(delta)
+		else:
+			_look_about(delta)
+			_lids(delta)
+	_head.position = _neck() + back + Vector3(0.0, 0.17, 0.05) * breath
 	_head.basis = Basis(Vector3.UP, turn.x) * Basis(Vector3.RIGHT, turn.y)
 	skin.set_shader_parameter("turn", turn)
 	skin.set_shader_parameter("glad", glad)
 	skin.set_shader_parameter("look", gaze)
 	skin.set_shader_parameter("shut", shut)
+	skin.set_shader_parameter("back", back)
+	skin.set_shader_parameter("caked", caked)
+	_muck.set_shader_parameter("woke", woke)
+	_muck.set_shader_parameter("breath", breath)
+	_dust.set_shader_parameter("woke", woke)
 
 
 ## He is far taller than Pip's camera looks. Walking towards him it tilts up by itself, as far as it can with Pip still in the picture, and
@@ -280,7 +408,7 @@ func _heads_up(delta: float) -> void:
 ## after them, and then the smile arrives. It stays a while after Pip has gone.
 func _look_about(delta: float) -> void:
 	var way := _pip_way()
-	var off := INF if way == Vector2.INF else Vector2(host.pip.position.x - position.x, host.pip.position.z - position.z).length()
+	var off := INF if way == Vector2.INF else _pip_off()
 	watching = off < (LOSES if watching else CLOSE)
 	glad = move_toward(glad, 1.0 if watching else 0.0, delta / (2.5 if watching else 6.0))
 	var head := Vector2.ZERO
@@ -301,6 +429,10 @@ func _look_about(delta: float) -> void:
 	# he is the size of a church: his head gathers itself before it moves, and never hurries
 	_turning = _turning.lerp((head - turn) * 0.9, 1.0 - exp(-delta * 1.5))
 	turn += _turning * delta
+
+
+func _pip_off() -> float:
+	return INF if host.pip == null else Vector2(host.pip.position.x - position.x, host.pip.position.z - position.z).length()
 
 
 ## Which way Pip is from his eyes, in radians to his left and down, or INF if he can't see him.
