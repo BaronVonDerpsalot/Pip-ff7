@@ -47,6 +47,7 @@ var _cam: Camera3D
 var _close := 0.0                    ## how far the camera has gone in on the seat
 var _want_close := 0.0
 var _face_in := 0.0                   ## how far the camera has gone in on Pip's face, 0 to 1
+var _to_camera := false   ## he says it straight down the lens
 var _want_face := 0.0
 var tad: Tad
 var _tap := 0.0                      ## seconds his mouth goes on
@@ -233,7 +234,8 @@ func _act_holding(text: String) -> void:
 	var holds := text.begins_with("(Pip holds it in") or text.begins_with("Pip, you've stopped") or text.begins_with("I can't do BOTH")
 	var crazy := text.begins_with("Crazy. Not STUPID")
 	_want_face = 1.0 if holds or crazy else 0.0
-	kart.pip.act = &"strain" if holds else &"cheeky" if crazy else &""
+	_to_camera = crazy
+	kart.pip.act = &"strain" if holds else &"wry" if crazy else &""
 	kart.pip.act_strain = 0.85 if holds else 0.0
 
 
@@ -308,7 +310,7 @@ func _process(delta: float) -> void:
 		var ahead := kart.pip.global_basis.z.normalized()
 		var side := kart.pip.global_basis.x.normalized()
 		# a touch to one side, and low in the frame's top half: the box has the bottom
-		var close := Transform3D(Basis.IDENTITY, face + ahead * 1.15 + side * 0.7 + Vector3(0.0, 0.32, 0.0)) \
+		var close := Transform3D(Basis.IDENTITY, face + ahead * (1.25 if _to_camera else 1.15) + side * (0.22 if _to_camera else 0.7) + Vector3(0.0, 0.62 if _to_camera else 0.32, 0.0)) \
 				.looking_at(face + Vector3(0.0, -0.13, 0.0), Vector3.UP)
 		_cam.transform = _cam.transform.interpolate_with(close, smoothstep(0.0, 1.0, _face_in))
 	_tap = maxf(_tap - delta, 0.0)

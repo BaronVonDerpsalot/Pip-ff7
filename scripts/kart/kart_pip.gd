@@ -67,6 +67,9 @@ func sit(delta: float, steer: float, body: KartBody) -> void:
 		_face.follows_talk = false
 		_skeleton.add_child(_face)
 	if _face != null:
+		_face.wander = act != &"wry"   # into the camera
+		if act == &"wry":
+			_face.gaze = Vector2.ZERO
 		_face.mood = act if act != &"" else &"strain" if body.winding else &"neutral"
 		_face.crossed = CROSS * (act_strain if act != &"" else strain)
 	shock = maxf(shock, strain)

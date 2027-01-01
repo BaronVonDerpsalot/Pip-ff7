@@ -1,5 +1,4 @@
 {
-	"parked": "waiting on a fix: Pip looks at the camera with a slight smile",
 	"no": 314,
 	"ask": "tad",
 	"who": "me",
@@ -7,7 +6,7 @@
 	"first": 15,
 	"title": "Crazy, not stupid",
 	"look": [
-		"Sit through the seat and the holding-it-in talk. Does the zoom on \"Crazy. Not STUPID.\" land it?"
+		"Sit through the holding-it-in talk. On \"Crazy. Not STUPID.\", does he look at you, and is the smile right?"
 	],
 	"card": "THE-364",
 	"added": "2026-12-31",
@@ -45,6 +44,7 @@
 			"kart": {}
 		}
 	},
-	"rev": 2,
-	"hint": "a face zoom on the line"
+	"rev": 3,
+	"hint": "fixed: he says it down the lens, with a slight smile",
+	"new": true
 }

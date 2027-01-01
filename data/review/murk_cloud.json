@@ -1,10 +1,10 @@
 {
-	"parked": "waiting on a fix: stuck sidestepping the Heron; portrait needs swirls",
 	"no": 273,
 	"who": "me",
 	"title": "Swirl eyes stay swirled",
 	"look": [
-		"Look at the Archduke and the Duchess before farting at them. Are the swirl eyes there from the start, and still there after?"
+		"Talk to the Archduke or the Duchess. Does the portrait in the box have the swirls?",
+		"Sidestep round by the toll counter. Do you get stuck anywhere?"
 	],
 	"card": "THE-362",
 	"added": "2026-12-31",
@@ -17,7 +17,8 @@
 			}
 		}
 	},
-	"rev": 4,
+	"rev": 5,
 	"order": 1,
-	"hint": "the swirls are there before the fart too"
+	"hint": "fixed: their portraits swirl too, and you no longer stick beside Mr Tolliver",
+	"new": true
 }

@@ -284,6 +284,10 @@ func _build_portrait() -> Control:
 	return frame
 
 
+## Who has swirl eyes just now, by the name they speak under: their picture is the one with swirls, if there is one.
+static var swirled := {}
+
+
 ## The picture for `speaker`, or null when it hasn't been painted yet. Several people can share a name (nine are called Visitor):
 ## then the number in the conversation's name says which, so wk_visitor_3_wake shows visitor_3.png.
 static func portrait_for(speaker: String, expression := "", conversation := "") -> Texture2D:
@@ -295,6 +299,8 @@ static func portrait_for(speaker: String, expression := "", conversation := "") 
 	var names: Array[String] = [base]
 	if expression != "":
 		names.push_front("%s_%s" % [base, expression])
+	if swirled.has(speaker):
+		names.push_front("%s_swirl" % base)
 	var after := conversation.get_slice("_%s_" % base, 1) if conversation.contains("_%s_" % base) else ""
 	if after.get_slice("_", 0).is_valid_int():
 		names.push_front("%s_%s" % [base, after.get_slice("_", 0)])

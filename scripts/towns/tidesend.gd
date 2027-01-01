@@ -466,6 +466,12 @@ func _cross(to_id: String) -> void:
 	_remember()
 
 
+## The F1 menu's time of day: one of TownDusk.LOOKS, or "" to follow the story again.
+func set_hour(look: String) -> void:
+	TownDusk.held = look
+	_keep_the_hour()
+
+
 ## Evening is the whole town's (TadDay.hour_now): whichever district he walks into has the light of the one he left. The scene that brings the
 ## evening turns its own district's light slowly, and the rest have it by the time he can see them.
 func _keep_the_hour() -> void:
