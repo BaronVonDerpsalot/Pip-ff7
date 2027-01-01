@@ -67,7 +67,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | strew rocks, boulders, gravel, shrubs or driftwood over a Tidesend district | `town-scatter.md` |
 | join two Tidesend districts, change what is remembered there, or add a district to the walk | `district-joins.md` |
 | move a Tidesend district or a road between them, change the wild country, or after changing any district's map | `one-map.md` |
-| build or plan anything in the wild country between Tidesend's districts | `../plans/tidesend-wilds.md` (what goes where, and the effects budget), `one-map.md` |
+| build or plan anything in the wild country between Tidesend's districts, or a wonder (a huge thing seen in passing) | `../plans/tidesend-wilds.md` (what goes where, and the effects budget), `one-map.md` |
 | dress a road between two Tidesend districts (trees, signs, things left about) | `road-dressing.md` |
 | put foes on a road between districts, or open a battle on top of a town | `road-fights.md` |
 | add or bin something somebody says in a fight | `road-fights.md`, "What they say" |
