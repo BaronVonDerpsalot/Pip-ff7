@@ -446,9 +446,8 @@ func _build_items() -> void:
 		row.set_meta("id", id)
 
 
-## The five rows: [name, "gear" or "seen", the slot or the place].
-const GEAR_ROWS := [["Bonks with", "gear", "bonk"], ["Clothes that count", "gear", "clothes"], ["Odd thing", "gear", "odd"],
-		["Seen on his head", "seen", "head"], ["Seen round his neck", "seen", "neck"]]
+## What he is seen with, a row each: [name, the place]. Numbers aren't chosen: the best he owns counts (Gear).
+const GEAR_ROWS := [["Bonks with", "hand"], ["Seen on his head", "head"], ["Seen round his neck", "neck"], ["Seen on his back", "back"]]
 
 
 func _build_gear() -> void:
@@ -456,24 +455,34 @@ func _build_gear() -> void:
 	var list := _window(Rect2(64, 242, 1312, 690))
 	var column := _column(list, 14)
 	for spec: Array in GEAR_ROWS:
-		var id := Gear.used(spec[2]) if spec[1] == "gear" else PipWear.on(spec[2])
-		var words := "Nothing" if id == "" else String(Inventory.item(id, "name", id))
-		if spec[1] == "seen" and id == "" and spec[2] == "head" and PipHat.worn():
-			words = String(Inventory.item(PipHat.ITEM, "name", "His hat"))
 		var have := _gear_choices(spec)
-		if have.size() > 1:
-			words = "%s  (%d/%d)" % [words, maxi(have.find(id), 0), have.size() - 1]
+		if spec[1] == "back" and have.size() < 2:
+			continue
+		var id := PipWear.chosen(spec[1])
+		var words := "Nothing" if id == "" else String(Inventory.item(id, "name", id))
+		if id == "" and spec[1] == "head" and PipHat.worn():
+			words = String(Inventory.item(PipHat.ITEM, "name", "His hat"))
+		var things := have.size() - (0 if spec[1] == "hand" else 1)
+		if things > 1 or (spec[1] != "hand" and things == 1):
+			words = "%s  (%d/%d)" % [words, have.find(id) + (1 if spec[1] == "hand" else 0), things]
 		var row := _pair(spec[0], words, 1100, "text")
 		_indent(column, row)
 		_rows.append(row)
 		_enabled.append(true)
 		row.set_meta("spec", spec)
 		row.set_meta("id", id)
+	var off := PackedStringArray()
+	for odd in Gear.owned("odd"):
+		off.append(String(Inventory.item(odd, "name", odd)))
+	if not off.is_empty():
+		column.add_child(UIStyle.label("Working for him: %s" % ", ".join(off), 30, "dim"))
 	var pip := _window(Rect2(1426, 242, 430, 0))
 	var c := _column(pip, 8)
 	c.add_child(UIStyle.label("Pip", 40, "name"))
 	# Him as he is in it all, turning from side to side (the user, 2027-01-01).
 	_gear_pip = PipLive3D.new()
+	PipWear.armed += 1   # what he bonks with is in his hand here too
+	_gear_pip.tree_exited.connect(func() -> void: PipWear.armed -= 1, CONNECT_ONE_SHOT)
 	c.add_child(_gear_pip)
 	_gear_pip.viewport.msaa_3d = Viewport.MSAA_4X
 	var picture := TextureRect.new()
@@ -486,21 +495,19 @@ func _build_gear() -> void:
 	c.add_child(_pair("Toughness", str(Gear.toughness()), 360))
 
 
-## Nothing ("") and then everything he has for that row, in the order it is numbered.
+## Nothing ("") and then everything he owns that goes there, in the file's order. Something in his hand is never nothing.
 func _gear_choices(spec: Array) -> Array[String]:
-	var choices: Array[String] = [""]
-	if spec[1] == "gear":
-		choices.append_array(Gear.owned(spec[2]))
-	else:
-		for id in Inventory.data().get_sections():
-			var item := id.trim_prefix("item.")
-			if id.begins_with("item.") and PipWear.place_of(item) == spec[2] and GameState.has_item(item):
-				choices.append(item)
+	var choices: Array[String] = []
+	if spec[1] != "hand":
+		choices.append("")
+	for id in Inventory.data().get_sections():
+		var item := id.trim_prefix("item.")
+		if id.begins_with("item.") and PipWear.place_of(item) == spec[1] and GameState.has_item(item):
+			choices.append(item)
 	return choices
 
 
-## On to the next thing he has for that row (or back, `step` -1), and nothing between the last and the first. Clothes he was also
-## seen in change with them; a hat he chose to be seen in instead stays where it is.
+## On to the next thing he owns for that row (or back, `step` -1). Only what is seen changes.
 func _change_gear(step := 1) -> void:
 	var spec: Array = _rows[_sel].get_meta("spec")
 	var now := String(_rows[_sel].get_meta("id"))
@@ -509,20 +516,10 @@ func _change_gear(step := 1) -> void:
 		_refused("Nothing else for that yet.")
 		return
 	var next := choices[wrapi(maxi(choices.find(now), 0) + step, 0, choices.size())]
-	if spec[1] == "seen":
-		if next == "":
-			PipWear.take_off(spec[2])
-		else:
-			PipWear.put_on(next)
+	if next == "":
+		PipWear.take_off(spec[1])
 	else:
-		if PipWear.place_of(now) != "" and PipWear.on(PipWear.place_of(now)) == now:
-			PipWear.take_off(PipWear.place_of(now))
-		if next == "":
-			Gear.stop(spec[2])
-		else:
-			Gear.use(next)
-			if PipWear.place_of(next) != "" and PipWear.on(PipWear.place_of(next)) == "":
-				PipWear.put_on(next)
+		PipWear.put_on(next)
 	var keep := _sel
 	_show(Page.GEAR)
 	_sel = keep
