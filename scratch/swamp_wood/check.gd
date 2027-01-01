@@ -39,6 +39,9 @@ func _frames(n: int) -> void:
 func _stand(p: Vector2, facing: Vector2) -> void:
 	wild.place_pip(wood.ground_at(p), atan2(facing.x, facing.y))
 	await _frames(3)
+	# the wood notices him in _process, which needn't run between physics ticks unless --fixed-fps is given
+	for i in 2:
+		await get_tree().process_frame
 
 
 func _face(way: Vector2) -> void:
