@@ -104,3 +104,4 @@ it has a collision shape (`_solid` in `grey_town.gd`). It costs about 0.02 ms a 
 
 - **Gotcha** (2026-12-30): two mud shapes that only just meet leave a line between them that counts as deep water, and Pip can't cross it. Overlap them by a few metres.
 - **Gotcha** (2026-12-30): the plan of the ground knows nothing of handrails, stairs or tenement floors. The trail asks the physics (`TownGuide.barred`); anything else that goes by `can_walk` alone will be wrong there.
+- **Gotcha** (2027-01-01): where two high shapes overlap or meet, each ramps down from its own edge, so a ditch he can't climb out of forms between them. Run the middle one under its neighbour. `scratch/stuck/probe.tscn -- --map=<id> --out=<dir>` walks a district with his real physics and lists spots he can't get back from (slow on the big ones; `--box=` narrows it).
