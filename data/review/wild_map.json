@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: districts don't blend: the ghoul forest is a rectangle, flat ground between",
 	"no": 341,
 	"who": "me",
 	"stop": "wilds",
@@ -12,7 +13,6 @@
 	],
 	"hint": "zooming right out now takes in 250 m round the district",
 	"rev": 1,
-	"new": true,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",

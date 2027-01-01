@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: a snap at the border: fog, light, stutter, minimap",
 	"no": 312,
 	"who": "me",
 	"stop": "wilds",
@@ -13,7 +14,6 @@
 	],
 	"hint": "districts now build in the background from much further off and stay standing; the jump is the one time everything starts from nothing, so The Divide takes about ten seconds to stand there",
 	"rev": 2,
-	"new": true,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "wild",

@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: hill-climb and sprint animations",
 	"no": 340,
 	"who": "me",
 	"stop": "wilds",
@@ -12,7 +13,6 @@
 	],
 	"hint": "full tilt is 7.4 m/s on a road, 6.5 on rough ground, and under 3 up the steepest bits; it was 6.9 everywhere",
 	"rev": 1,
-	"new": true,
 	"jump": {
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "wild",

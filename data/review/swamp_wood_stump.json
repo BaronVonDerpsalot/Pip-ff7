@@ -1,4 +1,5 @@
 {
+	"parked": "waiting on a fix: the stump puzzle isn't understandable",
 	"no": 334,
 	"who": "me",
 	"stop": "wilds",
@@ -18,6 +19,5 @@
 			668
 		],
 		"heading": -1.57
-	},
-	"new": true
+	}
 }
