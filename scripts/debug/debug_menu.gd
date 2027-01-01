@@ -475,6 +475,7 @@ func _game_rows() -> Array[Dictionary]:
 	rows.append(_jump("The Cypress Banks break-in, a grey test", "res://scenes/grey/cypress_break_in.tscn", false))
 	rows.append(_jump("The Cypress Banks heist, a grey test", "res://scenes/grey/cypress_heist.tscn", false))
 	rows.append(_jump("The Floating Market's insult game, a grey test", "res://scenes/grey/insult_market.tscn", false))
+	rows.append(_jump("Nebula pool: paint on Pip's feet, night and day", "res://scenes/grey/nebula_pool.tscn", false))
 	return rows
 
 
@@ -732,6 +733,10 @@ func _camera_rows() -> Array[Dictionary]:
 		rows.append(_toggle("Fluid fart cloud", "Pip's fart comes out as a swirling fluid cloud. Off goes back to the old green ball.",
 				func() -> bool: return FluidFartCloud.enabled,
 				func(v: bool) -> void: FluidFartCloud.enabled = v))
+	if get_tree().has_group(FluidFartCloud.FELT):
+		rows.append(_toggle("Farts bend light", "Hot air wavers over the cloud and a wave rolls out from it. Never on Low.",
+				func() -> bool: return FartRipple.enabled,
+				func(v: bool) -> void: FartRipple.enabled = v))
 	var cam := _first_of("Camera3D") as Camera3D
 	if cam == null or scene is Screen:   # a painted screen's only Camera3D draws Pip into the painting
 		return rows

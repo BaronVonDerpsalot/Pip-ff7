@@ -14,6 +14,8 @@ without that you could hardly see the grass move from the game's camera. In the 
 - **Not done:** the short grass right beside the Prologue's paths uses the kit's plain material, so it stays put, as do the
   meadow lumps.
 
+- **Tidesend's** grass (`TownGrass`) does its own telling, and a fart there lays down a ring, not a fan: `fart-effects.md`.
+
 ## Check it
 - `tools/grass_probe/bench.tscn`: the grass alone (`--reeds` for the reeds), twelve pictures on one sheet in seconds. For tuning.
 - `tools/grass_probe/marsh.tscn`: the marsh's reeds before, during and after a fart.

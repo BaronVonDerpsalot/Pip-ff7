@@ -12,7 +12,7 @@ Tidesend has no rain, so they simply lie there. Wickwater's one shower (`rain-sh
 - **Ordinary ones:** one draw for all of them. The town isn't drawn again: the shader walks a ray through the picture and depth already on screen, at most 22 steps and 5 to settle, and only on the water's own pixels.
 - **The late one:** a copy of Pip in an empty world, drawn at half the window's size. 8 draws and 5,700 triangles, against 130 draws and 409,000 for the town in the same view. Only within 7 m and while it is in the picture.
 - **Script:** 0.035 ms a frame beside the late one, measured in the cloud.
-- **Graphics time on the user's laptop: not measured.** Review items 349 and 350 carry the frame rate.
+- **Graphics time on the user's laptop: not measured.** Review items 354 and 355 carry the frame rate.
 
 ## Gotchas
 - 2027-01-01: what isn't on the screen can't be in an ordinary puddle. A roof that is cut off by the top of the picture fades into sky.

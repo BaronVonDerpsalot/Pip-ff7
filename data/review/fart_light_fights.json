@@ -1,0 +1,25 @@
+{
+	"no": 352,
+	"who": "me",
+	"ask": "fights",
+	"stop": "road",
+	"title": "Farts bend the light in fights too",
+	"look": [
+		"Use a few farts on the road's foes. Does the bent air add to the hit, or get in the way of seeing it?"
+	],
+	"hint": "the same ripple as in town, sized by the fart",
+	"pr": 1103,
+	"card": "THE-457",
+	"added": "2027-01-01",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			56,
+			38
+		],
+		"heading": 1.91
+	},
+	"new": true
+}

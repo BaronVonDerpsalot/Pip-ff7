@@ -27,6 +27,7 @@ jar lanterns, tide marks and still tea-brown water. Everything below comes out o
 | `town_fall.gd` (`TownFall`) | A waterfall's body, foam, rings, drops and mist, all by the clock |
 | `festival_stalls.gd` (`FestivalStalls`) | A festival day's stalls and flags. `TownCrowd.gather` puts the customers round each (`busy_town_test.gd`) |
 | `town_effects.gd` (`TownEffects`) | Four light effects, each with a switch in the debug menu: ripples (ponds and cave), bright edge (Pip, villagers), sun through leaves and cloth, shafts (`town_shafts.gd`) |
+| `firefly_light.gd` (`FireflyLight`) | Firefly as a real lamp: one light with shadows, and beams in the mist. Give it every upright thing (`trunk`), call `shine` each frame, and set `Firefly3D.lamp` to what is left of her small light. The Swamp Wood has the only one |
 | `town_washing.gd` (`TownWashing`) | Washing that gives: a cloth Pip can reach rides up over him, slides off and swings; a fart blows it. Only cloths on the move cost anything |
 | `plank_houses.gdshader` | The houses, with a stain below `tide_mark`, and `wash` to dull or tint a model |
 
@@ -51,6 +52,8 @@ While a cloth lies on Pip the wind in it is turned down (`CALM`): a gust pushes 
 how a shared shader (`pip_toon.gdshader`) can have one without the earlier areas changing.
 
 ## Gotchas
+- **Beams without volumetric fog** (THE-452): in a wood everything that blocks a light is upright, so how far it reaches in each of 256 directions is a strip one pixel high, worked out on the processor in well under 0.1 ms. `firefly_beams.gdshader` looks it up at each step. It only works for a light among upright things.
+- **A shader that thins a tree out in front of the camera must not do it in the shadow pass** (`!IN_SHADOW_PASS`), or a lamp's shadows of it have holes.
 - **Tidesend's towns call `Quality.fit`, never `Quality.register`.** `fit` lets Picture quality turn down resolution, edge smoothing, sun shadows and glow, and `unfit` hands the viewport on as it was found. `register` would also put Wickwater's saved look (`LookSaved`) on the town. Level of detail and the far plane are left alone on purpose: they make trees and houses pop. On Max everything is as the town was built, so a slow phone only gains from a lower setting. `GreyTown` adds its own tilt-shift blur (`_blurred()` says when: not in races, games or framed talks). A probe's `Quality.set_tier` is saved, so the next run starts on it.
 - **A town opened by itself (a test from the debug menu or review list) can't be saved**, so `GameMenu` asks the scene's `opens_menu()` as well as for a save spot. A new kind of test place needs one, or its menu won't open.
 - **Look at a kit model's `far` mesh before trusting it.** Thinning it out can drop a whole part: the three cypresses had no trunk beyond 45 m, so `PlankHouses` uses their near mesh at every distance. `scratch/divide_richer/views.tscn -- --only=swap` shows each tree near and far.

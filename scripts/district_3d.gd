@@ -230,6 +230,7 @@ func _ready() -> void:
 	_build_static_ground()
 	_build_pip(start)
 	add_child(pip_sounds)
+	_fart_cloud.bends_light = false   # this is the old game, which stays as it is
 	add_child(_fart_cloud)
 	_town_fart = TownFart.give(self)
 	if not back.is_empty() and back["position"] is Vector3:

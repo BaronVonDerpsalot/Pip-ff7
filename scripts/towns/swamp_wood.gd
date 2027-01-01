@@ -81,6 +81,7 @@ var _hands: Array[Node3D] = []
 var _roamers: Array[Dictionary] = []
 var _lights: Array[OmniLight3D] = []
 var _her_light := OmniLight3D.new()
+var her_lamp := FireflyLight.new()   ## her real light: shadows and beams
 var _her_ring: MeshInstance3D
 var _paints: Array[ShaderMaterial] = []
 var _mist: Array[Node3D] = []
@@ -121,6 +122,7 @@ func _ready() -> void:
 	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_black)
+	add_child(her_lamp)
 	_survey()
 	_wall()
 	_plant()
@@ -316,6 +318,7 @@ func _plant() -> void:
 			var foot := ground_at(p) + Vector3.DOWN * 0.3
 			var lean := Basis(Vector3.UP, _rng.randf() * TAU).rotated(Vector3.FORWARD, _rng.randf_range(-0.07, 0.07))
 			trunks.append(Transform3D(lean.scaled(Vector3(girth, tall, girth)), foot + Vector3.UP * tall * 0.5))
+			her_lamp.trunk(p, 0.52 * girth)
 			roots.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * girth), foot + Vector3.UP * 0.6 * girth))
 			if by > -6.0:   # boughs only where they can be seen from the ways
 				for i in _rng.randi_range(0, 2):
@@ -561,7 +564,6 @@ func _lamps() -> void:
 		l.light_color = LampCarrier.FLAME
 		l.omni_range = 10.0
 		l.light_energy = 2.0
-		l.shadow_enabled = i == 0
 		l.visible = false
 		add_child(l)
 		_lights.append(l)
@@ -622,6 +624,9 @@ func _leave() -> void:
 	sent = Vector2.INF
 	_her_light.visible = false
 	_her_ring.visible = false
+	her_lamp.rest()
+	if host.firefly != null:
+		host.firefly.lamp = 1.0
 
 
 func _arrive() -> void:
@@ -690,8 +695,20 @@ func _process(delta: float) -> void:
 	for card in _mist:
 		card.visible = TownEffects.on["wood_mist"]
 	_light_nearest()
+	_her_lamp_tick(delta)
 	_stump_tick()
 	_prize_tick()
+
+
+## Her real light goes wherever she really is, so the shadows swing as she flies, and comes up as the day goes out.
+func _her_lamp_tick(delta: float) -> void:
+	var her: Firefly3D = host.firefly
+	if her == null:
+		return
+	var dark := _dark if TownEffects.on["wood_firefly"] and her.visible else 0.0
+	var at := to_local(her.global_position)
+	her_lamp.shine(at, host.ground.height(Vector2(at.x, at.z)), strength, dark, delta)
+	her.lamp = 1.0 - dark
 
 
 func _light_nearest() -> void:
@@ -704,6 +721,7 @@ func _light_nearest() -> void:
 	flames.sort_custom(func(a: LampCarrier, b: LampCarrier) -> bool: return a.at.distance_squared_to(pip) < b.at.distance_squared_to(pip))
 	for i in _lights.size():
 		_lights[i].visible = TownEffects.on["wood_lamps"] and i < flames.size()
+		_lights[i].shadow_enabled = i == 0 and not TownEffects.on["wood_firefly"]   # one light with shadows at a time, and she has it
 		if i < flames.size():
 			var c := flames[i] as LampCarrier
 			_lights[i].global_position = c.flame_at.global_position + Vector3.UP * 0.2
@@ -731,9 +749,9 @@ func _her_tick(delta: float) -> void:
 		sent = Vector2.INF
 		host.say("She comes back." if strength > 0.0 else "Firefly is nearly out. She needs a rest.")
 	if host.firefly != null:
-		host.firefly.glow = lerpf(FireflyFollower.GLOW_REST * 0.2, FireflyFollower.GLOW_FLARE if sent != Vector2.INF else FireflyFollower.GLOW_REST, strength)
+		host.firefly.glow = lerpf(FireflyFollower.GLOW_REST * 0.2, FireflyFollower.GLOW_FLARE if sent != Vector2.INF else FireflyFollower.GLOW_REST, strength) * her_lamp.beat + her_lamp.flare
 	var out := sent != Vector2.INF
-	_her_light.visible = out
+	_her_light.visible = out and not TownEffects.on["wood_firefly"]
 	_her_ring.visible = out
 	if out:
 		_her_light.position = ground_at(sent) + Vector3.UP * 1.8
@@ -855,7 +873,7 @@ func _touched(c: LampCarrier) -> void:
 	Feel.rumble(&"fart", 1.0)
 	var result := "won"
 	if not quick:
-		var gone: Array = [host.pip, c]
+		var gone: Array = [host.pip, c, her_lamp]   # the game is paused in a fight, and her light would hang there over it
 		if host.firefly != null:
 			gone.append(host.firefly)
 		var stand := func(at: Vector2) -> float: return host.ground.stand(at)
@@ -1001,8 +1019,9 @@ func hit(size: float) -> void:
 	var pip := _pip()
 	var ahead := _ahead()
 	var her := sent if sent != Vector2.INF else pip
-	if her.distance_to(pip) < 3.0 and strength < 1.0:
+	if her.distance_to(pip) < 3.0:
 		strength = minf(1.0, strength + 0.15 * size)
+		her_lamp.ate()
 	if GameState.get_flag("wood_free"):
 		return
 	for c in carriers:

@@ -8,8 +8,18 @@ uniform vec3 stir = vec3(0.0, 0.0, -1.0);  // x, z and radius
 uniform vec4 stir_steps[STIR_STEPS];       // where he is and has been: x, z, how hard it still pushes, radius
 uniform int stir_step_count = 0;
 uniform vec4 stir_blasts[STIR_BLASTS];     // x, z, age in seconds, power
-uniform vec4 stir_ways[STIR_BLASTS];       // the way each blows (x, z), then its reach and how long the grass stays down
+uniform vec4 stir_ways[STIR_BLASTS];       // the way each blows (x, z; 0, 0 for a ring all round), its reach, how long the grass stays down
 uniform int stir_blast_count = 0;
+
+// A ring's grass: flat as the front goes over, then up again in its own time. It gets half way, thinks about it, stands, and shakes itself.
+// x is how flat it is, 1 to 0, and y the shake.
+vec2 stir_sulk(vec2 root, float t, float still) {
+	float own = fract(sin(dot(root, vec2(12.9898, 78.233))) * 43758.5453);
+	float up = max(t - still - 0.9 * own, 0.0);
+	float risen = 0.45 * smoothstep(0.0, 0.8, up) + 0.55 * smoothstep(1.3, 2.5, up);
+	float shake = smoothstep(2.3, 2.5, up) * (1.0 - smoothstep(2.6, 3.1, up));
+	return vec2(smoothstep(0.0, 0.16, t) * (1.0 - risen), 0.22 * shake * sin(up * 30.0));
+}
 
 // How a plant rooted at `root` leans: the way it goes (x, z), as long as the lean in radians, and how blown it is, 0 to 1.
 vec3 stir_lean(vec2 root) {
@@ -31,13 +41,19 @@ vec3 stir_lean(vec2 root) {
 		float d = length(from);
 		vec2 out_ = from / max(d, 0.05);
 		// a wide fan behind him, and a small ring all round
-		float reach = way.z * mix(0.2, 1.0, smoothstep(0.1, 0.8, dot(out_, way.xy)));
+		bool ring = dot(way.xy, way.xy) < 0.25;
+		float reach = ring ? way.z : way.z * mix(0.2, 1.0, smoothstep(0.1, 0.8, dot(out_, way.xy)));
 		float hard = b.w * (1.0 - smoothstep(0.6, 1.0, d / reach));
 		float t = b.z - d / 14.0;              // the front rolls out at 14 m a second
 		float up = max(t - way.w - 0.5 * (1.0 - d / way.z), 0.0);   // the far end stands up first
 		float down = smoothstep(0.0, 0.16, t) * exp(-3.2 * up) * cos(5.5 * up);   // and it springs past upright on its way
 		float shiver = 0.10 * sin(b.z * 34.0 + root.x * 5.0 + root.y * 3.0) * exp(-2.5 * max(t, 0.0)) * step(0.0, t);
-		push += normalize(mix(out_, way.xy, 0.45) + vec2(0.0001)) * hard * (1.38 * down + shiver);
+		if (ring) {
+			vec2 sulk = stir_sulk(root, t, way.w + 0.6 * (1.0 - d / way.z));
+			down = sulk.x;
+			shiver = shiver * sulk.x + sulk.y;
+		}
+		push += normalize(ring ? out_ + vec2(0.0001) : mix(out_, way.xy, 0.45) + vec2(0.0001)) * hard * (1.38 * down + shiver);
 		blown = max(blown, clamp(hard * down, 0.0, 1.0));
 	}
 	push *= min(1.0, 1.38 / max(length(push), 0.001));

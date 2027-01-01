@@ -1,5 +1,5 @@
 {
-	"no": 349,
+	"no": 354,
 	"who": "me",
 	"stop": "divide_town",
 	"ask": "divide",
@@ -18,10 +18,10 @@
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",
 		"at": [
-			63,
-			188
+			57.5,
+			160.5
 		],
-		"heading": 3.0,
+		"heading": -2.6,
 		"needs": [
 			"day_after"
 		],
