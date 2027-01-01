@@ -80,32 +80,16 @@ func _look() -> void:
 
 ## What he is seen with while he looks at it.
 static func _on_him(id: String) -> Dictionary:
-	if Gear.slot_of(id) == "bonk":
-		return {"hand": id}
 	return {PipWear.place_of(id): id} if Shop.to_wear(id) else {}
 
 
 ## Talk: pays for it, or takes it for nothing, or puts on what is his or takes it off again.
 func pick() -> void:
 	var id := stock[at]
-	var slot := Gear.slot_of(id)
-	if slot != "" and Shop.has_all(id):   # his already: uses it, or stops
-		PipWear.trying = {}
-		if Gear.used(slot) == id:
-			Gear.stop(slot)
-			if Shop.to_wear(id) and PipWear.on(PipWear.place_of(id)) == id:
-				PipWear.take_off(PipWear.place_of(id))
-		else:
-			Gear.use(id)
-			if Shop.to_wear(id):
-				PipWear.put_on(id)
-		Feel.rumble(&"tick")
-		_tell()
-		return
 	if Shop.to_wear(id) and Shop.has_all(id) and not gift:
 		var where := PipWear.place_of(id)
 		PipWear.trying = {}
-		if PipWear.on(where) == id:
+		if where != "hand" and PipWear.on(where) == id:
 			PipWear.take_off(where)
 		else:
 			PipWear.put_on(id)
@@ -129,7 +113,7 @@ func pick() -> void:
 				_say(who + "_short")
 		"have":
 			_sound("res://assets/audio/rooms/knock.ogg")
-			_said.text = "Pip can't carry any more of those."
+			_said.text = "Pip's got one of those." if Gear.slot_of(id) != "" else "Pip can't carry any more of those."
 	_tell()
 
 
@@ -176,10 +160,10 @@ func _tell() -> void:
 		var words := str(Shop.price(id))
 		if gift:
 			words = "" if out_of_reach else "free"
-		elif Gear.slot_of(id) != "" and Shop.has_all(id):
-			words = "using" if Gear.used(Gear.slot_of(id)) == id else "yours"
 		elif Shop.to_wear(id) and Shop.has_all(id):
-			words = "on" if String(GameState.get_flag(PipWear.FLAG + PipWear.place_of(id), "")) == id else "yours"
+			words = "on" if _chosen(id) else "yours"
+		elif Gear.slot_of(id) != "" and Shop.has_all(id):
+			words = "yours"
 		elif GameState.item_count(id) > 0:
 			words = "(you've got %d)   %s" % [GameState.item_count(id), words]
 		_prices[i].text = words
@@ -206,7 +190,7 @@ func _tell_change(id: String) -> void:
 	elif slot == "clothes":
 		what = "Toughness"
 		now = Gear.toughness()
-		then = int(Gear.numbers(id).get("tough", 0))
+		then = maxi(now, int(Gear.numbers(id).get("tough", 0)))
 	var colour := "dim"
 	if what == "":
 		_change.text = ""
@@ -218,15 +202,22 @@ func _tell_change(id: String) -> void:
 	_change.add_theme_color_override("font_color", UIStyle.colour(colour) if colour == "dim" else Color(0.62, 0.95, 0.5) if colour == "go" else Color(1.0, 0.55, 0.45))
 
 
+## Whether that is what he has chosen to be seen with, whatever he is trying on over it.
+static func _chosen(id: String) -> bool:
+	var where := PipWear.place_of(id)
+	if where == "hand":
+		return Gear.held() == id
+	return String(GameState.get_flag(PipWear.FLAG + where, "")) == id
+
+
 func _yes_word() -> String:
 	var id := stock[at]
 	if gift:
 		return "Take it"
-	var slot := Gear.slot_of(id)
-	if slot != "" and Shop.has_all(id):
-		return "Stop using it" if Gear.used(slot) == id else "Use it"
 	if Shop.to_wear(id) and Shop.has_all(id):
-		return "Take it off" if PipWear.on(PipWear.place_of(id)) == id and PipWear.trying.is_empty() else "Put it on"
+		if PipWear.place_of(id) == "hand":
+			return "Hold it"
+		return "Take it off" if _chosen(id) else "Put it on"
 	return "Buy it"
 
 

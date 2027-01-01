@@ -1,0 +1,44 @@
+{
+	"no": 370,
+	"who": "me",
+	"stop": "road",
+	"title": "Bonk is what the thing in his hand does",
+	"look": [
+		"Start a fight on the road east. The first command should say Slap, Bong or Slash, and the second 'Big' of the same.",
+		"Does the swing at one foe feel like it matches?"
+	],
+	"card": "THE-414",
+	"added": "2027-01-01",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand_road",
+		"at": [
+			56,
+			38
+		],
+		"flags": {
+			"firefly_joined": true
+		},
+		"pebbles": 600,
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1
+				}
+			}
+		},
+		"told": true,
+		"items": [
+			"frying_pan"
+		]
+	},
+	"new": true
+}

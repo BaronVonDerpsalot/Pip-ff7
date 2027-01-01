@@ -660,7 +660,7 @@ func _firefly_go(act: Callable) -> void:
 func _open_commands() -> void:
 	commands.clear()
 	commands.append("Limit" if limit >= 1.0 else "Bonk")
-	if Gear.used("bonk") != "":
+	if Gear.held() != "":
 		commands.append("Swing")
 	commands.append("Fart")
 	if firefly:
@@ -723,7 +723,7 @@ func _pip_bonk(target: BattleFoe) -> void:
 	var t := _live_target(target)
 	if t == null:
 		return
-	# He runs over, headbutts it, and runs back.
+	# He runs over, headbutts it or swings what he is holding at it (Slash, Bong, Slap), and runs back.
 	_talk.say(["bonk"], null, 0.5)
 	var bonk_at := t.at + Vector2(250, 40) * t.draw_scale / 1.45
 	_pip_heading = (t.at - PIP_AT).normalized()
@@ -737,7 +737,12 @@ func _pip_bonk(target: BattleFoe) -> void:
 	if t.sleepy > 0.0:
 		hit = 1.0
 	var lands := randf() < hit
-	_pip_live.fight_pose().play(&"butt")
+	var with := Gear.held()
+	var move := &"butt" if with == "" else &"swing"
+	var wind := 0.08 if with == "" else 0.27   # the swing goes back over his shoulder first
+	_pip_live.fight_pose().play(move)
+	if with != "":
+		_fight_sound("throw", 0.8)
 	if _stage != null:   # side on for the knock
 		var knock := _stage.by(t.at, PIP_AT, 0.45, 0.0, 0.5)
 		_stage.shot(_stage.by(t.at, PIP_AT, 0.7, 3.0, 0.35), knock, 42.0, 0.0, true)
@@ -745,9 +750,10 @@ func _pip_bonk(target: BattleFoe) -> void:
 	if not lands:
 		_foe_dodges(t)
 	var tw := create_tween()
+	tw.tween_interval(wind - 0.08)
 	tw.tween_property(_pip_sprite, "position", bonk_at + Vector2(-60, -10), 0.08)
 	tw.tween_property(_pip_sprite, "position", bonk_at, 0.12)
-	await get_tree().create_timer(0.08).timeout
+	await get_tree().create_timer(wind).timeout
 	if lands:
 		var r: Vector2i = Combat.ATTACK["dmg"]
 		var dmg := randi_range(r.x, r.y) + Combat.bonk_bonus()
@@ -757,14 +763,15 @@ func _pip_bonk(target: BattleFoe) -> void:
 		_hurt_foe(t, dmg)
 		# A longer Bonk (Levels): more headbutts, each worth a share of the first, while there is anything to butt.
 		for again in Levels.bonks() - 1:
-			await _pause(0.3)
+			await _pause(0.3 if with == "" else 0.45)
 			if not t.alive():
 				break
-			_pip_live.fight_pose().play(&"butt")
+			_pip_live.fight_pose().play(move)
 			var more := create_tween()
+			more.tween_interval(wind - 0.08)
 			more.tween_property(_pip_sprite, "position", bonk_at + Vector2(-60, -10), 0.08)
 			more.tween_property(_pip_sprite, "position", bonk_at, 0.12)
-			await get_tree().create_timer(0.08).timeout
+			await get_tree().create_timer(wind).timeout
 			_hurt_foe(t, maxi(roundi(dmg * Levels.extra_bonk()), 1))
 	else:
 		_float(_head(t), "Miss", WHITE)
@@ -787,7 +794,19 @@ func _pip_bonk(target: BattleFoe) -> void:
 
 ## What swinging it is called: a sword slashes, a fish slaps.
 func _swing_word() -> String:
-	return String(Inventory.item(Gear.used("bonk"), "swing", "Swing"))
+	return String(Inventory.item(Gear.held(), "swing", "Swing"))
+
+
+## What a command is called on screen. With something in his hand Bonk is its verb, and the blow at all of them a big one.
+func _command_word(command: String) -> String:
+	match command:
+		"Feed":
+			return "Feed Firefly"
+		"Swing":
+			return "Big " + _swing_word()
+		"Bonk":
+			return "Bonk" if Gear.held() == "" else _swing_word()
+	return command
 
 
 ## He runs in among them and swings what he is holding all the way round.
@@ -1543,7 +1562,7 @@ func _deflate(f: BattleFoe) -> void:
 ## A foe's effect lands on Pip. Bubble guff keeps the sleep and the swirls out.
 func _apply_to_pip(effect: String) -> void:
 	if Gear.wards(effect):
-		var odd := Gear.used("odd")
+		var odd := Gear.warder(effect)
 		_float(PIP_AT + Vector2(0, -380), "%s!" % String(Inventory.item(odd, "name", odd)), Color(0.6, 0.85, 1.0), 36)
 		return
 	match effect:
@@ -2476,7 +2495,7 @@ func _show_menus() -> void:
 			var on := i < commands.size()
 			_cmd_labels[i].visible = on
 			if on:
-				_cmd_labels[i].text = "Feed Firefly" if commands[i] == "Feed" else _swing_word() if commands[i] == "Swing" else commands[i]
+				_cmd_labels[i].text = _command_word(commands[i])
 				var c := WHITE
 				if commands[i] == "Limit":
 					c = GOLD
@@ -2489,10 +2508,10 @@ func _show_menus() -> void:
 		var help := ""
 		match commands[cursor]:
 			"Bonk":
-				var held := Gear.used("bonk")
+				var held := Gear.held()
 				help = Combat.ATTACK["help"] if held == "" else "With the %s. Reliable." % String(Inventory.item(held, "name", held)).to_lower()
 			"Swing":
-				var held := Gear.used("bonk")
+				var held := Gear.held()
 				help = String(Combat.SWING["help"]) % String(Inventory.item(held, "name", held)).to_lower()
 			"Limit":
 				help = Combat.LIMIT["help"]

@@ -1,5 +1,5 @@
 extends "res://scratch/road_fights/in3d.gd"
-## The swing, frame by frame, and the dance after with nothing in his hand. The command is at the top of in3d.gd; the scene is swing.tscn, `--with=<item>`.
+## The swing (or with `--bonk` the one-foe blow), frame by frame, and the dance after with nothing in his hand. The command is at the top of in3d.gd; the scene is swing.tscn, `--with=<item>`.
 
 func _run() -> void:
 	var with := "wooden_sword"
@@ -17,7 +17,7 @@ func _run() -> void:
 	SaveGame.clear_all()
 	SaveGame.new_game()
 	GameState.add_item(with)
-	Gear.use(with)
+	PipWear.put_on(with)
 	GameState.set_flag(Combat.FIREFLY_FLAG, true)
 	load("res://scripts/towns/tidesend.gd").set("start_district", "strand_road")
 	SaveGame.place_at("res://scenes/grey/tidesend.tscn", Vector3(56, 0, 38), 1.91)
@@ -52,7 +52,7 @@ func _run() -> void:
 	fight._show_menus()
 	fight._busy = true
 	seed(4)
-	fight._pip_go(fight._pip_swing.bind(fight.foes[0]))
+	fight._pip_go((fight._pip_bonk if "--bonk" in OS.get_cmdline_user_args() else fight._pip_swing).bind(fight.foes[0]))
 	await wait(0.42)
 	await strip("1_swing", 8, 0.07)
 	await wait(1.6)

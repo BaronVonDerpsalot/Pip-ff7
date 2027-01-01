@@ -26,13 +26,18 @@ static func on(where: String) -> String:
 	if trying.has(where):
 		return trying[where]
 	if where == "hand":
-		return Gear.used("bonk") if armed > 0 else ""
+		return Gear.held() if armed > 0 else ""
 	var id := String(GameState.get_flag(FLAG + where, ""))
 	return id if id != "" and GameState.has_item(id) else ""
 
 
 static func place_of(id: String) -> String:
-	return String(Inventory.item(id, "wear", ""))
+	return "hand" if Gear.slot_of(id) == "bonk" else String(Inventory.item(id, "wear", ""))
+
+
+## What he has chosen to be seen with there, in a fight or not.
+static func chosen(where: String) -> String:
+	return Gear.held() if where == "hand" else on(where)
 
 
 static func put_on(id: String) -> void:

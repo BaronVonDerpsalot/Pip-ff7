@@ -1,0 +1,48 @@
+{
+	"no": 369,
+	"who": "me",
+	"stop": "tad",
+	"title": "Gear: any look, best numbers",
+	"look": [
+		"Open the menu's Gear page and change what he holds and wears. Bonk and Toughness should not move.",
+		"Is it clear, and do the numbers feel right: everything from one stall is equal?"
+	],
+	"card": "THE-414",
+	"added": "2027-01-01",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			178,
+			154
+		],
+		"flags": {
+			"firefly_joined": true
+		},
+		"pebbles": 600,
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1
+				}
+			}
+		},
+		"told": true,
+		"items": [
+			"wet_fish",
+			"wooden_sword",
+			"colander",
+			"coal_scuttle",
+			"chair_hat"
+		]
+	},
+	"new": true
+}

@@ -22,13 +22,13 @@ static func run(town: Node3D, ok: Callable) -> void:
 			ok.call(Gear.slot_of(item) != "" and Shop.price(item) >= 40 and DialogueBox.load_conversation("%s_%s" % [id, item], GearStall.LINES).size() > 0, "%s: %s has a slot, a price and a line" % [id, item])
 	ok.call(not Gear.any_owned() and Gear.bonk() == 0 and Gear.toughness() == 0, "a new game has no gear")
 	GameState.pebbles = 100
-	ok.call(Shop.buy("biff", "wooden_sword") == "short" and Shop.buy("biff", "wet_fish") == "sold" and GameState.pebbles == 60 and Gear.used("bonk") == "wet_fish" and Gear.bonk() == 3, "a fish is bought, and used")
+	ok.call(Shop.buy("biff", "wooden_sword") == "short" and Shop.buy("biff", "wet_fish") == "sold" and GameState.pebbles == 60 and Gear.held() == "wet_fish" and Gear.bonk() == 8, "a fish is bought, and held")
 	ok.call(Shop.buy("biff", "wet_fish") == "have", "one fish is all there is")
 	GameState.pebbles = 600
 	Shop.buy("biff", "wooden_sword")
 	Shop.buy("tuck", "colander")
 	Shop.buy("tuck", "nose_peg")
-	ok.call(Gear.bonk() == 10 and Gear.toughness() == 4 and PipWear.on("head") == "colander" and Gear.wards("stinky") and not Gear.wards("murky"), "better things take over, and the peg keeps smells off")
+	ok.call(Gear.bonk() == 8 and Gear.toughness() == 4 and PipWear.on("head") == "colander" and Gear.wards("stinky") and Gear.wards("murky"), "one stall's things give the same, and the peg counts by being his")
 	ok.call(Gear.cut(24.0) == 20.0 and Gear.cut(0.0) == 0.0 and Gear.cut(1.0) == 1.0, "Toughness 4 makes 24 into 20, and no blow into nothing")
 	ok.call(PipWear.on("hand") == "", "the sword is not in his hand about town")
 	PipWear.armed += 1
@@ -36,21 +36,26 @@ static func run(town: Node3D, ok: Callable) -> void:
 	PipWear.armed -= 1
 	GameState.add_item("duck_hat")
 	PipWear.put_on("duck_hat")
-	ok.call(PipWear.on("head") == "duck_hat" and Gear.used("clothes") == "colander" and Gear.toughness() == 4, "he uses one hat and shows another")
+	ok.call(PipWear.on("head") == "duck_hat" and Gear.toughness() == 4, "he keeps the numbers and shows another hat")
 	var kept: Dictionary = str_to_var(var_to_str(GameState.to_dict()))
 	GameState.reset()
 	ok.call(Gear.bonk() == 0 and Gear.toughness() == 0, "a new game starts with none of it")
 	GameState.from_dict(kept)
-	ok.call(Gear.bonk() == 10 and Gear.toughness() == 4 and Gear.used("odd") == "nose_peg" and PipWear.on("head") == "duck_hat", "it all comes back with a save")
+	PipWear.put_on("wet_fish")
+	kept = str_to_var(var_to_str(GameState.to_dict()))
+	GameState.from_dict(kept)
+	ok.call(Gear.held() == "wet_fish" and Gear.bonk() == 8, "the fish can be his look")
+	ok.call(Gear.bonk() == 8 and Gear.toughness() == 4 and Gear.wards("stinky") and PipWear.on("head") == "duck_hat", "it all comes back with a save")
 	ok.call(not Inventory.held_items().has("wooden_sword"), "gear keeps off the Items page")
 	PauseMenu.open(GameMenu.Page.GEAR)
 	await town.get_tree().process_frame
 	await town.get_tree().process_frame
-	ok.call(PauseMenu.command_names().has("Gear") and PauseMenu._rows.size() == 5, "the menu has a Gear page with five rows")
-	PauseMenu._sel = 1
+	ok.call(PauseMenu.command_names().has("Gear") and PauseMenu._rows.size() == 3, "the menu has a Gear page with three rows")
+	PauseMenu._sel = 0
+	var had := Gear.held()
 	PauseMenu._change_gear()
 	await town.get_tree().process_frame
-	ok.call(Gear.used("clothes") == "" and PipWear.on("head") == "duck_hat", "taking the colander out of use leaves the duck where she is")
+	ok.call(Gear.held() != had and Gear.bonk() == 8 and PipWear.on("head") == "duck_hat", "changing what he holds changes no number")
 	PauseMenu.close()
 	GameState.from_dict(before)
 	folk.quick = true
