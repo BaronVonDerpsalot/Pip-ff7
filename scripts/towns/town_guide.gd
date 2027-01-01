@@ -14,13 +14,9 @@ const WARMTH: Array[Array] = [[0.0, "cold"], [0.15, "chilly"], [0.3, "warm"], [0
 const ROUGH := 8.0            ## how far off the thing itself a hidden thing's mark stands
 const KINDS := {"give": 0, "step": 1, "item": 2, "talk": 3, "trouble": 4}
 const RANGE_SIDE := 32.0      ## metres: how far off the marks of quests he isn't following show
-## Who the map names: the story's people, wherever they are just now.
-const PEOPLE := {"tad": "Tad", "archduke": "The Archduke", "duchess": "The Duchess", "tolliver": "Mr Tolliver", "nettle": "Nettle",
-		"dilly": "Dilly", "posy": "Posy", "biff": "Biff", "tuck": "Mrs Tuck", "cuthbert": "Cuthbert", "wilf": "Wilf", "enid": "Enid"}
-
 var town: Node3D
-var folk: DivideFolk
-var quest: DivideQuest
+var folk: TownFolk
+var quest: TownQuest
 var markers: Array[Dictionary] = []   ## for the map: {pos (Vector2), kind, quest, target, text, district}
 var people: Array[Dictionary] = []    ## for the map: {pos (Vector2), name}
 var heat := -1.0                      ## how close the hidden thing is, 0 to 1; under 0 when he isn't hunting
@@ -33,7 +29,7 @@ var _tick := 0.0
 var _shown: Array[Dictionary] = []
 
 
-func _init(for_town: Node3D, with_folk: DivideFolk, with_quest: DivideQuest) -> void:
+func _init(for_town: Node3D, with_folk: TownFolk, with_quest: TownQuest) -> void:
 	town = for_town
 	folk = with_folk
 	quest = with_quest
@@ -71,16 +67,16 @@ func _exit_tree() -> void:
 ## The one he picked on the Quests page, if it is one of this town's; else the main one until that is done; else the first he took on. "" for none.
 func following() -> String:
 	var picked := QuestNudge.chosen()
-	if picked != "" and QuestLog.quest(picked)["town"] == DivideQuest.KEY:
+	if picked != "" and QuestLog.quest(picked)["town"] == quest.town_id():
 		return picked
-	if not quest.done or quest.tad.evening():
-		return DivideQuest.GATE
-	var here := QuestLog.active_in(DivideQuest.KEY)
+	if not quest.done or quest.goes_on():
+		return quest.main_id()
+	var here := QuestLog.active_in(quest.town_id())
 	return "" if here.is_empty() else here[-1]
 
 
 func what_to_do(id: String) -> String:
-	return quest.next_step() if id == DivideQuest.GATE else String(QuestLog.current_step(id).get("text", ""))
+	return quest.next_step() if id == quest.main_id() else String(QuestLog.current_step(id).get("text", ""))
 
 
 ## For the strip under the map: {text, where, others}.
@@ -91,7 +87,7 @@ func lines() -> Dictionary:
 	if where == "" and _goal != Vector3.INF and trail_ != null:
 		where = trail_.how_far(_goal)
 	var others: Array[String] = []
-	for other in QuestLog.active_in(DivideQuest.KEY):
+	for other in QuestLog.active_in(quest.town_id()):
 		if other != id and others.size() < QuestStrip.MORE:
 			others.append(String(QuestLog.quest(other)["title"]))
 	return {"text": what_to_do(id) if id != "" else "", "where": where, "others": others}
@@ -164,19 +160,20 @@ func refresh() -> void:
 		var q: String = t["quest"]
 		if t["kind"] == "trouble" and not QuestLog.is_active(q):
 			continue   # he hasn't asked: the map doesn't know
-		var text := "Tad's garage" if q == "" else "" if told.has(q) else what_to_do(q)
+		var text := quest.place_words(t["id"]) if q == "" else "" if told.has(q) else what_to_do(q)
 		told[q] = true
-		markers.append({"pos": Vector2(at.x, at.z), "kind": t["kind"], "quest": q, "target": t["id"], "text": text, "district": "divide"})
+		markers.append({"pos": Vector2(at.x, at.z), "kind": t["kind"], "quest": q, "target": t["id"], "text": text, "district": quest.town_id()})
 	_read_trend(hunted)
 	if way() != null:
 		way().quest_goal = _goal
 	people = []
-	for person: String in PEOPLE:
+	var names := quest.people()
+	for person: String in names:
 		var n := folk.who(person)
 		if n.is_empty() or n.has("gone"):
 			continue
 		var p: Vector3 = (n["body"] as Node3D).position
-		people.append({"pos": Vector2(p.x, p.z), "name": PEOPLE[person]})
+		people.append({"pos": Vector2(p.x, p.z), "name": names[person]})
 
 
 ## Is he getting nearer the hidden thing or further off? It holds its answer until he has moved enough to tell.

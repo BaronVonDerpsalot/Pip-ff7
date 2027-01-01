@@ -195,6 +195,16 @@ the other districts in grey and joined up, then the main story roughly from star
   whether it fits in an update: project settings, input keys and autoloads need a whole new build.
 - Correct this page from what the part taught.
 
+**What copying The Divide taught** (the Strand, 2027-01-01: the first copy, one night, not yet judged by the user). A district now writes its own story page, map, lines,
+`<name>.gd`, `<name>_folk.gd` and `<name>_quest.gd`, and gets the rest:
+- **Came across as it was:** houses, strangers and shut doors, talk, the camera in a conversation, the quest strip and trail, scattered stones, the save, walking in from next door.
+- **Had to be freed first, and now is:** the guide (`town_guide.gd`), the talk camera (`tidesend_town.gd`), the helpers that place people (`town_folk.gd`) and what a bench looks at (`town_dressing.gd`, rule `view`).
+  They were typed to The Divide's own people.
+- **Still The Divide's alone:** its song, the dusk, Posy, the race and the washing game. A district without them is quiet.
+- **Shared lists to add to:** `DRESSED` in `tidesend.gd`, `lines/quests.txt`, `ALIASES` in `tools/voice/pack_voices.py` with `assets/voice/presets.json`, `FACES` in `tools/portraits/divide_folk.gd`, `FILES` in `tools/lines_check/divide.gd`.
+- **Order that worked:** story page, houses, models, lines, dressing, people, game, quest, pictures, then voices and faces. The whole-quest test player found more than pictures did.
+- **The lines went in before the user had read them,** on his say-so for this one. That is no rule for the next.
+
 ## Sooner next time
 What Wickwater did late, and what it cost. The history is shown; the lesson drawn from it is suggested.
 

@@ -19,6 +19,9 @@ uniform vec3 mud : source_color = vec3(0.31, 0.24, 0.18);
 uniform vec3 mud_pale : source_color = vec3(0.43, 0.35, 0.26);
 uniform vec3 weed : source_color = vec3(0.27, 0.31, 0.15);
 uniform vec3 crust : source_color = vec3(0.77, 0.70, 0.53);
+uniform vec3 sand_dry : source_color = vec3(0.91, 0.82, 0.64);
+uniform vec3 sand_warm : source_color = vec3(0.85, 0.74, 0.55);
+uniform vec3 sand_wet : source_color = vec3(0.62, 0.52, 0.40);
 uniform vec3 shine : source_color = vec3(0.86, 0.86, 0.76);
 uniform vec3 tint_shade : source_color = vec3(0.62, 0.58, 0.78);
 uniform float band_mid = 0.08;
@@ -81,6 +84,20 @@ void fragment() {
 	float grazing = pow(1.0 - clamp(to_eye.y, 0.0, 1.0), 3.0);
 	bank = mix(bank, shine, grazing * 0.45 * smoothstep(0.45, 0.7, blot) * (1.0 - smoothstep(0.1, 0.5, h)));   // pools left on the mud
 	c = mix(bank, c, smoothstep(high_tide + 0.30, high_tide + 0.42, h));
+
+	// A beach (UV2.x is metres inside one, and 2 more; 0 where a town has none): pale and dry at the top, dark where the sea has just been.
+	float in_sand = UV2.x - 2.0 + (brush - 0.5) * 1.8 + (blot - 0.5) * 1.4;
+	if (UV2.x > 0.0 && in_sand > -0.3) {
+		vec3 sand = mix(sand_warm, sand_dry, smoothstep(0.30, 0.62, mix_up));
+		sand = mix(sand, crust * 1.15, step(0.90, speck) * 0.55);
+		float ripple = sin((world.z + (brush - 0.5) * 1.6 + sin(world.x * 0.35) * 0.8) * 5.2);   // what the last tide combed into it
+		sand *= 1.0 - 0.07 * smoothstep(0.35, 0.8, ripple) * (1.0 - smoothstep(high_tide - 0.5, high_tide, h));
+		sand = mix(sand, weed * 1.25, smoothstep(high_tide + 0.02, high_tide + 0.05, h) * (1.0 - smoothstep(high_tide + 0.08, high_tide + 0.12, h)) * step(0.52, speck) * 0.7);
+		float damp = 1.0 - smoothstep(level + 0.04, level + 0.5, h);
+		sand = mix(sand, sand_wet, damp * 0.75);
+		sand = mix(sand, shine, grazing * 0.5 * damp * smoothstep(0.42, 0.7, blot));
+		c = mix(c, sand, smoothstep(-0.3, 0.3, in_sand) * (1.0 - smoothstep(0.0, 0.12, in_lane)));
+	}
 
 	float in_gravel = UV.y - 2.0 + (brush - 0.5) * 1.6 + (blot - 0.5) * 1.2;
 	if (UV.y > 0.0 && in_gravel > -0.25) {

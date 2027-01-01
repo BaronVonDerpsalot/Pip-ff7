@@ -1,0 +1,57 @@
+{
+	"no": 348,
+	"who": "me",
+	"stop": "strand",
+	"title": "The barge floats, and you can go aboard",
+	"hint": "new: the end of the Strand's quest",
+	"look": [
+		"The anchor is the mound beside you, under the back of the barge. Dig it up, which is the longest dig, and watch what happens.",
+		"Does the barge floating feel like a big moment? Then walk out along the pier and go aboard with Talk."
+	],
+	"card": "THE-449",
+	"added": "2027-01-01",
+	"order": 6,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand",
+		"at": [
+			163,
+			159
+		],
+		"heading": 1.5,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1
+				}
+			},
+			"strand": {
+				"heard": {
+					"st_duchess": 1,
+					"st_pennick": 1,
+					"st_pennick_form": 1,
+					"st_duchess_name": 1,
+					"st_larkin": 1,
+					"st_larkin_anchor": 1,
+					"st_arrive": 1,
+					"st_signs": 1
+				},
+				"has_the": true,
+				"has_pair": true,
+				"has_us": true,
+				"signed": true
+			}
+		},
+		"told": true
+	}
+}

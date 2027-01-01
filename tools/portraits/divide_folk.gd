@@ -20,6 +20,12 @@ const FACES := {
 	"tad": [DivideFolk.TAD, 0.80, 0.38, 0.35],
 	"mudge": [{"creature": "frog", "hue": 0.9}, 0.8, 0.7, 0.3],
 	"another_mudge": [{"creature": "frog", "hue": 0.97}, 0.8, 0.7, -0.4],
+	"pennick": [StrandFolk.PENNICK, 0.75, 0.8, -0.5],
+	"larkin": [StrandFolk.LARKIN, 0.9, 0.62, 0.35],
+	"twill": [StrandFolk.TWILL, 0.78, 0.75, 0.3],
+	"tuffet": [StrandFolk.TUFFET, 0.85, 0.7, -0.3],
+	"mossop": [StrandFolk.MOSSOP, 0.76, 0.72, 0.3],
+	"burridge": [StrandFolk.BURRIDGE, 0.8, 0.5, -0.3],
 	"smallest_mudge": [{"creature": "tadpole"}, 0.6, 1.1, 0.3],
 }
 
@@ -58,4 +64,19 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("res://assets/portraits/%s.png" % id)
 		body.free()
+	if only.is_empty() or "bix" in only:   # a crab in a teapot: no creature, and mostly teapot
+		var pot := BeachThings.make("teapot", 0.72, 0.014, 50.0)
+		var crab := BeachThings.make("bix", 0.42, 0.012, 50.0)
+		crab.position.z = 0.34
+		var him := Node3D.new()
+		him.add_child(pot)
+		him.add_child(crab)
+		him.rotation.y = -0.35
+		add_child(him)
+		cam.size = 0.74
+		cam.position = Vector3(0, 0.3, 6)
+		for i in 4:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("res://assets/portraits/bix.png")
 	get_tree().quit()

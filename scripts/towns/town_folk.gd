@@ -17,6 +17,7 @@ const KEEP_MS := 25000       ## somebody he comes back to within this is still o
 const READ_MS := 900
 const LINGER := 2.5          ## seconds a stranger's words stay up once there has been time to read them
 const STAND := "idle"
+const WOOD := Color("7d6248")
 const FACE := 5.0            ## how fast somebody turns, radians a second or so
 const CLOUD := preload("res://scripts/fart/fluid_fart_cloud.gd")
 
@@ -51,6 +52,8 @@ var _line_count := {}        ## a stranger's line -> when it was last read
 var _clock := 0.0
 var _cells := {}
 var _farting := false
+var _models: Array[Resource] = []   ## kept until everybody is made
+var _shades := {}
 var _turns := {}             ## who -> how far round their small talk is
 
 
@@ -587,6 +590,26 @@ func play(id: String, on_line := Callable(), change := Callable()) -> int:
 	return picked[0]
 
 
+## Plays a talk with a choice on its last line. True for the first of the two.
+func ask(id: String, yes: String, no: String, on_line := Callable()) -> bool:
+	var asked: Array[bool] = [false]
+	var i := await play(id, on_line, func(box: DialogueBox) -> void:
+		var last: Dictionary = box._lines[-1]
+		if (last["choices"] as Array).is_empty():
+			asked[0] = true
+			last["choices"] = [{"text": yes, "goto": "", "canon": ""}, {"text": no, "goto": "", "canon": ""}]
+			if box._at == box._lines.size() - 1:
+				box._show())   # a talk of one line is up already, without them
+	return asked[0] and i == 0
+
+
+## Somebody has given him pebbles.
+func paid(pebbles: int) -> void:
+	Shop.pay(pebbles)
+	if not quick:
+		town.call("say", "%d pebbles! You've got %d now." % [pebbles, GameState.pebbles])
+
+
 func _turn_pip(to: Vector3) -> void:
 	var d := to - _pip.global_position
 	if Vector2(d.x, d.z).length() > 0.1:
@@ -763,3 +786,104 @@ func race_day(on: bool) -> void:
 	_speaking = {}
 	for n in folk:
 		(n["body"] as Node3D).visible = not on
+
+
+# --- For a district's own folk ----------------------------------------------------------------------------------------------------------
+
+## Everybody's model and clips, read on other threads before anybody is made: read one by one as they were wanted, each held the game up.
+func fetch(named: Array[Dictionary]) -> void:
+	var files: Array[String] = []
+	files.assign(KitCreature.CLIP_FILES)
+	for w in named:
+		files.append_array(KitCreature.files(w["creature"], w.get("skin", "")))
+	for w in looks:
+		files.append_array(KitCreature.files(w[0], w[1]))
+	for file in files:
+		if ResourceLoader.exists(file) and not ResourceLoader.has_cached(file):
+			ResourceLoader.load_threaded_request(file)
+			while ResourceLoader.load_threaded_get_status(file) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				await Engine.get_main_loop().process_frame
+			_models.append(ResourceLoader.load_threaded_get(file))
+			await town.call("_breath")
+	while KitCreature.open_more_clips():
+		await town.call("_breath")
+
+
+func _on(at: Vector2) -> Vector3:
+	return Vector3(at.x, ground.stand(at, -INF), at.y)
+
+
+static func _towards(from: Vector2, to: Vector2) -> float:
+	return atan2(to.x - from.x, to.y - from.y)
+
+
+## A stop on the ground: where, what they look at, what they do there and for how long.
+func _stop(at: Vector2, look: Vector2, clip := STAND, secs := 25.0) -> Dictionary:
+	return {"at": _on(at), "turn": _towards(at, look), "clip": clip, "secs": secs}
+
+
+func _shade(colour: Color) -> ShaderMaterial:
+	if not _shades.has(colour):
+		var m := ShaderMaterial.new()
+		m.shader = KitCreature.TOON
+		m.set_shader_parameter("use_texture", false)
+		m.set_shader_parameter("base_colour", colour)
+		var line := ShaderMaterial.new()
+		line.shader = KitCreature.HULL
+		line.set_shader_parameter("thickness", 0.014)
+		m.next_pass = line
+		_shades[colour] = m
+	return _shades[colour]
+
+
+func _thing(mesh: Mesh, colour: Color, at: Vector3, turn := Vector3.ZERO, parent: Node3D = self) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = _shade(colour)
+	mi.position = at
+	mi.rotation = turn
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 60.0 * Quality.reach()
+	parent.add_child(mi)
+	return mi
+
+
+func _box(dims: Vector3, colour: Color, at: Vector3, turn := Vector3.ZERO, parent: Node3D = self) -> MeshInstance3D:
+	var b := BoxMesh.new()
+	b.size = dims
+	return _thing(b, colour, at, turn, parent)
+
+
+func _pole(r: float, r2: float, tall: float, colour: Color, at: Vector3, turn := Vector3.ZERO, parent: Node3D = self) -> MeshInstance3D:
+	var c := CylinderMesh.new()
+	c.bottom_radius = r
+	c.top_radius = r2
+	c.height = tall
+	c.radial_segments = 10
+	c.rings = 1
+	return _thing(c, colour, at, turn, parent)
+
+
+## A board on two legs with words on it, looking `turn`.
+func _board(words: String, at: Vector3, turn: float, wide := 1.7) -> Node3D:
+	var s := Node3D.new()
+	s.position = at
+	s.rotation.y = turn
+	add_child(s)
+	for x: float in [-0.36, 0.36]:
+		_box(Vector3(0.09, 1.5, 0.09), WOOD, Vector3(x * wide, 0.75, 0), Vector3.ZERO, s)
+	_box(Vector3(wide, 0.78, 0.07), Color("efe2bd"), Vector3(0, 1.45, 0.05), Vector3(0, 0, 0.03), s)
+	var l := Label3D.new()
+	l.text = words
+	l.font_size = 44
+	l.pixel_size = 0.0036
+	l.width = wide / 0.0036 * 0.9
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.line_spacing = -8.0
+	l.outline_size = 0
+	l.modulate = Color("4a2c22")
+	l.position = Vector3(0, 1.45, 0.095)
+	l.rotation.z = 0.03
+	UIStyle.paint_sign(l, "notice")
+	s.add_child(l)
+	return s

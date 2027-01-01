@@ -1,5 +1,5 @@
 class_name DivideQuest
-extends Node3D
+extends TownQuest
 ## The Jammed Gate, The Divide's main quest (THE-368, docs/plans/divide-story.md): three handles for the winch house's levers, the harbour drained
 ## and flooded, the murk farted off the hinges, and the gate down for good as the bridge. The talks are in lines/divide.txt; which of them somebody
 ## says next is divide_folk.gd's, which asks here how far Pip has got. The first two handles come in either order, and before he knows what they are for.
@@ -30,7 +30,7 @@ var owned_up := false                ## Dilly has said where the third one is
 var drained := false
 var flooded := false
 var held := false                    ## the water is where he wants it: only the murk is left
-var done := false                    ## the bridge is down
+# and `done`, TownQuest's: the bridge is down
 var morning := false                 ## the footprints have been seen
 var sign_said := ""                  ## which words Pip gave Cuthbert
 var washed := 0                      ## goes at Get the Washing In
@@ -141,6 +141,31 @@ func forget() -> void:
 	QuestLog.forget_town(KEY)
 	for item: String in IN_BAG.values():
 		GameState.remove_item(item, GameState.item_count(item))
+
+
+# --- For TownGuide --------------------------------------------------------------------------------------------------------------------
+
+const PEOPLE := {"tad": "Tad", "archduke": "The Archduke", "duchess": "The Duchess", "tolliver": "Mr Tolliver", "nettle": "Nettle",
+		"dilly": "Dilly", "posy": "Posy", "biff": "Biff", "tuck": "Mrs Tuck", "cuthbert": "Cuthbert", "wilf": "Wilf", "enid": "Enid"}
+
+func town_id() -> String:
+	return KEY
+
+
+func main_id() -> String:
+	return GATE
+
+
+func goes_on() -> bool:
+	return tad.evening()
+
+
+func place_words(_id: String) -> String:
+	return "Tad's garage"
+
+
+func people() -> Dictionary:
+	return PEOPLE
 
 
 # --- How far he has got -----------------------------------------------------------------------------------------------------------

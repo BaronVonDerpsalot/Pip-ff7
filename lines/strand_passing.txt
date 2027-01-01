@@ -1,0 +1,40 @@
+# What a stranger on Spawnbury's Strand says when Pip stops them and talks (THE-449). Same format and names as lines/divide_passing.txt. Draft: the user hasn't read any of it.
+
+== st_passing_1
+Neighbour: Does this look like a good spot?
+Pip [happy]: It's a BRILLIANT spot!
+Neighbour: Then somebody'll want it. I'd better keep looking.
+
+== st_passing_1b
+Neighbour: I found a better one. There was somebody in it. It was my wife.
+
+== st_passing_2
+Pip [happy]: What are you doing?
+Neighbour: Nothing. I'm on holiday.
+Pip [happy]: Are you good at it?
+Neighbour: I keep finishing.
+
+== st_passing_3
+Neighbour: Can you see a small boy with a bucket on his head?
+Pip [worried]: No!
+Neighbour: He said I wouldn't be able to. He's very good.
+
+== st_passing_4
+Pip [happy]: Hoiiiiiii!
+Neighbour: Mind my castle.
+(Pip looks down. There's a very small heap of sand.)
+Pip [happy]: It's got a DOOR!
+Neighbour: ...Yes. Yes, it has. Nobody's ever noticed the door.
+
+== st_passing_5
+Neighbour: I've just been in the sea.
+Pip [happy]: What was it LIKE?
+Neighbour: There was a lot of it I didn't use.
+
+== st_passing_before_1
+Neighbour: Is that barge yours?
+Pip [happy]: No!
+Neighbour: No. Nor mine. Just checking.
+
+== st_passing_after_1
+Neighbour: I'd got my deckchair facing that barge. Now it's facing the sea. I've had to start having thoughts.

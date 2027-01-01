@@ -1,0 +1,100 @@
+# What answers when Pip knocks on a shut door on Spawnbury's Strand (THE-449). Same format and names as lines/divide_doors.txt: st_door_12 anywhere,
+# st_door_12b the SAME door the next time, st_door_before_1 and st_door_after_1 only until, or once, the barge has floated. Draft: the user hasn't read any of it.
+
+== st_door_1
+Behind the door: Is that the sea?
+Pip [happy]: It's PIP!
+Behind the door: Oh, good. The sea never knocks.
+
+== st_door_1b
+Behind the door: Is that Pip?
+Pip [surprised]: YES!
+Behind the door: I was hoping it was the sea.
+
+== st_door_2
+Behind the door: We're full!
+Pip [worried]: What of?
+Behind the door: Sand.
+
+== st_door_3
+(Somebody behind the door is trying to get into a swimming costume.)
+Behind the door: Two minutes!
+(There's a twang.)
+Behind the door: Ten minutes!
+
+== st_door_4
+Behind the door: Have you got a bucket?
+Pip [happy]: No!
+Behind the door: Have you got a spade?
+Pip [happy]: I've got PAWS!
+Behind the door: Ooh. Get you.
+
+== st_door_5
+Behind the door: I can't come out. I've fallen asleep in the sun, and I'm stripy.
+Pip [happy]: I LIKE stripy!
+Behind the door: I match the house. My wife's walked past me twice.
+
+== st_door_6
+Behind the door: Password?
+Pip [happy]: Please!
+Behind the door: ...It was "haddock". But that's ever so nice.
+
+== st_door_7
+Behind the door: If you're selling shells, I've got shells.
+Pip [happy]: I'm not!
+Behind the door: Do you want some shells?
+
+== st_door_7b
+Behind the door: I've put some by the step for you. Take the lot. Take the step.
+
+== st_door_8
+(A gull opens the letterbox from the inside. It looks at Pip. It shuts it again.)
+
+== st_door_8b
+(The letterbox opens. A chip comes out.)
+Pip [happy]: Thank you!
+
+== st_door_9
+Behind the door: Take your shoes off before you come in!
+Pip [happy]: I haven't GOT any shoes!
+Behind the door: Then put some on, and take them off.
+
+== st_door_10
+Behind the door: Is it nice out?
+Pip [happy]: It's LOVELY!
+Behind the door: I thought it might be. I've been saving it.
+
+== st_door_11
+Behind the door: We came for a week.
+Pip [happy]: When?
+Behind the door: We're not sure. The baby's got a beard.
+
+== st_door_12
+Behind the door: Could you listen to this shell for me, and tell me if it's the sea?
+(There's a rattle. A shell comes through the letterbox.)
+Pip [surprised]: It says "GET OUT"!
+Behind the door: That'll be next door's.
+
+== st_door_13
+Behind the door: Ssh. I'm hiding from my grandchildren.
+Pip [happy]: (whispering) Where are they?
+Behind the door: They went home on Sunday. I'm not taking any chances.
+
+== st_door_before_1
+Behind the door: If it's about the barge, it isn't ours.
+Pip [happy]: It isn't!
+Behind the door: That's what everybody says.
+
+== st_door_before_2
+Behind the door: I used to have a sea view. Now I've got a boat's bottom.
+Pip [worried]: Is it a nice bottom?
+Behind the door: You do get used to it.
+
+== st_door_after_1
+Behind the door: Somebody's moved that barge, and the light's come in.
+Pip [happy]: That was ME!
+Behind the door: Well, I can see the dust now.
+
+== st_door_after_2
+Behind the door: I can see the sea! Come here, everyone, I can see the sea!
+(Somebody behind the door falls over somebody else.)

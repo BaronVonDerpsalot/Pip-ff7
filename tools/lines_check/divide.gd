@@ -2,7 +2,8 @@ extends Node
 ## Reads every conversation in lines/divide.txt and lines/tad.txt the way the game does, and says what doesn't work. Run the scene beside it.
 ## Lines nobody says, choices that go nowhere, and tags left in names. The town's own `--check=folk` plays the Divide's.
 
-const FILES: Array[String] = ["res://lines/divide.txt", "res://lines/tad.txt", "res://lines/posy.txt", "res://lines/strand.txt"]
+const FILES: Array[String] = ["res://lines/divide.txt", "res://lines/tad.txt", "res://lines/posy.txt", "res://lines/strand.txt",
+		"res://lines/strand_street.txt", "res://lines/strand_doors.txt", "res://lines/strand_passing.txt"]
 
 
 func _ready() -> void:

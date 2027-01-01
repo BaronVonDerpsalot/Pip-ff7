@@ -39,7 +39,6 @@ const POSY_FACES := Vector2(26, 223)
 const STALLS := {"biff": [Vector2(175.5, 160.5), Vector2(177.5, 154)], "tuck": [Vector2(183.2, 162.6), Vector2(185, 156.4)]}
 const PAYS := {"archduke": 60, "duchess": 61}   ## for the bridge, each of them, the first time he asks after it
 const PURPLE := Color(0.50, 0.12, 0.78)
-const WOOD := Color("7d6248")
 const CHALK := Color("f6f4ec")
 const LOOKS_HERE: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2, 0.0], ["otter", "", 1.2, 0.0], ["frog", "toad_grump", 1.05, 0.0], ["frog_granny", "", 1.0, 0.0],
 		["newt", "", 1.1, 0.0], ["frog_slim", "", 1.25, 0.08], ["frog", "", 1.15, 0.12], ["hedgehog", "", 1.0, 0.0], ["squirrel_lady", "", 1.15, 0.0], ["frog_slim", "", 1.05, 0.9],
@@ -61,14 +60,12 @@ var _murk := FluidFartCloud.new()   ## the swirl as Pip's own fart stuff, in pur
 var _flash := OmniLight3D.new()
 var _flare: MeshInstance3D
 var _sign: Node3D
-var _shades := {}
 var _prop: Node3D
 var _washing: Array[Node3D] = []
 var _rod: Node3D
 var _tin: Node3D                         ## Tolliver's, for the onions
 var _coins: Array[Node3D] = []
 var _blank: Node3D                       ## Cuthbert's board before it says anything
-var _models: Array[Resource] = []        ## kept until everybody is made
 var _east := 0                           ## strangers on the Duchess's side so far
 var _counter := Vector3.ZERO
 var _counter_way := Vector3.ZERO
@@ -91,7 +88,7 @@ func _ready() -> void:
 	_make_swirl()
 	bridge_moved()
 	if bool(town.get("gently")):
-		await _fetch_models()
+		await fetch([DUKE, DUKES_MAN, DUCHESS, DUCHESSS_MAID, TANSLEY, POBBLE, TOLLIVER, DILLY, NETTLE, ORRIN, MAUDIE, PLASHETT, OAKES, PELL, CUTHBERT, TAD, DivideCave.WILF, DivideCave.ENID, PosyCart.WHO])
 	for part: Callable in [_greeters, _cousins, _landing, _shop, _fifteen, _far_bank, _moles]:
 		await part.call()
 	for id: String in PAYS:
@@ -115,25 +112,6 @@ func _ready() -> void:
 			await town.call("_breath")
 	_models.clear()
 	settled = true
-
-
-## Everybody's model and clips, read on other threads before anybody is made: read one by one as they were wanted, each held the game up.
-func _fetch_models() -> void:
-	var files: Array[String] = []
-	files.assign(KitCreature.CLIP_FILES)
-	for w: Dictionary in [DUKE, DUKES_MAN, DUCHESS, DUCHESSS_MAID, TANSLEY, POBBLE, TOLLIVER, DILLY, NETTLE, ORRIN, MAUDIE, PLASHETT, OAKES, PELL, CUTHBERT, TAD, DivideCave.WILF, DivideCave.ENID, PosyCart.WHO]:
-		files.append_array(KitCreature.files(w["creature"], w.get("skin", "")))
-	for w in looks:
-		files.append_array(KitCreature.files(w[0], w[1]))
-	for file in files:
-		if ResourceLoader.exists(file) and not ResourceLoader.has_cached(file):
-			ResourceLoader.load_threaded_request(file)
-			while ResourceLoader.load_threaded_get_status(file) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-				await Engine.get_main_loop().process_frame
-			_models.append(ResourceLoader.load_threaded_get(file))
-			await town.call("_breath")
-	while KitCreature.open_more_clips():
-		await town.call("_breath")
 
 
 ## The gate has come down, or jammed again: the town talks about something else.
@@ -236,19 +214,6 @@ func tags_at(at: Vector3) -> Array[String]:
 
 # --- Finding places -----------------------------------------------------------------------------------------------------------------
 
-func _on(at: Vector2) -> Vector3:
-	return Vector3(at.x, ground.stand(at, -INF), at.y)
-
-
-static func _towards(from: Vector2, to: Vector2) -> float:
-	return atan2(to.x - from.x, to.y - from.y)
-
-
-## A stop on the ground: where, what they look at, what they do there and for how long.
-func _stop(at: Vector2, look: Vector2, clip := STAND, secs := 25.0) -> Dictionary:
-	return {"at": _on(at), "turn": _towards(at, look), "clip": clip, "secs": secs}
-
-
 func _in(block: String, x: float, y: float, z: float) -> Vector3:
 	return (_blocks[block]["node"] as Node3D).global_transform * Vector3(x, y, z)
 
@@ -286,73 +251,6 @@ func _by_stairs(block: String, from: Vector3, to: Vector3) -> PackedVector3Array
 
 
 # --- Things made by script ----------------------------------------------------------------------------------------------------------
-
-func _shade(colour: Color) -> ShaderMaterial:
-	if not _shades.has(colour):
-		var m := ShaderMaterial.new()
-		m.shader = KitCreature.TOON
-		m.set_shader_parameter("use_texture", false)
-		m.set_shader_parameter("base_colour", colour)
-		var line := ShaderMaterial.new()
-		line.shader = KitCreature.HULL
-		line.set_shader_parameter("thickness", 0.014)
-		m.next_pass = line
-		_shades[colour] = m
-	return _shades[colour]
-
-
-func _thing(mesh: Mesh, colour: Color, at: Vector3, turn := Vector3.ZERO, parent: Node3D = self) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = _shade(colour)
-	mi.position = at
-	mi.rotation = turn
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = 60.0 * Quality.reach()
-	parent.add_child(mi)
-	return mi
-
-
-func _box(dims: Vector3, colour: Color, at: Vector3, turn := Vector3.ZERO, parent: Node3D = self) -> MeshInstance3D:
-	var b := BoxMesh.new()
-	b.size = dims
-	return _thing(b, colour, at, turn, parent)
-
-
-func _pole(r: float, r2: float, tall: float, colour: Color, at: Vector3, turn := Vector3.ZERO, parent: Node3D = self) -> MeshInstance3D:
-	var c := CylinderMesh.new()
-	c.bottom_radius = r
-	c.top_radius = r2
-	c.height = tall
-	c.radial_segments = 10
-	c.rings = 1
-	return _thing(c, colour, at, turn, parent)
-
-
-## A board on two legs with words on it, looking `turn`.
-func _board(words: String, at: Vector3, turn: float, wide := 1.7) -> Node3D:
-	var s := Node3D.new()
-	s.position = at
-	s.rotation.y = turn
-	add_child(s)
-	for x: float in [-0.36, 0.36]:
-		_box(Vector3(0.09, 1.5, 0.09), WOOD, Vector3(x * wide, 0.75, 0), Vector3.ZERO, s)
-	_box(Vector3(wide, 0.78, 0.07), Color("efe2bd"), Vector3(0, 1.45, 0.05), Vector3(0, 0, 0.03), s)
-	var l := Label3D.new()
-	l.text = words
-	l.font_size = 44
-	l.pixel_size = 0.0036
-	l.width = wide / 0.0036 * 0.9
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.line_spacing = -8.0
-	l.outline_size = 0
-	l.modulate = Color("4a2c22")
-	l.position = Vector3(0, 1.45, 0.095)
-	l.rotation.z = 0.03
-	UIStyle.paint_sign(l, "notice")
-	s.add_child(l)
-	return s
-
 
 # --- The cousins ---------------------------------------------------------------------------------------------------------------------
 
@@ -855,26 +753,6 @@ func _talk(n: Dictionary) -> void:
 	await play(id)
 	if n["id"] == "tolliver" and heard.has("dv_tolliver") and is_inf(_bribe_ready):
 		_bribe_ready = _clock + 20.0
-
-
-## Plays a talk with a choice on its last line. True for the first of the two.
-func ask(id: String, yes: String, no: String, on_line := Callable()) -> bool:
-	var asked: Array[bool] = [false]
-	var i := await play(id, on_line, func(box: DialogueBox) -> void:
-		var last: Dictionary = box._lines[-1]
-		if (last["choices"] as Array).is_empty():
-			asked[0] = true
-			last["choices"] = [{"text": yes, "goto": "", "canon": ""}, {"text": no, "goto": "", "canon": ""}]
-			if box._at == box._lines.size() - 1:
-				box._show())   # a talk of one line is up already, without them
-	return asked[0] and i == 0
-
-
-## Somebody has given him pebbles.
-func paid(pebbles: int) -> void:
-	Shop.pay(pebbles)
-	if not quick:
-		town.call("say", "%d pebbles! You've got %d now." % [pebbles, GameState.pebbles])
 
 
 ## Nettle has something to say about how it went.

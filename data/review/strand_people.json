@@ -1,0 +1,47 @@
+{
+	"no": 345,
+	"who": "me",
+	"stop": "strand",
+	"title": "The Duchess, Mr Pennick and the shut doors",
+	"hint": "new: none of these lines has been seen by you yet",
+	"look": [
+		"The Duchess is outside her house, close by. Talk to her about the barge.",
+		"Knock on a few doors along the front, and talk to anybody walking past. Which lines are duds?"
+	],
+	"card": "THE-449",
+	"added": "2027-01-01",
+	"order": 3,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand",
+		"at": [
+			192,
+			101
+		],
+		"heading": 2.09,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1
+				}
+			},
+			"strand": {
+				"heard": {
+					"st_arrive": 1,
+					"st_signs": 1
+				}
+			}
+		},
+		"told": true
+	}
+}

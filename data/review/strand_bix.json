@@ -1,0 +1,46 @@
+{
+	"no": 344,
+	"who": "me",
+	"stop": "strand",
+	"title": "Bix, in his teapot",
+	"hint": "new: your pick for the Strand's friend",
+	"look": [
+		"He's in the teapot just ahead of you. Talk to him twice. Could he be a friend, and would you want to find him again?"
+	],
+	"card": "THE-449",
+	"added": "2027-01-01",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand",
+		"at": [
+			181,
+			109
+		],
+		"heading": 2.48,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1
+				}
+			},
+			"strand": {
+				"heard": {
+					"st_arrive": 1,
+					"st_signs": 1
+				}
+			}
+		},
+		"told": true
+	}
+}

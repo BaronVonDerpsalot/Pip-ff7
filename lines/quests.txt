@@ -317,3 +317,21 @@ step sandwich | town:divide:cave_sandwich | That was her flask. Go further in.
 step enid | town:divide:cave_found | That was his sandwich. She can't be far.
 step view | town:divide:cave_view | Sit with them on the bench at the top of Lookout Climb.
 done: There were two moles on a hill, standing really close together.
+
+# --- Spawnbury's Strand, in Tidesend. What each step checks is what scripts/towns/strand_quest.gd keeps. ---
+
+== strand_barge
+title: The barge nobody owns
+kind: main
+town: strand
+later: hidden
+from: duchess
+area: Spawnbury's Strand, on the front
+starts: town:strand:st_duchess/signed/done
+about: There's a great big party barge stuck on the Duchess's beach. It isn't hers. It isn't her cousin's. Nobody will sign for it, so nobody can move it.
+step form | town:strand:st_pennick_form/signed/done | See Mr Pennick, the tide clerk, by the tide notices.
+step name | town:strand:has_the/signed/done+has_pair/signed/done+has_us/signed/done | Dig the three bits of its name out of the sand, while the tide's out.
+step show | town:strand:signed/done | Show the name to the Duchess.
+step ask | town:strand:st_larkin_anchor/done | Ask Mr Larkin, on board the barge, what's holding it.
+step anchor | town:strand:done | Dig up the anchor, under the back of the barge.
+done: The barge is afloat, and it's nobody's problem now. Pip is the Strand's Bargehand.

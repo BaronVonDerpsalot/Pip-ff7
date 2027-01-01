@@ -859,6 +859,11 @@ func sandy(p: Vector2) -> bool:
 	return not _sand.is_empty() and _read(_sand, p) > 0.0 and water_at(p) >= 0.0
 
 
+## Metres inside a beach as drawn, wet or dry; negative off it, and where a town has none.
+func beach(p: Vector2) -> float:
+	return -99.0 if _sand.is_empty() or outside(p) else _read(_sand, p)
+
+
 ## Mud the tide has left bare, out past where the shore is firm: he can cross it, very slowly.
 func soft(p: Vector2) -> bool:
 	return not outside(p) and water_at(p) >= WET and _read(_mud, p) > 0.0 and height(p) > level + 0.02
@@ -1053,6 +1058,12 @@ func painted_ground() -> ArrayMesh:
 	for i in lanes.size():
 		uv[i] = Vector2(lanes[i], 0.0 if _gravel.is_empty() else clampf(_gravel[i] + 2.0, 0.0, 6.0))
 	a[Mesh.ARRAY_TEX_UV] = uv
+	if not _sand.is_empty():   # UV2.x: metres inside a beach, and 2 more
+		var beach := PackedVector2Array()
+		beach.resize(uv.size())
+		for i in uv.size():
+			beach[i] = Vector2(clampf(_sand[i] + 2.0, 0.0, 9.0) if i < lanes.size() else 0.0, 0.0)
+		a[Mesh.ARRAY_TEX_UV2] = beach
 	a[Mesh.ARRAY_COLOR] = null
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
@@ -1066,6 +1077,11 @@ func painted(mesh: ArrayMesh) -> ArrayMesh:
 	for v: Vector3 in a[Mesh.ARRAY_VERTEX]:
 		uv.append(Vector2(lane_at(Vector2(v.x, v.z)), 0.0))
 	a[Mesh.ARRAY_TEX_UV] = uv
+	if not _sand.is_empty():
+		var beach_ := PackedVector2Array()
+		for v: Vector3 in a[Mesh.ARRAY_VERTEX]:
+			beach_.append(Vector2(clampf(_read(_sand, Vector2(v.x, v.z)) + 2.0, 0.0, 9.0), 0.0))
+		a[Mesh.ARRAY_TEX_UV2] = beach_
 	a[Mesh.ARRAY_COLOR] = null
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
