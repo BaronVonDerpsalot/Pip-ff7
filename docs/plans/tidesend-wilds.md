@@ -12,6 +12,8 @@ The user walks the distances first (review items 312 and 313), because moving a 
 | The Dune Coast, north of the Strand | The gap in the stars | He loves the place, and asked for an easy puzzle in it; the one below has no answer yet |
 | The Broken Hills, east of The Divide | The giant in the cliff | **Yes** ("Oooooh I love it!", and "This is superb!" of the way through his head), if he can be made to look like part of the land |
 
+The Green Man is a yes as well, and has no place yet.
+
 What he said yes to is the pitch. Details marked **New** were added in writing this up, and he hasn't seen them.
 
 ## For all of them
@@ -125,8 +127,9 @@ Nobody ever finds out. Pip gets back to town covered in something and says he we
 
 **Dropped, so don't pitch again:** a camp in the hills, in either form (the user, 2027-01-01: "I don't think it's for me"). Murk blobs who blame each other: "they're mindless, for the most part", which holds for blobs anywhere. A family of bickering thieves: he played a small demo.
 
-## Idea, no place yet: the Green Man
-Saved on the user's yes (2027-01-01): "He just came up in my searches, and I like the idea of him waking up somewhere." **An idea only. Nothing to build.**
+## The Green Man: a yes, with no place yet
+The user, 2027-01-01: "I like the idea of him waking up somewhere", then, of how he wakes, "Perfect. This is a definite for somewhere, please!" **Nothing to build until he has a place.**
+- **How he wakes:** Pip farts at the same tree every time he passes. On the fifth go it opens its eyes, and they are watering.
 - **Who:** a face made of leaves, who wakes up. He isn't the Broken Hills giant ("He's not the giant at all").
 - **The picture:** a short painted clip the user found. An old man's face fills the frame, all oak leaves, with a leaf moustache and beard, red berries on thin vines and amber eyes. He glances sideways and slowly blinks. It is in the project files, `wilds/green-man-reference.mp4`, not in git.
 - **Where:** open; the user says "somewhere". Claude suggested the Swamp Wood, as a tree that only looks at you when you have stopped looking at it.
