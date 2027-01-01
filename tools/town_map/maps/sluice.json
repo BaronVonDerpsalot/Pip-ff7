@@ -20,6 +20,8 @@
   {"id": "s12", "layer": "gravel", "name": "Clay flat", "h": 0, "smooth": true, "houses": 0, "pts": [[87.6, 289.1], [82.1, 297.8], [67.3, 300.0], [52.6, 297.7], [44.9, 289.0], [54.4, 282.4], [62.5, 277.0], [78.4, 281.0]]},
   {"id": "s13", "layer": "thicket", "name": "Alder scrub", "h": 0, "smooth": true, "houses": 0, "pts": [[227.9, 149.0], [225.1, 154.7], [214.9, 157.9], [201.9, 156.0], [198.1, 150.4], [203.2, 145.9], [213.6, 143.3], [226.7, 144.6]]},
   {"id": "s14", "layer": "thicket", "name": "Alder scrub", "h": 0, "smooth": true, "houses": 0, "pts": [[45.3, 298.3], [42.5, 308.8], [32.8, 315.0], [19.7, 307.3], [12.9, 300.8], [20.2, 291.2], [27.7, 285.0], [40.4, 291.0]]},
+  {"id": "s16", "layer": "high", "name": "Sea road bank, west", "h": 16, "smooth": false, "houses": 0, "pts": [[-40, -40], [189, -40], [189, 13], [-40, 13]], "run": 4},
+  {"id": "s17", "layer": "high", "name": "Sea road bank, east", "h": 16, "smooth": false, "houses": 0, "pts": [[203, -40], [300, -40], [300, 13], [203, 13]], "run": 4},
   {"id": "s15", "layer": "high", "name": "Lock hill", "h": 8, "smooth": true, "houses": 0, "pts": [[50, -40], [260, -40], [300, 40], [300, 200], [212, 190], [196, 150], [70, 150], [50, 190], [40, 60]], "run": 20},
   {"id": "s16", "layer": "mud", "name": "Lock bed", "h": 0, "smooth": false, "houses": 0, "pts": [[118, 206], [142, 206], [142, 278], [118, 278]]},
   {"id": "s17", "layer": "mud", "name": "Drain bed", "h": 0, "smooth": true, "houses": 0, "pts": [[119, 298], [141, 298], [141, 380], [119, 380]]}
@@ -40,7 +42,7 @@
  "pins": [
   {"id": "xDivide", "kind": "exit", "name": "The Divide", "x": 130, "y": 340},
   {"id": "xQuay", "kind": "exit", "name": "Bell Tower Quay", "x": 232, "y": 340},
-  {"id": "xOutflow", "kind": "exit", "name": "The sea road", "x": 196, "y": 0, "z": 8, "says": "Murk, packed in right to the top. It's warm."},
+  {"id": "xOutflow", "kind": "exit", "name": "The sea road", "x": 196, "y": 0, "z": 8, "says": "Murk, packed in right to the top. It's warm.", "half": 10},
   {"id": "b3", "kind": "building", "name": "Main Sluice: the Clog", "x": 130, "y": 36, "w": 26, "d": 8, "a": 0, "fixed": true, "h": 15},
   {"id": "b4", "kind": "building", "name": "Winch Hall", "x": 78, "y": 118, "w": 14, "d": 24, "a": 0, "fixed": true, "h": 12},
   {"id": "b5", "kind": "building", "name": "Keeper's Lodge", "x": 78, "y": 206, "w": 13, "d": 11, "a": 0, "fixed": true},
