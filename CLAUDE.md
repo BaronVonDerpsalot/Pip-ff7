@@ -2,7 +2,7 @@
 
 Rules for every agent working in this repo. Keep this file short.
 
-The engine is Godot 4.7, scripted in GDScript. It is newer than most examples online, so check the 4.7 documentation before using a feature rather than trusting memory (Ziva's `search_docs` reads the running editor's own API).
+The engine is Godot 4.7, scripted in GDScript. It is newer than most examples online, so check the 4.7 documentation before using a feature rather than trusting memory (Ziva's `search_docs` reads the running editor's own API). No Ziva, as in the cloud: look it up in Context7 (`query-docs`, library `/godotengine/godot-docs`, version `4.7`; the `godotengine_en_stable` library isn't pinned to 4.7). No Context7 either: `https://raw.githubusercontent.com/godotengine/godot-docs/4.7/classes/class_<name>.rst`, as the docs site is blocked in the cloud.
 
 ## Engine rules
 - Layout: `scenes/` (screens in `scenes/screens/`), `scripts/`, `assets/` (art by subject, e.g. `assets/screens/marsh/`, `assets/pip/`), `tools/` (scripts we run by hand, not used by the game). Builds go to `../builds/`, outside git (`docs/recipes/delivery.md`).

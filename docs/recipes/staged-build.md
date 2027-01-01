@@ -4,7 +4,7 @@ The standard way to build anything bigger than one session: a set piece, a minig
 cast, a shop, a tool. It is a container recipe: it says how the work is cut and handed over, and points to the recipes that do each part.
 Agreed with the user, 2026-12-20 (see `docs/plans/recipe-candidates.md`, section 5).
 
-**MVP thread, then the user tests and gives feedback, then a polish thread.** Each stage is its own thread and its
+**A glimpse for his nod, an MVP, then the user tests and gives feedback, then a polish thread.** From the MVP on, each stage is its own thread and its
 own Linear issue, so a stage can be picked up by any account from the issue alone.
 
 ## Different tools, same three stages
@@ -20,10 +20,24 @@ The recipe never changes; only the tools do (the user, 2026-12-20: "MVP, test, p
 | NPC or cast | skin, routine, story id | voice-sheet pass, barks, repaint | `npc-routines.md`, `world-filler.md` |
 | Shop / system | data format and one working example | UI, tuning, saves | its own new recipe |
 
-## Stage 1: MVP thread (Sonnet)
+## Stage 0: show it before building it
+The user's yes, 2027-01-01 (DECISIONS): in that evening's review 16 of 25 items came back, and building twice costs more
+than anything else we do. This is the first step of the MVP thread, not a thread of its own.
+1. **Pick the one bit that matters most:** what the feature stands or falls on (the giant's face, how a puzzle is read,
+   the downhill run). Not a tour of everything.
+2. **Make it rough and quick:** a clip of about ten seconds that plays on a phone, or a picture if nothing moves. Grey
+   boxes are fine, except in the thing being judged. For a puzzle, show what the player sees and does, step by step.
+3. **Send it with one question** he can answer with "yes" or "God, no", then wait for his nod before the full build.
+4. **While he is away,** carry on with what doesn't depend on the answer (data, the engine, saves, probes) and say what
+   is waiting. Don't build the full version on a guess.
+
+Fixes from his own notes don't need it, nor does anything under one session.
+
+## Stage 1: MVP thread (model: `docs/planning.md`, "Models and effort")
 Goal: the whole loop works end to end, ugly. Placeholder clips, props and sounds are fine; a missing piece is not.
 - Build the reusable engine or data format first (the part later features copy), then one worked example on it.
 - Use placeholders on purpose and name each one (for example "barrow parented to Pip's hands, no push clip").
+- New puzzle, or something that teaches the player: a stranger tries it first (below).
 - Run the probe for it, or write one. Merge to main under the usual rules (import clean, probe clean).
 - **Hand over**, in the issue's baton (`docs/handover/TEMPLATE.md`) and a short recipe page or section:
   1. what works, with the probe command and its result;
@@ -34,6 +48,25 @@ Goal: the whole loop works end to end, ugly. Placeholder clips, props and sounds
 - **Before you end the thread, create the polish issue** (see "Enforcement" below). An MVP with no polish issue is
   not finished.
 
+## A stranger first: puzzles and teaching
+For new puzzles and anything that teaches the player, and only those, because it costs extra (the user's yes,
+2027-01-01). Before the item goes on the review list, somebody who knows nothing has to work it out. The bot can't tell:
+`game-critic.md` plays by script and already knows the answers.
+1. **A new agent, never a fork** (this recipe is the go-ahead for a helper here), Sonnet, medium. It gets pictures only:
+   no plan, card, code or hint. Tell it to open nothing but the pictures you name, and that you can't answer questions
+   about the game.
+2. **First picture:** the screen as the player meets it, with the prompts and lines they would have seen by then, about
+   1,000 px. Ask: "What do you think is going on here, what do you want to do, and which button would you press?"
+3. **Do what it says** in the game, not what it should have said, and send the next picture to the same agent. Up to
+   about eight.
+4. **It passes** if it solves the thing and can then say in its own words how it works. Solving it by luck is a fail.
+5. **It fails:** fix what the player sees, not the question you asked, and try once more with a new stranger, since the
+   first now knows. Two fails: say so on the card and to the user, with where both got stuck.
+6. Put the result in the baton in one line. It tests whether a thing can be understood, not whether it is fun, fair or
+   well timed: those stay with the user.
+
+Not tried yet (2027-01-01). Whoever runs it first corrects these steps.
+
 ## Stage 2: the user tests, confirms and gives feedback
 Short and by feel. Nobody builds here.
 - The user plays the steps from the handover and says: yes, yes but, or no.
@@ -43,7 +76,7 @@ Short and by feel. Nobody builds here.
 - A change of direction (not a gap) is logged in `docs/DECISIONS.md` with the user's yes before stage 3.
 - The user marks the gaps that matter now and the ones that wait. The waiting ones become Backlog issues.
 
-## Stage 3: polish and quality-of-life thread (Sonnet; Opus only for a tricky design call)
+## Stage 3: polish and quality-of-life thread (Sonnet unless `docs/planning.md` says Opus)
 Goal: the user's list, in order, then a finished look.
 - Work the marked gaps: real animation and assets (high-stakes rig and LFS changes still need the user's yes), UI,
   tuning, controller and keyboard parity, audio, quick restart or skip, saves and loading.
