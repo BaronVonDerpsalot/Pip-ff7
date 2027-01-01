@@ -3,7 +3,7 @@
 Read the first section before picking a model for a job. The rules themselves are in `planning.md`, "Models and effort"; this is the evidence, and it changes no default: only the user does that. Kept up by the look back at each account swap (`recipes/look-back.md`).
 
 ## What it says so far
-Newest look back: 2027-01-01, m35 (31 Dec and 1 Jan, 23 threads, all at medium effort). "Sent back" means the user asked for a fix. Small numbers, and the jobs weren't equally hard, so these are hints.
+Newest look back: 2027-01-01T19:30, m35 (31 Dec and 1 Jan, 23 threads, all at medium effort). "Sent back" means the user asked for a fix. Small numbers, and the jobs weren't equally hard, so these are hints.
 
 - **Fixes from his review notes: Sonnet holds up.** Four threads, 12 items passed and 9 sent back, about $19 in all. Opus on similar fixes: three threads, 3 passed and 5 sent back, about $38, on harder jobs (story scenes, district loading).
 - **A first version gets sent back whoever builds it.** Opus: four threads, 2 passed and 11 sent back. Sonnet: one thread, 0 and 6. So plan a second round, and keep the first one small.
