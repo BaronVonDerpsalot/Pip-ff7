@@ -347,6 +347,8 @@ func _run() -> void:
 		o.down = 0.0
 		o.at = _here() + Vector2(0, -3.0)
 		wood.hit(1.5)
+		if i == 0:
+			_ok(GameState.get_flag("wood_old_hurt") == 1 and wood.hint().contains("2 to go"), "the first is remembered, and it says two to go")
 	_ok(GameState.get_flag("wood_free") == true, "three big ones and they are all free")
 	await _stand(SwampWood.PRIZE_AT + Vector2(0, 4), Vector2(0, -1))
 	await _shot("9_prize")

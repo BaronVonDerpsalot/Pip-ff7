@@ -124,6 +124,7 @@ var _black: ColorRect
 var _kept_autosave := true
 var _rng := RandomNumberGenerator.new()
 var _t := 0.0
+var scene_dark := -1.0       ## a scene that has the camera says how dark it is; below 0, the wood does
 
 
 static func attach(to: Node3D) -> SwampWood:
@@ -149,6 +150,7 @@ func _ready() -> void:
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_black)
 	add_child(her_lamp)
+	old_hurt = int(GameState.get_flag("wood_old_hurt", 0))
 	_survey()
 	_wall()
 	_plant()
@@ -729,7 +731,7 @@ func her_reach() -> float:
 func _process(delta: float) -> void:
 	_t += delta
 	var resting := _resting()
-	var about: bool = host.pip != null and (not host.held or resting != null) and host.can_process()
+	var about: bool = host.pip != null and (not host.held or resting != null or scene_dark >= 0.0) and host.can_process()
 	var deep := -1.0   # metres inside the wood's square
 	if about:
 		var p := _pip()
@@ -739,7 +741,9 @@ func _process(delta: float) -> void:
 		_arrive()
 	elif deep < -3.0 and inside:
 		_leave()
-	if inside or _dark > 0.0:
+	if scene_dark >= 0.0:
+		_dim(scene_dark)
+	elif inside or _dark > 0.0:
 		_dim(move_toward(_dark, clampf((deep + 2.0) / 16.0, 0.0, 1.0) if TownEffects.on["wood_dusk"] and not GameState.get_flag("wood_free") else 0.0, delta * 1.5))
 	if not inside:
 		for l in _lights:
@@ -1122,8 +1126,11 @@ func _hurt_old() -> void:
 		c.down = 7.0
 		c.at = c.home
 		c.position = ground_at(c.at)
-		host.say("It reels. %s" % ("It is not finished." if old_hurt == 1 else "Once more."))
+		GameState.set_flag("wood_old_hurt", old_hurt)
+		_read("Firefly: \"%s\"" % ("That's one. Two more like that." if old_hurt == 1 else "That's two. One more and he's done."))
+		_save()
 		return
+	GameState.flags.erase("wood_old_hurt")
 	GameState.set_flag("wood_free")
 	for other in carriers:
 		other.freed = true
@@ -1177,6 +1184,9 @@ func hint() -> String:
 	var room: Vector3 = ROOMS["posts"]
 	if not GameState.get_flag("wood_posts") and _pip().distance_to(Vector2(room.x, room.y)) < room.z + 2.0:
 		posts = "    ·    Posts lit %d of %d" % [lit_posts.count(true), POSTS.size()]
+	var old: Vector3 = ROOMS["old"]
+	if not GameState.get_flag("wood_free") and _pip().distance_to(Vector2(old.x, old.y)) < old.z:
+		posts = "    ·    The old one: %d to go" % (OLD_NEEDS - old_hurt)
 	if heaving != "":
 		return "The Swamp Wood    ·    Both hands full    ·    Move to let go"
 	return "The Swamp Wood    ·    Firefly is %s%s    ·    Talk: %s" % [bright, posts, talk_offer()["words"]]
