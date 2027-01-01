@@ -1891,9 +1891,9 @@ func _finish() -> void:
 		_fart_sound("good")
 		_puff(PIP_AT + Vector2(0, -130), Vector2.UP, Color(0.62, 0.78, 0.25, 0.9), 70, 420.0, 180.0)
 		Combat.rumble(0.6, 0.8, 0.4)
+		await _pause(0.7)   # the cloud is seen before anything covers it or swings away
 		if _stage != null:
 			# Then round to the front of him, and he dances till the player has read what he won.
-			await _pause(0.7)
 			_stage.swing_round(1.3)
 			create_tween().tween_property(_lens, "modulate:a", 0.0, 0.3)
 			_pip_heading = Vector2(0.0, 1.0)
