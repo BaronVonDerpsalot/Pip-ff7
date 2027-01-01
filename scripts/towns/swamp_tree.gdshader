@@ -14,7 +14,7 @@ void vertex() {
 
 void fragment() {
 	// where this bit of tree falls on the plane through Pip, facing the camera
-	if (-VERTEX.z < -clear.z - 0.4) {
+	if (!IN_SHADOW_PASS && -VERTEX.z < -clear.z - 0.4) {
 		vec2 there = VERTEX.xy * (clear.z / VERTEX.z);
 		float k = 1.0 - smoothstep(radius * 0.6, radius, distance(there, clear.xy));
 		float door = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));

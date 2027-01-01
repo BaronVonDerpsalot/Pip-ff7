@@ -16,6 +16,8 @@ const TALL := 0.8
 var glow := FireflyFollower.GLOW_REST
 ## 0 cold to 1 hot while Pip is hunting for something (TownGuide): her light goes blue to red and beats faster. Under 0: her own orange.
 var heat := -1.0
+## How much of her own small light she gives off: 0 where something else lights the place for her (FireflyLight).
+var lamp := 1.0
 var _warmth := 0.0            ## `heat` as shown, which slides where `heat` jumps
 
 ## 1 is the beetle, 0 is only her light. `wanted` picks which; set `follow_story` false to choose by `embodied`.
@@ -266,14 +268,15 @@ func _process(delta: float) -> void:
 		_warmth = 0.0
 	_light.light_color = tint.lerp(Color(1.0, 0.70, 0.32), 0.15) if heat >= 0.0 else Color(1.0, 0.70, 0.32)
 	_light.omni_range = 7.0 * lerpf(1.0, swell, 0.7)
-	_halo.modulate = Color(tint, 0.95 * lit)
+	_halo.modulate = Color(tint, 0.95 * lit * lerpf(0.3, 1.0, lamp))
 	_halo.scale = Vector3.ONE * (lerpf(0.4, 1.0, lit) + flare * 0.9 + _flash * 0.9) * lerpf(0.7, 1.0, form) * pulse * swell
 	_core.modulate = Color(core, lit)
 	_core.scale = Vector3.ONE * (lerpf(0.5, 1.0, lit) + flare * 0.5 + _flash * 0.8) * lerpf(0.75, 1.0, form) * pulse * lerpf(1.0, swell, 0.5)
 	_spark.visible = form < 0.98
 	_spark.modulate = Color.WHITE if heat < 0.0 else tint.lerp(Color.WHITE, 0.3)
 	_spark.scale = Vector3.ONE * (lerpf(0.55, 1.0, lit) + flare * 0.4 + _flash * 1.4) * (1.0 - form) * (1.0 + sin(_t * 9.0) * 0.08)
-	_light.light_energy = glow * (1.5 + _flash * 2.0) * swell
+	_light.light_energy = glow * (1.5 + _flash * 2.0) * swell * lamp
+	_light.visible = lamp > 0.01
 	_sparks.emitting = lit > 0.5
 	# Nearly out, her colours go down with her light.
 	var tone := Color(0.50, 0.46, 0.50).lerp(Color(1.45, 1.15, 0.95), lit)

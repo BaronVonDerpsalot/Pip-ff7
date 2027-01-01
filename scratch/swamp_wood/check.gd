@@ -188,6 +188,30 @@ func _run() -> void:
 	_ok(wood.strength > 0.99, "and rests her: %.3f" % wood.strength)
 	await _shot("7_camp")
 
+	# her real light: how much she has left can be read off it, a fart sends it up, and a trunk stops it
+	await _stand(Vector2(573, 658), Vector2(-0.3, -1))
+	await _frames(60)
+	var lamp := wood.her_lamp._light
+	var bright := lamp.omni_range
+	_ok(lamp.visible and wild.firefly.lamp < 0.1 and lamp.position.distance_to(wood.to_local(wild.firefly.global_position)) < 0.3, "her light is where she is, %.1f m of it" % bright)
+	wood.strength = 0.1
+	await _frames(5)
+	var low := lamp.omni_range
+	_ok(low < bright * 0.5 and lamp.light_color.b < 0.2, "nearly out, it is down to %.1f m and ember red" % low)
+	wood.hit(1.0)
+	await _frames(3)
+	_ok(lamp.omni_range > low + 3.0, "a fart sends it up to %.1f m" % lamp.omni_range)
+	wood.strength = 1.0
+	await _frames(120)
+	var cut := 0
+	for far in wood.her_lamp._seen:
+		cut += int(far < 100.0)
+	_ok(cut > 40 and cut < 250, "trunks stand in its way in %d of 256 directions" % cut)
+	var start := Time.get_ticks_usec()
+	for i in 100:
+		wood.her_lamp._look_round(Vector2(573, 658), FireflyLight.FULL)
+	print("      looking round takes %.2f ms here" % ((Time.get_ticks_usec() - start) / 100000.0))
+
 	# the old one
 	var o := wood.old_one
 	await _stand(_mid("old") + Vector2(2, 8), Vector2(-0.2, -1))
@@ -212,5 +236,8 @@ func _run() -> void:
 	await _stand(SwampWood.CHEST_AT, Vector2(0, 1))
 	await _frames(5)
 	_ok(GameState.get_flag("wood_chest") == true and GameState.item_count("pond_mint") >= 3, "the hidden chest pays")
+	await _stand(_mid("gate") + Vector2(20, 0), Vector2(1, 0))
+	await _frames(10)
+	_ok(not lamp.visible and wild.firefly.lamp == 1.0, "outside, she has her own small light back")
 	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
 	get_tree().quit(1 if _bad > 0 else 0)
