@@ -283,7 +283,7 @@ func ride() -> void:
 		if pip.under != null:
 			break
 	if wet:
-		await _splash()
+		await splash()
 	film = []
 	riding = false
 
@@ -302,7 +302,8 @@ func _from_behind(on: Vector3, delta: float, fast: float) -> void:
 	town.set("_yaw", atan2(-on.x, -on.z))
 
 
-func _splash() -> void:
+## Into the water where he is, and out of it on the nearest dry ground.
+func splash() -> void:
 	var pip := _pip()
 	var p := Vector2(pip.position.x, pip.position.z)
 	var tracks: TownTracks = town.get("tracks")

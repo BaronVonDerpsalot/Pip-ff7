@@ -300,6 +300,14 @@ func _meet(id: String, choose := 0) -> bool:
 	var count := folk.said.size()
 	for i in 4:
 		var n := folk.near(_pip(), true)
+		for step in 90:   # a neighbour is nearer (Maudie visits Nettle's landing): step up to the one he came for, as anybody would
+			if n.get("id", "") == id or _busy():
+				break
+			var to: Vector3 = (folk.who(id)["body"] as Node3D).global_position
+			_push(Vector2(to.x, to.z))
+			await _tick()
+			n = folk.near(_pip(), true)
+		_stick(Vector2.ZERO)
 		if n.get("id", "") != id:
 			_log("NOTE   by %s, but Talk is for '%s'" % [id, n.get("id", "nobody")])
 		await _tap("talk")
@@ -311,8 +319,13 @@ func _meet(id: String, choose := 0) -> bool:
 
 
 func _down() -> void:
-	if _pip().y < 2.6:
-		return
+	for again in 5:   # the flights are stacked, so he can take the one below for his own and walk at a rail: look again from where he ended up
+		if _pip().y < 2.6:
+			return
+		await _down_from_here()
+
+
+func _down_from_here() -> void:
 	var trail: PackedVector3Array = folk._blocks["tenement"]["trail"]
 	var on := 0
 	for i in trail.size() - 1:
@@ -320,12 +333,15 @@ func _down() -> void:
 			on = i
 	for i in range(on, -1, -1):
 		var t := 0
-		while Vector2(trail[i].x - _pip().x, trail[i].z - _pip().z).length() > 0.5 and t < 1200:
+		while Vector2(trail[i].x - _pip().x, trail[i].z - _pip().z).length() > 0.5:
 			if _busy():
 				await _through()
 			_push(Vector2(trail[i].x, trail[i].z))
 			await _tick()
 			t += 1
+			if t > 400:
+				_stick(Vector2.ZERO)
+				return
 	_stick(Vector2.ZERO)
 
 
@@ -338,7 +354,8 @@ func _play() -> void:
 	_log("he stands at %s, %d people about" % [_pip().round(), folk.folk.size()])
 	await _story()
 	_log("--- the main quest is over: done %s, in bed %s ---" % [quest.done, folk.heard.has("dv_tad_bed")])
-	await _after()
+	if not Release.first_play():   # there "to be continued" takes the town away in the morning: scratch/first_play/end.tscn checks that
+		await _after()
 	_end()
 
 

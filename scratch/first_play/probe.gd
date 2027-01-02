@@ -24,7 +24,10 @@ func _run() -> void:
 	title.queue_free()
 	var tide: Node3D = (load("res://scenes/grey/tidesend.tscn") as PackedScene).instantiate()
 	add_child(tide)
-	while tide.get("here") == null or not bool(tide.get("here").get("built")) or not (tide.get("others") as Dictionary).has("strand_road") or not (tide.get("others") as Dictionary).has("reach") or tide.get("wild") == null:
+	while tide.get("here") == null or not bool(tide.get("here").get("built")):
+		await get_tree().process_frame
+	tide.get("here").call("put_pip", Vector2(225, 154))   # nothing else is built until he is on his way out of town (tidesend.gd, _time_to_build)
+	while not (tide.get("others") as Dictionary).has("strand_road") or tide.get("wild") == null:
 		await get_tree().process_frame
 	_ok(tide.get("here_id") == "divide", "it starts in The Divide")
 	_ok(SaveGame.folder == SaveGame.FIRST_PLAY_FOLDER, "and does not swap to the try-out saves")

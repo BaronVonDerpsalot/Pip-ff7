@@ -29,6 +29,7 @@ var guide: TownGuide
 var hour := ""               ## he has sat on the ledge until this time of day; "" goes by the town's
 var at_leisure := false      ## sitting on the ledge
 var _rest_pose: PipRestPose
+var _swimming := false       ## in the sea for a moment, on his way out of it
 
 
 func _map_id() -> String:
@@ -275,6 +276,23 @@ func _ashore() -> void:
 	super()
 
 
+## Up the wrecked mast with the sea back in round its foot: there is nothing but water to walk off on to.
+func _marooned() -> bool:
+	return pip.position.y > ground.level + 1.2 and _by_the_mast() and not ground.firm(QuayQuest.MAST)
+
+
+func _by_the_mast() -> bool:
+	return Vector2(pip.position.x, pip.position.z).distance_to(QuayQuest.MAST) < 3.0
+
+
+## He let go of the mast over the sea, or jumped: a splash, and he comes up on the nearest dry ground.
+func _into_the_sea() -> void:
+	_swimming = true
+	pip.put(Vector3(pip.position.x, ground.level - 0.4, pip.position.z))
+	await bell.splash()
+	_swimming = false
+
+
 func film_on() -> bool:
 	return bell != null and not bell.film.is_empty()
 
@@ -297,6 +315,8 @@ func _near() -> String:
 	var on := bell.near()
 	if on != "":
 		return on
+	if _marooned():
+		return "jump"
 	if folk == null:
 		return ""
 	if not folk.near(pip.position, true).is_empty():
@@ -311,7 +331,7 @@ func _near() -> String:
 func _offer(near: String) -> String:
 	if near == "quest":
 		return quest.offer(quest.near(pip.position))
-	return {"climb": "let go", "bell": "ring it with his head", "cord": "pull the bell rope", "ride": "ride the rope down", "ledge": "sit for a bit", "folk": "talk", "stranger": "talk", "door": "knock", "words": "read"}.get(near, "")
+	return {"climb": "let go", "bell": "ring it with his head", "cord": "pull the bell rope", "ride": "ride the rope down", "ledge": "sit for a bit", "jump": "jump in", "folk": "talk", "stranger": "talk", "door": "knock", "words": "read"}.get(near, "")
 
 
 func _use() -> void:
@@ -324,6 +344,7 @@ func _use() -> void:
 		"cord": bell.pull()
 		"ride": bell.ride()
 		"ledge": _sit()
+		"jump": _into_the_sea()
 		"quest": quest.use(quest.near(pip.position))
 		"folk": folk.talk(folk.near(pip.position, true))
 		"stranger": folk.talk(folk.near(pip.position))
@@ -415,7 +436,7 @@ func hour_here() -> String:
 # --- Every frame ------------------------------------------------------------------------------------------------------------------------
 
 func busy_here() -> bool:
-	return at_leisure or (bell != null and (bell.busy or bell.riding)) or (climb != null and climb.busy)
+	return at_leisure or _swimming or (bell != null and (bell.busy or bell.riding)) or (climb != null and climb.busy)
 
 
 func at_ease() -> bool:
@@ -432,7 +453,7 @@ func _physics_process(delta: float) -> void:
 	if held or bell == null:
 		super(delta)
 		return
-	if at_leisure or bell.busy or bell.riding or (folk != null and (folk.talking or folk._farting)):
+	if at_leisure or _swimming or bell.busy or bell.riding or (folk != null and (folk.talking or folk._farting)):
 		if bell.riding and Input.is_action_just_pressed("talk"):
 			bell.drop()
 		elif not bell.riding and _gait != "pip_idle" and not (folk != null and folk.walking_him):
@@ -443,6 +464,9 @@ func _physics_process(delta: float) -> void:
 		return
 	super(delta)
 	if _auto or held:
+		return
+	if climb.on < 0 and not climb.busy and not _swimming and pip.under == _land and _by_the_mast() and not ground.firm(Vector2(pip.position.x, pip.position.z)):
+		_into_the_sea()
 		return
 	if Input.is_action_just_pressed("fart"):
 		if climb.on >= 0:

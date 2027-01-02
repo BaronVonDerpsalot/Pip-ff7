@@ -85,5 +85,31 @@ func test_the_story_sets_them_off() -> void:
 	GameState.reset()
 
 
+class Town extends Node3D:
+	const WALK := 3.45
+	var built := true
+	var pip := Node3D.new()
+
+class Place extends Node3D:
+	var here: Town
+
+
+## On a screen quicker than the 60 steps a second he walks by, most pictures show him where he was: he is running all the same.
+func test_he_is_running_on_a_quick_screen() -> void:
+	var place := Place.new()
+	place.here = Town.new()
+	var tide := TideChat.new(place)
+	for i in 60:
+		place.here.pip.position.x += 6.9 / 60.0
+		tide._physics_process(1.0 / 60.0)
+		for k in 2:
+			tide._process(1.0 / 120.0)
+	check(tide._ran > 0.9, "a second's run is %.2f s of running" % tide._ran)
+	place.here.pip.free()
+	place.here.free()
+	place.free()
+	tide.free()
+
+
 func _ours() -> Array[Dictionary]:
 	return RoadChat.chats().filter(func(c: Dictionary) -> bool: return c["land"] == RoadChat.TIDESEND)

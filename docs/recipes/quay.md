@@ -44,3 +44,5 @@ is crooked to begin with. Window panes are one mesh laid where the walls were, s
 - 2027-01-02: a picture or a check runs with `_auto` on, which stops the lickers and the tide. Turn it off for a moment to see them where they live.
 - 2027-01-02: things on a wall need to be a good deal bigger than life: at 0.7 m the lickers passed for shutters.
 - 2027-01-02: the tide walks anybody standing over water "ashore", and a thing he has climbed counts as water. Up the tower it fetched him down to the street. `quay.gd`'s `_ashore` lets him be when he is over 1.2 m up; any other tall thing in the sea needs the same. A picture found it, not a check.
+- **Anywhere the sea can cut off needs a way home** (2027-01-02): the wrecked mast is climbed at low water, and the tide came in under him, so he could
+  neither leave the crow's nest nor walk off the seabed. Now he jumps in and swims ashore (`quay.gd`, `_into_the_sea`). Check: `run_tests.py --probes quay-mast`.
