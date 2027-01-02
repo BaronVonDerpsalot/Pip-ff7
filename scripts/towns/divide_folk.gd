@@ -17,8 +17,8 @@ const HIS_SQUARE := Vector2(70, 196)     ## where that is
 const EMPTY := "divide_empty"            ## the flag for "the harbour has been drained", and
 const FULL := "divide_full"              ## for "it has filled again", which both go by before the bridge is down
 ## Talk about the mud on the west bank, or the flood on the east, that stops being so when the water moves.
-const OF_THE_MUD: Array[String] = ["dv_archduke", "dv_archduke_again", "dv_archduke_servant_again", "dv_archduke_servant_1", "dv_oakes", "dv_oakes_again"]
-const OF_THE_FLOOD: Array[String] = ["dv_duchess", "dv_duchess_again", "dv_duchess_servant_again", "dv_duchess_servant_1"]
+const OF_THE_MUD: Array[String] = ["dv_archduke", "dv_archduke_again", "dv_archduke_servant_again", "dv_archduke_servant_1", "dv_oakes", "dv_oakes_again", "dv_duchess_5"]
+const OF_THE_FLOOD: Array[String] = ["dv_duchess", "dv_duchess_again", "dv_duchess_servant_again", "dv_duchess_servant_1", "dv_duchess_5"]
 const BEFORE_BRIDGE: Array[String] = ["dv_anand_1", "dv_sopwells_1", "dv_sopwells_3", "dv_archduke_servant_1", "dv_duchess_servant_1", "dv_plashett_1"]  ## not true once the gate is down
 const UNDECIDED: Array[String] = ["dv_tansley_again", "dv_pobble_again"]  ## not true once he has raced for a cousin
 const BRIDGE := "divide_bridge"          ## the flag for "the gate is down"

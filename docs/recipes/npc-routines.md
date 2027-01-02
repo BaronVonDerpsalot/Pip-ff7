@@ -98,6 +98,7 @@ Christine goes back to everybody, so a named villager needs more than a hello an
 3. Add routines and chats. Run `--routines` (add the square's spots to the probe if it is not Market Square).
 
 ## Gotchas
+- (2027-01-02) A chat that is news plays seconds after the talk it is about, so it has to add a joke, not tell that one again: three of Tidesend's did. Read the talk, and what plays straight after it, before writing one. Anything about the woman or what Tidesend is like goes by `../plans/her-answers.md`.
 - (2026-12-20) The district binds villagers before the far squares' props exist. Spots are therefore picked when a step starts, a villager is moved to open ground when first in range (`_snap_start`), and a walker whose spot turns out blocked picks another (three tries, then the watchdog). Fixed blockers are flattened into arrays at each bind, only around Pip, and the district's walk ground is cached per quarter metre: that took the whole-region cost from about 5 ms to the Market Square's 0.3 ms a tick.
 - (2026-12-20) A probe that reads the "bad start" or "stuck" counts must tick once first: snapping happens when a villager first comes into range.
 - (2026-12-19) The probe calls `_routines._bind()` itself: the district's own frame tick has already used up the half-second bind timer.

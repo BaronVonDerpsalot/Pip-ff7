@@ -89,9 +89,9 @@ Pip: That's how you could tell it was there.
 == tsd_pier
 at: Strand Pier
 Pip: They started a bridge, and then they ran out.
-Firefly: It's a pier. It's meant to stop.
-Pip: So you walk all the way out...
-Firefly: And then you walk back.
+Firefly: It's a pier. You said there'd be one.
+Pip: I was RIGHT! ...What's it for?
+Firefly: You walk all the way out, and then you walk back.
 Pip: That's brilliant.
 
 == tsd_pier_end

@@ -148,7 +148,7 @@ Pip: It must be that one's day off.
 near: organ
 Pip: That pipe burped!
 Firefly: It's letting off steam.
-Pip: That's what i'm going to call it.
+Pip: That's what I'm going to call it.
 
 == tsl_organ_colours
 near: organ
