@@ -213,7 +213,7 @@ Firefly: It is, a bit.
 
 == tsk_column_down
 near: column_down
-Pip: That pillar's having a lie down.
+Pip: That pillar's stopped being a pillar.
 Firefly: I think it's earned it.
 
 == tsk_colossus
