@@ -48,6 +48,7 @@ PROBES = [
     ("wander-1", "res://tools/wanderer/wanderer.tscn", ["--seed=1"], 100, "a player who goes round Tidesend's districts out of order, leaving half way, and can still finish"),
     ("wander-2", "res://tools/wanderer/wanderer.tscn", ["--seed=2"], 100, "another, with other luck"),
     ("wander-day", "res://tools/wanderer/wanderer.tscn", ["--seed=day"], 100, "another, new every day"),
+    ("world-rules", "res://tools/world_rules/towns.tscn", [], 75, "nobody in Tidesend is under water at any tide, and nothing starts over a talk"),
     ("jump", "res://tools/jump_probe/probe.tscn", [], 110, "teleporting from the review list out of a fight: Pip can walk where he lands"),
     ("second-town", "res://tools/town_probe/second_town.tscn", ["--check"], 20, "the builder takes a town that is not Wickwater"),
     ("landmarks", "res://tools/landmark_probe/probe.tscn", [], 50, "each district's landmark"),
