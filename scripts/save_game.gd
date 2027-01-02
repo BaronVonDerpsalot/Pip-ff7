@@ -81,6 +81,7 @@ static func save(slot: int, screen: Node, thumb: Image = null) -> bool:
 			thumb.save_png(thumb_path(slot))
 	if slot != AUTOSAVE:
 		last_slot = slot
+	AnswerPost.progress(place_name(screen.scene_file_path))
 	return true
 
 
