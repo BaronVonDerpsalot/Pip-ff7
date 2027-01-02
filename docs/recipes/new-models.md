@@ -79,6 +79,11 @@ free with nothing visible lost, and to 5,699 (`--target`) with only small trim m
 - **Swapping an old animal for its bright one** (2027-01-02, Tidesend, THE-472): change `creature` where the character is set, and drop any `bright`, `hue` or `rich` that was there to
   lift a dark picture. Keep the old folder's first word (`frog_granny_bright`, not `granny_frog_bright`), as a stranger's name in the talk box is the first part of the id. Redo the
   portrait (`tools/portraits/divide_folk.tscn -- <name>`): heads are bigger, so the framing numbers change. A beret floats on upright ears; a straw hat or none is fine.
+- **Partners of the other sex** (2027-01-02, THE-472, 35 credits each with the rig): `badger_gent`, `rabbit_gent`, `frog_grandpa`, and `goat`, `snail`, `newt`, `mole`, `beetle`, `donkey` and
+  `owl` with `_lady`, all ending in `_bright`. Same words with the clothes, eyelashes or eyebrows swapped; knee-length dresses move better than long ones. None needed `rebind.py`.
+  **Download the rig with `animation: walking`**: the plain character has no clip in it, so it stands still in the game and nothing says why.
+- **More kinds in a crowd, no more people** (2027-01-02): strangers are `looks[n % size]`, so adding to `LOOKS_HERE` or `TownCrowd.LOOKS` changes who they are and not how many (39 in The Divide
+  before and after). Anyone `_bright` is passed over for the mime's jersey, which would hide their clothes. `scratch/animal_audit/strangers.tscn` counts and photographs them.
 
 ## Shared clips
 There are 81 in `assets/creatures/_clips/`, in five files: the first two, `everyday_clips`, `mean_clips` and `fight_clips`. Any

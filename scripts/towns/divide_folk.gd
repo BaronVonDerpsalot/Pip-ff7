@@ -42,7 +42,11 @@ const PURPLE := Color(0.50, 0.12, 0.78)
 const CHALK := Color("f6f4ec")
 const LOOKS_HERE: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2, 0.0], ["otter", "", 1.2, 0.0], ["frog", "toad_grump", 1.05, 0.0], ["frog_granny_bright", "", 1.0, 0.0],
 		["newt_bright", "", 1.1, 0.0], ["frog_slim", "", 1.25, 0.08], ["frog", "", 1.15, 0.12], ["hedgehog", "", 1.0, 0.0], ["squirrel_lady", "", 1.15, 0.0], ["frog_slim", "", 1.05, 0.9],
-		["squirrel_gent", "", 1.2, 0.0], ["frog_granny_bright", "", 0.95, 0.1]]
+		["squirrel_gent", "", 1.2, 0.0], ["frog_granny_bright", "", 0.95, 0.1],
+		# the second time round, the bright partners, as many of them women as men. A longer list changes who people are, never how many
+		["frog", "", 1.1, 0.0], ["newt_lady_bright", "", 1.05, 0.0], ["badger_gent_bright", "", 1.15, 0.0], ["donkey_lady_bright", "", 1.2, 0.0], ["frog_slim", "", 1.2, 0.0],
+		["goat_lady_bright", "", 1.2, 0.0], ["frog_grandpa_bright", "", 1.05, 0.0], ["beetle_lady_bright", "", 1.0, 0.0], ["rabbit_gent_bright", "", 1.1, 0.0], ["owl_lady_bright", "", 1.1, 0.0],
+		["frog", "toad_grump", 1.05, 0.0], ["mole_lady_bright", "", 0.95, 0.0], ["squirrel_gent", "", 1.2, 0.0]]
 
 var quest: DivideQuest                   ## set by the town
 var freeing := false                ## the fart in hand is the one that clears the hinges
@@ -69,6 +73,7 @@ var _tin: Node3D                         ## Tolliver's, for the onions
 var _coins: Array[Node3D] = []
 var _blank: Node3D                       ## Cuthbert's board before it says anything
 var _west := 0                           ## strangers on the Archduke's side so far
+var _owed := 0                           ## mimes still to be found, because somebody in bright clothes of their own was passed over
 var _counter := Vector3.ZERO
 var _counter_way := Vector3.ZERO
 
@@ -196,8 +201,14 @@ func _dress_stranger(body: KitCreature, at: Vector3) -> Dictionary:
 	if at.x >= MIDDLE or hiring:   # a job comes with things to say about it
 		return {}
 	_west += 1
-	if not _west % 5 in [1, 2, 4]:
+	var turn := _west % 5 in [1, 2, 4]
+	if body.creature.ends_with("_bright"):   # their own clothes are the point of them: the next one along is the mime
+		_owed += int(turn)
 		return {}
+	if not turn:
+		if _owed == 0:
+			return {}
+		_owed -= 1
 	KitOutfit.wear(body, "mime")
 	if body.action == "walk":
 		return {"mime": true}
