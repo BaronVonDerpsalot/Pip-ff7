@@ -299,9 +299,11 @@ static func _put(out: Dictionary, ground: WildGround, kind: String, p: Vector2, 
 		out["glow"].append({"at": Vector3(p.x, y, p.y) + b * (LAMPS[kind][0] as Vector3), "colour": LAMPS[kind][1], "big": LAMPS[kind][2], "order": rng.randf_range(0.1, 0.9), "floor": y, "core": 1.0})
 	elif GLOW.has(kind):
 		for l: Array in spots_of(about[0], about[1], "lights"):
-			out["glow"].append({"at": Vector3(p.x, y, p.y) + b * Vector3(l[0], l[1], l[2]), "colour": GLOW[kind], "big": float(l[3]) * big * (1.9 if kind != "dandelion" else 1.6), "order": rng.randf_range(0.3, 0.95), "floor": INF, "core": 0.0})
+			out["glow"].append({"at": Vector3(p.x, y, p.y) + b * Vector3(l[0], l[1], l[2]), "colour": GLOW[kind], "big": float(l[3]) * big * (1.3 if kind != "dandelion" else 1.6), "order": rng.randf_range(0.3, 0.95), "floor": INF, "core": 0.0})
 	if kind == "dandelion":
 		(out.get_or_add("clocks", []) as Array).append(Vector3(p.x, y, p.y) + b * Vector3(0, 1.9, 0))
+	elif kind == "flag mast":
+		(out.get_or_add("masts", []) as Array).append(Vector3(p.x, y, p.y) + b * Vector3(0, 9.3, 0))
 	for l: Array in spots_of(about[0], about[1], "smoke"):
 		(out.get_or_add("smoke", []) as Array).append(Vector3(p.x, y, p.y) + b * Vector3(l[0], l[1], l[2]))
 

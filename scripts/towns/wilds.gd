@@ -13,6 +13,7 @@ const LAID := 72.0           ## solid ground is laid this far round Pip
 const LIFTED := 200.0        ## and taken up again this far off
 const LOOK := preload("res://scripts/towns/wild_ground.gdshader")
 const HOLES := 10            ## every district there is, and one over
+const WOOD_SEEN := 420.0     ## metres round the Swamp Wood from which it is drawn: past that the haze has it, and it is 400 things to draw
 const TOWER_BIG := 1.2      ## how big the bell tower is close to,
 const TOWER_FAR := 2.6      ## and from half a kilometre off
 
@@ -146,6 +147,8 @@ func _build() -> void:
 	add_child(lights)
 	print_verbose("WildGrowth: %d planted, %d nodes, %d lights, %d solid squares" % [growth.planted, growth.get_child_count(), glow.size(), (found["solid"] as Dictionary).size()])
 	await _breath()
+	await _shows(found)
+	await _breath()
 	wood = SwampWood.attach(self)
 	while not wood.stood:
 		await get_tree().process_frame
@@ -154,6 +157,36 @@ func _build() -> void:
 	await _breath()
 	giant = Giant.attach(self)
 	await giant.build()
+
+
+const FLYING: Array[Color] = [Color("ff5d6c"), Color("ffc53d"), Color("39b8b0"), Color("8d6be0"), Color("ff8f3d")]
+
+## What moves out there: the air itself, steam from the Sluice's pipes, and kites on the market's masts.
+func _shows(found: Dictionary) -> void:
+	shows.append(await _apart(func() -> Node3D: return WildAir.new(self, country, found.get("clocks", []))))
+	var pipes: Array[Dictionary] = []
+	var smoke: Array[Vector3] = []
+	smoke.assign(found.get("smoke", []))
+	if not smoke.is_empty():
+		shows.append(await _apart(func() -> Node3D: return Steam.new(self, smoke, [] as Array[Vector3], pipes)))
+	var tied: Array[Vector3] = []
+	tied.assign(found.get("masts", []))
+	if not tied.is_empty():
+		shows.append(await _apart(func() -> Node3D: return Kites.new(self, tied, [] as Array[Vector3], FLYING)))
+	for s in shows:
+		add_child(s)
+	print_verbose("Wilds: %d clocks, %d smoking, %d kites" % [(found.get("clocks", []) as Array).size(), smoke.size(), tied.size()])
+
+
+## The air goes where he goes, so there is none to see while he is in a district.
+func fall_asleep() -> void:
+	super()
+	shows[0].visible = false
+
+
+func wake(from: Dictionary) -> void:
+	super(from)
+	shows[0].visible = true
 
 
 ## All of the ground, a corner every `every` cells: fine near him, a quarter as fine from FINE_TO on.
@@ -266,6 +299,8 @@ func standing(ids: Array[String]) -> void:
 func lay_round(at: Vector2, most := 1) -> void:
 	if _tower != null:
 		_tower.scale = Vector3.ONE * lerpf(TOWER_BIG, TOWER_FAR, smoothstep(80.0, 500.0, at.distance_to(Vector2(_tower.position.x, _tower.position.z))))
+	if wood != null:
+		wood.visible = Rect2(SwampWood.BOUNDS).grow(WOOD_SEEN).has_point(at)
 	var wild := ground as WildGround
 	var each := float(SOLID * wild.cell)
 	var want: Array[Vector2i] = []

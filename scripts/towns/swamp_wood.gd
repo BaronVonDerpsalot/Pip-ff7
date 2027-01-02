@@ -312,7 +312,7 @@ func _wall() -> void:
 		shape.position = ground_at(mid) + Vector3.UP * 2.0
 		shape.rotation.y = atan2(ahead.x, ahead.y)
 		body.add_child(shape)
-	await _many(_fronds(7, 0.16, 1.15, 0.85), thorns, _bark(Color(0.15, 0.21, 0.12)), false)
+	await _many(_fronds(7, 0.16, 1.15, 0.85), thorns, _bark(Color(0.15, 0.21, 0.12)), false, 130.0)
 
 
 ## A clump of blades leaning every way out of one root: thorns at the edge, ferns underfoot.
@@ -362,9 +362,9 @@ func _litter() -> void:
 	cap.height = 0.1
 	cap.radial_segments = 8
 	cap.rings = 0
-	await _many(_fronds(6, 0.09, 1.0, 1.25), ferns, _bark(Color(0.24, 0.33, 0.19)), false)
-	await _many(stalk, stalks, _flat(Color(0.62, 0.66, 0.55)), false)
-	await _many(cap, caps, _flat(Color(0.5, 0.85, 0.74), true), false)
+	await _many(_fronds(6, 0.09, 1.0, 1.25), ferns, _bark(Color(0.24, 0.33, 0.19)), false, 90.0)
+	await _many(stalk, stalks, _flat(Color(0.62, 0.66, 0.55)), false, 90.0)
+	await _many(cap, caps, _flat(Color(0.5, 0.85, 0.74), true), false, 90.0)
 
 
 func _bark(colour: Color) -> ShaderMaterial:
@@ -376,7 +376,7 @@ func _bark(colour: Color) -> ShaderMaterial:
 
 
 ## Many of one thing, in squares of 24 m so that what is behind the camera isn't drawn.
-func _many(mesh: Mesh, at: Array[Transform3D], paint: Material, shade: bool) -> void:
+func _many(mesh: Mesh, at: Array[Transform3D], paint: Material, shade: bool, seen := 0.0) -> void:
 	var squares := {}
 	for t in at:
 		squares.get_or_add(Vector2i(int(t.origin.x / 24.0), int(t.origin.z / 24.0)), []).append(t)
@@ -389,6 +389,7 @@ func _many(mesh: Mesh, at: Array[Transform3D], paint: Material, shade: bool) -> 
 			mm.set_instance_transform(i, list[i])
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
+		mi.visibility_range_end = seen   # small things, not drawn from across the country
 		mi.material_override = paint
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)

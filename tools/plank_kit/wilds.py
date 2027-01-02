@@ -228,7 +228,7 @@ def dandelion(seed=12, tall=1.9):
         a = i * 2.4
         d = V((math.cos(a) * math.sqrt(1 - z * z), math.sin(a) * math.sqrt(1 - z * z), z))
         k.tube([c + d * .08, c + d * .4], [.006, .006], "cream", sides=3, caps=False)
-        disc(k, c + d * .40, d, .13, "@cloth_b", 4, .28, .25)
+        disc(k, c + d * .40, d, .14, "cream", 6, .45, .12)
     bare(k, 0)
     k.lights = [(*c, 1.0)]
     return k
