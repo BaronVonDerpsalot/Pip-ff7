@@ -133,7 +133,7 @@ An old dear stands in a doorway with a plate, and can't be walked round. She jus
 - **"Cookies" and "garibaldi" are from our world,** which the canon otherwise leaves out until London. Taken as deliberate, since
   the joke is for her.
 
-The Strand's own story page, a draft the user hasn't read yet: `strand-story.md`.
+The Strand's own story page, a draft the user hasn't read yet: `strand-story.md`. Bell Tower Quay's, agreed: `quay-story.md`.
 
 ## A possible friend in each district
 Tad is the main friendship story here. Besides him, each district has one person who could become a great friend, or who turns up again later
