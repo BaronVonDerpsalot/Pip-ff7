@@ -1,0 +1,241 @@
+# Small odd things to find in the wilds between Tidesend's districts, off the roads (THE-497; scripts/towns/wild_helping.gd). Same format as lines/divide.txt.
+# Nobody here matters to the story, and nothing here may be read by it. Draft: the user hasn't read them yet.
+
+# --- Two kettles on two hills: Ted, a toad, and Olive, an otter ---------------------------------------------------------
+
+== wd_ted_shouts
+Ted: Kettle's on!
+Ted: There's a spare cup! It isn't yours, though!
+
+== wd_ted
+(There's a kettle on a fire, and there are two cups.)
+Ted: Hello! You're not Olive.
+Pip: I'm PIP!
+Ted: I'm having tea with Olive. We said we'd meet on the hill.
+Firefly: When was that?
+Ted: Tuesday.
+Firefly: There's smoke on that other hill.
+Ted: I know. I keep meaning to go over and ask if they've got any milk.
+
+== wd_ted_again
+Ted: She'll be here in a minute. She's always been a slow walker.
+
+== wd_olive_shouts
+Olive: Is that you, Ted?
+Olive: Tea's ready! It's been ready for a while!
+
+== wd_olive
+Olive: Are you Ted?
+Pip: I'm PIP!
+Olive: I'm meeting Ted for tea. He said to meet him on the hill, and this is the hill.
+Firefly: There are two hills.
+(Olive looks at the other one. There's smoke coming off it.)
+Olive: Oh, no. That one's on fire.
+
+== wd_olive_again
+Olive: If you see Ted, he's got a flat cap and no sense of direction.
+
+== wd_ted_told
+Pip: Olive's on the OTHER hill!
+Ted: The one with the smoke? I've been waving at that.
+Firefly: Did anybody wave back?
+Ted: Every time. I thought, what a nice stranger.
+(He picks up his cup.)
+Ted: I'd better run. She'll think I'm late.
+
+== wd_tea
+Ted: She was on the other hill the whole time.
+Olive: HE was on the other hill.
+Firefly: How's the tea?
+Ted: Cold.
+Olive: It was lovely on Wednesday.
+(She shakes the crumbs off the picnic blanket.)
+Olive: You have this. We've got one each.
+
+== wd_tea_1
+Ted: Same time next week?
+Olive: On the hill.
+Firefly: Which hill?
+Ted: The usual one.
+
+== wd_tea_2
+Firefly: Ted, your kettle's still on.
+Ted: That's for next week.
+
+== wd_tea_3
+Pip: Is there any cake?
+Olive: I thought Ted was bringing the cake.
+Ted: I thought Olive was bringing the cake.
+(They both look at the other hill.)
+
+# --- A front door standing in a field by the High Road, with nothing round it ----------------------------------------------
+
+== wd_door_1
+(It's a front door. There isn't a house.)
+(Pip knocks.)
+Somebody: Who is it?
+Pip: It's PIP!
+Somebody: We're not in.
+Pip: Oh. Sorry!
+
+== wd_door_2
+(Pip knocks.)
+Somebody: Have you wiped your feet?
+(Pip wipes his feet on the grass.)
+Somebody: Thank you.
+(That seems to be all.)
+
+== wd_door_3
+(Pip knocks.)
+Somebody: Could you come back later? We're having our tea.
+Pip: What is it?
+Somebody: Soup.
+(The letterbox does smell of soup.)
+
+== wd_door_back_1
+(Pip looks round the back. There's nobody there. There's only the other side of the door.)
+Somebody: This is the back door. Could you use the front one, please?
+
+== wd_door_back_2
+Pip [surprised]: There's nobody HERE!
+Somebody: Well, that's not very nice.
+
+== wd_door_fart
+(The letterbox opens. Then it shuts.)
+Somebody: No, thank you.
+
+# --- An echo in the Broken Hills, and the frog who does it ------------------------------------------------------------------
+
+== wd_echo_1
+Pip [happy]: HELLO!
+Echo: Hello!
+Pip: I'm PIP!
+Echo: I'm Pip!
+Pip [surprised]: There's ANOTHER one!
+Firefly: It's an echo, Pip.
+Echo: It's an echo, Pip.
+
+== wd_echo_2
+Pip [happy]: BANANAS!
+Echo: Bananas!
+Pip: It's REALLY good.
+Echo: Thank you.
+
+== wd_echo_3
+(Pip doesn't say anything.)
+(The echo doesn't say anything either.)
+Echo: Hello?
+
+== wd_echo_fart
+(The fart goes all the way round the rocks.)
+(It doesn't come back.)
+(A frog looks out from behind the big one.)
+Frog: I'm not doing that.
+
+== wd_echo_ok
+Frog: I only do voices. My mum does thunder.
+
+== wd_echo_ok_1
+Pip [happy]: HELLO!
+Frog: I'm on my lunch.
+Pip: Oh.
+Frog: Oh.
+(The frog looks cross with himself.)
+
+== wd_echo_ok_2
+Frog: Somebody yodelled last week. I had to have a lie down.
+
+# --- A long row of stones on the Dune Coast, stood on end by a tortoise ---------------------------------------------------------
+
+== wd_stones_1
+Tortoise: Mind the stones. I've been standing them up for eleven years.
+Firefly: Pip, put your hands behind your back.
+Pip: They ARE behind my back.
+Tortoise: There. That's the last one done.
+Pip: What happens NOW?
+Tortoise: Somebody gives the first one a push. I've been looking forward to it.
+
+== wd_stones_ready
+Tortoise: The first one's at that end. Go on. I'll watch from here.
+
+== wd_stones_fell
+(Ting.)
+Tortoise: Eleven years, that took.
+Pip [happy]: AGAIN!
+Tortoise: All right.
+
+== wd_stones_down
+Tortoise: You go for a walk. I'll stand them up.
+
+== wd_stones_again
+Tortoise: I'm a lot quicker at it now.
+Pip: Can I push it?
+Tortoise: I'd be very upset if you didn't.
+
+# --- Signs to follow, over the grass from the Reach road --------------------------------------------------------------------------
+
+== wd_sign
+Pip: What does it say?
+Firefly: "This way."
+Pip: Which way?
+Firefly: That way.
+
+== wd_here
+Pip [happy]: We followed ALL the signs!
+Painter: All of them?
+Firefly: What's here?
+Painter: Well, you are.
+(The painter looks about.)
+Painter: I never thought anybody would come. I haven't got anything ready.
+
+== wd_here_1
+Painter: I've put a stool out now. That's for next time.
+
+== wd_here_2
+Painter: I'm thinking of doing some signs for the way back.
+Firefly: What would they say?
+Painter: "Sorry."
+
+== wd_here_3
+Pip: It's really NICE here.
+Painter: Is it? I've only ever looked at the signs.
+
+# --- Two snails racing on the grass above the Channel road ------------------------------------------------------------------------
+
+== wd_race_1
+Pip: What are you doing?
+First Snail: Racing.
+Pip: When does it START?
+Second Snail: I'm sprinting.
+
+== wd_race_2
+Pip: Who's winning?
+First Snail: Me.
+Second Snail: I'm saving myself for the end.
+
+== wd_race_3
+Firefly: What do you get if you win?
+First Snail: The lettuce.
+(There's a lettuce on the finish line. It was green when they set off.)
+
+== wd_race_4
+(They're both nearly at the line.)
+Pip [happy]: GO ON!
+First Snail: Don't shout. You'll make me rush.
+
+== wd_race_end
+(Both snails are over the line, and the lettuce has gone.)
+Pip: Who WON?
+First Snail: It was a photo finish.
+Second Snail: We're waiting for the photo.
+
+== wd_race_end_1
+First Snail: Best of three?
+Second Snail: Let me get my breath back.
+
+# --- A ring of toadstools that play notes -------------------------------------------------------------------------------------------
+
+== wd_ring
+Pip [happy]: I'm a BAND!
+Firefly: You're mostly feet.
+Pip: I'm a band of FEET!

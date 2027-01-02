@@ -412,6 +412,17 @@ about: Bartle's lamp went out, and his helmet's all steamed up. Firefly's sittin
 step up | town:sunken:up | Lead Bartle up to the sea wall. He can only see where Firefly is.
 done: Bartle's going to try paddling.
 
+# Out in the wilds (THE-497).
+== wild_kettles
+title: Two kettles
+town: wild
+from: ted
+area: The wilds, on two hills between the Sluice Works and the Quay
+about: Ted and Olive are having tea together, on two different hills.
+step tell | town:wild:told | Tell Ted that Olive's on the other hill. Look for the smoke.
+step tea | town:wild:tea | See if he got there.
+done: They've had their tea. It was cold.
+
 # People in trouble on the Strand and the Quay (THE-494): on the list once Pip has asked.
 == strand_towel
 title: Nothing on

@@ -1,0 +1,44 @@
+{
+	"no": 419,
+	"who": "me",
+	"stop": "wilds",
+	"title": "Two kettles on two hills",
+	"hint": "a toad and an otter, each waiting for the other, near the Bell road",
+	"look": [
+		"Talk to one, then look for the other one's smoke and go over. Then go back.",
+		"Was it worth the walk?"
+	],
+	"card": "THE-497",
+	"added": "2027-01-02",
+	"order": 4,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			1050,
+			212
+		],
+		"heading": 3.14,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

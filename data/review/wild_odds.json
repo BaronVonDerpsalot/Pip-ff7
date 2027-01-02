@@ -1,0 +1,44 @@
+{
+	"no": 422,
+	"who": "me",
+	"stop": "wilds",
+	"title": "Four more odd things out there",
+	"hint": "a red front door by the High Road, big rocks west of the Quay road, two snails above the Channel road, and a ring of coloured toadstools south of Cypress Banks",
+	"look": [
+		"It opens by the door. Knock, look behind it, and fart. The other three are each a run away: shout at the rocks (and fart there), visit the snails more than once, and run round the toadstools.",
+		"Which would you throw out, and what else would you like to bump into?"
+	],
+	"card": "THE-497",
+	"added": "2027-01-02",
+	"order": 4,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			646,
+			357
+		],
+		"heading": 1.2,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

@@ -1,6 +1,7 @@
 extends Node
 ## Anybody in trouble, played with pictures of every line: xvfb-run -a godot --path . --rendering-method gl_compatibility --fixed-fps 60 res://scratch/helping/people.tscn -- --who=pellow --out=<dir>
-const TOWNS := {"tibbs": "reach", "desmond": "reach", "pellow": "cypress", "joist": "cypress", "grice": "sluice", "treadle": "sluice", "bundle": "market", "sofa": "market", "tidewell": "sunken", "bartle": "sunken"}
+const TOWNS := {"tibbs": "reach", "desmond": "reach", "pellow": "cypress", "joist": "cypress", "grice": "sluice", "treadle": "sluice", "bundle": "market", "sofa": "market", "tidewell": "sunken", "bartle": "sunken",
+		"kettles": "wilds", "door": "wilds", "echo": "wilds", "stones": "wilds", "signs": "wilds", "race": "wilds", "ring": "wilds"}
 var _out := "/tmp/hp"
 var _n := 0
 var _skip := 0   ## --skip=12: no pictures of the first twelve, which go by quickly
@@ -65,6 +66,28 @@ func _ready() -> void:
 				await _shot("walk")
 			while folk.talking or q.busy: await _f(1)
 			await _f(30); await _see(SunkenHelping.WALL, Vector2(-1, 1.4))
+		"kettles":
+			await _see(WildHelping.TED_AT, Vector2(2, 9)); await _see(WildHelping.OLIVE_AT, Vector2(1.5, 2.4)); await _say("olive")
+			await _see(WildHelping.TED_AT, Vector2(-1.5, 2.4)); await _say("ted"); await _f(60); await _shot("runs"); await _f(500); await _see(WildHelping.OLIVE_AT, Vector2(-1.5, 2.4)); await _say("ted"); await _see(WildHelping.OLIVE_AT, Vector2(0, 4))
+		"door":
+			var out := Vector2.from_angle(PI * 0.5 - WildHelping.DOOR_FACES)
+			await _see(WildHelping.DOOR, out * 7); await _see(WildHelping.DOOR, out * 1.2); await _use("door"); await _fart(); await _see(WildHelping.DOOR, -out * 1.2); await _use("door_back")
+		"echo":
+			await _see(WildHelping.ROCK, Vector2(1, 9)); await _see(WildHelping.ROCK, Vector2(0, 2.9)); await _use("echo"); await _fart(); await _say("echo")
+		"stones":
+			await _see(WildHelping.STONES, Vector2(-4, 6)); await _say("tortoise")
+			await _see(WildHelping.STONES, Vector2(-1, -0.1)); await _use("stones"); await _see(WildHelping.STONES + Vector2(12, 0), Vector2(0, 10))
+		"signs":
+			for i in WildHelping.SIGNS.size():
+				await _see(WildHelping.SIGNS[i], (WildHelping.SIGNS[i - 1] - WildHelping.SIGNS[i]).normalized() * 4.0 if i > 0 else Vector2(-1, 4))
+			await _see(WildHelping.SIGNS[-1], Vector2(1.5, 2.2)); await _say("mole")
+		"race":
+			await _see(WildHelping.TRACK, Vector2(1, 3)); await _say("snail"); q.set("race", 3); q.show_all(); await _see(WildHelping.TRACK, Vector2(4, 3)); await _say("snail"); q.set("race", 4); q.show_all(); await _say("snail")
+		"ring":
+			await _see(WildHelping.RING, Vector2(0, 7))
+			for i in 8:
+				await _see(q.call("_cap_at", i), Vector2(0.05, 0)); q.watch(0.1); await _f(5)
+			await _see(WildHelping.RING, Vector2(0, 3)); await _fart(); await _shot("fart")
 	get_tree().quit()
 
 

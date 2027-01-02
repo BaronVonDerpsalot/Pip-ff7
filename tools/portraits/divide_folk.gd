@@ -59,6 +59,12 @@ const FACES := {
 	"stan": [MarketHelping.STAN, 0.76, 0.66, -0.35],
 	"mrs_tidewell": [SunkenHelping.TIDEWELL, 0.78, 0.7, -0.3],
 	"bartle": [SunkenHelping.BARTLE, 0.78, 0.7, 0.3],
+	"ted": [WildHelping.TED, 0.74, 0.7, 0.35],
+	"olive": [WildHelping.OLIVE, 0.8, 0.6, -0.3],
+	"tortoise": [WildHelping.TORTOISE, 0.8, 0.66, 0.35],
+	"painter": [WildHelping.MOLE, 0.76, 0.68, -0.3],
+	"first_snail": [WildHelping.SNAIL, 0.78, 0.7, -0.3],
+	"second_snail": [WildHelping.SNAIL_2, 0.78, 0.7, -0.3],
 	"smallest_mudge": [{"creature": "tadpole"}, 0.6, 1.1, 0.3],
 }
 
