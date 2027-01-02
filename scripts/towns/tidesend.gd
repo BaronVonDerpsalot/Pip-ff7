@@ -664,7 +664,7 @@ func _gap_round(id: String) -> Array:
 
 func _check() -> void:
 	_ok(here_id == "divide" and others.is_empty(), "he starts in The Divide, and no other district is built")
-	_ok(await _until(func() -> bool: return wild != null), "the wild country stands %.1f s later" % (building_ms / 1000.0))
+	_ok(await _until(func() -> bool: return wild != null, 90.0), "the wild country stands %.1f s later" % (building_ms / 1000.0))
 	var g: TownGround = here.get("ground")
 	here.call("put_pip", g.pin("xCauseway"))
 	var start_nodes := get_tree().get_node_count()

@@ -79,7 +79,7 @@ func _nothing_starts(id: String, town: Node3D, folk: TownFolk, quest: TownQuest,
 			if quest.has_method(look) and quest.get_script().get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] == look):
 				quest.call(look, 0.1)
 		if quest.has_method("watch"):
-			quest.call("watch", Vector3(p["x"], 0.0, p["y"]))
+			quest.call("watch", 0.1 if quest is HelpingQuest else Vector3(p["x"], 0.0, p["y"]))
 	_ok(folk.said.size() == said, "%s: nothing else starts while somebody is talking%s" % [id, "" if folk.said.size() == said else ": " + str(folk.said.slice(said))])
 	folk.talking = false
 	(town.get("pip") as Node3D).position = was

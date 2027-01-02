@@ -1,0 +1,44 @@
+{
+	"no": 420,
+	"who": "me",
+	"stop": "wilds",
+	"title": "A very long row of stones",
+	"hint": "on the grass north of the Strand, with a tortoise",
+	"look": [
+		"Talk to the tortoise, then push the first one. Walk a good way off and come back, and do it again by running into the middle.",
+		"Is it as satisfying as it ought to be?"
+	],
+	"card": "THE-497",
+	"added": "2027-01-02",
+	"order": 4,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			1468,
+			742
+		],
+		"heading": 1.9,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

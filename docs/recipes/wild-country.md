@@ -17,6 +17,16 @@ Each district's surroundings take after it, and the most isolated land is plain 
 - A new kind: a row in `KINDS`, then name it in a country. One with a radius is solid to Pip. Solid things are on `TownWalker.EDGE`, so the camera isn't shoved by them, and they thin out in front of him.
 - Everything is worked out on another thread (`work_out`), then stood a 60 m square at a time.
 
+## Odd things off the road
+`scripts/towns/wild_helping.gd` and `lines/helping/wild.txt` (THE-497): two kettles on two hills, a front door with no house, an echo, a row of stones to knock over, signs to follow, a slow race and toadstools that play notes.
+The user wants "interesting but inconsequential things that make exploring kinda fun", so no story may read them, and they keep out of the way of the big ideas in `../plans/tidesend-wilds.md`.
+- It is a `HelpingQuest` with a `HelpingFolk`, as in `in-trouble.md`, so talking, farting, scenes and keeping all work as in a district. What is kept is `town:wild:<key>`. Outside the Swamp Wood a fart is theirs; inside it is the wood's.
+- **Another one:** find a place with `scratch/helping/wild_spots.tscn -- --at=name,x,y,reach,flat|top,clear,metres from a road` (world metres in, the wilds' own out), add it to `clear_of()` and `PLACES` (the "?" on the maps), build it in `set_up`, and give it a line in `things()` or somebody in `cast()`.
+- Give it something to be seen by from far off: smoke, a bright colour, something tall. Everything else of it is hidden past `SEEN`.
+- Check: `wilds.tscn -- --check=helping` (50 s). Pictures: `scratch/helping/people.tscn -- --who=kettles` (or `door`, `echo`, `stones`, `signs`, `race`, `ring`).
+- **Gotcha** (2027-01-02): `ground.deck(way, p, 12.0)` doesn't say how near a road is. Measure to `WildGround.roads()`: the door first stood in the middle of the High Road.
+- **Gotcha** (2027-01-02): a number kept in a `PackedFloat32Array` is a hair off the one you put in, so `>= 1.02` never came true. Leave a little room.
+
 ## Somebody on a road
 `scripts/towns/road_people.gd` (`WHO`) and `lines/road_people.txt` (THE-493): a badger who guards the middle of the Quay road, a toad in a boat beside the Market road. The roads had 280 m with nobody.
 - Another: a row in `WHO` (the road's name, how far along, metres out), its talks `wild_<id>_1` and on, and what it stands in. Nothing grows within 6 m of it.

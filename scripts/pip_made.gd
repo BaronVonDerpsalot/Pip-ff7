@@ -16,7 +16,7 @@ const ORANGE := Color("ff9a2e")
 
 static func has(model: String) -> bool:
 	return model in ["knotted_hanky", "towel_cape", "pugh_hat", "pips_bell", "silver_lid", "gold_bow", "paper_butterfly", "joist_hat", "grice_hat", "ear_muffs", "shell_string",
-			"number_nine_key", "diving_helmet"]
+			"number_nine_key", "diving_helmet", "picnic_blanket"]
 
 
 static func make(model: String) -> MeshInstance3D:
@@ -33,6 +33,7 @@ static func make(model: String) -> MeshInstance3D:
 		"joist_hat": _paper_hat(root)
 		"grice_hat": _hard_hat(root)
 		"ear_muffs": _muffs(root)
+		"picnic_blanket": _cape(root, Color("e4574f"), Color("fbf3e0"))
 		"shell_string": _shell_string(root)
 		"number_nine_key": _key(root)
 		"diving_helmet": _diver(root)
@@ -105,7 +106,7 @@ static func _hanky(root: Node3D) -> void:
 
 
 ## Mr Wadley's spare: a stripy towel, tied in front.
-static func _cape(root: Node3D) -> void:
+static func _cape(root: Node3D, dark := BLUE, pale := PALE) -> void:
 	const BANDS := 7
 	for b in BANDS:
 		var hang := func(u: float, v: float) -> Vector3:
@@ -113,12 +114,12 @@ static func _cape(root: Node3D) -> void:
 			var a := lerpf(-1.2, 1.2, u) * lerpf(1.0, 0.82, t)
 			var r := lerpf(0.74, 1.5, pow(t, 0.8)) + 0.07 * t * sin(u * 19.0)
 			return Vector3(sin(a) * r, lerpf(2.82, 0.5, t), 0.05 - cos(a) * r * 0.95)
-		_add(root, _sheet(hang, 16, 2), _paint(BLUE if b % 2 == 0 else PALE, true))
+		_add(root, _sheet(hang, 16, 2), _paint(dark if b % 2 == 0 else pale, true))
 	for s: float in [-1.0, 1.0]:   # its two corners, round to the front
-		PipWear._rod(root, Vector3(s * 0.7, 2.78, -0.18), Vector3(s * 0.6, 2.62, 0.5), 0.1, _paint(BLUE))
-		PipWear._rod(root, Vector3(s * 0.6, 2.62, 0.5), Vector3(0, 2.4, 0.86), 0.1, _paint(BLUE))
-		PipWear._rod(root, Vector3(0, 2.4, 0.9), Vector3(s * 0.24, 2.0, 0.98), 0.1, _paint(PALE))
-	_add(root, _ball(0.17), _paint(BLUE), Vector3(0, 2.4, 0.92))
+		PipWear._rod(root, Vector3(s * 0.7, 2.78, -0.18), Vector3(s * 0.6, 2.62, 0.5), 0.1, _paint(dark))
+		PipWear._rod(root, Vector3(s * 0.6, 2.62, 0.5), Vector3(0, 2.4, 0.86), 0.1, _paint(dark))
+		PipWear._rod(root, Vector3(0, 2.4, 0.9), Vector3(s * 0.24, 2.0, 0.98), 0.1, _paint(pale))
+	_add(root, _ball(0.17), _paint(dark), Vector3(0, 2.4, 0.92))
 
 
 ## Captain Pugh's best: pointy in front and pointy behind.

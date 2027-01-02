@@ -16,6 +16,8 @@ The Green Man is a yes as well, and has no place yet.
 
 What he said yes to is the pitch. Details marked **New** were added in writing this up, and he hasn't seen them.
 
+**Small things off the roads** (a joke, a toy, a toad with a kettle) are built and aren't part of this plan: `../recipes/wild-country.md`, "Odd things off the road" (THE-497).
+
 ## For all of them
 - **The Strand road's rule** (`../recipes/road-fights.md`): the game saves as Pip leaves a district and not again until he reaches one. What he finds is only his once he has it home.
 - **One big thing per wild,** and the rest left quiet.

@@ -1,0 +1,44 @@
+{
+	"no": 421,
+	"who": "me",
+	"stop": "wilds",
+	"title": "Signs to follow",
+	"hint": "they start beside the Reach road, half way from The Divide",
+	"look": [
+		"Follow them all the way. Could you always see the next one?",
+		"Was the end funny or only annoying?"
+	],
+	"card": "THE-497",
+	"added": "2027-01-02",
+	"order": 4,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			603,
+			838
+		],
+		"heading": 3.4,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

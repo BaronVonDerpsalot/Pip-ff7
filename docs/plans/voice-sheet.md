@@ -206,6 +206,12 @@ Draft, with `lines/quay.txt`: the user hasn't read either. Nobody here admits th
 - **Ern and Stan**, badgers, at two ends of a sofa. Each certain, neither cross. They've done this for years.
 - **Mrs Tidewell**, snail, who used to have stairs. Polite and light about it, until she isn't for one line.
 - **Bartle**, newt, in a diving helmet. Says he isn't scared, and comes round to saying he was.
+- **Ted and Olive**, toad and otter, each having tea on the wrong hill (the wilds). Neither thinks it's their own fault, and neither minds.
+- **Somebody**, behind a front door with no house. Polite, house-proud, never explained.
+- **The Echo**, a frog doing a job. He's proud of his work, and there's a limit.
+- **The Tortoise**, who stands stones on end for years so that somebody can push them over. Serene.
+- **The Painter**, a mole who put up signs to nowhere. Shy, and a bit thrown that they worked.
+- **First Snail and Second Snail**, racing. Deadly serious.
 
 ## Running gags: how often
 A gag lands when the player half expects it, and wears out when it's every talk. Proposed cadence:

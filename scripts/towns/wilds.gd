@@ -19,6 +19,8 @@ const TOWER_FAR := 2.6      ## and from half a kilometre off
 
 var wood: SwampWood          ## the Swamp Wood, once it stands
 var giant: Giant             ## the giant in the Broken Hills, once he stands
+var folk: HelpingFolk           ## the odd things off the roads, and whoever is at them (wild_helping.gd)
+var quest: HelpingQuest
 var folk_about: RoadPeople      ## the odd person along the roads
 var holes: Array[Rect2] = [] ## where the districts are, with the ground each draws past its edge: never solid here
 var _stand_ins := {}         ## district -> what is seen of it from far off
@@ -45,7 +47,11 @@ func _near() -> String:
 	if _in_wood():
 		return "wood"
 	var who := folk_about.near(pip.position) if folk_about != null else ""
-	return who if who != "" else super()
+	if who != "" or quest == null:
+		return who if who != "" else super()
+	if quest.near(pip.position) != "":
+		return "quest"
+	return "folk" if not folk.near(pip.position, true).is_empty() else super()
 
 
 func _use() -> void:
@@ -53,6 +59,10 @@ func _use() -> void:
 		wood.use()
 	elif folk_about != null and folk_about.near(pip.position) != "":
 		folk_about.talk(folk_about.near(pip.position))
+	elif _near() == "quest":
+		quest.use(quest.near(pip.position))
+	elif _near() == "folk":
+		folk.talk(folk.near(pip.position, true))
 	else:
 		super()
 
@@ -60,11 +70,16 @@ func _use() -> void:
 func _hint_words() -> String:
 	if _in_wood():
 		return wood.hint()
+	if quest != null and _near() in ["quest", "folk"]:
+		return "" if folk.talking else "Talk: " + (quest.offer(quest.near(pip.position)) if _near() == "quest" else "talk")
 	return "Talk: talk" if folk_about != null and not folk_about.talking and folk_about.near(pip.position) != "" else super()
 
 
 ## Firefly keeps by him, unless he has sent her ahead in the wood.
 func _by_him() -> Vector3:
+	if folk != null and folk.talking and folk.view.size() == 2:   # out of the picture's middle
+		var right := (folk.view[1] - folk.view[0]).cross(Vector3.UP).normalized()
+		return pip.look.global_position + right * (0.85 if right.dot(pip.position - folk.view[1]) > 0.0 else -0.85) + Vector3.UP * 1.25
 	var at := wood.her_place() if wood != null else Vector3.INF
 	return super() if at == Vector3.INF else to_global(at)
 
@@ -169,6 +184,25 @@ func _build() -> void:
 	await giant.build()
 
 
+## Small things to find off the roads. Their folk bring a Firefly, as a district's do, but out here she is the road's own.
+func _odd_things() -> void:
+	var odd := WildHelping.new(self)
+	var people := HelpingFolk.new(self, odd)
+	odd.folk = people
+	add_child(people)
+	while not people.settled:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	people.alone = true
+	people.firefly.visible = false
+	folk = people
+	quest = odd
+	people.played.connect(func(_id: String) -> void: quest.keep())
+	add_child(odd)
+	await _breath()
+
+
 const FLYING: Array[Color] = [Color("ff5d6c"), Color("ffc53d"), Color("39b8b0"), Color("8d6be0"), Color("ff8f3d")]
 
 ## What moves out there: the air itself, steam from the Sluice's pipes, and kites on the market's masts.
@@ -190,6 +224,8 @@ func _shows(found: Dictionary) -> void:
 
 ## The air goes where he goes, so there is none to see while he is in a district.
 func fall_asleep() -> void:
+	if quest != null:
+		quest.keep()
 	super()
 	shows[0].visible = false
 
@@ -344,6 +380,7 @@ func lay_round(at: Vector2, most := 1) -> void:
 
 func _raise() -> void:
 	await super()
+	await _odd_things()
 	await _grow_grass()
 	if not gently:
 		_open_air()
@@ -358,11 +395,29 @@ func _grow_grass() -> void:
 
 ## Where nothing grows, for what stands there by hand: x, z and a radius.
 func _keep_clear() -> Array[Vector3]:
-	return RoadPeople.clear_of(ground as WildGround)
+	var out := RoadPeople.clear_of(ground as WildGround)
+	out.append_array(WildHelping.clear_of())
+	return out
+
+
+func _people() -> TownFolk:
+	return folk
+
+
+func at_ease() -> bool:
+	return super() and (quest == null or not folk.talking and not folk._farting and not quest.busy)
+
+
+func step(dir: Vector2, delta: float) -> void:
+	super(folk.round_them(dir, pip.position) if folk != null and not _in_wood() else dir, delta)
 
 
 func _process(delta: float) -> void:
 	super(delta)
+	if quest != null and pip != null and not asleep:
+		folk.tick(delta, cam, pip.position)
+		if folk.talking:
+			_hint.text = ""
 	var dusk := TownDusk.found(self)
 	night = move_toward(night, GLOOM[dusk.look if dusk != null else "day"], delta * 0.14)
 	if lights != null and not asleep:
@@ -376,7 +431,25 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if alone and pip != null:
 		lay_round(Vector2(pip.position.x, pip.position.z), 1)
+	if quest == null or held or _in_wood() or folk_about.talking:
+		super(delta)
+		return
+	if folk.talking or folk._farting:
+		if folk.talking and not folk.walking_him and _gait != "pip_idle":
+			_gait = "pip_idle"
+			_anim.speed_scale = 1.0
+			_anim.play("pip_idle")
+		_tide_tick(delta)
+		return
 	super(delta)
+	if _auto or held or _in_wood():
+		return
+	if Input.is_action_just_pressed("fart"):
+		await folk.let_fart()
+		if is_inside_tree() and not folk.talking:
+			quest.farted()
+	else:
+		quest.watch(delta)
 
 
 func _start() -> Vector2:
@@ -414,6 +487,14 @@ func _sound_spots() -> Array[Dictionary]:
 func _check(only := "") -> void:   # =roads or =country for one half of it
 	print("  built in %.1f s" % (Time.get_ticks_msec() / 1000.0))
 	await _settle()
+	if only == "" or only == "helping":
+		folk.quick = true
+		folk.hurry()
+		await quest.check(_ok)
+	if only == "helping":
+		print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
+		get_tree().quit(1 if _bad > 0 else 0)
+		return
 	set_tide("low", true)
 	var roads := {}
 	for w in ground.ways:

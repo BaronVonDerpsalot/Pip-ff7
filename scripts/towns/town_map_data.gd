@@ -129,6 +129,8 @@ func _finds() -> Array[Dictionary]:
 		var wild: Vector2 = offset.call("wild")
 		var crag: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Giant.FOLDER + "crag.json"))
 		out.append({"key": "wild_giant", "pos": Vector2(crag["at"][0], crag["at"][1]) - WildGround.corner("wild") + wild, "r": Giant.CLOSE})
+		for key: String in WildHelping.PLACES:
+			out.append({"key": "wild_" + key, "pos": WildHelping.PLACES[key] + wild, "r": NAMED})
 		if not GameState.has_item("jar_lamp"):   # the Swamp Wood is done when he has its prize
 			out.append({"key": "wild_wood", "pos": Rect2(SwampWood.BOUNDS).get_center() + wild})
 	var stood := {here: town}

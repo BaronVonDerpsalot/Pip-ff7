@@ -86,6 +86,7 @@ without a bold title doesn't show, so read the whole recipe if you are about to 
 | add or bin something somebody says in a fight | `road-fights.md`, "What they say" |
 | change The Divide's quest, its levers and tide, or the washing minigame | `divide-quest.md` |
 | put somebody in trouble in a town (shout, handkerchief, green mark), or change a town's quest strip or trail | `in-trouble.md` |
+| put a small odd thing in the wilds, off the roads | `wild-country.md`, "Odd things off the road" |
 | change the cafe, the painter, the peacock, the tea stall, the mimes or the friends on the ferry in The Divide | `divide-ways.md` |
 | change the moles in The Divide's cave, the digging game or their talk on the bench | `divide-cave.md` |
 | put a shop somewhere, sell something new, give Pip something to wear or pay him pebbles; or change Posy and her cart | `posy-shop.md` |

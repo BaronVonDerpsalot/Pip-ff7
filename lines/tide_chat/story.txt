@@ -404,3 +404,14 @@ Pip: What was it like in the lamp?
 Firefly: Damp. He said thank you the whole way up.
 Pip: Would you do it again?
 Firefly: I'd do it every night, if he asked.
+
+== tev_kettles
+when: town:wild:tea
+Firefly: If I said I'd meet you on the hill, which hill would you go to?
+Pip: All of them.
+
+== tev_stones
+when: town:wild:again
+Pip: I bet I could stand up ALL those stones.
+Firefly: How long do you think it would take?
+Pip: I'd start at the other end.
