@@ -297,6 +297,12 @@ func by_plank(at: Vector3) -> bool:
 	return absf(p.x + WIDE * 0.5 + 0.95) < 1.6 and p.z > GAP - 17.5 and p.z < GAP + 1.5
 
 
+## Or up on her deck.
+func has_him(at: Vector3) -> bool:
+	var p := stuck.affine_inverse() * at
+	return by_plank(at) or absf(p.x) < WIDE * 0.5 and absf(p.z) < LONG * 0.5 and p.y > DECK - 0.5
+
+
 ## The way from the pier up the ramp and on to her deck, in the world's metres, for --check.
 func up_the_ramp() -> PackedVector3Array:
 	var out := -WIDE * 0.5 - 0.75

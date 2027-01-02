@@ -102,3 +102,22 @@ func test_where_next() -> void:
 	TidesendDays.sleep()
 	check(TidesendDays.next_place("divide") == "Bell Tower Quay", "it doesn't say the Quay is next")
 	GameState.reset()
+
+
+## With nothing under way, the strip and the trail go to the first district whose day isn't over, and never to the one he is in.
+func test_the_next_place() -> void:
+	GameState.reset()
+	check(TidesendDays.next_id("divide") == "", "sent on before he has a bed")
+	_home()
+	check(TidesendDays.next_id("divide") == "strand" and TidesendDays.next_id("wild") == "strand", "not sent to the Strand")
+	check(TidesendDays.next_id("strand") == "", "sent to where he is")
+	GameState.towns["strand"] = {"done": true}
+	check(TidesendDays.next_id("divide") == "", "sent on in the evening, when he should go home")
+	TidesendDays.sleep()
+	check(TidesendDays.next_id("divide") == "quay" and TidesendDays.next_place("divide") == TownWaypoint.district_name("quay"), "not sent to the Quay")
+
+
+## The big map's list: plain houses have no name, and there are a thousand of them.
+func test_the_maps_list_has_no_blanks() -> void:
+	var all := TownWaypoint.places("divide")
+	check(all.size() > 20 and all.all(func(p: Dictionary) -> bool: return String(p["name"]).strip_edges() != ""), "the list of %d has a row with no name" % all.size())

@@ -25,8 +25,13 @@ static func is_current(place: Dictionary) -> bool:
 	return not now.is_empty() and now["district"] == place["district"] and now["name"] == place["name"]
 
 
+static var _joined := {}
+
+
 static func _joins() -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/joins.json"))
+	if _joined.is_empty():
+		_joined = JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/joins.json"))
+	return _joined
 
 
 static func district_name(id: String) -> String:
@@ -41,7 +46,7 @@ static func places(here: String) -> Array[Dictionary]:
 		var map: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/%s.json" % id))
 		if map is Dictionary:
 			for p: Dictionary in map.get("pins", []):
-				if KINDS.has(String(p["kind"])):
+				if KINDS.has(String(p["kind"])) and String(p["name"]) != "":   # with no name it is a plain house, and there are a thousand of those
 					found.append({"district": id, "name": String(p["name"]), "at": [float(p["x"]), float(p["y"])]})
 		if id == "divide":
 			var garage := KartTown.garage("divide")

@@ -1,7 +1,8 @@
 class_name TownTrail
 extends Node3D
 ## The way to wherever Pip is going in a town of Tidesend: the dotted trail for the map and the small gold arrow ahead of him. It goes to the waypoint
-## he set on the big map (TownWaypoint), in this district or by the road towards the next, and otherwise to where the quest wants him (TownGuide).
+## he set on the big map (TownWaypoint), in this district or by the road towards the next, and otherwise to where the quest wants him (TownGuide), or with
+## nothing else under way, by the road to the district the strip suggests (TidesendDays.next_id).
 
 const ARROW_AHEAD := 2.4
 const ARROW_LIFT := 0.3
@@ -16,6 +17,7 @@ var district := ""
 var hud: TownMapHud
 var paths: TownPaths
 var quest_goal := Vector3.INF         ## set by TownGuide, where there is one
+var idle := true                      ## nothing is under way here: TownGuide says, and where there is none nothing ever is
 var trail := PackedVector2Array()     ## for the map: the way to go, from Pip
 var flag := Vector2.INF               ## for the map: the waypoint, or the road out towards it
 
@@ -23,6 +25,7 @@ var _goal := Vector3.INF
 var _trail_to := Vector3.INF
 var _trail_from := Vector3.INF
 var _trail_made := -1
+var _dry := 0.0                       ## metres to the next district by a road that is under water just now, when that is far shorter
 var _out := Vector2.ZERO              ## which way the road leads, when the goal is a way out of the district
 var _arrow: MeshInstance3D
 var _tick := 0.0
@@ -78,18 +81,25 @@ func told(now: Dictionary) -> Dictionary:
 		return now
 	var home := to.has("home")
 	var others: Array[String] = []
-	if String(now["text"]) != "" and not home:
+	if String(now["text"]) != "" and not home and not to.has("next"):
 		others.append(String(now["text"]))
 	for o: String in now["others"]:
 		if others.size() < QuestStrip.MORE:
 			others.append(o)
 	var where := how_far(_goal) if _goal != Vector3.INF else ""
+	if to.has("next"):
+		if _goal == Vector3.INF:
+			where = "no way on foot at this tide"
+		elif district != "wild":
+			where = "by the road out" + (", " + where if where != "here" else "")
+		return {"text": "Have a look at %s. It's on the map." % String(to["name"]), "where": where, "others": others}
 	if district == "wild":
 		where = "%s, in %s" % [where, TownWaypoint.district_name(String(to["district"]))] if where != "" else "in %s: no road there at this tide" % TownWaypoint.district_name(String(to["district"]))
 	elif String(to["district"]) != district:
-		where = "in %s, by the road out" % TownWaypoint.district_name(String(to["district"]))
-		if _goal == Vector3.INF:
-			where = "in %s: no way on foot at this tide" % TownWaypoint.district_name(String(to["district"]))
+		var name_ := TownWaypoint.district_name(String(to["district"]))
+		where = "in %s, by the road out" % name_ if _goal != Vector3.INF else "in %s: no way on foot at this tide" % name_
+		if _dry > 0.0 and _goal != Vector3.INF:   # a low road is under water, and he would walk a mile round it without being told
+			where = "in %s, the long way round. At low tide it's only %d m" % [name_, int(roundf(_dry / 10.0) * 10.0)]
 	return {"text": TadDay.HOMEWARD if home else "Go to: %s" % String(to["name"]), "where": where, "others": others}
 
 
@@ -109,10 +119,15 @@ func _process(delta: float) -> void:
 	_place_arrow(town.get("cam") as Camera3D, busy)
 
 
-## Where he has said he is going, or home to Tad's of an evening.
+## Where he has said he is going, or home to Tad's of an evening, or with nothing to do here, on to the next place.
 func _bound() -> Dictionary:
 	var own := TownWaypoint.current()
-	return TadDay.homeward() if own.is_empty() and district != DivideQuest.KEY else own
+	if own.is_empty() and district != DivideQuest.KEY:
+		own = TadDay.homeward()
+	if not own.is_empty() or not idle or Release.first_play():
+		return own
+	var next := TidesendDays.next_id(district)
+	return {} if next == "" else {"district": next, "name": TownWaypoint.district_name(next), "next": true}
 
 
 ## Where to, this time.
@@ -136,6 +151,7 @@ func _aim() -> void:
 			flag = Vector2.INF
 		return
 	_goal = Vector3.INF
+	_dry = WildRoads.shorter_when_dry(district, String(to["district"]), ground.level) if district != "wild" else 0.0
 	if district == "wild":
 		var wild := ground as WildGround
 		trail = WildRoads.trail(Vector2(pip.x, pip.z) + wild.origin, String(to["district"]), ground.level)

@@ -151,7 +151,7 @@ func _shut(a: Vector3, b: Vector3) -> bool:
 	if not _railed[block]:
 		return false
 	var side := Vector3(a.z - b.z, 0, b.x - a.x).normalized() * TownWalker.WIDE
-	for s: float in [-1.0, 1.0]:
+	for s: float in [0.0, -1.0, 1.0]:   # his middle too: a fence askew can pass between his two sides
 		_ray.from = at * (a + Vector3.UP * 0.75 + side * s)
 		_ray.to = at * (b + Vector3.UP * 0.75 + side * s)
 		if not space.intersect_ray(_ray).is_empty():

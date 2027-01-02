@@ -45,7 +45,7 @@
   {"id": "lamp", "kind": "building", "name": "The lamp house", "x": 193, "y": 188, "w": 6.4, "d": 7.1, "a": -150, "fixed": true, "model": "lamp_house", "skin": "ox", "wear": 0},
   {"id": "rope", "kind": "building", "name": "The rope works", "x": 105.5, "y": 189.5, "w": 14.9, "d": 6.8, "a": 163.6, "fixed": true, "model": "rope_works", "skin": "slate", "wear": 1},
   {"id": "keel", "kind": "building", "name": "Mrs Keel's houseboat", "x": 287.5, "y": 183.5, "w": 10.2, "d": 7.0, "a": 61.7, "fixed": true, "model": "keel", "skin": "grey", "wear": 0},
-  {"id": "p6", "kind": "place", "name": "Boat graveyard, with foes", "x": 268, "y": 204},
+  {"id": "p6", "kind": "place", "name": "Boat graveyard", "x": 268, "y": 204},
   {"id": "r7", "kind": "boulder", "name": "Boulder", "x": 64, "y": 120, "r": 2.5},
   {"id": "r8", "kind": "boulder", "name": "Boulder", "x": 116, "y": 134, "r": 3},
   {"id": "r9", "kind": "boulder", "name": "Boulder", "x": 246, "y": 98, "r": 2.5},

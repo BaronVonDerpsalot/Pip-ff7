@@ -31,7 +31,7 @@
   {"id": "b1", "kind": "building", "name": "The glass garden", "x": 110, "y": 240, "w": 44.3, "d": 29.64, "a": 8, "fixed": true, "h": 11, "model": "glass_garden", "skin": "chalk", "wear": 0, "roof": "tealtin"},
   {"id": "b2", "kind": "building", "name": "Drowned Library", "x": 118, "y": 120, "w": 21.49, "d": 16.95, "a": 180, "fixed": true, "h": 17, "model": "library", "skin": "chalk", "wear": 0, "roof": "tealtin"},
   {"id": "b3", "kind": "building", "name": "The kitchen", "x": 68, "y": 203, "w": 12.61, "d": 9.54, "a": 180, "fixed": true, "model": "kitchen", "skin": "chalk", "wear": 0, "roof": "rust"},
-  {"id": "p4", "kind": "place", "name": "Culvert to the Sluice Works", "x": 266, "y": 100},
+  {"id": "p4", "kind": "place", "name": "The culvert", "x": 266, "y": 100},
   {"id": "r5", "kind": "boulder", "name": "Boulder", "x": 98, "y": 94, "r": 3},
   {"id": "r6", "kind": "boulder", "name": "Boulder", "x": 146, "y": 104, "r": 2.5},
   {"id": "r7", "kind": "boulder", "name": "Boulder", "x": 218, "y": 126, "r": 3},

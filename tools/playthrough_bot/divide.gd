@@ -147,6 +147,26 @@ func _through(choose := 0) -> void:
 			await _tick()
 
 
+## Everything solid he is up against, and whoever stands there.
+func _what_stops() -> String:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = SphereShape3D.new()
+	(q.shape as SphereShape3D).radius = 0.75
+	q.transform = Transform3D(Basis.IDENTITY, town.to_global(_pip() + Vector3.UP * 0.85))
+	q.collision_mask = 0xFFFFFFFF
+	var out := PackedStringArray()
+	for hit in town.get_world_3d().direct_space_state.intersect_shape(q, 8):
+		var on := hit["collider"] as CollisionObject3D
+		if on != town.get("pip"):
+			var shape := on.shape_owner_get_owner(on.shape_find_owner(hit["shape"])) as Node3D
+			out.append("%s, layer %d, %s at %s" % [town.get_path_to(on), on.collision_layer, shape.name, town.to_local(shape.global_position).snapped(Vector3.ONE * 0.1)])
+	var people := town.get("folk") as TownFolk
+	for n in (people.folk if people != null else [] as Array[Dictionary]):
+		if (n["pos"] as Vector3).distance_to(_pip()) < 1.3:
+			out.append("%s" % n.get("id", (n["body"] as KitCreature).creature))
+	return "; ".join(out) if not out.is_empty() else "nothing solid"
+
+
 func _pip() -> Vector3:
 	return (town.get("pip") as Node3D).position
 
@@ -214,7 +234,7 @@ func _go(near: Callable, reach: float, what: String) -> bool:
 			else:
 				still += 1
 			if still > 150:
-				_log("STUCK  %s making for %s, on the way to %s (try %d)" % [_pip().snapped(Vector3.ONE * 0.1), way[i], what, tries])
+				_log("STUCK  %s making for %s, on the way to %s (try %d): %s" % [_pip().snapped(Vector3.ONE * 0.1), way[i], what, tries, _what_stops()])
 				snags.append("%s for %s" % [_pip().snapped(Vector3.ONE * 0.1), what])
 				var on := (way[i] - here).normalized()   # as anybody would: that's shut, so back a bit and round it
 				for id in paths._graph.get_point_ids():
