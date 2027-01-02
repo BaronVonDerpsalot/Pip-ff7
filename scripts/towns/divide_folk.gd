@@ -464,7 +464,7 @@ func _fifteen() -> void:
 	# Reader Plashett, in the bath
 	var bath := Vector3(-3.55, 7.12, 2.45)
 	await town.call("_breath")
-	person("plashett", PLASHETT, [_up(T, bath.x, bath.y + 0.05, bath.z - 0.05, 1.2, "sit_floor")])["reach"] = 0.4
+	person("plashett", PLASHETT, [_up(T, bath.x, bath.y + 0.32, bath.z - 0.05, 1.2, "sit_floor")])["reach"] = 0.4
 	for r: Array in [[0.62, 0.0, 0.5, Color("b9c3c4")], [0.66, 0.5, 0.06, Color("8f9a9c")]]:
 		var tub := _pole(float(r[0]) - 0.06, r[0], r[2], r[3], bath + Vector3(0, float(r[1]) + float(r[2]) * 0.5, 0), Vector3.ZERO, node)
 		(tub.mesh as CylinderMesh).cap_top = false
