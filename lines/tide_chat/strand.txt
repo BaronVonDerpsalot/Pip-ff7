@@ -6,7 +6,7 @@
 at: strand
 Pip: If you hold a shell to your ear, you can hear the sea!
 Firefly: You can hear it anyway. It's just there.
-Pip: It WORKS!
+Pip: It works!
 
 == tsd_sand
 at: strand
@@ -19,7 +19,7 @@ Firefly: It's never said.
 at: strand
 Pip: If I built a sandcastle, could we live in it?
 Firefly: Until the tide came in.
-Pip: That's AGES!
+Pip: That's ages!
 
 == tsd_gull
 at: strand
@@ -63,7 +63,7 @@ Firefly: There's a whole board of them. Somebody here's paid to look after it.
 at: strand
 near: tide_low
 Firefly: Look how much beach there is now.
-Pip: It was hiding it under the WATER.
+Pip: It was hiding it under the water.
 
 == tsd_in
 at: strand
@@ -82,7 +82,7 @@ Pip: It's a very good bit of beach, though. I'd have picked that bit.
 when: town:strand:done
 Pip: I miss the barge.
 Firefly: It was in everybody's way.
-Pip: That's how you could tell it was THERE.
+Pip: That's how you could tell it was there.
 
 # --- Its streets --------------------------------------------------------------------------------------------------------------
 
@@ -92,7 +92,7 @@ Pip: They started a bridge, and then they ran out.
 Firefly: It's a pier. It's meant to stop.
 Pip: So you walk all the way out...
 Firefly: And then you walk back.
-Pip: That's BRILLIANT.
+Pip: That's brilliant.
 
 == tsd_pier_end
 at: Strand Pier
@@ -115,7 +115,7 @@ Firefly: They'll see you less, and remember you longer.
 
 == tsd_prom_posh
 at: The Promenade
-Pip: How do you do. How do you DO. How DO you do.
+Pip: How do you do. How do you do. How do you do.
 Firefly: Who are you talking to?
 Pip: I'm practising, in case somebody posh happens.
 
@@ -128,7 +128,7 @@ Pip: That's why it keeps waving!
 at: Doily Cut
 Pip: What's a doily?
 Firefly: It's a little lace mat. You put it under a cake.
-Pip: There's CAKE?
+Pip: There's cake?
 Firefly: Only the mat, Pip.
 
 == tsd_lace_backs
@@ -145,7 +145,7 @@ Pip: They must be very good at holding their breath.
 
 == tsd_karts
 at: The Duchess's kart yard + Yard Lane
-Pip: I can smell FAST.
+Pip: I can smell fast.
 Firefly: That's oil.
 Pip: Fast oil.
 
@@ -153,7 +153,7 @@ Pip: Fast oil.
 at: Gala Pavilion + Pavilion Walk
 Pip: What's a gala?
 Firefly: It's a party where you're not allowed to sit on the floor.
-Pip: Then where do you go when you're having a NICE time?
+Pip: Then where do you go when you're having a nice time?
 
 == tsd_gala_dance
 at: Gala Pavilion
@@ -165,7 +165,7 @@ Firefly: I've seen it. Mind the furniture.
 at: Cove Climb
 Pip: Is a cove the same as a cave?
 Firefly: It's a cave with no lid.
-Pip: So it's a BEACH.
+Pip: So it's a beach.
 Firefly: ...Yes. All right. It's a beach.
 
 == tsd_lookout_sea
@@ -195,24 +195,24 @@ Firefly: I try not to think about it.
 near: hat_shop
 Pip: If I had a tall hat, where would my ears go?
 Firefly: Out.
-Pip: OUT! That's so clever.
+Pip: Out! That's so clever.
 
 == tsd_hat_thimble
 near: hat_shop
 Pip: Would they make a hat for you?
 Firefly: It'd be a thimble.
-Pip: You'd look so SMART in a thimble.
+Pip: You'd look so smart in a thimble.
 
 == tsd_tearoom
 near: tearoom
 Pip: Does a tearoom have to have tea in it?
 Firefly: It's the main thing, yes.
-Pip: Then I've been in LOADS of rooms, and they were all wrong.
+Pip: Then I've been in loads of rooms, and they were all wrong.
 
 == tsd_tearoom_finger
 near: tearoom
 Firefly: You're meant to stick your little finger out, when you drink it.
-Pip: Out of the WINDOW?
+Pip: Out of the window?
 
 == tsd_guest
 near: guesthouse

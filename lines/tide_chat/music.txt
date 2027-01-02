@@ -9,11 +9,11 @@
 near: music
 Pip: Hmm hmm HMMM hm.
 Firefly: That's nearly it.
-Pip: It's the song that's nearly it. I'm doing it RIGHT.
+Pip: It's the song that's nearly it. I'm doing it right.
 
 == tmu_hum_words
 near: music
-Pip: Hm hmmm, hm hm, TROUSERS.
+Pip: Hm hmmm, hm hm, trousers.
 Firefly: I don't think that's the words.
 Pip: It is NOW.
 
@@ -44,19 +44,19 @@ Firefly: I'm doing it quietly. That's different.
 near: music
 Pip: It's hard to hum and smile.
 Firefly: Which one are you going to stop?
-Pip: I'm going to go WONKY.
+Pip: I'm going to go wonky.
 
 == tmu_hum_lost
 near: music
 Pip: Hm hm hm... I've lost it. Where are we?
 Firefly: Just keep going till it comes back round.
-Pip: That's what I do with ROADS.
+Pip: That's what I do with roads.
 
 == tmu_hum_nose
 near: music
 Pip: I've found out I hum through my nose.
 Firefly: Everybody does.
-Pip: Then what's my mouth been DOING?
+Pip: Then what's my mouth been doing?
 
 # --- The song itself ----------------------------------------------------------------------------------------------------------
 
@@ -82,13 +82,13 @@ Pip: Then it's a lovely day for it.
 == tmu_walk
 near: music
 Firefly: You're walking in time.
-Pip: I'm not. It's playing in time with my FEET.
+Pip: I'm not. It's playing in time with my feet.
 
 == tmu_best_bit
 near: music
 Pip: Shh! This is the best bit.
 Firefly: You said that about the last bit.
-Pip: It keeps getting the best bit WRONG.
+Pip: It keeps getting the best bit wrong.
 
 == tmu_dance
 near: music
@@ -105,7 +105,7 @@ Pip: I'd be the trumpet. I've already been practising.
 near: music
 Pip: There's a gap in this song that's just my size.
 Firefly: Please don't fart in it.
-Pip: I was going to CLAP.
+Pip: I was going to clap.
 
 == tmu_sad
 near: music
@@ -129,7 +129,7 @@ Pip: No! I keep slowing down so it can catch up.
 near: music
 Pip: I wish Owl could hear this one.
 Firefly: Hum it to him when we get home.
-Pip: I'd better keep it WARM, then.
+Pip: I'd better keep it warm, then.
 
 == tmu_face
 near: music
@@ -148,13 +148,13 @@ Pip: I don't know yet. We've only just met.
 near: new_song
 Pip: This is my favourite song!
 Firefly: It's only just started.
-Pip: I KNOW. And look how well it's doing!
+Pip: I know. And look how well it's doing!
 
 == tmu_new_legs
 near: new_song
 Pip: New song! Hang on, I need to change legs.
 Firefly: Change them to what?
-Pip: The same ones, but FASTER.
+Pip: The same ones, but faster.
 
 == tmu_new_last
 near: new_song
@@ -185,7 +185,7 @@ Pip: HELLO? ANOTHER ONE, PLEASE!
 near: no_music
 Pip: If nobody's playing one, I'll do mine.
 Firefly: How does yours go?
-Pip: You'll hear it. It's only a matter of TIME.
+Pip: You'll hear it. It's only a matter of time.
 
 # --- The Divide, where each bank has its own -----------------------------------------------------------------------------------
 
@@ -231,7 +231,7 @@ Pip: I thought that was the bees.
 near: music
 Pip: Hmm hmm, hm-hm-hm, TA-DA!
 Firefly: The song's still going.
-Pip: I got there FIRST.
+Pip: I got there first.
 
 == tmu_hum_goose
 near: music
@@ -243,14 +243,14 @@ Pip: HONK.
 near: music
 Pip: Firefly, why's there always music?
 Firefly: There isn't for everybody.
-Pip: What, they just WALK?
+Pip: What, they just walk?
 
 == tmu_all_conduct
 near: music
 Firefly: Why are you waving your arms?
 Pip: I'm telling the music where to go.
 Firefly: And is it going there?
-Pip: It was going there ANYWAY. That's how good I am.
+Pip: It was going there anyway. That's how good I am.
 
 == tmu_all_slow
 near: music
@@ -262,7 +262,7 @@ Pip: It's worth doing, though.
 near: music
 Pip: Do your wings know this one?
 Firefly: They only know one note.
-Pip: It's a GOOD note.
+Pip: It's a good note.
 
 == tmu_all_tum
 near: music
@@ -274,13 +274,13 @@ Pip: It's the low part. It's asking for cake.
 near: music
 Pip: I've got a song stuck in my ear.
 Firefly: Tilt your head.
-Pip: No! I LIKE it in there.
+Pip: No! I like it in there.
 
 == tmu_all_new
 near: new_song
 Pip: They've changed the song!
 Firefly: You were enjoying the other one.
-Pip: I can enjoy them in a ROW.
+Pip: I can enjoy them in a row.
 
 == tmu_all_new_know
 near: new_song
@@ -292,10 +292,10 @@ Pip: Shh. It's just telling me.
 near: no_music
 Pip: Where did the song go?
 Firefly: It finished.
-Pip: Nobody said GOODBYE to it.
+Pip: Nobody said goodbye to it.
 
 == tmu_all_none_fill
 near: no_music
 Firefly: You can hum, if you like. There's room.
 Pip: Hmmm. Hm hm.
-Pip: It's harder when people are WAITING.
+Pip: It's harder when people are waiting.

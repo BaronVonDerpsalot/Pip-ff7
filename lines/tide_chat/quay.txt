@@ -25,7 +25,7 @@ at: quay
 Firefly: You need a ladder to get to half of these front doors.
 Pip: What if you forget something?
 Firefly: Then you go up again.
-Pip: I'd live in the GARDEN.
+Pip: I'd live in the garden.
 
 == tqu_boats_up
 at: quay
@@ -36,7 +36,7 @@ Pip: It's nice that they swapped.
 == tqu_legs
 at: quay
 near: tide_low
-Pip: I can see everybody's LEGS!
+Pip: I can see everybody's legs!
 Firefly: The houses' legs, you mean.
 Pip: They've got ever such muddy knees.
 
@@ -44,7 +44,7 @@ Pip: They've got ever such muddy knees.
 at: quay
 near: tide_high
 Firefly: The water's nearly up to their floorboards.
-Pip: You could fish from your BED!
+Pip: You could fish from your bed!
 
 == tqu_licked
 when: town:quay:done
@@ -54,9 +54,9 @@ Pip: I'd have wobbled too.
 
 == tqu_rang
 when: town:quay:rung
-Pip: I rang the biggest bell in the WORLD.
+Pip: I rang the biggest bell in the world.
 Firefly: The biggest one in Tidesend.
-Pip: That's where we ARE!
+Pip: That's where we are!
 
 == tqu_bell_kind
 when: town:quay:rung
@@ -83,13 +83,13 @@ Pip: Elevenforty.
 at: Bell Steps
 Pip: Why's the tower at the top of the steps?
 Firefly: So it's nearer the sky.
-Pip: It's already a TOWER. That's greedy.
+Pip: It's already a tower. That's greedy.
 
 == tqu_wharf
 at: The Wharf
 Pip: Wharf.
 Firefly: It's where the boats get unloaded.
-Pip: I know. I just like it. WHARF.
+Pip: I know. I just like it. Wharf.
 
 == tqu_basin
 at: Basin Row
@@ -103,7 +103,7 @@ at: Piling Row
 Firefly: It's all held up on great big posts.
 Pip: How do they get them in the mud?
 Firefly: They hit them very hard.
-Pip: And then the posts have to hold the HOUSES? That's very forgiving.
+Pip: And then the posts have to hold the houses? That's very forgiving.
 
 == tqu_boneyard
 at: The Boneyard
@@ -121,7 +121,7 @@ Firefly: ...So they have.
 at: The Boneyard
 Pip: Shall I tell them about the sea? In case they miss it?
 Firefly: I think they'd like that.
-Pip: It's still WET, everybody!
+Pip: It's still wet, everybody!
 
 == tqu_net_bridge
 at: Net Bridge
@@ -139,7 +139,7 @@ Pip: So... no?
 at: Under the Arch
 Pip: There's somebody's kitchen on top of us.
 Firefly: So walk quietly.
-Pip: THEY should walk quietly. We're downstairs!
+Pip: They should walk quietly. We're downstairs!
 
 == tqu_over_arch
 at: Over the Arch
@@ -208,7 +208,7 @@ Firefly: Thinner rope.
 near: bridge_house
 Pip: What time is it?
 Firefly: I don't know. That clock's stopped.
-Pip: Then it's whatever time we LIKE!
+Pip: Then it's whatever time we like!
 
 == tqu_clock_right
 near: bridge_house
@@ -224,7 +224,7 @@ Pip: Do they have to ask the bottom one first?
 == tqu_wheelhouse
 near: wheelhouse
 Firefly: That's the bit of a ship you steer from.
-Pip: Where are they steering the STREET?
+Pip: Where are they steering the street?
 
 == tqu_twins
 near: twins
@@ -233,13 +233,13 @@ Pip: That's what we do!
 
 == tqu_net_hut
 near: net_hut
-Pip: That house is so THIN.
+Pip: That house is so thin.
 Firefly: It's only for nets.
 Pip: They must be standing up very straight in there.
 
 == tqu_plumbs
 near: plumbs
 when: !town:quay:done
-Pip: That one's leaning a LOT.
+Pip: That one's leaning a lot.
 Firefly: I'd call it more of a slide.
 Pip: I'd live there. You'd never have to push your chair in.

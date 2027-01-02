@@ -19,7 +19,7 @@ Pip: You said YET!
 == tmk_ahoy
 at: market
 Firefly: You don't have to say "ahoy" to every boat.
-Pip: I've missed out LOADS. Ahoy! Ahoy! Ahoy!
+Pip: I've missed out loads. Ahoy! Ahoy! Ahoy!
 
 == tmk_lost
 at: market
@@ -30,7 +30,7 @@ Pip: It was next to a boat.
 at: market
 Pip: If it's all floating, what's keeping it here?
 Firefly: String, mostly.
-Pip: I LOVE string.
+Pip: I love string.
 
 == tmk_wobble
 at: market
@@ -55,7 +55,7 @@ Pip: They look like me after pudding.
 at: market
 near: tide_high
 Firefly: The whole street's floating.
-Pip: If I jump, does it go DOWN?
+Pip: If I jump, does it go down?
 Firefly: Please don't find out.
 
 == tmk_lights
@@ -69,7 +69,7 @@ Pip: They've gone for a swim.
 near: flag_mast
 Pip: Who's flying all the kites?
 Firefly: Nobody. They're tied on to the boats.
-Pip: So the kites are flying the BOATS.
+Pip: So the kites are flying the boats.
 
 == tmk_kites_wave
 near: flag_mast
@@ -94,7 +94,7 @@ at: Reach Gangway + Strand Gangway
 Firefly: It's a gangway.
 Pip: Which gang?
 Firefly: It's only for walking on.
-Pip: Can WE be the gang?
+Pip: Can we be the gang?
 
 == tmk_pontoon
 at: Pontoon Walk + Quay Pontoons
@@ -113,14 +113,14 @@ Firefly: That's you now.
 
 == tmk_teapot
 near: teapot
-Pip: That boat's a TEAPOT!
+Pip: That boat's a teapot!
 Firefly: If it springs a leak, they can say it's pouring.
 
 == tmk_teapot_stir
 near: teapot
 Pip: I wonder if it goes round if you stir it.
 Firefly: You'd need a big spoon.
-Pip: I KNOW about big spoons.
+Pip: I know about big spoons.
 
 == tmk_teacup
 near: teacup
@@ -145,11 +145,11 @@ Firefly: Only to go out.
 == tmk_carp
 near: carp
 Firefly: It's a boat that looks like a fish.
-Pip: Do the other fish think it's the KING?
+Pip: Do the other fish think it's the king?
 
 == tmk_carp_mouth
 near: carp
-Pip: You go in through its MOUTH.
+Pip: You go in through its mouth.
 Firefly: It's a shop, Pip.
 Pip: That's how it gets you.
 
@@ -164,7 +164,7 @@ Pip: GOOD.
 near: junk
 Pip: It opened its sails when I walked past!
 Firefly: Like a fan.
-Pip: I've got a FAN!
+Pip: I've got a fan!
 
 == tmk_junk_again
 near: junk
@@ -183,7 +183,7 @@ Firefly: Nothing urgent, I should think.
 
 == tmk_top_hat
 near: tophat
-Pip: It's a hat you can LIVE in.
+Pip: It's a hat you can live in.
 Firefly: They must dread a windy day.
 
 == tmk_top_hat_rabbit
@@ -196,13 +196,13 @@ Pip: I was hoping for a rabbit, but a shop's bigger.
 near: pumpkin
 Pip: What happens when it goes off?
 Firefly: I don't think it's a real pumpkin.
-Pip: Then it's lasted REALLY well.
+Pip: Then it's lasted really well.
 
 == tmk_cheese
 near: cheese
 Pip: I don't trust that one.
 Firefly: It's only a boat.
-Pip: It's a CHEESE boat.
+Pip: It's a cheese boat.
 
 == tmk_cheese_holes
 near: cheese
@@ -213,7 +213,7 @@ Pip: I don't think anything could sink a cheese. I've tried.
 near: pie
 Pip: That's a savoury pie.
 Firefly: It's a boat, Pip.
-Pip: It's a savoury BOAT.
+Pip: It's a savoury boat.
 
 == tmk_pie_inside
 near: pie
@@ -224,17 +224,17 @@ Pip: That's the worst filling I've ever heard of.
 == tmk_paddler
 near: paddler
 Firefly: It's got a great big wheel to push it along, and it's tied to a post.
-Pip: It must be so STRONG. That's a very strong post.
+Pip: It must be so strong. That's a very strong post.
 
 == tmk_gramophone
 near: gramophone
 Pip: What's the enormous ear for?
 Firefly: It's a horn. The music comes out of it.
-Pip: So if I shout in it, does the music go back IN?
+Pip: So if I shout in it, does the music go back in?
 
 == tmk_luggage
 near: luggage
-Pip: They live in a pile of SUITCASES!
+Pip: They live in a pile of suitcases!
 Firefly: I think they came for the weekend, and never unpacked.
 
 == tmk_luggage_pack
@@ -273,7 +273,7 @@ Firefly: I haven't got anything to add to that.
 near: lantern_boat
 light: dusk + night
 Firefly: Can we just look at it, for a minute?
-Pip: We can look at it for ALL the minutes.
+Pip: We can look at it for all the minutes.
 
 == tmk_lantern_pole
 near: lantern_pole

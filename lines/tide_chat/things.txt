@@ -5,7 +5,7 @@
 near: net_rack
 Pip: They've hung all their holes out to dry.
 Firefly: That's a net.
-Pip: It's MOSTLY holes.
+Pip: It's mostly holes.
 
 == tth_net_fish
 near: net_rack
@@ -28,7 +28,7 @@ Pip: That's what I want, when I've got a hole in me.
 == tth_flower_boat_sail
 near: flower_boat
 Firefly: It's a boat that isn't going anywhere.
-Pip: The flowers don't know that. Look at them. They're so EXCITED.
+Pip: The flowers don't know that. Look at them. They're so excited.
 
 == tth_sign_honest
 near: signpost
@@ -99,12 +99,12 @@ Pip: That's why I hold you up high as well!
 near: houseboat
 Pip: Is it a house, or is it a boat?
 Firefly: It's a houseboat.
-Pip: They couldn't decide EITHER!
+Pip: They couldn't decide either!
 
 == tth_houseboat_move
 near: houseboat
 Firefly: If they don't like their neighbours, they can just row away.
-Pip: And if they DO like them?
+Pip: And if they do like them?
 Firefly: Then they tie a better knot.
 
 == tth_skiff
@@ -122,7 +122,7 @@ Pip: Like me!
 == tth_boathouse
 near: boathouse
 Firefly: It's where the boats go, to get out of the rain.
-Pip: But they're already WET.
+Pip: But they're already wet.
 Firefly: ...I've got nothing for that.
 
 == tth_lookout
@@ -135,7 +135,7 @@ Pip: Let's wave, then. So they've had something nice.
 near: shop
 Pip: Can we go in the shop?
 Firefly: You don't need anything.
-Pip: I might, once I've SEEN it!
+Pip: I might, once I've seen it!
 
 == tth_grand
 near: grand
@@ -174,7 +174,7 @@ Firefly: No. They went round.
 
 == tth_cypress_feet
 near: cypress
-Pip: That tree's got KNEES.
+Pip: That tree's got knees.
 Firefly: They grow like that.
 Pip: I bet it does a little dance when nobody's looking.
 
@@ -182,7 +182,7 @@ Pip: I bet it does a little dance when nobody's looking.
 near: birch
 Pip: Somebody's drawn all over that tree!
 Firefly: It's just bark.
-Pip: Like a DOG?
+Pip: Like a dog?
 
 == tth_rowan
 near: rowan
@@ -210,17 +210,17 @@ Firefly: I think you're allowed that one.
 == tth_blossom_snow
 near: blossom_tree
 Firefly: It only does this for about a week.
-Pip: And we came in the RIGHT WEEK!
+Pip: And we came in the right week!
 
 == tth_stools
 near: stool_tree
 Pip: Who put all those little seats up that tree?
 Firefly: They're toadstools.
-Pip: So they ARE seats!
+Pip: So they are seats!
 
 == tth_log_hello
 near: fallen_log
-Pip: HELLOOOO! ...It said hello back!
+Pip: Helloooo! ...It said hello back!
 Firefly: It's hollow.
 Pip: It's got MY voice!
 
@@ -232,7 +232,7 @@ Pip: It's having a lie down. I'd be tired too, if I'd stood up that long.
 == tth_boulder
 near: boulder
 Firefly: That rock's been here longer than anybody.
-Pip: It must be SO good at waiting.
+Pip: It must be so good at waiting.
 
 == tth_boulder_push
 near: boulder

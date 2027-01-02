@@ -6,7 +6,7 @@
 
 == tdo_fart_bubbles
 near: farted
-Pip: That one had BUBBLES in it.
+Pip: That one had bubbles in it.
 Firefly: It's the sea air.
 
 == tdo_fart_found
@@ -42,13 +42,13 @@ Firefly: I don't need the route, Pip.
 == tdo_fart_sail
 near: farted
 Firefly: If we'd had a sail up, we'd be there by now.
-Pip: We need a SAIL!
+Pip: We need a sail!
 
 == tdo_fart_foghorn
 near: farted
 Pip: That was my foghorn.
 Firefly: There isn't any fog.
-Pip: It WORKED!
+Pip: It worked!
 
 == tdo_fart_gulls
 near: farted
@@ -60,7 +60,7 @@ Firefly: I wouldn't.
 near: farted
 Pip: That was a floorboard.
 Firefly: We're outside.
-Pip: It was a LOOSE floorboard.
+Pip: It was a loose floorboard.
 
 == tdo_fart_shy
 near: farted
@@ -70,12 +70,12 @@ Firefly: It had big ideas.
 == tdo_fart_tide
 near: farted
 Firefly: Somebody ought to put those on a board, like the tides.
-Pip: "Next one: SOON."
+Pip: "Next one: soon."
 
 == tdo_spree_tune
 near: spree
 Firefly: Is there a tune coming, or is that it?
-Pip: That WAS the tune!
+Pip: That was the tune!
 
 == tdo_spree_share
 near: spree
@@ -85,14 +85,14 @@ Firefly: Very fair.
 == tdo_spree_read
 near: spree
 Firefly: I'm so bright that I could read a map from here.
-Pip: You're WELCOME!
+Pip: You're welcome!
 
 # --- Running ---------------------------------------------------------------------------------------------------------------
 
 == tdo_run_edge
 near: running
 Firefly: Mind the edge!
-Pip: WHICH edge?
+Pip: Which edge?
 Firefly: All of them!
 
 == tdo_run_tide
@@ -102,7 +102,7 @@ Firefly: Today you are.
 
 == tdo_run_ears
 near: running
-Pip: My ears are FLAPPING!
+Pip: My ears are flapping!
 Firefly: Any faster, and we'll both be flying.
 
 == tdo_run_race
@@ -110,7 +110,7 @@ near: running
 Firefly: Who are we racing?
 Pip: The wind!
 Firefly: Who's winning?
-Pip: It had a head START!
+Pip: It had a head start!
 
 == tdo_run_stop
 near: running
@@ -121,12 +121,12 @@ Pip: NOT YET!
 == tdo_run_hurry
 near: running
 Firefly: There's no hurry, Pip.
-Pip: I KNOW! Isn't it great?
+Pip: I know! Isn't it great?
 
 == tdo_run_scenery
 near: running
 Firefly: You're missing all the scenery!
-Pip: I'll get it on the way BACK!
+Pip: I'll get it on the way back!
 
 # --- In the water ----------------------------------------------------------------------------------------------------------
 
@@ -134,12 +134,12 @@ Pip: I'll get it on the way BACK!
 near: wet
 Pip: Something touched my leg!
 Firefly: It's only seaweed.
-Pip: It was very FRIENDLY seaweed.
+Pip: It was very friendly seaweed.
 
 == tdo_wet_through
 near: wet
 Firefly: You could have gone round.
-Pip: I could have gone THROUGH! ...Oh. I did.
+Pip: I could have gone through! ...Oh. I did.
 
 == tdo_wet_splish
 near: wet
@@ -158,7 +158,7 @@ Pip: All of it, so far.
 near: wet
 Pip: I can't see my toes.
 Firefly: They're still there.
-Pip: How do you KNOW?
+Pip: How do you know?
 
 == tdo_wet_drip
 near: wet
@@ -171,7 +171,7 @@ Pip: I'll tell you what it's like! It's like water!
 near: back
 Pip: I remember this!
 Firefly: We were here before.
-Pip: And they've kept it JUST how we left it.
+Pip: And they've kept it just how we left it.
 
 == tdo_back_miss
 near: back
@@ -212,7 +212,7 @@ Pip: All of it, at once.
 == tdo_still_where
 near: still
 Firefly: Have you forgotten where we're going?
-Pip: No! I've forgotten where we ARE.
+Pip: No! I've forgotten where we are.
 
 == tdo_still_turn
 near: still
@@ -224,7 +224,7 @@ Pip: It's being polite. "After you." "No, after YOU."
 
 == tdo_high_small
 near: high
-Pip: Everything's so SMALL!
+Pip: Everything's so small!
 Firefly: Now you know how I feel. Only the other way round.
 
 == tdo_high_lean
@@ -245,7 +245,7 @@ Firefly: ...I'll have a go later, when nobody's watching.
 light: day
 Pip: Can you glow in the daytime?
 Firefly: I am glowing.
-Pip: You're doing it really QUIETLY.
+Pip: You're doing it really quietly.
 
 == tdo_day_sun
 light: day
@@ -256,13 +256,13 @@ Pip: My front's done. I'm going to turn round and do my back.
 light: day
 Pip: My shadow does everything I do.
 Firefly: Does it ever think of anything first?
-Pip: No. But it's a very good LISTENER.
+Pip: No. But it's a very good listener.
 
 == tdo_dusk_jam
 light: dusk
 Pip: The sky's gone the colour of jam.
 Firefly: Which jam?
-Pip: The GOOD jam.
+Pip: The good jam.
 
 == tdo_dusk_show
 light: dusk
@@ -276,7 +276,7 @@ Firefly: It wants to get home before you.
 
 == tdo_dusk_hiss
 light: dusk
-Pip: When the sun goes into the sea, does it HISS?
+Pip: When the sun goes into the sea, does it hiss?
 Firefly: If you listen.
 Pip: ...I think I heard it!
 
@@ -295,7 +295,7 @@ Pip: I do that!
 == tdo_night_owl
 light: night
 Firefly: Did you hear that? An owl.
-Pip: OUR Owl?
+Pip: Our Owl?
 Firefly: No. A different one.
 Pip: Hello, Different Owl!
 
@@ -308,7 +308,7 @@ Pip: You can sit on my ear. I'll walk smoothly.
 == tdo_night_bright
 light: night
 Firefly: I can be as bright as I like, out here.
-Pip: I can see my FEET! Hello, feet!
+Pip: I can see my feet! Hello, feet!
 
 # --- The tide ------------------------------------------------------------------------------------------------------------
 
@@ -322,11 +322,11 @@ Firefly: It'll be back for it.
 at: divide + quay + market
 near: tide_low
 Firefly: You find all sorts, when the water's gone down.
-Pip: I found some MUD!
+Pip: I found some mud!
 
 == tdo_tide_full
 at: divide + quay + market
 near: tide_high
-Pip: The sea's FULL.
+Pip: The sea's full.
 Firefly: It'll go down again.
 Pip: It must have had a big lunch.

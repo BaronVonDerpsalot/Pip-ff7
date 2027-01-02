@@ -14,14 +14,14 @@ Firefly: Yes.
 at: sluice
 Pip: That needle's pointing at the red bit.
 Firefly: Is that good?
-Pip: Red's the BEST colour.
+Pip: Red's the best colour.
 Firefly: ...Let's walk a bit faster.
 
 == tsl_valve
 at: sluice
 Pip: If I just turn this...
 Firefly: No.
-Pip: But it's ROUND.
+Pip: But it's round.
 
 == tsl_clank
 at: sluice
@@ -48,7 +48,7 @@ Pip: Who left it there?
 
 == tsl_what_for
 at: sluice
-Pip: What's all this FOR?
+Pip: What's all this for?
 Firefly: It tells the water where to go.
 Pip: Does the water listen?
 Firefly: I think they've got an understanding.
@@ -57,7 +57,7 @@ Firefly: I think they've got an understanding.
 at: sluice
 Pip: Even the floor's warm!
 Firefly: There's pipes under it.
-Pip: I might just lie down for a bit. For SCIENCE.
+Pip: I might just lie down for a bit. For science.
 
 == tsl_rainbow_steal
 at: sluice
@@ -81,7 +81,7 @@ Pip: And so you can say hello to people's heads.
 
 == tsl_runway
 at: The runway
-Pip: It's a big wide road, and it just STOPS.
+Pip: It's a big wide road, and it just stops.
 Firefly: It's a runway. You're meant to go up.
 Pip: Where's the up bit?
 Firefly: I think you bring that yourself.
@@ -102,7 +102,7 @@ Pip: I hope the boats said thank you.
 == tsl_yard
 at: Sluice Yard
 Firefly: Everything in this yard's busy doing something.
-Pip: What are WE doing?
+Pip: What are we doing?
 Firefly: Walking through it.
 Pip: We're doing it really well.
 
@@ -110,7 +110,7 @@ Pip: We're doing it really well.
 at: Chain Gallery
 Pip: Those are the biggest chains I've ever seen.
 Firefly: They're for lifting gates.
-Pip: Oh, good. They're HELPING chains.
+Pip: Oh, good. They're helping chains.
 
 == tsl_outflow
 at: Outflow Causeway
@@ -131,7 +131,7 @@ Firefly: ...The moon, I think. It gets complicated.
 near: water_wheel + wheel_house
 Pip: Can I have a go on it?
 Firefly: You'd go over the top, and then under the water.
-Pip: And then over the top AGAIN!
+Pip: And then over the top again!
 
 == tsl_bucket
 near: bucket
@@ -148,11 +148,11 @@ Pip: It must be that one's day off.
 near: organ
 Pip: That pipe burped!
 Firefly: It's letting off steam.
-Pip: That's what I'M going to call it.
+Pip: That's what i'm going to call it.
 
 == tsl_organ_colours
 near: organ
-Pip: It does them in COLOURS.
+Pip: It does them in colours.
 Firefly: Don't get competitive, Pip.
 
 == tsl_organ_tune
@@ -182,12 +182,12 @@ Pip: Do they come out when they're done?
 near: gasholder
 Pip: What do they keep in the big round one?
 Firefly: It was for gas. They used to store it.
-Pip: You can STORE it?
+Pip: You can store it?
 
 == tsl_gasholder_why
 near: gasholder
 Firefly: They used to save up the gas in there, and light the lamps with it.
-Pip: I've been WASTING mine!
+Pip: I've been wasting mine!
 
 == tsl_tank
 near: tank_tower
@@ -234,7 +234,7 @@ Pip: I thought it had gone a bit hard.
 == tsl_winch_hall
 near: winch_hall
 Firefly: That whole enormous building's for one winch.
-Pip: It must feel SO important.
+Pip: It must feel so important.
 
 == tsl_lodge
 near: lodge
@@ -246,7 +246,7 @@ near: clog
 Firefly: It's the Main Sluice. Everybody calls it the Clog.
 Pip: Why?
 Firefly: It's blocked.
-Pip: Has it tried SOUP?
+Pip: Has it tried soup?
 
 == tsl_clog_doors
 near: clog
@@ -263,4 +263,4 @@ Pip: It's telling everybody what it had for lunch.
 near: pylon
 Pip: What's holding the rope up?
 Firefly: That is.
-Pip: It's doing it with its arms OUT. That's the hard way.
+Pip: It's doing it with its arms out. That's the hard way.

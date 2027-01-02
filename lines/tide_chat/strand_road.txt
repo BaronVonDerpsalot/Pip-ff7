@@ -10,13 +10,13 @@ Firefly: I don't think it's a difficult duty.
 near: scarecrow
 Pip: Halt! Who goes there?
 Firefly: That's meant to be his line.
-Pip: He was taking AGES.
+Pip: He was taking ages.
 
 == trd_guard_arms
 near: scarecrow
 Pip: I think he wants a hug.
 Firefly: His arms are just like that.
-Pip: So he's ALWAYS wanted one.
+Pip: So he's always wanted one.
 
 == trd_cart
 near: cart_wreck
@@ -65,7 +65,7 @@ Pip: There's room at the bottom.
 == trd_somewhere
 at: strand_road
 Firefly: There's a sign along here that says "Nearly somewhere".
-Pip: We're ALWAYS nearly somewhere.
+Pip: We're always nearly somewhere.
 Firefly: ...That's rather nice, actually.
 
 == trd_short
@@ -113,7 +113,7 @@ Firefly: And us. I'd sort of forgotten how quiet it goes.
 at: strand_road
 Pip: Who made the road?
 Firefly: Feet, mostly. Lots of them, all going the same way.
-Pip: I'm HELPING!
+Pip: I'm helping!
 
 == trd_lead
 at: strand_road
@@ -130,7 +130,7 @@ Pip: I was talking to ME.
 == trd_round
 at: The way round + The long way, north + The long way, south
 Firefly: This is the long way.
-Pip: GOOD. I wasn't finished.
+Pip: Good. I wasn't finished.
 
 == trd_rails
 near: rail_post

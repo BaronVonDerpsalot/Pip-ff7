@@ -6,7 +6,7 @@
 
 == tsk_fish
 at: sunken
-Pip: There's fish in the AIR.
+Pip: There's fish in the air.
 Firefly: Shh. I don't think they've noticed.
 
 == tsk_fish_round
@@ -24,7 +24,7 @@ Pip: I don't know. But they've all gone to tell somebody.
 at: sunken
 Pip: PHWAAAAH.
 Firefly: Were you holding your breath?
-Pip: There's FISH! I thought you had to!
+Pip: There's fish! I thought you had to!
 
 == tsk_light
 at: sunken
@@ -37,7 +37,7 @@ Firefly: I've been wondering that myself.
 == tsk_lovely
 at: sunken
 Firefly: It must have been lovely here, once.
-Pip: It's lovely NOW. It's just damp.
+Pip: It's lovely now. It's just damp.
 
 == tsk_doorstep
 at: sunken
@@ -49,12 +49,12 @@ Firefly: I think the seaside's been to them.
 at: sunken
 Pip: That seaweed's waving at us.
 Firefly: There's no wind, and there's no water.
-Pip: So it's doing it ON PURPOSE! Hello!
+Pip: So it's doing it on purpose! Hello!
 
 == tsk_dry
 at: sunken
 Firefly: Everything here's been at the bottom of the sea.
-Pip: It's dried really NICELY.
+Pip: It's dried really nicely.
 
 == tsk_marble
 at: sunken
@@ -93,12 +93,12 @@ Firefly: Same hours, probably.
 at: Old Square
 Pip: Can you hear that?
 Firefly: No.
-Pip: Me neither. It's REALLY quiet.
+Pip: Me neither. It's really quiet.
 
 == tsk_old_square_feet
 at: Old Square
 Firefly: Look how worn the stones are. Thousands of people must have walked over these.
-Pip: And now me! I'm on the LIST!
+Pip: And now me! I'm on the list!
 
 == tsk_tide_steps
 at: Tide Steps
@@ -118,14 +118,14 @@ near: ribs
 Firefly: It must have been as big as the whole street.
 Pip: And I bet somebody called him "little one".
 Firefly: ...His mum, I suppose.
-Pip: His ENORMOUS mum.
+Pip: His enormous mum.
 
 == tsk_clam
 near: clam
 light: dusk + night
 Pip: There's a light on in that clam.
 Firefly: It's a pearl.
-Pip: It's a BEDSIDE lamp.
+Pip: It's a bedside lamp.
 
 == tsk_clam_shut
 near: clam
@@ -145,7 +145,7 @@ Firefly: I'd set off early.
 
 == tsk_conch
 near: conch
-Pip: If you lived in a shell, would you hear the sea ALL the time?
+Pip: If you lived in a shell, would you hear the sea all the time?
 Firefly: You'd have to shout over it at dinner.
 
 == tsk_conch_moved
@@ -162,7 +162,7 @@ Pip: It's just having a good look at something.
 
 == tsk_stairs
 near: stairhead
-Pip: Those stairs go up, and up, and then they STOP.
+Pip: Those stairs go up, and up, and then they stop.
 Firefly: There used to be something at the top.
 Pip: They're still going, just in case it comes back.
 
@@ -180,12 +180,12 @@ Firefly: I expect somebody tips it.
 == tsk_amphora_olives
 near: amphora
 Firefly: It smells of olives.
-Pip: I'd have to live in a DIFFERENT jar.
+Pip: I'd have to live in a different jar.
 
 == tsk_temple
 near: temple
 Firefly: Look at all those pillars.
-Pip: It's got so many legs. Is it going to RUN?
+Pip: It's got so many legs. Is it going to run?
 
 == tsk_temple_socks
 near: temple
@@ -203,7 +203,7 @@ Pip: I like it better. You can see who's up there.
 == tsk_aqueduct
 near: aqueduct
 Firefly: They built that to bring water to the city.
-Pip: It worked REALLY well.
+Pip: It worked really well.
 
 == tsk_column
 near: column_up + column_stub
@@ -219,7 +219,7 @@ Firefly: I think it's earned it.
 == tsk_colossus
 near: colossus
 Firefly: It's the bottom of a pillar. Nobody knows what stood on it.
-Pip: Somebody with ENORMOUS feet.
+Pip: Somebody with enormous feet.
 
 == tsk_coral
 near: coral_tree
@@ -229,7 +229,7 @@ Pip: ...It's a very salty tree.
 == tsk_fans
 near: coral_fan
 Firefly: Those are called sea fans.
-Pip: I'm one too! I think it's GREAT.
+Pip: I'm one too! I think it's great.
 
 == tsk_sponges
 near: sponges

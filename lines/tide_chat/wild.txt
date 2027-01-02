@@ -19,7 +19,7 @@ Firefly: Then it's a different sort of day.
 at: wild
 Pip: Are we nearly there?
 Firefly: Where?
-Pip: I don't MIND!
+Pip: I don't mind!
 
 == twd_shout
 at: wild
@@ -31,13 +31,13 @@ Firefly: I don't know what I expected.
 == twd_wide
 at: wild
 Firefly: There's so much of it, and nobody's put a wall round it.
-Pip: Where would they even START?
+Pip: Where would they even start?
 
 == twd_follow
 at: wild
 Pip: That flower's following us.
 Firefly: There's just a lot of them, Pip.
-Pip: That's what it WANTS you to think.
+Pip: That's what it wants you to think.
 
 == twd_family
 at: wild
@@ -57,7 +57,7 @@ Pip: I know. I was just telling you, in case you wanted to show off.
 at: wild
 light: dusk
 Firefly: There's nothing in the way of it, out here.
-Pip: They should sell TICKETS.
+Pip: They should sell tickets.
 Firefly: Don't give them ideas.
 
 == twd_meadow
@@ -72,7 +72,7 @@ near: meadow
 light: day
 Pip: That cloud looks like a spoon.
 Firefly: They all look like clouds to me.
-Pip: You have to look at them from lower DOWN.
+Pip: You have to look at them from lower down.
 
 == twd_grass
 near: meadow
@@ -93,7 +93,7 @@ Firefly: ...Thank you.
 
 == twd_flats
 near: flats
-Pip: It's so FLAT.
+Pip: It's so flat.
 Firefly: They call it the flats.
 Pip: I can see tomorrow from here.
 
@@ -114,7 +114,7 @@ Pip: It went that way. Shall we see if it's all right?
 == twd_by_reach
 near: by_reach
 Firefly: Even the wild flowers are standing up straight round here.
-Pip: That one isn't. GOOD for you!
+Pip: That one isn't. Good for you!
 
 == twd_by_cypress
 near: by_cypress
@@ -147,7 +147,7 @@ Pip: I'm doing it too! ...I can't stop.
 near: by_quay
 Pip: Everything's gone blue!
 Firefly: It's all flowers.
-Pip: It's like walking on the sky's DOORMAT.
+Pip: It's like walking on the sky's doormat.
 
 == twd_by_divide
 near: by_divide
@@ -163,9 +163,9 @@ Pip: Pffffff. ...It's gone o'clock!
 
 == twd_clock_seeds
 near: dandelion
-Pip: I only walked past it, and it all blew AWAY.
+Pip: I only walked past it, and it all blew away.
 Firefly: That's what it's for. Now there'll be more of them.
-Pip: Oh! Then you're WELCOME, everybody!
+Pip: Oh! Then you're welcome, everybody!
 
 == twd_clock_wish
 near: dandelion
@@ -179,7 +179,7 @@ near: sunflower
 light: day
 Pip: What are they all looking at?
 Firefly: The sun. They follow it round all day.
-Pip: And it's never once said hello BACK.
+Pip: And it's never once said hello back.
 
 == twd_sunflower_night
 near: sunflower
@@ -197,7 +197,7 @@ Pip: Everybody does.
 near: bellflower
 Pip: DING!
 Firefly: They don't ring, Pip.
-Pip: Nobody's ASKED them.
+Pip: Nobody's asked them.
 
 == twd_bellflower_hat
 near: bellflower
@@ -214,12 +214,12 @@ Pip: THAT one. I've told it.
 near: lupins
 Pip: They look like ice creams!
 Firefly: Everything looks like ice cream to you.
-Pip: That's because it's the best SHAPE.
+Pip: That's because it's the best shape.
 
 == twd_tulips
 near: tulips
 Firefly: Somebody's planted them in stripes.
-Pip: The field's wearing its PYJAMAS.
+Pip: The field's wearing its pyjamas.
 
 == twd_heather
 near: heather
@@ -236,18 +236,18 @@ Pip: I'm not treading on ANY of them.
 near: roses
 Pip: Ow! It bit me.
 Firefly: That's so nobody picks them.
-Pip: It could've just SAID.
+Pip: It could've just said.
 
 == twd_pampas
 near: pampas
-Pip: That grass has got TAILS!
+Pip: That grass has got tails!
 Firefly: Don't pull them.
 Pip: I'd never. I know how that feels.
 
 == twd_thrift
 near: thrift
 Firefly: They grow right on the edge, those. In the salt, and the wind, and everything.
-Pip: And they still came out PINK.
+Pip: And they still came out pink.
 
 == twd_samphire
 near: samphire
@@ -258,7 +258,7 @@ Pip: Then I've already had some, by accident.
 
 == twd_gorse
 near: gorse
-Pip: That bush smells of PUDDING.
+Pip: That bush smells of pudding.
 Firefly: It's gorse. It's all spikes.
 Pip: So it's a pudding that says no.
 
@@ -273,7 +273,7 @@ near: toadstools
 Firefly: Don't eat those.
 Pip: I wasn't going to!
 Firefly: You were leaning.
-Pip: I was SMELLING. With my mouth open.
+Pip: I was smelling. With my mouth open.
 
 == twd_fern
 near: fern
@@ -284,7 +284,7 @@ Pip: Take your time, fern!
 == twd_seapine
 near: seapine
 Firefly: The wind's been pushing that tree over its whole life.
-Pip: And it's still HERE!
+Pip: And it's still here!
 
 == twd_coral
 at: wild
@@ -297,7 +297,7 @@ Pip: It's being really brave about it.
 
 == twd_arch
 near: rose_arch
-Pip: It's a doorway made of flowers, and there isn't a HOUSE.
+Pip: It's a doorway made of flowers, and there isn't a house.
 Firefly: I think somebody just wanted you to feel welcome.
 Pip: It worked!
 
@@ -315,7 +315,7 @@ Firefly: Beautifully.
 
 == twd_dolmen
 near: dolmen
-Pip: It's a table, for somebody HUGE.
+Pip: It's a table, for somebody huge.
 Firefly: Let's hope they've eaten.
 
 == twd_wall
@@ -336,7 +336,7 @@ near: pinwheel
 Firefly: Somebody's stuck a whole lot of pinwheels in a field.
 Pip: What for?
 Firefly: I don't think it's for anything.
-Pip: That's the best REASON.
+Pip: That's the best reason.
 
 == twd_jar_post
 near: jar_post
@@ -369,7 +369,7 @@ at: wild
 near: skiff
 Pip: There's a boat up here, and there's no water.
 Firefly: It must have got here somehow.
-Pip: I bet it WALKED.
+Pip: I bet it walked.
 
 == twd_column
 at: wild
@@ -394,7 +394,7 @@ Firefly: They couldn't help themselves.
 == twd_clipped
 near: clipped
 Firefly: They've even clipped the bushes by the road.
-Pip: They look like they're about to SING something.
+Pip: They look like they're about to sing something.
 
 == twd_stake
 near: stake

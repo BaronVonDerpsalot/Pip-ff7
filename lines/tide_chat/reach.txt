@@ -13,14 +13,14 @@ Pip: ...I've walked into a lamp post.
 at: reach
 Pip: Do posh people fart?
 Firefly: No. They say "How very draughty it is in here".
-Pip: That's so CLEVER.
+Pip: That's so clever.
 
 == trc_gold
 at: reach
 Firefly: All that gold, and there's houses round the back half under water.
 Pip: Haven't they noticed?
 Firefly: I think they've built it tall so they don't have to.
-Pip: We could TELL them!
+Pip: We could tell them!
 
 == trc_clean
 at: reach
@@ -38,7 +38,7 @@ Firefly: Gently.
 near: townhouse
 Pip: I want to lick the houses.
 Firefly: They're painted.
-Pip: They're painted like SWEETS. That's not my fault.
+Pip: They're painted like sweets. That's not my fault.
 
 == trc_brown
 near: townhouse
@@ -50,13 +50,13 @@ Firefly: Not that sort of letter.
 == trc_tall
 near: townhouse
 Firefly: Each one's a little bit taller than the one next door.
-Pip: Then the last one must be UP TO THE MOON.
+Pip: Then the last one must be up to the moon.
 
 == trc_railings
 near: townhouse
 Pip: Why has the fence got spikes on?
 Firefly: To stop people climbing over.
-Pip: But there's a gate just THERE.
+Pip: But there's a gate just there.
 
 == trc_crescent
 near: crescent
@@ -68,7 +68,7 @@ Firefly: ...Exactly like that. Don't tell them.
 near: crescent
 Pip: This street's gone bendy.
 Firefly: It costs extra, to bend a street.
-Pip: I bend for FREE.
+Pip: I bend for free.
 
 # --- Where the water is ------------------------------------------------------------------------------------------------------
 
@@ -76,7 +76,7 @@ Pip: I bend for FREE.
 near: false_front
 Pip: I looked round the back of that big house, and there's only a little one, holding it up!
 Firefly: The front's for show.
-Pip: Somebody should tell the little one it's doing all the WORK.
+Pip: Somebody should tell the little one it's doing all the work.
 
 == trc_false_who
 near: false_front
@@ -88,7 +88,7 @@ Firefly: Anybody who doesn't walk round the side.
 near: false_front
 Pip: I knocked on that house, and the whole thing wobbled.
 Firefly: What did you do?
-Pip: I said sorry. On BOTH sides.
+Pip: I said sorry. On both sides.
 
 == trc_sunk_window
 near: sunk
@@ -111,9 +111,9 @@ Pip: Good.
 
 == trc_slop
 at: Slop Alley
-Pip: Is it really called SLOP Alley?
+Pip: Is it really called slop Alley?
 Firefly: I think it's where the nice streets send whatever they don't want.
-Pip: Hello, Slop Alley! We came here on PURPOSE!
+Pip: Hello, Slop Alley! We came here on purpose!
 
 == trc_flooded
 at: Flooded Lane
@@ -145,17 +145,17 @@ Firefly: Keep your voice down. It might not have noticed.
 at: The Gilt Gate
 Pip: Those towers have got cushions on their heads.
 Firefly: I think they're meant to be hats.
-Pip: Then I've been using cushions ALL WRONG.
+Pip: Then I've been using cushions ALL wrong.
 
 == trc_causeway
 at: The Causeway
-Pip: It's so CLEAN.
+Pip: It's so clean.
 Firefly: Mind where you put your feet.
 Pip: I'm only using the edges of them.
 
 == trc_salute
 near: spitter
-Pip: That frog SPAT at me!
+Pip: That frog spat at me!
 Firefly: It's a salute. They do it when somebody important goes by.
 Pip: Who went by?
 Firefly: You did, Pip.
@@ -164,7 +164,7 @@ Firefly: You did, Pip.
 near: spitter
 Pip: If I go back and come past again, will they do it again?
 Firefly: Probably.
-Pip: We're going to be here ALL DAY.
+Pip: We're going to be here all day.
 
 == trc_salute_polite
 near: spitter
@@ -177,7 +177,7 @@ Firefly: It's only polite if you're a fountain.
 near: swan_lamp
 Pip: The lamps are all looking at the floor. Are they sad?
 Firefly: They're being swans. It's meant to be elegant.
-Pip: It looks SORE.
+Pip: It looks sore.
 
 == trc_swan_boat
 near: swan_boat
@@ -191,7 +191,7 @@ Pip: That's me and you!
 
 == trc_hedge_frog
 near: topiary_frog
-Pip: That bush is a FROG!
+Pip: That bush is a frog!
 Firefly: Somebody's clipped it to look like one.
 Pip: What if it wanted to be a bush?
 
@@ -199,13 +199,13 @@ Pip: What if it wanted to be a bush?
 near: topiary_twist
 Pip: Somebody's wrung that bush out.
 Firefly: It's the fashion.
-Pip: Is it DRY now?
+Pip: Is it dry now?
 
 == trc_hedge_swan
 near: topiary_swan
 Pip: There's a swan in the hedge!
 Firefly: The swan is the hedge.
-Pip: That's the best hiding I've ever SEEN.
+Pip: That's the best hiding I've ever seen.
 
 == trc_statue
 near: statue
@@ -226,19 +226,19 @@ Pip: He must get lost looking for himself.
 near: manor
 Pip: I'd have a bed at every window.
 Firefly: You don't even use the one you've got.
-Pip: I'd LIE in them. And look out.
+Pip: I'd lie in them. And look out.
 
 == trc_orangery
 near: orangery
 Firefly: It's an orangery. A glass house, for oranges.
 Pip: How many oranges?
 Firefly: Three.
-Pip: Do they get a room EACH?
+Pip: Do they get a room each?
 
 == trc_title
 near: title_office
 Firefly: One tiny room, and six great big columns.
-Pip: They're not even holding anything UP.
+Pip: They're not even holding anything up.
 Firefly: They're holding up how important it is.
 
 == trc_title_buy
@@ -248,7 +248,7 @@ Pip: I've already got one! It's Pip!
 
 == trc_gala
 at: Gala dance floor
-Pip: There's a chandelier, and there's no CEILING.
+Pip: There's a chandelier, and there's no ceiling.
 Firefly: The sky's doing it.
 
 == trc_gala_dance
@@ -271,6 +271,6 @@ Firefly: Don't say that in Over Shore.
 == trc_lilies
 at: reach
 light: night
-Pip: The lilies have come ON!
+Pip: The lilies have come on!
 Firefly: Nobody had to ask them, either.
 Pip: Just like you.

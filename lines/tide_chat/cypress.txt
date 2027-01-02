@@ -21,7 +21,7 @@ Pip: THIS IS ME WHISPERING.
 at: cypress
 Pip: Why's the water so brown?
 Firefly: It's the leaves. They've been soaking in it for years.
-Pip: It's TEA!
+Pip: It's tea!
 Firefly: Don't.
 
 == tcy_up
@@ -41,7 +41,7 @@ at: cypress
 light: day
 Pip: The sun's coming down in stripes.
 Firefly: It has to squeeze between the leaves.
-Pip: Come on, sun! You can DO it!
+Pip: Come on, sun! You can do it!
 
 == tcy_caps
 at: cypress
@@ -54,7 +54,7 @@ at: cypress
 Firefly: I think I could live here.
 Pip: In a tree?
 Firefly: On one. Just a leaf, somewhere high up. And you could shout.
-Pip: I'd be REALLY good at the shouting.
+Pip: I'd be really good at the shouting.
 
 # --- Its paths ---------------------------------------------------------------------------------------------------------------
 
@@ -85,7 +85,7 @@ Firefly: That's why.
 at: Low roots
 Pip: Mind your head!
 Firefly: I'm the size of a plum.
-Pip: Mind your PLUM!
+Pip: Mind your plum!
 
 == tcy_root_lane
 at: Root Lane
@@ -96,7 +96,7 @@ Pip: Sorry, tree. Sorry. Sorry, tree. Sorry.
 at: Root Stair
 Pip: The tree's made us a staircase!
 Firefly: I don't think it was for us.
-Pip: Then who's it for? Other TREES?
+Pip: Then who's it for? Other trees?
 
 == tcy_terraces
 at: Top Terrace + Upper Terrace
@@ -116,7 +116,7 @@ Pip: You always get cake halfway. I've just decided.
 near: giant
 Pip: Is that all ONE tree?
 Firefly: One tree.
-Pip: It's been trying SO hard.
+Pip: It's been trying so hard.
 
 == tcy_giant_round
 near: giant
@@ -127,7 +127,7 @@ Pip: I'll do this bit. Somebody else can do the rest.
 near: giant
 Pip: There's a hut, right up there!
 Firefly: Somebody climbs that every night to go to bed.
-Pip: You'd have to start BEFORE you were tired.
+Pip: You'd have to start before you were tired.
 
 == tcy_trunk
 near: trunk_house
@@ -150,7 +150,7 @@ Pip: I get that after pudding.
 near: knees
 Pip: That tree's picked up a cottage!
 Firefly: The roots must have grown up underneath it.
-Pip: It's giving it a PIGGYBACK.
+Pip: It's giving it a piggyback.
 
 == tcy_knees_post
 near: knees
@@ -162,7 +162,7 @@ near: pods
 Firefly: Those baskets have got families in.
 Pip: So when it's windy, does your dinner swing past?
 Firefly: You'd have to be quick.
-Pip: I'm VERY quick at dinner.
+Pip: I'm very quick at dinner.
 
 == tcy_pods_mat
 near: pods
@@ -174,7 +174,7 @@ Firefly: Sky, I suppose.
 near: burrow
 Pip: There's a letterbox in that hill.
 Firefly: There's a house under it.
-Pip: Are we standing on their CEILING?
+Pip: Are we standing on their ceiling?
 
 == tcy_burrow_fall
 near: burrow
@@ -211,11 +211,11 @@ Pip: I'll be polite about it.
 == tcy_frog_sit
 near: frog_porch
 Firefly: Look at the steps. Somebody's sat there so often that they've worn a dip in the wood.
-Pip: That's how you know it's a GOOD sit.
+Pip: That's how you know it's a good sit.
 
 == tcy_pie
 near: pie_window
-Pip: I can smell PIE!
+Pip: I can smell pie!
 Firefly: Sweet, or savoury?
 Pip: ...I don't want to find out.
 
@@ -228,9 +228,9 @@ Firefly: It's the warmest one in the wood. I don't think so.
 == tcy_butterflies
 near: butterfly_tree
 light: day
-Pip: That blossom's LOOKING at me.
+Pip: That blossom's looking at me.
 Firefly: Go a bit nearer. Slowly.
-Pip: ...It's all BUTTERFLIES!
+Pip: ...It's all butterflies!
 
 == tcy_butterfly_nose
 near: butterfly_tree
@@ -253,4 +253,4 @@ Firefly: I'd visit that.
 near: manor_back
 Pip: They forgot to paint this side.
 Firefly: They didn't forget. They only painted the side people look at.
-Pip: But WE'RE looking at it!
+Pip: But we're looking at it!

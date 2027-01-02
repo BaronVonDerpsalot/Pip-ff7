@@ -9,14 +9,14 @@ at: divide
 when: !town:divide:done
 Pip: Why do they live on opposite sides?
 Firefly: So they can't hear each other.
-Pip: But they have to SHOUT. If they lived closer, it'd save their voices.
+Pip: But they have to shout. If they lived closer, it'd save their voices.
 
 == tdv_green
 at: divide
 Firefly: Yellow is for the Archduke, and blue is for the Duchess. You're supposed to pick.
 Pip: I pick green.
 Firefly: Nobody's got green.
-Pip: Then I'm WINNING!
+Pip: Then I'm winning!
 
 == tdv_cousins
 at: divide
@@ -29,7 +29,7 @@ Firefly: ...I honestly don't think anybody's suggested it.
 at: divide
 Pip: Who lives in the middle?
 Firefly: Nobody. It's water.
-Pip: The water must hear BOTH sides. It must know everything.
+Pip: The water must hear both sides. It must know everything.
 
 == tdv_wonky
 at: divide
@@ -54,7 +54,7 @@ Firefly: No. I just don't think anybody here's seen it done.
 at: Under the Bluff
 Pip: Is that rock going to fall on us?
 Firefly: It hasn't yet, and it's been there for ever.
-Pip: So it's DUE?
+Pip: So it's due?
 
 == tdv_bluff_hello
 at: Under the Bluff
@@ -90,7 +90,7 @@ Pip: I'm being very fair with them.
 at: Reed Hop
 Pip: Hop. Hop. Hop.
 Firefly: You don't have to hop. It's only the name.
-Pip: It'd be RUDE not to!
+Pip: It'd be rude not to!
 
 == tdv_tanner
 at: Tanners' Back
@@ -108,7 +108,7 @@ at: Winch Deck + Winch Walk + Winch Flat
 Firefly: There's a Winch Walk, a Winch Deck and a Winch Flat.
 Pip: Which?
 Firefly: Winch.
-Pip: That's what I SAID!
+Pip: That's what I said!
 
 == tdv_lookout_hill
 at: Lookout Climb
@@ -119,7 +119,7 @@ Pip: Phew. I thought it was growing while we were on it.
 == tdv_lookout_view
 at: Lookout Climb
 Firefly: You can see both sides at once, up here.
-Pip: It's all the SAME town!
+Pip: It's all the same town!
 Firefly: It's easier to see from above. They should all come up.
 
 == tdv_duchess_bridge
@@ -132,7 +132,7 @@ at: Croaksworth Bridge
 Firefly: This one's the Archduke's bridge.
 Pip: He's very kind, letting us walk on it.
 Firefly: I don't think he knows, Pip.
-Pip: Then he's even kinder than he THOUGHT.
+Pip: Then he's even kinder than he thought.
 
 == tdv_pontoon
 at: Pontoon Walk
@@ -168,7 +168,7 @@ Pip: So the harbour's got something nice to look at!
 at: Net Loft Alley + Loft Walk
 Pip: What do they keep in a net loft?
 Firefly: Nets.
-Pip: I knew that one! I KNEW it!
+Pip: I knew that one! I knew it!
 
 # --- Its houses and things ----------------------------------------------------------------------------------------------------
 
@@ -187,7 +187,7 @@ Pip: Say something nice about its windows, just in case.
 near: tenement
 Pip: If everybody inside ran to the other side, would it stand up straight?
 Firefly: For a second.
-Pip: We should TELL them!
+Pip: We should tell them!
 
 == tdv_longhouse
 near: longhouse
@@ -212,7 +212,7 @@ near: gate_post
 when: !town:divide:done
 Pip: The gate's stuck halfway.
 Firefly: So is everybody in this town.
-Pip: They're all stuck in the GATE?
+Pip: They're all stuck in the gate?
 
 == tdv_cross_again
 at: The Jammed Gate
