@@ -25,7 +25,7 @@ Tidesend's last five districts got their buildings, streets, light and spectacle
 6. Add it to `DRESSED` in `tidesend.gd`, change its line in `STOPS` (`review_list.gd`), and give it review items.
 
 ## What makes one its own
-- A different answer to "what is a house made of": stilts and net huts at the Quay, sugared-almond terraces at the Reach, trees at Cypress Banks. New colours on old shapes read as the same place.
+- A different answer to "what is a house made of": stilts and net huts at the Quay, sugared-almond terraces at the Reach, trees at Cypress Banks, dead machines at the Sluice Works, a drowned marble city and shells in the Sunken Quarter. New colours on old shapes read as the same place.
 - Five or six shapes at least that differ in outline, not in trim. Squint at the contact sheet: if two are the same blob, change one.
 - One thing that answers Pip as he walks (the Reach's frogs, the butterflies at Cypress Banks), and one that only comes at night (the lilies, the toadstools).
 - Light the big building from below and give lamps an order, so that they come on one after another.
@@ -42,3 +42,9 @@ Tidesend's last five districts got their buildings, streets, light and spectacle
 - 2027-01-02: `kit.json`'s `box` is what is between the ground and head height. Roots make it too big and stilts too small: give such a model a plot in the module's `BOX`.
 - 2027-01-02: a skin called `grey` must exist in every district, as boats and props ask for it by name.
 - 2027-01-02: a landmark keeps its roof's colour with `"roof"` on its pin. Any other house is dealt one from the four tins.
+- 2027-01-02: shared shows, for the next place that wants one: `steam.gd` (chimney smoke, sparks, rings that answer him), `weir.gd` (water down over any ground, with a rainbow), `turning.gd` (wheels, and riders on a rope). `k.smoke` in a kit puts a chimney's top in `kit.json`.
+- 2027-01-02: a kit tube bent tighter than its own width comes apart into petals. A shell is made from rings instead (`whorl` in `sunken.py`).
+- 2027-01-02: a street that is bare only at low tide is a `mud path` with a duckboard down it. `w["board"]` on the way makes the boards wider, and `PlankWays.floating_paint` keeps the tide's green off them: that is how the Sunken Quarter's slabs are made. Lamps on one need `"wet": true` in their row.
+- 2027-01-02: what swims or flies round a town goes by a loop kept in a small picture that the shader reads (`shoal.gd`): hundreds of fish, no work for the processor, and they still part round Pip.
+- 2027-01-02: a model on a narrow foot (a shell, a tree) needs a `BOX` as wide as it spreads, or `rows.py` packs the street with nothing else.
+- 2027-01-02: `looks.room(at=...)` moves what its `fill` hangs up as well. The Sunken Quarter's and the Market's `room` doesn't: there a window goes where you say.

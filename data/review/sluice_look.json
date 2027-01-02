@@ -1,0 +1,29 @@
+{
+	"no": 394,
+	"who": "me",
+	"stop": "sluice",
+	"title": "The Sluice Works, dressed",
+	"hint": "new: looks only, nobody lives there yet",
+	"look": [
+		"Go up one tow path, over the top by the great doors, and down the other.",
+		"Look up now and then: the buckets go right round the roofs.",
+		"Is anything here like anywhere else in Tidesend?"
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 8,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "sluice",
+		"at": [
+			103,
+			262
+		],
+		"heading": 3.14,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true
+	},
+	"new": true
+}

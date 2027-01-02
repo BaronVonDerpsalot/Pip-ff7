@@ -139,7 +139,7 @@ func _post(at: Vector3, r: float) -> void:
 
 
 ## Lamps down its streets, each [way, model, skin, metres apart, more]. more: `light` (where its light is, in the lamp's own metres), `colour`, `big` (as in
-## `_lamp`), `tall` (times its size), `both` (sides at once; else turn about), `turned` (so that its front is to the road).
+## `_lamp`), `tall` (times its size), `both` (sides at once; else turn about), `turned` (so that its front is to the road), `wet` (they may stand where the tide comes).
 func _lamp_rows() -> Array[Array]:
 	return []
 
@@ -162,7 +162,7 @@ func _plan_lamps(g: TownGround) -> void:
 			for turn: float in ([side, -side] if more.get("both", false) else [side]):
 				var p := line[k - 1].lerp(line[k], t) + out * turn * (float(w["w"]) * 0.5 + 0.7)
 				var crowded := g.ways.any(func(o: Dictionary) -> bool: return o["id"] != row[0] and g.deck(o, p, 0.9) > -INF)
-				if crowded or g.space_at(p) >= 0 or g.house_at(p, 0.45) >= 0 or g.water_at(p) > -0.6:
+				if crowded or g.space_at(p) >= 0 or g.house_at(p, 0.45) >= 0 or (g.water_at(p) > -0.6 and not more.get("wet", false)):
 					continue
 				_lamp_spots.append({"row": row, "more": more, "at": p, "face": atan2(-out.x * turn, -out.y * turn) + float(more.get("turned", 0.0)), "order": 0.15 + 0.8 * s / long})
 				_go_round(g, p, 0.25)

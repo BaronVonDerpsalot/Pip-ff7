@@ -1,0 +1,28 @@
+{
+	"no": 397,
+	"who": "me",
+	"stop": "sunken",
+	"title": "The Sunken Quarter, dressed",
+	"hint": "new: looks only, and best at low tide",
+	"look": [
+		"Walk the Long Street right round, under the whale's ribs to the square.",
+		"Is it a place you would want to walk slowly? Is anything here like anywhere else in Tidesend?"
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 8,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "sunken",
+		"at": [
+			200,
+			55
+		],
+		"heading": -1.57,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true
+	},
+	"new": true
+}

@@ -27,6 +27,12 @@ PALETTES = {
     # Sluice Works: grey is red brick, grey2 the dark sort, tan bare copper, teal copper gone green; red is the murk behind the doors; the tins are slate, verdigris, copper and rust
     "sluice": {"grey": "#bd6a4c", "grey2": "#74494a", "brown": "#5e4136", "tan": "#dc9254", "teal": "#62b8a2", "mustard": "#edb640", "coral": "#ea5c3a",
                "red": "#5d2f70", "green": "#3c6b58", "cream": "#f0e4c9", "rust": "#b9603a", "tin": "#5f7288", "tealtin": "#4aa893", "mosstin": "#cf8c4c"},
+    # Sunken Quarter: grey is white stone, grey2 the same wet, brown driftwood, teal sea glass, red anemone; the tins are the insides of shells
+    "sunken": {"grey": "#dfe6df", "grey2": "#9fb7b6", "brown": "#7c6a66", "tan": "#eed9bd", "teal": "#74cfc6", "mustard": "#edc056", "coral": "#f57f6c",
+               "red": "#c9457f", "green": "#3d7d66", "cream": "#f8f2e4", "rust": "#ee9aa4", "tin": "#8b9bd6", "tealtin": "#43b2b0", "mosstin": "#b78ad4"},
+    # Floating Market: plain wood in the grey, and everything else as loud as it would go
+    "market": {"grey": "#cba87e", "grey2": "#a67c5d", "brown": "#6f453b", "tan": "#f0cd90", "teal": "#2fa9a6", "mustard": "#ffc13b", "coral": "#f46a4e",
+               "red": "#a9356f", "green": "#649f4e", "cream": "#fff0d2", "rust": "#dc5340", "tin": "#4b70b8", "tealtin": "#2d9d8c", "mosstin": "#8f62b3"},
 }
 ROWS, _y = {}, 0
 for _n in [*WOOD, *PAINT]:
