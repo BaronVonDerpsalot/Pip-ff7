@@ -10,12 +10,12 @@ const PASSING := "res://lines/strand_passing.txt"
 const AFLOAT := "strand_afloat"          ## the flag for "the barge has gone"
 const STRANGERS := 20
 const WORKERS := 6
-const PENNICK := {"creature": "snail", "height": 1.05, "outfit": "cap"}
-const LARKIN := {"creature": "goat", "height": 1.3, "bright": 1.55, "outfit": "captain"}
+const PENNICK := {"creature": "snail_bright", "height": 1.05, "outfit": "cap"}
+const LARKIN := {"creature": "goat_bright", "height": 1.3, "outfit": "captain"}
 const TWILL := {"creature": "mouse_child", "height": 0.78, "bright": 1.35, "outfit": "cap"}
-const TUFFET := {"creature": "rabbit", "height": 1.12, "bright": 1.5, "outfit": "straw"}
+const TUFFET := {"creature": "rabbit_bright", "height": 1.12, "outfit": "straw"}
 const MOSSOP := {"creature": "frog", "skin": "toad_grump", "height": 1.0, "width": 1.15, "bright": 1.1, "outfit": "straw"}
-const BURRIDGE := {"creature": "badger", "height": 1.05}
+const BURRIDGE := {"creature": "badger_bright", "height": 1.05}
 ## Where Bix has got to: what he lives in, where that stands and which way he looks.
 const BIX_AT := {"teapot": Vector2(184.5, 104.5), "bucket": Vector2(133.0, 121.0), "lamp": Vector2(80.0, 104.0)}
 const BIX_FACES := {"teapot": Vector2(184, 112), "bucket": Vector2(131, 130), "lamp": Vector2(84, 100)}

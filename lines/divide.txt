@@ -179,6 +179,11 @@ Archduke: Archduke.
 == dv_archduke_4
 Archduke: My portrait's too big for my house. We had to hang it outside, and then we had to put a roof on it. So now it's got a house.
 
+== dv_archduke_5
+Archduke: We know how to live on this bank! Good food, good paintings and good company!
+Pip [happy]: Who's the company?
+Archduke: ...There's a vacancy.
+
 == dv_archduke_fart
 # The cut scene, first time only: a purple swirl is knocked out of him, hangs beside him, and goes back in on the last line.
 (A purple swirl tumbles out of the Archduke and hangs in the air beside him. His face goes soft.)
@@ -261,6 +266,11 @@ Duchess: I say "I see."
 == dv_duchess_4
 Duchess: People think it's easy, being a Grand Duchess. An ordinary Duchess can sit down whenever she likes.
 
+== dv_duchess_5
+Duchess: I'm at peace about the water. I'm not attached to it in the least.
+Pip [happy]: Can he have some, then?
+Duchess: No.
+
 == dv_duchess_fart
 # Her version of the cut scene, first time only.
 (A purple swirl tumbles out of the Duchess and hangs in the air beside her. Her shoulders come down.)
@@ -327,6 +337,9 @@ Tolliver: Ah. That's only the top. The gate that lets the sea in is underneath, 
 Tolliver: What water we had left ran down to the Duchess's end. It's lower. She says that it chose her.
 Pip [worried]: And all his boats had to lie down.
 Tolliver: They've always squabbled, those two. They'd shout about the tide all morning, and then they'd have soup. There hasn't been any soup since the gate stuck.
+Tolliver: He says that life's for enjoying. She says that it's for being calm. They've each got half the town doing it.
+Firefly: Are they any good at it?
+Tolliver: He hasn't enjoyed a thing since, and she's FURIOUS.
 Tolliver: Now everybody's got to be on a side. I've been asked for mine before I'd got my hat off.
 Pip [happy]: Why do they ask YOU?
 Tolliver: I'm the toll-keeper. Every boat that comes in pays me, and I write down whose water it came in on.
@@ -448,6 +461,12 @@ Dilly: She doesn't do that for everybody.
 Dilly: She's only sunk the once, and she was very brave about it.
 Dilly: She's the only way over, you know. I can't think what this town would do without her.
 (She looks across at the big gate. Then she looks at the rope.)
+
+== dv_dilly_friends
+# Once, the first time Pip talks to her after dv_friends, when the two of them have gone home.
+Dilly: Passengers? No. I've had nobody on all day.
+(There are two cups on the seat.)
+Dilly: Susan hasn't seen anybody either.
 
 == dv_dilly_own_up
 # On the ferry, halfway over, once Pip has the DRAIN and FLOOD handles.
@@ -836,6 +855,168 @@ Smallest Mudge: Teach me.
 Mudge: We're going to fish off the BRIDGE!
 Another Mudge: We need a new rod!
 Smallest Mudge: We need a new fish.
+
+# --- Two ways to live ---------------------------------------------------------------------------------------------------
+# The makeover (THE-468, docs/plans/divide-story.md, "The makeover"). Played by DivideWays. On the Archduke's bank everybody's enjoying themselves, on the
+# Duchess's they're at peace, and nobody's any good at it but Bastien and Kamala. The words in brackets are acted out (DivideWays._act goes by how they start).
+
+== dv_anatole
+(A goose in a napkin pushes a bowl of soup away with one wing.)
+Anatole: I'm a food critic. I taste things, and then I'm disappointed.
+Pip [worried]: What's wrong with it?
+Anatole: It was too pleased with itself.
+
+== dv_anatole_1
+Anatole: I've sent back every dish in this town. Yesterday I sent back a glass of water.
+
+== dv_anatole_toast
+# At the house with the lit window, once he has been met and has gone home for it.
+(The curtains are shut. Behind them, something goes crunch.)
+Pip [happy]: Are you having TOAST?
+Anatole: No!
+(Crunch.)
+Pip [happy]: What's on it?
+Anatole: (very quietly) Nothing. Nothing at all. It's perfect.
+
+== dv_anatole_after
+# The user hasn't judged this one.
+Anatole: I've finally given something five stars. I can't say what it was. It was square.
+
+== dv_odile
+(A cat puts a cup down in front of Pip, and clicks a stopwatch.)
+Odile: Welcome to my cafe! Sit down! Relax! You've got four minutes!
+(Pip relaxes as hard as he can.)
+Odile: Your shoulders are up. I'm taking a minute off.
+
+== dv_odile_1
+Odile: I haven't sat down since I opened this cafe. Somebody's got to make sure that everybody's sitting down.
+
+== dv_odile_2
+# The user hasn't judged this one.
+Odile: Lunch is from twelve until four, and nobody leaves early. A man tried to go back to work once. We sat on him.
+
+== dv_odile_after
+# The user hasn't judged this one.
+Odile: People come over the bridge for lunch now, and they don't know how to linger. I've had to draw them a diagram.
+
+== dv_bastien
+(A donkey's painting a picture. It might be a potato.)
+Bastien: It's a duck!
+Pip [happy]: It's a LOVELY duck!
+(The duck he's painting comes over to have a look. It goes for a swim.)
+Bastien: They always do that.
+
+== dv_bastien_1
+Bastien: I've painted four hundred ducks, and I'm not getting any better. I wake up every morning and think, "Oh good. Ducks."
+
+== dv_bastien_2
+# The user hasn't judged this one.
+Bastien: Somebody told me that art's supposed to hurt. I said, "Have you tried a bigger brush?"
+
+== dv_anand
+Mr Anand: I teach people to be humble. I'm the humblest person on this bank. There was a contest.
+Pip [happy]: Did you win?
+Mr Anand: By MILES.
+(His tail goes up. He has to sit on it.)
+
+== dv_anand_1
+# Until the bridge is down: then the boat has gone.
+Mr Anand: Somebody's moored their boat in my place again. I'm at peace with it.
+Pip [happy]: That's good!
+Mr Anand: I've written to them nine times, to tell them how at peace I am.
+
+== dv_anand_2
+Mr Anand: My next class is called "Letting Go". You pay first.
+Pip [happy]: What if I don't like it? Can I have my pebbles back?
+Mr Anand: No. I couldn't possibly let go of them.
+
+== dv_anand_after
+# The user hasn't judged this one.
+Mr Anand: They've moved their boat. I've got my place back, and now I've got nothing to rise above.
+
+== dv_pillai
+(A hedgehog takes Pip by the elbow, and helps him over a puddle. He wasn't going that way.)
+Mrs Pillai: That's four good deeds today! I write them all down.
+Pip [worried]: Can I go back now?
+Mrs Pillai: I'll help you. Five!
+
+== dv_pillai_1
+Mrs Pillai: I do my best good deeds in secret. I did eleven yesterday. I've put a list up.
+
+== dv_pillai_2
+# The user hasn't judged this one.
+Pip [happy]: You can have my leaf!
+Mrs Pillai: What do you want for it?
+Pip [happy]: Nothing! It's just a nice leaf.
+(She opens her book. She can't find where to write it.)
+
+== dv_pillai_after
+# The user hasn't judged this one.
+Mrs Pillai: I've lost my book. I helped somebody this morning, and nobody knows about it. I feel quite giddy.
+
+== dv_kamala
+(A tortoise puts a cup of tea in Pip's paws before he's said anything.)
+Pip [worried]: I haven't got any pebbles!
+Kamala: Did I ask? Drink it while it's hot.
+
+== dv_kamala_1
+Pip [happy]: Have you got good karma?
+Kamala: I haven't got time, love. The kettle's on.
+
+== dv_kamala_2
+Kamala: People come from all over to ask me the secret of a happy life. I tell them it's ginger. They think I mean something by it.
+
+== dv_friends
+# On the ferry, the first ride after Pip has met them both.
+(There's a donkey on the ferry, and a tortoise with a flask.)
+Kamala: We're not together.
+Bastien: We've never met.
+(She puts three sugars in his tea, and stirs it, and passes it over.)
+Pip [happy]: How did you know he likes three?
+Kamala: ...He's got the face for it.
+
+== dv_friends_again
+# The next ride, until the bridge is down.
+Pip [happy]: What do you do out here?
+Bastien: I show her a duck.
+Kamala: I tell him it's a good duck.
+Pip [happy]: Is that all?
+Bastien: It's the best bit of the day.
+
+== dv_friends_after
+# The first ride after that, once the bridge is down.
+Pip [happy]: There's a bridge now! You can WALK!
+Kamala: We tried it.
+Bastien: It was very quick.
+(They both look at the water for a bit.)
+Kamala: We hadn't finished our tea.
+
+# --- The children in the nebula pool -----------------------------------------------------------------------------------------
+
+# In the pool by Loft Walk, splashing (THE-462, scripts/wonders/nebula_play.gd). Every one of these but the last ends on "Jump in" or "Not now".
+# Jumping in: Pip jumps, and they all copy him, one after another, with the smallest one last.
+
+== dv_splashers
+Splasher: There's a bit of sky in our puddle!
+Pip [surprised]: Is it allowed out?
+Smallest Splasher: It fell in. We're looking after it.
+Splasher: Do you want to come in? You've got to JUMP.
+
+== dv_splashers_again
+Splasher: It's you! Jump in!
+
+== dv_splashers_1
+Splasher: You do a jump, and then we all do it.
+Smallest Splasher: I go last. It's the most important one.
+
+== dv_splashers_2
+Splasher: We've jumped on the sky all day, and it isn't broken.
+Smallest Splasher: I am.
+
+== dv_splashers_out
+# Once, as he climbs out the first time, with the colours still on his feet.
+Pip [surprised]: My feet have got sky on!
+Smallest Splasher: You can keep that bit.
 
 # --- The winch house and the gate ----------------------------------------------------------------------------------------
 

@@ -1,0 +1,31 @@
+{
+	"no": 375,
+	"who": "me",
+	"stop": "divide_town",
+	"ask": "divide",
+	"card": "THE-462",
+	"added": "2027-01-01",
+	"order": 1,
+	"new": true,
+	"title": "Children in the nebula pool",
+	"look": [
+		"Talk to them and pick \"Jump in\". Press Talk to jump, and they copy Pip one by one. Walk off to climb out. Is it fun, and is the smallest one last?",
+		"Their few lines, and what Pip says about his feet as he climbs out the first time. Keep them?",
+		"Does the frame rate drop while you stand in it?"
+	],
+	"hint": "beside Loft Walk on the Duchess's side; all five children, their lines and the jumping are new",
+	"pr": 1153,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			164.9,
+			121.3
+		],
+		"heading": -2.4,
+		"needs": [
+			"day_after"
+		],
+		"told": true
+	}
+}

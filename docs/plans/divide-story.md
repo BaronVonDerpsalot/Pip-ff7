@@ -29,12 +29,14 @@ Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page
 - The old story's reed crowns sit on top of the hats. Only the cousins have one.
 - Why these: yellow and blue stay apart in haze and for colour-blind players, purple is kept for the murk, and tall against wide still reads when the colour doesn't. Flags and the racing teams copy them, if racing goes ahead (`tidesend-racing.md`).
 
-No models are paid for yet.
+**Since the makeover** (the user, 2027-01-01: "I'd like the archduke and duchess to get the brightest colours and the tallest or most extravagant hats"): the same
+colours and shapes, now a French court coat with lace for him and a sari with a gold border for her. Their clothes shine a little, like the nebula pools, and
+their servants' don't. Made by script (`../recipes/clothes-kit.md`).
 
 ## The makeover: two ways to live
 Agreed by the user on 2027-01-01 ("Niiiice! I love the whole lot!", to the pitch), from his idea: the Indian side cares about karma, spirituality and inner peace, the
 French side about art, enjoying yourself and food; each has hypocrites and "true" residents; and both are fed up with the cousins' bickering but won't drop
-the rivalry themselves. **Nothing here is in the game yet.** The lines, most of them agreed: `divide-makeover-lines.md`.
+the rivalry themselves. In the game since 2027-01-02, all but door lines of each bank's own (`recipes/divide-ways.md`). Which lines are agreed: `divide-makeover-lines.md`.
 
 - **The Archduke's bank is the French one, the Duchess's the Indian one,** as the music already has it. Nobody ever names a real country.
 - **What the cousins are really fighting over is who knows how to live.** The water is the excuse. Each preaches the thing they've lost: he hasn't enjoyed a meal
@@ -82,7 +84,7 @@ Every other door answers a knock, but stays shut.
 
 The first two can be done in either order, even before Pip knows what the handles are for. He can try farting at either cousin when they catch him.
 
-**The Duchess's bank has mimes** (the user, 2026-12-31: "Not all, but a noticable amount"), until the makeover moves them to the Archduke's: stripes, white gloves and not a word. Pip believes every wall.
+**The Archduke's bank has mimes** (the user, 2026-12-31: "Not all, but a noticable amount"; moved over with the makeover): stripes, white gloves and not a word. Pip believes every wall.
 
 **The ending.** Both cousins claim the bridge at once, no wiser than before. Cuthbert's true sign goes on it, and Pip chooses what it says. The Sopwells rub out their line.
 

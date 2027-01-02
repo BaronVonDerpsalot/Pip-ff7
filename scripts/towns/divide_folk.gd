@@ -12,14 +12,14 @@ const DOORS := "res://lines/divide_doors.txt"
 const PASSING := "res://lines/divide_passing.txt"
 const STRANGERS := 30
 const WORKERS := 14                      ## of those, how many have a job to be getting on with (TownWork)
-const HER_OWN := 8                       ## more of them, by the Duchess, so that nobody can miss the mimes, and
-const HER_SQUARE := Vector2(156, 190)    ## where that is
+const HIS_OWN := 8                       ## more of them, by the Archduke, so that nobody can miss the mimes, and
+const HIS_SQUARE := Vector2(70, 196)     ## where that is
 const EMPTY := "divide_empty"            ## the flag for "the harbour has been drained", and
 const FULL := "divide_full"              ## for "it has filled again", which both go by before the bridge is down
 ## Talk about the mud on the west bank, or the flood on the east, that stops being so when the water moves.
 const OF_THE_MUD: Array[String] = ["dv_archduke", "dv_archduke_again", "dv_archduke_servant_again", "dv_archduke_servant_1", "dv_oakes", "dv_oakes_again"]
 const OF_THE_FLOOD: Array[String] = ["dv_duchess", "dv_duchess_again", "dv_duchess_servant_again", "dv_duchess_servant_1"]
-const BEFORE_BRIDGE: Array[String] = ["dv_sopwells_1", "dv_sopwells_3", "dv_archduke_servant_1", "dv_duchess_servant_1", "dv_plashett_1"]  ## not true once the gate is down
+const BEFORE_BRIDGE: Array[String] = ["dv_anand_1", "dv_sopwells_1", "dv_sopwells_3", "dv_archduke_servant_1", "dv_duchess_servant_1", "dv_plashett_1"]  ## not true once the gate is down
 const UNDECIDED: Array[String] = ["dv_tansley_again", "dv_pobble_again"]  ## not true once he has raced for a cousin
 const BRIDGE := "divide_bridge"          ## the flag for "the gate is down"
 const OVER_TOWN: Array[Vector3] = [Vector3(14, 5, 234), Vector3(80, 4, 185)]    ## what he sees first: the camera, and what it looks at
@@ -40,14 +40,16 @@ const STALLS := {"biff": [Vector2(175.5, 160.5), Vector2(177.5, 154)], "tuck": [
 const PAYS := {"archduke": 60, "duchess": 61}   ## for the bridge, each of them, the first time he asks after it
 const PURPLE := Color(0.50, 0.12, 0.78)
 const CHALK := Color("f6f4ec")
-const LOOKS_HERE: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2, 0.0], ["otter", "", 1.2, 0.0], ["frog", "toad_grump", 1.05, 0.0], ["frog_granny", "", 1.0, 0.0],
-		["newt", "", 1.1, 0.0], ["frog_slim", "", 1.25, 0.08], ["frog", "", 1.15, 0.12], ["hedgehog", "", 1.0, 0.0], ["squirrel_lady", "", 1.15, 0.0], ["frog_slim", "", 1.05, 0.9],
-		["squirrel_gent", "", 1.2, 0.0], ["frog_granny", "", 0.95, 0.1]]
+const LOOKS_HERE: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2, 0.0], ["otter", "", 1.2, 0.0], ["frog", "toad_grump", 1.05, 0.0], ["frog_granny_bright", "", 1.0, 0.0],
+		["newt_bright", "", 1.1, 0.0], ["frog_slim", "", 1.25, 0.08], ["frog", "", 1.15, 0.12], ["hedgehog", "", 1.0, 0.0], ["squirrel_lady", "", 1.15, 0.0], ["frog_slim", "", 1.05, 0.9],
+		["squirrel_gent", "", 1.2, 0.0], ["frog_granny_bright", "", 0.95, 0.1]]
 
 var quest: DivideQuest                   ## set by the town
 var freeing := false                ## the fart in hand is the one that clears the hinges
 var posy: PosyCart
 var cave: DivideCave          ## Wilf and Enid (THE-437)
+var ways: DivideWays         ## the critic, the cafe, the painter, the teacher, the good deeds and the tea (THE-468)
+var splashers: NebulaPlay     ## the children in the nebula pool (THE-462)
 var stalls := {}             ## keeper's id -> GearStall
 var turned := false                      ## the tide has turned since he came
 var flooded := false
@@ -66,7 +68,7 @@ var _rod: Node3D
 var _tin: Node3D                         ## Tolliver's, for the onions
 var _coins: Array[Node3D] = []
 var _blank: Node3D                       ## Cuthbert's board before it says anything
-var _east := 0                           ## strangers on the Duchess's side so far
+var _west := 0                           ## strangers on the Archduke's side so far
 var _counter := Vector3.ZERO
 var _counter_way := Vector3.ZERO
 
@@ -88,8 +90,9 @@ func _ready() -> void:
 	_make_swirl()
 	bridge_moved()
 	if bool(town.get("gently")):
-		await fetch([DUKE, DUKES_MAN, DUCHESS, DUCHESSS_MAID, TANSLEY, POBBLE, TOLLIVER, DILLY, NETTLE, ORRIN, MAUDIE, PLASHETT, OAKES, PELL, CUTHBERT, TAD, DivideCave.WILF, DivideCave.ENID, PosyCart.WHO])
-	for part: Callable in [_greeters, _cousins, _landing, _shop, _fifteen, _far_bank, _moles]:
+		await fetch([DUKE, DUKES_MAN, DUCHESS, DUCHESSS_MAID, TANSLEY, POBBLE, TOLLIVER, DILLY, NETTLE, ORRIN, MAUDIE, PLASHETT, OAKES, PELL, CUTHBERT, TAD, DivideCave.WILF, DivideCave.ENID, PosyCart.WHO,
+				DivideWays.ANATOLE, DivideWays.ODILE, DivideWays.BASTIEN, DivideWays.ANAND, DivideWays.PILLAI, DivideWays.KAMALA] + NebulaPlay.CAST)
+	for part: Callable in [_greeters, _cousins, _landing, _shop, _fifteen, _far_bank, _moles, _two_ways]:
 		await part.call()
 	for id: String in PAYS:
 		murk_eyes(id)
@@ -105,11 +108,14 @@ func _ready() -> void:
 	await town.call("_apart", work.look_further)
 	var at_work: int = await town.call("_apart", work.hire.bind(WORKERS))
 	await town.call("_apart", add.bind(STRANGERS - at_work))
-	await town.call("_apart", add.bind(HER_OWN, HER_SQUARE, 26.0))
+	await town.call("_apart", add.bind(HIS_OWN, HIS_SQUARE, 26.0))
 	if bool(town.get("gently")):   # all of them now, or he would walk in among a new one every frame
 		while waiting():
 			(_due.pop_front() as Callable).call()
 			await town.call("_breath")
+	splashers = NebulaPlay.new(self)   # after the strangers, who would all be somebody else if anything were drawn before them
+	add_child(splashers)
+	await splashers.come_out()
 	_models.clear()
 	settled = true
 
@@ -120,6 +126,8 @@ func bridge_moved() -> void:
 	for n in folk:
 		n.erase("saying")
 	cuthbert_waits()
+	if ways != null:
+		ways.bridge_moved()
 
 
 func tide_moved() -> void:
@@ -182,17 +190,18 @@ func talks_of(n: Dictionary) -> String:
 	return MIME if n.has("mime") else street_talk()
 
 
-## Three in every five on the Duchess's side are in stripes and a beret (the user, 2026-12-31: "Not all, but a noticable amount").
+## Three in every five on the Archduke's side who have no job are in stripes and a beret (the user, 2026-12-31: "Not all, but a noticable amount"; they moved over
+## from the Duchess's with the makeover, 2027-01-01).
 func _dress_stranger(body: KitCreature, at: Vector3) -> Dictionary:
-	if at.x < MIDDLE:
+	if at.x >= MIDDLE or hiring:   # a job comes with things to say about it
 		return {}
-	_east += 1
-	if not _east % 5 in [1, 2, 4]:
+	_west += 1
+	if not _west % 5 in [1, 2, 4]:
 		return {}
 	KitOutfit.wear(body, "mime")
 	if body.action == "walk":
 		return {"mime": true}
-	return {"mime": true, "clip": MIMING[_east % MIMING.size()], "again": _clock + _rng.randf_range(2.0, 6.0)}
+	return {"mime": true, "clip": MIMING[_west % MIMING.size()], "again": _clock + _rng.randf_range(2.0, 6.0)}
 
 
 ## Most of what they do is over in a moment, so they do it again.
@@ -265,7 +274,7 @@ const DILLY := {"creature": "otter", "height": 1.15, "outfit": "cap"}
 const NETTLE := {"creature": "mouse_child", "height": 0.92, "bright": 1.05, "tint": Color(1.0, 0.76, 0.56), "outfit": "vole"}
 const ORRIN := {"creature": "frog", "skin": "toad_grump", "height": 1.0, "width": 1.1, "outfit": "cap"}
 const MAUDIE := {"creature": "frog", "skin": "toad_grump", "height": 0.94, "width": 1.0, "hue": 0.03, "bright": 1.2, "outfit": "straw"}
-const PLASHETT := {"creature": "newt", "height": 1.0, "outfit": "beret"}
+const PLASHETT := {"creature": "newt_bright", "height": 1.0, "outfit": "beret"}
 const OAKES := {"creature": "otter", "height": 1.02, "bright": 1.25, "rich": 0.45, "outfit": "captain"}
 const PELL := {"creature": "squirrel_gent", "height": 0.95}
 const CUTHBERT := {"creature": "frog_slim", "height": 1.12, "hue": 0.93, "outfit": "beret"}
@@ -368,6 +377,7 @@ func _shop() -> void:
 
 ## Dilly pulls the rope: she is aboard while it moves, and then on whichever bank it stopped at.
 func ferry_moves(off: bool, boat: Node3D, berth: float) -> void:
+	ways.ferry_moves(off, boat)
 	var n := who("dilly")
 	n["aboard"] = boat if off else null
 	if off:
@@ -386,6 +396,8 @@ func ferry_moves(off: bool, boat: Node3D, berth: float) -> void:
 func tick(delta: float, cam: Camera3D, pip: Vector3) -> void:
 	super(delta, cam, pip)
 	_mime_on()
+	if ways != null:
+		ways.tick(delta, cam, pip)
 	var n := who("dilly")
 	if n.get("aboard") != null and not away:
 		var boat: Node3D = n["aboard"]
@@ -460,7 +472,7 @@ func _fifteen() -> void:
 	# Reader Plashett, in the bath
 	var bath := Vector3(-3.55, 7.12, 2.45)
 	await town.call("_breath")
-	person("plashett", PLASHETT, [_up(T, bath.x, bath.y + 0.05, bath.z - 0.05, 1.2, "sit_floor")])["reach"] = 0.4
+	person("plashett", PLASHETT, [_up(T, bath.x, bath.y + 0.32, bath.z - 0.05, 1.2, "sit_floor")])["reach"] = 0.4
 	for r: Array in [[0.62, 0.0, 0.5, Color("b9c3c4")], [0.66, 0.5, 0.06, Color("8f9a9c")]]:
 		var tub := _pole(float(r[0]) - 0.06, r[0], r[2], r[3], bath + Vector3(0, float(r[1]) + float(r[2]) * 0.5, 0), Vector3.ZERO, node)
 		(tub.mesh as CylinderMesh).cap_top = false
@@ -501,6 +513,13 @@ func _moles() -> void:
 	cave = DivideCave.new(town, self)
 	add_child(cave)
 	await cave.add_them()
+
+
+## The ones who live it up, the ones who are at peace, and the two who just get on with it.
+func _two_ways() -> void:
+	ways = DivideWays.new(self)
+	add_child(ways)
+	await ways.add_them()
 
 
 # --- The Duchess's bank ---------------------------------------------------------------------------------------------------------------
@@ -611,6 +630,8 @@ func next_for(n: Dictionary) -> String:
 	var id: String = n["id"]
 	var over := ground.freed
 	var after := func(who_: String) -> String: return "dv_%s_after" % who_ if over else ""
+	if n.has("splasher"):
+		return next_talk(NebulaPlay.TALK)
 	if n.has("mudge"):
 		if over:
 			return next_talk("dv_mudges", "dv_mudges_after")
@@ -634,6 +655,10 @@ func next_for(n: Dictionary) -> String:
 			return next_talk("dv_archduke", "dv_archduke_full")
 		if id == "duchess" and quest.drained:
 			return next_talk("dv_duchess", "dv_duchess_full" if quest.flooded else "dv_duchess_dry")
+	if id == "dilly" and heard.has("dv_friends") and not heard.has("dv_dilly_friends") and not ways.riding():
+		return "dv_dilly_friends"
+	if ways.has(id):
+		return ways.next_talk(id)
 	if id == "dilly" and over:   # everything she says knows about the bridge
 		return next_talk("dv_dilly_bridge", "dv_dilly_after")
 	match id:
@@ -709,6 +734,12 @@ func _talk(n: Dictionary) -> void:
 		if await ask(id, "Grab the hook", "Not today") and quest != null:
 			await quest.be_a_fish()
 		return
+	if n.has("splasher"):
+		if not quick:
+			splashers.look(0.4)
+		if await ask(id, "Jump in", "Not now"):
+			await splashers.join_in()
+		return
 	match n["id"]:
 		"tansley", "pobble":   # from up the road, or the other one's hat fills the picture
 			if not quick:
@@ -746,6 +777,9 @@ func _talk(n: Dictionary) -> void:
 		"wilf", "enid":
 			await cave.talk(n)
 			return
+		"anatole", "odile", "bastien", "anand", "pillai", "kamala":
+			await ways.talk(n, id)
+			return
 		"biff", "tuck":
 			await (stalls[n["id"]] as GearStall).talk()
 			return
@@ -777,6 +811,18 @@ func nettle_says(id: String) -> void:
 		else:
 			paid(5)
 	n.erase("faces")
+	view = []
+	talking = false
+
+
+func read_out(words: Dictionary) -> void:
+	if talking or quick or words["talk"] != "dv_anatole_toast":
+		await super(words)
+		return
+	talking = true
+	_quiet()
+	_speaking = {}
+	await ways.hear_toast()
 	view = []
 	talking = false
 
@@ -1295,9 +1341,9 @@ func _swirl_in(n: Dictionary) -> void:
 # --- Checking it --------------------------------------------------------------------------------------------------------------------
 
 ## Talks that belong to the quest and its minigame (DivideQuest): just talking to people never plays them.
-const LATER: Array[String] = ["dv_dilly_susan", "dv_cuthbert_shouts", "dv_cuthbert_true_sign_again", "dv_sign_think", "dv_archduke_caught", "dv_duchess_caught", "dv_dilly_own_up", "dv_dilly_owned", "dv_nettle_fart", "dv_nettle_dry", "dv_nettle_wind", "dv_nettle_won",
+const LATER: Array[String] = ["dv_anatole_toast", "dv_friends", "dv_friends_again", "dv_friends_after", "dv_dilly_friends", "dv_dilly_susan", "dv_cuthbert_shouts", "dv_cuthbert_true_sign_again", "dv_sign_think", "dv_archduke_caught", "dv_duchess_caught", "dv_dilly_own_up", "dv_dilly_owned", "dv_nettle_fart", "dv_nettle_dry", "dv_nettle_wind", "dv_nettle_won",
 		"dv_nettle_some", "dv_nettle_lost", "dv_nettle_pays", "dv_levers", "dv_start_again", "dv_mudges_reel", "dv_mudges_swap", "dv_mudges_again", "dv_winch_empty", "dv_winch_early", "dv_winch_two", "dv_handle_unknown", "dv_archduke_full", "dv_duchess_dry", "dv_duchess_full",
-		"dv_winch_waiting", "dv_row_west", "dv_row_east", "dv_tansley_fun", "dv_pobble_fun", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_wobble", "dv_gate_wobble_again", "dv_tolliver_soup", "dv_bench", "dv_bench_again", "dv_gate_down", "dv_gate_cousins", "dv_morning_after", "dv_firefly_warm"]
+		"dv_winch_waiting", "dv_row_west", "dv_row_east", "dv_tansley_fun", "dv_pobble_fun", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_wobble", "dv_gate_wobble_again", "dv_tolliver_soup", "dv_bench", "dv_bench_again", "dv_gate_down", "dv_gate_cousins", "dv_morning_after", "dv_firefly_warm", "dv_splashers_out"]
 
 ## `ok`: (good, what). `reached`: every spot Pip can walk to, on a 1 m grid.
 func check(ok: Callable, reached: Dictionary) -> void:
@@ -1372,6 +1418,7 @@ func check(ok: Callable, reached: Dictionary) -> void:
 	# talk to everybody, in any order, with the tide and the gate going up and down meanwhile
 	var rng := RandomNumberGenerator.new()
 	var wrong := PackedStringArray()
+	var speakers := named.filter(func(n: Dictionary) -> bool: return not n.has("splasher") or n["id"] == "splashers")   # the children all say the same: one of them will do
 	for round_ in 6:
 		rng.seed = 356 + round_
 		heard.clear()
@@ -1385,8 +1432,8 @@ func check(ok: Callable, reached: Dictionary) -> void:
 			_sign = null
 		ground.freed = round_ == 5
 		bridge_moved()
-		for k in 320:
-			if k == 160:
+		for k in 400:
+			if k == 200:
 				ground.freed = not ground.freed
 				bridge_moved()
 			if k % 40 == 39:   # the Sopwells come and go
@@ -1395,7 +1442,7 @@ func check(ok: Callable, reached: Dictionary) -> void:
 			if k % 60 == 59:
 				ground.tide = ["low", "mid", "high"][rng.randi() % 3]
 				tide_moved()
-			var n: Dictionary = named[rng.randi() % named.size()]
+			var n: Dictionary = speakers[rng.randi() % speakers.size()]
 			var count := said.size()
 			await talk(n)
 			if said.size() == count or talking:
@@ -1406,7 +1453,8 @@ func check(ok: Callable, reached: Dictionary) -> void:
 				if not has(id) or LATER.has(id) or (id.contains("_after") and not id.contains("quiet") and not ground.freed):
 					wrong.append(id)
 				_ever[id] = true
-	ok.call(wrong.is_empty(), "1,920 talks in any order, and each time somebody has something fitting to say. %s" % ", ".join(wrong.slice(0, 8)))
+	ok.call(wrong.is_empty(), "2,400 talks in any order, and each time somebody has something fitting to say. %s" % ", ".join(wrong.slice(0, 8)))
+	await ways.check(ok)
 	for w in to_read:
 		await read_out(words_near(w["at"]))
 		_ever[said[-1]] = true

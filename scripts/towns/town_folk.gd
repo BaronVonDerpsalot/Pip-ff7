@@ -26,6 +26,7 @@ var lines := ""              ## the file of conversations
 var react := NpcReact.new()
 var firefly: Firefly3D
 var trouble: InTrouble             ## whoever here needs help, and calls out for it
+var hiring := false               ## whoever is being made just now has a job
 var work: TownWork                ## the strangers with jobs, once `set_to_work` has found them some
 var cinematic := false             ## a scene is framing its own shots: the corner map stays out of them
 var firefly_at := Vector3.INF        ## where a scene wants her to hover, instead of at his shoulder
@@ -102,7 +103,7 @@ static func body_for(who: Dictionary) -> KitCreature:
 static func dress(body: KitCreature, who: Dictionary) -> void:
 	body.show_swirl(false)
 	if who.has("outfit"):
-		KitOutfit.wear(body, who["outfit"])
+		KitOutfit.wear(body, who["outfit"], who.get("colours"))
 
 
 ## Somebody with a name. `who`: {creature, skin, height, width, hue, bright, tint, outfit, eyes (built with the swirls ready)}; `stops`: [{at, turn, clip, secs, path}],

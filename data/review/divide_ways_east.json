@@ -1,0 +1,43 @@
+{
+	"no": 378,
+	"who": "me",
+	"stop": "divide_town",
+	"ask": "divide",
+	"card": "THE-468",
+	"added": "2027-01-02",
+	"order": 1,
+	"new": true,
+	"title": "Inner peace on the Duchess's bank",
+	"look": [
+		"Talk to the tortoise at the tea stall, the peacock by the water to the south, and the hedgehog by the puddle, a few times each. Are they funny?",
+		"Does it feel like a different place from the other bank?"
+	],
+	"hint": "the peacock has something to show you",
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			152,
+			182
+		],
+		"heading": 2.2,
+		"told": true,
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tolliver_bribe": 1,
+					"dv_row_west": 1,
+					"dv_row_east": 1,
+					"dv_archduke": 1,
+					"dv_duchess": 1
+				}
+			}
+		}
+	}
+}

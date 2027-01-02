@@ -46,6 +46,7 @@ uniform float glow_radius = 0.0;
 // (texels near fur_key are fur, pale low-saturation ones are belly, as the market crowd's recolour), 2 = areas
 // from a mask painted on the model's UVs (red fur, green belly, blue markings).
 uniform int area_mode = 0;
+// 3 = as 2, for the clothes kit: every area's light and dark is read against fur_key, so a colour comes out the same in both renderers.
 uniform sampler2D area_mask : hint_default_black, filter_linear;
 uniform vec3 fur_key : source_color = vec3(0.44, 0.50, 0.44);
 uniform float fur_reach = 0.22;
@@ -56,6 +57,9 @@ uniform float keep_dark = 0.14;
 uniform vec4 fur_colour : source_color = vec4(1.0, 1.0, 1.0, 0.0);
 uniform vec4 belly_colour : source_color = vec4(1.0, 1.0, 1.0, 0.0);
 uniform vec4 marking_colour : source_color = vec4(1.0, 1.0, 1.0, 0.0);
+// Shot silk (ClothesKit): the areas catch the light in pale gold, green and blue as they turn, with a few slow glints like a nebula pool's
+// by day, only softer. 0 = off. Few are lit at once and they swing slowly: no fast flashing (docs/recipes/nebula-pools.md, "Flashing").
+uniform float silk = 0.0;
 // The eyes (KitEyes): centres in the model's rest pose, the way each looks, and their width. Each vertex
 // carries its rest position in CUSTOM0 (KitEyes.bake), so the eyes are found on the surface whatever the
 // bones do. Tint by area leaves them alone. Unused (eye_count 0) on Pip.
@@ -202,7 +206,7 @@ vec4 swirl_at(vec3 p, vec3 under) {
 vec3 tint_areas(vec3 tex, vec2 uv) {
 	float l = luma(tex);
 	vec3 areas;
-	if (area_mode == 2) {
+	if (area_mode >= 2) {
 		areas = texture(area_mask, uv).rgb;
 	} else {
 		if (l < keep_dark) {
@@ -217,12 +221,48 @@ vec3 tint_areas(vec3 tex, vec2 uv) {
 	}
 	vec3 col = tex;
 	col = mix(col, shade_to(fur_colour.rgb, l, luma(fur_key)), areas.r * fur_colour.a);
-	col = mix(col, shade_to(belly_colour.rgb, l, 0.85), areas.g * belly_colour.a);
-	col = mix(col, shade_to(marking_colour.rgb, l, 0.5), areas.b * marking_colour.a);
+	float key = luma(fur_key);
+	col = mix(col, shade_to(belly_colour.rgb, l, area_mode == 3 ? key : 0.85), areas.g * belly_colour.a);
+	col = mix(col, shade_to(marking_colour.rgb, l, area_mode == 3 ? key : 0.5), areas.b * marking_colour.a);
 	return col;
 }
 varying float world_y;
 varying vec3 world_pos;
+
+float hash21(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * 0.1031);
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+// One small four-pointed glint to a square of cloth, lit only while the view of it is right.
+float glint(vec2 p, vec3 look) {
+	vec2 cell = floor(p);
+	float a = hash21(cell);
+	float swing = sin(dot(look.xz, vec2(cos(a * 6.283), sin(a * 6.283))) * 3.2 + look.y * 3.0 * a + TIME * (0.35 + 0.4 * fract(a * 7.0)) + a * 400.0);
+	vec2 d = abs(fract(p) - 0.3 - 0.4 * vec2(fract(a * 31.0), fract(a * 57.0)));
+	float star = max(1.0 - length(d) * 7.0, 0.0) + 0.7 * max(1.0 - d.x * 30.0 - d.y * 3.6, 0.0) + 0.7 * max(1.0 - d.y * 30.0 - d.x * 3.6, 0.0);
+	return smoothstep(0.90, 1.0, swing) * min(star, 1.0);
+}
+
+// What silk adds to cloth of colour c: a pale sheen that slides over it as it or you turn, and the glints. No purple: that is the murk's.
+vec3 shot_silk(vec3 c, vec2 uv, vec3 wn, vec3 look, vec3 lit_by) {
+	float face = clamp(dot(wn, -look), 0.0, 1.0);
+	float slide = face * 2.2 + dot(wn.xz, vec2(0.9, 0.5)) + world_pos.y * 0.7 + TIME * 0.05;
+	float w = fract(slide) * 3.0;
+	const vec3 GOLD = vec3(1.0, 0.86, 0.52);
+	const vec3 GREEN = vec3(0.56, 1.0, 0.78);
+	const vec3 SKY = vec3(0.60, 0.88, 1.0);
+	vec3 film = w < 1.0 ? mix(GOLD, GREEN, smoothstep(0.2, 0.8, w)) : (w < 2.0 ? mix(GREEN, SKY, smoothstep(0.2, 0.8, w - 1.0)) : mix(SKY, GOLD, smoothstep(0.2, 0.8, w - 2.0)));
+	vec3 h = normalize(-normalize(light_dir) - look);
+	float fold = pow(clamp(dot(wn, h), 0.0, 1.0), 9.0);            // the long soft light down a fold
+	float edge = pow(1.0 - face, 2.0);
+	vec3 more = (c * 0.55 + 0.16) * film * (fold * 0.75 + edge * 0.45);
+	vec2 split = look.xz * 0.10;                                    // red, green and blue part a little, as the pools' do
+	vec2 p = uv * 44.0;
+	more += vec3(glint(p - split, look), glint(p, look), glint(p + split, look)) * 0.6;
+	return more * lit_by;
+}
 
 void vertex() {
 	VERTEX += normalize(NORMAL) * inflate;
@@ -315,6 +355,11 @@ void fragment() {
 			f *= smoothstep(-0.3, 0.4, ndl);
 			col = mix(col, col + rim_colour * 0.35, f * rim);
 		}
+	}
+	if (silk > 0.0) {
+		vec3 on = texture(area_mask, UV).rgb;
+		vec3 wn = normalize((INV_VIEW_MATRIX * vec4(shade_n, 0.0)).xyz);
+		col += shot_silk(albedo_in, UV, wn, normalize(world_pos - CAMERA_POSITION_WORLD), lit) * silk * max(on.r, max(on.g, on.b));
 	}
 	if (occluder_count > 0) {
 		float dark = max(prop_shadow(world_pos) * occluder_strength, prop_contact(world_pos) * contact_strength);

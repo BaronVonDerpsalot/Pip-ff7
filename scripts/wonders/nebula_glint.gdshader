@@ -9,6 +9,7 @@ uniform float gain = 5.0;            // how far past white
 uniform float turning = 5.0;         // how much a step to the side changes them. Kept low on purpose: no fast flashing
 uniform float share = 0.50;          // higher, fewer lit at once
 uniform float strength = 1.0;
+uniform float keep = 1.0;            // the share of them still there: fewer the faster the picture moves (NebulaPool)
 varying flat float lit;
 varying flat vec2 lens;
 varying flat float turn;
@@ -23,6 +24,7 @@ void vertex() {
 	float swing = sin(dot(look.xz, vec2(cos(a), sin(a))) * turning + look.y * turning * 1.3 + now * (0.55 + 0.65 * fract(seed * 17.0)) + seed * 90.0);
 	lit = smoothstep(share, 1.0, swing);
 	float life = INSTANCE_CUSTOM.z > 0.0 ? 1.0 - smoothstep(0.4, 1.0, (now - INSTANCE_CUSTOM.z) / max(INSTANCE_CUSTOM.w, 0.01)) : 1.0;
+	lit *= smoothstep(0.0, 0.12, keep * 1.12 - fract(seed * 53.0));
 	lit *= life * strength * (1.0 - night);
 	float size = INSTANCE_CUSTOM.y * (0.12 + 0.88 * lit) * (1.0 + off * 0.035) * step(0.01, lit);
 	vec4 mid = VIEW_MATRIX * vec4(at, 1.0);
