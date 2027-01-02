@@ -1,0 +1,26 @@
+{
+	"no": 381,
+	"who": "me",
+	"stop": "swamp_wood",
+	"new": true,
+	"title": "Swamp Wood: they've got moving arms now",
+	"look": [
+		"At the stump, turn your back on the ones in the trees, let them come, then look back. Are the arms creepy enough?",
+		"They come nearly twice as fast as before. Right, or too much?"
+	],
+	"card": "THE-461",
+	"added": "2027-01-02",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			596,
+			654
+		],
+		"heading": -1.8,
+		"flags": {
+			"wood_free": false
+		}
+	}
+}

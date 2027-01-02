@@ -9,6 +9,8 @@ Firefly's beams are in `tidesend-look.md` too, and her lamp in a fight in `road-
 |---|---|
 | `scripts/towns/swamp_wood.gd` (`SwampWood`) | Everything: rooms and ways (in the wild's metres), trees and walls, the gates, the posts and stump, the lamps' wandering, Firefly, fights |
 | `scripts/towns/lamp_carrier.gd` | One of the people with a lamp |
+| `scripts/towns/wraith_arms.gd` (`WraithArms`) | Its four arms, moved by code: one holds the lamp, three grope for Pip. `near`, looked at, knocked down and freed each change them |
+| `tools/creatures/rig_wraith.py <still.glb> <out.glb>` | Puts the bones in Meshy's still model (`murk_wraith_rig.glb`). The paint still comes from the still one |
 | `scripts/towns/firefly_light.gd` | Firefly as a real lamp, the only light with shadows. How far she reaches says how much she has left |
 | `scripts/towns/swamp_tree.gdshader`, `firefly_beams.gdshader` | Trees that thin in front of the camera; beams in the mist |
 | `scripts/towns/wood_camp.gd` (`WoodCamp`) | A camp: fire, log, and the scenes when Firefly rests (`_first`, `_horse`, `_again`). `SwampWood._camp_scene` says which is due |
@@ -26,6 +28,12 @@ Firefly's beams are in `tidesend-look.md` too, and her lamp in a fight in `road-
 he stops short first. In round three he `rages`: he hides from nobody, no fart stops him, and it is always a fight. Being grabbed in the first two
 is a fight as well, and winning it counts. `_coach` keeps what to do next at the top of the screen, here and at the first log.
 
+## The way out
+
+`SwampWood.OUT` is a line from his clearing west to the Root road, `OUT_WIDE` either side. The trees on it are in MultiMeshes of their own
+(`_plant_the_way_out`) and its walls are separate shapes, so `_part_trees(k)` can slide them apart (0 shut, 1 open). `_open_the_way_out` plays it
+after the jar; a save with `wood_free` starts open. The arrow stays until `wood_out`. `WildGrowth` leaves the same line clear of dark trees.
+
 Switches are under F1 > Light, sky and fog (`wood_...`).
 
 ## Check it
@@ -35,6 +43,7 @@ Switches are under F1 > Light, sky and fog (`wood_...`).
 - `teach_shot.tscn -- --pics=<dir> --only=shy|heavy` plays Firefly's two lessons with real talks and buttons. `fight_shot.tscn` and `light_shot.tscn` picture a fight and her light.
 - `camp_shot.tscn -- --pics=<dir> --only=first|horse|again|skip` plays a camp scene with real buttons and checks that everything is handed back. Headless it only checks.
 - `finale_shot.tscn -- --pics=<dir> --only=meet|chase|rounds|end|fight|fight_end|skip_meet|skip_end` does the same for the old one. `chase` lures him and holds the real button. `fight` and `fight_end` win a round by a real fight on autopilot.
+- `wraith_shot.tscn -- --pics=<dir>` pictures the people with lamps from all sides, moving and looked at.
 - `jump.tscn` goes to review item 337 through the real review list, in Tidesend, and walks in.
 - Pictures need Forward+ (`apt-get install mesa-vulkan-drivers`), or the day's sky shows between the trunks. Add `--fixed-fps 60`: the shot scenes then draw only what they save.
 - Frame rate has never been measured on the user's laptop. Cloud pictures say nothing about it.
@@ -63,3 +72,5 @@ Switches are under F1 > Light, sky and fog (`wood_...`).
 - 2027-01-01: Firefly at full strength fills a low camera with orange fog. A scene sets `wood.strength` low and puts it back.
 - 2027-01-01: the old one's rounds are saved (`wood_old_hurt`). A review jump to him needs `wood_free`, `wood_old` and `wood_old_hurt` reset.
 - 2027-01-01: in Compatibility (phone) the day's sky shows behind the trees in these night scenes. Seen on cloud OpenGL only, not yet on a phone.
+- 2027-01-02: after the old one the user couldn't find a way out, because the only one was back through the whole wood. Winning somewhere at the far end has to open a door there.
+- 2027-01-02: one of the people with a lamp that touches Pip at the log jumps home, and at the new speed is back in a few seconds if he just stands there. A check that waits and then looks where it is fails falsely.

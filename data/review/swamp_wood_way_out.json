@@ -1,0 +1,29 @@
+{
+	"no": 383,
+	"who": "me",
+	"stop": "swamp_wood",
+	"new": true,
+	"title": "Swamp Wood: the trees open up after the old one",
+	"look": [
+		"Beat him, then watch the trees at the edge of his clearing. Is it obvious that's the way out?",
+		"Follow the arrow between them. Does it come out somewhere that makes sense?"
+	],
+	"card": "THE-461",
+	"added": "2027-01-02",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			414.5,
+			626
+		],
+		"heading": 2.39,
+		"flags": {
+			"wood_free": false,
+			"wood_old": true,
+			"wood_old_hurt": 2,
+			"wood_out": false
+		}
+	}
+}

@@ -17,6 +17,7 @@ static var _paint: StandardMaterial3D
 
 var place := "head"
 var _to_bone := Transform3D.IDENTITY
+var _grip: PipGrip           ## his hand, when what he wears there wants holding
 var _shown := ""
 var _lit := true
 
@@ -136,6 +137,10 @@ static func _jar_lamp() -> MeshInstance3D:
 		mi.material_override = wood
 		mi.transform = Transform3D(Basis(Quaternion(Vector3.UP, (to - from).normalized())), (from + to) * 0.5)
 		root.add_child(mi)
+	var held := Node3D.new()   # his left hand stays on the stick (PipGrip)
+	held.name = "Held"
+	held.position = Vector3(1.05, 1.8, 1.0).lerp(Vector3(0.6, 3.6, -1.3), 0.17)
+	root.add_child(held)
 	var light := OmniLight3D.new()
 	light.light_color = lit.albedo_color
 	light.omni_range = 3.5
@@ -190,6 +195,8 @@ static func _rod(on_what: Node3D, from: Vector3, to: Vector3, thick: float, pain
 func _process(_delta: float) -> void:
 	if on(place) != _shown:
 		_change()
+	if _grip != null and _grip.get_parent() != null and _grip.get_index() != get_parent().get_child_count() - 1:
+		get_parent().move_child(_grip, -1)   # after his clip, his fidgets and his talking, whenever those were added
 	if _shown != "" and _lit and PipHat.unlit_like_him(self):
 		_lit = false
 
@@ -197,9 +204,17 @@ func _process(_delta: float) -> void:
 func _change() -> void:
 	for c in get_children():
 		c.queue_free()
+	if _grip != null:
+		_grip.queue_free()
+		_grip = null
 	_shown = on(place)
 	_lit = true
 	if _shown != "":
 		var mi := model_of(_shown)
 		mi.transform = _to_bone
 		add_child(mi)
+		var held := mi.get_node_or_null(^"Held") as Node3D
+		if held != null:
+			_grip = PipGrip.new()
+			_grip.left_target = held
+			get_parent().add_child.call_deferred(_grip)

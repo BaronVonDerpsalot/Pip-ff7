@@ -3,6 +3,7 @@ extends Node
 ##   xvfb-run -a godot --path . --fixed-fps 60 res://scratch/swamp_wood/jump.tscn -- --pics=<dir>     (headless: no pictures)
 
 var _dir := ""
+var which := "old_one"
 
 
 func _ready() -> void:
@@ -34,6 +35,8 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--pics="):
 			_dir = a.trim_prefix("--pics=")
+		if a.begins_with("--item="):   # arms, jar_arm, way_out: a picture of where the jump lands
+			which = a.trim_prefix("--item=")
 	var stand_in := Node.new()   # a jump frees the current scene, and this has to outlive it
 	get_tree().root.add_child(stand_in)
 	get_tree().current_scene = stand_in
@@ -45,9 +48,14 @@ func _run() -> void:
 	ReviewList.install(get_tree())
 	await _frames(3)
 	RenderingServer.render_loop_enabled = false
-	var item: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/review/swamp_wood_old_one.json"))
-	item["id"] = "swamp_wood_old_one"
+	var item: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/review/swamp_wood_%s.json" % which))
+	item["id"] = "swamp_wood_" + which
 	await ReviewList._current.jump(item)
+	if which != "old_one":   # only where it lands
+		await _frames(60)
+		await _shot("jump_" + which)
+		get_tree().quit()
+		return
 	var wild: Node3D
 	for i in 1500:
 		await get_tree().process_frame
