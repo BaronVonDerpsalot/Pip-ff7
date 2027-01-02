@@ -6,9 +6,7 @@
 		"tad/dv_tad_rested": "Tad asks how he slept, and Pip puts him right",
 		"tad/dv_tad_bye_map": "the three steps are the one thing he learned to count (voice sheet)"
 	},
-	"asked": {
-		"cave/cave_view": "Pip counts two moles on a hill. Change it to moles on a hill, or keep it?"
-	},
+	"asked": {},
 	"officials": {
 		"DUKE": "archduke", "DUKES_MAN": "archduke_servant", "TANSLEY": "archduke_servant",
 		"DUCHESS": "duchess", "DUCHESSS_MAID": "duchess_servant", "POBBLE": "duchess_servant"

@@ -71,7 +71,7 @@ Pip [neutral]: And there's a great big tower, leaning right over.
 Enid: Is it going to fall in?
 Pip [happy]: I think it's just having a look.
 Wilf: What else?
-Pip [happy]: There's two moles on a hill.
+Pip [happy]: There's moles on a hill.
 Wilf: Moles? Up here? What are they doing?
 Pip [happy]: Standing really close together.
 (Enid pours out the tea. She fills both cups.)
