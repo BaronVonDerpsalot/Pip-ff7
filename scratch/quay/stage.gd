@@ -25,6 +25,7 @@ func _ready() -> void:
 		if a.begins_with("--pics="): _dir = a.trim_prefix("--pics=")
 		if a.begins_with("--only="): only = a.trim_prefix("--only=")
 	_auto = true
+	folk.heard["qy_arrive"] = 1
 	for n in only.split(","):
 		await call("p_" + n)
 		print("done ", n)
@@ -70,11 +71,15 @@ func p_sit() -> void:
 	for i in 5: await _frames(200); await _snapshot("s%d" % (i + 2), 2)
 	while at_leisure: await get_tree().process_frame
 func p_night() -> void:
+	quest.rung = 3; quest.freed = [0, 1, 2, 3]; quest.done = true; quest._show()
 	set_tide("low", true); hour = "night"; TownDusk.of(self).turn("night"); glow.night = 1.0
 	put_pip(Vector2(232, 152)); pip.walk(Vector2.ZERO, 0.0, 1.0 / 60.0); _yaw = .2; _auto = false
 	for i in 120: step(Vector2(-.2, -1).normalized(), 1.0 / 60.0); await get_tree().process_frame
 	await _snapshot("n1", 6)
 	_look(Vector3(262, 14, 172), Vector3(226, 0, 128), 50); await _snapshot("n2", 6)
+	_look(Vector3(230, 6, 188.3), Vector3(196, 3.6, 168), 54); await _snapshot("n3", 6)
+	_houses._hang_rooms(); await _frames(30); await _snapshot("n4", 6)
+	straighten(0.0); await _frames(30); await _snapshot("n5", 6)
 	bell.film = []
 func _closeup(who: Node3D, n: String, back := 4.0) -> void:
 	var f := Vector3(sin(who.rotation.y + .4), 0, cos(who.rotation.y + .4))

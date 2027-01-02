@@ -270,6 +270,8 @@ func _in_the_mud(speed: float, delta: float) -> float:
 func _ashore() -> void:
 	if bell != null and (bell.riding and film_on() or climb != null and climb.on >= 0):
 		return
+	if pip != null and pip.position.y > ground.stand(Vector2(pip.position.x, pip.position.z)) + 1.2:   # up the tower or the mast: the sea hasn't got him
+		return
 	super()
 
 
@@ -581,6 +583,10 @@ func _check_climb() -> void:
 func _check_bell() -> void:
 	set_tide("high", true)
 	pip.put(bell.at + Vector3(-1.9, QuayBell.TOP + 0.05, 0.8))
+	_ashore()
+	set_tide("low", true)
+	set_tide("high", true)
+	_ok(pip.position.y > bell.at.y + QuayBell.TOP - 0.5, "the sea can't fetch him down off the tower: %s" % (pip.position - bell.at).snapped(Vector3.ONE * 0.1))
 	pip.walk(Vector2.ZERO, 0.0, 1.0 / 60.0)
 	await bell.headbutt()
 	for i in 60 * 12:
