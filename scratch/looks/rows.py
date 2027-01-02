@@ -138,6 +138,7 @@ def sluice():
     start()
     for x, y in ((112.6, 128), (147.4, 128), (112.6, 200), (147.4, 200)): taken.append(((x, y + 2), 0, 7, 10))
     for x, y, r in GIANTS: taken.append(((x, y), 0, r * 2, r * 2))
+    taken.append(((95, 118), 0, 12, 14)); taken.append(((92, 206), 0, 14, 12))
     skins = ["brick", "grey", "buff", "glazed", "pale"]
     every = ["kiln", "kiln_2", "boiler", "boiler_2", "sawtooth", "sawtooth_2", "gasholder", "stepped", "stepped_2", "stepped_3", "tank_tower"]
     for w, out in (("w0", 1), ("w1", -1)):

@@ -110,6 +110,21 @@ SLUICE = {
 }
 
 
+# Sunken Quarter: white stone and wet stone, and a roof the colour of a shell. What grows on it brings its own colours.
+def _sunken(wall, odd, door, shutter, roof, patch, cloth):
+    return {"wall": [wall, "grey2"], "odd": [odd, "teal"], "trim": "cream", "door": door, "shutter": shutter, "deck": ["tan", "brown"],
+            "roof": roof, "patch": patch, "cloth_a": cloth, "cloth_b": "cream", "sign": "mustard"}
+
+
+SUNKEN = {
+    "chalk": _sunken("grey", "tan", "teal", "green", "tealtin", "rust", "teal"),
+    "grey": _sunken("grey", "tan", "mustard", "teal", "tin", "mosstin", "coral"),
+    "rose": _sunken("tan", "grey", "teal", "green", "rust", "tealtin", "coral"),
+    "foam": _sunken("grey", "teal", "coral", "brown", "mosstin", "tealtin", "red"),
+    "sand": _sunken("tan", "grey", "red", "teal", "tin", "rust", "teal"),
+}
+
+
 def slots(skin, skins=None):
     """The picture row for each slot of a skin, in SLOTS' order."""
     s = {k: v if isinstance(v, list) else [v] for k, v in (skins or SKINS)[skin].items()}

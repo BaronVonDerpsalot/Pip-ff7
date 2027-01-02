@@ -1,0 +1,36 @@
+{
+	"picture": "sluice_kit_base.png",
+	"skins": {
+		"brick": [[0, 46], [138, 46], [1242, 46], [414, 46], [1242, 46], [552, 46], [1104, 46], [276, 46], [138, 46], [1618, 96], [1714, 96], [828, 46], [1242, 46], [690, 46]],
+		"grey": [[0, 46], [138, 46], [1242, 46], [828, 46], [1242, 46], [690, 46], [276, 46], [276, 46], [138, 46], [1522, 96], [1618, 96], [552, 46], [1242, 46], [690, 46]],
+		"buff": [[414, 46], [138, 46], [1242, 46], [0, 46], [1242, 46], [1104, 46], [1104, 46], [276, 46], [138, 46], [1522, 96], [1618, 96], [828, 46], [1242, 46], [690, 46]],
+		"glazed": [[552, 46], [138, 46], [1242, 46], [1242, 46], [1242, 46], [828, 46], [276, 46], [276, 46], [138, 46], [1714, 96], [1522, 96], [690, 46], [1242, 46], [690, 46]],
+		"pale": [[1242, 46], [138, 46], [1242, 46], [0, 46], [1242, 46], [828, 46], [552, 46], [276, 46], [138, 46], [1618, 96], [1714, 96], [828, 46], [1242, 46], [690, 46]]
+	},
+	"models": {
+		"kiln": {"model": "kiln", "water": false, "box": [-3.33, 3.75, -3.33, 4.05], "tall": 10.95, "triangles": 2655, "smoke": [[0, 10.95, 0]]},
+		"kiln_2": {"model": "kiln", "water": false, "box": [-4.18, 4.86, -3.01, 3.22], "tall": 11.95, "triangles": 4211, "smoke": [[-1.7, 10.11, -0.2], [2.0, 11.95, 0.1]]},
+		"boiler": {"model": "boiler", "water": false, "box": [-1.82, 2.96, -3.75, 6.11], "tall": 7.5, "triangles": 3986, "smoke": [[0, 7.5, 2.1]]},
+		"boiler_2": {"model": "boiler", "water": false, "box": [-1.79, 2.71, -3.15, 5.51], "tall": 7.0, "triangles": 3986, "smoke": [[0, 7.0, 1.5]]},
+		"sawtooth": {"model": "sawtooth", "water": false, "box": [-4.62, 4.62, -4.29, 3.76], "tall": 11.5, "triangles": 2482, "smoke": [[3.7, 11.5, -3.4]]},
+		"sawtooth_2": {"model": "sawtooth", "water": false, "box": [-3.78, 3.78, -4.29, 3.77], "tall": 11.5, "triangles": 2359, "smoke": [[2.35, 11.5, -3.4]]},
+		"gasholder": {"model": "gasholder", "water": false, "box": [-3.55, 3.55, -3.55, 4.03], "tall": 8.9, "triangles": 4039, "smoke": [[0, 7.75, 0]]},
+		"stepped": {"model": "stepped", "water": false, "box": [-3.02, 2.82, -2.72, 3.26], "tall": 12.25, "triangles": 4333, "smoke": [[1.95, 12.25, -0.9]]},
+		"stepped_2": {"model": "stepped", "water": false, "box": [-2.82, 3.02, -2.72, 3.27], "tall": 9.85, "triangles": 3373, "smoke": [[-1.95, 9.85, -0.9]]},
+		"stepped_3": {"model": "stepped", "water": false, "box": [-2.62, 2.82, -2.72, 3.27], "tall": 12.25, "triangles": 4279, "smoke": [[-1.75, 12.25, -0.9]]},
+		"tank_tower": {"model": "tank_tower", "water": false, "box": [-3.04, 3.04, -2.7, 2.7], "tall": 10.25, "triangles": 3417, "smoke": [[0, 10.25, 0]]},
+		"winch_hall": {"model": "winch_hall", "water": false, "asked": true, "box": [-11.72, 11.72, -5.92, 7.23], "tall": 17.95, "triangles": 5897, "smoke": [[-8.5, 17.95, -3.6], [-6.2, 16.45, -3.6]]},
+		"lodge": {"model": "lodge", "water": false, "asked": true, "box": [-5.67, 5.68, -4.79, 5.57], "tall": 7.3, "triangles": 5521, "smoke": [[2.4, 6.44, -1.4], [-1.7, 7.04, -0.9], [-1.0, 5.94, -1.8]]},
+		"clog": {"model": "clog", "water": false, "asked": true, "box": [-14.33, 14.33, -2.88, 3.35], "tall": 16.5, "triangles": 12570},
+		"gas_lamp": {"model": "gas_lamp", "prop": true, "box": [-0.3, 0.3, -0.3, 0.35], "tall": 4.2, "triangles": 396},
+		"water_wheel": {"model": "water_wheel", "prop": true, "box": [-1.5, 1.5, -3.91, 3.87], "tall": 3.91, "triangles": 1468},
+		"wheel_house": {"model": "wheel_house", "prop": true, "box": [-2.16, 2.16, -5.12, 1.26], "tall": 8.95, "triangles": 582},
+		"big_cog": {"model": "big_cog", "prop": true, "box": [-2.76, 2.76, -0.28, 0.28], "tall": 2.76, "triangles": 544},
+		"pipe_arch": {"model": "pipe_arch", "prop": true, "box": [-8.4, 8.4, -1.6, 0.8], "tall": 7.7, "triangles": 2084},
+		"pylon": {"model": "pylon", "prop": true, "box": [-1.65, 1.65, -1.65, 1.65], "tall": 13.26, "triangles": 580},
+		"bucket": {"model": "bucket", "prop": true, "box": [-0.22, 0.22, -0.22, 0.22], "tall": 0.1, "triangles": 550},
+		"organ": {"model": "organ", "prop": true, "box": [-0.75, 0.76, -0.35, 0.35], "tall": 2.6, "triangles": 360},
+		"organ_2": {"model": "organ_2", "prop": true, "box": [-0.75, 0.75, -0.35, 0.35], "tall": 3.3, "triangles": 360},
+		"organ_3": {"model": "organ_3", "prop": true, "box": [-0.75, 0.75, -0.35, 0.35], "tall": 4.0, "triangles": 360}
+	}
+}

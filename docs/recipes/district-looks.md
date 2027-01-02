@@ -25,7 +25,7 @@ Tidesend's last five districts got their buildings, streets, light and spectacle
 6. Add it to `DRESSED` in `tidesend.gd`, change its line in `STOPS` (`review_list.gd`), and give it review items.
 
 ## What makes one its own
-- A different answer to "what is a house made of": stilts and net huts at the Quay, sugared-almond terraces at the Reach, trees at Cypress Banks. New colours on old shapes read as the same place.
+- A different answer to "what is a house made of": stilts and net huts at the Quay, sugared-almond terraces at the Reach, trees at Cypress Banks, dead machines at the Sluice Works, a drowned marble city and shells in the Sunken Quarter. New colours on old shapes read as the same place.
 - Five or six shapes at least that differ in outline, not in trim. Squint at the contact sheet: if two are the same blob, change one.
 - One thing that answers Pip as he walks (the Reach's frogs, the butterflies at Cypress Banks), and one that only comes at night (the lilies, the toadstools).
 - Light the big building from below and give lamps an order, so that they come on one after another.
@@ -42,3 +42,5 @@ Tidesend's last five districts got their buildings, streets, light and spectacle
 - 2027-01-02: `kit.json`'s `box` is what is between the ground and head height. Roots make it too big and stilts too small: give such a model a plot in the module's `BOX`.
 - 2027-01-02: a skin called `grey` must exist in every district, as boats and props ask for it by name.
 - 2027-01-02: a landmark keeps its roof's colour with `"roof"` on its pin. Any other house is dealt one from the four tins.
+- 2027-01-02: shared shows, for the next place that wants one: `steam.gd` (chimney smoke, sparks, rings that answer him), `weir.gd` (water down over any ground, with a rainbow), `turning.gd` (wheels, and riders on a rope). `k.smoke` in a kit puts a chimney's top in `kit.json`.
+- 2027-01-02: a kit tube bent tighter than its own width comes apart into petals. A shell is made from rings instead (`whorl` in `sunken.py`).

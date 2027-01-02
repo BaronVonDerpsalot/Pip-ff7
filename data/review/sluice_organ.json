@@ -1,0 +1,28 @@
+{
+	"no": 395,
+	"who": "me",
+	"stop": "sluice",
+	"title": "The steam organ",
+	"hint": "new",
+	"look": [
+		"Run up the tow path past the brass pipes by the water.",
+		"Is it a nice thing to run past, or too much?"
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 9,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "sluice",
+		"at": [
+			106,
+			222
+		],
+		"heading": 3.14,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true
+	},
+	"new": true
+}

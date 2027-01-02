@@ -1,0 +1,28 @@
+{
+	"no": 396,
+	"who": "me",
+	"stop": "sluice",
+	"title": "The Sluice Works after dark",
+	"hint": "new",
+	"look": [
+		"Walk the tow path at night: gas lamps, sparks from the kilns, the lit water."
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 10,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "sluice",
+		"at": [
+			157,
+			222
+		],
+		"heading": 3.14,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true,
+		"light": "night"
+	},
+	"new": true
+}
