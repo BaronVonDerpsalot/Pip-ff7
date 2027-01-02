@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scratch/first_play/end.gd" id="1"]
+
+[node name="End" type="Node"]
+script = ExtResource("1")

@@ -9,6 +9,9 @@ const VIEW := Vector2(1920, 1080)
 const LINES := "res://lines/prologue.txt"
 ## The screen Pip tried to enter (set by ScreenChanger just before it swaps in this scene).
 static var blocked_path := ""
+## Set before going there to show other words or another picture, once.
+static var next_conversation := ""
+static var next_painting: Texture2D
 
 @export var painting: Texture2D = preload("res://assets/prologue/end_card.jpg")
 @export var conversation := "end_card"
@@ -22,6 +25,12 @@ var _hint: Label
 func _ready() -> void:
 	ScreenMusic.play(self, "exit")
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	if next_conversation != "":
+		conversation = next_conversation
+		next_conversation = ""
+	if next_painting != null:
+		painting = next_painting
+		next_painting = null
 	var art := TextureRect.new()
 	art.texture = painting
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -45,6 +54,7 @@ func _ready() -> void:
 	snow.scale_amount_max = 7.0
 	snow.color = Color(1, 1, 1, 0.85)
 	add_child(snow)
+	snow.visible = conversation == "end_card"   # it snows on the way to Wickwater, and not by the sea
 
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER

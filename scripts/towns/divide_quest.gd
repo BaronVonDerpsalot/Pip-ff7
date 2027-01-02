@@ -196,7 +196,8 @@ func next_step() -> String:
 	if goes_on():
 		return tad.next_step()
 	if done:
-		return ""   # what else there is to do is in lines/quests.txt
+		# what else there is to do is in lines/quests.txt
+		return "See how the big gate is doing this morning." if _morning_to_see() else ""
 	if held:
 		return "That needs a stronger fart. Ask Mr Tolliver about the soup." if wants_soup() else "Fart on the purple stuff."
 	if not unfitted().is_empty() and folk.heard.has("dv_winch_empty"):
@@ -255,6 +256,9 @@ func _gate_targets() -> Array[Dictionary]:
 		folks.call(["tad"])
 		return out
 	if done:
+		if _morning_to_see():
+			var gate: Vector2 = town.get("_hinges")[0]["foot"]
+			out.append({"at": Vector3(gate.x, TownGround.LAND + TownGround.LIFT, gate.y), "id": "gate", "kind": "step", "lift": 3.2})
 		return out
 	if held:
 		if wants_soup():
@@ -823,6 +827,24 @@ func _morning_after() -> void:
 	folk.view = []
 	folk.talking = false
 	keep()
+	if Release.first_play():
+		_first_play_over()
+
+
+## The first play of Tidesend has no second morning to walk to (THE-487), so the strip says where this one's last scene is.
+func _morning_to_see() -> bool:
+	return Release.first_play() and _old and done and not morning
+
+
+## Day 1 was all there is: saved, then "to be continued" over the last thing on the screen. Continue brings him back here.
+func _first_play_over() -> void:
+	var tree := get_tree()
+	await tree.create_timer(1.5).timeout
+	await SaveGame.autosave_now(tree)
+	if DisplayServer.get_name() != "headless":
+		EndCard.next_painting = ImageTexture.create_from_image(tree.root.get_texture().get_image())
+	EndCard.next_conversation = "first_play_end"
+	ScreenChanger.go(Release.END_CARD, &"")
 
 
 ## Wet feet with webs between the toes, and a flat tail dragging behind: from the winch house's walk away over the Landing.

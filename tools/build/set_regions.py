@@ -134,7 +134,9 @@ def main():
     for block in re.split(r"(?=^\[preset\.\d+\]$)", path.read_text(encoding="utf-8"), flags=re.M):
         if "exclude_filter=" in block:
             parts = christmas if re.search(r'^custom_features=".*\bchristmas\b', block, re.M) else web
-            if re.search(r'^custom_features=".*\bgift\b', block, re.M):
+            if re.search(r'^custom_features=".*\bfirstplay\b', block, re.M):
+                parts = BASE + ["data/review/*"]  # the first play of Tidesend: the whole game is in it (release.gd)
+            elif re.search(r'^custom_features=".*\bgift\b', block, re.M):
                 parts = parts + ["data/review/*"]  # the user's review list stays out of the gift
             block = re.sub(r'exclude_filter="[^"]*"', lambda m: f'exclude_filter="{", ".join(parts)}"', block)
             print(f'{re.search(r"^name=(.*)$", block, re.M).group(1)}: {len(parts)} exclude entries')

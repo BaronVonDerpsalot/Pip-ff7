@@ -15,6 +15,12 @@ const FILE := "res://release.json"
 const CHRISTMAS := "christmas"
 const GIFT := "gift"
 const END_CARD := "res://scenes/end_card.tscn"
+## Christine's first look at Tidesend (THE-487): Start opens The Divide with saves of its own, only The Divide and the Strand road
+## are open, and Day 1 ends on "to be continued". The export feature, or `-- --first-play` from the editor.
+const FIRST_PLAY := "firstplay"
+const FIRST_PLAY_ARG := "--first-play"
+const FIRST_PLAY_START := "res://scenes/grey/tidesend.tscn"
+const FIRST_PLAY_OPEN: Array[String] = ["divide", "strand_road"]   ## districts of data/town_maps/joins.json
 ## What the end card becomes once Wickwater's finale is over (docs/recipes/ending.md).
 const ENDING := "res://scenes/ending.tscn"
 ## Screen id prefix -> region. The route screens (r12_, r23_) belong to the region they lead into.
@@ -50,6 +56,10 @@ static func _load() -> void:
 		_data = parsed
 		if OS.has_feature(CHRISTMAS):
 			_data = for_christmas(_data)
+
+
+static func first_play() -> bool:
+	return OS.has_feature(FIRST_PLAY) or OS.get_cmdline_user_args().has(FIRST_PLAY_ARG)
 
 
 ## Whether this build has the extras (photo mode, Pip's album, the stats page). The Christmas builds have them

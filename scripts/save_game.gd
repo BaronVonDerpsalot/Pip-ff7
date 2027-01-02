@@ -30,7 +30,9 @@ const THUMB_SIZE := Vector2i(320, 180)
 
 ## Where the slots are kept. Tests point it elsewhere so they never touch the player's saves.
 const PLAYER_FOLDER := "user://saves/"
-static var folder := PLAYER_FOLDER
+## The first play of Tidesend keeps its own, so the Christmas save beside it is never touched (Release.first_play).
+const FIRST_PLAY_FOLDER := "user://saves_first_play/"
+static var folder: String = FIRST_PLAY_FOLDER if Release.first_play() else PLAYER_FOLDER
 ## Turn off to stop autosaves (a probe, or a scene that shouldn't leave one).
 static var autosave_enabled := true
 ## The slot last saved to or loaded this run (-1: none), so a menu can start on it.

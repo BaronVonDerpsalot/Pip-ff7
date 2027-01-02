@@ -68,7 +68,7 @@ func _ready() -> void:
 	var asked := start_district
 	start_district = ""
 	_reviewing = asked != "" or (_reviewing and SaveGame.folder == ReviewList.SANDBOX)
-	if not _probe and not _reviewing:
+	if not _probe and not _reviewing and not Release.first_play():
 		_try_out()
 	var spot := SaveGame.take_arrival(scene_file_path)
 	for a in OS.get_cmdline_user_args():
@@ -252,6 +252,12 @@ func _town(id: String) -> Node3D:
 	return here if id == here_id else wild if id == WILD else others.get(id)
 
 
+## Not in the first play of Tidesend: every district but two, and the wild. The Divide's ground meets the Strand road's, so he
+## never needs the wild to get from one to the other. They are still built and seen, as always.
+static func _shut(id: String) -> bool:
+	return Release.first_play() and not id in Release.FIRST_PLAY_OPEN
+
+
 ## He may step onto a neighbour's ground where its own rules let him, unless he is kept in.
 func _watch(town: Node3D) -> void:
 	var walker: TownWalker = town.get("pip")
@@ -261,7 +267,7 @@ func _watch(town: Node3D) -> void:
 		var whose := _whose(p)
 		if whose == here_id:
 			return bool(own.call(spot, on))
-		_no = here.call("kept_in")
+		_no = "Not that way. Not yet." if _shut(whose) else String(here.call("kept_in"))
 		var there := _town(whose)
 		return _no == "" and there != null and (on != there.get("_land") or (there.get("ground") as TownGround).firm(p - (there.get("home") as Vector2)))
 
@@ -304,7 +310,7 @@ func _physics_process(_delta: float) -> void:
 		here.call("say", _no)
 		_no = ""
 	var whose := _whose(at, OVER)
-	if whose != here_id and bool(here.call("at_ease")) and here.call("kept_in") == "":
+	if whose != here_id and not _shut(whose) and bool(here.call("at_ease")) and here.call("kept_in") == "":
 		_cross(whose)
 
 
