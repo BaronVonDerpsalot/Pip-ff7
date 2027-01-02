@@ -1,0 +1,67 @@
+{
+	"no": 387,
+	"who": "me",
+	"stop": "quay",
+	"title": "The handbells, the ledge and the rope",
+	"hint": "things to do for no reason",
+	"look": [
+		"Play the rainbow bells on the wharf. Try the first four notes of Frère Jacques.",
+		"Then climb the tower, sit on the ledge until it gets dark, and take the rope down.",
+		"Which would you do twice?"
+	],
+	"card": "THE-478",
+	"added": "2027-01-02",
+	"order": 4,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "quay",
+		"at": [
+			246,
+			174
+		],
+		"heading": 3.14,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			},
+			"strand": {
+				"done": true
+			},
+			"quay": {
+				"rung": 4,
+				"freed": [
+					0,
+					1,
+					2,
+					3
+				],
+				"all_freed": true,
+				"b1_won": true,
+				"done": true,
+				"paid": true,
+				"heard": {
+					"qy_arrive": 1,
+					"qy_peel": 1,
+					"qy_hesper": 1,
+					"qy_nobody": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

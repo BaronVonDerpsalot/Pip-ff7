@@ -1,0 +1,55 @@
+{
+	"no": 386,
+	"who": "me",
+	"stop": "quay",
+	"title": "Mrs Keel's other kettle",
+	"hint": "the side quest; ring the bell first if the sea is in",
+	"look": [
+		"Talk to Mrs Keel, on the houseboat.",
+		"Were the gloves worth it?"
+	],
+	"card": "THE-478",
+	"added": "2027-01-02",
+	"order": 3,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "quay",
+		"at": [
+			278,
+			186
+		],
+		"heading": 1.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			},
+			"strand": {
+				"done": true
+			},
+			"quay": {
+				"rung": 1,
+				"heard": {
+					"qy_arrive": 1,
+					"qy_peel": 1,
+					"qy_hesper": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

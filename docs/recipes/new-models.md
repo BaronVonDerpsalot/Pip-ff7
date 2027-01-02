@@ -92,6 +92,8 @@ free with nothing visible lost, and to 5,699 (`--target`) with only small trim m
   `_lady`, all `_bright`. For a child: "very big round head, tiny body, toddler proportions" and children's clothes; a shrunk adult wears the wrong ones. `bat_bright` is the fifth child. Knitted
   or furry ones stay near 9,000 triangles in `ready.py`, so give them `--target=5000`.
 - **A hat on a head with eyes on top** (2027-01-02): `KitOutfit._skull_top` puts it above a frog's eyes and under a rabbit's ears. `scratch/animal_audit/dressed.tscn` shows any outfit on any bodies.
+- **Two more from words, both right first time** (2027-01-02, THE-478, 35 credits each with the rig): `hesper_bright`, a middle-aged bat in a shawl, and `keel_bright`, an otter in dungarees. The bat's wings
+  hung at her back and needed no `rebind.py` this time: the words were "wings folded flat down her back, arms separate and free".
 - **The old frog bodies are still worn** by everybody in Wickwater.
 
 ## Shared clips

@@ -115,6 +115,13 @@
 			"through-time-simon-folwar",
 			"tides-future-forests"
 		],
+		"quay_songs": [
+			"ancient-belltower-ian-aisling",
+			"tides-future-forests",
+			"libellule-arnito",
+			"through-time-simon-folwar",
+			"cherry-blossom-village-ian-aisling"
+		],
 		"uppbeat_night": [
 			"ancient-belltower-ian-aisling",
 			"gypsy-augustine",
@@ -150,6 +157,7 @@
 	},
 	"screens": {
 		"strand_road": "uppbeat_road",
+		"quay": "quay_songs",
 		"organ_courtyard": "organ",
 		"festival_way": "organ",
 		"market_square": "market",

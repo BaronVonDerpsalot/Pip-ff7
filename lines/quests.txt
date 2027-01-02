@@ -335,3 +335,31 @@ step show | town:strand:signed/done | Show the name to the Duchess.
 step ask | town:strand:st_larkin_anchor/done | Ask Mr Larkin, on board the barge, what's holding it.
 step anchor | town:strand:done | Dig up the anchor, under the back of the barge.
 done: The barge is afloat, and it's nobody's problem now. Pip is the Strand's Bargehand.
+
+# --- Bell Tower Quay, in Tidesend. What each step checks is what scripts/towns/quay_quest.gd keeps. ---
+
+== quay_asked
+title: Nobody Asked
+kind: main
+town: quay
+later: hidden
+from: peel
+area: Bell Tower Quay, at the top of the tower
+starts: town:quay:qy_peel/rung/done
+about: Every house on Bell Tower Quay leans, and everybody who lives there says it doesn't. Nobody asked for help. Pip has noticed that.
+step ring | town:quay:rung/done | Climb the outside of the bell tower and ring the big bell.
+step legs | town:quay:all_freed/done | While the sea's out, knock the stilt-lickers off the legs of the houses in the basin.
+step stand | town:quay:done | See off the last of them, in the boat graveyard by the point.
+step thanks | town:quay:paid | Somebody's left something by the door of the bell tower.
+done: The whole street stands up straight. It always has, if you ask them.
+
+== quay_kettle
+title: Mrs Keel's other kettle
+town: quay
+from: keel
+area: Bell Tower Quay, on the houseboat
+starts: town:quay:qy_keel/kettle/gloves
+about: Mrs Keel's second best kettle went up a mast in a storm, and the mast went down in the basin.
+step kettle | town:quay:kettle/gloves | Climb the wrecked mast in the basin and get the kettle. The sea has to be out.
+step home | town:quay:gloves | Take it back to Mrs Keel, on her houseboat.
+done: Mrs Keel has her kettle back, and Pip has her climbing gloves.

@@ -1,0 +1,55 @@
+# What answers when Pip knocks on a shut door on Bell Tower Quay (THE-478). Same format and names as lines/divide_doors.txt: qy_door_12 anywhere,
+# qy_door_12b the SAME door the next time, qy_door_before_1 and qy_door_after_1 only until, or once, the houses have stood up. Draft: the user hasn't read any of it.
+
+== qy_door_1
+Behind the door: Who is it?
+Pip [happy]: PIP!
+Behind the door: We've already got one.
+
+== qy_door_1b
+Behind the door: I checked. It was a pip. You can't come in, but well done.
+
+== qy_door_2
+(Nobody answers. Upstairs, very softly, a small bell goes "ting".)
+Firefly: That means no.
+
+== qy_door_3
+Behind the door: Is it about the smell?
+Pip [surprised]: What smell?
+Behind the door: Then it isn't you. Or it's always you. Good day.
+
+== qy_door_4
+Behind the door: If you're selling rope, we've had trouble with rope.
+
+== qy_door_5
+Behind the door: Push!
+(Pip pushes.)
+Behind the door: Not you. I'm talking to my husband. He's stuck in the loft.
+
+== qy_door_5b
+Behind the door: He's out of the loft. He's in the chimney now. He says the view's better.
+
+== qy_door_6
+Behind the door: Come in, it's open!
+(It isn't.)
+Behind the door: Everybody falls for that.
+
+== qy_door_before_1
+(Something heavy rolls slowly from one end of the house to the other. It stops. It rolls back.)
+Behind the door: We're just having a tidy up!
+
+== qy_door_before_2
+Behind the door: I'd come to the door, but it's uphill.
+
+== qy_door_before_3
+Behind the door: You sound crooked. Are you crooked?
+Pip [worried]: I don't know!
+Behind the door: It's all right. We don't judge.
+
+== qy_door_after_1
+Behind the door: It wasn't us who cheered.
+Pip [surprised]: I didn't say anything!
+Behind the door: Good. Because it wasn't.
+
+== qy_door_after_2
+(A biscuit comes out through the letterbox, on a string. When Pip takes it, the string goes back in.)

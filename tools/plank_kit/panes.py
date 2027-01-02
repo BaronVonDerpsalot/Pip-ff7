@@ -1,13 +1,13 @@
 """Finds the glass in the plank kit's models and writes where each pane is, for the rooms behind them (docs/recipes/window-rooms.md):
 
-  python3 tools/plank_kit/panes.py            after any model in assets/houses/tidesend, strand or tenement_test has changed
+  python3 tools/plank_kit/panes.py            after any model in assets/houses/tidesend, strand, quay or tenement_test has changed
 
 panes.json: {model: [[middle, across, up, round], ...]} in the game's axes. `across` and `up` are the pane's whole sides; the glass looks the way
 of across x up. Reads the .glb files as they are, so no model has to be made again."""
 import json, math, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FOLDERS = ["tidesend", "strand", "tenement_test"]
+FOLDERS = ["tidesend", "strand", "quay", "tenement_test"]
 GLASS = (1.5 * 128 / 1024, (1998 + 16) / 2048)          # the glass swatch's middle (atlas.py)
 SKIP = {"bell_tower"}                                   # its windows are boards
 LEAST = 0.3                                             # metres: bottles and floats are smaller

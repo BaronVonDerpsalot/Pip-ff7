@@ -51,7 +51,7 @@ func test_somebody_looks_and_only_goes_unseen() -> void:
 
 
 func test_the_panes_belong_to_models_that_exist() -> void:
-	for folder: String in ["tidesend", "strand"]:
+	for folder: String in ["tidesend", "strand", "quay"]:
 		var at := "res://assets/houses/%s/" % folder
 		var kit := JSON.parse_string(FileAccess.get_file_as_string(at + "kit.json")) as Dictionary
 		var panes := JSON.parse_string(FileAccess.get_file_as_string(at + "panes.json")) as Dictionary

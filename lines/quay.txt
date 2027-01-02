@@ -1,0 +1,373 @@
+# Everything the named folk of Bell Tower Quay say (THE-478), from docs/plans/quay-story.md. Same format as lines/divide.txt.
+# How each one talks: docs/plans/voice-sheet.md, "Bell Tower Quay". Draft: the user hasn't read any of it yet.
+#
+# Pip can meet anybody in any order, so nobody mentions a thing he may not have seen. The end of a name says when it plays:
+#   qy_<who>         the first talk                      qy_<who>_again   every talk after, until something changes
+#   qy_<who>_1, _2   small talk on later visits          qy_<who>_rung    once the bell has rung
+#   qy_<who>_after   once the street is straight
+# Nobody here admits to the lean, and nobody ever says thank you. What they do instead is the joke.
+
+# --- Arriving -----------------------------------------------------------------------------------------------------------
+
+== qy_arrive
+# The first sight of the quay. Every house is leaning.
+Pip [surprised]: Firefly! All the houses are falling over!
+(Nobody else in the street seems to have noticed.)
+Firefly: They do look a bit tired.
+Pip [worried]: Should we tell somebody?
+(Inside the nearest house, a plate slides the whole length of a table and smashes. Someone sweeps it up, as if they always do.)
+Firefly: I think they know.
+
+# --- Mr and Mrs Plumb, on the wharf, looking at their house on its stilts --------------------------------------------------
+
+== qy_plumb
+Pip [happy]: Hoiiiiiii!
+Mr Plumb: Good morning. You're standing crooked.
+Pip [surprised]: Am I?
+Mr Plumb: Terribly. You want to get that seen to.
+(Behind him, his house leans over the water. A chair slides past the window.)
+Pip [worried]: Is that your house? It's leaning a LOT.
+Mr Plumb: No. That's you again.
+
+== qy_plumb_again
+Mr Plumb: Still crooked, I see. Don't worry. Nobody's said anything.
+
+== qy_plumb_1
+Mr Plumb: We moved the bed to the other wall last night. We didn't do it ourselves. We were in it.
+
+== qy_plumb_2
+Pip [surprised]: There's something purple on your house's leg!
+Mr Plumb: I don't look at the legs. I find I sleep better.
+
+== qy_plumb_rung
+Mr Plumb: The sea's gone out. I hadn't seen our legs in a year.
+Pip [worried]: What are those purple things?
+Mr Plumb: Well, I'd been calling them barnacles.
+(One of them licks the stilt, slowly, all the way up.)
+Mr Plumb: I'm going to stop calling them barnacles.
+
+== qy_plumb_after
+Mr Plumb: You're standing much straighter today. Well done.
+
+== qy_plumb_lady
+Pip [happy]: Hello!
+Mrs Plumb: Hello, love. Would you like a biscuit? They're in the house. They'll be at the far end by now.
+Pip [surprised]: Why the far end?
+Mrs Plumb: Everything's at the far end, by teatime.
+
+== qy_plumb_lady_again
+Mrs Plumb: I've nailed the teapot down. It's a bit of a job to pour.
+
+== qy_plumb_lady_1
+Mrs Plumb: He sawed two legs off the table, so it's level. It took him all winter. He's ever so proud of it.
+
+== qy_plumb_lady_2
+Mrs Plumb: I rolled out some pastry yesterday. It hasn't stopped.
+
+== qy_plumb_lady_rung
+Mrs Plumb: I heard the bell, and I thought, that'll be dinner. Then the sea left.
+
+== qy_plumb_lady_after
+Mrs Plumb: The house is straight, so the table isn't. Everything's still at the far end by teatime.
+Pip [worried]: Oh no!
+Mrs Plumb: No, love. It's the other far end. It's been lovely.
+
+# --- Mr Peel, the bell ringer, by the tower's front door --------------------------------------------------------------------
+
+== qy_peel
+Pip [happy]: Hoiiiiiii!
+Mr Peel: Morning. I'm the bell ringer.
+Pip [happy]: Can you ring it NOW?
+Mr Peel: Ah. Well. Something's eaten the rope.
+Pip [surprised]: Can't you go up and ring it?
+(Mr Peel looks up at the top of the tower. He looks back down quite quickly.)
+Mr Peel: My knee.
+Firefly: What does the bell do?
+Mr Peel: It turns the tide. One ring and the sea goes out, another and it's back. It's been in since the rope went.
+(He holds up a very small handbell.)
+Mr Peel: I've been doing my best with this. The sea can't hear it.
+Firefly: So if somebody climbed up the outside...
+Mr Peel: There's a net. And shutters, and some old ropes. After that I don't know, because I... because of my knee.
+
+== qy_peel_again
+Mr Peel: The net's round the sunny side. Walk at it and hang on. I'll hold the bottom of the tower.
+
+== qy_peel_1
+Mr Peel: I used to ring it twice a day. From down here. With the rope. With my eyes shut.
+
+== qy_peel_2
+Pip [surprised]: Which knee is it?
+Mr Peel: It's whichever one's nearer the top.
+
+== qy_peel_3
+Mr Peel: If anything purple gets in your way up there, let one go under you. I don't know why that works. I've only heard you coming.
+
+== qy_peel_rung
+Mr Peel: That was the big bell! What did you ring it with?
+Pip [happy]: My HEAD!
+(Mr Peel takes his cap off, and has a think, and puts it back on.)
+Mr Peel: I've been oiling that bell for thirty years and it never crossed my mind.
+
+== qy_peel_rung_again
+Mr Peel: I'll ring my little one when the sea's on its way back. You'll want to be off the mud by then.
+
+== qy_peel_after
+Mr Peel: That's the rope back up. So nobody ever has to climb it again.
+Pip [happy]: I can still climb it!
+Mr Peel: Yes. I'll be looking at my shoes.
+
+== qy_peel_after_1
+Mr Peel: Ring it whenever you like. The sea's very good. It doesn't mind being asked.
+
+# --- The climb, the bell, and who lives in it -------------------------------------------------------------------------------
+
+== qy_foot
+# The first time he takes hold of the net.
+Firefly: If you fall, I'll... well, I'll watch.
+
+== qy_top
+# The first time he gets up to the belfry.
+Pip [happy]: I can see EVERYTHING!
+Firefly: You can see The Divide from here. And the beach. And about forty people pretending they aren't looking up.
+Pip [surprised]: There's no rope. How do I ring it?
+Firefly: I don't know. Have you got anything hard?
+(Pip thinks about what he's got.)
+
+== qy_hesper
+# The bell has just rung, and she has just fallen out of it.
+Hesper: WHAT WAS THAT?
+Pip [surprised]: There was a LADY in the bell!
+Hesper: YOU'LL HAVE TO SPEAK UP. I WAS IN THE BELL.
+Firefly: Are you hurt?
+Hesper: IT'S TEN PAST FOUR, DEAR, AT A GUESS.
+Pip [worried]: Sorry! I didn't know anybody lived in it!
+(She looks him up and down. She looks at the dent in the bell, and at his head.)
+Hesper: Did you do that with your face?
+Pip [happy]: The top of it!
+Hesper: Well. I haven't slept past lunchtime in a year, with it so quiet. I'm Hesper. Next time, knock.
+Pip [surprised]: I did knock!
+Hesper: Next time, knock less.
+
+== qy_hesper_ring2
+# The second ring.
+(Hesper is standing beside the bell this time, with a paw over each ear.)
+Hesper: GO ON, THEN. I WAS UP.
+
+== qy_hesper_ring3
+# The third.
+(There's a plate on the ledge. It has toast on it, cut into the shape of a bell.)
+Hesper: I didn't know how you take it. I've done butter.
+Pip [happy]: You made me BREAKFAST!
+Hesper: You're the only person who ever calls round.
+
+== qy_hesper_again
+Hesper: Hello, dear. Are we ringing, or is it just a visit?
+
+== qy_hesper_1
+Hesper: My family sleep in the roof. There are six hundred of us. We take it in turns to have the window.
+
+== qy_hesper_2
+Hesper: Sit out on the ledge at sundown and you'll see us all go off to work. Wave at the third one. He likes it.
+
+== qy_hesper_3
+Pip [surprised]: Don't you mind the noise?
+Hesper: I did mind. Then it stopped for a year, and I minded that more.
+
+== qy_hesper_after
+Hesper: They've got the rope back up, so you needn't come all this way any more.
+Pip [happy]: I like coming all this way!
+(Hesper does something complicated with her shawl for a bit.)
+Hesper: Then I'll keep the butter in.
+
+== qy_ledge
+# Sitting on the ledge, the first time.
+(They sit for a while with their feet over the edge. Only one of them has feet that reach the edge.)
+Pip: Firefly? If I let go, would I land in the sea?
+Firefly: You'd land in Mrs Somebody's chimney.
+Pip: Would she mind?
+Firefly: I think she'd say it was your fault for being crooked.
+(The sun gets down to the roofs.)
+Firefly: Are you cold?
+Pip: No. You're next to me.
+
+== qy_ledge_again
+Pip: Is it nearly the bats?
+Firefly: Nearly.
+
+== qy_ledge_morning
+Firefly: Pip. Look. It's getting light.
+Pip [happy]: We saw ALL of it!
+
+# --- The tide goes out ------------------------------------------------------------------------------------------------------
+
+== qy_sea_gone
+# The first time, as he comes down to the basin. Purple things all over the legs of the houses.
+Pip [surprised]: There's a whole floor under the sea!
+Firefly: And something's on the legs. Look. They're licking them.
+(One of the houses tips a little further over. Somewhere inside, a clock falls off a wall.)
+Firefly: They're EATING them, Pip. That's why everything leans.
+Pip: Then I'll get them OFF!
+Firefly: Before the water comes back, or we'll have to ring it again.
+
+== qy_house_1
+(The house creaks. It wobbles. It stands up straight.)
+(The curtain moves. Somebody has seen. Nobody waves.)
+
+== qy_house_2
+(Creeeeeeak. Another one's up. Somebody inside says "Oh!", and then pretends to be coughing.)
+
+== qy_house_3
+Firefly: One more house.
+(In the one he has just done, somebody puts a marble on the floor. It stays where it is. There's a very long silence.)
+
+== qy_all_up
+(The last house pulls itself up, with a noise like an old man leaving a chair.)
+Firefly: They're running! Look, they're all going the same way!
+Pip [surprised]: What's over there?
+Firefly: Old boats. Down by the point, past Mrs Keel's. That's about a hundred more things to lick.
+
+== qy_tide_beat
+# The water came back before he'd finished.
+Firefly: It's coming back in. We'll have to ring it again.
+Pip [happy]: GOOD!
+
+# --- The three frogs --------------------------------------------------------------------------------------------------------
+
+== qy_frogs
+# Three frogs in bedsheets, in Bell Square. They saw the first ring.
+Frog: He struck the bell with his holy head.
+Second frog: And the sea was afraid, and went away.
+Third frog: And then he burped.
+Pip [happy]: That was ME!
+(All three of them lie down flat on the floor.)
+Firefly: Oh dear.
+
+== qy_frogs_again
+Frog: We have written it all down. We've only got the one pencil, so it's short.
+
+== qy_frogs_1
+Second frog: We had nothing to believe in on Tuesdays. Now it's this.
+
+== qy_frogs_2
+Third frog: Is it true that you have never once worn trousers?
+Pip [happy]: YES!
+(They write that down.)
+
+== qy_frogs_3
+Frog: There are more of us today. We've run out of sheets. Brian's in a tablecloth.
+
+== qy_frogs_after
+Frog: The houses stood up, because he asked them to.
+Pip [surprised]: I didn't ask them!
+Frog: He is so humble. Put that down, Brian.
+
+# --- Mrs Keel, in front of a houseboat that is upside down ---------------------------------------------------------------------
+
+== qy_keel
+Pip [surprised]: Your boat's upside down!
+Mrs Keel: Only since the storm.
+Pip [worried]: Doesn't that make it hard to live in?
+Mrs Keel: You get used to it. I've the biggest loft on the quay. The bath's up there.
+(Water drips slowly out of the letterbox, upwards, and then thinks better of it.)
+Mrs Keel: There's only the one thing I miss, and that's my kettle. It went up when we went over. It's still up. See that old mast out in the basin? It's on top of that.
+Pip [happy]: I'll get it! I'm good at UP!
+Mrs Keel: You'll want the tide out. Mind how you go. I've some gloves that'd suit you, when you're back.
+
+== qy_keel_again
+Mrs Keel: The mast's out on the mud, in the basin. When the sea's out you can walk right up to it.
+
+== qy_keel_1
+Mrs Keel: People say, "Mrs Keel, why don't you turn it back over?" I've only just got the pictures straight.
+
+== qy_keel_2
+Mrs Keel: I go to bed on the ceiling. It's ever so handy for the light.
+
+== qy_kettle
+# At the top of the mast.
+Pip [happy]: A KETTLE!
+Firefly: There's something living in it.
+(A very small crab looks out of the spout. It looks at the view. It goes back in.)
+Firefly: I don't think she'll mind.
+
+== qy_kettle_home
+Pip [happy]: I got your kettle! There's a crab in it!
+Mrs Keel: Oh, that's Malcolm. I wondered where he'd got to.
+(She puts the kettle on the stove, which is above her head. She has to jump.)
+Mrs Keel: Here. My old climbing gloves. They're for somebody who goes up things.
+(The gloves are enormous. He puts them on, and holds his hands up, and looks at them for quite a while.)
+Mrs Keel: There. You'll go up a rope like a rat now.
+
+== qy_keel_after
+Mrs Keel: Sit down, and I'll make the tea. Well. Hang on to something, and I'll make the tea.
+
+# --- The boat graveyard ------------------------------------------------------------------------------------------------------
+
+== qy_stand
+# All of them, in a ring round the last good boat.
+(There they are, all of them, round one old boat. They've stopped licking. They're looking at Pip.)
+Pip [worried]: Firefly? They're a lot bigger from the front.
+Firefly: They've been eating a street.
+
+== qy_stand_2
+(The biggest of them swallows something. It doesn't want to go down.)
+Firefly: There's a bit of rope hanging out of its mouth.
+Pip [surprised]: That's the BELL rope!
+
+== qy_rope
+# The fight is over.
+(It coughs. It coughs again. Yard after yard of wet rope comes up, and then a small brass hook, and then a hat.)
+Pip [happy]: The bell rope!
+(It looks at Pip. It looks at the boats, and all that lovely old wood. It puts its tongue away.)
+Firefly: I think it's full.
+(They shuffle off into the sea, one after the other, and not one of them licks anything on the way.)
+Pip: Can we tell everybody?
+Firefly: Listen.
+(From up in the town there's a creak. Then another. Then all of them at once.)
+
+== qy_nobody
+# In the street, when it has all stood up. Nobody comes out.
+(The whole street is standing up straight. Every plate on the quay slides back to the middle of its table, and stops.)
+(It's very quiet. Somebody across the road sweeps the same step three times.)
+Mr Plumb: Well. I expect you've finished leaning, then.
+Pip [surprised]: We got ALL of them off! And the rope back!
+Mr Plumb: Nobody asked you to.
+(Pip thinks about it. He nods. He sets off down the road.)
+(Behind him, one after another, every window on the quay opens about an inch.)
+(And from every one of them, very, very quietly: "Hooray.")
+Firefly: Don't turn round. They'll be embarrassed.
+Pip [happy]: I KNOW! I'm not looking!
+
+== qy_step
+# A little bag on the ground outside the tower. Nobody is anywhere near it.
+(On the doorstep of the tower there's a bag of pebbles, and a card.)
+Firefly: "Found this. Must be yours. Nobody."
+
+# --- The handbells ---------------------------------------------------------------------------------------------------------------
+
+== qy_bells
+Firefly: "Mr Peel's handbells. Please do not ring."
+Pip: What does it say?
+Firefly: "Mr Peel's handbells. Please."
+
+== qy_bells_tune
+# He has hit the first four notes of the tune, and the neighbours have sung it back.
+(A window opens. Somebody sings the same four notes back, quite well, and shuts it again.)
+Pip [surprised]: Firefly! The HOUSE did it!
+
+== qy_bells_cross
+# He has been at it for a while.
+(A window opens.)
+Neighbour: Some of us are trying to have a lie-down!
+(Another window opens.)
+Second neighbour: And some of us were enjoying it, Gerald!
+
+# --- Signs ----------------------------------------------------------------------------------------------------------------------------
+
+== qy_sign_tower
+Firefly: "Ring for the sea."
+Firefly: Somebody's written underneath. "With what?"
+
+== qy_sign_wharf
+Firefly: "Bell Tower Quay. Voted the straightest street in Tidesend."
+Pip [surprised]: Who voted?
+Firefly: "By the residents."

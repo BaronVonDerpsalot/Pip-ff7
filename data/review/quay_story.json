@@ -1,0 +1,48 @@
+{
+	"no": 384,
+	"who": "me",
+	"stop": "quay",
+	"title": "Nobody Asked, start to finish",
+	"hint": "the whole main quest, about 20 minutes",
+	"look": [
+		"Walk in and play it. Nothing is skipped and nobody tells you where to go but the strip.",
+		"Where did you get bored, or lost?",
+		"Which line would you cut?"
+	],
+	"card": "THE-478",
+	"added": "2027-01-02",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "quay",
+		"at": [
+			30,
+			137
+		],
+		"heading": 1.6,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			},
+			"strand": {
+				"done": true
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

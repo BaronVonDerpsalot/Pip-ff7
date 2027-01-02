@@ -15,6 +15,9 @@ TIN = {"rust": "#b45a33", "tin": "#96a39d", "tealtin": "#528f84", "mosstin": "#7
 PALETTES = {
     "strand": {"grey": "#cfc3a9", "grey2": "#b7ab95", "brown": "#9c7552", "tan": "#d3b384", "teal": "#7fb9b4", "mustard": "#e6bd62", "coral": "#e0917f",
                "red": "#34588f", "green": "#9db58a", "cream": "#f3ead2", "rust": "#3f6398", "tin": "#dccfae", "tealtin": "#6fa9ab", "mosstin": "#c98275"},
+    # Bell Tower Quay: boards tarred blue-black and brown-black, like net huts, under copper, slate and verdigris, with one bright door each
+    "quay": {"grey": "#4b5467", "grey2": "#5b6274", "brown": "#5d4842", "tan": "#a98a63", "teal": "#2f7f88", "mustard": "#f2b93f", "coral": "#ee6f4e",
+             "red": "#b8352f", "green": "#4c7d5c", "cream": "#f1e6c9", "rust": "#bd6340", "tin": "#73879a", "tealtin": "#58a698", "mosstin": "#858a52"},
 }
 ROWS, _y = {}, 0
 for _n in [*WOOD, *PAINT]:

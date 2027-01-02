@@ -183,6 +183,14 @@ Draft, with `lines/strand.txt`: the user hasn't read either. The Duchess talks a
 - **Mrs Burridge**, badger, under the beach. House-proud and short with people until they sit down. Lonely, and has no idea that it shows.
 - **Bix**, hermit crab. Delighted with every new house, and asks what you think because he wants to know. Each house has one thing wrong with it, and he brings it up himself.
 
+## Bell Tower Quay (Tidesend)
+Draft, with `lines/quay.txt`: the user hasn't read either. Nobody here admits that anything leans.
+- **Mr Peel**, mole, rings the handbell. Cheerful, and deaf to anything about slopes. Everything is exactly as level as it was.
+- **Mr Plumb**, goat, and **Mrs Plumb**. He measures things and announces they're straight. She agrees a little too quickly.
+- **Hesper**, bat, lived inside the bell. Dry and tired. Woken by the loudest thing in Tidesend, and only mentions it every time.
+- **Mrs Keel**, otter, on the houseboat. Practical. The only one who will say what has happened, and she only says it about the kettle.
+- **The frogs**, in bedsheets. Certain that Pip is somebody. More of them each time he rings.
+
 ## Running gags: how often
 A gag lands when the player half expects it, and wears out when it's every talk. Proposed cadence:
 - "Hoiiiiiii!" / "HELLO!?!": on first meeting a named character, not on later talks (DECISIONS 2026-12-20). The

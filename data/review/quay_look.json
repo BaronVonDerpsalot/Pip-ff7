@@ -1,0 +1,55 @@
+{
+	"no": 385,
+	"who": "me",
+	"stop": "quay",
+	"title": "The Quay's buildings, low tide",
+	"hint": "seven new ones, and everything leans",
+	"look": [
+		"Walk the basin floor, then up Net Hill to the tower.",
+		"Is it as much its own place as the Strand is?"
+	],
+	"card": "THE-478",
+	"added": "2027-01-02",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "quay",
+		"at": [
+			212,
+			181
+		],
+		"heading": 1.6,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			},
+			"strand": {
+				"done": true
+			},
+			"quay": {
+				"rung": 1,
+				"heard": {
+					"qy_arrive": 1,
+					"qy_peel": 1,
+					"qy_hesper": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}
