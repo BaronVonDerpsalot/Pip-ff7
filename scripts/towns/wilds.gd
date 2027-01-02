@@ -31,7 +31,7 @@ var _tower_coat: ShaderMaterial
 var _solids := {}            ## square -> its shape
 var country: WildCountry     ## whose land is whose
 var growth: WildGrowth
-const GLOOM := {"day": 0.0, "dusk": 0.55, "night": 1.0}
+const GLOOM := {"morning": 0.0, "day": 0.0, "golden": 0.12, "dusk": 0.55, "night": 1.0}
 var night := 0.0             ## as looks_district.gd's
 var lights: TownLights
 var shows: Array[Node3D] = []

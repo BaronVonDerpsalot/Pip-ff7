@@ -5,11 +5,22 @@ extends CanvasLayer
 ## window can still be yellow. No clock turns it: whoever tells the story does.
 
 const LOOKS := {
+	# the day moves on with its main quest (TidesendDays.stage): morning, day, golden, and then the evening
+	"morning": {"hour": WindowRooms.HOUR["day"], "stars": 0.0, "wash": Color(0.95, 0.97, 1.0), "haze": Color(0.95, 0.86, 0.84), "sky_low": Color(0.98, 0.83, 0.76), "sky_high": Color(0.53, 0.69, 0.84),
+			"cloud_lit": Color(1.0, 0.89, 0.86), "cloud_shade": Color(0.74, 0.75, 0.85), "swamp_near": Color(0.60, 0.68, 0.63), "swamp_far": Color(0.85, 0.81, 0.80),
+			"back_color_top": Color(0.24, 0.47, 0.73), "back_color_bottom": Color(0.92, 0.79, 0.74), "cloud_color_bright": Color(1.0, 0.92, 0.90), "cloud_color_dark": Color(0.78, 0.82, 0.97),
+			"hor_color_mix": Color(1.0, 0.89, 0.86, 0.25), "hor_color_add": Color(1.0, 0.88, 0.84, 0.1),
+			"sun": Color("ffd9c2"), "ambient": Color("d6dcf6"), "strength": Vector3(0.50, 0.44, 0.92)},
 	"day": {"hour": WindowRooms.HOUR["day"], "stars": 0.0, "wash": Color.WHITE, "haze": Color(0.93, 0.89, 0.77), "sky_low": Color(0.80, 0.86, 0.80), "sky_high": Color(0.47, 0.67, 0.73),
 			"cloud_lit": Color(1.0, 0.965, 0.88), "cloud_shade": Color(0.79, 0.80, 0.80), "swamp_near": Color(0.66, 0.70, 0.57), "swamp_far": Color(0.80, 0.81, 0.69),
 			"back_color_top": Color(0.12, 0.40, 0.66), "back_color_bottom": Color(0.34, 0.75, 0.92), "cloud_color_bright": Color.WHITE, "cloud_color_dark": Color(0.8, 0.9, 1.0),
 			"hor_color_mix": Color(1, 1, 1, 0.125), "hor_color_add": Color(1, 1, 1, 0.125),
 			"sun": Color("ffe6bb"), "ambient": Color("e6e4f0"), "strength": Vector3(0.60, 0.42, 1.0)},
+	"golden": {"hour": Vector3(0.65, 0.35, 0.0), "stars": 0.0, "wash": Color(1.0, 0.91, 0.79), "haze": Color(1.0, 0.85, 0.55), "sky_low": Color(1.0, 0.82, 0.50), "sky_high": Color(0.47, 0.60, 0.73),
+			"cloud_lit": Color(1.0, 0.84, 0.58), "cloud_shade": Color(0.75, 0.66, 0.66), "swamp_near": Color(0.64, 0.60, 0.42), "swamp_far": Color(0.87, 0.72, 0.50),
+			"back_color_top": Color(0.18, 0.38, 0.63), "back_color_bottom": Color(0.93, 0.74, 0.50), "cloud_color_bright": Color(1.0, 0.85, 0.60), "cloud_color_dark": Color(0.80, 0.72, 0.80),
+			"hor_color_mix": Color(1.0, 0.82, 0.55, 0.3), "hor_color_add": Color(1.0, 0.78, 0.45, 0.09),
+			"sun": Color("ffc06c"), "ambient": Color("ddc6c6"), "strength": Vector3(0.62, 0.42, 0.90)},
 	"dusk": {"hour": WindowRooms.HOUR["dusk"], "stars": 0.0, "wash": Color(0.95, 0.83, 0.86), "haze": Color(1.0, 0.76, 0.50), "sky_low": Color(0.98, 0.68, 0.50), "sky_high": Color(0.46, 0.46, 0.70),
 			"cloud_lit": Color(1.0, 0.74, 0.52), "cloud_shade": Color(0.62, 0.46, 0.58), "swamp_near": Color(0.46, 0.42, 0.42), "swamp_far": Color(0.78, 0.56, 0.44),
 			"back_color_top": Color(0.30, 0.32, 0.60), "back_color_bottom": Color(0.96, 0.60, 0.44), "cloud_color_bright": Color(1.0, 0.70, 0.50), "cloud_color_dark": Color(0.70, 0.48, 0.60),

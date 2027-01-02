@@ -394,8 +394,9 @@ func _sit() -> void:
 		dusk.turn("night", 7.0)
 		await _pause(7.5)
 	else:
-		hour = "day"
-		dusk.turn("day", 6.0)
+		# back to the daytime the story has got to; it is only held where the town's own hour would be dusk or night
+		hour = TidesendDays.stage() if TadDay.late() or TadDay.later_evening() else ""
+		dusk.turn(TidesendDays.stage(), 6.0)
 		await _pause(6.5)
 	if not is_inside_tree():
 		return
@@ -492,7 +493,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	if glow != null:
 		var dusk := TownDusk.found(self)
-		glow.night = move_toward(glow.night, {"day": 0.0, "dusk": 0.45, "night": 1.0}[dusk.look if dusk != null else "day"], delta * 0.2)
+		glow.night = move_toward(glow.night, {"morning": 0.0, "day": 0.0, "golden": 0.1, "dusk": 0.45, "night": 1.0}[dusk.look if dusk != null else "day"], delta * 0.2)
 	if folk == null:
 		return
 	folk.tick(delta, cam, pip.position)

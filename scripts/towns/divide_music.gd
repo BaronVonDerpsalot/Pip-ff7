@@ -117,7 +117,7 @@ func _cross(folk: DivideFolk) -> void:
 ## Sees that the bank he is on has the music, or the evening. A pool with nothing on this machine leaves on what is on.
 func _home() -> void:
 	var quest: DivideQuest = town.get("quest")
-	var want := EVENING if quest != null and quest.tad.dusk.look != "day" else _side
+	var want := EVENING if quest != null and quest.tad.dusk.look in ["dusk", "night"] else _side
 	if want != _on:
 		_on = want
 		var songs := ScreenMusic.here(want)

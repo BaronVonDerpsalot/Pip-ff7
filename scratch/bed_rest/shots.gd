@@ -25,5 +25,6 @@ func rest() -> void:
 				break
 			await get_tree().process_frame
 		await _wait_frames(90); await _shot("3_out_" + turn)
-		var ok := TadDay.hour_now() == turn and quest.tad.dusk.look == turn and not held
+		var want: String = turn if turn == "night" else TidesendDays.stage()
+		var ok := TadDay.hour_now() == want and quest.tad.dusk.look == want and not held
 		print(("PASS " if ok else "FAIL ") + "rested: %s, town light %s, held %s" % [TadDay.hour_now(), quest.tad.dusk.look, held])

@@ -56,7 +56,7 @@ func test_any_order_has_the_bed_first() -> void:
 			had.append(night["id"])
 			_hear(night["late"])
 			TidesendDays.sleep()
-			check(TidesendDays.due().is_empty() and TadDay.hour_now() == "day", "%s: it is still evening in the morning" % [order])
+			check(TidesendDays.due().is_empty() and TadDay.hour_now() in TidesendDays.STAGES, "%s: it is still evening in the morning" % [order])
 			GameState.from_dict(GameState.to_dict())
 			check(TidesendDays.due().is_empty(), "%s: loaded again, it is evening again" % [order])
 		check(had == ["bed", "race"], "%s gave the evenings %s" % [order, had])
@@ -141,3 +141,23 @@ func test_the_people_on_the_roads() -> void:
 	for i in 5:
 		had.append(RoadPeople.next_talk("middle", 3).right(1))
 	check("".join(had) == "12323", "the badger's talks went %s" % "".join(had))
+
+
+func test_the_day_moves_on_with_its_main_quest() -> void:
+	GameState.reset()
+	check(TadDay.hour_now() == "morning", "Day 1 doesn't start in the morning")
+	GameState.towns["divide"] = {"has_drain": true, "has_flood": true}
+	check(TadDay.hour_now() == "day", "two of five and it is %s" % TadDay.hour_now())
+	GameState.towns["divide"] = {"has_drain": true, "has_flood": true, "has_hold": true, "drained": true}
+	check(TadDay.hour_now() == "golden", "four of five and it is %s" % TadDay.hour_now())
+	_home()
+	check(TadDay.hour_now() == "morning", "a new day starts at %s" % TadDay.hour_now())
+	GameState.towns["quay"] = {"rung": 1}
+	check(TadDay.hour_now() == "day", "the bell has rung and it is %s" % TadDay.hour_now())
+	GameState.towns["quay"] = {"rung": 1, "all_freed": true}
+	check(TadDay.hour_now() == "golden", "the houses are free and it is %s" % TadDay.hour_now())
+	for d in TidesendDays.days():
+		check(d["steps"] != "", "%s: no steps, so its day never moves on" % d["id"])
+	for hour: String in ["morning", "day", "golden", "dusk", "night"]:
+		check(TownDusk.LOOKS.has(hour) and (load("res://scripts/towns/looks_district.gd").get("GLOOM") as Dictionary).has(hour), "no light for %s" % hour)
+	GameState.reset()

@@ -76,6 +76,8 @@ func _ready() -> void:
 		dusk.turn("dusk")
 	elif late():
 		dusk.turn("night")
+	else:
+		dusk.turn(TidesendDays.stage())
 
 
 func heard(id: String) -> bool:
@@ -103,13 +105,13 @@ static func hour_now() -> String:
 	var first: bool = divide.get("done", false) and not (divide.get("heard", {}) as Dictionary).has("dv_tad_bed")
 	if first or later_evening():
 		return "dusk"
-	return "night" if late() else "day"
+	return "night" if late() else TidesendDays.stage()
 
 
 func hour() -> String:
 	if evening() or later_evening():
 		return "dusk"
-	return "night" if late() else "day"
+	return "night" if late() else TidesendDays.stage()
 
 
 ## Where the trail leads in the other districts once it is evening, as TownWaypoint has it; {} when he needn't go home.
@@ -1246,7 +1248,7 @@ func _morning() -> void:
 	TidesendDays.sleep()
 	if folk.quick:
 		return
-	dusk.turn("day")
+	dusk.turn(hour_now())
 	him().erase("gone")
 	quest._send_home(him())
 	out = true

@@ -196,7 +196,7 @@ func on_bed() -> bool:
 	return row == ROWS.size()
 
 
-## Keeps this kart, and rests till night, or till morning.
+## Keeps this kart, and rests till night, or back to the day.
 func rest_in_bed() -> void:
 	if busy or not has_bed():
 		return
@@ -441,7 +441,7 @@ func _tell() -> void:
 		var i := ROWS.size()
 		if on_bed():
 			_arm.lay(Rect2(_values[i].position - Vector2(44, 4), Vector2(676, 60)))
-		_values[i].text = "Rest till morning" if TadDay.late() else "Rest till night"
+		_values[i].text = "Rest till day" if TadDay.late() else "Rest till night"
 		_values[i].add_theme_color_override("font_color", UIStyle.colour("text"))
 		_names[i].add_theme_color_override("font_color", UIStyle.colour("text" if on_bed() else "dim"))
 	for i in ROWS.size():

@@ -1,0 +1,14 @@
+{
+	"no": 424,
+	"new": true,
+	"who": "me",
+	"stop": "divide_town",
+	"title": "The day moves on as the main quest does",
+	"look": [
+		"Start The Divide: it is morning. Two handles or so in, the picture fades and it is midday; near the end, late afternoon.",
+		"Are morning and late afternoon different enough from midday, and does the fade come at a good moment?"
+	],
+	"added": "2027-01-02",
+	"order": 1,
+	"jump": {"scene": "res://scenes/grey/tidesend.tscn", "district": "divide", "at": [38, 226], "see": [{"at": [38, 226], "say": "Carry on with the gate, and watch the light."}], "told": true, "flags": {"firefly_joined": true}}
+}

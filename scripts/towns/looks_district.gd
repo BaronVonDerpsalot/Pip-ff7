@@ -5,7 +5,7 @@ extends "res://scripts/towns/plain_district.gd"
 ##   godot --headless --fixed-fps 60 --path . res://scenes/grey/reach.tscn -- --check       as a plain one's, and =helping
 
 ## How much night there is at each of TownDusk.LOOKS.
-const GLOOM := {"day": 0.0, "dusk": 0.55, "night": 1.0}
+const GLOOM := {"morning": 0.0, "day": 0.0, "golden": 0.12, "dusk": 0.55, "night": 1.0}
 
 var night := 0.0                     ## 0 by day to 1 at night: what every light here goes by
 var lights: TownLights               ## its lamps, and the glow round them
