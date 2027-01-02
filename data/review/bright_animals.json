@@ -1,0 +1,58 @@
+{
+	"no": 374,
+	"who": "me",
+	"stop": "strand",
+	"title": "The bright new animals",
+	"hint": "new: the dark old animals are gone from Tidesend, and the ink line on the new ones is thin",
+	"look": [
+		"Meet Mrs Burridge (knock on the hatch), Larkin, Miss Tuffet and Pennick here. In The Divide: Plashett, Wilf and Enid in the cave, Biff and Tuck at their stalls.",
+		"Do they look happy and bright enough, and does anyone look wrong when they move?",
+		"Next to the animals that still have the thick line, would you rather have thin for everyone, or none at all?"
+	],
+	"card": "THE-472",
+	"added": "2027-01-02",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand",
+		"at": [
+			115,
+			155
+		],
+		"heading": 0.64,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1
+				}
+			},
+			"strand": {
+				"heard": {
+					"st_duchess": 1,
+					"st_pennick": 1,
+					"st_pennick_form": 1,
+					"st_arrive": 1,
+					"st_signs": 1,
+					"st_hatch_found": 1,
+					"st_burridge_hatch": 1,
+					"st_burridge": 1,
+					"st_burridge_left": 1
+				},
+				"found_hatch": true
+			}
+		},
+		"told": true
+	},
+	"rev": 1,
+	"new": true
+}
