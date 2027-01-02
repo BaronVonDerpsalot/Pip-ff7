@@ -203,7 +203,8 @@ the other districts in grey and joined up, then the main story roughly from star
 - **Had to be freed first, and now is:** the guide (`town_guide.gd`), the talk camera (`tidesend_town.gd`), the helpers that place people (`town_folk.gd`) and what a bench looks at (`town_dressing.gd`, rule `view`).
   They were typed to The Divide's own people.
 - **Still The Divide's alone:** its song, the dusk, Posy, the race and the washing game. A district without them is quiet.
-- **Shared lists to add to:** `DRESSED` in `tidesend.gd`, `lines/quests.txt`, `ALIASES` in `tools/voice/pack_voices.py` with `assets/voice/presets.json`, `FACES` in `tools/portraits/divide_folk.gd`, `FILES` in `tools/lines_check/divide.gd`.
+- **The lists.** A new district has to be written into about a dozen shared lists, and one left out is silent: people with no voice, windows dark at night. `python3 tools/districts/district.py <id> --fix`
+  fills in what needs nobody's taste and says what is left, with the file. Run it once the lines are in and again before merging; `tests/test_districts.gd` holds every dressed district to it. Found another such list? Add a check to the script.
 - **Order that worked:** story page, houses, models, lines, dressing, people, game, quest, pictures, then voices and faces. The whole-quest test player found more than pictures did.
 - **The lines went in before the user had read them,** on his say-so for this one. That is no rule for the next.
 
