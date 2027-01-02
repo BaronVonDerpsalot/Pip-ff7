@@ -100,6 +100,9 @@ ALIASES |= {"mr peel": "mole", "mr plumb": "teeterlow", "mrs plumb": "ottoline",
 # and the ones in trouble on both (THE-494)
 ALIASES |= {"mr bunting": "fenwick", "mr wadley": "gideon", "dot": "bulratha", "mr hobday": "hobb", "captain pugh": "marshal", "small bat": "tuppence", "other pip": "tuppence"}
 
+# and the ones in trouble in the other five districts (THE-495)
+ALIASES |= {"tibbs": "fenwick", "desmond": "drummer", "mr pellow": "fennick", "mrs joist": "ottoline", "inspector grice": "pellicott", "miss treadle": "twitch", "mr bundle": "barnaby", "ern": "hobb", "stan": "mole", "mrs tidewell": "bulratha", "bartle": "teeterlow"}
+
 # and Posy Pockett of the travelling shop (lines/posy.txt)
 ALIASES |= {"posy": "dorrit"}
 

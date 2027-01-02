@@ -48,6 +48,17 @@ const FACES := {
 	"captain_pugh": [QuayHelping.PUGH, 0.78, 0.7, -0.3],
 	"small_bat": [QuayHelping.BAT, 0.70, 0.8, -0.3],
 	"other_pip": [QuayHelping.BAT, 0.70, 0.8, 0.3],
+	"tibbs": [ReachHelping.TIBBS, 0.84, 0.56, 0.35],
+	"desmond": [ReachHelping.DESMOND, 0.78, 0.66, -0.3],
+	"mr_pellow": [CypressHelping.PELLOW, 0.74, 0.7, 0.35],
+	"mrs_joist": [CypressHelping.JOIST, 0.76, 0.68, -0.3],
+	"inspector_grice": [SluiceHelping.GRICE, 0.76, 0.7, 0.3],
+	"miss_treadle": [SluiceHelping.TREADLE, 0.8, 0.64, -0.3],
+	"mr_bundle": [MarketHelping.BUNDLE, 0.78, 0.66, 0.35],
+	"ern": [MarketHelping.ERN, 0.78, 0.66, 0.35],
+	"stan": [MarketHelping.STAN, 0.76, 0.66, -0.35],
+	"mrs_tidewell": [SunkenHelping.TIDEWELL, 0.78, 0.7, -0.3],
+	"bartle": [SunkenHelping.BARTLE, 0.78, 0.7, 0.3],
 	"smallest_mudge": [{"creature": "tadpole"}, 0.6, 1.1, 0.3],
 }
 
@@ -73,6 +84,8 @@ func _ready() -> void:
 		body.rotation.y = f[3]
 		add_child(body)
 		DivideFolk.dress(body, f[0])
+		if id == "desmond":
+			ReachHelping._paint_gold(body)
 		if id.ends_with("_swirl"):
 			body.show_swirl(true)
 			for i in 4:

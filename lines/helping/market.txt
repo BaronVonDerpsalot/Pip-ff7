@@ -1,0 +1,99 @@
+# People in trouble at the Floating Market (THE-495, docs/recipes/in-trouble.md; scripts/towns/market_helping.gd). Side quests and nothing else. Haggling by insult is
+# the market's own story, and nobody here mentions it.
+# mk_<who>_shouts: what they call out as Pip comes near.   mk_<who>_ok, _ok_1, _ok_2: what they say once he has helped.
+
+# --- Mr Bundle, a donkey in a barrel, who has sold everything ---
+
+== mk_bundle_shouts
+Mr Bundle: Everything must go! Oh. It's gone.
+Mr Bundle: Has anybody got anything I can sell?
+Mr Bundle: The barrel's NOT for sale! Well. How much?
+
+== mk_bundle
+Pip [surprised]: You're wearing a BARREL!
+Mr Bundle: I've got a shop. Well, I had a shop. I'm very good at selling things, you see.
+Mr Bundle: I sold all the hats. Then I sold the shelf. Then a lady asked how much for the boat.
+Firefly: You sold her your shop?
+Mr Bundle: She drove a hard bargain. I had to throw in my trousers.
+Pip [worried]: So what have you got left?
+Mr Bundle: Nothing! I could start again, if I only had something to sell. Anything would do. A nice shell.
+Pip [happy]: We'll find you one!
+
+== mk_bundle_again
+Mr Bundle: There are shells by the water, just behind here. Any one will do. I could sell anything.
+
+== mk_shell_found
+(It's a shell. It's got a wiggly bit.)
+Pip [happy]: It's the best one in the WORLD.
+
+== mk_bundle_shell
+Pip [happy]: I found you a shell!
+(Mr Bundle puts it on the edge of his barrel. He stands up very straight.)
+Mr Bundle: Lovely shells! Only one left! Look at the wiggle on that!
+Pip [surprised]: I've ALWAYS wanted one of those!
+Mr Bundle: One pebble to you, sir.
+(Pip gives him a pebble. Mr Bundle gives Pip the shell.)
+Firefly: Pip. That was your shell.
+Pip [happy]: It is NOW!
+
+== mk_bundle_change
+Mr Bundle: And here's your change, sir.
+Firefly: He only gave you one pebble. That's a whole handful.
+Mr Bundle: I'm good at SELLING. I never said I was good at sums.
+
+== mk_bundle_ok
+Mr Bundle: I'm nearly back on my feet. I've got a plank now. I'm only selling half of it.
+
+== mk_bundle_ok_1
+Mr Bundle: Somebody bought the barrel this morning. I'm hiring it back.
+
+== mk_bundle_ok_2
+Mr Bundle: People keep asking if I've got any more shells. I tell them about yours.
+
+# --- Ern and Stan, two badgers, and a sofa ---
+
+== mk_ern_shouts
+Ern: This way, Stan! THIS way!
+Ern: Will somebody please tell him which way it goes?
+Ern: Mind your backs! Sofa coming through! Or going!
+
+== mk_sofa
+Ern: You'll do. Tell Stan it goes that way.
+Stan: Tell Ern it goes THAT way.
+(They both nod. They don't nod the same way.)
+Pip: Who's it for?
+Ern: The lady at that end of the bridge.
+Stan: The lady at THAT end of the bridge.
+Firefly: How far have you got?
+Ern: We picked it up here, straight after breakfast.
+Stan: My arms have gone. I need a sit down.
+Ern: So do I. But where?
+(They both look up and down the bridge for somewhere to sit.)
+
+== mk_sofa_again
+Ern: If only there was somewhere to sit.
+
+== mk_sofa_sit
+Pip: You could sit on THAT.
+(Nobody says anything for a while.)
+(They put the sofa down.)
+
+== mk_sofa_sat
+Stan: It's a good sofa, this.
+Ern: It is a good sofa.
+(A boat goes by. They all watch it.)
+Ern: Shall we leave it here, then?
+Stan: I'm not carrying it.
+
+== mk_sofa_ok
+Ern: Both ladies came to see where their sofa was.
+Stan: They had a sit on it. They say it goes here.
+
+== mk_sofa_ok_1
+Stan: We've got a wardrobe to do tomorrow.
+Ern: You can't sit on a wardrobe.
+Stan: You can sit IN one.
+
+== mk_sofa_ok_2
+Ern: You can see all the boats from here.
+Stan: I never noticed the boats before. I was always looking at Ern.

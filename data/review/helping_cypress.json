@@ -1,0 +1,44 @@
+{
+	"no": 415,
+	"who": "me",
+	"stop": "cypress",
+	"title": "Two people in trouble in Cypress Banks",
+	"hint": "a toad near the butterfly tree who daren't move, and a house on the top road with no door",
+	"look": [
+		"Help the toad. Then fart before you get to the tree, and see what happens.",
+		"Was Mrs Joist's house obvious enough, and funny?"
+	],
+	"card": "THE-495",
+	"added": "2027-01-02",
+	"order": 4,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "cypress",
+		"at": [
+			210,
+			212
+		],
+		"heading": 2.4,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

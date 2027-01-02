@@ -1,0 +1,92 @@
+# People in trouble in Croaksworth's Reach (THE-495, docs/recipes/in-trouble.md; scripts/towns/reach_helping.gd). They are side quests and nothing else: no story
+# knows about them, and nothing waits on them.
+# rh_<who>_shouts: what they call out as Pip comes near.   rh_<who>_ok, _ok_1, _ok_2: what they say once he has helped.
+
+# --- Tibbs, a frog footman, holding a silver tray with a lid on it ---
+
+== rh_tibbs_shouts
+Tibbs: I say! Is somebody there? I can't turn round!
+Tibbs: I'm holding something! I've been holding it for AGES!
+Tibbs: Mind the tray, please! It's silver!
+
+== rh_tibbs
+Pip [happy]: Hoiiiiiii! What's under the lid?
+Tibbs: I couldn't say. Lady Marchpane said, "Hold this, Tibbs, I'll only be a minute."
+Firefly: When was that?
+Tibbs: It was snowing.
+Pip [worried]: Why don't you put it down?
+Tibbs: Nobody's told me to put it down.
+Firefly: Haven't you even looked under the lid?
+Tibbs: A footman never looks. And I've got my hands full.
+Pip [happy]: I haven't!
+
+== rh_tibbs_lid
+(Pip lifts the lid.)
+Pip [surprised]: It's a GHERKIN!
+(Tibbs looks straight ahead. Firefly looks at a hedge.)
+(Now there's no gherkin.)
+Firefly: Pip!
+Pip: It was only little.
+Tibbs: There's nothing on the tray.
+Firefly: I'm so sorry. He does that.
+Tibbs: Then I'm not holding anything.
+(He puts the tray down. His arms stay where they were.)
+Tibbs: They'll come down in a day or two. Would you take the lid, sir? I never want to see it again.
+
+== rh_tibbs_hat
+(Pip puts it on his head.)
+Pip [happy]: I'm DINNER!
+
+== rh_tibbs_ok
+Tibbs: My arms are still up. I don't mind. A bird sat on them this morning.
+
+== rh_tibbs_ok_1
+Tibbs: Lady Marchpane came by. She said, "Hold this, Tibbs." I said I was busy.
+
+== rh_tibbs_ok_2
+Tibbs: I've got the whole afternoon off. I thought I might stand over there for a bit.
+
+# --- Desmond, a frog painted gold, standing in for a statue on the Causeway ---
+
+== rh_desmond_shouts
+Desmond: Psst! Don't look round! I'm a statue!
+Desmond: Nothing to see here! Only statues!
+Desmond: Actually, could you stop? I need a hand.
+
+== rh_desmond
+Pip [surprised]: That statue TALKED!
+Desmond: No, it didn't.
+Firefly: It's blinking, Pip.
+Desmond: All right. I leaned on the real one. I only wanted a rest, and his head came off.
+(Next to him there's a golden frog with no head.)
+Desmond: It rolled off the side and into the mud. So I painted myself gold, and I've been doing his job.
+Pip: What's his job?
+Desmond: Spitting. Every time somebody goes by. I've been at it since Monday, and I'm very dry.
+Pip [happy]: We'll find his head!
+
+== rh_desmond_again
+Desmond: It's down in the mud, on that side. You can walk on it when the sea's out. It's gold, and it looks very pleased with itself.
+
+== rh_head_found
+(It's a golden head. It looks very pleased with itself.)
+Pip [happy]: Hoiiiiiii!
+(The head doesn't say anything.)
+Pip: He's shy.
+
+== rh_desmond_head
+(Pip puts the head back on the golden frog.)
+Firefly: Pip, it's on backwards.
+Desmond: Leave it. Nobody looks at the statues here. I've been one since Monday, and not one person's noticed.
+Pip: I noticed.
+Desmond: You did, didn't you?
+(He gets a bow tie out of his pocket. It's gold as well.)
+Desmond: Here. It came out better than the rest of me.
+
+== rh_desmond_ok
+Desmond: The paint won't come off. I had a bath last night, and now I've got a gold bath.
+
+== rh_desmond_ok_1
+Desmond: I still want to spit when people go by. I'm trying to cut down.
+
+== rh_desmond_ok_2
+Desmond: I say good morning to all the statues now. You never know who's in there.

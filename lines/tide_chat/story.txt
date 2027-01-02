@@ -350,3 +350,57 @@ when: town:quay:bat_down
 Pip: Now there's a spare me.
 Firefly: She's a bat, and you're you.
 Pip: If somebody shouts "Pip", I'll let her go first.
+
+== tev_tibbs
+when: town:reach:lifted
+Firefly: That was somebody's gherkin, you know.
+Pip: It was under a LID. That means it's a present.
+
+== tev_desmond
+when: town:reach:mended
+Pip: The gold frog can only see the sea now.
+Firefly: You could have turned his head round.
+Pip: He looked HAPPY!
+
+== tev_butterfly
+when: town:cypress:home
+Pip: Do you think that butterfly remembers me?
+Firefly: You were its whole world, for about five minutes.
+Pip: I was somebody's TREE!
+
+== tev_joist
+when: town:cypress:flat
+Pip: A house fell on me and I didn't even feel it.
+Firefly: You were standing where the window was.
+Pip: I'm really good at windows.
+
+== tev_grice
+when: town:sluice:stopped
+Pip: I want a go in a bucket.
+Firefly: He couldn't get OUT of the bucket, Pip.
+Pip: That's the best bit!
+
+== tev_goose
+when: town:sluice:goose_out
+Firefly: That goose will be back in a pipe by morning.
+Pip: What if the pipe's its house?
+Firefly: Then it's got a very good front door now.
+
+== tev_sofa
+when: town:market:sat
+Pip: Do you think they're still on the sofa?
+Firefly: I hope so.
+Pip: I hope so too.
+
+== tev_door
+when: town:sunken:told
+Pip: If the sea came in our house, would we go and live upstairs?
+Firefly: We haven't got an upstairs.
+Pip: We'd better get one.
+
+== tev_lamp
+when: town:sunken:up
+Pip: What was it like in the lamp?
+Firefly: Damp. He said thank you the whole way up.
+Pip: Would you do it again?
+Firefly: I'd do it every night, if he asked.

@@ -28,6 +28,15 @@ marks and check. What is kept is in the quest's `KEPT`. Their words are at the e
 two for the next district. Check: `-- --check=helping` on `strand.tscn` or `quay.tscn`. Pictures of every scene: `scratch/helping/strand.tscn`
 and `quay.tscn`, `-- --out=<dir> --only=<who>`. What Pip is given to wear is made by script in `scripts/pip_made.gd`.
 
+## Two in each of the five dressed districts (THE-495)
+A district with looks but no story yet still has a few people: `scripts/towns/<district>_helping.gd` (`extends HelpingQuest`), returned by the
+district's `_helping()`, with the spots they need kept clear in `_helping_spots()`. Their words are in `lines/helping/<district>.txt`, not in
+`lines/<district>.txt`, because that file is how `district.py` knows a story is written. Nothing in them may touch the story.
+- Copy `market_helping.gd` for a fetch, `cypress_helping.gd` for a fart, `sunken_helping.gd` for leading somebody out.
+- Where may they stand? `scratch/helping/spots.tscn -- --town=<id> --at=x,z` draws the ground round a place (`--heights`, `--low`, and `--flat` lists level places by a path).
+- Pictures of every line: `scratch/helping/people.tscn -- --who=<id> --out=<dir>` (`--skip=12` for the later ones). Their faces: `tools/portraits/divide_folk.gd`.
+- When the district's story comes, its own quest and folk take over and these move in as children, as on the Strand.
+
 ## A town's quests
 - `town:<town>:<key>` in a step looks at what the town keeps (`GameState.towns`) or a talk heard there; `a+b` wants both, `a/b` either.
 - `later: hidden` keeps the steps he hasn't reached off the page.
@@ -41,4 +50,7 @@ and `quay.tscn`, `-- --out=<dir> --only=<who>`. What Pip is given to wear is mad
 - **Nobody can be talked to before they have been drawn** (2027-01-02): `near` wants a visible body, so a check puts `cam` by them and waits a few frames.
 - **`frame_two` can pick a bad side for somebody in, under or against a thing** (2027-01-02): set `folk.view` in the talk and put Pip where the picture wants him.
 - **The handkerchief covers whatever else is in their hands** (2027-01-02): `waves = false` for somebody who holds a thing, and for a creature with no skeleton (the goose).
+- **Look at a spot before building on it** (2027-01-02): one house stood in a pond and one man in a square with no way down. `spots.tscn` shows both in 20 seconds.
+- **A thing on somebody's nose has to follow their head** (2027-01-02): idle clips look about. `cypress_helping.gd` `_nose()` works from the head bone.
+- **Two people made from the same body read as one person** (2027-01-02): grep the creature's name in `scripts/towns/` first, and look at the portrait (the hedgehog is Posy).
 - **Several town checks can run at once** (2026-12-30): four headless ones side by side take about 40 s. Pictures want the machine to themselves.

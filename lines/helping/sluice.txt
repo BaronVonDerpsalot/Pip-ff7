@@ -1,0 +1,92 @@
+# People in trouble at the Sluice Works (THE-495, docs/recipes/in-trouble.md; scripts/towns/sluice_helping.gd). Side quests and nothing else.
+# sl_<who>_shouts: what they call out as Pip comes near.   sl_<who>_ok, _ok_1, _ok_2: what they say once he has helped.
+
+# --- Inspector Grice, a beetle, going round and round over the roofs in a bucket ---
+
+== sl_grice_shouts
+Inspector Grice: Stop this bucket! I'm an INSPECTOR!
+Inspector Grice: You, down there! Don't go away! I'll be back round in a minute!
+Inspector Grice: Somebody pull the lever!
+
+== sl_grice
+Pip [happy]: Hoiiiiiii! You're FLYING!
+Inspector Grice: I'm INSPECTING! I got in to measure it, and it set off!
+Firefly: How long have you been up there?
+Inspector Grice: I've had two birthdays! No, one! I've been past it twice!
+Pip: How do we stop it?
+Inspector Grice: There's a lever! By the Winch Hall, with a red handle!
+
+== sl_grice_again
+Inspector Grice: The LEVER! By the Winch Hall! It's got a red handle!
+
+== sl_lever_fast
+(Pip pulls the lever one way. It goes clunk.)
+Inspector Grice: NOT THAT WAAAAAAAAY!
+Pip [happy]: He's going really WELL now!
+
+== sl_lever_stop
+(Pip pulls the lever the other way. All the buckets stop.)
+(Inspector Grice doesn't, for a bit.)
+Firefly: You can climb down now!
+
+== sl_grice_down
+(Inspector Grice climbs down. He walks round in a small circle.)
+Inspector Grice: Thank you. I'll be able to do straight lines soon.
+Firefly: So is it safe?
+Inspector Grice: Is what safe?
+Firefly: The bucket. You were inspecting it.
+(Inspector Grice looks in his notebook. It says "bucket", and then there's a long wobbly line.)
+Inspector Grice: It's a very good bucket. You'd better have my hat, in case one ever comes down.
+
+== sl_grice_ok
+Inspector Grice: I'm inspecting the ground today. It's excellent. It doesn't go anywhere.
+
+== sl_grice_ok_1
+Inspector Grice: I gave the bucket full marks. I was too dizzy to write anything else.
+
+== sl_grice_ok_2
+Inspector Grice: You could see everybody's roofs from up there. I do miss it, just before dinner.
+
+# --- Miss Treadle, a newt who looks after the steam organ, and a goose ---
+
+== sl_treadle_shouts
+Miss Treadle: Who HONKED?
+Miss Treadle: It's an organ! It isn't supposed to honk!
+Miss Treadle: There it goes again!
+
+== sl_treadle
+Miss Treadle: I look after the organ. Every pipe plays its own note. Listen.
+(Toot. Toot. Toot. HONK.)
+Pip [happy]: I like THAT one!
+(There's a goose in the pipe. Only the back half is showing.)
+Firefly: How did a goose get in there?
+Miss Treadle: Head first.
+Firefly: Can't you pull it out?
+Miss Treadle: I've tried. It wants a good blast from underneath, and the steam isn't strong enough.
+(Pip looks at Firefly. Firefly sighs.)
+
+== sl_treadle_again
+Miss Treadle: It wants one good blast, right up the bottom of the pipe.
+
+== sl_goose_out
+(The pipe rumbles. The rumble goes all the way up.)
+(HOOOOOOONK!)
+Pip [surprised]: It CAN fly!
+(The goose comes down again. It looks at the next pipe along.)
+Miss Treadle: Don't you dare.
+
+== sl_treadle_thanks
+Miss Treadle: That's the highest note anybody's ever had out of this organ.
+(She gives Pip a pair of ear muffs.)
+Miss Treadle: These are my spare ones. You'll want them if you're standing near that goose.
+Pip: WHAT?
+Firefly: She says they suit you.
+
+== sl_treadle_ok
+Miss Treadle: It's all back in tune. I do miss the honk, a bit.
+
+== sl_treadle_ok_1
+Miss Treadle: The goose comes to listen every evening. It stands very close.
+
+== sl_treadle_ok_2
+Miss Treadle: I've written a new tune. There's a gap in the middle, in case the goose wants to join in.

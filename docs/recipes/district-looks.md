@@ -3,6 +3,8 @@
 Tidesend's last five districts got their buildings, streets, light and spectacle first, and their people, story and quests later (THE-486, DECISIONS
 2027-01-02). This is how one is made. Once it has a story its own script takes over from the looks-only one, as `quay.gd` did.
 
+People in trouble in a district that has looks but no story: `in-trouble.md`, "Two in each of the five dressed districts".
+
 ## What one is made of
 | Part | Where |
 |---|---|

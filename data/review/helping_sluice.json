@@ -1,0 +1,44 @@
+{
+	"no": 416,
+	"who": "me",
+	"stop": "sluice",
+	"title": "Two people in trouble in the Sluice Works",
+	"hint": "somebody going round overhead in a bucket, and somebody by the steam organ",
+	"look": [
+		"Shout up to the bucket as it goes over, then stop it.",
+		"Find out what's wrong with the organ, and put it right. Did the goose make you laugh?"
+	],
+	"card": "THE-495",
+	"added": "2027-01-02",
+	"order": 4,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "sluice",
+		"at": [
+			100,
+			150
+		],
+		"heading": 3.14,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

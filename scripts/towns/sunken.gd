@@ -35,6 +35,14 @@ func _earth() -> Array[String]:
 	return ["Old Square"]
 
 
+func _helping() -> HelpingQuest:
+	return SunkenHelping.new(self)
+
+
+func _helping_spots() -> Array[Vector3]:
+	return [Vector3(SunkenHelping.DOOR.x, SunkenHelping.DOOR.y, 6.0), Vector3(SunkenHelping.STREET.x, SunkenHelping.STREET.y, 3.0), Vector3(SunkenHelping.TIDEWELL_AT.x, SunkenHelping.TIDEWELL_AT.y, 5.0), Vector3(SunkenHelping.WALL.x, SunkenHelping.WALL.y, 2.5)]
+
+
 func _keep_clear() -> Array[Vector3]:
 	return [Vector3(110, 240, 28), Vector3(118, 100, 14), Vector3(68, 190, 10)]
 

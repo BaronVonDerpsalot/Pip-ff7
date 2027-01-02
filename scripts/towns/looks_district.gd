@@ -1,8 +1,8 @@
 extends "res://scripts/towns/plain_district.gd"
-## A district of Tidesend that is dressed and has nobody in it yet (THE-486, docs/recipes/district-looks.md): its own buildings, its own colours, things
-## to look at and a night of its own. No people, no words and nothing to do: those come with its story, and its script then takes over from this one.
+## A district of Tidesend that is dressed and has no story yet (THE-486, docs/recipes/district-looks.md): its own buildings, its own colours, things to look at and a
+## night of its own. The only people are the ones in trouble (`_helping`, THE-495): the rest come with its story, and its script then takes over from this one.
 ## A district is a small script that extends this (reach.gd): what it is made of, where its things stand, and what is worth seeing there.
-##   godot --headless --fixed-fps 60 --path . res://scenes/grey/reach.tscn -- --check       as a plain one's
+##   godot --headless --fixed-fps 60 --path . res://scenes/grey/reach.tscn -- --check       as a plain one's, and =helping
 
 ## How much night there is at each of TownDusk.LOOKS.
 const GLOOM := {"day": 0.0, "dusk": 0.55, "night": 1.0}
@@ -10,6 +10,9 @@ const GLOOM := {"day": 0.0, "dusk": 0.55, "night": 1.0}
 var night := 0.0                     ## 0 by day to 1 at night: what every light here goes by
 var lights: TownLights               ## its lamps, and the glow round them
 var shows: Array[Node3D] = []        ## what is worth seeing: each has tick(delta)
+var folk: HelpingFolk                ## whoever is in trouble here,
+var quest: HelpingQuest              ## and what he does about it
+var guide: TownGuide
 var _lamps_at: Array[Dictionary] = []
 var _lamp_spots: Array[Dictionary] = []
 var _posts := StaticBody3D.new()     ## what is thin and can be walked into
@@ -33,8 +36,19 @@ func _keep_clear() -> Array[Vector3]:
 	return []
 
 
+## The people in trouble here: a HelpingQuest. Null for none.
+func _helping() -> HelpingQuest:
+	return null
+
+
+## Where they and their things stand: x, z and a radius, as `_keep_clear`.
+func _helping_spots() -> Array[Vector3]:
+	return []
+
+
 func _dressing_rules() -> Dictionary:
 	var keep := _keep_clear()
+	keep.append_array(_helping_spots())
 	for t in _things():
 		keep.append(Vector3(t[2].x, t[2].y, maxf(float(t[5]), 0.6) + 0.6))
 	return {"keep": keep, "swamp": false, "woods": 0.4}
@@ -113,6 +127,30 @@ func _raise() -> void:
 	await _breath()
 	lights.lit(_lamps_at)
 	add_child(lights)
+	await _settle_in()
+
+
+func _settle_in() -> void:
+	var helping := _helping()
+	if helping == null:
+		return
+	await _breath()
+	firefly.queue_free()   # his folk bring her
+	firefly = null
+	var people := HelpingFolk.new(self, helping)
+	folk = people
+	helping.folk = people
+	add_child(people)
+	while not people.settled:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	quest = helping
+	people.played.connect(func(_id: String) -> void: quest.keep())
+	add_child(helping)
+	await _breath()
+	guide = TownGuide.new(self, people, helping)
+	add_child(guide)
 
 
 ## Puts up what this district has to show (`_show`), and its lamps (`_lamp`).
@@ -208,8 +246,102 @@ func _stood(_node: Node3D, _thing: Array) -> void:
 	pass
 
 
+# --- Its people, and what Talk does ------------------------------------------------------------------------------------------------------
+
+func _people() -> TownFolk:
+	return folk
+
+
+func _near() -> String:
+	if quest == null:
+		return super()
+	if quest.near(pip.position) != "":
+		return "quest"
+	if not folk.near(pip.position, true).is_empty():
+		return "folk"
+	return "" if quest.busy or quest.holds_the_tide() else super()
+
+
+func _offer(near: String) -> String:
+	if near == "quest":
+		return quest.offer(quest.near(pip.position))
+	return {"folk": "talk", "": ""}[near] if near in ["folk", ""] else super(near)
+
+
+func _use() -> void:
+	match _near():
+		"quest": quest.use(quest.near(pip.position))
+		"folk": folk.talk(folk.near(pip.position, true))
+		"": pass
+		_: super()
+
+
+func _hint_words() -> String:
+	if quest == null or _near() not in ["quest", "folk", ""]:
+		return super()
+	var what := _offer(_near())
+	return _called() + ("    ·    Talk: " + what if what != "" else "") + "    ·    Fart"
+
+
+func at_ease() -> bool:
+	return super() and (quest == null or not folk.talking and not folk._farting and not quest.busy)
+
+
+func step(dir: Vector2, delta: float) -> void:
+	super(folk.round_them(dir, pip.position) if folk != null else dir, delta)
+
+
+func _physics_process(delta: float) -> void:
+	if quest == null or held:
+		super(delta)
+		return
+	if folk.talking or folk._farting:
+		if folk.talking and not folk.walking_him and _gait != "pip_idle":
+			_gait = "pip_idle"
+			_anim.speed_scale = 1.0
+			_anim.play("pip_idle")
+		_tide_tick(delta)
+		return
+	super(delta)
+	if _auto or held:
+		return
+	if Input.is_action_just_pressed("fart"):
+		await folk.let_fart()
+		if is_inside_tree() and not folk.talking:
+			quest.farted()
+	else:
+		quest.watch(delta)
+
+
+func wake(from: Dictionary) -> void:
+	super(from)
+	if folk != null:
+		folk.firefly.visible = true
+		folk.firefly.jump_to(pip.look.global_position + Vector3(0.7, 1.6, 0.4))
+
+
+func fall_asleep() -> void:
+	if quest != null:
+		quest.keep()
+		folk.firefly.visible = false
+	super()
+
+
+func _check(only := "") -> void:
+	if quest != null and (only == "" or only.split(",").has("helping")):
+		await _settle()
+		folk.quick = true
+		folk.hurry()
+		await quest.check(_ok)
+	await super(only)
+
+
 func _process(delta: float) -> void:
 	super(delta)
+	if quest != null:
+		folk.tick(delta, cam, pip.position)
+		if folk.talking:
+			_hint.text = ""
 	var dusk := TownDusk.found(self)
 	night = move_toward(night, GLOOM[dusk.look if dusk != null else "day"], delta * 0.14)
 	if lights != null and not asleep:

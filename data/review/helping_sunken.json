@@ -1,0 +1,44 @@
+{
+	"no": 418,
+	"who": "me",
+	"stop": "sunken",
+	"title": "Two people in trouble in the Sunken Quarter",
+	"hint": "a snail at the top of the steps who used to live down there, and a diver on the Long Street at low tide",
+	"look": [
+		"Look in at number nine for her, then go back and tell her. Is it sad in the right way?",
+		"Lead Bartle up to the sea wall. Is the walk too long, or nice?"
+	],
+	"card": "THE-495",
+	"added": "2027-01-02",
+	"order": 4,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "sunken",
+		"at": [
+			228,
+			40
+		],
+		"heading": 0.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}
