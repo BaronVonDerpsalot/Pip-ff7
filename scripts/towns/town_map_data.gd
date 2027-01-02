@@ -83,6 +83,73 @@ func _guide() -> TownGuide:
 	return town.get("guide") as TownGuide if is_instance_valid(town) else null
 
 
+const NAMED := 14.0          ## metres from a named place at which he has been there
+
+
+func visit(p: Vector2) -> void:
+	MapFinds.walk(_finds(), p)
+
+
+func finds() -> Array[Vector2]:
+	return MapFinds.left(_finds(), quest_markers())
+
+
+## Everything worth a "?", in this district's metres: every district's named places and stalls (TownWaypoint's list), the things to
+## wear on the Strand road (and its chest, until it is opened), the wonders in the wild, and anybody in trouble in a district that stands. Those last
+## have no `r`: they go when they are helped, not when he passes.
+func _finds() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not is_instance_valid(town):
+		return out
+	var here := String(districts[0]["short"])
+	var home := WildGround.corner(here)
+	if home == Vector2.INF:
+		return out
+	var offset := func(id: String) -> Vector2:
+		return Vector2.ZERO if id == here else WildGround.corner(id) - home
+	var shut := func(id: String) -> bool:
+		return WildGround.corner(id) == Vector2.INF or Release.first_play() and not Release.FIRST_PLAY_OPEN.has(id)
+	var road_rules := preload("res://scripts/towns/strand_road.gd")
+	for place: Dictionary in TownWaypoint.places(here):
+		var id := String(place["district"])
+		if shut.call(id):
+			continue
+		var entry := {"key": "%s_%s" % [id, place["name"]], "pos": Vector2(place["at"][0], place["at"][1]) + offset.call(id), "r": NAMED}
+		if id == "strand_road":   # what is worth the walk is the chest: it stays until he has opened it
+			if GameState.get_flag(road_rules.CHEST_FLAG):
+				continue
+			entry.erase("r")
+		out.append(entry)
+	if not shut.call("strand_road"):
+		var road: Vector2 = offset.call("strand_road")
+		for find: Array in road_rules.FINDS:
+			if not GameState.has_item(find[0]):
+				out.append({"key": "wear_%s" % find[0], "pos": (find[1] as Vector2) + road})
+	if not shut.call("wild"):
+		var wild: Vector2 = offset.call("wild")
+		var crag: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Giant.FOLDER + "crag.json"))
+		out.append({"key": "wild_giant", "pos": Vector2(crag["at"][0], crag["at"][1]) - WildGround.corner("wild") + wild, "r": Giant.CLOSE})
+		if not GameState.has_item("jar_lamp"):   # the Swamp Wood is done when he has its prize
+			out.append({"key": "wild_wood", "pos": Rect2(SwampWood.BOUNDS).get_center() + wild})
+	var stood := {here: town}
+	var whole := town.get_parent()
+	if whole != null and whole.get("others") is Dictionary:
+		stood.merge(whole.get("others") as Dictionary)
+		if whole.get("here") != null:
+			stood[String(whole.get("here_id"))] = whole.get("here")
+	for id: String in stood:
+		var folk := (stood[id] as Node).get("folk") as TownFolk
+		if folk == null or folk.trouble == null or shut.call(id):
+			continue
+		for who: Dictionary in folk.trouble.people:
+			var n := folk.who(who["id"])
+			if n.is_empty() or who["helped"].call():
+				continue
+			var at: Vector3 = (n["body"] as Node3D).position
+			out.append({"key": "trouble_%s" % who["id"], "pos": Vector2(at.x, at.z) + offset.call(id)})
+	return out
+
+
 ## The same as a texture, made the first time it is drawn.
 func picture() -> Texture2D:
 	if _picture == null:

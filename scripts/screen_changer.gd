@@ -81,14 +81,15 @@ func _process(_delta: float) -> void:
 	_sticks_down = down
 
 
-## Select (View) on the pad opens the debug menu too, or brings it back if it was slid out. It looks at the raw event
+## Select (View) on the pad opens the debug menu too, or brings it back if it was slid out, except where there is a map: there
+## Select is the map's (world_map_hud.gd), and the debug menu is on L3 + R3. It looks at the raw event
 ## first because Pip's own handler would otherwise open Options on it (Options is in the debug menu and in Start's menu).
 func _input(event: InputEvent) -> void:
 	var pad := event as InputEventJoypadButton
 	if pad == null or not pad.pressed or event.is_echo() or pad.button_index != DebugMenu.OPEN_BUTTON:
 		return
 	if DebugMenu.shown() and not busy and not DebugMenu.is_showing() and not OptionsMenu.is_open() \
-			and not PauseMenu.is_open:
+			and not PauseMenu.is_open and get_tree().get_first_node_in_group(WorldMapHud.GROUP) == null:
 		get_viewport().set_input_as_handled()
 		DebugMenu.open(get_tree())
 

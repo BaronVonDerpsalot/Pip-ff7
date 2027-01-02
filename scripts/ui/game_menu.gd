@@ -12,8 +12,8 @@ extends CanvasLayer
 ## - Status: Pip's sheet;
 ## - Quests: the quest log (QuestLogPanel);
 ## - Map: the full map (WorldMapPanel), dim where there is none (painted screens);
-## In the 3D world (a scene with `save_spot`) Tab, Esc and the pad's View open it, Start opens the map and Start again
-## comes here; Save works anywhere there, because no save toad stands in the 3D districts.
+## In the 3D world (a scene with `save_spot`) Tab, Esc and the pad's Start open it, and the pad's Select (View) opens the
+## map (world_map_hud.gd); Save works anywhere there, because no save toad stands in the 3D districts.
 ## - Save: only beside a save point (a node in the group "save_point", the save toad), as in FF7; it opens
 ##   the save slots (SaveMenu). Away from one it says so;
 ## - Camera: photo mode (PhotoMode); Album: the photos Pip has taken (AlbumPanel); Stats: what he has really

@@ -50,10 +50,12 @@ func _process(delta: float) -> void:
 		_hush()
 		_follow(false)
 		_turn_map(delta)
+		(data as TownMapData).visit(Vector2(_pip.position.x, _pip.position.z))
 		_tick -= delta
 		if _tick <= 0.0:
 			_tick = 0.35
 			view.markers = data.quest_markers()
+			view.finds = data.finds()
 			var way := town.get("way") as TownTrail
 			view.trail = way.trail
 			(data as TownMapData).ferry_leg = way.ferry_leg()

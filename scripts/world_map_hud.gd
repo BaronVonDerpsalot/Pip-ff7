@@ -2,8 +2,8 @@ class_name WorldMapHud
 extends CanvasLayer
 ## The corner minimap and the way into the full map (THE-233). Added by the 3D district builder (district_3d.gd) once
 ## it has Pip and the layout. The minimap follows Pip, north up (or turning with him, an option), and fills in as districts are found; a banner says
-## when one is. O opens the full map (WorldMapPanel), the pad's Start does too; comma cycles the minimap: near, far,
-## off. Keys are keyboard-only debug actions like the quest log's (LookTrial.add_key), the pad has the Start button.
+## when one is. O opens the full map (WorldMapPanel), the pad's Select (View) does too; comma cycles the minimap: near, far,
+## off. Keys are keyboard-only debug actions like the quest log's (LookTrial.add_key), the pad has the Select button.
 
 const MAP_KEY := &"debug_map"
 const MINI_KEY := &"debug_minimap"
@@ -94,7 +94,9 @@ func _process(delta: float) -> void:
 		if found != "":
 			_announce("Map: %s" % String(data.district(found).get("name", "")), not _first)
 		_first = false
+		data.visit(_here())
 		view.markers = data.quest_markers()
+		view.finds = data.finds()
 		for m: Dictionary in view.markers:   # somebody running to where the quest goes next: point at them
 			var on_way := turns.on_the_way(String(m["target"]))
 			if on_way != Vector2.INF:
@@ -152,11 +154,16 @@ func _announce(text: String, show := true) -> void:
 	_banner_t = 3.2
 
 
+## The pad's Select (View) button: the map's own. Start is left to the pause menu.
+static func is_select(event: InputEvent) -> bool:
+	var pad := event as InputEventJoypadButton
+	return pad != null and pad.pressed and pad.button_index == JOY_BUTTON_BACK
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo() or data == null or MinigameLink.active():
 		return
-	var pad_start := event is InputEventJoypadButton and event.is_action_pressed("menu")
-	if event.is_action_pressed(MAP_KEY) or pad_start:
+	if event.is_action_pressed(MAP_KEY) or is_select(event):
 		# not during a swirl into a fight: closing the map would unpause the town under it
 		if WorldMapPanel.current == null and not get_tree().paused and not DialogueBox.is_open(get_tree()) and not ScreenChanger.busy:
 			get_viewport().set_input_as_handled()
