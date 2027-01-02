@@ -308,9 +308,17 @@ func _plant(kind: String, p: Vector2, big := 1.0) -> void:
 	var s := _rng.randf_range(about[2], about[3]) * big
 	if not _plants.has(kind):
 		_plants[kind] = [] as Array[Transform3D]
-	(_plants[kind] as Array[Transform3D]).append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(s, s * _rng.randf_range(0.85, 1.15), s)), Vector3(p.x, _low(p, 0.4 * s), p.y)))
+	var stood := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(s, s * _rng.randf_range(0.85, 1.15), s)), Vector3(p.x, _low(p, 0.4 * s), p.y))
+	if _in_a_pool(p, 0.5 * s):
+		return
+	(_plants[kind] as Array[Transform3D]).append(stood)
 	if kind in ["bush", "bush_2", "gorse"]:
 		_shrubs[Vector2i((p * 0.5).round())] = true
+
+
+## In a nebula pool. Asked last, once every number has been drawn: asked any sooner, a pool added to a map would move every rock after it.
+func _in_a_pool(p: Vector2, r: float) -> bool:
+	return ground.nebula_at(p) > -0.1 - r
 
 
 ## The lowest ground `r` round a place, so that nothing hangs in the air on a slope.
@@ -329,8 +337,11 @@ func _gravel_stones() -> void:
 			var small := _rng.randf_range(0.035, 0.11)
 			if ground.gravel_at(p) < 0.1 or ground.lane_at(p) > -0.1 or ground.space_at(p) >= 0 or ground.house_at(p) >= 0 or ground.water_at(p) > 0.5 or _foot(p) == INF:
 				continue
-			_pebbles.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(small * 1.3, small * _rng.randf_range(0.6, 1.0), small)), Vector3(p.x, ground.height(p), p.y)))
-			_pebble_more.append([Color(), TownRock.COLOURS[_rng.randi() % TownRock.COLOURS.size()].lightened(_rng.randf_range(0.35, 0.6))])
+			var lies := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(small * 1.3, small * _rng.randf_range(0.6, 1.0), small)), Vector3(p.x, ground.height(p), p.y))
+			var own := TownRock.COLOURS[_rng.randi() % TownRock.COLOURS.size()].lightened(_rng.randf_range(0.35, 0.6))
+			if not _in_a_pool(p, small):
+				_pebbles.append(lies)
+				_pebble_more.append([Color(), own])
 		if _rng.randf() < 0.7:
 			_litter(Vector2(b.x, b.y), b.z * 0.5, _rng.randi_range(1, 4), b.z * 0.6)
 
@@ -339,11 +350,12 @@ func _gravel_stones() -> void:
 
 ## A faceted stone `r` metres round and `tall` high, tipped a little towards `lean`. It goes into its square's mesh.
 func _rock(p: Vector2, r: float, tall: float, lean: Vector2) -> void:
-	placed["rocks"] = int(placed.get("rocks", 0)) + 1
+	var left_out := _in_a_pool(p, r)
+	placed["rocks"] = int(placed.get("rocks", 0)) + (0 if left_out else 1)
 	var key := Vector2i((p / CELL).floor())
-	if not _cells.has(key):
+	if not _cells.has(key) and not left_out:
 		_cells[key] = Lump.new()
-	var lump: Lump = _cells[key]
+	var lump: Lump = Lump.new() if left_out else _cells[key]
 	var big := r > 0.38
 	var sides := 8 if r > 1.0 else 7 if big else 5
 	var rings := BIG if big else SMALL
@@ -381,7 +393,7 @@ func _rock(p: Vector2, r: float, tall: float, lean: Vector2) -> void:
 			else:
 				_facet(lump, at, first, a, b, a + sides, mid, own, j)
 				_facet(lump, at, first, b, b + sides, a + sides, mid, own, j)
-	if tall > TALL:
+	if tall > TALL and not left_out:
 		var hull := CollisionShape3D.new()
 		hull.shape = ConvexPolygonShape3D.new()
 		(hull.shape as ConvexPolygonShape3D).points = at

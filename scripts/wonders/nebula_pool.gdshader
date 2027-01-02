@@ -7,6 +7,7 @@ render_mode unshaded, cull_back, depth_draw_never;
 uniform sampler2D clouds : filter_linear_mipmap, repeat_enable;   // ground_paint_base.png
 uniform vec3 sun_way = vec3(-0.5, 0.55, 0.6);
 uniform float glitter = 1.0;         // how bright the shards are; 0 takes them off
+uniform float keep = 1.0;            // the share of the shards still there: fewer the faster the picture moves (NebulaPool)
 uniform vec4 rings[8];               // where he has just stepped: x, z, seconds ago, how hard
 varying vec3 world;
 
@@ -24,7 +25,8 @@ float facet(vec2 p, vec3 look) {
 	float turn = a * 6.283;
 	float swing = sin(dot(look.xz, vec2(cos(turn), sin(turn))) * 3.2 + look.y * 4.0 * a + TIME * (0.35 + 0.4 * fract(a * 7.0)) + a * 400.0);
 	vec2 rim = min(f, 1.0 - f);
-	return smoothstep(0.95, 1.0, swing) * smoothstep(0.02, 0.10, min(min(rim.x, rim.y), abs(cut) * 0.7));
+	float stays = smoothstep(0.0, 0.12, keep * 1.12 - fract(a * 53.0));
+	return stays * smoothstep(0.95, 1.0, swing) * smoothstep(0.02, 0.10, min(min(rim.x, rim.y), abs(cut) * 0.7));
 }
 
 void fragment() {
@@ -42,7 +44,7 @@ void fragment() {
 		float front = r - t * 0.9;
 		float wave = exp(-front * front * 30.0) * exp(-t * 1.3) * rings[i].w;
 		push += d / r * wave * 0.28 * sin(front * 16.0);
-		crest += wave * (0.5 + 0.5 * sin(front * 24.0));
+		crest += wave * 0.6;      // one crest to a ring: a train of them passes any spot faster than three a second
 	}
 	at += push;
 	// slow smoke, folded into itself. Worked out, not read from a picture: a picture's 256 greys show as steps in lines this thin

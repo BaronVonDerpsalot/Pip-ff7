@@ -48,6 +48,7 @@ var quest: DivideQuest                   ## set by the town
 var freeing := false                ## the fart in hand is the one that clears the hinges
 var posy: PosyCart
 var cave: DivideCave          ## Wilf and Enid (THE-437)
+var splashers: NebulaPlay     ## the children in the nebula pool (THE-462)
 var stalls := {}             ## keeper's id -> GearStall
 var turned := false                      ## the tide has turned since he came
 var flooded := false
@@ -88,7 +89,7 @@ func _ready() -> void:
 	_make_swirl()
 	bridge_moved()
 	if bool(town.get("gently")):
-		await fetch([DUKE, DUKES_MAN, DUCHESS, DUCHESSS_MAID, TANSLEY, POBBLE, TOLLIVER, DILLY, NETTLE, ORRIN, MAUDIE, PLASHETT, OAKES, PELL, CUTHBERT, TAD, DivideCave.WILF, DivideCave.ENID, PosyCart.WHO])
+		await fetch([DUKE, DUKES_MAN, DUCHESS, DUCHESSS_MAID, TANSLEY, POBBLE, TOLLIVER, DILLY, NETTLE, ORRIN, MAUDIE, PLASHETT, OAKES, PELL, CUTHBERT, TAD, DivideCave.WILF, DivideCave.ENID, PosyCart.WHO] + NebulaPlay.CAST)
 	for part: Callable in [_greeters, _cousins, _landing, _shop, _fifteen, _far_bank, _moles]:
 		await part.call()
 	for id: String in PAYS:
@@ -110,6 +111,9 @@ func _ready() -> void:
 		while waiting():
 			(_due.pop_front() as Callable).call()
 			await town.call("_breath")
+	splashers = NebulaPlay.new(self)   # after the strangers, who would all be somebody else if anything were drawn before them
+	add_child(splashers)
+	await splashers.come_out()
 	_models.clear()
 	settled = true
 
@@ -611,6 +615,8 @@ func next_for(n: Dictionary) -> String:
 	var id: String = n["id"]
 	var over := ground.freed
 	var after := func(who_: String) -> String: return "dv_%s_after" % who_ if over else ""
+	if n.has("splasher"):
+		return next_talk(NebulaPlay.TALK)
 	if n.has("mudge"):
 		if over:
 			return next_talk("dv_mudges", "dv_mudges_after")
@@ -708,6 +714,12 @@ func _talk(n: Dictionary) -> void:
 	if id == "dv_mudges_rod":
 		if await ask(id, "Grab the hook", "Not today") and quest != null:
 			await quest.be_a_fish()
+		return
+	if n.has("splasher"):
+		if not quick:
+			splashers.look(0.4)
+		if await ask(id, "Jump in", "Not now"):
+			await splashers.join_in()
 		return
 	match n["id"]:
 		"tansley", "pobble":   # from up the road, or the other one's hat fills the picture
@@ -1297,7 +1309,7 @@ func _swirl_in(n: Dictionary) -> void:
 ## Talks that belong to the quest and its minigame (DivideQuest): just talking to people never plays them.
 const LATER: Array[String] = ["dv_dilly_susan", "dv_cuthbert_shouts", "dv_cuthbert_true_sign_again", "dv_sign_think", "dv_archduke_caught", "dv_duchess_caught", "dv_dilly_own_up", "dv_dilly_owned", "dv_nettle_fart", "dv_nettle_dry", "dv_nettle_wind", "dv_nettle_won",
 		"dv_nettle_some", "dv_nettle_lost", "dv_nettle_pays", "dv_levers", "dv_start_again", "dv_mudges_reel", "dv_mudges_swap", "dv_mudges_again", "dv_winch_empty", "dv_winch_early", "dv_winch_two", "dv_handle_unknown", "dv_archduke_full", "dv_duchess_dry", "dv_duchess_full",
-		"dv_winch_waiting", "dv_row_west", "dv_row_east", "dv_tansley_fun", "dv_pobble_fun", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_wobble", "dv_gate_wobble_again", "dv_tolliver_soup", "dv_bench", "dv_bench_again", "dv_gate_down", "dv_gate_cousins", "dv_morning_after", "dv_firefly_warm"]
+		"dv_winch_waiting", "dv_row_west", "dv_row_east", "dv_tansley_fun", "dv_pobble_fun", "dv_drain", "dv_hold_found", "dv_flood", "dv_gate_murk", "dv_gate_wobble", "dv_gate_wobble_again", "dv_tolliver_soup", "dv_bench", "dv_bench_again", "dv_gate_down", "dv_gate_cousins", "dv_morning_after", "dv_firefly_warm", "dv_splashers_out"]
 
 ## `ok`: (good, what). `reached`: every spot Pip can walk to, on a 1 m grid.
 func check(ok: Callable, reached: Dictionary) -> void:
@@ -1372,6 +1384,7 @@ func check(ok: Callable, reached: Dictionary) -> void:
 	# talk to everybody, in any order, with the tide and the gate going up and down meanwhile
 	var rng := RandomNumberGenerator.new()
 	var wrong := PackedStringArray()
+	var speakers := named.filter(func(n: Dictionary) -> bool: return not n.has("splasher") or n["id"] == "splashers")   # the children all say the same: one of them will do
 	for round_ in 6:
 		rng.seed = 356 + round_
 		heard.clear()
@@ -1395,7 +1408,7 @@ func check(ok: Callable, reached: Dictionary) -> void:
 			if k % 60 == 59:
 				ground.tide = ["low", "mid", "high"][rng.randi() % 3]
 				tide_moved()
-			var n: Dictionary = named[rng.randi() % named.size()]
+			var n: Dictionary = speakers[rng.randi() % speakers.size()]
 			var count := said.size()
 			await talk(n)
 			if said.size() == count or talking:

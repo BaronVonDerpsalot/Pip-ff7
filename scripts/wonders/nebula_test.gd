@@ -3,7 +3,7 @@ extends Node3D
 ## It stands by itself and nothing in the story leads to it. Debug menu (F1), Minigames and fights, "Nebula pool".
 ##   Talk: night or day. Run: the camera close, or as far off as in the game. Fart, held: how long the pool takes the graphics card.
 ##   godot --path . res://scenes/grey/nebula_pool.tscn -- --measure            the same, printed and kept in user://nebula_gpu.txt
-##   ... -- --film=<dir> [--time=day] [--at=pool|walk|close|feet|game] [--only=40,90] [--plain]               still frames of him going through it, for pictures
+##   ... -- --film=<dir> [--time=day] [--at=pool|walk|close|feet|game] [--only=40,90] [--plain] [--bare] [--run] [--spin] [--png]   still frames of him going through it, for pictures
 
 const SKY := preload("res://scripts/towns/tidesend_sky.gdshader")
 const PAINT := preload("res://assets/houses/tidesend/ground_paint_base.png")
@@ -345,6 +345,9 @@ func _film(dir: String) -> void:
 	_auto = true
 	_words.visible = false
 	var at := "walk"
+	var pace := WALK
+	var spin := 0.0035
+	var png := false
 	var only := PackedInt32Array()
 	for a in OS.get_cmdline_user_args():
 		if a == "--time=day":
@@ -353,6 +356,19 @@ func _film(dir: String) -> void:
 		if a == "--plain":                 # no glitter, to tell its flashing from what merely goes past
 			(_pool.material_override as ShaderMaterial).set_shader_parameter("glitter", 0.0)
 			_pool.flashes.position.y = -50.0
+		if a == "--bare":                  # the land all one grey, so that only the pool is counted
+			var grey := StandardMaterial3D.new()
+			grey.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			grey.albedo_color = Color(0.4, 0.4, 0.4)
+			for mi in get_children():
+				if mi is MeshInstance3D and (mi as MeshInstance3D).material_override == _land:
+					(mi as MeshInstance3D).material_override = grey
+		if a == "--run":
+			pace = RUN
+		if a == "--spin":                  # the camera stick held right over, the fastest the picture ever turns
+			spin = 2.2 / 30.0
+		if a == "--png":                   # for tools/flash_check.py
+			png = true
 		if a.begins_with("--at="):
 			at = a.trim_prefix("--at=")
 		if a.begins_with("--only="):       # these frames alone are kept, and the rest aren't drawn
@@ -371,8 +387,8 @@ func _film(dir: String) -> void:
 		var here := Vector2(_pip.position.x, _pip.position.z)
 		if leg < path.size() and here.distance_to(path[leg]) < 0.3:
 			leg += 1
-		_step((path[leg] - here).normalized() if leg < path.size() else Vector2.ZERO, 1.0 / 30.0, WALK)
-		_yaw += 0.0035
+		_step((path[leg] - here).normalized() if leg < path.size() else Vector2.ZERO, 1.0 / 30.0, pace)
+		_yaw += spin
 		_follow(1.0 / 30.0)
 		if at == "pool":
 			_look_from(Vector3(8.5, 1.3, 5.0), Vector3(0, 0, 0))
@@ -385,5 +401,9 @@ func _film(dir: String) -> void:
 		await get_tree().process_frame
 		if keep:
 			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_jpg("%s/%04d.jpg" % [dir, f], 0.93)
+			var shot := get_viewport().get_texture().get_image()
+			if png:
+				shot.save_png("%s/%04d.png" % [dir, f])
+			else:
+				shot.save_jpg("%s/%04d.jpg" % [dir, f], 0.93)
 	get_tree().quit()

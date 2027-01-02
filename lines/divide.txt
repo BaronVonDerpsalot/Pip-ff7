@@ -837,6 +837,33 @@ Mudge: We're going to fish off the BRIDGE!
 Another Mudge: We need a new rod!
 Smallest Mudge: We need a new fish.
 
+# --- The children in the nebula pool -----------------------------------------------------------------------------------------
+
+# In the pool by Loft Walk, splashing (THE-462, scripts/wonders/nebula_play.gd). Every one of these but the last ends on "Jump in" or "Not now".
+# Jumping in: Pip jumps, and they all copy him, one after another, with the smallest one last.
+
+== dv_splashers
+Splasher: There's a bit of sky in our puddle!
+Pip [surprised]: Is it allowed out?
+Smallest Splasher: It fell in. We're looking after it.
+Splasher: Do you want to come in? You've got to JUMP.
+
+== dv_splashers_again
+Splasher: It's you! Jump in!
+
+== dv_splashers_1
+Splasher: You do a jump, and then we all do it.
+Smallest Splasher: I go last. It's the most important one.
+
+== dv_splashers_2
+Splasher: We've jumped on the sky all day, and it isn't broken.
+Smallest Splasher: I am.
+
+== dv_splashers_out
+# Once, as he climbs out the first time, with the colours still on his feet.
+Pip [surprised]: My feet have got sky on!
+Smallest Splasher: You can keep that bit.
+
 # --- The winch house and the gate ----------------------------------------------------------------------------------------
 
 == dv_winch_empty
