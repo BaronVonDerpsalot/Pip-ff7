@@ -1,0 +1,29 @@
+{
+	"no": 393,
+	"who": "me",
+	"stop": "cypress",
+	"title": "Cypress Banks at night",
+	"hint": "toadstools light up as he goes by",
+	"look": [
+		"It opens after dark on Root Lane. Run along the edges by the toadstools.",
+		"Can you see well enough, and is it pretty?"
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 10,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "cypress",
+		"at": [
+			180,
+			97
+		],
+		"heading": 1.57,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true,
+		"light": "night"
+	},
+	"new": true
+}

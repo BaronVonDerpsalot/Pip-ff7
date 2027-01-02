@@ -95,6 +95,21 @@ CYPRESS = {
 }
 
 
+# Sluice Works: one brick or the other, a door the colour of a signal, and a roof off a machine. wall1 is always the dark brick.
+def _sluice(wall, odd, door, shutter, roof, patch, cloth):
+    return {"wall": [wall, "grey2"], "odd": ["cream", odd], "trim": "cream", "door": door, "shutter": shutter, "deck": ["brown", "grey2"],
+            "roof": roof, "patch": patch, "cloth_a": cloth, "cloth_b": "cream", "sign": "mustard"}
+
+
+SLUICE = {
+    "brick": _sluice("grey", "tan", "teal", "green", "tealtin", "mosstin", "coral"),
+    "grey": _sluice("grey", "coral", "mustard", "brown", "tin", "tealtin", "teal"),
+    "buff": _sluice("tan", "grey", "green", "green", "tin", "tealtin", "coral"),
+    "glazed": _sluice("teal", "cream", "coral", "brown", "mosstin", "tin", "mustard"),
+    "pale": _sluice("cream", "grey", "coral", "teal", "tealtin", "mosstin", "coral"),
+}
+
+
 def slots(skin, skins=None):
     """The picture row for each slot of a skin, in SLOTS' order."""
     s = {k: v if isinstance(v, list) else [v] for k, v in (skins or SKINS)[skin].items()}

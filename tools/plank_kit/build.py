@@ -27,7 +27,7 @@ except ImportError:
     bpy = None                                     # only `doors` can do without it
 from mathutils import Vector
 
-import atlas, cypress, houses, models, parts, posy, quay as quay_, reach, road, scatter, tad, waterside
+import atlas, cypress, houses, models, parts, posy, quay as quay_, reach, road, scatter, sluice, tad, waterside
 
 # the street's houses: file name -> model and settings
 STREET = {
@@ -224,7 +224,7 @@ def quay(out, only=()):
 
 
 # The districts that came after the Quay, each with a module of its own: HOUSES, PROPS, ASKED and make(). id -> (module, its colours)
-LOOKS = {"reach": (reach, parts.REACH), "cypress": (cypress, parts.CYPRESS)}
+LOOKS = {"reach": (reach, parts.REACH), "cypress": (cypress, parts.CYPRESS), "sluice": (sluice, parts.SLUICE)}
 
 
 def look(id, out, only=()):
@@ -236,7 +236,10 @@ def look(id, out, only=()):
     atlas.paint(os.path.join(out, id + "_kit_base.png"), palette=id)
     for i, (name, (model, how, wet)) in enumerate(mod.HOUSES.items()):
         if not only or name in only:
-            models_[name] = {"model": model, "water": wet, **({"asked": True} if model in mod.ASKED else {}), **export_game(mod.make(model, 700 + i, wet=wet, **how), name, out)}
+            kit = mod.make(model, 700 + i, wet=wet, **how)
+            models_[name] = {"model": model, "water": wet, **({"asked": True} if model in mod.ASKED else {}), **export_game(kit, name, out)}
+            if hasattr(kit, "smoke"):                 # the tops of its chimneys, in the game's own axes
+                models_[name]["smoke"] = [[round(x, 2), round(z, 2), round(-y, 2)] for x, y, z in kit.smoke]
         if name in getattr(mod, "BOX", {}):
             models_[name]["box"] = mod.BOX[name]
     for name, make in mod.PROPS.items():
