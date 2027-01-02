@@ -27,3 +27,5 @@ Meshy's rigger expects people. It ties tails to legs or arms, wings to arms and 
   dancing ones until the lower foot is where it is at rest. The clip probe still lists the otter and one squirrel: that is the tail.
 - **The heron has his own rig** (2026-12-24): `tools/creatures/rig_heron.py <still.glb> <out.glb>` builds it from Meshy's still model, with
   `idle` and `walk`. He now faces +Z like everybody else (he was 50 degrees off). Kit clips don't fit him; `play_clip("walk")` finds his own.
+- **Pip holding something he wears** (2027-01-02): put a `Node3D` called `Held` on the thing in `PipWear` and `PipGrip` keeps his left hand there
+  over every clip. It has to be the last modifier on the skeleton, which `PipWear` sees to, and it gives way to a `PipHoldArms` (a wheel).

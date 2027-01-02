@@ -145,9 +145,14 @@ func _heavy() -> void:
 	wood.use()
 	await _frames(150)
 	await _shot("h1_coming")
-	await _frames(300)
+	for i in 300:
+		if wood.heaving == "":
+			break
+		await _frames(1)
+	var back := t.at.distance_to(t.home)   # now: left standing there, he is soon come for again
+	await _frames(90)
 	_ok(not g["open"] and wood.heaving == "" and g["up"] <= 0.0, "alone, he is made to let go and it comes down")
-	_ok(wood.fights == fought and t.at.distance_to(t.home) < 4.0, "with no fight, and the lamp goes back where it was")
+	_ok(wood.fights == fought and back < 4.0, "with no fight, and the lamp goes back where it was")
 	await _stand(stand, t.at - stand)
 	_ok(wood.talk_offer()["id"] == "send", "facing the lamp, Talk sends her")
 	wood.use()
@@ -345,6 +350,9 @@ func _run() -> void:
 
 	# the old one
 	var o := wood.old_one
+	await _stand(SwampWood.OUT[0] + Vector2(6, 1), SwampWood.OUT[1] - SwampWood.OUT[0])
+	await _walk(SwampWood.OUT[2], 200)
+	_ok(_here().x > 400.0, "there is no way out past the old one yet: %s" % _here())
 	await _stand(_mid("old") + Vector2(2, 8), Vector2(-0.2, -1))
 	await _shot("8_old_one")
 	var hid := o.at
@@ -388,6 +396,7 @@ func _run() -> void:
 		_face(o.at - _here())
 		await _frames(1)
 	_ok(wood.fights == fights_then + 1, "so the last round is always a fight")
+	await _frames(3)
 	_ok(GameState.get_flag("wood_free") == true, "and winning it frees them all")
 	await _stand(SwampWood.PRIZE_AT + Vector2(0, 4), Vector2(0, -1))
 	await _shot("9_prize")
@@ -411,6 +420,9 @@ func _run() -> void:
 			await _shot("10_close_%d" % k)
 		cam.queue_free()
 		wild.cam.make_current()
+	await _stand(SwampWood.OUT[0] + Vector2(6, 1), SwampWood.OUT[1] - SwampWood.OUT[0])
+	await _walk(SwampWood.OUT[2], 420)
+	_ok(_here().distance_to(SwampWood.OUT[2]) < 1.0 and not wood.inside and GameState.get_flag("wood_out") == true, "he walks out between the trees, and it's remembered: %s" % _here())
 	await _stand(SwampWood.CHEST_AT, Vector2(0, 1))
 	await _frames(5)
 	_ok(GameState.get_flag("wood_chest") == true and GameState.item_count("pond_mint") >= 3, "the hidden chest pays")

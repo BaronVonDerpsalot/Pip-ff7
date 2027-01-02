@@ -59,6 +59,7 @@ func _process(delta: float) -> void:
 	air.background_color = Color(0.03, 0.05, 0.08).lerp(Color(0.72, 0.84, 0.86), smoothstep(0.0, 0.8, _day))
 	if _hush < 0.0 and Music.current() != null:
 		Music.current().hush(_hush)
+	wood.old_one.reach(delta)
 	for i in _ring.size():
 		var c := _ring[i]
 		c._lamp.visible = _t > _ring_lit[i]

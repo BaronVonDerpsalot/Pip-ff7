@@ -50,7 +50,7 @@ static func work_out(ground: WildGround, wood: Rect2, giant: Vector2) -> Diction
 			var fringe := off > 0.0 and off < FRINGE and dice < 0.65 * (1.0 - off / FRINGE) + thickness * 0.5
 			if off <= 0.0 or (not fringe and dice > 0.5 + thickness * 1.5):
 				continue
-			if road.has(Vector2i((p / 4.0).floor())) or p.distance_to(giant) < GIANT_CLEAR or p.distance_to(GATE) < 12.0:
+			if road.has(Vector2i((p / 4.0).floor())) or p.distance_to(giant) < GIANT_CLEAR or p.distance_to(GATE) < 12.0 or SwampWood.off_the_way_out(p) < SwampWood.OUT_WIDE + 1.5:
 				continue
 			if taken.any(func(r: Rect2) -> bool: return r.has_point(p)):
 				continue

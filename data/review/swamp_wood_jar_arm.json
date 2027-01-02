@@ -1,0 +1,31 @@
+{
+	"no": 382,
+	"who": "me",
+	"stop": "swamp_wood",
+	"new": true,
+	"title": "Pip keeps hold of the jar stick",
+	"look": [
+		"Walk, run and fart with the jar on his back. Does his left hand stay on the stick, and does the rest of him still move well?"
+	],
+	"card": "THE-461",
+	"added": "2027-01-02",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			411.5,
+			600
+		],
+		"heading": -1.45,
+		"flags": {
+			"wood_free": true,
+			"wood_old": true,
+			"wood_out": true,
+			"wears_back": "jar_lamp"
+		},
+		"items": [
+			"jar_lamp"
+		]
+	}
+}

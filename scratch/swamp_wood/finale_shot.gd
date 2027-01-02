@@ -127,8 +127,32 @@ func _run() -> void:
 		_ok(GameState.get_flag("wood_free") == true and not GameState.flags.has("wood_old_hurt"), "they are all free")
 		_ok(GameState.has_item("jar_lamp") and PipWear.on("back") == "jar_lamp" and not wood._prize.visible, "the jar is on his back")
 		_ok(wood.old_one.scale.x < 0.5 and wood._roamers[0]["c"].freed and wood._roamers[0]["c"].visible, "he is small, and the ones in the trees are free too")
+		for i in 3:
+			await _frames(50)
+			await _snap()
 		await _frames(60)
 		_ok(wood._dark < 0.01, "and it is day")
+		await _snap()
+		print("PITCH ", rad_to_deg(wild._pitch), " cam ", wild.cam.global_rotation_degrees, " ", wild.cam.global_position - wild.pip.global_position, " at ", wild.pip.global_position)
+		# off he goes with it, and a look at his arm on the stick from in front
+		var cam := Camera3D.new()
+		cam.fov = 30.0
+		add_child(cam)
+		for run: bool in [false, true]:
+			wild._run = run
+			Input.action_press("move_up")
+			for k in 3:
+				await _frames(13)
+				var me: Vector3 = wild.pip.look.global_position
+				var ahead: Vector3 = wild.pip.look.global_transform.basis.z.normalized()
+				cam.global_position = me + ahead * 4.0 + ahead.cross(Vector3.UP) * (-2.5 if k != 1 else 2.5) + Vector3.UP * 1.4
+				cam.look_at(me + Vector3.UP * 0.7)
+				cam.make_current()
+				await _snap()
+				wild.cam.make_current()
+			Input.action_release("move_up")
+			await _frames(5)
+		cam.queue_free()
 		await _snap()
 	await _after()
 	get_tree().quit()

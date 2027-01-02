@@ -50,7 +50,7 @@ const LOG := Vector2(8.0, 0.62)     ## a heavy one is a log, this long and this 
 const LOG_HELD := 12.5       ## degrees it is up when he has it over his head,
 const LOG_LEANS := 104.0     ## and stood on that end, leaning on LOG_TREE
 const LOG_TREE := 6.9        ## metres to the side of the way
-const HURRY := 2.2           ## and how much faster they come while his hands are full
+const HURRY := 1.4           ## and how much faster they come while his hands are full
 const TEACHER := Vector2(509.7, 635.3)   ## the one that stands behind him at the first heavy one
 const TEACHER_ROOM := Vector3(506, 638, 9)
 const POSTS: Array[Vector2] = [Vector2(478, 661), Vector2(495, 664), Vector2(487, 678)]
@@ -64,6 +64,9 @@ const STUMP_NOTE := "Scratched on the stump: \"Two lamps are held. Go the way of
 const CAMPS := {"camp1": Vector2(-9, 13), "camp2": Vector2(11, 13)}
 const PRIZE_AT := Vector2(420, 590)
 const CHEST_AT := Vector2(505, 588)
+## The way out by the old one's clearing, uphill to the Root road and Cypress Banks: trees until he is beaten, and then they move apart.
+const OUT: Array[Vector2] = [Vector2(405, 599), Vector2(394, 597.5), Vector2(372, 596)]
+const OUT_WIDE := 2.8        ## half the width of it
 ## Who lives where: room -> where each stands. The old one is on its own.
 const LIVES := {"first": [Vector2(-5, -4)], "posts": [Vector2(-12, 0), Vector2(10, 7)], "bog": [Vector2(-8, -3), Vector2(6, -8), Vector2(9, 5)],
 		"old": [Vector2(0, -6)]}
@@ -71,7 +74,7 @@ const ROAMERS := 16          ## lamps out among the trees, which come out throug
 const HUNTS_FROM := 14.0     ## metres from Pip a roamer starts for him,
 const LEASH := 16.0          ## and how far from its own place it will go
 
-const CREEP := 0.8           ## metres a second
+const CREEP := 1.5           ## metres a second. It was 0.8, and the user wanted them faster (2027-01-02)
 const TOUCH := 0.8
 const SEES := 0.2            ## how far round he can see: the dot of his facing and the way to it (about 78 degrees each side)
 const BEHIND := -0.4         ## what a fart reaches: within 66 degrees of straight behind
@@ -122,6 +125,8 @@ var teacher: LampCarrier     ## never fights until the first heavy root is up: i
 var camps := {}              ## id -> WoodCamp
 var finale: WoodFinale
 var heaving := ""            ## the gate he has his hands under
+var _out_shapes: Array[CollisionShape3D] = []
+var _out_trees: Array = []   ## [MultiMesh, which one, where it stands shut, which way it goes and how far]
 var _post_flames: Array[Node3D] = []
 var _stump_lamps: Array[Node3D] = []
 var _hands: Array[Node3D] = []
@@ -182,6 +187,8 @@ func _ready() -> void:
 	_furnish()
 	_people()
 	_lamps()
+	if GameState.get_flag("wood_free"):
+		_part_trees(1.0)
 	finale = WoodFinale.new(self)
 	finale.position = ground_at(Vector2(ROOMS["old"].x, ROOMS["old"].y))
 	add_child(finale)
@@ -208,6 +215,11 @@ func open_by(p: Vector2) -> float:
 		for i in way.size() - 1:
 			best = maxf(best, WIDE - p.distance_to(Geometry2D.get_closest_point_to_segment(p, way[i], way[i + 1])))
 	return best
+
+
+## Metres from the middle of the way out.
+static func off_the_way_out(p: Vector2) -> float:
+	return minf(p.distance_to(Geometry2D.get_closest_point_to_segment(p, OUT[0], OUT[1])), p.distance_to(Geometry2D.get_closest_point_to_segment(p, OUT[1], OUT[2])))
 
 
 func _survey() -> void:
@@ -256,6 +268,15 @@ func _wall() -> void:
 				for dz in [-1, 0, 1]:
 					for dx in [-1, 0, 1]:
 						edge = edge or _cell(x + dx, z + dz) >= 0.0
+			var at := BOUNDS.position + Vector2(x + 0.5, z + 0.5) * CELL
+			if edge and off_the_way_out(at) < OUT_WIDE:   # a piece of its own, to be taken away
+				edge = false
+				var bar := CollisionShape3D.new()
+				bar.shape = BoxShape3D.new()
+				(bar.shape as BoxShape3D).size = Vector3(CELL, 8.0, CELL)
+				bar.position = ground_at(at) + Vector3.UP * 2.0
+				body.add_child(bar)
+				_out_shapes.append(bar)
 			if edge and run < 0:
 				run = x
 			elif not edge and run >= 0:
@@ -271,6 +292,17 @@ func _wall() -> void:
 				var p := BOUNDS.position + Vector2(x + 0.5, z + 0.5) * CELL + Vector2(_rng.randf_range(-0.3, 0.3), _rng.randf_range(-0.3, 0.3))
 				var size := _rng.randf_range(0.6, 1.3)
 				thorns.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).rotated(Vector3.RIGHT, _rng.randf_range(-0.3, 0.3)).scaled(Vector3.ONE * size), ground_at(p) + Vector3.UP * 0.35 * size))
+	# along both sides of the way out, as far as the wood goes
+	var ahead := (OUT[1] - OUT[0]).normalized()
+	for side: float in [-1.0, 1.0]:
+		var mid := (OUT[0] + OUT[1]) * 0.5 + ahead.orthogonal() * side * (OUT_WIDE + 0.5)
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(0.8, 12.0, OUT[0].distance_to(OUT[1]) + 2.0)
+		shape.shape = box
+		shape.position = ground_at(mid) + Vector3.UP * 2.0
+		shape.rotation.y = atan2(ahead.x, ahead.y)
+		body.add_child(shape)
 	_many(_fronds(7, 0.16, 1.15, 0.85), thorns, _bark(Color(0.15, 0.21, 0.12)), false)
 
 
@@ -358,6 +390,7 @@ func _plant() -> void:
 	var heads: Array[Transform3D] = []
 	var roots: Array[Transform3D] = []
 	var boughs: Array[Transform3D] = []
+	var out: Array = []
 	for id: String in GATES:
 		if GATES[id][3] == "heavy":   # one for each log to end up against
 			var p := _log_tree(id, _log_side(id))
@@ -378,6 +411,9 @@ func _plant() -> void:
 				continue
 			var foot := ground_at(p) + Vector3.DOWN * 0.3
 			var lean := Basis(Vector3.UP, _rng.randf() * TAU).rotated(Vector3.FORWARD, _rng.randf_range(-0.07, 0.07))
+			if off_the_way_out(p) < OUT_WIDE + 1.2 * girth and p.x > OUT[1].x - 6.0:   # one of those that will move
+				out.append([p, foot, girth, tall, lean])
+				continue
 			trunks.append(Transform3D(lean.scaled(Vector3(girth, tall, girth)), foot + Vector3.UP * tall * 0.5))
 			her_lamp.trunk(p, 0.52 * girth)
 			roots.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * girth), foot + Vector3.UP * 0.6 * girth))
@@ -417,7 +453,74 @@ func _plant() -> void:
 	_many(trunk, trunks, bark, true)
 	_many(root, roots, bark, false)
 	_many(bough, boughs, bark, false)
-	_many(head, heads, _bark(Color(0.11, 0.19, 0.14)), false)
+	var leaves := _bark(Color(0.11, 0.19, 0.14))
+	_many(head, heads, leaves, false)
+	_plant_the_way_out(out, [trunk, root, head], [bark, bark, leaves])
+
+
+## The trees across the way out. Few fall there by themselves, so there is always a close row of them as well.
+func _plant_the_way_out(found: Array, meshes: Array, paints: Array) -> void:
+	var ahead := (OUT[1] - OUT[0]).normalized()
+	var start := OUT[0] + ahead * 4.0
+	for i in 6:
+		var p := start + ahead * (1.6 * (i % 2)) + ahead.orthogonal() * (i - 2.5) * 1.15
+		found.append([p, ground_at(p) + Vector3.DOWN * 0.3, 0.85 + 0.12 * (i % 3), 13.0 + 1.5 * (i % 4), Basis(Vector3.UP, i * 1.3)])
+	for m in 3:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = meshes[m]
+		mm.instance_count = found.size()
+		for i in found.size():
+			var foot: Vector3 = found[i][1]
+			var girth: float = found[i][2]
+			var tall: float = found[i][3]
+			var t: Transform3D = [Transform3D((found[i][4] as Basis).scaled(Vector3(girth, tall, girth)), foot + Vector3.UP * tall * 0.5),
+					Transform3D(Basis().scaled(Vector3.ONE * girth), foot + Vector3.UP * 0.6 * girth),
+					Transform3D(Basis().scaled(Vector3(girth, 1.0, girth)), foot + Vector3.UP * tall * 0.92)][m]
+			mm.set_instance_transform(i, t)
+			var across := ((found[i][0] as Vector2) - OUT[0]).dot(ahead.orthogonal())
+			var side := 1.0 if across >= 0.0 else -1.0
+			var go := ahead.orthogonal() * side * maxf(0.0, OUT_WIDE + 1.0 + 0.7 * girth - absf(across))
+			_out_trees.append([mm, i, t, foot, Vector3(go.x, 0.0, go.y)])
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.material_override = paints[m]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if m == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.custom_aabb = AABB(ground_at(OUT[1]) - Vector3(16, 6, 16), Vector3(36, 36, 32))
+		add_child(mi)
+
+
+## `k` 0 is shut, 1 is out of the way. They go leaning away from it, and stand up straight again.
+func _part_trees(k: float) -> void:
+	for one: Array in _out_trees:
+		var go: Vector3 = one[4]
+		var foot: Vector3 = one[3]
+		var lean := Basis()
+		if go.length() > 0.01:
+			lean = Basis(Vector3.UP.cross(go).normalized(), 0.2 * sin(PI * k) + 0.02 * sin(k * 40.0) * sin(PI * k))
+		var t: Transform3D = one[2]
+		var at := foot + go * k
+		at.y = ground_at(Vector2(at.x, at.z)).y - 0.3
+		(one[0] as MultiMesh).set_instance_transform(one[1], Transform3D(lean * t.basis, at + lean * (t.origin - foot)))
+	if k >= 1.0:
+		for shape in _out_shapes:
+			shape.set_deferred("disabled", true)
+
+
+## The old one is beaten: Pip is turned to see it, and the trees let him out.
+func _open_the_way_out() -> void:
+	if quick:
+		_part_trees(1.0)
+		return
+	host.still_for = 3.4
+	_noise("res://assets/audio/rooms/creak.ogg", 0.55)
+	Feel.rumble(&"fart", 1.0)
+	var t := create_tween()
+	t.tween_method(_part_trees, 0.0, 1.0, 3.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_read("The Lamplighter's Jar is his! And the trees are moving apart. There's the way out.")
+	await t.finished
+	if is_inside_tree():
+		Feel.rumble(&"fart", 0.6)
 
 
 # --- What is in it ------------------------------------------------------------------------------------------------------
@@ -934,6 +1037,7 @@ func _physics_process(delta: float) -> void:
 				_touched(c)
 				return
 		c.position = ground_at(c.at)
+		c.near = clampf(1.0 - c.at.distance_to(pip) / 9.0, 0.0, 1.0)
 		c.pose(delta, seen and not free)
 		_posts_tick(c)
 	_roamers_tick(delta, pip, free)
@@ -989,6 +1093,7 @@ func _old_tick(delta: float, pip: Vector2) -> bool:
 	_old_t += delta
 	c.hot = move_toward(c.hot, 1.0 if old_way in ["open", "rages"] else 0.45 if old_way == "comes" else 0.0, delta * 4.0)
 	c.position = ground_at(c.at)
+	c.near = clampf(1.0 - c.at.distance_to(pip) / 9.0, 0.0, 1.0)
 	c.pose(delta, old_way in ["hides", "shuts"])
 	_old_rings(pip)
 	if old_way in ["open", "rages"] and not _farting and c.at.distance_to(pip) < OLD_TOUCH:
@@ -1048,7 +1153,11 @@ func _coach(pip: Vector2) -> void:
 	var always := false
 	var g: Dictionary = _gates["heavy"]
 	if GameState.get_flag("wood_free"):
-		pass
+		if not GameState.get_flag("wood_out"):   # an arrow over the way out, until he has been that way
+			if pip.distance_to(OUT[1]) < 4.0:
+				GameState.set_flag("wood_out")
+			elif _in_old():
+				at = ground_at(OUT[0].lerp(OUT[1], 0.4)) + Vector3.UP * 3.0
 	elif _in_old():
 		always = true
 		words = _old_words(pip)
@@ -1119,6 +1228,7 @@ func _roamers_tick(delta: float, pip: Vector2, free: bool) -> void:
 				_touched(c)
 				return
 		c.position = ground_at(c.at)
+		c.near = clampf(1.0 - c.at.distance_to(pip) / 9.0, 0.0, 1.0) if hunting else 0.0
 		c.pose(delta, seen and (not hunting or open_by(c.at) >= 0.5))
 		_posts_tick(c)
 
@@ -1450,13 +1560,19 @@ func _hurt_old() -> void:
 			return
 	_free()
 	if quick:
+		_open_the_way_out()
 		return
 	take_jar()
 	host.held = false
 	host.still_for = 0.6
-	host.say("The Lamplighter's Jar. The Swamp Wood is light again.")
+	var ahead := OUT[1] - OUT[0]
+	host._pitch = deg_to_rad(13.0)   # low enough to see where it goes
+	host.place_pip(ground_at(OUT[0] - ahead.normalized() * 9.0), atan2(ahead.x, ahead.y))
 	_save()
 	await _blink(true)
+	if not is_inside_tree():
+		return
+	await _open_the_way_out()
 	_busy = false
 
 

@@ -4,6 +4,8 @@ extends Node3D
 ## leaning in when nobody is. SwampWood decides where it goes. Its front is its own +z.
 
 const MODEL := preload("res://assets/creatures/murk_wraith/murk_wraith_live.glb")
+const RIG := preload("res://assets/creatures/murk_wraith/murk_wraith_rig.glb")   ## the same with bones, and no paint of its own
+const MOVES_TO := 26.0        ## metres from the camera past which its arms aren't worth moving
 const FLAME := Color(1.0, 0.84, 0.42)
 const HOT := Color(1.0, 0.25, 0.1)
 const LAMPLIGHTER := Color(1.0, 0.93, 0.72)
@@ -20,10 +22,15 @@ var hidden := 0.0             ## 0 coming, 1 ducked behind its lamp
 var hot := 0.0                ## the old one after Pip: 0 his own yellow, 1 red and as good as on him
 var freed := false            ## the murk is off it for good
 var flame_at: Node3D
+var near := 0.0               ## 0 to 1: how close it is to getting him
+var arms: WraithArms
+var _s := 1.0                 ## metres to one of the model's own units,
+var _foot := Vector3.ZERO     ## and where the model stands in _body
 var _body := Node3D.new()     ## what ducks and leans
 var _lamp := Node3D.new()
 var _halo := Sprite3D.new()
 var _t := 0.0
+var _armed := false           ## has been posed at least once
 var _cracked: MeshInstance3D
 var _own: Array[BaseMaterial3D] = []
 var _stolen: MultiMesh        ## the lights in the old one's jar
@@ -33,12 +40,20 @@ func _init(height := 2.2, old := false) -> void:
 	tall = height
 	big = old
 	add_child(_body)
-	var model := MODEL.instantiate() as Node3D
+	var still := MODEL.instantiate() as Node3D
+	var model := RIG.instantiate() as Node3D
+	var skin := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	skin.set_surface_override_material(0, (still.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).get_active_material(0))
+	skin.extra_cull_margin = 0.6   # its arms go further than it does
 	_body.add_child(model)
-	var box := _bounds(model, Transform3D.IDENTITY)
+	var box := _bounds(still, Transform3D.IDENTITY)
+	still.free()
 	var s := tall / maxf(box.size.y, 0.001)
 	model.scale = Vector3.ONE * s
 	model.position = Vector3(-box.get_center().x, -box.position.y, -box.get_center().z) * s
+	_s = s
+	_foot = model.position
+	arms = WraithArms.new(model, randf() * 20.0)
 	if big:
 		_see_past(model)
 	add_child(_lamp)
@@ -202,6 +217,29 @@ static func _bounds(node: Node, to: Transform3D) -> AABB:
 
 ## Poses it for `delta` seconds on. `seen`: somebody is holding it still.
 func pose(delta: float, seen: bool) -> void:
+	_pose_body(delta, seen)
+	reach(delta)
+
+
+## Its arms, after whoever has moved its body or its lamp.
+func reach(delta: float) -> void:
+	if not visible or (_sees() > MOVES_TO and _armed):
+		return
+	_armed = true
+	var holds := Vector3.INF
+	if down <= 0.0:   # the jar hangs from the charm, and is held up in front of it when it hides
+		var top := _lamp.position + Vector3(0.0, tall * lerpf(0.33, 0.14, hidden), 0.0)
+		holds = (_body.transform.affine_inverse() * top - _foot) / _s
+	arms.move(delta, hidden, near, down > 0.0, freed, holds)
+
+
+## Metres to the camera: big ones count as nearer.
+func _sees() -> float:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	return 0.0 if cam == null else cam.global_position.distance_to(global_position) * 2.2 / maxf(tall, 2.2)
+
+
+func _pose_body(delta: float, seen: bool) -> void:
 	_t += delta
 	hidden = move_toward(hidden, 1.0 if seen else 0.0, delta * (9.0 if seen else 2.5))
 	var h := hidden

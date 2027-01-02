@@ -23,7 +23,8 @@
 		"flags": {
 			"wood_free": false,
 			"wood_old": false,
-			"wood_old_hurt": 0
+			"wood_old_hurt": 0,
+			"wood_out": false
 		}
 	},
 	"new": true,
