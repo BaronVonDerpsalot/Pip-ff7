@@ -100,6 +100,7 @@ Everything in it, to the standard Christine would get. The order The Divide took
    buildings there (`plank-kit.md`, "What a phone takes").
 2. **The district's own story page:** who lives here and what they want, the quest, the minigame, the homes, the landmark. The user
    marks it up as a Claude Doc. Copy the shape of `../plans/divide-story.md`. **No dialogue until he says yes to it.**
+   It also answers the ten questions below, a line each ("Ten questions for every district").
 3. **The look, landscape included, and one landmark** seen from everywhere (`tidesend-look.md`). Freeing The Divide's changes the skyline.
 4. **The lines**, and what people wear. The user reads them before they go in.
    Somebody on the main path isn't seen, and gives nothing away, before their moment in the story: their place is shut until then, and their
@@ -110,6 +111,25 @@ Everything in it, to the standard Christine would get. The order The Divide took
 7. **The song**, reacting to what the quest does (`../plans/stems.md`).
 - Anything to buy for the whole part is costed from this district, with a yes before spending (`CLAUDE.md`, "Money").
 - **Gate:** the user has played it start to end and says it is ready to copy, and its polish cards are closed or put off by him.
+
+#### Ten questions for every district
+Agreed by the user on 2027-01-02 ("these are all great. Add them all"), from the next district after Bell Tower Quay on. Each gets one line on the district's story page,
+settled before anything is built. "None, because..." is a fine answer. The examples are only examples.
+
+| | Question | Example |
+|---|---|---|
+| A | **The first 30 seconds:** what does she see, hear and want to run to as she walks in? | planned here, not left to step 10 |
+| B | **Its mood in the week:** loud, sad, silly or calm? Is it different from the districts either side? | the Sunken Quarter, quiet and with no jokes for a while |
+| C | **Before and after:** what one change does Pip make that shows from anywhere, and stays? | the Quay's houses stand up straight |
+| D | **The local custom:** what one odd rule does everybody live by? It gives the villagers their jokes | the Quay: nobody admits it leans |
+| E | **Firefly's moment:** which small scene is hers? | Tad and the new friends mustn't crowd her out |
+| F | **Its trick, used again:** where does the thing you only do here come back, once, and in the finale if it can? | climbing, digging, sneaking |
+| G | **Somebody turns up elsewhere:** who, and in which district? | Bix |
+| H | **A reason to go back:** what does she see early and reach later, or who has news after the next main quest? | the Sunken Quarter, walked past for days before the bell opens it |
+| I | **Something to bring home:** what goes in Pip's corner at Tad's? By the goodbye on Day 7 the whole week is there | one object a district |
+| J | **Help if she's stuck:** how does the new trick get easier, and does it work on pad, keyboard and touch? | easy mode, `minigames-3d.md` |
+
+**And a second visit:** Christine talks to everyone, so everybody with a name has something new to say the second time (suggested: that is the minimum).
 
 #### Every house matters, at three volumes
 From The Divide on; the old game stays as it is. The user's idea (2026-12-29): with few houses, a lot of them can have somebody or
