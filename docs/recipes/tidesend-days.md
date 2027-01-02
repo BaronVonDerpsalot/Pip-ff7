@@ -1,6 +1,6 @@
 # Tidesend's days, and keeping its story straight
 Three things keep the districts' logic together, whatever order she does them in (the user, 2027-01-02). **All three are a required step for every
-new district** (`build-a-part.md`, step 7).
+new district** (`build-a-part.md`, step 7). What is true everywhere, such as Pip never sleeping, is `world-rules.md`.
 
 ## 1. The days: `lines/days.txt`
 The one file for what ends a day and what an evening at Tad's holds (`TidesendDays`; the plan is "The seven days" in `../plans/pilot-mentor.md`).

@@ -183,6 +183,7 @@ the other districts in grey and joined up, then the main story roughly from star
 - **Its logic is checked, in every section** (the user, 2027-01-02, DECISIONS; `tidesend-days.md`): `tools/districts/district.py <id>` has nothing missing,
   its day is in `lines/days.txt`, `tools/conditions/check.py` finds no condition that can't come true, and the player who wanders
   (`run_tests.py --probes wander-1 wander-2 wander-day`) finishes the story with it in.
+- **It keeps the world's rules** (`world-rules.md`, "A new district"): `tools/world_rules/check.py` and the `world-rules` probe pass with it in.
 - **Gate:** the bot finishes it from the last part's save, those checks pass, and the user has played it through once.
 
 ### 8. The set pieces

@@ -115,6 +115,15 @@ def export_patch(godot, base, exe, out):
             STAMP.write_bytes(before)
 
 
+def keeps_her_game(godot):
+    """Her saves still open, nothing in them is gone, and nothing new pulls the story back (docs/recipes/world-rules.md)."""
+    rules = subprocess.run([sys.executable, ROOT / "tools/world_rules/check.py", "--update"])
+    saves = subprocess.run([sys.executable, ROOT / "tools/run_tests.py", "old_saves"],
+                           env=dict(os.environ, GODOT=str(find_godot(godot))))
+    if rules.returncode or saves.returncode:
+        sys.exit("STOPPED: this version would spoil the game she has already played (see above). Nothing is ready to send.")
+
+
 def patch(godot, allow_music, play, runner):
     base = her_build()
     exe = BASES / f"{base}{EXT}"
@@ -122,6 +131,7 @@ def patch(godot, allow_music, play, runner):
     OUT.mkdir(parents=True, exist_ok=True)
     version = int(now().strftime("%y%m%d%H%M"))
     out = OUT / f"{NAME}-{version}.pck"
+    keeps_her_game(godot)
     if ANDROID:
         # The phone's copy is prepared in a throwaway copy of the project, so the script that built it exports the patch.
         subprocess.run(["bash", BUILD_APK, "--patch", BASES / base, out], check=True,
@@ -205,6 +215,8 @@ def send():
         if got is not None and json.loads(got) == info:
             data = published(MANIFEST.rsplit("/", 1)[0] + "/" + info["url"])
             if data is not None and hashlib.sha256(data).hexdigest() == info["sha256"]:
+                subprocess.run([sys.executable, ROOT / "tools/world_rules/check.py", "--given"])
+                print("Commit tools/world_rules/given.json: it is what the next update must keep.")
                 print("\nSent. She gets it by starting the game, closing it, and starting it again.")
                 return
         time.sleep(5)

@@ -1,0 +1,30 @@
+{
+	"about": "What tools/world_rules/check.py goes by. docs/recipes/world-rules.md. A line goes in `allowed` only with a reason, and `asked` only until the user has answered.",
+	"tidesend": ["divide", "strand", "quay", "tad", "posy", "cave", "wood", "town_work"],
+	"allowed": {
+		"divide/dv_oakes_2": "four thousand is Pip's boast about his age, and stays",
+		"tad/dv_tad_rested": "Tad asks how he slept, and Pip puts him right",
+		"tad/dv_tad_bye_map": "the three steps are the one thing he learned to count (voice sheet)"
+	},
+	"asked": {
+		"cave/cave_view": "Pip counts two moles on a hill. Change it to moles on a hill, or keep it?"
+	},
+	"officials": {
+		"DUKE": "archduke", "DUKES_MAN": "archduke_servant", "TANSLEY": "archduke_servant",
+		"DUCHESS": "duchess", "DUCHESSS_MAID": "duchess_servant", "POBBLE": "duchess_servant"
+	},
+	"wardrobe": {"archduke": "gold", "archduke_servant": "mustard", "duchess": "royal", "duchess_servant": "blue"},
+	"tide_towns": {"qy_": "quay", "quay_": "quay", "st_": "strand", "strand_": "strand"},
+	"serious": {
+		"tad": ["dv_tad_bed", "dv_tad_lamp", "dv_tad_lamp_mended", "dv_tad_clog_after", "dv_tad_clog_bed", "dv_tad_bye_stick", "dv_tad_bye_jacket", "dv_tad_bye_map", "dv_tad_bye_key", "dv_tad_bye_sky_pilot", "dv_tad_bye_take_off", "dv_tad_night_1", "dv_tad_night_2", "dv_tad_night_3", "dv_tad_night_4", "dv_tad_night_5", "dv_tad_night_6", "dv_tad_night_7"],
+		"cutscenes": ["night_piano", "dream_of_her"]
+	},
+	"fart_on_purpose": {},
+	"spends": {
+		"sash_bought": "the marshal's sash: nobody has to have it"
+	},
+	"gags": {
+		"Pip says he is four thousand": {"who": "Pip", "words": "four thousand", "once_a": "region"},
+		"somebody says Pip is bald or weird": {"who": "", "words": "\\b(bald|weird)\\b", "once_a": "region"}
+	}
+}
