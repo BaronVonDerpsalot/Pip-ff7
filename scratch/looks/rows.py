@@ -24,7 +24,9 @@ def inside(p, l):
         if (a[1] > p[1]) != (c[1] > p[1]) and p[0] < (c[0] - a[0]) * (p[1] - a[1]) / (c[1] - a[1]) + a[0]: r = not r
     return r
 GROW = {"water": 2.2, "mud": 0, "pond": 1.5, "cliff": 1.5, "gravel": 0, "thicket": 0, "space": .8}
+if ID == "sunken": del GROW["mud"]                      # the whole of it stands on the sea floor
 shapes = [(s["line"], s["layer"], s["name"]) for s in b["shapes"] + [{**q, "layer": "space"} for q in b.get("spaces", [])] if s["layer"] in GROW]
+if ID == "sunken": shapes = [q for q in shapes if q[2] != "The sea floor"]
 def corners(c, a, w, d):
     u, v = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
     return [(c[0] + u[0] * w * x + v[0] * d * y, c[1] + u[1] * w * x + v[1] * d * y) for x in (-.5, -.25, 0, .25, .5) for y in (-.5, 0, .5)]
@@ -148,7 +150,23 @@ def sluice():
     row("w9", (1, -1), every, skins, even=True, gap=(.5, 4), yard=.3, front=13, turn=.2)
     row("w7", (1, -1), every, skins, even=True, gap=(.5, 2))
 
-{"reach": reach, "cypress": cypress, "sluice": sluice}[ID]()
+def sunken():
+    stand("b1", "glass_garden", 110, 240, 8, "chalk", roof="tealtin")
+    stand("b2", "library", 118, 120, 180, "chalk", roof="tealtin")
+    stand("b3", "kitchen", 68, 203, 180, "chalk", roof="rust")
+    start()
+    for x, y, r in GIANTS: taken.append(((x, y), 0, r * 2, r * 2))
+    taken.append(((118, 104), 0, 20, 14)); taken.append(((142, 240), 0, 20, 16))
+    skins = ["chalk", "rose", "foam", "sand", "grey"]
+    every = ["insula", "temple", "nautilus", "rotunda", "conch", "insula_2", "clam", "colossus", "aqueduct", "amphora", "stairhead", "temple_2", "nautilus_2", "conch_2", "amphora_2"]
+    row("w0", (1, -1), every, skins, even=True, gap=(.3, 2), yard=.12, turn=.12)
+    every.remove("nautilus_2")
+    row("w0", (1, -1), every, skins, even=True, gap=(.5, 3), yard=.25, front=13, turn=.3)
+    row("w3", (1, -1), every, skins, even=True, gap=(.3, 2)); row("w4", (1, -1), every, skins, even=True, gap=(.3, 2))
+    row("w5", (1, -1), every, skins, even=True, gap=(1, 6), yard=.3)
+    row("w1", (1, -1), every, skins, even=True, gap=(2, 8), yard=.4)
+
+{"sunken": sunken, "reach": reach, "cypress": cypress, "sluice": sluice}[ID]()
 J = lambda v: json.dumps(v, ensure_ascii=False)
 open(SRC, "w").write("{\n" + ",\n".join(f' "{k}": ' + ("[\n" + ",\n".join("  " + J(e) for e in v) + "\n ]" if isinstance(v, list) and v and isinstance(v[0], (dict, list)) else J(v)) for k, v in m.items()) + "\n}\n")
 from collections import Counter

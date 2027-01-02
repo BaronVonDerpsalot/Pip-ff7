@@ -125,6 +125,23 @@ SUNKEN = {
 }
 
 
+# Floating Market: whatever paint there was, and then whatever paint there was after that.
+def _market(wall, other, door, roof, patch, cloth):
+    return {"wall": [wall, other], "odd": [other, wall], "trim": "cream", "door": door, "shutter": door, "deck": ["tan", "grey"],
+            "roof": roof, "patch": patch, "cloth_a": cloth, "cloth_b": "cream", "sign": "mustard"}
+
+
+MARKET = {
+    "parrot": _market("teal", "brown", "coral", "rust", "tin", "coral"),
+    "jam": _market("coral", "grey2", "teal", "tin", "mosstin", "teal"),
+    "fig": _market("red", "brown", "mustard", "tealtin", "rust", "mustard"),
+    "custard": _market("mustard", "grey2", "red", "mosstin", "rust", "red"),
+    "milk": _market("cream", "grey2", "green", "rust", "tealtin", "coral"),
+    "lime": _market("green", "brown", "coral", "mosstin", "tin", "mustard"),
+    "grey": _market("grey", "brown", "teal", "tin", "rust", "coral"),
+}
+
+
 def slots(skin, skins=None):
     """The picture row for each slot of a skin, in SLOTS' order."""
     s = {k: v if isinstance(v, list) else [v] for k, v in (skins or SKINS)[skin].items()}

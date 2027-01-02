@@ -3,10 +3,20 @@ and coral in every window; and, among the ruins, the shells that later people ma
 Metres, z up, fronts face -y.   python3 tools/plank_kit/build.py sunken [model ...]"""
 import math
 from kit import Kit
+import looks
 from looks import *
 from cypress import way, round_window
 
 UP = V((0, 0, 1))
+
+
+def room(*box, fill=None, **how):
+    """looks.room, but what hangs on it is put where it is said to be, wherever the room has gone."""
+    h = looks.room(*box, **how)
+    if fill:
+        fill(h)
+    return h
+
 CORALS = ("coral", "red", "@roof", "@patch", "mustard")
 
 
@@ -600,7 +610,14 @@ def glass_garden(k, z):
             i += 1
             panel([at(a, q / J), at(b, q / J), at(b, (q + 1) / J), at(a, (q + 1) / J)], (way((a + b) / 2) + UP * (.2 + q * .3)).normalized(), i)
     k.tube([UP * (6.6 + H + q) for q in (-.3, .1, .4, .8, 1.1, 2.6)], [1.2, 1.0, .4, .8, .5, .05], "mustard", sides=12)
-    for s in (-1, 1):                                                                 # the porch
+    start = k.mark()                                                                  # the porch you come to, at the end of the path
+    for s in (-1, 1):
+        column(k, (s * 2.1, -w - .9, 0), .32, 4.3)
+        k.poly([(s * .02, -w - .12, .3), (s * 1.5, -w - .12, .3), (s * 1.5, -w - .12, 3.9), (s * .02, -w - .12, 3.9)], "@shutter", thick=.1)
+        k.tube([(s * .2, -w - .2, 1.8), (s * .2, -w - .2, 2.4)], .06, "mustard", sides=5)
+    pediment(k, 2.6, -w - 1.1, 4.5, 1.5, 1.6, "@wall0", badge=lambda p: star(k, p, (0, -1, 0), .55, "mustard"))
+    turned(k, start, (0, 0), 90)
+    for s in (-1, 1):                                                                 # and the one on the sea's side
         column(k, (s * 2.1, -d - .9, 0), .32, 4.3)
     pediment(k, 2.6, -d - 1.1, 4.5, 1.5, 1.6, "@wall0", badge=lambda p: star(k, p, (0, -1, 0), .55, "mustard"))
     big = V((0, 0, .3))
@@ -732,7 +749,7 @@ def ribs(seed=6, half=6.2, tall=7.6, n=1):
 def spine(seed=7):
     """A bone of the back, to sit between the ribs along the top."""
     k = Kit(seed, .2, SKINS["open"])
-    k.tube([(0, -.9, 0), (0, .9, 0)], [.5, .5], "cream", sides=9)
+    k.tube([(0, -.9, 0), (0, .9, 0)], [.5, .5], "cream", sides=9, cap="cream_dot")
     k.beam((0, 0, .3), (0, .25, 1.5), .5, .3, "cream", segs=1)
     return k
 
@@ -773,6 +790,7 @@ HOUSES = {"temple": ("temple", {}, False), "temple_2": ("temple", dict(fallen=Tr
           "stairhead": ("stairhead", {}, False), "clam": ("clam", {}, False), "aqueduct": ("aqueduct", {}, False), "amphora": ("amphora", {}, False), "amphora_2": ("amphora", dict(s=.82, tip=-.28), False),
           "colossus": ("colossus", {}, False), "library": ("library", {}, False), "glass_garden": ("glass_garden", {}, False), "kitchen": ("kitchen", {}, False)}
 FNS = {f.__name__: f for f in (temple, rotunda, nautilus, conch, insula, stairhead, clam, aqueduct, amphora, colossus, library, glass_garden, kitchen)}
+BOX = {"nautilus": [-3.9, 4.1, -3.1, 2.6], "nautilus_2": [-3.2, 3.3, -2.6, 2.1]}     # they stand on one stone, and spread above it
 ASKED = {"library", "glass_garden", "kitchen"}
 
 

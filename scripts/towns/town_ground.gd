@@ -1003,8 +1003,10 @@ func _board_at(w: Dictionary, i: int, p: Vector2) -> float:
 	return lerpf(maxf(y, height(on - side * half)), maxf(y, height(on + side * half)), out / half * 0.5 + 0.5) + LIFT
 
 
-## A mud path has a duckboard down its middle, so that it still looks like mud.
+## A mud path has a duckboard down its middle, so that it still looks like mud; `board` on the way is another width for it.
 static func board_width(w: Dictionary) -> float:
+	if w.has("board"):
+		return w["board"]
 	return minf(float(w["w"]) * 0.5, 2.4) if w["kind"] == "mud path" else float(w["w"])
 
 

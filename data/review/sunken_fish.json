@@ -1,0 +1,28 @@
+{
+	"no": 398,
+	"who": "me",
+	"stop": "sunken",
+	"title": "The fish that haven't noticed",
+	"hint": "new: they swim the streets as if the water were still there",
+	"look": [
+		"Walk through a shoal and see it open round him.",
+		"Is it lovely, or does it get in the way? Nothing of the story's own four moments is here yet."
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 9,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "sunken",
+		"at": [
+			100,
+			144
+		],
+		"heading": 1.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true
+	},
+	"new": true
+}
