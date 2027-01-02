@@ -9,6 +9,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;display:grid;grid-template-columns:1fr 340px;height:100vh}
 main{display:flex;flex-direction:column;gap:16px;padding:22px 40px;overflow:auto}
+main>*{flex-shrink:0}
 aside{background:var(--panel);overflow:auto;border-left:1px solid var(--line)}
 button,select,input{font:inherit;color:var(--ink);background:var(--line);border:0;border-radius:6px;padding:8px 13px}
 button{cursor:pointer}button:hover{background:#4a4030}
@@ -35,6 +36,7 @@ aside h3{margin:16px 14px 4px;font-size:12px;text-transform:uppercase;letter-spa
 #state.rec{background:var(--rec);color:#fff;border-color:#fff;font-weight:700}
 #state.ok{border-color:var(--ok)}#state.bad{border-color:var(--rec);background:#4a1f18;font-weight:700}
 .ingame{color:var(--gold)}
+#hum{background:var(--panel);border:1px solid var(--gold);border-radius:8px;padding:10px 16px}#hum .row{margin-top:8px}
 </style>
 </head>
 <body>
@@ -57,6 +59,10 @@ aside h3{margin:16px 14px 4px;font-size:12px;text-transform:uppercase;letter-spa
   <div class="dim" id="why"></div>
   <div id="say"></div>
   <div id="how"></div>
+  <div id="hum" hidden>
+    <b>🎧 Headphones on first</b>, or the music ends up in your recording.
+    <div class="row"><button id="listen">Listen to the track</button><label class="dim">Music volume <input id="vol" type="range" min="0" max="1" step="0.05"></label></div>
+  </div>
   <div class="row"><button class="big" id="rec">Record (Space)</button><button id="prev">← Previous line</button><button id="next">Next line →</button><button id="todo">Next line still to do (Enter)</button></div>
   <div id="state"></div>
   <div class="dim">Record as many versions as you like. Tick the good ones and the game varies between them; tick none and it can use any you haven't binned.</div>
@@ -71,6 +77,7 @@ aside h3{margin:16px 14px 4px;font-size:12px;text-transform:uppercase;letter-spa
 <script>
 const $ = id => document.getElementById(id);
 let data, lines = [], at = 0, ctx = null, stream = null, chunks = null, busy = false, player = new Audio();
+let band = [], loaded = {}, vol = null, tooLong = 0;
 
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 const count = l => (data.takes[l.id] || []).length;
@@ -94,14 +101,53 @@ async function load() {
   $("folder").textContent = "Saved to " + data.folder;
   render();
 }
-function go(i) { if (chunks || busy) return; at = (i + lines.length) % lines.length; say(READY); render(); }
+function go(i) { if (chunks || busy) return; stopAll(); at = (i + lines.length) % lines.length; say(READY); render(); }
 function nextTodo() { for (let k = 1; k <= lines.length; k++) { const i = (at + k) % lines.length; if (!done(lines[i])) return go(i); } }
-function play(file) { player.pause(); player = new Audio("/take?" + new URLSearchParams({ line: lines[at].id, file })); player.play(); }
+function play(file) { stopAll(); player = new Audio("/take?" + new URLSearchParams({ line: lines[at].id, file })); player.play(); }
+
+// The track for a hum-along line. It only ever goes to the headphones: the recorder listens to the mic alone.
+async function tune(l) {
+  if (loaded.id !== l.music) {
+    const buffers = await Promise.all(l.gains.map(async (g, n) => {
+      const r = await fetch("/music?" + new URLSearchParams({ track: l.music, n }));
+      if (!r.ok) throw new Error("couldn't load the track");
+      return ctx.decodeAudioData(await r.arrayBuffer());
+    }));
+    loaded = { id: l.music, buffers };
+  }
+  return loaded.buffers;
+}
+function startBand(l, buffers) {
+  stopBand();
+  vol = ctx.createGain(); vol.gain.value = $("vol").value; vol.connect(ctx.destination);
+  const when = ctx.currentTime;
+  band = buffers.map((buffer, n) => {
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = buffer; s.loop = true; g.gain.value = l.gains[n];
+    s.connect(g); g.connect(vol); s.start(when);
+    return s;
+  });
+  $("listen").textContent = "Stop the track";
+}
+function stopBand() { for (const s of band) { try { s.stop(); } catch (e) { } } band = []; $("listen").textContent = "Listen to the track"; }
+function stopAll() { player.pause(); stopBand(); }
+// Starts the track for line l. False when it couldn't.
+async function strike(l) {
+  busy = true; say("Loading the track…");
+  let ok = false;
+  try {
+    if (!ctx && !(await startMic())) return false;
+    await ctx.resume();
+    startBand(l, await tune(l)); ok = true;
+  } catch (e) { say("The track wouldn't play: " + e.message, "bad"); }
+  finally { busy = false; }
+  return ok;
+}
 
 function render() {
   const l = lines[at], mine = data.takes[l.id] || [];
   $("part").textContent = l.part.name; $("why").textContent = l.part.why;
-  $("say").textContent = l.say; $("how").textContent = l.how;
+  $("say").textContent = l.say; $("how").textContent = l.how; $("hum").hidden = !l.music;
   $("ingame").textContent = inGame(l) ? "◆ Has a place in the game" : "";
   $("progress").textContent = `${lines.filter(done).length} of ${lines.length} lines done · this one: ${mine.length} ${mine.length === 1 ? "take" : "takes"} (at least ${l.takes} wanted)`;
   $("note").value = data.notes[l.id] || "";
@@ -111,6 +157,7 @@ function render() {
     row.append(el("span", (star ? "✓ " : "") + "Take " + Number(f.split("__")[1].split(".")[0]), star ? "starred" : ""));
     const b = (label, fn) => { const x = el("button", label); x.onclick = () => { x.blur(); fn(); }; row.append(x); };
     b("Play", () => play(f));
+    if (l.music) b("Play with music", async () => { stopAll(); if (await strike(l)) { play_over(f); say(READY); } });
     b(star ? "Untick" : "Use in game", async () => { await post("/api/star", { line: l.id, file: f }); await load(); });
     b("Bin", async () => { await post("/api/bin", { line: l.id, file: f }); await load(); });
     box.append(row);
@@ -128,6 +175,7 @@ function render() {
 
 async function startMic() {
   $("err").textContent = "";
+  stopBand();
   if (stream) stream.getTracks().forEach(t => t.stop());
   if (ctx) await ctx.close();
   ctx = null;
@@ -151,6 +199,11 @@ async function startMic() {
   $("mic").textContent = "Mic on ✓";
   return true;
 }
+// A take over its track, both from the top.
+function play_over(file) {
+  player = new Audio("/take?" + new URLSearchParams({ line: lines[at].id, file }));
+  player.onended = stopBand; player.play();
+}
 // 24-bit mono WAV at the mic's own rate
 function wav(f, sr) {
   const v = new DataView(new ArrayBuffer(44 + f.length * 3));
@@ -165,11 +218,15 @@ async function toggle() {
   if (busy) return;
   if (!chunks) {
     if (!ctx && !(await startMic())) return;
-    player.pause(); chunks = [];
+    stopAll();
+    const l = lines[at];
+    if (l.music && !(await strike(l))) return;
+    chunks = [];
+    if (l.music) tooLong = setTimeout(toggle, Math.min(360, 6e7 / (ctx.sampleRate * 3)) * 1000);  // before a take is too big to save
     $("rec").classList.add("on"); $("rec").textContent = "Stop (Space)"; say("● RECORDING. Say it now, then press Space to stop and save.", "rec");
     return;
   }
-  busy = true;
+  busy = true; clearTimeout(tooLong); stopBand();
   const got = chunks, rate = ctx.sampleRate, line = lines[at]; chunks = null;
   $("rec").classList.remove("on"); $("rec").textContent = "Record (Space)";
   let pcm = new Float32Array(got.reduce((a, b) => a + b.length, 0)), o = 0;
@@ -189,6 +246,16 @@ async function toggle() {
 }
 $("rec").onclick = () => { $("rec").blur(); toggle(); };
 $("mic").onclick = () => { $("mic").blur(); startMic(); };
+$("listen").onclick = async () => {
+  $("listen").blur();
+  if (chunks || busy) return;
+  if (band.length) return stopBand();
+  player.pause();
+  if (await strike(lines[at])) say(READY);
+};
+$("vol").value = localStorage.getItem("pipVol") || 0.6;
+$("vol").oninput = () => { localStorage.setItem("pipVol", $("vol").value); if (vol) vol.gain.value = $("vol").value; };
+$("vol").onchange = () => $("vol").blur();
 $("mics").onchange = () => { localStorage.setItem("pipMic", $("mics").value); $("mics").blur(); startMic(); };
 $("use").onclick = async () => {
   $("use").blur(); $("use").disabled = true; say("Putting your takes in the game. The first time can take a few minutes. You can carry on recording.");

@@ -9,6 +9,11 @@ http://localhost:8765 with every line still to record. Closing the black window 
   A part with `"top": true` is listed straight after "Setting up"; use it for what he wants to record next. The
   generic reactions (`say_*`) and the walking-about clips (`idle_*`, the words are only an acting prompt) are there.
   Nothing plays either yet.
+- **Hum along** (2027-01-02): every track with a `track.json` in `assets/music/` or this PC's `local_music/tracks/` is a line
+  (`hum_<track id>`). Record plays the track from the top through headphones as the take starts, so a take can be lined up with
+  its song later (allow for the mic's and headphones' small delay). Nothing plays these takes yet. Use headphones with a
+  cable, or keep the laptop's own mic chosen: a Bluetooth headset's mic sounds like a phone call. The tunes are licensed or
+  private, so hum takes stay out of the public repo until the user says otherwise.
 - **The takes** are 24-bit mono WAVs in `..\kept-assets\voice\studio\<line id>\`, with `studio.json` beside them
   (ticked takes, notes, his own lines). Any account reads them from the PC's folder; a cloud session with the PC off
   can't. Count what's recorded from the files, not from memory or the board.
