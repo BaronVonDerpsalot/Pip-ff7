@@ -28,12 +28,14 @@ Pip: It was next to a boat.
 
 == tmk_string
 at: market
+near: tide_mid + tide_high
 Pip: If it's all floating, what's keeping it here?
 Firefly: String, mostly.
 Pip: I love string.
 
 == tmk_wobble
 at: market
+near: tide_mid + tide_high
 Pip: My legs have gone all wobbly.
 Firefly: It's the boards. They're floating.
 Pip: Oh, good. I thought it was a feeling.

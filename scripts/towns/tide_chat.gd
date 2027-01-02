@@ -42,9 +42,23 @@ func _ready() -> void:
 	add_child(chat)
 
 
-func _process(delta: float) -> void:
+## The district he is in, once he is in it; null while it is being built.
+func _town() -> Node3D:
 	var town: Node3D = _place.get("here")
-	if town == null or not bool(town.get("built")) or town.get("pip") == null:
+	return town if town != null and bool(town.get("built")) and town.get("pip") != null else null
+
+
+## He only moves on these. Counted by the picture's frames he seemed to stop between two steps, so on a quick screen he was never `running`.
+func _physics_process(delta: float) -> void:
+	var town := _town()
+	if town != null:
+		_pip = town.get("pip")
+		_note(town, delta)
+
+
+func _process(delta: float) -> void:
+	var town := _town()
+	if town == null:
 		return
 	var her := firefly_of(town)
 	if her == null:
@@ -53,7 +67,6 @@ func _process(delta: float) -> void:
 	if chat._host == null:
 		chat.setup(self, her)
 	chat._her = her
-	_note(town, delta)
 	chat.tick(delta, free_to_chat(town, her), someone_speaks(town), place_name(town))
 
 

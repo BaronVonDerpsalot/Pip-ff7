@@ -268,7 +268,7 @@ func _physics_process(delta: float) -> void:
 		return
 	super(delta)
 	# a Talk press on this step may have just opened a talk: nothing else starts over it
-	if _auto or _riding or held or folk.talking:
+	if _auto or _riding or held or folk.talking or still_for > 0.0:
 		return
 	if Input.is_action_just_pressed("fart"):
 		var frees := quest.can_free(pip.position)

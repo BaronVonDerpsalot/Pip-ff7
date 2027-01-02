@@ -839,6 +839,7 @@ func _morning_to_see() -> bool:
 ## Day 1 was all there is: saved, then "to be continued" over the last thing on the screen. Continue brings him back here.
 func _first_play_over() -> void:
 	var tree := get_tree()
+	town.set("still_for", 60.0)   # or a talk, or the washing, could start and be cut off half way
 	await tree.create_timer(1.5).timeout
 	await SaveGame.autosave_now(tree)
 	if DisplayServer.get_name() != "headless":

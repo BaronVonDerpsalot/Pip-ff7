@@ -22,7 +22,8 @@ A build of its own for Christine's first look (the user, 2027-01-02), beside her
 Start opens The Divide; saves go to `user://saves_first_play/`; only The Divide and the Strand road can be walked to (`tidesend.gd`, `_shut`); the strip never
 names another district; the morning after Day 1 ends on "to be continued" (`divide_quest.gd`, `_first_play_over`), and Continue goes on from there.
 Debug and review tools are off, Extras is gone, and it never updates itself. In the editor: run with `-- --first-play`.
-Check: `godot --headless --fixed-fps 60 --path . res://scratch/first_play/probe.tscn -- --first-play`.
+Check: `godot --headless --fixed-fps 60 --path . res://scratch/first_play/probe.tscn -- --first-play`, and `scratch/first_play/end.tscn -- --first-play --bot` for the
+  ending: nothing may start between the last scene and "to be continued" (`still_for` holds the town), as the player presses Talk right through it.
 - **Start a second player fresh** by deleting `saves_first_play` in `%APPDATA%/Godot/app_userdata/Pip FF7/`, if somebody has tried it on that PC first.
 
 ## Saves across builds

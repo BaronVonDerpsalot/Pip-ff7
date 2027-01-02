@@ -83,6 +83,8 @@ Christine goes back to everybody, so a named villager needs more than a hello an
 - `light:` is `TownDusk.LOOKS`. `when: town:<id>:<key>` is anything that town remembers or a talk heard there, and `!` in front means not yet.
 - **Story events set them off:** `story.txt`. A talk or a deed kept in the town's memory is news at once, with nothing to call. Every main step and side quest has one, ending with `+ !town:<id>:done` if it would be stale afterwards. `tools/districts/district.py <id>` fails a place with fewer than 20 chats or a story step with none; it is part of signing a place off (`build-a-part.md`).
 - A district with no people yet has chats that claim nobody is about. Add theirs when they move in.
+- A line about the boats floating needs `near: tide_mid + tide_high`: at low tide the Floating Market sits on the mud.
+- Measure how fast he goes in `_physics_process`: on a screen quicker than 60 fps he doesn't move on every drawn frame, so `running` kept starting again (2027-01-02).
 - Check: `only=tide_chat`, then `tools/road_chat_probe/tide.tscn -- --in=<district>` (half a minute): stands him by everything there, fails a chat that can never come up, and plays a story talk to hear them mention it. `--pics=<dir>` with `--fixed-fps 60` takes two pictures.
 - **A chat can ask for a thing that is in the kit and nowhere on the ground** (2027-01-02): the unit test passed one about a signpost that is never planted in the wild. Only the probe caught it, so run it after adding `near:` words.
 

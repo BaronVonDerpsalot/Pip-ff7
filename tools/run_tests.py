@@ -61,6 +61,7 @@ PROBES = [
     ("steam", "res://tools/steam_probe/probe.tscn", [], 26, "steam and chimney smoke"),
     ("hat", "res://tools/quests/hat_probe.tscn", ["--hat"], 23, "the hat quest"),
     ("lake-game", WICK, ["--lake-game"], 18, "stone skimming at Lantern Lake"),
+    ("quay-mast", "res://tools/quay_mast_probe/probe.tscn", [], 15, "Bell Tower Quay: no way down the wrecked mast, or into the sea, leaves Pip stuck"),
     ("graffiti", WICK, ["--graffiti"], 12, "the graffiti sits on its walls"),
     ("spine", WICK, ["--spine"], 10, "the story's chapters are in order"),
     ("no-dev-text", "res://tools/first_sight_probe/dev_text.tscn", [], 10, "no developer text in the played game"),

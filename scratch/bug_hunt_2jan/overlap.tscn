@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scratch/bug_hunt_2jan/overlap.gd" id="1"]
+
+[node name="Overlap" type="Node"]
+script = ExtResource("1")

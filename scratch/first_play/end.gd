@@ -3,6 +3,7 @@ extends Node
 ## Run with `-- --first-play --bot` (--bot so that it saves as a player would).
 
 var _bad := 0
+var _farted := false
 
 
 func _ok(good: bool, what: String) -> void:
@@ -34,9 +35,20 @@ func _run() -> void:
 	_ok(String(quest.call("next_step")) == "See how the big gate is doing this morning.", "the strip says where to go: " + String(quest.call("next_step")))
 	town.call("place_pip", Vector3(foot.x - 7.0, 1.5, foot.y - 4.0), 0.0)
 	var waited := 0
+	var last_said: Array = []
 	while not (tree.current_scene is EndCard) and waited < 2400:
 		waited += 1
+		if is_instance_valid(quest) and bool(quest.get("morning")) and not bool(folk.get("talking")):   # she presses everything in the last second and a half
+			for action: String in ["talk", "fart"]:
+				var e := InputEventAction.new()
+				e.action = action
+				e.pressed = waited % 4 < 2
+				Input.parse_input_event(e)
+		if is_instance_valid(folk):
+			last_said = (folk.get("said") as Array).duplicate()
+			_farted = _farted or bool(folk.get("_farting"))
 		await tree.process_frame
+	_ok(last_said.back() == "dv_morning_after" and not _farted, "nothing else starts after the last scene: %s, a fart %s" % [last_said.slice(-2), _farted])
 	var card := tree.current_scene as EndCard
 	_ok(card != null and card.conversation == "first_play_end", "to be continued comes up")
 	_ok(SaveGame.has_any(), "with a save behind it")
