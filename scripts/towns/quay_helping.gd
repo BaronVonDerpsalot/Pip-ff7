@@ -486,6 +486,8 @@ func check(ok: Callable) -> void:
 	var by := func() -> String: return folk.near(pip.position, true).get("id", "")
 	while (town.get("climb") as QuayClimb).busy:   # still coming over the top of the mast, if that was checked first
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	# Mr Hobday
 	await at.call(HOUSE + Vector2(0.6, 1.5))
 	ok.call(by.call() == "hobday", "he can talk to Mr Hobday: %s" % by.call())
