@@ -48,7 +48,7 @@ aside h3{margin:16px 14px 4px;font-size:12px;text-transform:uppercase;letter-spa
       <li>Read the <b>big words</b> out loud. The smaller line under them is how to say it.</li>
       <li>Press <b>Space</b> (or the Record button), wait a beat, say it, wait a beat, press <b>Space</b> again. It saves by itself.</li>
       <li><b>Play</b> it back. Not happy? Just record again. Every take is kept.</li>
-      <li>Press <b>→</b> for the next line, or <b>Enter</b> to jump to the next one still to do.</li>
+      <li>Press <b>D</b> for the next line, or <b>E</b> to jump to the next one still to do. The keys are all under your left hand.</li>
     </ol>
     <p><b>You can't lose anything.</b> Nothing gets recorded over. "Bin" only moves a take into a folder called <code>_binned</code>. You can close this and carry on later.</p>
     <p><b>Short of time?</b> Lines marked <span class="ingame">◆</span> in the list on the right already have a place in the game. Do those first.</p>
@@ -61,16 +61,16 @@ aside h3{margin:16px 14px 4px;font-size:12px;text-transform:uppercase;letter-spa
   <div id="how"></div>
   <div id="hum" hidden>
     <b>🎧 Headphones on first</b>, or the music ends up in your recording.
-    <div class="row"><button id="listen">Listen to the track</button><label class="dim">Music volume <input id="vol" type="range" min="0" max="1" step="0.05"></label></div>
+    <div class="row"><button id="listen">Listen to the track (W)</button><label class="dim">Music volume <input id="vol" type="range" min="0" max="1" step="0.05"></label></div>
   </div>
-  <div class="row"><button class="big" id="rec">Record (Space)</button><button id="prev">← Previous line</button><button id="next">Next line →</button><button id="todo">Next line still to do (Enter)</button></div>
+  <div class="row"><button class="big" id="rec">Record (Space)</button><button id="prev">Previous line (A)</button><button id="next">Next line (D)</button><button id="todo">Next line still to do (E)</button></div>
   <div id="state"></div>
   <div class="dim">Record as many versions as you like. Tick the good ones and the game varies between them; tick none and it can use any you haven't binned.</div>
   <div id="takes"></div>
   <div class="row"><button id="use">Put my takes in the game</button><span class="dim">Then start the game to hear them. Only on this PC.</span></div>
   <div class="row"><input id="note" style="flex:1" placeholder="Optional: a note about this line, e.g. &quot;take 3 is the one&quot; (press Enter to save it)"></div>
   <div class="row"><input id="own" style="flex:1" placeholder="Thought of something else to say? Type it here to record it too"><button id="add">Add line</button></div>
-  <div class="dim keys"><b>Space</b> record / stop &nbsp; <b>←</b> <b>→</b> previous / next line &nbsp; <b>P</b> play your last take &nbsp; <b>Enter</b> next line still to do</div>
+  <div class="dim keys"><b>Space</b> record / stop &nbsp; <b>A</b> <b>D</b> previous / next line &nbsp; <b>S</b> play your last take &nbsp; <b>E</b> next line still to do &nbsp; <b>W</b> listen to / stop the track</div>
   <div class="dim" id="folder"></div>
 </main>
 <aside id="list"></aside>
@@ -127,9 +127,9 @@ function startBand(l, buffers) {
     s.connect(g); g.connect(vol); s.start(when);
     return s;
   });
-  $("listen").textContent = "Stop the track";
+  $("listen").textContent = "Stop the track (W)";
 }
-function stopBand() { for (const s of band) { try { s.stop(); } catch (e) { } } band = []; $("listen").textContent = "Listen to the track"; }
+function stopBand() { for (const s of band) { try { s.stop(); } catch (e) { } } band = []; $("listen").textContent = "Listen to the track (W)"; }
 function stopAll() { player.pause(); stopBand(); }
 // Starts the track for line l. False when it couldn't.
 async function strike(l) {
@@ -240,7 +240,7 @@ async function toggle() {
     const saved = `Saved take ${Number(r.file.split("__")[1].split(".")[0])}.`;
     if (peak > 0.98) say(saved + " TOO LOUD, it distorted. Move back from the mic and do another.", "bad");
     else if (peak < 0.03 && line.id !== "setup_roomtone") say(saved + " But it was nearly SILENT. Check the right mic is chosen at the top.", "bad");
-    else say("✓ " + saved + " P to hear it, Space for another, → for the next line.", "ok");
+    else say("✓ " + saved + " S to hear it, Space for another, D for the next line.", "ok");
   } catch (e) { $("err").textContent = "NOT SAVED: " + e.message + ". Is the studio window still open?"; say("That take was NOT saved. See the red message above.", "bad"); }
   busy = false;
 }
@@ -274,12 +274,13 @@ $("help").ontoggle = () => localStorage.setItem("pipHelp", $("help").open ? "ope
 $("help").firstElementChild.onclick = e => e.currentTarget.blur();
 say(READY);
 document.addEventListener("keydown", e => {
-  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.ctrlKey || e.altKey || e.metaKey) return;
   if (e.code === "Space") { e.preventDefault(); if (!e.repeat) toggle(); }
-  else if (e.key === "ArrowLeft") go(at - 1);
-  else if (e.key === "ArrowRight") go(at + 1);
-  else if (e.key === "Enter") { e.preventDefault(); nextTodo(); }
-  else if (e.key === "p" || e.key === "P") { const t = data.takes[lines[at].id]; if (t) play(t[t.length - 1]); }
+  else if (e.code === "KeyA") go(at - 1);
+  else if (e.code === "KeyD") go(at + 1);
+  else if (e.code === "KeyE") nextTodo();
+  else if (e.code === "KeyS") { const t = data.takes[lines[at].id]; if (t && !chunks && !busy) play(t[t.length - 1]); }
+  else if (e.code === "KeyW" && lines[at].music) $("listen").click();
 });
 load().catch(e => $("err").textContent = "Couldn't load: " + e.message);
 </script>
