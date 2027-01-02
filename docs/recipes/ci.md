@@ -30,6 +30,8 @@ What runs on GitHub by itself, where to see it, and how to change it. Why it onl
 - **The phone link isn't CI's job.** CI can't publish a Claude artifact. A thread that republishes it builds with `tools/build/build.sh` and runs `tools/build/web_to_artifact.py` as in `recipes/delivery.md` (see the gotcha on downloads below). The user can download either build from the run's page on github.com (Actions, Builds, the run, Artifacts).
 
 ## Changing it
+- **Every bug the user or Christine finds becomes a check** (the user, 2027-01-02): the fix brings a test or probe that fails without it, in the same PR, so it can't quietly come back. What only an eye can
+  judge gets a spot in the district's photo set instead (THE-484).
 - New tests need nothing here: any `tests/test_*.gd` is picked up. One that takes over half a minute goes in `SLOW` in `tools/run_tests.py`, so it starts early.
 - **A new probe that judges itself goes in `PROBES`** in `tools/run_tests.py`, or it goes stale unseen. It needs no window, prints `PASS` and `FAIL` lines, and quits by itself.
 - When Godot is upgraded, change `GODOT_VERSION` in every workflow, and the version in `tools/cloud_setup.sh`. The caches are named by version, so each is made again once.
