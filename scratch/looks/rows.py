@@ -1,0 +1,136 @@
+"""Packs a looks-only district's streets with its houses and stands its landmarks (scratch: run by hand, then bake, lap.py, world.py).
+    python3 scratch/looks/rows.py reach      then   scratch/looks/bake.sh reach"""
+import json, math, random, sys
+ID = sys.argv[1]
+SRC = f"tools/town_map/maps/{ID}.json"
+m = json.load(open(SRC)); b = json.load(open(f"data/town_maps/{ID}.json"))
+kit = json.load(open(f"assets/houses/{ID}/kit.json"))["models"]
+rnd = random.Random(7)
+m["pins"] = [p for p in m["pins"] if not (p["id"].startswith("h") and p["id"][1:].isdigit())]
+for w in m["ways"]:
+    if w.get("houses"): w["houses"] = .001
+ways = [(w, w["line"]) for w in b["ways"]]
+W, H = m["size"]
+
+def seg(p, a, c):
+    dx, dy = c[0] - a[0], c[1] - a[1]; L = dx * dx + dy * dy
+    t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) if L else 0
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+off = lambda p, line: min(seg(p, line[i], line[i + 1]) for i in range(len(line) - 1))
+def inside(p, l):
+    r = False
+    for i in range(len(l)):
+        a, c = l[i], l[i - 1]
+        if (a[1] > p[1]) != (c[1] > p[1]) and p[0] < (c[0] - a[0]) * (p[1] - a[1]) / (c[1] - a[1]) + a[0]: r = not r
+    return r
+GROW = {"water": 2.2, "mud": 0, "pond": 1.5, "cliff": 1.5, "gravel": 0, "thicket": 0, "space": .8}
+shapes = [(s["line"], s["layer"], s["name"]) for s in b["shapes"] + [{**q, "layer": "space"} for q in b.get("spaces", [])] if s["layer"] in GROW]
+def corners(c, a, w, d):
+    u, v = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+    return [(c[0] + u[0] * w * x + v[0] * d * y, c[1] + u[1] * w * x + v[1] * d * y) for x in (-.5, -.25, 0, .25, .5) for y in (-.5, 0, .5)]
+taken = []
+
+def clash(c, a, w, d, wet=False, spare=.9):
+    mine = corners(c, a, w, d)
+    for wy, line in ways:                                      # a narrow way right through a wide house
+        for q in line:
+            x, y = q[0] - c[0], q[1] - c[1]
+            if abs(x * math.cos(a) + y * math.sin(a)) < w / 2 + wy["w"] / 2 and abs(-x * math.sin(a) + y * math.cos(a)) < d / 2 + wy["w"] / 2: return True
+    for q in mine:
+        if not (4 < q[0] < W - 4 and 4 < q[1] < H - 4): return True
+        for wy, line in ways:
+            if off(q, line) < wy["w"] / 2 + spare: return True
+        for l, layer, _ in shapes:
+            if wet and layer in ("mud", "water"): continue
+            g = GROW[layer]
+            if inside(q, l) or (g and off(q, l + l[:1]) < g): return True
+    if wet and not all(any(inside(q, l) for l, layer, _ in shapes if layer == "mud") for q in mine): return True
+    for (c2, a2, w2, d2) in taken:
+        if math.hypot(c[0] - c2[0], c[1] - c2[1]) > (w + d + w2 + d2) / 2: continue
+        for A, B in ((mine, (c2, a2, w2, d2)), (corners(c2, a2, w2, d2), (c, a, w, d))):
+            o, aa, ww, dd = B
+            for q in A:
+                x, y = q[0] - o[0], q[1] - o[1]
+                lx, ly = x * math.cos(aa) + y * math.sin(aa), -x * math.sin(aa) + y * math.cos(aa)
+                if abs(lx) < ww / 2 and abs(ly) < dd / 2: return True
+    return False
+
+def size(k):
+    x0, x1, y0, y1 = kit[k]["box"]
+    return x1 - x0 + .1, y1 - y0 + .1
+n, last = 0, []
+def stand(id, k, x, y, a, skin, wear=0, roof="tealtin"):
+    """A landmark the map already has a pin for: what it is, and its plot the size of that."""
+    w, d = size(k)
+    p = next(p for p in m["pins"] if p["id"] == id)
+    p.update({"x": x, "y": y, "w": round(w, 2), "d": round(d, 2), "a": a, "fixed": True, "model": k, "skin": skin, "wear": wear, "roof": roof})
+def put(c, a, k, skin, wear):
+    global n
+    w, d = size(k)
+    taken.append((c, a, w + .5, d + .5)); last.append(k)
+    m["pins"].append({"id": f"h{n}", "kind": "building", "name": "", "x": round(c[0], 2), "y": round(c[1], 2), "w": round(w, 2), "d": round(d, 2), "a": round(math.degrees(a), 1), "fixed": True, "model": k, "skin": skin, "wear": wear})
+    n += 1
+def start():
+    for p in m["pins"]:
+        if p["kind"] == "building": taken.append(((p["x"], p["y"]), math.radians(p["a"]), p["w"] + 1.0, p["d"] + 1.0))
+        elif p["kind"] == "boulder": taken.append(((p["x"], p["y"]), 0, 2 * p["r"] + 1, 2 * p["r"] + 1))
+        elif p["kind"] == "exit": taken.append(((p["x"], p["y"]), 0, 16, 16))
+b_way = {w["id"]: w for w in b["ways"]}
+def row(wid, sides, kinds, skins, gap=(.4, 1.6), back=(0.0, 1.0), to=(0, 1), yard=.15, wears=(0, 0, 1), turn=.05, front=1.1):
+    line = b_way[wid]["line"]; half = b_way[wid]["w"] / 2
+    cum = [0]
+    for i in range(1, len(line)): cum.append(cum[-1] + math.dist(line[i - 1], line[i]))
+    for side in sides:
+        s = cum[-1] * to[0] + 1
+        while s < cum[-1] * to[1] - 2:
+            i = min(max(j for j in range(len(cum)) if cum[j] <= s), len(line) - 2)
+            t = (s - cum[i]) / (cum[i + 1] - cum[i]); p = [line[i][k] + (line[i + 1][k] - line[i][k]) * t for k in (0, 1)]
+            dx, dy = [(line[i + 1][k] - line[i][k]) / (cum[i + 1] - cum[i]) for k in (0, 1)]
+            nx, ny = -dy * side, dx * side
+            done = False
+            order = list(kinds); rnd.shuffle(order)
+            order.sort(key=lambda k: last[-4:].count(k))
+            for k in order:
+                w, d = size(k)
+                o = half + front + d / 2 + rnd.uniform(*back)
+                c = (p[0] + nx * o, p[1] + ny * o)
+                a = math.atan2(nx, -ny) + rnd.uniform(-turn, turn)                # its door looks (-sin a, cos a)
+                if not clash(c, a, w, d, kit[k].get("water", False)):
+                    put(c, a, k, skins[(n * 5 + len(last) // 7) % len(skins)], rnd.choice(wears))
+                    s += w / 2 + rnd.uniform(*gap) + 2.6 + (6 if rnd.random() < yard else 0); done = True; break
+            if not done: s += 1.0
+
+def reach():
+    stand("b3", "manor", 46, 130, -90, "swan")
+    stand("b4", "title_office", 314, 106, 0, "sky")
+    if not any(p["id"] == "b5" for p in m["pins"]): m["pins"].append({"id": "b5", "kind": "building", "name": "The orangery"})
+    stand("b5", "orangery", 90, 92, 20, "swan")
+    start()
+    dry, wet = ["townhouse", "townhouse_2", "townhouse_3", "townhouse_4", "townhouse_5", "crescent"], ["sunk", "false_front", "sunk_2", "false_front_2"]
+    skins = ["rose", "sky", "butter", "grey", "pistachio", "swan"]
+    row("w2", (-1,), dry, skins); row("w3", (1,), dry, skins)
+    row("w2", (1,), dry[:5], skins, yard=.5, gap=(1, 5)); row("w3", (-1,), dry[:5], skins, yard=.5, gap=(1, 5))
+    for w in ("w4", "w5", "w6"):
+        row(w, (1, -1), wet, skins, wears=(2, 1, 4, 2), turn=.14, gap=(.8, 2.5), yard=.25, front=.9)
+
+def cypress():
+    stand("b2", "manor_back", 160, 286, 0, "manor")
+    stand("b3", "frog_porch", 78, 176, 0, "plum")
+    stand("b4", "pie_window", 200, 176, 0, "fox")
+    start()
+    for x, y, r in GIANTS: taken.append(((x, y), 0, r * 2, r * 2))
+    taken.append(((160, 264), 0, 62, 22))                 # the view of the manor's back
+    skins = ["fox", "plum", "fern", "moss", "berry", "grey"]
+    tall = ["trunk_house", "trunk_house_2", "trunk_house_3", "parasol", "pods", "pods_2"]
+    low = ["burrow", "burrow_2", "longleaf", "knees", "knees_2", "parasol_2"]
+    row("w0", (1, -1), tall + low, skins, gap=(.3, 2.2), yard=.15, turn=.12)
+    row("w1", (-1, 1), low + tall, skins, gap=(.3, 2.2), yard=.15, turn=.12)
+    row("w2", (-1, 1), tall + low + ["knees_wet"], skins, gap=(.3, 2.2), yard=.15, turn=.12)
+    row("w8", (-1, 1), ["knees_wet"], skins, wears=(2, 1, 4), gap=(1, 4), front=.9)
+GIANTS = [tuple(g) for g in json.load(open(f"scratch/looks/{ID}.json")).get("giants", [])]   # x, z, radius: big trees its script stands, kept clear
+
+{"reach": reach, "cypress": cypress}[ID]()
+J = lambda v: json.dumps(v, ensure_ascii=False)
+open(SRC, "w").write("{\n" + ",\n".join(f' "{k}": ' + ("[\n" + ",\n".join("  " + J(e) for e in v) + "\n ]" if isinstance(v, list) and v and isinstance(v[0], (dict, list)) else J(v)) for k, v in m.items()) + "\n}\n")
+from collections import Counter
+print("houses:", n, dict(Counter(last)), "triangles:", sum(kit[p["model"]]["triangles"] for p in m["pins"] if p.get("model")))

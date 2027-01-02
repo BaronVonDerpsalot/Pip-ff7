@@ -62,6 +62,39 @@ QUAY = {
 }
 
 
+# Croaksworth's Reach: plaster the colours of sugared almonds, slate hats, and a door that cost more than the house. wall1 is its chimneys and sheds.
+def _reach(wall, other, door, shutter, roof, patch, cloth, sign):
+    return {"wall": [wall, other], "odd": [other, wall], "trim": "cream", "door": door, "shutter": shutter, "deck": ["tan", "grey2"],
+            "roof": roof, "patch": patch, "cloth_a": cloth, "cloth_b": "cream", "sign": sign}
+
+
+REACH = {
+    "grey": _reach("grey", "coral", "green", "teal", "tin", "mosstin", "green", "mustard"),
+    "rose": _reach("coral", "grey", "green", "green", "tin", "rust", "green", "mustard"),
+    "sky": _reach("teal", "grey", "red", "red", "rust", "tin", "red", "mustard"),
+    "butter": _reach("tan", "grey2", "red", "green", "tealtin", "tin", "green", "mustard"),
+    "pistachio": _reach("grey2", "coral", "red", "red", "rust", "tealtin", "red", "mustard"),
+    "swan": _reach("cream", "grey", "green", "green", "tealtin", "rust", "green", "mustard"),
+}
+
+
+# Cypress Banks: wall0 is limewash or willow, wall1 always bark, and the roof is whatever grew there.
+def _cypress(wall, bark, door, roof, patch, cloth, trim="brown"):
+    return {"wall": [wall, bark], "odd": [bark, wall], "trim": trim, "door": door, "shutter": "green", "deck": ["tan", "brown"],
+            "roof": roof, "patch": patch, "cloth_a": cloth, "cloth_b": "cream", "sign": "mustard"}
+
+
+CYPRESS = {
+    "fox": _cypress("cream", "grey", "teal", "rust", "tin", "teal"),
+    "plum": _cypress("cream", "grey2", "mustard", "tin", "rust", "coral"),
+    "fern": _cypress("tan", "grey", "red", "tealtin", "rust", "red"),
+    "moss": _cypress("cream", "brown", "coral", "mosstin", "rust", "coral", "grey2"),
+    "berry": _cypress("teal", "grey2", "mustard", "rust", "tealtin", "mustard"),
+    "grey": _cypress("cream", "grey2", "green", "tealtin", "mosstin", "mustard"),     # what the kit asks for when it isn't told
+    "manor": {**REACH["swan"], "wall": ["cream", "grey"]},
+}
+
+
 def slots(skin, skins=None):
     """The picture row for each slot of a skin, in SLOTS' order."""
     s = {k: v if isinstance(v, list) else [v] for k, v in (skins or SKINS)[skin].items()}

@@ -98,7 +98,7 @@ func deck(s: Dictionary, along: float) -> ArrayMesh:
 	var box := Rect2(line[0], Vector2.ZERO)
 	for q in line:
 		box = box.expand(q)
-	var y := TownGround.LAND + TownGround.LIFT + 0.08
+	var y := TownGround.LAND + float(s.get("h", 0.0)) + TownGround.LIFT + 0.08
 	var z := box.position.y
 	while z < box.end.y - 0.1:
 		var wide := _rng.randf_range(EACH.x, EACH.y) * 1.15

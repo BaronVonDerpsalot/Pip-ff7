@@ -8,6 +8,7 @@ Needs `pip install bpy pillow` (Python 3.13), or run it inside Blender: blender 
   python3 tools/plank_kit/build.py game                      the ones the game uses, into assets/houses/tidesend/
   python3 tools/plank_kit/build.py strand                    the same houses in Spawnbury's seaside style, into assets/houses/strand/, with a picture and colours of their own
   python3 tools/plank_kit/build.py quay                      Bell Tower Quay's buildings, all its own, into assets/houses/quay/; `quay stern tower` makes only those again
+  python3 tools/plank_kit/build.py reach                     Croaksworth's Reach's, the same way; any district in LOOKS below goes by its id
   python3 tools/plank_kit/build.py doors                     only where the game models' front doors are, into kit.json (needs no bpy)
   python3 tools/plank_kit/build.py tad                       Tad Fairweather's plane and home, into assets/houses/tad/ (they wear the town's picture)
   python3 tools/plank_kit/build.py posy                      Posy Pockett's cart and what she sells, into assets/houses/posy/ (they wear the town's picture)
@@ -26,7 +27,7 @@ except ImportError:
     bpy = None                                     # only `doors` can do without it
 from mathutils import Vector
 
-import atlas, houses, models, parts, posy, quay as quay_, road, scatter, tad, waterside
+import atlas, cypress, houses, models, parts, posy, quay as quay_, reach, road, scatter, tad, waterside
 
 # the street's houses: file name -> model and settings
 STREET = {
@@ -222,6 +223,32 @@ def quay(out, only=()):
         f.write('{\n\t"picture": "quay_kit_base.png",\n\t"skins": {\n' + line(skins) + '\n\t},\n\t"models": {\n' + line(models_) + "\n\t}\n}\n")
 
 
+# The districts that came after the Quay, each with a module of its own: HOUSES, PROPS, ASKED and make(). id -> (module, its colours)
+LOOKS = {"reach": (reach, parts.REACH), "cypress": (cypress, parts.CYPRESS)}
+
+
+def look(id, out, only=()):
+    """One of them, into a folder of its own; with names, only those again."""
+    os.makedirs(out, exist_ok=True)
+    mod, skins_ = LOOKS[id]
+    path = os.path.join(out, "kit.json")
+    models_ = json.load(open(path))["models"] if only else {}
+    atlas.paint(os.path.join(out, id + "_kit_base.png"), palette=id)
+    for i, (name, (model, how, wet)) in enumerate(mod.HOUSES.items()):
+        if not only or name in only:
+            models_[name] = {"model": model, "water": wet, **({"asked": True} if model in mod.ASKED else {}), **export_game(mod.make(model, 700 + i, wet=wet, **how), name, out)}
+        if name in getattr(mod, "BOX", {}):
+            models_[name]["box"] = mod.BOX[name]
+    for name, make in mod.PROPS.items():
+        if not only or name in only:
+            kit = make()
+            models_[name] = {"model": name, "prop": True, **export_game(kit, name, out), **({"ends": kit.ends} if hasattr(kit, "ends") else {})}
+    line = lambda d: ",\n".join(f"\t\t{json.dumps(k)}: {json.dumps(v)}" for k, v in d.items())
+    skins = {s: [list(atlas.ROWS[r]) for r in parts.slots(s, skins_)] for s in skins_}
+    with open(path, "w") as f:
+        f.write('{\n\t"picture": "' + id + '_kit_base.png",\n\t"skins": {\n' + line(skins) + '\n\t},\n\t"models": {\n' + line(models_) + "\n\t}\n}\n")
+
+
 def game_houses():
     """The town's houses, one after another: name, model, whether it stands in water, and the thing itself."""
     seed = 20
@@ -303,6 +330,8 @@ def main():
         return strand(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/strand"))))
     if names[0] == "quay":                          # and only these of them: quay stern tower
         return quay(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/quay"))), names[1:])
+    if names[0] in LOOKS:                           # the same: reach manor gate
+        return look(names[0], os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses", names[0]))), names[1:])
     if names == ["doors"]:
         return doors(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tidesend"))))
     if names == ["tenements"]:

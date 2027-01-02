@@ -183,7 +183,7 @@ func _house(h: Dictionary) -> void:
 	if not _skins.has(skin):
 		skin = _colour(c)
 	var node := _put(model, skin, Vector3(at.x, foot, at.y), -float(h["a"]) + (PI if back else 0.0), s)
-	_age(node, model, skin, mid, int(h.get("wear", -1)))
+	_age(node, model, skin, mid, int(h.get("wear", -1)), String(h.get("roof", "")))
 	placed.append({"model": model, "skin": skin, "c": mid, "wear": node.get_meta("wear"), "trim": node.get_meta("trim"), "roof": node.get_meta("roof")})
 	if side > 0.0:
 		var by := front + along * (bw * s * 0.5 + 0.02)
@@ -199,7 +199,7 @@ func _house(h: Dictionary) -> void:
 
 ## Gives a house its own state of repair, and doors, shutters and a roof in some other house's colours. Drawn from where it stands and what
 ## stands near, never from _rng, so that the town's plan stays as it is.
-func _age(node: Node3D, model: String, skin: String, c: Vector2, asked := -1) -> void:
+func _age(node: Node3D, model: String, skin: String, c: Vector2, asked := -1, roof := "") -> void:
 	var luck := RandomNumberGenerator.new()
 	luck.seed = hash(Vector2i((c * 4.0).round()))
 	var best := []
@@ -225,6 +225,8 @@ func _age(node: Node3D, model: String, skin: String, c: Vector2, asked := -1) ->
 		if by < cost:
 			cost = by
 			node.set_meta("roof", tin)
+	if roof != "":
+		node.set_meta("roof", roof)
 	node.set_meta("wear", best[0])
 	node.set_meta("trim", best[1])
 	var key := [skin, best[1], best[0], node.get_meta("roof")]

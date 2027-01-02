@@ -1,0 +1,29 @@
+{
+	"no": 390,
+	"who": "me",
+	"stop": "reach",
+	"title": "The Reach at night",
+	"hint": "lilies, lamps, the lit manor",
+	"look": [
+		"It opens after dark, on the causeway. Walk on to the chandelier.",
+		"Do the lilies and the moonlit water make you stop?"
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 7,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "reach",
+		"at": [
+			222,
+			130
+		],
+		"heading": -1.57,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true,
+		"light": "night"
+	},
+	"new": true
+}
