@@ -38,7 +38,7 @@ const STOPS := {
 	"strand": "Spawnbury's Strand, the beach",
 	"reach": "Croaksworth's Reach, looks only",
 	"quay": "Bell Tower Quay, first version",
-	"floating_market": "Floating Market, in plain grey",
+	"floating_market": "Floating Market, looks only",
 	"cypress": "Cypress Banks, looks only",
 	"sluice": "Sluice Works, looks only",
 	"sunken": "Sunken Quarter, looks only",

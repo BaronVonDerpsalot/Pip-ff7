@@ -1,0 +1,28 @@
+{
+	"no": 402,
+	"who": "me",
+	"stop": "floating_market",
+	"title": "The Floating Market after dark",
+	"hint": "new: the prettiest time to see it",
+	"look": [
+		"Stand on the bridge and look at the water, then walk out to the lantern boat when the tide is low."
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 10,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "market",
+		"at": [
+			140,
+			149
+		],
+		"heading": 0.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true,
+		"light": "night"
+	},
+	"new": true
+}

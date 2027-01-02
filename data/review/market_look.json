@@ -1,0 +1,28 @@
+{
+	"no": 400,
+	"who": "me",
+	"stop": "floating_market",
+	"title": "The Floating Market, dressed",
+	"hint": "new: a first go, and yours to pull about",
+	"look": [
+		"Look down on it from the top of the bluff, then walk Shore Row and out along the Long Bridge.",
+		"Which boat do you like best, and which would you throw back?"
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 8,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "market",
+		"at": [
+			122,
+			20
+		],
+		"heading": 0.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true
+	},
+	"new": true
+}

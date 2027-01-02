@@ -46,7 +46,7 @@ def clash(c, a, w, d, wet=False, spare=.9):
             if wet and layer in ("mud", "water"): continue
             g = GROW[layer]
             if inside(q, l) or (g and off(q, l + l[:1]) < g): return True
-    if wet and not all(any(inside(q, l) for l, layer, _ in shapes if layer == "mud") for q in mine): return True
+    if wet and not all(any(inside(q, l) for l, layer, _ in shapes if layer == "mud" or (ID == "market" and layer == "water")) for q in mine): return True
     for (c2, a2, w2, d2) in taken:
         if math.hypot(c[0] - c2[0], c[1] - c2[1]) > (w + d + w2 + d2) / 2: continue
         for A, B in ((mine, (c2, a2, w2, d2)), (corners(c2, a2, w2, d2), (c, a, w, d))):
@@ -166,7 +166,27 @@ def sunken():
     row("w5", (1, -1), every, skins, even=True, gap=(1, 6), yard=.3)
     row("w1", (1, -1), every, skins, even=True, gap=(2, 8), yard=.4)
 
-{"sunken": sunken, "reach": reach, "cypress": cypress, "sluice": sluice}[ID]()
+def market():
+    stand("b4", "lantern_boat", 70, 218, 30, "jam", roof="rust")
+    stand("b5", "barge", 172, 269, 0, "grey", roof="mosstin")
+    stand("b6", "perch", 266, 217, 90, "parrot", roof="tin")
+    start()
+    for x, y, r in GIANTS: taken.append(((x, y), 0, r * 2, r * 2))
+    taken.append(((166, 156), 0, 20, 17))
+    skins = ["parrot", "jam", "fig", "custard", "milk", "lime"]
+    boats = ["teapot", "junk", "boot", "carp", "galleon", "pumpkin", "snail", "tophat", "cheese", "junk", "paddler", "gramophone", "pie", "teacup"]
+    for w in ("w3", "w8", "w13", "w4", "w5", "w6", "w7", "w9", "w10", "w11", "w12", "w14", "w15", "w16", "w17"):
+        row(w, (1, -1), boats, skins, even=True, gap=(-.9, 1.0), yard=0, front=.5, back=(0, .5), turn=.09, wears=(0,))
+    for w in ("w3", "w8", "w13"):       # and a second rank, and a third, waiting to get in
+        row(w, (1, -1), boats, skins, even=True, gap=(0, 4), yard=.1, front=9, back=(0, 3), turn=.5, wears=(0,))
+        row(w, (1, -1), boats, skins, even=True, gap=(2, 9), yard=.3, front=18, back=(0, 6), turn=1.2, wears=(0,))
+    row("w1", (1, -1), boats, skins, even=True, gap=(6, 16), yard=.6, front=4.5, back=(0, 9), turn=.5, wears=(0,))
+    shore = ["stern", "heap", "pavilion", "luggage", "barrels", "stern_2", "pavilion_2", "heap_2", "luggage_2", "barrels_2"]
+    row("w0", (1, -1), shore, skins, even=True, gap=(.3, 1.6), yard=.12, turn=.08)
+    row("w0", (1, -1), shore, skins, even=True, gap=(.5, 3), yard=.3, front=12, turn=.25)
+    for w in ("w18", "w19", "w20", "w21"): row(w, (1, -1), shore, skins, even=True, gap=(.5, 3), yard=.25)
+
+{"market": market, "sunken": sunken, "reach": reach, "cypress": cypress, "sluice": sluice}[ID]()
 J = lambda v: json.dumps(v, ensure_ascii=False)
 open(SRC, "w").write("{\n" + ",\n".join(f' "{k}": ' + ("[\n" + ",\n".join("  " + J(e) for e in v) + "\n ]" if isinstance(v, list) and v and isinstance(v[0], (dict, list)) else J(v)) for k, v in m.items()) + "\n}\n")
 from collections import Counter

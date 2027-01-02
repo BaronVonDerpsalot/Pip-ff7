@@ -1,0 +1,28 @@
+{
+	"no": 401,
+	"who": "me",
+	"stop": "floating_market",
+	"title": "Boats that open as he comes by",
+	"hint": "new",
+	"look": [
+		"Go out on the floating planks. The sails like fans open when he gets near.",
+		"Is it crowded enough, or too crowded?"
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 9,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "market",
+		"at": [
+			166,
+			178
+		],
+		"heading": 0.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true
+	},
+	"new": true
+}

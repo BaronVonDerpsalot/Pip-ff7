@@ -679,6 +679,7 @@ def barrels(k, z, up=True):
 def paper_lantern(k, p, r=.34, mat="glow", ln=.4):
     p = V(p)
     k.tube([p + UP * ln, p + UP * r], .015, "rope", sides=3, caps=False)
+    k.lights = getattr(k, "lights", []) + [(*p, r)]
     k.tube([p + UP * r * q for q in (-1.05, -.8, 0, .8, 1.05)], [r * .35, r * .85, r, r * .85, r * .35], mat, sides=9)
     for q in (-1.05, 1.05):
         k.tube([p + UP * r * (q - .08), p + UP * r * (q + .08)], r * .42, "mustard", sides=7)
@@ -843,6 +844,7 @@ HOUSES = {**{n: (n, {}, True) for n in SHOPS}, "stern": ("stern", {}, False), "s
 FNS = {**SHOPS, "stern": stern, "heap": heap, "pavilion": pavilion, "luggage": luggage, "barrels": barrels, "lantern_boat": lantern_boat, "barge": barge, "perch": perch}
 AFLOAT = {*SHOPS, "lantern_boat", "barge", "perch"}
 ASKED = set(AFLOAT)
+BOX = {"perch": [-3.8, 3.8, -3.4, 3.2]}
 
 
 def make(name, seed, crook=.5, wet=False, **how):
