@@ -16,8 +16,8 @@
 		"scene": "res://scenes/grey/tidesend.tscn",
 		"district": "divide",
 		"at": [
-			34,
-			224
+			54,
+			222
 		],
 		"heading": -1.57,
 		"flags": {
