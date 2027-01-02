@@ -24,6 +24,9 @@ FIX = {
     'owl': {'parts': [(lambda x, y, z: (z < -0.12) & (y < 0.2), lambda x, y, z: z > -0.02, 'Hips')], 'belly': True},
     'bat': {'parts': [(lambda x, y, z: (abs(x) > 0.16) & (y < 0.52) & (y > 0.15), lambda x, y, z: (y > 0.6) | (abs(x) < 0.09) | (y < 0.12), 'Spine01')], 'belly': True},
     'tad': {'parts': [(lambda x, y, z: z < -0.1, lambda x, y, z: z > -0.02, 'Hips')], 'belly': True},
+    'beetle_bright': {'parts': [(lambda x, y, z: (z < -0.12) & (y < 1.1), lambda x, y, z: (z > 0.05) | (y > 1.25), 'Spine02')], 'mirror': 0.01, 'belly': True,
+        'arm': ('Left', (0.42, 0.83, 0.28), (0.54, 0.73, 0.37), lambda x, y, z: (x > 0.3) & (z > 0.15) & (y < 1.05))},
+    'granny_frog_bright': {'knee': 'Right'},
     'old_mole': {'belly': True}, 'hedgehog': {'belly': True}, 'mushroom_king': {'belly': True}, 'frog': {'belly': True},
 }
 
@@ -54,6 +57,10 @@ def rebind(g, fix):
         one[da < db] = np.eye(len(g.names))[bone(to)]
     if 'mirror' in fix:
         mirror(g, one, at, moved, fix['mirror'])
+    if 'arm' in fix:
+        arm(g, one, at, *fix['arm'])
+    if 'knee' in fix:
+        knee(g, fix['knee'])
     if fix.get('belly'):
         for side in ['Left', 'Right']:
             top = np.linalg.inv(g.ibm[bone(side + 'UpLeg')].reshape(4, 4).T.astype(float))[1, 3]
@@ -99,6 +106,74 @@ def mirror(g, one, at, moved, middle):
             if c['target'] == {'node': node, 'path': 'translation'}:
                 g.view(g.j['animations'][0]['samplers'][c['sampler']]['output'])[:] = local[:3, 3]
         above = n
+
+
+def arm(g, one, at, side, elbow, hand, near):
+    """The elbow and hand joints sat outside their arm (in a wing case, say): they go where the arm really is, and the skin within
+    `near` and close to it goes on them. Run `mirror` first: it gives the rest of that side the good side's ties and turns."""
+    bone = g.names.index
+    top = joint(g, side + 'Arm')[:3, 3]
+    place(g, {side + 'ForeArm': elbow, side + 'Hand': hand})
+    ends = np.array([top, elbow, hand, 2 * np.array(hand) - elbow])
+    far = []
+    for a, b in zip(ends[:-1], ends[1:]):
+        t = np.clip((at - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+        far.append(np.linalg.norm(at - a - t[:, None] * (b - a), axis=1))
+    far = np.array(far)
+    mine = near(*at.T) & (far.min(0) < 0.14)
+    one[mine] = 0
+    for k, n in enumerate(['Arm', 'ForeArm', 'Hand']):
+        one[mine & (far.argmin(0) == k), bone(side + n)] = 1
+    # The model's own walk: this arm swings as the good one does, half a step later.
+    clip = g.j['animations'][0]
+    turns = {}
+    for c in clip['channels']:
+        if c['target']['path'] == 'rotation':
+            turns[g.j['nodes'][c['target']['node']].get('name')] = g.view(clip['samplers'][c['sampler']]['output'])
+    other = 'Right' if side == 'Left' else 'Left'
+    for n in ['ForeArm', 'Hand']:
+        rest = {m['name']: np.array(m.get('rotation', [0, 0, 0, 1]), float) for m in g.j['nodes'] if m.get('name') in (side + n, other + n)}
+        good = np.array(turns[other + n], float)
+        if len(good) != len(turns[side + n]):
+            continue
+        good = np.roll(good, len(good) // 2, 0)
+        for i, q in enumerate(good):
+            by = times(rest[other + n] * [-1, -1, -1, 1], q) * [1, -1, -1, 1]
+            turns[side + n][i] = times(rest[side + n], by)
+
+
+def times(a, b):
+    return np.r_[a[3] * b[:3] + b[3] * a[:3] + np.cross(a[:3], b[:3]), a[3] * b[3] - a[:3] @ b[:3]]
+
+
+def joint(g, n):
+    return np.linalg.inv(g.ibm[g.names.index(n)].reshape(4, 4).T.astype(float))
+
+
+def knee(g, side):
+    """One knee was put far in front of the other, which holds that foot off the floor: it goes where the other one is, mirrored."""
+    other = 'Left' if side == 'Right' else 'Right'
+    off = (joint(g, other + 'Leg') - joint(g, other + 'UpLeg'))[:3, 3] * [-1, 1, 1]
+    place(g, {side + 'Leg': joint(g, side + 'UpLeg')[:3, 3] + off})
+
+
+def place(g, to):
+    """Moves joints and nothing else: each keeps its turn, and the joints after it stay where they are."""
+    world = {n: joint(g, n) for n in g.names}
+    for n, spot in to.items():
+        world[n][:3, 3] = spot
+        g.ibm[g.names.index(n)] = np.linalg.inv(world[n]).T.reshape(16)
+    nodes = g.j['nodes']
+    for i, m in enumerate(nodes):
+        for c in m.get('children', []):
+            n = nodes[c].get('name')
+            if n not in world or m.get('name') not in world or not (n in to or m['name'] in to):
+                continue
+            at = (np.linalg.inv(world[m['name']]) @ world[n])[:3, 3]
+            nodes[c]['translation'] = at.tolist()
+            for ch in g.j['animations'][0]['channels']:
+                if ch['target'] == {'node': c, 'path': 'translation'}:
+                    g.view(g.j['animations'][0]['samplers'][ch['sampler']]['output'])[:] = at
 
 
 def quaternion(m):

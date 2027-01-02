@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d3inbi87ndltv"
-path="res://.godot/imported/burridge_live.glb-8231c39b161fc47e97cffe605db1f476.scn"
+uid="uid://i4h6um78d2bq"
+path="res://.godot/imported/goat_bright_live.glb-f8e7dd80219b6371f71f6873ef490f88.scn"
 
 [deps]
 
-source_file="res://assets/creatures/burridge/burridge_live.glb"
-dest_files=["res://.godot/imported/burridge_live.glb-8231c39b161fc47e97cffe605db1f476.scn"]
+source_file="res://assets/creatures/goat_bright/goat_bright_live.glb"
+dest_files=["res://.godot/imported/goat_bright_live.glb-f8e7dd80219b6371f71f6873ef490f88.scn"]
 
 [params]
 

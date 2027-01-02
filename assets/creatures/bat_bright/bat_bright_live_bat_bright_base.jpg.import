@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4obgge0a5fjy"
-path="res://.godot/imported/burridge_live_burridge_base.jpg-cb7e201388d16d6d78569386fd0d7718.ctex"
+uid="uid://bujdtk1hhci7g"
+path="res://.godot/imported/bat_bright_live_bat_bright_base.jpg-63386e2b66a013cdc6711408e730c627.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "9bacb628aff696ab701c401d345fa7b7"
+"md5": "e4860c6558f4c48dfcf92573f8fb7daf"
 }
 
 [deps]
 
-source_file="res://assets/creatures/burridge/burridge_live_burridge_base.jpg"
-dest_files=["res://.godot/imported/burridge_live_burridge_base.jpg-cb7e201388d16d6d78569386fd0d7718.ctex"]
+source_file="res://assets/creatures/bat_bright/bat_bright_live_bat_bright_base.jpg"
+dest_files=["res://.godot/imported/bat_bright_live_bat_bright_base.jpg-63386e2b66a013cdc6711408e730c627.ctex"]
 
 [params]
 

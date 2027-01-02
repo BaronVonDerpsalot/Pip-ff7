@@ -25,7 +25,7 @@ func _ready() -> void:
 		else:
 			who.append(a)
 	var wide := 1.5
-	var high := 1.6
+	var high := 1.75
 	for i in who.size():
 		var id := who[i].get_slice(":", 0)
 		var at := Vector3((i % cols) * wide, -(i / cols) * high, 0.0)
