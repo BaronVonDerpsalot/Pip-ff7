@@ -44,8 +44,8 @@ to read what she picked). The rules for questions in `canon-questions.md` hold h
   yellow or blue (the cousins) or purple (the murk).
 - **Bix** asks what to move into next, and is wearing it the next time they meet. By the Gala he is in Croaksworth's hat whatever she said.
 - **The bridge sign** she already picks in The Divide (`dv_sign_*`): somebody in the Reach misquotes it.
-- **The crab.** At the end of Wickwater she told Firefly what Tidesend is like (`tale_tidesend_town`, `tale_tidesend_crab`). Nothing in The Divide or the Strand
-  remembers it yet. If she said a crab, somebody tells Pip to mind his step when it shifts. A town needs its own line too.
+- **Her Tidesend.** At the end of Wickwater she told Firefly that it's a proper town, with a pier, boats and chips (`her-answers.md`). Nothing in The Divide or the
+  Strand remembers it yet: she should find all three, and Pip should get to have been right. The crab is the answer she didn't pick, so a short line is plenty for it.
 
 ## Agreed: the lore follows her, instead of branching
 The user's idea (2027-01-02): "after a day or so of playing, 5 choices came in from Christine, we could have a skill that reads them, and then rewrites

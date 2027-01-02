@@ -25,7 +25,8 @@ On a computer that has been played on before, everything in `the_minutes.txt` is
 - **Answers:** when, which device, who asked, the question, her answer, its tag and the chapter. Nothing else is sent, and no name.
 - **Where she is:** the place and chapter each device last saved in. A rewrite leaves alone whatever she has seen.
 - Delete a row and the other devices forget that answer the next time they start. That is how to take out the user's own test picks.
-- Claude reads it through the Drive connector. Never copy her answers into the repo or the board.
+- Claude reads it through the Drive connector. The sheet itself (times, devices, where she is) never goes into the repo or onto the board. Only an answer the user has
+  confirmed does, as a fact on `../plans/her-answers.md`.
 
 ## How the answers count
 - `canon:crate=all` and `{canon:crate}` go by this save's answer, else the newest from any of her devices.
