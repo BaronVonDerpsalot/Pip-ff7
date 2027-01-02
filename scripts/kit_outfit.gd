@@ -33,7 +33,9 @@ var _pieces: Array[Dictionary] = []
 
 ## Puts `outfit` on a creature that is already built. Call again if it is ever built anew.
 ## Returns the pieces, for whoever may want to take them off again.
-static func wear(body: KitCreature, outfit: String) -> Array[Node3D]:
+static func wear(body: KitCreature, outfit: String, colours: Variant = null) -> Array[Node3D]:
+	if ClothesKit.WARDROBE.has(outfit):
+		return ClothesKit.put_on(body, outfit, colours)
 	if outfit == "critic":
 		return _critic_on(body)
 	var put_on: Array[Node3D] = []
@@ -373,74 +375,6 @@ func _skull_top() -> Vector3:
 
 func _crown(on: Vector3, wide: float) -> Dictionary:
 	return {"colour": REED, "both": true, "wave": 0.035, "round": 14, "off": on, "rings": [[0.0, wide], [0.035, wide * 1.04], [0.075, wide * 1.16]]}
-
-
-## The Archduke's: a long buttoned coat with a high stiff collar, and a very tall hat. `hat` is how tall, `crowned` puts the reed crown on it.
-func _duke(hat: float, crowned: bool) -> void:
-	_coat(MUSTARD, 0.022, 0.13, 0.035)
-	_shell(["LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftShoulder", "RightShoulder"], 0.02, MUSTARD, Callable(), ["LeftHand", "RightHand"])
-	var neck := _neck()
-	var g := _girth(neck - 0.03, 0.04)
-	var wide := maxf(g[0], (g[2] - g[1]) * 0.5) + 0.02
-	_rigid("neck", Vector3(0, neck, (g[1] + g[2]) * 0.5), [
-		{"colour": MUSTARD_DARK, "both": true, "gap": 1.5, "rings": [[-0.05, wide * 1.0], [0.02, wide * 1.1], [0.09, wide * 1.24]]}])
-	for i in 4:   # brass buttons
-		var y := neck - 0.1 - i * 0.085
-		var front := maxf(_girth(y)[2], _girth(minf(y + 0.1, neck - 0.05))[2]) + 0.03
-		_rigid("Spine02" if i < 3 else "Hips", Vector3(0, y, front), [{"colour": BRASS, "round": 6, "rings": [[0.017, 0.0], [0.0, 0.02], [-0.017, 0.0]]}])
-	var top := _head_top()
-	var r := _round("Head").size.x * 0.27
-	var parts := [
-		{"colour": MUSTARD, "rings": [[hat, 0.0], [hat, r * 1.12], [hat * 0.5, r * 0.94], [0.02, r]]},
-		{"colour": MUSTARD_DARK, "rings": [[0.085, r * 1.0], [0.085, r * 1.07], [0.02, r * 1.08]]},
-		{"colour": MUSTARD, "both": true, "rings": [[0.02, r * 0.9], [0.012, r * 1.65]]}]
-	if crowned:
-		parts.append(_crown(Vector3(0, hat - 0.05, 0), r * 1.13))
-	_rigid("Head", Vector3(top.x, _over_eyes() - 0.015, top.z - 0.02), parts, Vector3(-0.1, 0, 0.03))
-
-
-func _archduke() -> void:
-	_duke(0.6, true)
-
-
-func _archduke_servant() -> void:
-	_duke(0.4, false)
-
-
-## The Duchess's: a round cape, a big frilly collar, and a lampshade.
-func _grand(crowned: bool) -> void:
-	var neck := _neck() + 0.01
-	var top_g := _girth(neck - 0.03, 0.04)
-	var arms := maxf(absf(_round("LeftForeArm").end.x), absf(_round("LeftForeArm").position.x))
-	var g := _girth(0.45, 0.08)
-	var rings := []
-	for i in 9:
-		var t := i / 8.0
-		var y := lerpf(neck, 0.17, t)
-		var out := pow(sin(minf(t * 1.25, 1.0) * PI * 0.5), 0.75)
-		rings.append([y, lerpf(top_g[0] + 0.015, arms + 0.05, out), -lerpf(absf(top_g[1]) + 0.015, absf(g[1]) + 0.12, out), lerpf(top_g[2] + 0.015, g[2] + 0.13, out)])
-	_wrap(rings, BLUE, 0.85)
-	var hem: Array = rings[-1]
-	_wrap([[0.2, float(hem[1]) + 0.006, float(hem[2]) - 0.006, float(hem[3]) + 0.006], [0.155, float(hem[1]) + 0.012, float(hem[2]) - 0.012, float(hem[3]) + 0.012]], BLUE_DARK, 0.85)
-	_rigid("neck", Vector3(0, neck - 0.055, (top_g[1] + top_g[2]) * 0.5), [
-		{"colour": CREAM, "both": true, "wave": 0.022, "round": 26, "rings": [[0.02, top_g[0] * 0.8], [0.02, top_g[0] * 1.25], [-0.015, top_g[0] * 1.6]]}], Vector3(0.12, 0, 0))
-	var top := _head_top()
-	var r := _round("Head").size.x * 0.5
-	var parts := [
-		{"colour": BLUE, "both": true, "rings": [[0.27, r * 0.45], [0.0, r * 0.98]]},
-		{"colour": BRASS, "both": true, "rings": [[0.285, r * 0.46], [0.255, r * 0.52]]},
-		{"colour": CREAM, "both": true, "wave": 0.02, "round": 30, "rings": [[0.02, r * 0.97], [-0.03, r * 1.04]]}]
-	if crowned:
-		parts.append(_crown(Vector3(0, 0.26, 0), r * 0.5))
-	_rigid("Head", Vector3(top.x, _over_eyes() + 0.02, top.z - 0.02), parts, Vector3(-0.2, 0, 0.07))
-
-
-func _duchess() -> void:
-	_grand(true)
-
-
-func _duchess_servant() -> void:
-	_grand(false)
 
 
 ## A red spotted handkerchief tied round the neck, its point on the chest: somebody Pip has helped (InTrouble).

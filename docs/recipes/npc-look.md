@@ -8,7 +8,8 @@ Test only; nothing in the game uses it yet. It renders and quits only when launc
 3. `tools/npc_look/kuwahara_tex.py <esrgan4k.png> x <out_prefix> 4` applies a radius-4 Kuwahara plus a light sharpen and writes 2048 px.
 
 ## Clothes made by script (2026-12-27, no credits)
-`KitOutfit.wear(body, "archduke")` in `scripts/kit_outfit.gd` dresses any two-legged kit creature in the game itself: a coat lifted off its own
+**For a whole outfit use the clothes kit (`clothes-kit.md`).** What is here makes one flat-coloured piece at a time: a hat, a neckerchief.
+`KitOutfit.wear(body, "captain")` in `scripts/kit_outfit.gd` dresses any two-legged kit creature in the game itself: a coat lifted off its own
 skin (`_shell`), a cape or coat tails that follow the body (`_wrap`), hats and collars turned like a pot and fixed to one bone (`_rigid`).
 A new outfit is one function there and its name in `wear`. Hats sit just over the eyes (`_over_eyes`), or the face goes. No purple: that's the murk's.
 See them all: `scratch/divide_folk/lineup.tscn`.
