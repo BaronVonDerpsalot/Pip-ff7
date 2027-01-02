@@ -5,7 +5,7 @@
 	"stop": "divide_town",
 	"title": "The Archduke's and the Duchess's new clothes",
 	"look": [
-		"Walk round the Archduke, then cross to the Duchess. Do their clothes look like real clothes now, and do they move well when they talk?",
+		"Walk round the Archduke, then cross to the Duchess. Both have a bright new body, and so do their servants. Do their clothes look like real clothes now, and do they move well when they talk?",
 		"Is the shine on them right, too much or too little?",
 		"Are their hats silly enough, and do their servants look plainer than they do?"
 	],
@@ -36,7 +36,7 @@
 		},
 		"told": true
 	},
-	"rev": 1,
+	"rev": 2,
 	"new": true,
-	"hint": "no more cones: court coat and sari, mad hats, a soft shine"
+	"hint": "new bodies, and no more cones: court coat and sari, mad hats, a soft shine"
 }

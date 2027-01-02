@@ -27,8 +27,7 @@ func _ready() -> void:
 			who.append(d)
 	ClothesKit.fresh = true
 	if opt.has("bake"):
-		for outfit: String in ClothesKit.WARDROBE:
-			who.append({"creature": "frog", "height": 1.0, "outfit": outfit})
+		who.assign(PEOPLE.values())
 	var turns: PackedStringArray = opt["turns"].split(",")
 	var tall := float(opt["tall"])
 	var px := int(opt["px"])
@@ -62,7 +61,7 @@ func _ready() -> void:
 			b.set_process(false)
 			b._process(float(opt["at"]))
 	for k: String in KitOutfit._made:
-		if KitOutfit._made[k] is ArrayMesh:
+		if KitOutfit._made[k] is ArrayMesh and k.get_slice_count("/") == 2:
 			if opt.has("bake"):
 				ResourceSaver.save(KitOutfit._made[k], ClothesKit.CUT % [k.get_slice("/", 0), k.get_slice("/", 1)], ResourceSaver.FLAG_COMPRESS)
 			print("cut ", k, ": ", (KitOutfit._made[k] as ArrayMesh).surface_get_array_index_len(0) / 3, " triangles")
