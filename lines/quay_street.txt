@@ -3,12 +3,16 @@
 
 == quay_anytime
 My wife's gone up a ladder to clean the windows. That was before lunch. I've eaten hers.
-There's a bat in the bell tower. There are six hundred, actually. They've got one window.
 I don't climb. I've a cousin who climbed. Lovely man. Very flat.
 The fish here are so fresh, one of them answered me back.
 I put a bell on my roof so I'd know when it was windy. I can also tell by the roof.
 Somebody's put a boat on its back by the point, and there's a lady living in it. She says it's the sea that's upside down.
 I've been knitting this net since spring. It's mostly holes. People say that's the idea.
+
+# Only once Hesper has fallen out of the bell, so that nobody gives her away.
+== quay_bats
+when: town:quay:qy_hesper
+There's a bat in the bell tower. There are six hundred, actually. They've got one window.
 
 == quay_leaning
 when: !flag:quay_straight

@@ -8,7 +8,7 @@ what's been eating their legs.
 
 ## The story: Nobody Asked
 1. **The lean.** Plates slide off tables and a door opens by itself. The locals insist it's Pip who's crooked. He spots purple on the stilts, but the water is too deep to get at it.
-2. **The bell.** Ringing it used to turn the tide. It hasn't rung since something ate the rope. The dings he has heard so far (the Strand's) are old Mr Peel, with a handbell, running late.
+2. **The bell.** Ringing it used to turn the tide. It hasn't rung since something ate the rope, and the quay's basin has been full ever since: it's deeper than the Strand's beach, where the tide turns by itself. The dings he has heard so far (the Strand's) are old Mr Peel, with a handbell, running late.
 3. **The climb.** Up the outside of the tower, by nets, shutters and ropes, with stilt-lickers in the way.
 4. **The first ring.** With no rope, he bonks it with his head. Hesper, the bat who sleeps inside, falls out. The sea leaves. Three frogs see it and draw the obvious conclusion.
 5. **Under the houses.** On the bare mud he knocks the lickers off, one house at a time, before the water comes back. Each house creaks upright.
