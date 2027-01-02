@@ -48,6 +48,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the zorbing hill, its ball or Pip's outfit in it | `zorbing.md` |
 | add a question whose answer becomes canon, use an answer in a line, or read what she picked | `canon-questions.md` |
 | make something she says in one district turn up in a later one | `../plans/her-choices.md` (what is agreed), then `canon-questions.md` |
+| set up, change or read the post box her answers go to | `answer-sync.md` |
 | work on the Hello snap game, or give it Pip's own voice | `hello-snap.md` |
 | make villagers walk, chat, queue, gather or follow a day, or change what passers-by or Pip and Firefly say as they walk, or give a villager more to say | `npc-routines.md`, `npc-wander.md` |
 | change Pip's hellos, swap in his recorded voice, or change what a fart does to people nearby | `hello.md` |

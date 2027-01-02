@@ -47,6 +47,10 @@ var _veil: ColorRect
 var _busy := true
 ## Christine's updates (scripts/updater.gd): the news of one, and the small line under it saying which she has.
 var _news: Label
+## Seven quick taps on the logo take the setup line for AnswerPost from the clipboard. Only the user knows.
+const TAPS := 7
+var _taps := 0
+var _tapped := 0
 
 
 func _ready() -> void:
@@ -82,6 +86,7 @@ func _ready() -> void:
 	add_child(_nav)
 	_show_update()
 	Updater.changed.connect(_show_update)
+	AnswerPost.start()
 
 	_veil = ColorRect.new()
 	_veil.color = Color.BLACK
@@ -280,6 +285,24 @@ func _come_back() -> void:
 	_show_choices(true)
 	_nav.rest()
 	_busy = false
+
+
+func _input(event: InputEvent) -> void:
+	var tap := event as InputEventMouseButton  # a finger counts as the mouse too
+	if _busy or tap == null or not tap.pressed or tap.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if not _logo.get_global_rect().has_point(tap.position):
+		return
+	_taps = _taps + 1 if Time.get_ticks_msec() - _tapped < 1000 else 1
+	_tapped = Time.get_ticks_msec()
+	if _taps == TAPS:
+		_taps = 0
+		if AnswerPost.set_up(DisplayServer.clipboard_get()):
+			_news.text = "Post box set up."
+			_news.modulate.a = 1.0
+			MenuSound.play(MenuSound.Kind.PICK)
+		else:
+			MenuSound.play(MenuSound.Kind.NO)
 
 
 func _unhandled_input(event: InputEvent) -> void:
