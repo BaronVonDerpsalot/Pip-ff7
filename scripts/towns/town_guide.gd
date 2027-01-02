@@ -91,7 +91,7 @@ func lines() -> Dictionary:
 		if other != id and others.size() < QuestStrip.MORE:
 			others.append(String(QuestLog.quest(other)["title"]))
 	var text := what_to_do(id) if id != "" else ""
-	var next := TidesendDays.next_place(quest.town_id()) if text == "" and others.is_empty() else ""
+	var next := TidesendDays.next_place(quest.town_id()) if text == "" and others.is_empty() and not Release.first_play() else ""
 	return {"text": "Have a look at %s. It's on the map." % next if next != "" else text, "where": where, "others": others}
 
 
@@ -99,7 +99,7 @@ func lines() -> Dictionary:
 func _now() -> Dictionary:
 	var id := following()
 	if id == "" or what_to_do(id) == "":
-		var next := TidesendDays.next_place(quest.town_id())
+		var next := "" if Release.first_play() else TidesendDays.next_place(quest.town_id())
 		if next != "":
 			return {"log": "Have a look at %s. It's on the map." % next, "firefly": "Let's have a look at %s, Pip." % next, "quest": ""}
 		return {"log": "Have a look round. There's always somebody.", "firefly": "Have a look round, Pip. There's always somebody.", "quest": ""}

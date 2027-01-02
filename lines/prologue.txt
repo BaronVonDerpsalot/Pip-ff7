@@ -295,3 +295,8 @@ Firefly [happy]: ...tired. No. Of course you're not.
 (To be continued)
 The lanterns of Wickwater are just ahead, and the festival is waiting.
 (Thank you for playing.)
+
+# The end of the first play of Tidesend (Release.first_play, THE-487)
+== first_play_end
+(To be continued)
+(Thank you for playing.)

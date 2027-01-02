@@ -67,6 +67,8 @@ func _ready() -> void:
 		_choices.assign(["Continue", "Load", "New game", "Options", "Extras"])
 	else:
 		_choices.assign(["Start", "Options", "Extras"])
+	if Release.first_play():
+		_choices.erase("Extras")
 	if GameSettings.has_window():
 		_choices.append("Quit")
 	_build_logo()
@@ -353,6 +355,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_hush()
 				SaveGame.new_game()
 				Combat.forget_cards()
+				if Release.first_play():
+					ScreenChanger.go(Release.FIRST_PLAY_START, &"")
+					return
 				var release_start := Release.start_scene()  # Start opens the fakeout then the Prologue marsh, gate on or off (THE-88)
 				if release_start != "":
 					GameState.set_flag(Prologue.FLAG)  # the Prologue's beats play on this run

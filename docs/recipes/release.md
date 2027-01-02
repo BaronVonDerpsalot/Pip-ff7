@@ -16,6 +16,15 @@ While the game is being built, the gate is off and every region is set `true` (D
 2. Make sure the exit that leads into it is wired (the last screen of the region before it).
 3. `tools/build/build.sh`, then send her the update (`updates.md`; only on the user's word). Saves are not touched: nothing about the switch is written to a save, and the screens that were in an older build are still in the new one.
 
+## The first play of Tidesend (THE-487)
+A build of its own for Christine's first look (the user, 2027-01-02), beside her Christmas game, which it doesn't touch: export preset "Windows First Play"
+(feature `firstplay`), made by double-clicking `tools/build/first_play.bat` on the PC, so the private music is in. `Release.first_play()` is all of it:
+Start opens The Divide; saves go to `user://saves_first_play/`; only The Divide and the Strand road can be walked to (`tidesend.gd`, `_shut`); the strip never
+names another district; the morning after Day 1 ends on "to be continued" (`divide_quest.gd`, `_first_play_over`), and Continue goes on from there.
+Debug and review tools are off, Extras is gone, and it never updates itself. In the editor: run with `-- --first-play`.
+Check: `godot --headless --fixed-fps 60 --path . res://scratch/first_play/probe.tscn -- --first-play`.
+- **Start a second player fresh** by deleting `saves_first_play` in `%APPDATA%/Godot/app_userdata/Pip FF7/`, if somebody has tried it on that PC first.
+
 ## Saves across builds
 `tests/test_release.gd` saves on the last Prologue screen with Wickwater shut, opens it, and checks the save loads with its flags, items and woken villagers. On the web, saves live in the browser's storage for the page's origin (the host), so they survive a new build on the same address. A build must keep every screen an old save can sit on.
 

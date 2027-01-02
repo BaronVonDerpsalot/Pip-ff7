@@ -104,7 +104,7 @@ static func open_in_forward_plus(tree: SceneTree, scene_path: String) -> void:
 ## Somebody is playing (or the playthrough bot is), the Review copy included: not a probe or a screenshot run, which are started with arguments of
 ## their own. The restart into simple graphics adds one too, and that is still somebody playing.
 static func players_run(args := OS.get_cmdline_user_args()) -> bool:
-	return args.has("--bot") or Array(args).all(func(a: String) -> bool: return a == NO_CHOICE_ARG or a == REVIEW_ARG)
+	return args.has("--bot") or Array(args).all(func(a: String) -> bool: return a == NO_CHOICE_ARG or a == REVIEW_ARG or a == Release.FIRST_PLAY_ARG)
 
 
 ## The scene a relaunch asked for, or "" on a normal start.
