@@ -139,7 +139,37 @@ func _go() -> void:
 	ok(look(all) == "day" and not tad._waits and not tad._lamp.visible and TownEffects.sun == Color.WHITE, "it is day again, and the lamp is out")
 	ok((town.get("quest") as DivideQuest).next_step() == "" and TadDay.homeward().is_empty(), "and nobody tells him to go home")
 	all = await back_again(all, "divide")
-	ok(look(all) == "day" and not TadDay.second_evening(), "loaded again in the morning, it is the morning")
+	ok(look(all) == "day" and not TadDay.later_evening(), "loaded again in the morning, it is the morning")
+	# the Quay's evening, picked up where he was standing when it fell, and the night after the bed's
+	GameState.towns["quay"] = {"done": true, "rung": 3, "freed": [0, 1, 2], "all_freed": true, "heard": {"qy_arrive": 1, "qy_peel": 1}}
+	all.free()
+	all = await open("quay")
+	var at_quay := (all.get("here") as Node).get("quest") as QuayQuest
+	await frames(60)
+	ok(look(all) == "day" and at_quay.next_step().contains("left something"), "the Quay is done, and it is day until he has found what was left for him")
+	at_quay.folk.quick = true
+	await at_quay.use("thanks")
+	at_quay.folk.quick = false
+	at_quay.keep()
+	await frames(60)
+	ok(look(all) == "dusk" and at_quay.next_step() == TadDay.HOMEWARD and not TadDay.homeward().is_empty(), "then it is evening there too, and he is to go home: %s, %s" % [look(all), at_quay.next_step()])
+	all = await back_again(all, "quay")
+	await frames(60)
+	ok(look(all) == "dusk", "loaded again, it is still evening")
+	all.free()
+	all = await open("divide")
+	town = all.get("here")
+	tad = (town.get("quest") as DivideQuest).tad
+	folk = town.get("folk")
+	await frames(60)
+	ok(tad._waits and tad._lamp.visible, "and the lamp is lit for him again")
+	folk.quick = true
+	await folk.talk(tad.him())
+	folk.quick = false
+	tad._morning()
+	await frames(60)
+	ok(folk.said.has("dv_tad_rang") and folk.said[-1] == "dv_tad_night_3" and not folk.said.has("dv_tad_bell"), "he tells Tad about the bell, and has his next night: %s" % [folk.said])
+	ok(look(all) == "day" and (town.get("quest") as DivideQuest).next_step() == "", "and it is day")
 	while (all.get("others") as Dictionary).is_empty():
 		await get_tree().process_frame
 	await frames(120)   # quitting while the next district is being built crashes

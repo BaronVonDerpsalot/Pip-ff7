@@ -58,6 +58,7 @@ func _indoors(scene: Callable, what: String) -> void:
 func morn1() -> void: await _indoors(TadSecondNight.first_morning, "morn1")
 func morn2() -> void: await _indoors(TadSecondNight.second_morning, "morn2")
 func night2() -> void: await _indoors(TadSecondNight.second_night, "night2")
+func night3() -> void: await _indoors(TadSecondNight.later_night.bind("dv_tad_race_supper"), "night3")
 func night() -> void:   # the last picture of the day, and the sky over the harbour
 	_night()
 	quest.tad._outside()

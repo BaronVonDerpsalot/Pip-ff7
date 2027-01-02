@@ -90,13 +90,18 @@ func lines() -> Dictionary:
 	for other in QuestLog.active_in(quest.town_id()):
 		if other != id and others.size() < QuestStrip.MORE:
 			others.append(String(QuestLog.quest(other)["title"]))
-	return {"text": what_to_do(id) if id != "" else "", "where": where, "others": others}
+	var text := what_to_do(id) if id != "" else ""
+	var next := TidesendDays.next_place(quest.town_id()) if text == "" and others.is_empty() else ""
+	return {"text": "Have a look at %s. It's on the map." % next if next != "" else text, "where": where, "others": others}
 
 
 ## The Quests page and Firefly ask what now: the same answer as the strip.
 func _now() -> Dictionary:
 	var id := following()
 	if id == "" or what_to_do(id) == "":
+		var next := TidesendDays.next_place(quest.town_id())
+		if next != "":
+			return {"log": "Have a look at %s. It's on the map." % next, "firefly": "Let's have a look at %s, Pip." % next, "quest": ""}
 		return {"log": "Have a look round. There's always somebody.", "firefly": "Have a look round, Pip. There's always somebody.", "quest": ""}
 	return {"log": what_to_do(id), "firefly": what_to_do(id), "quest": id}
 

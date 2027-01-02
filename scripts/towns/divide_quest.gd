@@ -125,7 +125,7 @@ func bag() -> void:
 
 func keep() -> void:
 	bag()
-	if folk.quick or bool(town.get("_auto")):
+	if (folk.quick and not folk.remembers) or bool(town.get("_auto")):
 		return
 	var all := {"heard": folk.heard.duplicate()}
 	for k in KEPT:
@@ -157,7 +157,7 @@ func main_id() -> String:
 
 
 func goes_on() -> bool:
-	return tad.evening() or TadDay.second_evening()
+	return tad.evening() or TadDay.later_evening()
 
 
 func place_words(_id: String) -> String:
@@ -251,7 +251,7 @@ func _gate_targets() -> Array[Dictionary]:
 	if tad.evening():
 		folks.call(["archduke", "duchess"])
 		return out
-	if TadDay.second_evening():
+	if TadDay.later_evening():
 		folks.call(["tad"])
 		return out
 	if done:
@@ -1408,6 +1408,14 @@ func _wipe() -> void:
 	folk.cave.stand()
 	town.call("set_tide", "mid", true)
 	_show()
+
+
+func acts() -> Array[String]:
+	return ["arrive", "toll", "tad", "down", "bed", "morning", "look", "drain", "flood", "ferry", "lever", "mud", "murk", "race"]
+
+
+func act(what: String) -> void:
+	await _do(what)
 
 
 ## As a player would try it, whether or not it is time.

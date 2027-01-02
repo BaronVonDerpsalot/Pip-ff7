@@ -14,7 +14,7 @@ TOWNS, REVIEW = "scripts/towns/tidesend.gd", "scripts/review/review_list.gd"
 PANES, PANES_TEST = "tools/plank_kit/panes.py", "tests/test_window_rooms.gd"
 LINES_CHECK, FACES = "tools/lines_check/divide.gd", "tools/portraits/divide_folk.gd"
 VOICES, PRESETS = "tools/voice/pack_voices.py", "assets/voice/presets.json"
-MUSIC, QUESTS = "assets/music/screen_music.json", "lines/quests.txt"
+MUSIC, QUESTS, DAYS = "assets/music/screen_music.json", "lines/quests.txt", "lines/days.txt"
 SPOTS = {"market": "floating_market", "divide": "divide_town"}       # what the review list calls them
 KITS = {"divide": "tidesend"}                                        # whose houses are in another folder
 DEFAULT_SONGS = "uppbeat_road"                                       # Tidesend's own pool, until somebody picks better
@@ -113,10 +113,18 @@ class District:
         if "songs" not in SPARED.get(d, {}):
             self.songs(os.path.basename(scene).removesuffix(".tscn"))
         self.say("a quest in the log", re.search(rf"^town: {d}$", read(QUESTS), re.M) is not None, f"write its quests in {QUESTS}, with `town: {d}`")
+        self.logic()
         self.review()
         index = read("docs/recipes/INDEX.md")
         recipe = f"{d}.md" if there(f"docs/recipes/{d}.md") else f"{d}-quest.md"
         self.say("a recipe", there(f"docs/recipes/{recipe}") and f"`{recipe}`" in index, f"write docs/recipes/{d}.md, and give it a row in INDEX.md")
+
+    def logic(self):
+        """What keeps its story straight with the others' (docs/recipes/tidesend-days.md)."""
+        quest = f"scripts/towns/{self.id}_quest.gd"
+        if self.id != "divide":                                      # Day 1 has its own code
+            self.say("its day ends, and Tad knows", re.search(rf"^== day {self.id}$", read(DAYS), re.M) is not None, f"`== day {self.id}` in {DAYS}, and a talk for Tad's door in lines/tad.txt")
+        self.say("the wandering test player can play it", there(quest) and "func acts()" in read(quest) and "func act(" in read(quest), f"acts() and act() in {quest} (TownQuest)")
 
     def houses(self):
         kit = KITS.get(self.id, self.id)
