@@ -156,6 +156,7 @@
 		"Steam Baths": "baths"
 	},
 	"screens": {
+		"strand": "uppbeat_road",
 		"strand_road": "uppbeat_road",
 		"quay": "quay_songs",
 		"organ_courtyard": "organ",

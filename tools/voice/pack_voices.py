@@ -233,11 +233,13 @@ def main() -> None:
         presets["characters"] |= {name: {"rate": 1.0, "mood": "neutral"} for name in only}
         (out / "presets.json").write_text(json.dumps(presets, indent=2) + "\n")
         return
+    # names given a voice straight in the file keep it: a full run used to leave 27 people mute (2027-01-02)
+    was = json.loads((out / "presets.json").read_text()).get("aliases", {}) if (out / "presets.json").exists() else {}
     presets = {"_how": "Written by tools/voice/pack_voices.py (change the cast there). rate: speaking speed in game. "
                        "mood: the bank used when a line gives none.",
                "characters": {n: {"rate": 1.0, "mood": "neutral"} for n in dict.fromkeys([c[0] for c in CAST] + list(VOICES))},
                "_aliases_how": "Speaker names that borrow a voice above (scripts/babble.gd voice_of).",
-               "aliases": ALIASES}
+               "aliases": was | ALIASES}
     (out / "presets.json").write_text(json.dumps(presets, indent=2) + "\n")
 
 
