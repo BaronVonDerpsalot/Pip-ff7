@@ -107,6 +107,8 @@ class Game:
         self.kept: dict[str, set[str]] = defaultdict(set)
         for p, t in self.playing.items():
             key = re.search(r"const KEY\b[^=]*=\s*\"(\w+)\"", t)
+            if not key:   # the few in trouble in a district with no story of its own yet
+                key = re.search(r"^extends HelpingQuest()", t, re.M) and [None, p.name.removesuffix("_helping.gd")]
             if not key:
                 continue
             for listed in re.findall(r"const KEPT\b[^=]*=\s*\[([^\]]*)\]", t):
