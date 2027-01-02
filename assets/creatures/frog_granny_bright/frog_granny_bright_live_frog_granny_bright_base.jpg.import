@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://mjj7u4iohwt7"
-path="res://.godot/imported/granny_frog_bright_live_granny_frog_bright_base.jpg-9fc9153dfe5fcdc6569e632c073cb954.ctex"
+uid="uid://k3pcm51nam35"
+path="res://.godot/imported/frog_granny_bright_live_frog_granny_bright_base.jpg-858068d8ed54f2580904aabb30825ddb.ctex"
 metadata={
 "vram_texture": false
 }
@@ -13,8 +13,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/creatures/granny_frog_bright/granny_frog_bright_live_granny_frog_bright_base.jpg"
-dest_files=["res://.godot/imported/granny_frog_bright_live_granny_frog_bright_base.jpg-9fc9153dfe5fcdc6569e632c073cb954.ctex"]
+source_file="res://assets/creatures/frog_granny_bright/frog_granny_bright_live_frog_granny_bright_base.jpg"
+dest_files=["res://.godot/imported/frog_granny_bright_live_frog_granny_bright_base.jpg-858068d8ed54f2580904aabb30825ddb.ctex"]
 
 [params]
 

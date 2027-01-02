@@ -26,7 +26,7 @@ FIX = {
     'tad': {'parts': [(lambda x, y, z: z < -0.1, lambda x, y, z: z > -0.02, 'Hips')], 'belly': True},
     'beetle_bright': {'parts': [(lambda x, y, z: (z < -0.12) & (y < 1.1), lambda x, y, z: (z > 0.05) | (y > 1.25), 'Spine02')], 'mirror': 0.01, 'belly': True,
         'arm': ('Left', (0.42, 0.83, 0.28), (0.54, 0.73, 0.37), lambda x, y, z: (x > 0.3) & (z > 0.15) & (y < 1.05))},
-    'granny_frog_bright': {'knee': 'Right'},
+    'frog_granny_bright': {'knee': 'Right'},
     'old_mole': {'belly': True}, 'hedgehog': {'belly': True}, 'mushroom_king': {'belly': True}, 'frog': {'belly': True},
 }
 

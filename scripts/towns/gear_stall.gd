@@ -8,9 +8,9 @@ const LINES := "res://lines/gear.txt"
 const FOLDER := "res://assets/houses/posy/"
 ## Who keeps each: their model, the stall's, and where each thing stands on it: item -> [where, how big, turned by].
 const KEEPERS := {
-	"biff": {"who": {"creature": "beetle", "height": 1.0}, "model": "bonk_stall", "shelf": {
+	"biff": {"who": {"creature": "beetle_bright", "height": 1.0}, "model": "bonk_stall", "shelf": {
 		"wet_fish": [Vector3(-0.8, 0.93, 0.5), 0.27, 0.9], "frying_pan": [Vector3(0.05, 0.93, 0.5), 0.27, 0.9], "wooden_sword": [Vector3(0.85, 0.93, 0.5), 0.25, 1.0]}},
-	"tuck": {"who": {"creature": "rabbit", "height": 1.1}, "model": "outfit_stall", "shelf": {
+	"tuck": {"who": {"creature": "rabbit_bright", "height": 1.1}, "model": "outfit_stall", "shelf": {
 		"muffler": [Vector3(-0.95, 0.93, 0.5), 0.2, 0.0], "colander": [Vector3(-0.3, 0.93, 0.5), 0.19, 0.2], "coal_scuttle": [Vector3(0.4, 0.93, 0.5), 0.18, -0.3],
 		"nose_peg": [Vector3(0.92, 0.93, 0.55), 0.22, 0.2], "swim_goggles": [Vector3(1.15, 0.93, 0.4), 0.2, -0.2]}},
 	"tuffet": {"model": "", "shelf": {

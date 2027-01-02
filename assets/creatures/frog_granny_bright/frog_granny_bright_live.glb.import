@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cth0jw0hd61wp"
-path="res://.godot/imported/granny_frog_bright_live.glb-36855f796a4dc428ebc7cd3475b7fc28.scn"
+uid="uid://clxv73u7xmrj0"
+path="res://.godot/imported/frog_granny_bright_live.glb-c6d626648dd196a30b453aa3e79ef0f9.scn"
 
 [deps]
 
-source_file="res://assets/creatures/granny_frog_bright/granny_frog_bright_live.glb"
-dest_files=["res://.godot/imported/granny_frog_bright_live.glb-36855f796a4dc428ebc7cd3475b7fc28.scn"]
+source_file="res://assets/creatures/frog_granny_bright/frog_granny_bright_live.glb"
+dest_files=["res://.godot/imported/frog_granny_bright_live.glb-c6d626648dd196a30b453aa3e79ef0f9.scn"]
 
 [params]
 
