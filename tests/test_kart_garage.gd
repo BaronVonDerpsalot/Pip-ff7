@@ -184,7 +184,7 @@ func test_his_bed_rests_till_night_and_till_morning() -> void:
 	GameState.set_flag(TidesendDays.LATE)
 	check(TadDay.hour_now() == "night", "he rested till night and it is %s" % TadDay.hour_now())
 	TidesendDays.sleep()
-	check(TadDay.hour_now() == "day", "a night's end left it %s" % TadDay.hour_now())
+	check(TadDay.hour_now() == "morning", "a night's end left it %s" % TadDay.hour_now())
 	for to_morning: bool in [false, true]:
 		var room := TadSecondNight.new()
 		add_child(room)

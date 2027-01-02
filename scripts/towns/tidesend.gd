@@ -60,6 +60,10 @@ var _tick := 0
 var _seen := -1
 var _due := false
 var _wait := 0.0
+const SETTLE := 6                  ## looks in a row, a quarter second apart, before the day moves on in front of him
+var _daytime := ""                 ## the daytime look that is on, "" in the evening and at night
+var _ripe := 0
+var _fading := false
 var _probe := not RendererRelaunch.players_run()   ## a check or pictures: nothing is saved, and the player's run is left alone
 
 
@@ -280,7 +284,7 @@ func _physics_process(_delta: float) -> void:
 	if here == null or not bool(here.get("built")):
 		return
 	if Engine.get_physics_frames() % 15 == 0 and bool(here.call("at_ease")):
-		_keep_the_hour()
+		_day_moves_on()
 	var at := _pip_at()
 	if wild == null:
 		if _coming == "":
@@ -505,15 +509,60 @@ func hour_changed() -> void:
 	_keep_the_hour()
 
 
+## The day's main quest has moved on a third (TidesendDays.stage): once he has been at ease for a moment the picture goes dark, and comes
+## up on the later hour (the user, 2027-01-02). Anything else about the hour is simply kept.
+func _day_moves_on() -> void:
+	var divide := here.get("quest") as DivideQuest
+	var hour := divide.tad.hour() if divide != null else TadDay.hour_now()
+	var held_here := String(here.call("hour_here")) if here.has_method("hour_here") else ""
+	var on := _daytime != "" and hour != _daytime and hour in TidesendDays.STAGES and held_here == "" and TownDusk.held == ""
+	_ripe = _ripe + 1 if on else 0
+	if not on:
+		_keep_the_hour()
+	elif _ripe >= SETTLE and not _fading and get_tree().get_first_node_in_group("dialogue_box") == null:
+		_fade_to_later()
+
+
+func _fade_to_later() -> void:
+	_fading = true
+	_ripe = 0
+	var walker := here
+	walker.set("held", true)
+	var cover := CanvasLayer.new()
+	cover.layer = 70
+	var black := ColorRect.new()
+	black.color = Color(0, 0, 0, 0)
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cover.add_child(black)
+	add_child(cover)
+	var t := create_tween()
+	t.tween_property(black, "color:a", 1.0, 0.7)
+	t.tween_callback(func() -> void:
+		_fading = false
+		_daytime = ""   # put on at once, under the black
+		_keep_the_hour()
+		_fading = true)
+	t.tween_interval(0.5)
+	t.tween_property(black, "color:a", 0.0, 0.9)
+	await t.finished
+	cover.queue_free()
+	if is_instance_valid(walker):
+		walker.set("held", false)
+	_fading = false
+
+
 ## Evening is the whole town's (TadDay.hour_now): whichever district he walks into has the light of the one he left. The scene that brings the
 ## evening turns its own district's light slowly, and the rest have it by the time he can see them.
 func _keep_the_hour() -> void:
+	if _fading:
+		return
 	var divide := here.get("quest") as DivideQuest
 	var hour := divide.tad.hour() if divide != null else TadDay.hour_now()
 	if here.has_method("hour_here") and String(here.call("hour_here")) != "":   # he has sat and watched the evening come in (quay.gd)
 		hour = here.call("hour_here")
 	if TownDusk.held != "":
 		hour = TownDusk.held
+	_daytime = hour if hour in TidesendDays.STAGES else ""
 	for town: Node3D in [here] + _standing():
 		var dusk := TownDusk.found(town)
 		if (dusk.look if dusk != null else "day") != hour:

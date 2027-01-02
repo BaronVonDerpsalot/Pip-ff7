@@ -5,6 +5,7 @@ extends RefCounted
 
 const SLEPT := "slept:"                     ## the flag, and the district whose day Pip has been to bed after
 const LATE := "tidesend_late"               ## the flag: he rested until night (TadDay.late)
+const STAGES: Array[String] = ["morning", "day", "golden"]
 const QUIET := {"id": "quiet", "supper": "", "needs": "", "late": "", "staged": ""}
 
 ## Tests point it at their own file, then call `reread()`.
@@ -12,6 +13,7 @@ static var file := "res://lines/days.txt"
 static var _days: Array[Dictionary] = []    ## {id, over, door}
 static var _nights: Array[Dictionary] = []  ## {id, supper, needs, late, staged}
 static var _read := false
+static var _first := PackedStringArray()   ## Day 1's steps
 
 
 static func days() -> Array[Dictionary]:
@@ -28,6 +30,7 @@ static func reread() -> void:
 	_read = false
 	_days = []
 	_nights = []
+	_first = PackedStringArray()
 
 
 static func _load() -> void:
@@ -42,9 +45,10 @@ static func _load() -> void:
 		if line.begins_with("=="):
 			var words := line.trim_prefix("==").strip_edges().split(" ", false)
 			var night := words[0] == "night"
-			now = QUIET.duplicate() if night else {"over": "", "door": ""}
+			now = QUIET.duplicate() if night else {"over": "", "door": "", "steps": ""}
 			now["id"] = words[-1]
-			(_nights if night else _days).append(now)
+			if words[0] != "first":
+				(_nights if night else _days).append(now)
 			continue
 		var key := line.get_slice(":", 0)
 		var rest := line.substr(key.length() + 1).strip_edges()
@@ -55,11 +59,35 @@ static func _load() -> void:
 			now["needs"] = rest.get_slice(" if ", 1).strip_edges() if rest.contains(" if ") else ""
 		else:
 			now[key] = rest
+			if key == "steps" and not now.has("supper") and now["over"] == "" and now["door"] == "":
+				_first = rest.split(" ", false)
 
 
 ## He has slept on it, not beside it (dv_tad_checking, or a game that had its second night before that was said).
 static func tried_the_bed() -> bool:
 	return _heard("dv_tad_checking") or _heard("dv_tad_night_2")
+
+
+## How far today has got, by the main quest's steps (the user, 2027-01-02): "morning", "day" or "golden". Of the districts whose day
+## isn't over, the one furthest along counts. An evening, and a night he rested into, are TadDay's.
+static func stage() -> String:
+	_load()
+	if not _heard("dv_tad_bed"):
+		return _stage_of(_first)
+	var best := ""
+	for d in days():
+		if not QuestLog.passes(d["over"]) and not slept_on(d["id"]):
+			var at := _stage_of(String(d["steps"]).split(" ", false))
+			if best == "" or STAGES.find(at) > STAGES.find(best):
+				best = at
+	return best if best != "" else "day"
+
+
+static func _stage_of(steps: PackedStringArray) -> String:
+	if steps.is_empty():
+		return "day"
+	var done := Array(steps).filter(func(c: String) -> bool: return QuestLog.passes(c)).size()
+	return STAGES[mini(done * 3 / steps.size(), 2)]
 
 
 static func _heard(id: String) -> bool:

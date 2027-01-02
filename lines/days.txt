@@ -4,6 +4,8 @@
 # "== day <district>" is a district whose main quest ends a day. It can be done in any order, and so can any other.
 #   over: <check>       when its day is over (a check from lines/quests.txt). Evening falls over all of Tidesend until Pip has been home to bed.
 #   door: <talk>        what he and Tad say about it at Tad's door, in lines/tad.txt
+#   steps: <check> ...  the main quest's steps, in any order. A third of them done moves the morning on to midday, two thirds to late afternoon.
+# "== first <district>" is Day 1, before Pip has a bed: only steps:.
 # Their order here is only the order the strip suggests them in, once nothing else is under way.
 #
 # "== night <name>" is an evening indoors. They go in this order whichever district came first, so that Pip tries the bed before anything else.
@@ -15,13 +17,18 @@
 # Waiting to be built: the lamp (dv_tad_lamp, dv_tad_lamp_mended, dv_tad_night_4) comes the night after Tad has let Pip hold the stick, so it needs
 # the flight to the Sluice Works first.
 
+== first divide
+steps: town:divide:has_drain town:divide:has_flood town:divide:has_hold town:divide:drained town:divide:held
+
 == day strand
 over: town:strand:done
 door: dv_tad_barge
+steps: town:strand:has_the town:strand:has_pair town:strand:has_us town:strand:signed town:strand:st_larkin_anchor
 
 == day quay
 over: town:quay:paid
 door: dv_tad_rang
+steps: town:quay:rung town:quay:all_freed town:quay:b1_won
 
 == night bed
 staged: bed

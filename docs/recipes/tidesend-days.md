@@ -4,7 +4,7 @@ new district** (`build-a-part.md`, step 7). What is true everywhere, such as Pip
 
 ## 1. The days: `lines/days.txt`
 The one file for what ends a day and what an evening at Tad's holds (`TidesendDays`; the plan is "The seven days" in `../plans/pilot-mentor.md`).
-- **A new district:** `== day <district>`, with `over:` (the check that says its main quest is over) and `door:` (what he and Tad say about it at the
+- **A new district:** `== day <district>`, with `steps:` (its main quest's steps), `over:` (the check that says its main quest is over) and `door:` (what he and Tad say about it at the
   door, in `lines/tad.txt`). Dusk over all of Tidesend, the lamp in Tad's window, the trail home and the morning all follow from it.
 - **In its quest:** `goes_on()` and `next_step()` give `TadDay.HOMEWARD` while `TadDay.later_evening()`, and the scene that ends the day turns the light
   (`quay_quest.gd`, "thanks").
@@ -36,3 +36,5 @@ a failure names its seed, and `--seed=<n> --log` does exactly the same again.
 - **He can rest until night whenever he likes** (the user, 2027-01-02): "Pip's bed" in Tad's garage (`KartTown.rest`) sets `tidesend_late`, and again
   clears it. `TadDay.hour_now` reads it, under an evening that is due; a slept-on day clears it. A district that holds its own hour drops it in
   `hour_passed()` (the Quay).
+- **The day moves on with the main quest** (the user, 2027-01-02): `TidesendDays.stage` is morning, day or golden by how many of `steps:` are
+  done, and `tidesend.gd` fades to the later one once he is at ease. Day 1's steps are `== first divide`. A district with no `steps:` stays at midday.

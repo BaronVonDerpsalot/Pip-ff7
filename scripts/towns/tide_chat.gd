@@ -133,7 +133,8 @@ func place_name(town: Node3D) -> String:
 
 func light_now() -> String:
 	var dusk := TownDusk.found(_place.get("here"))
-	return dusk.look if dusk != null else "day"
+	var look := dusk.look if dusk != null else "day"
+	return "day" if look == "morning" else look   # no chat is only for the morning
 
 
 func wading() -> bool:
