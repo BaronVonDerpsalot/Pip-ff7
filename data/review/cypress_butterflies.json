@@ -1,0 +1,28 @@
+{
+	"no": 392,
+	"who": "me",
+	"stop": "cypress",
+	"title": "The tree that isn't in blossom",
+	"hint": "butterflies now, not moths, at the user's word",
+	"look": [
+		"Walk up to the bright tree by the lane. Then go off a way and come back.",
+		"Does it run smoothly on the phone with them all round him?"
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 9,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "cypress",
+		"at": [
+			196,
+			201
+		],
+		"heading": 1.57,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true
+	},
+	"new": true
+}

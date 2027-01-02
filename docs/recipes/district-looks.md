@@ -27,7 +27,7 @@ Tidesend's last five districts got their buildings, streets, light and spectacle
 ## What makes one its own
 - A different answer to "what is a house made of": stilts and net huts at the Quay, sugared-almond terraces at the Reach, trees at Cypress Banks. New colours on old shapes read as the same place.
 - Five or six shapes at least that differ in outline, not in trim. Squint at the contact sheet: if two are the same blob, change one.
-- One thing that answers Pip as he walks (the frogs' water), and one that only comes at night (the lilies).
+- One thing that answers Pip as he walks (the Reach's frogs, the butterflies at Cypress Banks), and one that only comes at night (the lilies, the toadstools).
 - Light the big building from below and give lamps an order, so that they come on one after another.
 
 ## Gotchas
@@ -36,3 +36,9 @@ Tidesend's last five districts got their buildings, streets, light and spectacle
 - 2027-01-02: a wide house can sit right across a narrow pier with all its corners clear of it. `rows.py` tests the way's own line against the plot too.
 - 2027-01-02: a lit core on a floodlight looks like a ping-pong ball. `_lamp(..., core = 0)` shows only the light.
 - 2027-01-02: `--check-only` finds nothing here, as the autoloads are missing. Load the scene with `--check=none` to see script errors.
+- 2027-01-02: `pow()` of a number under 0 is nothing at all in a shader, and takes the whole vertex with it. Square by hand.
+- 2027-01-02: two spots on a pair of wings is a face. The butterflies have veins instead. And butterflies, not moths: "Normal moths are a bit rank" (the user).
+- 2027-01-02: a big tube with end caps loses its sides from far off (`far_faces` keeps what is a third of the biggest piece), and the trees stood bare. Close it with a small last ring and `caps=False`.
+- 2027-01-02: `kit.json`'s `box` is what is between the ground and head height. Roots make it too big and stilts too small: give such a model a plot in the module's `BOX`.
+- 2027-01-02: a skin called `grey` must exist in every district, as boats and props ask for it by name.
+- 2027-01-02: a landmark keeps its roof's colour with `"roof"` on its pin. Any other house is dealt one from the four tins.

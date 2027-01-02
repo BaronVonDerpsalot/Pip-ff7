@@ -21,5 +21,8 @@ func _ready() -> void:
 			var c: CollisionObject3D = hit["collider"]
 			var own := c.shape_owner_get_owner(c.shape_find_owner(hit["shape"])) as Node3D
 			print("NEAR %.1f: %s, %s, %s at %s" % [up, c.name, own.name, hit["collider"].get_parent().name, own.global_position])
+	for s_: Node in town.get("shows") if town.get("shows") != null else []:
+		if s_ is MultiMeshInstance3D:
+			print("SHOW %s: %d, first at %s" % [s_.name, (s_ as MultiMeshInstance3D).multimesh.instance_count, (s_ as MultiMeshInstance3D).multimesh.get_instance_transform(0).origin])
 	print("HOUSE ", town.ground.house_at(p, 0.5), " stand ", town.ground.stand(p), " height ", town.ground.height(p))
 	get_tree().quit()

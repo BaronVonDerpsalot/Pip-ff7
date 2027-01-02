@@ -40,7 +40,7 @@ const STOPS := {
 	"quay": "Bell Tower Quay, first version",
 	"sluice": "Sluice Works, in plain grey",
 	"floating_market": "Floating Market, in plain grey",
-	"cypress": "Cypress Banks, in plain grey",
+	"cypress": "Cypress Banks, looks only",
 	"sunken": "Sunken Quarter, in plain grey",
 	"wilds": "The wild country between districts",
 	"divide_tests": "The two test towns",

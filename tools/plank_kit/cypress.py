@@ -554,8 +554,8 @@ def giant(seed=1, tall=17, r=2.1, house=True, arms=5):
     return k
 
 
-def moth_tree(seed=4, tall=8.6):
-    """What the moths sit on: bare boughs, spread wide. kit.json keeps where they end."""
+def butterfly_tree(seed=4, tall=8.6):
+    """What the butterflies sit on: bare boughs, spread wide. kit.json keeps where they end."""
     k = Kit(seed, .4, SKINS["open"])
     at = bole(k, 1.35, tall, top=.5, flare=1.5, roots=7, mat="cream", cut=False, bend=.5, sides=22, gap=0)
     ends = [k_ for k_ in boughs(k, at, tall, 5.2, 7, .5, 2.6)]
@@ -655,7 +655,7 @@ def manor_back(k, z):
         frog(k, (x, 8.0, .05), s, "cream", turn=math.pi, crown=False)
 
 
-PROPS = {"giant": giant, "giant_2": lambda: giant(5, 21, 2.5, False, 6), "giant_3": lambda: giant(9, 14, 1.7, True, 4), "seed_lamp": seed_lamp, "root_arch": root_arch, "moth_tree": moth_tree}
+PROPS = {"giant": giant, "giant_2": lambda: giant(5, 21, 2.5, False, 6), "giant_3": lambda: giant(9, 14, 1.7, True, 4), "seed_lamp": seed_lamp, "root_arch": root_arch, "butterfly_tree": butterfly_tree}
 HOUSES = {"trunk_house": ("trunk_house", {}, False), "trunk_house_2": ("trunk_house", dict(r=2.1, tall=8.2, hat="crown", bend=-.6), False),
           "trunk_house_3": ("trunk_house", dict(r=2.5, tall=6.0, hat="cottage", bend=.2), False),
           "pods": ("pods", {}, False), "pods_2": ("pods", dict(n=3, flip=-1), False), "knees": ("knees", {}, False), "knees_2": ("knees", dict(w=2.1, d=1.9, up=2.9, hat="toadstool"), False),

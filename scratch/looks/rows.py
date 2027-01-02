@@ -76,7 +76,7 @@ def start():
         elif p["kind"] == "boulder": taken.append(((p["x"], p["y"]), 0, 2 * p["r"] + 1, 2 * p["r"] + 1))
         elif p["kind"] == "exit": taken.append(((p["x"], p["y"]), 0, 16, 16))
 b_way = {w["id"]: w for w in b["ways"]}
-def row(wid, sides, kinds, skins, gap=(.4, 1.6), back=(0.0, 1.0), to=(0, 1), yard=.15, wears=(0, 0, 1), turn=.05, front=1.1):
+def row(wid, sides, kinds, skins, gap=(.4, 1.6), back=(0.0, 1.0), to=(0, 1), yard=.15, wears=(0, 0, 1), turn=.05, front=1.1, even=False):
     line = b_way[wid]["line"]; half = b_way[wid]["w"] / 2
     cum = [0]
     for i in range(1, len(line)): cum.append(cum[-1] + math.dist(line[i - 1], line[i]))
@@ -89,7 +89,7 @@ def row(wid, sides, kinds, skins, gap=(.4, 1.6), back=(0.0, 1.0), to=(0, 1), yar
             nx, ny = -dy * side, dx * side
             done = False
             order = list(kinds); rnd.shuffle(order)
-            order.sort(key=lambda k: last[-4:].count(k))
+            order.sort(key=lambda k: last.count(k) + 3 * last[-2:].count(k) if even else last[-4:].count(k))      # even: as many of the wide ones as of the narrow
             for k in order:
                 w, d = size(k)
                 o = half + front + d / 2 + rnd.uniform(*back)
@@ -120,6 +120,8 @@ def cypress():
     start()
     for x, y, r in GIANTS: taken.append(((x, y), 0, r * 2, r * 2))
     taken.append(((160, 264), 0, 62, 22))                 # the view of the manor's back
+    taken.append(((174, 192), 0, 26, 20))                 # and of the tree with the butterflies
+    taken.append(((78, 190), 0, 13, 15)); taken.append(((200, 189), 0, 12, 16))   # and of the porch, and the pies
     skins = ["fox", "plum", "fern", "moss", "berry", "grey"]
     tall = ["trunk_house", "trunk_house_2", "trunk_house_3", "parasol", "pods", "pods_2"]
     low = ["burrow", "burrow_2", "longleaf", "knees", "knees_2", "parasol_2"]
@@ -129,7 +131,23 @@ def cypress():
     row("w8", (-1, 1), ["knees_wet"], skins, wears=(2, 1, 4), gap=(1, 4), front=.9)
 GIANTS = [tuple(g) for g in json.load(open(f"scratch/looks/{ID}.json")).get("giants", [])]   # x, z, radius: big trees its script stands, kept clear
 
-{"reach": reach, "cypress": cypress}[ID]()
+def sluice():
+    stand("b3", "clog", 130, 36, 0, "brick")
+    stand("b4", "winch_hall", 76, 118, -90, "brick", roof="tin")
+    stand("b5", "lodge", 77, 206, -90, "pale", roof="mosstin")
+    start()
+    for x, y in ((112.6, 128), (147.4, 128), (112.6, 200), (147.4, 200)): taken.append(((x, y + 2), 0, 7, 10))
+    for x, y, r in GIANTS: taken.append(((x, y), 0, r * 2, r * 2))
+    skins = ["brick", "grey", "buff", "glazed", "pale"]
+    every = ["kiln", "kiln_2", "boiler", "boiler_2", "sawtooth", "sawtooth_2", "gasholder", "stepped", "stepped_2", "stepped_3", "tank_tower"]
+    for w, out in (("w0", 1), ("w1", -1)):
+        row(w, (out,), every, skins, even=True, gap=(.3, 1.5), yard=.1)
+        row(w, (out,), every, skins, even=True, gap=(.5, 3), yard=.3, front=14, turn=.2)
+    row("w9", (1, -1), every, skins, even=True, gap=(.3, 2), yard=.15)
+    row("w9", (1, -1), every, skins, even=True, gap=(.5, 4), yard=.3, front=13, turn=.2)
+    row("w7", (1, -1), every, skins, even=True, gap=(.5, 2))
+
+{"reach": reach, "cypress": cypress, "sluice": sluice}[ID]()
 J = lambda v: json.dumps(v, ensure_ascii=False)
 open(SRC, "w").write("{\n" + ",\n".join(f' "{k}": ' + ("[\n" + ",\n".join("  " + J(e) for e in v) + "\n ]" if isinstance(v, list) and v and isinstance(v[0], (dict, list)) else J(v)) for k, v in m.items()) + "\n}\n")
 from collections import Counter

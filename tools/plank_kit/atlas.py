@@ -24,6 +24,9 @@ PALETTES = {
     # Cypress Banks: bark, limewash and willow, and the loud colours things go when they grow on a tree. tin is plum toadstool, rust fox, tealtin fern, mosstin moss
     "cypress": {"grey": "#9d8f7b", "grey2": "#7b6c60", "brown": "#69452f", "tan": "#cfa566", "teal": "#4d9a92", "mustard": "#f0ac38", "coral": "#e2703f",
                 "red": "#a93a3c", "green": "#64934a", "cream": "#f3e8cc", "rust": "#b4562c", "tin": "#85649a", "tealtin": "#3f8f78", "mosstin": "#8ba643"},
+    # Sluice Works: grey is red brick, grey2 the dark sort, tan bare copper, teal copper gone green; red is the murk behind the doors; the tins are slate, verdigris, copper and rust
+    "sluice": {"grey": "#bd6a4c", "grey2": "#74494a", "brown": "#5e4136", "tan": "#dc9254", "teal": "#62b8a2", "mustard": "#edb640", "coral": "#ea5c3a",
+               "red": "#5d2f70", "green": "#3c6b58", "cream": "#f0e4c9", "rust": "#b9603a", "tin": "#5f7288", "tealtin": "#4aa893", "mosstin": "#cf8c4c"},
 }
 ROWS, _y = {}, 0
 for _n in [*WOOD, *PAINT]:
