@@ -1,0 +1,47 @@
+{
+	"no": 379,
+	"who": "me",
+	"stop": "divide_town",
+	"ask": "divide",
+	"card": "THE-468",
+	"added": "2027-01-02",
+	"order": 1,
+	"new": true,
+	"title": "Two friends on the ferry",
+	"look": [
+		"Ride the ferry over and back. Do you like the two of them together?",
+		"Then talk to Dilly once they've gone. Does her joke work?"
+	],
+	"hint": "Pip has already met them both here",
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			78,
+			190
+		],
+		"heading": 1.5,
+		"told": true,
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tolliver_bribe": 1,
+					"dv_row_west": 1,
+					"dv_row_east": 1,
+					"dv_archduke": 1,
+					"dv_duchess": 1,
+					"dv_bastien": 1,
+					"dv_kamala": 1,
+					"dv_dilly": 1,
+					"dv_dilly_susan": 1
+				}
+			}
+		}
+	}
+}

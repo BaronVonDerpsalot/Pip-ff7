@@ -26,18 +26,26 @@ That big gate's stuck halfway. So's my husband. He was on a ladder when the argu
 I only came here on holiday. Somebody's given me a flag, and now I'm in charge of a wall.
 We used to have one big party every summer. Now we have two small ones, and both of them run out of crisps.
 My little one asked me what the cousins are fighting about. I told her to ask her dad. He told her to ask me.
+I'm sick of those two arguing. The sooner they stop, the sooner everyone can see we were right.
 
 == divide_west
 when: !flag:divide_bridge
 in: west
 On this side we don't say the word "east". The sun comes up over... over where it comes up.
 We're not sulking on this bank. We're just all facing the other way.
+I've been told to enjoy myself until four o'clock. I'm exhausted.
+We don't rush our food on this bank. I'm still on Tuesday's.
+Somebody over the water asked if I'd tried sitting quietly. I was so insulted that I shouted about it all through lunch.
 
 == divide_east
 when: !flag:divide_bridge
 in: east
 On this side we don't say the word "west". My uncle Wes has had to move out.
 The Duchess says that there's no such thing as too much water. She said it from on top of a wardrobe.
+I've let go of everything that was bothering me. It landed on my neighbour.
+There's a silent retreat in that house. You can hear them telling each other to be quiet.
+My auntie asked if I'd eaten. That was on Sunday. I can't do my coat up.
+We're having a small wedding. It's four hundred people and a band. That's just her side.
 
 == divide_west_mud
 when: !flag:divide_bridge + !flag:divide_full

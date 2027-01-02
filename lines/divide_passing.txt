@@ -153,7 +153,7 @@ Pip [happy]: I've got big ears too!
 Firefly: Pip.
 
 # --- The mimes ------------------------------------------------------------------------------------------------------------
-# About two in every five on the Duchess's side are in stripes and a beret (DivideFolk._dress_stranger; the user, 2026-12-31). They never say a word.
+# About three in every five on the Archduke's side who have no job are in stripes and a beret (DivideFolk._dress_stranger; the user, 2026-12-31 and 2027-01-01). They never say a word.
 
 == dv_mime_1
 (The mime puts both hands flat on the air, and feels all the way along it.)

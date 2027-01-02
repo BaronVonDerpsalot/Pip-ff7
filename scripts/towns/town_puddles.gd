@@ -14,6 +14,7 @@ const RINGS := 6
 const TREAD := 0.34          ## seconds between the rings his steps leave
 
 var spots: Array[Dictionary] = []   ## {at: Vector2, r: Vector2, turn, y}
+var also: Array[Dictionary] = []    ## puddles somebody needs, {at, r, turn}, set before `prepare`
 var late_spot := {}
 var late: TownLatePip
 var _keep: Array[Vector3] = []
@@ -45,6 +46,8 @@ func _init(town: Node3D, late_at: Vector2, keep: Array[Vector3] = []) -> void:
 ## Finds the places and makes the meshes: a sixth of a second, so a town built next door does it on another thread (grey_town.gd's _apart). Before
 ## it goes into the scene.
 func prepare() -> void:
+	for s in also:
+		spots.append(s.merged({"y": _ground.stand(s["at"])}))
 	_find(_keep)
 	_meshes = [_mesh(spots), _mesh([late_spot] as Array[Dictionary])]
 

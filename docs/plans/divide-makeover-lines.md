@@ -1,8 +1,8 @@
 # The Divide's makeover: the lines
 
-**The numbered lines are agreed (the user, 2027-01-01: "Lovely the lot of them :)"), and not in the game yet.** He was shown 1 to 21, and one line each from 22, 23 and 24
-(1 to 14, and the street, in shortened form). What he hasn't judged: the talks with no number of their own, and the other street lines. Don't call those agreed. The story: `divide-story.md`, "The makeover". The format and naming are
-those of `lines/divide.txt`, where the agreed ones go. Names and creatures are suggestions; goose, donkey and hedgehog models exist, cat, peacock and tortoise don't.
+**The numbered lines are agreed (the user, 2027-01-01: "Lovely the lot of them :)"), and in the game since 2027-01-02, in `lines/divide.txt` and `lines/divide_street.txt`; change them there.** He was shown 1 to 21, and one line each from 22, 23 and 24
+(1 to 14, and the street, in shortened form). What he hasn't judged: the talks with no number of their own, and the other street lines. Don't call those agreed; `lines/divide.txt` marks them. The story: `divide-story.md`, "The makeover". The format and naming are
+those of `lines/divide.txt`.
 
 ```
 # --- The Archduke's bank -----------------------------------------------------------------------------------------------

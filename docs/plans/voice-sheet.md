@@ -158,6 +158,12 @@ Only Mr Tolliver explains the feud, once, when Firefly asks where the water's go
 - **Pell Rafterly** (squirrel): cheerful, smug, always calling down. He thinks everyone else is the one who's stuck.
 - **Cuthbert Lilywhite** (frog): soft and guilty, and exact about dates, because the dates give him away.
 - **The Mudge children** (small frogs): all at once, three words each. The smallest speaks last and ends it.
+- **Anatole** (goose, food critic): disappointed in one dry sentence. Caught enjoying something, he goes very quiet.
+- **Odile** (cat, the cafe): relaxing is an order. Short, brisk, with a stopwatch. Never sees that she's the only one rushing.
+- **Bastien** (donkey, painter): plain, warm and unhurried. Isn't any good at it, knows it, and couldn't be happier.
+- **Mr Anand** (peacock, teaches humility): serene and boastful in the same breath. Never raises his voice; his tail does it for him.
+- **Mrs Pillai** (hedgehog, good deeds): kind, bossy, and always counting. Doesn't wait to be asked.
+- **Kamala** (tortoise, tea): short, practical, calls people "love". Anything deep, she answers with tea.
 - **Wilf and Enid** (old moles, `lines/cave.txt`): plain and few words, about small things: the flask, the crusts. How much they've missed each other is never said, only what they did about it. He's slow, she's brisk.
 
 ## Tad Fairweather (Tidesend)

@@ -61,7 +61,9 @@ func _take_on(job: Dictionary) -> void:
 	folk._make(PackedVector3Array([Vector3(at.x, folk.ground.stand(at, -INF), at.y)]), job["turn"], TownFolk.STAND, 0.0)
 	var made := folk._due.pop_back() as Callable
 	folk._due.append(func() -> void:
+		folk.hiring = true
 		made.call()
+		folk.hiring = false
 		var n := folk.folk[-1]
 		var body: Node3D = n["body"]
 		n["job"] = job["kind"]
