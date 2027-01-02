@@ -69,6 +69,17 @@ free with nothing visible lost, and to 5,699 (`--target`) with only small trim m
   `resize_model` changes the height in metres and not the weight, and textures start at 2K. The old animals are about 12,000 triangles with one 1024 px picture each.
   `scratch/animal_audit/` lists every creature's triangles and pictures (`stats.py`, `textures.py`) and photographs them side by side (`sheet.tscn`).
 
+- **Win: the same wording works on somebody who walks, eleven out of eleven** (2027-01-01, `assets/creatures/<animal>_bright`, THE-472, 36 credits each with the rig, 30 without): badger, goat,
+  rabbit, snail, newt, mole, beetle, donkey, bat, owl and granny frog. Add "standing upright on two short legs like a storybook animal person, arms held out a little away from the
+  body, empty hands", no `pose_mode`, and "no hat" for anyone who wears one from `KitOutfit`. Then `ready.py walker --px 512 --budget=5000`: 30,000 triangles come down to 5,000 to
+  7,500 (the mole needed `--target=7500`), and 512 px looked the same as 1024 at talking size. A folder ending in `_bright` gets the thin ink line (`KitCreature.BRIGHT_LINE`).
+  The old region keeps its own animals, so never swap the old folders.
+- **Look at every rig in the shared clips** (2027-01-01): two of the ten came back wrong. The beetle's arm was tied to his wing case, and the granny frog stood on one leg because one knee sat far
+  forward. `rebind.py` mends both (`arm`, `knee`). Long skirts squash in `sit`.
+- **Swapping an old animal for its bright one** (2027-01-02, Tidesend, THE-472): change `creature` where the character is set, and drop any `bright`, `hue` or `rich` that was there to
+  lift a dark picture. Keep the old folder's first word (`frog_granny_bright`, not `granny_frog_bright`), as a stranger's name in the talk box is the first part of the id. Redo the
+  portrait (`tools/portraits/divide_folk.tscn -- <name>`): heads are bigger, so the framing numbers change. A beret floats on upright ears; a straw hat or none is fine.
+
 ## Shared clips
 There are 81 in `assets/creatures/_clips/`, in five files: the first two, `everyday_clips`, `mean_clips` and `fight_clips`. Any
 biped plays any of them (`KitCreature.action`, `SharedClips.act`). The files open one by one, the first time something in

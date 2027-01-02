@@ -6,7 +6,7 @@ extends Node3D
 
 const ANATOLE := {"creature": "goose", "height": 1.25, "outfit": "critic"}
 const ODILE := {"creature": "cat", "height": 1.15}
-const BASTIEN := {"creature": "donkey", "height": 1.32, "outfit": "painter"}
+const BASTIEN := {"creature": "donkey_bright", "height": 1.32, "outfit": "painter"}
 const ANAND := {"creature": "peacock", "height": 1.35}
 const PILLAI := {"creature": "hedgehog", "height": 1.0, "hue": 0.94, "bright": 1.08}
 const KAMALA := {"creature": "tortoise", "height": 1.0}

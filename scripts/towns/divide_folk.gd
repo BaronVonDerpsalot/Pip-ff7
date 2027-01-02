@@ -40,9 +40,9 @@ const STALLS := {"biff": [Vector2(175.5, 160.5), Vector2(177.5, 154)], "tuck": [
 const PAYS := {"archduke": 60, "duchess": 61}   ## for the bridge, each of them, the first time he asks after it
 const PURPLE := Color(0.50, 0.12, 0.78)
 const CHALK := Color("f6f4ec")
-const LOOKS_HERE: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2, 0.0], ["otter", "", 1.2, 0.0], ["frog", "toad_grump", 1.05, 0.0], ["frog_granny", "", 1.0, 0.0],
-		["newt", "", 1.1, 0.0], ["frog_slim", "", 1.25, 0.08], ["frog", "", 1.15, 0.12], ["hedgehog", "", 1.0, 0.0], ["squirrel_lady", "", 1.15, 0.0], ["frog_slim", "", 1.05, 0.9],
-		["squirrel_gent", "", 1.2, 0.0], ["frog_granny", "", 0.95, 0.1]]
+const LOOKS_HERE: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2, 0.0], ["otter", "", 1.2, 0.0], ["frog", "toad_grump", 1.05, 0.0], ["frog_granny_bright", "", 1.0, 0.0],
+		["newt_bright", "", 1.1, 0.0], ["frog_slim", "", 1.25, 0.08], ["frog", "", 1.15, 0.12], ["hedgehog", "", 1.0, 0.0], ["squirrel_lady", "", 1.15, 0.0], ["frog_slim", "", 1.05, 0.9],
+		["squirrel_gent", "", 1.2, 0.0], ["frog_granny_bright", "", 0.95, 0.1]]
 
 var quest: DivideQuest                   ## set by the town
 var freeing := false                ## the fart in hand is the one that clears the hinges
@@ -274,7 +274,7 @@ const DILLY := {"creature": "otter", "height": 1.15, "outfit": "cap"}
 const NETTLE := {"creature": "mouse_child", "height": 0.92, "bright": 1.05, "tint": Color(1.0, 0.76, 0.56), "outfit": "vole"}
 const ORRIN := {"creature": "frog", "skin": "toad_grump", "height": 1.0, "width": 1.1, "outfit": "cap"}
 const MAUDIE := {"creature": "frog", "skin": "toad_grump", "height": 0.94, "width": 1.0, "hue": 0.03, "bright": 1.2, "outfit": "straw"}
-const PLASHETT := {"creature": "newt", "height": 1.0, "outfit": "beret"}
+const PLASHETT := {"creature": "newt_bright", "height": 1.0, "outfit": "beret"}
 const OAKES := {"creature": "otter", "height": 1.02, "bright": 1.25, "rich": 0.45, "outfit": "captain"}
 const PELL := {"creature": "squirrel_gent", "height": 0.95}
 const CUTHBERT := {"creature": "frog_slim", "height": 1.12, "hue": 0.93, "outfit": "beret"}
@@ -472,7 +472,7 @@ func _fifteen() -> void:
 	# Reader Plashett, in the bath
 	var bath := Vector3(-3.55, 7.12, 2.45)
 	await town.call("_breath")
-	person("plashett", PLASHETT, [_up(T, bath.x, bath.y + 0.05, bath.z - 0.05, 1.2, "sit_floor")])["reach"] = 0.4
+	person("plashett", PLASHETT, [_up(T, bath.x, bath.y + 0.32, bath.z - 0.05, 1.2, "sit_floor")])["reach"] = 0.4
 	for r: Array in [[0.62, 0.0, 0.5, Color("b9c3c4")], [0.66, 0.5, 0.06, Color("8f9a9c")]]:
 		var tub := _pole(float(r[0]) - 0.06, r[0], r[2], r[3], bath + Vector3(0, float(r[1]) + float(r[2]) * 0.5, 0), Vector3.ZERO, node)
 		(tub.mesh as CylinderMesh).cap_top = false
