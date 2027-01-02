@@ -22,7 +22,7 @@ Tidesend's last five districts got their buildings, streets, light and spectacle
 3. The script and its shows. `--check=low`, `mid`, `high` and `land` on `scenes/grey/<id>.tscn`, side by side: about a minute and a half.
 4. `python3 tools/art/model_textures.py` and import, so the picture is packed for phones.
 5. Pictures: the shots in `scratch/looks/<id>.json`, taken by `scratch/looks/stage.tscn -- --town=<id> --set=wide`. It prints triangles and draw calls for each: keep the busiest under 2 million (`plank-kit.md`, "What a phone takes").
-6. Add it to `DRESSED` in `tidesend.gd`, change its line in `STOPS` (`review_list.gd`), and give it review items.
+6. Change its line in `STOPS` (`review_list.gd`), and give it review items.
 
 ## What makes one its own
 - A different answer to "what is a house made of": stilts and net huts at the Quay, sugared-almond terraces at the Reach, trees at Cypress Banks, dead machines at the Sluice Works, a drowned marble city and shells in the Sunken Quarter, boats that were teapots and boots at the Floating Market. New colours on old shapes read as the same place.

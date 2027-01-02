@@ -73,6 +73,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | strew rocks, boulders, gravel, shrubs or driftwood over a Tidesend district | `town-scatter.md` |
 | join two Tidesend districts, change what is remembered there, or add a district to the walk | `district-joins.md` |
 | move a Tidesend district or a road between them, change the wild country, or after changing any district's map | `one-map.md` |
+| change how the land between Tidesend's districts looks: its ground, flowers, trees, road sides | `wild-country.md` |
 | build or plan anything in the wild country between Tidesend's districts, or a wonder (a huge thing seen in passing) | `../plans/tidesend-wilds.md` (what goes where, and the effects budget), `one-map.md` |
 | change the nebula pools, or the glowing paint on Pip's feet | `nebula-pools.md` |
 | dress a road between two Tidesend districts (trees, signs, things left about) | `road-dressing.md` |

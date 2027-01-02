@@ -154,6 +154,8 @@ var _t := 0.0
 var scene_dark := -1.0       ## a scene that has the camera says how dark it is; below 0, the wood does
 
 
+var stood := false        ## all of it is up
+
 static func attach(to: Node3D) -> SwampWood:
 	var w := SwampWood.new()
 	w.name = "SwampWood"
@@ -180,18 +182,24 @@ func _ready() -> void:
 	layer.add_child(_black)
 	add_child(her_lamp)
 	old_hurt = int(GameState.get_flag("wood_old_hurt", 0))
-	_survey()
-	_wall()
-	_plant()
-	_litter()
-	_furnish()
-	_people()
-	_lamps()
+	var on := is_processing()
+	var moves := is_physics_processing()
+	set_process(false)   # not while it is still going up, a step a frame (wilds.gd waits for `stood`)
+	set_physics_process(false)
+	await host._apart(_survey)
+	for step: Callable in [_wall, _plant, _litter, _furnish, _people, _lamps]:
+		await step.call()
+		await host._breath()
+		if not is_inside_tree():
+			return
+	set_process(on)
+	set_physics_process(moves)
 	if GameState.get_flag("wood_free"):
 		_part_trees(1.0)
 	finale = WoodFinale.new(self)
 	finale.position = ground_at(Vector2(ROOMS["old"].x, ROOMS["old"].y))
 	add_child(finale)
+	stood = true
 
 
 func _exit_tree() -> void:
@@ -261,6 +269,7 @@ func _wall() -> void:
 	add_child(body)
 	var thorns: Array[Transform3D] = []
 	for z in _open_at.size() / _nx:
+		await host._breath()
 		var run := -1
 		for x in _nx + 1:
 			var edge := false
@@ -303,7 +312,7 @@ func _wall() -> void:
 		shape.position = ground_at(mid) + Vector3.UP * 2.0
 		shape.rotation.y = atan2(ahead.x, ahead.y)
 		body.add_child(shape)
-	_many(_fronds(7, 0.16, 1.15, 0.85), thorns, _bark(Color(0.15, 0.21, 0.12)), false)
+	await _many(_fronds(7, 0.16, 1.15, 0.85), thorns, _bark(Color(0.15, 0.21, 0.12)), false)
 
 
 ## A clump of blades leaning every way out of one root: thorns at the edge, ferns underfoot.
@@ -345,6 +354,7 @@ func _litter() -> void:
 					stalks.append(Transform3D(Basis().scaled(Vector3(1.0, h, 1.0)), ground_at(q) + Vector3.UP * h * 0.5))
 					caps.append(Transform3D(Basis().scaled(Vector3.ONE * (0.5 + h * 2.0)), ground_at(q) + Vector3.UP * h))
 		z += 2.4
+		await host._breath()
 	var stalk := _rod(0.035, 1.0, 5)
 	var cap := CylinderMesh.new()
 	cap.top_radius = 0.02
@@ -352,9 +362,9 @@ func _litter() -> void:
 	cap.height = 0.1
 	cap.radial_segments = 8
 	cap.rings = 0
-	_many(_fronds(6, 0.09, 1.0, 1.25), ferns, _bark(Color(0.24, 0.33, 0.19)), false)
-	_many(stalk, stalks, _flat(Color(0.62, 0.66, 0.55)), false)
-	_many(cap, caps, _flat(Color(0.5, 0.85, 0.74), true), false)
+	await _many(_fronds(6, 0.09, 1.0, 1.25), ferns, _bark(Color(0.24, 0.33, 0.19)), false)
+	await _many(stalk, stalks, _flat(Color(0.62, 0.66, 0.55)), false)
+	await _many(cap, caps, _flat(Color(0.5, 0.85, 0.74), true), false)
 
 
 func _bark(colour: Color) -> ShaderMaterial:
@@ -382,6 +392,7 @@ func _many(mesh: Mesh, at: Array[Transform3D], paint: Material, shade: bool) -> 
 		mi.material_override = paint
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
+		await host._breath()
 
 
 ## Towering trees everywhere that isn't open, their heads far above the camera.
@@ -450,11 +461,11 @@ func _plant() -> void:
 	bough.radial_segments = 4
 	bough.rings = 0
 	var bark := _bark(Color(0.24, 0.2, 0.17))
-	_many(trunk, trunks, bark, true)
-	_many(root, roots, bark, false)
-	_many(bough, boughs, bark, false)
+	await _many(trunk, trunks, bark, true)
+	await _many(root, roots, bark, false)
+	await _many(bough, boughs, bark, false)
 	var leaves := _bark(Color(0.11, 0.19, 0.14))
-	_many(head, heads, leaves, false)
+	await _many(head, heads, leaves, false)
 	_plant_the_way_out(out, [trunk, root, head], [bark, bark, leaves])
 
 

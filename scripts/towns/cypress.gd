@@ -38,10 +38,6 @@ func _things() -> Array[Array]:
 	return out
 
 
-func _earth_colours() -> Dictionary:
-	return {"lane_deep": Color("71573f"), "lane_pale": Color("a88a5d"), "crust": Color("c0a06a"), "grass_deep": Color("3c6a41"), "grass_pale": Color("77a24c"), "grass_dry": Color("a8a04e"), "mud": Color("43362f")}
-
-
 func _lamp_rows() -> Array[Array]:
 	var seed_ := {"light": Vector3(0, 2.45, 0.75), "colour": Color(1.0, 0.80, 0.42), "big": 2.8, "tall": 1.15}
 	return [["w0", "seed_lamp", "fox", 10.0, seed_], ["w1", "seed_lamp", "fox", 10.0, seed_], ["w2", "seed_lamp", "fox", 10.0, seed_], ["w3", "seed_lamp", "fox", 17.0, seed_]]
@@ -55,9 +51,9 @@ func _stood(node: Node3D, thing: Array) -> void:
 
 func _shows() -> void:
 	var y := ground.height(BUTTERFLIES)
-	_show(ButterflyTree.new(self, Vector3(BUTTERFLIES.x, y + 9.5, BUTTERFLIES.y), _boughs, 1500, [Color("ff5fa2"), Color("ff9a2e"), Color("2fb4ff"), Color("ffd21f"), Color("a05cff"), Color("1fd6a8")]))
+	_show(await _made_apart(func() -> Node3D: return ButterflyTree.new(self, Vector3(BUTTERFLIES.x, y + 9.5, BUTTERFLIES.y), _boughs, 1500, [Color("ff5fa2"), Color("ff9a2e"), Color("2fb4ff"), Color("ffd21f"), Color("a05cff"), Color("1fd6a8")])))
 	await _breath()
-	_show(GlowCaps.new(self, 2000, [Color(0.25, 0.95, 0.82), Color(0.66, 0.45, 1.0), Color(1.0, 0.62, 0.25), Color(0.35, 0.7, 1.0)]))
+	_show(await _made_apart(func() -> Node3D: return GlowCaps.new(self, 2000, [Color(0.25, 0.95, 0.82), Color(0.66, 0.45, 1.0), Color(1.0, 0.62, 0.25), Color(0.35, 0.7, 1.0)])))
 	await _breath()
 	var bars: Array[Vector3] = []
 	for g in GIANTS:
@@ -65,7 +61,7 @@ func _shows() -> void:
 			var p := Vector2(g[0], g[1]) + Vector2.from_angle(i * 2.1 + g[0]) * (6.0 + 2.5 * i)
 			if ground.house_at(p, 0.5) < 0:
 				bars.append(Vector3(p.x, ground.height(p), p.y))
-	_show(SunShafts.new(self, bars))
+	_show(await _made_apart(func() -> Node3D: return SunShafts.new(self, bars)))
 	for g in GIANTS:   # what grows on their roots gives a light of its own
 		for i in 3:
 			var p := Vector2(g[0], g[1]) + Vector2.from_angle(i * 2.1 + g[1]) * (float(g[2]) + 1.3)

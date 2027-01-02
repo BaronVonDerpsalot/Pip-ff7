@@ -179,8 +179,42 @@ func soft(_p: Vector2) -> bool:
 	return false
 
 
-func lane_at(_p: Vector2) -> float:
-	return -4.0
+## Metres inside the nearest road, between the corners of the ground.
+func lane_at(p: Vector2) -> float:
+	var f := _lane_field()
+	var x := clampf(p.x / cell, 0.0, _nx - 1.001)
+	var z := clampf(p.y / cell, 0.0, _nz - 1.001)
+	var i := int(z) * _nx + int(x)
+	return lerpf(lerpf(f[i], f[i + 1], x - int(x)), lerpf(f[i + _nx], f[i + _nx + 1], x - int(x)), z - int(z))
+
+
+const OFF_LANE := -6.0
+var _by_lane := PackedFloat32Array()
+var kept := []               ## Rect2s where its own grass doesn't grow: what stands in it has its own
+
+func _lane_field() -> PackedFloat32Array:
+	if _by_lane.is_empty():
+		var f := PackedFloat32Array()
+		f.resize(_nx * _nz)
+		f.fill(OFF_LANE)
+		for w in ways:
+			if w["kind"] == "bridge":
+				continue
+			var half := float(w["w"]) * 0.5
+			var line: PackedVector2Array = w["line"]
+			for k in line.size() - 1:
+				var box := Rect2(line[k], Vector2.ZERO).expand(line[k + 1]).grow(half - OFF_LANE)
+				for z in range(maxi(0, ceili(box.position.y / cell)), mini(_nz - 1, floori(box.end.y / cell)) + 1):
+					for x in range(maxi(0, ceili(box.position.x / cell)), mini(_nx - 1, floori(box.end.x / cell)) + 1):
+						var q := Vector2(x, z) * cell
+						var i := z * _nx + x
+						f[i] = maxf(f[i], half - q.distance_to(Geometry2D.get_closest_point_to_segment(q, line[k], line[k + 1])))
+		_by_lane = f
+	return _by_lane
+
+
+func bare(p: Vector2) -> bool:
+	return kept.any(func(r: Rect2) -> bool: return r.has_point(p))
 
 
 func outside(_p: Vector2) -> bool:
@@ -189,18 +223,13 @@ func outside(_p: Vector2) -> bool:
 
 # --- Drawing it, in squares ----------------------------------------------------------------------------------------------------------
 
-func _colour(y: float, flat: float) -> Color:
-	var c := Color(0.42, 0.37, 0.31).lerp(Color(0.62, 0.57, 0.46), smoothstep(-1.4, 0.2, y)) if y < 0.75 else Color(0.62, 0.58, 0.47).lerp(Color(0.49, 0.54, 0.43), smoothstep(0.75, 1.5, y))
-	c = c.lerp(Color(0.60, 0.61, 0.51), clampf((y - 6.0) / 22.0, 0.0, 1.0))
-	return c.lerp(Color(0.52, 0.49, 0.44), smoothstep(0.86, 0.68, flat))   # steep ground is bare
-
-
 ## One square of it, `side` cells across from corner cell `from`, a corner every `every` cells, with a skirt so that no gap shows beside a finer one.
 func square(from: Vector2i, side: int, every: int) -> ArrayMesh:
 	var n := side / every + 1
 	var v := PackedVector3Array()
 	var norm := PackedVector3Array()
-	var c := PackedColorArray()
+	var uv := PackedVector2Array()   # metres inside the nearest road (wild_ground.gdshader)
+	var lanes := _lane_field()
 	var idx := PackedInt32Array()
 	for z in n:
 		for x in n:
@@ -211,7 +240,7 @@ func square(from: Vector2i, side: int, every: int) -> ArrayMesh:
 					_height[maxi(gz - 1, 0) * _nx + gx] - _height[mini(gz + 1, _nz - 1) * _nx + gx]).normalized()
 			v.append(Vector3(gx * cell, y, gz * cell))
 			norm.append(up)
-			c.append(_colour(y, up.y))
+			uv.append(Vector2(lanes[gz * _nx + gx], 0.0))
 	for z in n - 1:
 		for x in n - 1:
 			var i := z * n + x
@@ -223,13 +252,16 @@ func square(from: Vector2i, side: int, every: int) -> ArrayMesh:
 			var i: int = e[0] + e[1] * k
 			v.append(v[i] + Vector3.DOWN * 0.8 * every)
 			norm.append(norm[i])
-			c.append(c[i])
+			uv.append(uv[i])
 			if k > 0:
 				var a: int = i - e[1]
 				for j: int in [a, first + k - 1, first + k, a, first + k, i]:
 					idx.append(j)
+	var a := _arrays(v, norm, PackedColorArray(), idx)
+	a[Mesh.ARRAY_COLOR] = null
+	a[Mesh.ARRAY_TEX_UV] = uv
 	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arrays(v, norm, c, idx))
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	return m
 
 

@@ -534,7 +534,7 @@ func _find_hinges() -> Array[Dictionary]:
 # --- The Jammed Gate ----------------------------------------------------------------------------------------------------------------------------
 
 func _dress_way(mi: MeshInstance3D, w: Dictionary) -> void:
-	super(mi, w)
+	await super(mi, w)
 	if w["open"] == "freed":   # what he walks on is there once it is down; what he sees is the gate itself
 		mi.mesh = ArrayMesh.new()
 

@@ -33,6 +33,9 @@ PALETTES = {
     # Floating Market: plain wood in the grey, and everything else as loud as it would go
     "market": {"grey": "#cba87e", "grey2": "#a67c5d", "brown": "#6f453b", "tan": "#f0cd90", "teal": "#2fa9a6", "mustard": "#ffc13b", "coral": "#f46a4e",
                "red": "#a9356f", "green": "#649f4e", "cream": "#fff0d2", "rust": "#dc5340", "tin": "#4b70b8", "tealtin": "#2d9d8c", "mosstin": "#8f62b3"},
+    # The country between them: grey is old stone, and nearly all the rest is flowers. teal is cornflower, red poppy; the tins are mallow, lupin, verdigris and sea pink
+    "wilds": {"grey": "#b4b0a4", "grey2": "#918e86", "brown": "#7a5638", "tan": "#dca564", "teal": "#6f9fe0", "mustard": "#f7c437", "coral": "#f58a5c",
+              "red": "#d93a3f", "green": "#6d9a55", "cream": "#fdf6e0", "rust": "#b24a86", "tin": "#8c74cf", "tealtin": "#58a898", "mosstin": "#ee94b8"},
 }
 ROWS, _y = {}, 0
 for _n in [*WOOD, *PAINT]:

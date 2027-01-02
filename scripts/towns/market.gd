@@ -28,10 +28,6 @@ func _things() -> Array[Array]:
 			["crates", "custard", Vector2(60, 76), 1.0, 1.2, 1.4], ["crates", "fig", Vector2(262, 50), 4.0, 1.2, 1.4]]
 
 
-func _earth_colours() -> Dictionary:
-	return {"lane_deep": Color("9a5f4c"), "lane_pale": Color("dfae7e"), "crust": Color("efc592"), "grass_deep": Color("5b8a3f"), "grass_pale": Color("a3c35a"), "grass_dry": Color("dcc05c"), "mud": Color("7b5c50")}
-
-
 func _lamp_rows() -> Array[Array]:
 	var paper := {"light": Vector3(0, 2.85, 0.55), "colour": Color(1.0, 0.70, 0.30), "big": 3.2, "tall": 1.2}
 	return [["w0", "lantern_pole", "jam", 8.0, paper], ["w18", "lantern_pole", "fig", 11.0, paper], ["w19", "lantern_pole", "parrot", 11.0, paper], ["w20", "lantern_pole", "jam", 11.0, paper], ["w21", "lantern_pole", "custard", 11.0, paper]]
@@ -89,14 +85,14 @@ func _shows() -> void:
 			_show(smoking)
 			fleet.aboard.append({"node": smoking, "bed": bed, "dry": i == 2})
 	_show(fleet)
-	_show(Steam.new(self, smoke, none, nor))
+	_show(await _made_apart(func() -> Node3D: return Steam.new(self, smoke, none, nor)))
 	await _breath()
 	var lines := _bridge()
 	for p: Vector3 in lines:
 		if tied.size() < 46 and int(p.x) % 3 == 0:
 			tied.append(p)
-	_show(Kites.new(self, tied, lines, LOUD))
-	_show(LittleLights.new(self, 520, Rect2(36, 100, 250, 168), [Color(1.0, 0.72, 0.30), Color(1.0, 0.55, 0.35), Color(1.0, 0.85, 0.5), Color(0.55, 0.9, 0.85), Color(1.0, 0.6, 0.75)]))
+	_show(await _made_apart(func() -> Node3D: return Kites.new(self, tied, lines, LOUD)))
+	_show(await _made_apart(func() -> Node3D: return LittleLights.new(self, 520, Rect2(36, 100, 250, 168), [Color(1.0, 0.72, 0.30), Color(1.0, 0.55, 0.35), Color(1.0, 0.85, 0.5), Color(0.55, 0.9, 0.85), Color(1.0, 0.6, 0.75)])))
 
 
 ## Masts down both sides of the Long Bridge, turn about, with lanterns between them. Gives the ends of the bunting that goes over from each to the next.

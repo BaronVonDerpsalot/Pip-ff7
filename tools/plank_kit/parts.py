@@ -142,6 +142,19 @@ MARKET = {
 }
 
 
+# The open country: a flower's colour, its heart's, and a second flower's.
+def _wild(bloom, heart, other, leaf="green"):
+    return {"wall": ["grey", "grey2"], "odd": ["grey2", "grey"], "trim": leaf, "door": bloom, "shutter": heart, "deck": ["brown", "tan"],
+            "roof": "tin", "patch": other, "cloth_a": bloom, "cloth_b": heart, "sign": "cream"}
+
+
+WILDS = {
+    "grey": _wild("cream", "mustard", "mustard"), "white": _wild("cream", "mustard", "mosstin"), "gold": _wild("mustard", "brown", "coral"), "red": _wild("red", "brown", "coral"),
+    "blue": _wild("teal", "cream", "tin"), "violet": _wild("tin", "mosstin", "teal"), "pink": _wild("mosstin", "cream", "red"), "mallow": _wild("rust", "mosstin", "tin"),
+    "orange": _wild("coral", "mustard", "red"), "candy": _wild("red", "cream", "teal", "cream"), "sea": _wild("teal", "cream", "mustard", "cream"),
+}
+
+
 def slots(skin, skins=None):
     """The picture row for each slot of a skin, in SLOTS' order."""
     s = {k: v if isinstance(v, list) else [v] for k, v in (skins or SKINS)[skin].items()}

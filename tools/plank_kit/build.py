@@ -27,7 +27,7 @@ except ImportError:
     bpy = None                                     # only `doors` can do without it
 from mathutils import Vector
 
-import atlas, cypress, houses, market, models, parts, posy, quay as quay_, reach, road, scatter, sluice, sunken, tad, waterside
+import atlas, cypress, houses, market, models, parts, posy, quay as quay_, reach, road, scatter, sluice, sunken, tad, waterside, wilds
 
 # the street's houses: file name -> model and settings
 STREET = {
@@ -224,7 +224,18 @@ def quay(out, only=()):
 
 
 # The districts that came after the Quay, each with a module of its own: HOUSES, PROPS, ASKED and make(). id -> (module, its colours)
-LOOKS = {"reach": (reach, parts.REACH), "cypress": (cypress, parts.CYPRESS), "sluice": (sluice, parts.SLUICE), "sunken": (sunken, parts.SUNKEN), "market": (market, parts.MARKET)}
+LOOKS = {"reach": (reach, parts.REACH), "cypress": (cypress, parts.CYPRESS), "sluice": (sluice, parts.SLUICE), "sunken": (sunken, parts.SUNKEN), "market": (market, parts.MARKET),
+         "wilds": (wilds, parts.WILDS)}   # the last is the country between them
+
+
+def spots(kit):
+    """The tops of its chimneys, and its lanterns with how big each is, in the game's own axes."""
+    out = {}
+    if hasattr(kit, "smoke"):
+        out["smoke"] = [[round(x, 2), round(z, 2), round(-y, 2)] for x, y, z in kit.smoke]
+    if hasattr(kit, "lights"):
+        out["lights"] = [[round(x, 2), round(z, 2), round(-y, 2), round(r, 2)] for x, y, z, r in kit.lights]
+    return out
 
 
 def look(id, out, only=()):
@@ -238,16 +249,13 @@ def look(id, out, only=()):
         if not only or name in only:
             kit = mod.make(model, 700 + i, wet=wet, **how)
             models_[name] = {"model": model, "water": wet, **({"asked": True} if model in mod.ASKED else {}), **export_game(kit, name, out)}
-            if hasattr(kit, "smoke"):                 # the tops of its chimneys, in the game's own axes
-                models_[name]["smoke"] = [[round(x, 2), round(z, 2), round(-y, 2)] for x, y, z in kit.smoke]
-            if hasattr(kit, "lights"):                # its lanterns, the same way, and how big each is
-                models_[name]["lights"] = [[round(x, 2), round(z, 2), round(-y, 2), round(r, 2)] for x, y, z, r in kit.lights]
+            models_[name].update(spots(kit))
         if name in getattr(mod, "BOX", {}):
             models_[name]["box"] = mod.BOX[name]
     for name, make in mod.PROPS.items():
         if not only or name in only:
             kit = make()
-            models_[name] = {"model": name, "prop": True, **export_game(kit, name, out), **({"ends": kit.ends} if hasattr(kit, "ends") else {})}
+            models_[name] = {"model": name, "prop": True, **export_game(kit, name, out), **({"ends": kit.ends} if hasattr(kit, "ends") else {}), **spots(kit)}
     line = lambda d: ",\n".join(f"\t\t{json.dumps(k)}: {json.dumps(v)}" for k, v in d.items())
     skins = {s: [list(atlas.ROWS[r]) for r in parts.slots(s, skins_)] for s in skins_}
     with open(path, "w") as f:
