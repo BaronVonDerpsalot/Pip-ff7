@@ -182,6 +182,9 @@ Draft, with `lines/strand.txt`: the user hasn't read either. The Duchess talks a
 - **Grandad Mossop**, toad, buried. Perfectly comfortable. Talks as if from an armchair.
 - **Mrs Burridge**, badger, under the beach. House-proud and short with people until they sit down. Lonely, and has no idea that it shows.
 - **Bix**, hermit crab. Delighted with every new house, and asks what you think because he wants to know. Each house has one thing wrong with it, and he brings it up himself.
+- **Mr Bunting**, rabbit, folded in a deckchair. Polite about everything that happens to him. He blames nobody, least of all the chair.
+- **Mr Wadley**, goose, has lost his towel. Proper, and mortified. He says "one" when he's feeling decent again. It never strikes him that he's a goose.
+- **Dot**, tortoise, in the cove. Few words, no hurry, and quietly pleased. She has spent her whole life on one errand and doesn't think that's sad.
 
 ## Bell Tower Quay (Tidesend)
 Draft, with `lines/quay.txt`: the user hasn't read either. Nobody here admits that anything leans.
@@ -190,6 +193,9 @@ Draft, with `lines/quay.txt`: the user hasn't read either. Nobody here admits th
 - **Hesper**, bat, lived inside the bell. Dry and tired. Woken by the loudest thing in Tidesend, and only mentions it every time.
 - **Mrs Keel**, otter, on the houseboat. Practical. The only one who will say what has happened, and she only says it about the kettle.
 - **The frogs**, in bedsheets. Certain that Pip is somebody. More of them each time he rings.
+- **Mr Hobday**, badger, both hands on a house. Cheerful and sensible about all of it but the one thing. He isn't holding it up, he's leaning.
+- **Captain Pugh**, newt, in a boat in the road. Brave, clipped and naval, and once it's a house, every bit as proud of the doormat.
+- **The small bat**, called Pip, on her first go at being a bat. Shouts everything, and is honest about being scared. "Other Pip" in the box afterwards.
 
 ## Running gags: how often
 A gag lands when the player half expects it, and wears out when it's every talk. Proposed cadence:

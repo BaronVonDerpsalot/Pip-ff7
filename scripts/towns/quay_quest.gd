@@ -7,8 +7,9 @@ extends TownQuest
 const KEY := "quay"
 const MAIN := "quay_asked"
 const KETTLE := "quay_kettle"
-const KEPT: Array[String] = ["rung", "freed", "b1_won", "done", "paid", "kettle", "gloves", "found", "all_freed"]
-const PEOPLE := {"peel": "Mr Peel", "plumb": "Mr Plumb", "plumb_lady": "Mrs Plumb", "hesper": "Hesper", "keel": "Mrs Keel", "frogs": "The frogs"}
+const KEPT: Array[String] = ["rung", "freed", "b1_won", "done", "paid", "kettle", "gloves", "found", "all_freed",
+		"sneezed", "mat", "housed", "bat_down"]   ## the second line: QuayHelping's
+const PEOPLE := {"peel": "Mr Peel", "plumb": "Mr Plumb", "plumb_lady": "Mrs Plumb", "hesper": "Hesper", "keel": "Mrs Keel", "frogs": "The frogs", "hobday": "Mr Hobday", "pugh": "Captain Pugh", "little_bat": "The small bat"}
 const SEA_OUT_FOR := 150.0               ## seconds he has on the mud before it comes back
 const WARNING := 25.0                    ## and how long before that Mr Peel rings his little bell
 const PAYS := 90
@@ -30,6 +31,11 @@ var paid := false                        ## he has picked up what nobody left hi
 var kettle := false
 var gloves := false
 var found: Array = []
+var sneezed := false                     ## Mr Hobday has
+var mat := false                         ## he has Mrs Keel's doormat,
+var housed := false                      ## and it has made Captain Pugh's boat a house
+var bat_down := false                    ## the small bat has let go
+var helping: QuayHelping
 var busy := false                        ## a scene of its own is running
 var town: Node3D
 var folk: QuayFolk
@@ -60,6 +66,8 @@ func _ready() -> void:
 	_build_mast()
 	_build_graveyard()
 	_bags_about()
+	helping = QuayHelping.new(self)
+	add_child(helping)
 	var climb: QuayClimb = town.get("climb")
 	for l in ON_TOWER:
 		climb.add_licker(licker(0.95), l[0], l[1], l[2], l[3])
@@ -127,6 +135,7 @@ func keep() -> void:
 func _show() -> void:
 	var climb: QuayClimb = town.get("climb")
 	climb.gloves = gloves
+	helping.show_all()
 	folk.show_hesper(rung > 0)
 	folk.show_frogs(0 if rung == 0 else mini(2 + rung, QuayFolk.FROGS.size()))
 	folk.street_stands()
@@ -192,7 +201,7 @@ func next_step() -> String:
 
 
 func targets() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+	var out := helping.targets()
 	var bell: QuayBell = town.get("bell")
 	if folk.heard.has("qy_keel") and not gloves:
 		if kettle:
@@ -795,12 +804,16 @@ func check(ok: Callable) -> void:
 
 
 func acts() -> Array[String]:
-	return ["peel", "plumb", "plumb_lady", "hesper", "keel", "frogs", "ring", "lickers", "one", "late", "kettle", "graveyard", "thanks"]
+	var out: Array[String] = ["peel", "plumb", "plumb_lady", "hesper", "keel", "frogs", "ring", "lickers", "one", "late", "kettle", "graveyard", "thanks"]
+	out.append_array(helping.acts())
+	return out
 
 
 func act(what: String) -> void:
 	var pip: TownWalker = town.get("pip")
 	match what:
+		"hobday", "sneeze", "pugh", "little_bat", "pole":
+			await helping.act(what)
 		"ring":
 			if rang():
 				town.call("set_tide", "low", true)

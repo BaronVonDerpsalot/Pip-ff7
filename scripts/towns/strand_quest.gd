@@ -8,11 +8,12 @@ const MAIN := "strand_barge"
 const PIECES := {"d2": "the", "d3": "pair", "d4": "us"}
 const WORDS := {"the": "THE", "pair": "PAIR", "us": "OF US"}
 const PAID := 90
-const KEPT: Array[String] = ["has_the", "has_pair", "has_us", "signed", "done", "found_mossop", "found_hatch", "half_dug", "burridge_got", "sea_in"]
+const KEPT: Array[String] = ["has_the", "has_pair", "has_us", "signed", "done", "found_mossop", "found_hatch", "half_dug", "burridge_got", "sea_in",
+		"unfolded", "towel", "dried", "treasure"]   ## the second line: StrandHelping's
 const HERS: Array[String] = ["st_burridge_stool", "st_burridge_hook", "st_burridge_key"]   ## what Mrs Burridge has got ready for him, one for each tide he comes back after
 const HERS_PAY: Array[int] = [12, 20, 0]
 const KEY_ITEM := "burridge_key"
-const PEOPLE := {"duchess": "The Duchess", "pennick": "Mr Pennick", "larkin": "Mr Larkin", "twill": "Twill", "tuffet": "Miss Tuffet", "mossop": "Grandad Mossop"}
+const PEOPLE := {"duchess": "The Duchess", "pennick": "Mr Pennick", "larkin": "Mr Larkin", "twill": "Twill", "tuffet": "Miss Tuffet", "mossop": "Grandad Mossop", "bunting": "Mr Bunting", "wadley": "Mr Wadley", "dot": "Dot"}
 const WATCH := Vector2(150, 110.5)       ## where Pip stands to see her go
 const LOOKING_ON := {"pennick": Vector2(151.8, 109.4), "duchess": Vector2(147.6, 109.6), "twill": Vector2(146.2, 110.9), "tuffet": Vector2(153.6, 110.4)}
 const BED := Color("6d4f33")
@@ -25,6 +26,11 @@ var found_mossop := false
 var found_hatch := false
 var burridge_got := 0                    ## how many of HERS he has been shown
 var sea_in := false                      ## the sea has come in since she last had something for him
+var unfolded := false                    ## Mr Bunting is out of his deckchair
+var towel := false                       ## he has dug up Mr Wadley's towel,
+var dried := false                       ## and given it back
+var treasure := false                    ## Dot has hers
+var helping: StrandHelping
 var half_dug := {}                       ## dig id -> how deep he left it
 var town: Node3D
 var folk: StrandFolk
@@ -63,6 +69,8 @@ func _ready() -> void:
 	dig.bury("d1", ground.pin("d1"), BeachDig.Hole.new(16), _hat(), 0.5, 0.22)
 	dig.bury("d5", ground.pin("d5"), BeachDig.Hole.new(28, [12.0]), _hatch(), 0.5, 0.06)
 	dig.bury("anchor", stern(), BeachDig.Hole.new(52, [18.0], [30.0, 43.0]), _anchor(), 1.9, 0.4)
+	helping = StrandHelping.new(self)
+	add_child(helping)
 	_lamp = _hatch_lamp()
 	add_child(_lamp)
 	_show()
@@ -138,6 +146,7 @@ func _show() -> void:
 	if done:
 		dig.emptied("anchor")
 		_moor()
+	helping.show_all()
 	folk.show_duchess(duchess_here())
 	folk.show_mossop(found_mossop)
 	folk.barge_moved()
@@ -199,7 +208,7 @@ func _when_dry() -> String:
 
 
 func targets() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+	var out := helping.targets()
 	if done or not day_two():
 		return out
 	var to := func(id: String) -> void:
@@ -225,8 +234,10 @@ func targets() -> Array[Dictionary]:
 func near(pip: Vector3) -> String:
 	if _busy:
 		return ""
+	if helping.near(pip) != "":
+		return helping.near(pip)
 	var id := dig.near(pip)
-	if id != "":
+	if id != "" and not helping.somebody_nearer(id, pip):
 		return id
 	if found_hatch and dig.dry("d5") and Vector2(pip.x, pip.z).distance_to(ground.pin("d5")) < 2.2:
 		return "hatch"
@@ -234,6 +245,8 @@ func near(pip: Vector3) -> String:
 
 
 func offer(what: String) -> String:
+	if what == "chair":
+		return helping.offer()
 	if what == "hatch" and GameState.has_item(KEY_ITEM):
 		return "go in"
 	return "knock" if what == "hatch" else "dig" if what != "anchor" or _may_lift() else "look"
@@ -244,7 +257,9 @@ func _may_lift() -> bool:
 
 
 func use(what: String) -> void:
-	if what == "hatch":
+	if what == "chair":
+		await helping.pull()
+	elif what == "hatch":
 		await call_on_her()
 	elif what == "anchor" and not _may_lift():
 		await _scene("st_anchor_stuck")
@@ -310,6 +325,8 @@ func _dug(id: String, how: String) -> void:
 		_look_at_hole(id)
 		await _scene("st_hatch_found")
 		await call_on_her()
+	elif id in ["towel", "x"]:
+		await helping.dug(id)
 	elif id == "anchor":
 		await _up_she_comes()
 
@@ -780,13 +797,17 @@ func _bot(id: String, ok: Callable) -> void:
 
 
 func acts() -> Array[String]:
-	return ["duchess", "pennick", "larkin", "twill", "tuffet", "mossop", "d1", "d2", "d3", "d4", "d5", "anchor", "half", "tide", "hatch"]
+	var out: Array[String] = ["duchess", "pennick", "larkin", "twill", "tuffet", "mossop", "d1", "d2", "d3", "d4", "d5", "anchor", "half", "tide", "hatch"]
+	out.append_array(helping.acts())
+	return out
 
 
 func act(what: String) -> void:
 	match what:
 		"tide":
 			town.call("set_tide", "low" if ground.tide == "high" else "high", true)
+		"bunting", "chair", "wadley", "towel", "dot", "x":
+			await helping.act(what)
 		"hatch":
 			town.call("put_pip", ground.pin("d5") + Vector2(-1.2, 0))
 			if near((town.get("pip") as Node3D).position) == "hatch":

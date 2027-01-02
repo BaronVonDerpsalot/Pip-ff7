@@ -26,6 +26,7 @@ class Hole:
 	var tugs: Array[float] = []        ## and where the thing will pull back
 	var tug := 0.0
 	var easy := false
+	var power := 1.0                   ## how much of a dig one paw does
 	var _last := 0
 	var _rest := 0.0
 
@@ -51,7 +52,7 @@ class Hole:
 			return "same"
 		_last = side
 		_rest = 0.0
-		depth += 1.0
+		depth += power
 		if not crusts.is_empty():
 			depth = minf(depth, crusts[0])
 		if not tugs.is_empty() and depth >= tugs[0]:
@@ -187,7 +188,7 @@ func bury(id: String, at: Vector2, hole: Hole, thing: Node3D, sink := 1.1, peep 
 	crust.position.y = 0.16
 	node.add_child(crust)
 	node.add_child(thing)
-	spots[id] = {"at": at, "hole": hole, "node": node, "thing": thing, "sink": sink, "peep": peep, "heap": heap, "dark": dark, "crust": crust, "gone": false}
+	spots[id] = {"at": at, "hole": hole, "node": node, "thing": thing, "sink": sink, "peep": peep, "heap": heap, "dark": dark, "crust": crust, "gone": false}   # and "shut": not to be dug yet
 	show_hole(id)
 
 
@@ -236,6 +237,11 @@ func show_hole(id: String) -> void:
 		thing.position.y = lerpf(-float(s["sink"]) + float(s["peep"]), 0.05, part) - (0.14 * sin(h.tug / TUG * PI) if h.tug > 0.0 else 0.0)
 
 
+## Dot's spade (StrandHelping), once he has it.
+static func power_now() -> float:
+	return 1.5 if GameState.has_item("dots_spade") else 1.0
+
+
 ## It is up, and he has it: the hole stays.
 func emptied(id: String, keep := false) -> void:
 	var s: Dictionary = spots[id]
@@ -248,7 +254,7 @@ func emptied(id: String, keep := false) -> void:
 func near(pip: Vector3) -> String:
 	for id: String in spots:
 		var s: Dictionary = spots[id]
-		if not s["gone"] and Vector2(pip.x, pip.z).distance_to(s["at"]) < REACH and dry(id):
+		if not s["gone"] and not s.get("shut", false) and Vector2(pip.x, pip.z).distance_to(s["at"]) < REACH and dry(id):
 			return id
 	return ""
 
@@ -259,6 +265,8 @@ func dry(id: String) -> bool:
 
 ## 0 with the sea right out, 1 with it at the edge of the hole.
 func sea_at(id: String) -> float:
+	if (spots[id]["node"] as Node3D).position.y > float(TownGround.LEVELS["high"]):
+		return 0.0   # it never comes up this far
 	var low := float(TownGround.LEVELS["low"])
 	return clampf((ground.level - low) / maxf((spots[id]["node"] as Node3D).position.y - low, 0.05), 0.0, 1.0)
 
@@ -274,6 +282,7 @@ func begin(id: String) -> void:
 	var s: Dictionary = spots[id]
 	var hole: Vector3 = (s["node"] as Node3D).position
 	(s["hole"] as Hole).easy = MinigameAssist.easy()
+	(s["hole"] as Hole).power = power_now()
 	var pip: TownWalker = town.get("pip")
 	# at the side he came from, along the beach, so that the sea is in the picture behind him
 	var side := -1.0 if pip.position.x < hole.x else 1.0

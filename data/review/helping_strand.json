@@ -1,0 +1,51 @@
+{
+	"no": 408,
+	"who": "me",
+	"stop": "strand",
+	"title": "Three people in trouble on the Strand",
+	"hint": "a rabbit in a deckchair by the big bench, a goose in the shallows, and a tortoise in the cove at the far end",
+	"look": [
+		"Follow the shouting, and help all three. Digging needs the sea out.",
+		"Were the lines funny, and did Dot's treasure land?",
+		"Which hat or cape does Pip look best in?"
+	],
+	"card": "THE-494",
+	"added": "2027-01-02",
+	"order": 6,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "strand",
+		"at": [
+			206,
+			110
+		],
+		"heading": 1.37,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			},
+			"strand": {
+				"heard": {
+					"st_arrive": 1,
+					"st_signs": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

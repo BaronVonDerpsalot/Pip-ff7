@@ -41,6 +41,13 @@ const FACES := {
 	"mrs_plumb": [QuayFolk.PLUMB_LADY, 0.84, 0.62, -0.35],
 	"hesper": [QuayFolk.HESPER, 0.8, 0.7, 0.3],
 	"mrs_keel": [QuayFolk.KEEL, 0.82, 0.66, 0.3],
+	"mr_bunting": [StrandHelping.BUNTING, 0.74, 0.74, 0.3],
+	"mr_wadley": [StrandHelping.WADLEY, 0.74, 0.62, 0.3],
+	"dot": [StrandHelping.DOT, 0.8, 0.66, 0.3],
+	"mr_hobday": [QuayHelping.HOBDAY, 0.76, 0.66, 0.35],
+	"captain_pugh": [QuayHelping.PUGH, 0.78, 0.7, -0.3],
+	"small_bat": [QuayHelping.BAT, 0.70, 0.8, -0.3],
+	"other_pip": [QuayHelping.BAT, 0.70, 0.8, 0.3],
 	"smallest_mudge": [{"creature": "tadpole"}, 0.6, 1.1, 0.3],
 }
 

@@ -431,3 +431,160 @@ Pip [surprised]: I've got to tell TAD!
 == st_bargehand
 Pennick: There's a bit on the form for who moved it. I've put "Bargehand". It's a small box.
 Pip [happy]: I can sit DOWN in that!
+
+# --- People in trouble on the Strand (THE-494, docs/recipes/in-trouble.md; scripts/towns/strand_helping.gd) -------------------------------
+# st_<who>_shouts: what they call out as Pip comes near.   st_<who>_ok, _ok_1, _ok_2: what they say once he has helped.
+
+# --- Mr Bunting, a rabbit, folded up in a deckchair on the front ---
+
+== st_bunting_shouts
+Mr Bunting: Hello? Is that somebody?
+Mr Bunting: Could you pull something, please? Anything!
+Mr Bunting: It's only a chair! It's only a CHAIR!
+
+== st_bunting
+Pip [surprised]: Your chair's EATING you!
+Mr Bunting: I only sat down. It was going very well. Then I leaned back.
+Pip [worried]: Does it hurt?
+Mr Bunting: Not as such. I'd call it folded.
+Firefly: Pull that bit, Pip. No, the other bit. I don't know. Pull a bit.
+
+== st_bunting_again
+Mr Bunting: Any bit you like. I'm not in a position to choose.
+
+== st_chair_1
+# He pulls. The chair turns over, with Mr Bunting still in it.
+(The chair goes clack. Mr Bunting goes upside down.)
+Mr Bunting: I can see my own tail.
+Pip [happy]: Is it nice?
+Mr Bunting: It's bigger than I was told.
+
+== st_chair_2
+# He pulls. Now it's very tall, and Mr Bunting is sitting on the top of it.
+(Clack. Clack. Clack.)
+Mr Bunting: That's how it was in the shop!
+Pip [surprised]: Did you sit on it in the shop?
+Mr Bunting: I couldn't reach.
+
+== st_chair_3
+# He pulls. Mr Bunting shoots out, and the chair shuts on Pip.
+(Clack. Mr Bunting comes out. Pip goes in.)
+Mr Bunting: I'm OUT!
+Pip [worried]: Firefly. It's got ME now.
+Firefly: Whatever you do, don't lean back.
+(Pip leans back.)
+(Pip farts.)
+(The chair opens, all of it, at once. It lies down flat and stays there.)
+Firefly: I think you won.
+
+== st_bunting_thanks
+(Mr Bunting takes out a hanky, and ties a knot in each corner.)
+Mr Bunting: That's for your head. It keeps the sun off.
+Pip [happy]: It's got EARS!
+Mr Bunting: Corners.
+
+== st_bunting_ok
+Mr Bunting: I'm standing up today. It's very good. You can do it almost anywhere.
+
+== st_bunting_ok_1
+Mr Bunting: I've put a towel over the chair, so it thinks it's night.
+
+== st_bunting_ok_2
+Mr Bunting: I did sit on a bench this morning. I walked all the way round it first.
+
+# --- Mr Wadley, a goose, in the sea with nothing on ---
+
+== st_wadley_shouts
+Mr Wadley: Excuse me! I've got nothing on!
+Mr Wadley: Could you come here, please? And could you not look?
+Mr Wadley: You can come closer! Just not with your eyes!
+
+== st_wadley
+Pip [happy]: Hoiiiiiii!
+Mr Wadley: Don't look! I've got nothing on!
+(He's a goose. He looks just like any other goose.)
+Pip [worried]: Did you have something on before?
+Mr Wadley: A towel. A stripy one. I left it on the sand by the big sandcastle, and went in for a dip, and the sea went right over it.
+Firefly: So now it's under the sand.
+Mr Wadley: I've been in here since breakfast. People keep throwing me bread.
+Pip [happy]: We'll find it! And we won't look at you while we do.
+
+== st_wadley_again
+Mr Wadley: It's a stripy towel, under the sand by the big sandcastle. You can dig there when the sea's out. I'd go myself, but look at me. No, DON'T look at me.
+
+== st_towel_found
+(It's a towel, with stripes.)
+Firefly: There's a label. "If found, look away."
+(Pip looks away. Then he can't find the towel.)
+
+== st_wadley_towel
+Pip [happy]: I've got your towel! I'm not looking!
+(Pip turns round, and holds it out behind him.)
+Pip: I can't see ANYTHING!
+(There's a lot of splashing. Mr Wadley comes up the beach and ties the towel round his neck. It covers his neck.)
+Firefly: Is that better?
+Mr Wadley: Much. One feels dressed.
+(He takes another towel out from under his wing.)
+Mr Wadley: Have this one. It's my spare.
+Firefly: You had that the whole time?
+Mr Wadley: It's for best.
+
+== st_wadley_cape
+Pip [happy]: It's a CAPE!
+Firefly: It's a towel.
+Pip [happy]: It's BOTH!
+
+== st_wadley_ok
+Mr Wadley: Good morning. You can look now. I'm decent.
+
+== st_wadley_ok_1
+Mr Wadley: Somebody threw me a bun just now. I said, excuse me, I'm wearing a towel.
+
+== st_wadley_ok_2
+Mr Wadley: I had a swim this morning with the towel on. Nobody knew where to look. It was wonderful.
+
+# --- Dot, a tortoise, in the cove, standing on an X ---
+
+== st_dot_shouts
+Dot: Don't walk on my X!
+Dot: I can't move! I've found it!
+Dot: Has anybody got a spade?
+
+== st_dot
+Pip [happy]: Hoiiiiiii! What are you standing on?
+Dot: The X. It's on my map.
+(She holds up the map. It's very old, and somebody has drawn it in crayon, quite badly.)
+Dot: I've had it since I was six. I've been walking here ever since.
+Pip [surprised]: Is it a long way?
+Dot: It is for me.
+Firefly: So why aren't you digging?
+Dot: I've lost my spade. And if I go and look for it, I'll lose the X.
+Pip [happy]: You don't need a spade! I've got PAWS!
+
+== st_dot_again
+Dot: Straight down, right in the middle. That's what an X is for.
+
+== st_treasure
+(It's a chest. Inside it there are some pebbles, and a small spade.)
+Dot: That's MY spade!
+Firefly: Then who put it in there?
+(Dot looks at the spade. She looks at the map. She looks at the crayon.)
+Dot: Oh. It was me.
+Pip [happy]: You buried treasure for YOURSELF!
+Dot: I must have thought I'd like it.
+Pip: Do you like it?
+Dot: Very much.
+
+== st_treasure_share
+Dot: You have the spade, and your share of the pebbles. I've got where I was going.
+Firefly: What will you do now?
+Dot: Sit down.
+
+== st_dot_ok
+Dot: I've never looked at this beach before. I was always looking at the map.
+
+== st_dot_ok_1
+Dot: I've drawn a new map. It's got one X on it, and that's lunch.
+
+== st_dot_ok_2
+Dot: I wish I'd put a letter in. I'd have liked to hear from me.

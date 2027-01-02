@@ -59,6 +59,8 @@ func _house_folder() -> String:
 
 func _dressing_rules() -> Dictionary:
 	var keep: Array[Vector3] = [Vector3(TOWER.x, TOWER.y, 9.0), Vector3(252.5, 176, 3.0)]
+	for p: Vector2 in [QuayHelping.HOUSE, QuayHelping.SHIP, QuayHelping.ASHORE, QuayHelping.POLE, QuayHelping.NETS, QuayHelping.LANDS]:
+		keep.append(Vector3(p.x, p.y, 2.6))
 	return {"keep": keep, "swamp": false, "woods": 0.4}
 
 
@@ -73,6 +75,7 @@ func _hill_stop() -> float:
 func _stand_houses() -> PlankHouses:
 	var kit := PlankHouses.new(ground, _house_folder(), {"tide_mark": TIDE_MARK, "blocks": 0})
 	_boards = PlankWays.new(ground, kit.rows)
+	ground._add_house(QuayHelping.SHIP, 1.5, 3.4, QuayHelping.SHIP_TURN, 1.0, "")
 	dressing = TownDressing.new(ground, kit, _dressing_rules())
 	_strew(kit)
 	if not bool((GameState.towns.get("quay", {}) as Dictionary).get("done", false)) or _auto:
@@ -547,6 +550,10 @@ func _check(only := "") -> void:
 		folk.quick = true
 		folk.hurry()
 		await quest.check(_ok)
+	if part.call("helping") and quest != null:
+		folk.quick = true
+		folk.hurry()
+		await quest.helping.check(_ok)
 	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
 	get_tree().quit(1 if _bad > 0 else 0)
 
