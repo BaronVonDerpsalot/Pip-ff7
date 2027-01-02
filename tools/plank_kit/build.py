@@ -27,7 +27,7 @@ except ImportError:
     bpy = None                                     # only `doors` can do without it
 from mathutils import Vector
 
-import atlas, cypress, houses, models, parts, posy, quay as quay_, reach, road, scatter, sluice, tad, waterside
+import atlas, cypress, houses, models, parts, posy, quay as quay_, reach, road, scatter, sluice, sunken, tad, waterside
 
 # the street's houses: file name -> model and settings
 STREET = {
@@ -224,7 +224,7 @@ def quay(out, only=()):
 
 
 # The districts that came after the Quay, each with a module of its own: HOUSES, PROPS, ASKED and make(). id -> (module, its colours)
-LOOKS = {"reach": (reach, parts.REACH), "cypress": (cypress, parts.CYPRESS), "sluice": (sluice, parts.SLUICE)}
+LOOKS = {"reach": (reach, parts.REACH), "cypress": (cypress, parts.CYPRESS), "sluice": (sluice, parts.SLUICE), "sunken": (sunken, parts.SUNKEN)}
 
 
 def look(id, out, only=()):

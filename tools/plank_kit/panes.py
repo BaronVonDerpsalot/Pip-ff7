@@ -7,7 +7,7 @@ of across x up. Reads the .glb files as they are, so no model has to be made aga
 import json, math, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FOLDERS = ["tidesend", "strand", "quay", "reach", "cypress", "sluice", "tenement_test"]
+FOLDERS = ["tidesend", "strand", "quay", "reach", "cypress", "sluice", "sunken", "tenement_test"]
 GLASS = (1.5 * 128 / 1024, (1998 + 16) / 2048)          # the glass swatch's middle (atlas.py)
 SKIP = {"bell_tower"}                                   # its windows are boards
 LEAST = 0.3                                             # metres: bottles and floats are smaller
