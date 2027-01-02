@@ -44,7 +44,7 @@
 			}
 		},
 		{
-			"id": "isolde", "name": "Isolde Flick", "side": "duchess", "creature": "frog_slim", "height": 1.25,
+			"id": "isolde", "name": "Isolde Flick", "side": "duchess", "creature": "frog_slim_lady_bright", "height": 1.25,
 			"pace": 1.0, "blocks": 0.1, "shoves": 0.25, "slips": 1.25, "slip": "spin", "cut": "always", "drifts": true, "kart": {"exhaust": "tuba"},
 			"lines": {
 				"grid": "Watch me on the corners. Everybody watches me on the corners.",
@@ -65,7 +65,7 @@
 			}
 		},
 		{
-			"id": "morris", "name": "Morris Dabney", "side": "other", "creature": "newt", "height": 1.25,
+			"id": "morris", "name": "Morris Dabney", "side": "other", "creature": "newt_bright", "height": 1.25,
 			"pace": 0.975, "blocks": 0.25, "shoves": 0.05, "slips": 0.7, "slip": "gawp", "cut": "never", "drifts": false,
 			"lines": {
 				"swaps": "You picked {his}, so I'm driving for {theirs}. Hold on, I've got the wrong hat on.",

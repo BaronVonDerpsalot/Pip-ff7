@@ -356,8 +356,10 @@ func _head_top() -> Vector3:
 func _skull_top() -> Vector3:
 	var top := _head_top()
 	const SLICE := 0.017
-	var y := _round("Head").get_center().y
-	while y < top.y - SLICE:
+	var middle := _round("Head").get_center().y
+	var y := top.y - SLICE
+	var under := top
+	while y > middle:   # from the top down: a gap lower than the first whole slice is only a bare patch in the face
 		var left := -INF   # the nearest of the head to the middle, each side
 		var right := INF
 		for v in _verts.size():
@@ -367,10 +369,11 @@ func _skull_top() -> Vector3:
 					left = maxf(left, x)
 				else:
 					right = minf(right, x)
-		if right - left > 0.06 and left > -INF and right < INF:
-			return Vector3(top.x, y, top.z)
-		y += SLICE
-	return top
+		if right - left <= 0.06:
+			break
+		under.y = y
+		y -= SLICE
+	return under if top.y - under.y > 0.1 else top + Vector3(0, 0.045, 0)   # a frog has eyes up there and not ears: it goes on top of them, and they look out from under it
 
 
 func _crown(on: Vector3, wide: float) -> Dictionary:

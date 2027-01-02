@@ -14,7 +14,7 @@ const PENNICK := {"creature": "snail_bright", "height": 1.05, "outfit": "cap"}
 const LARKIN := {"creature": "goat_bright", "height": 1.3, "outfit": "captain"}
 const TWILL := {"creature": "mouse_child", "height": 0.78, "bright": 1.35, "outfit": "cap"}
 const TUFFET := {"creature": "rabbit_bright", "height": 1.12, "outfit": "straw"}
-const MOSSOP := {"creature": "frog", "skin": "toad_grump", "height": 1.0, "width": 1.15, "bright": 1.1, "outfit": "straw"}
+const MOSSOP := {"creature": "toad_gent_bright", "height": 1.0, "hue": 0.94, "outfit": "straw"}
 const BURRIDGE := {"creature": "badger_bright", "height": 1.05}
 ## Where Bix has got to: what he lives in, where that stands and which way he looks.
 const BIX_AT := {"teapot": Vector2(184.5, 104.5), "bucket": Vector2(133.0, 121.0), "lamp": Vector2(80.0, 104.0)}
