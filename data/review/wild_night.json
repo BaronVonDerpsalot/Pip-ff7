@@ -1,0 +1,29 @@
+{
+	"no": 406,
+	"who": "me",
+	"stop": "wilds",
+	"title": "The land between, after dark",
+	"hint": "new: petals, fireflies and dandelion clocks",
+	"look": [
+		"Run through the tall dandelion clocks beside the road: their seeds go up as you pass.",
+		"By day there are petals or down in the air, in the nearest district's colours. At night they are little lights."
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 8,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			950,
+			598
+		],
+		"heading": 0.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true,
+		"light": "night"
+	},
+	"new": true
+}

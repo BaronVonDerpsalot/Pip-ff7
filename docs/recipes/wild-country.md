@@ -8,6 +8,8 @@ Each district's surroundings take after it, and the most isolated land is plain 
 | whose country a place is, and its ground colours | `scripts/towns/wild_country.gd` (`EARTH`, `NEAR`, `FAR`) |
 | what grows in each, along its roads, over them, in clusters | `scripts/towns/wild_growth.gd` (`COUNTRY`, `AVENUE`, `OVER`, `CLUSTERS`; sizes and distances in `KINDS`) |
 | how the ground is painted, far flowers, cloud shadows | `scripts/towns/wild_ground.gdshader` |
+| what is in the air: petals, down, little lights at night, the clocks' seeds | `scripts/towns/wild_air.gd` (`AIRS`) and its shader |
+| steam from the pipes, kites on the masts | `wilds.gd` (`_shows`), with the districts' own `Steam` and `Kites` |
 | the grass | `scripts/towns/wild_grass.gd` |
 | the models | `tools/plank_kit/wilds.py`, then `tools/plank_kit/build.py` (`plank-kit.md`) |
 
@@ -22,3 +24,4 @@ Then `wilds.tscn -- --check=roads`, `=country`, and `tidesend.tscn -- --around=<
 ## Gotchas
 - A trunk that the camera could bump into pulled it in 4 m as he crossed into Cypress Banks (2 Jan 2027). `--around` catches it.
 - Some kits' "trees" are houses (Cypress's `parasol`, `longleaf`): look at the kit's sheet before planting one.
+- The Swamp Wood is over 400 things to draw and used to be drawn from the Quay, 800 m off: `WOOD_SEEN` in `wilds.gd` hides it past 420 m (2 Jan 2027: 1,060 draw calls there, 450 after).
