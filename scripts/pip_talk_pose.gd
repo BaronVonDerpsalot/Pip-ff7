@@ -13,6 +13,8 @@ var tease := 0.0
 var bellow := 0.0
 ## A shadow puppet: one arm out with its hand for a head, nodding, the other held up behind for a tail. Made to be seen as a shadow (WoodCamp).
 var puppet := 0.0
+## Something heavy held over his head: both arms up, and a wobble (SwampWood).
+var lift := 0.0
 
 ## Little things he does by himself, and how many seconds each takes.
 const BITS := {&"look": 2.6, &"wave": 1.8, &"scratch": 1.9, &"stretch": 2.4, &"tap": 2.2, &"nod": 1.1, &"shake": 1.4, &"cheer": 1.5}
@@ -84,6 +86,11 @@ func _process_modification() -> void:
 		_turn(sk, "upper_arm.L", Vector3.BACK, puppet * (ARM_UP - 8.0))
 		_turn(sk, "forearm.L", Vector3.BACK, puppet * (34.0 + 24.0 * sin(_time * 9.0)))
 		_turn(sk, "spine", Vector3.BACK, puppet * 5.0 * nod)
+	if lift > 0.0:
+		for side: Array in [[".R", -1.0], [".L", 1.0]]:
+			_turn(sk, "upper_arm" + String(side[0]), Vector3.BACK, float(side[1]) * lift * (ARM_UP + 20.0 + 3.0 * sin(_time * 23.0)))
+			_turn(sk, "forearm" + String(side[0]), Vector3.BACK, float(side[1]) * lift * 30.0)
+		_turn(sk, "spine", Vector3.BACK, 3.0 * lift * sin(_time * 7.0))
 	_jaw(sk, clampf(maxf(mouth, bellow), 0.0, 1.0))
 	if bit != &"":
 		_do(sk)

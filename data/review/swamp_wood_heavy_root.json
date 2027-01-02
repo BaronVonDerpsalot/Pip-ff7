@@ -5,10 +5,10 @@
 	"new": true,
 	"title": "Swamp Wood: you lift, I'll look",
 	"look": [
-		"Walk on to the big fallen root and get it up. Try it without Firefly first. Tense, or a faff?",
-		"Once it's up: would you send her to a lamp again without being told? There's another root past the bog."
+		"Walk up to the big log and do what the words say. Did they make sense this time?",
+		"The log lifts from one end over Pip's head, then falls back against a tree. Does it still look like it floats?"
 	],
-	"hint": "new: lifting takes both hands, so she has to hold the lamp behind him",
+	"hint": "changed: two numbered steps with an arrow over what they mean, new talk before it, and a log that leans on a tree",
 	"card": "THE-444",
 	"added": "2027-01-01",
 	"order": 1,
@@ -27,5 +27,6 @@
 			"wood_posts": false
 		}
 	},
-	"pr": 1124
+	"pr": 1124,
+	"rev": 2
 }
