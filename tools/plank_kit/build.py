@@ -7,6 +7,7 @@ Needs `pip install bpy pillow` (Python 3.13), or run it inside Blender: blender 
   python3 tools/plank_kit/build.py street --out=/tmp/k       every house in the skins and places street.gd shows
   python3 tools/plank_kit/build.py game                      the ones the game uses, into assets/houses/tidesend/
   python3 tools/plank_kit/build.py strand                    the same houses in Spawnbury's seaside style, into assets/houses/strand/, with a picture and colours of their own
+  python3 tools/plank_kit/build.py quay                      Bell Tower Quay's buildings, all its own, into assets/houses/quay/; `quay stern tower` makes only those again
   python3 tools/plank_kit/build.py doors                     only where the game models' front doors are, into kit.json (needs no bpy)
   python3 tools/plank_kit/build.py tad                       Tad Fairweather's plane and home, into assets/houses/tad/ (they wear the town's picture)
   python3 tools/plank_kit/build.py posy                      Posy Pockett's cart and what she sells, into assets/houses/posy/ (they wear the town's picture)
@@ -25,7 +26,7 @@ except ImportError:
     bpy = None                                     # only `doors` can do without it
 from mathutils import Vector
 
-import atlas, houses, models, parts, posy, road, scatter, tad, waterside
+import atlas, houses, models, parts, posy, quay as quay_, road, scatter, tad, waterside
 
 # the street's houses: file name -> model and settings
 STREET = {
@@ -195,6 +196,32 @@ def strand(out):
         f.write('{\n\t"picture": "strand_kit_base.png",\n\t"skins": {\n' + line(skins) + '\n\t},\n\t"models": {\n' + line(models_) + "\n\t}\n}\n")
 
 
+# Bell Tower Quay: nothing of the other districts' at all. Name -> model and settings; the ones on legs of their own stand in the basin.
+QUAY_HOUSES = {"stern": ("stern", {}), "keel": ("keel", {}), "bridge_house": ("bridge_house", {}), "rope_works": ("rope_works", {}), "lamp_house": ("lamp_house", {}),
+               "plumbs": ("plumbs", {}), "tower": ("tower", dict(crook=.35)), "stack": ("stack", {}), "twins": ("twins", {}), "wheelhouse": ("wheelhouse", {}),
+               "net_hut": ("net_hut", {}), "net_hut_2": ("net_hut", dict(floors=4, twin=True)), "net_hut_3": ("net_hut", dict(floors=2)),
+               "net_hut_high": ("net_hut", dict(floors=2, high=3.4)), "wheelhouse_high": ("wheelhouse", dict(high=3.0))}
+
+
+def quay(out, only=()):
+    os.makedirs(out, exist_ok=True)
+    atlas.paint(os.path.join(out, "quay_kit_base.png"), palette="quay")
+    path, models_ = os.path.join(out, "kit.json"), {}
+    if only:
+        models_ = json.load(open(path))["models"]
+    for i, (name, (model, how)) in enumerate(QUAY_HOUSES.items()):
+        if only and name not in only:
+            continue
+        asked = model in quay_.ASKED or "high" in how
+        models_[name] = {"model": model, "water": False, **({"asked": True} if asked else {}), **export_game(quay_.make(model, 500 + i, **how), name, out)}
+    if not only or "great_bell" in only:
+        models_["great_bell"] = {"model": "great_bell", "prop": True, **export_game(quay_.great_bell(), "great_bell", out)}
+    line = lambda d: ",\n".join(f"\t\t{json.dumps(k)}: {json.dumps(v)}" for k, v in d.items())
+    skins = {s: [list(atlas.ROWS[r]) for r in parts.slots(s, parts.QUAY)] for s in parts.QUAY}
+    with open(path, "w") as f:
+        f.write('{\n\t"picture": "quay_kit_base.png",\n\t"skins": {\n' + line(skins) + '\n\t},\n\t"models": {\n' + line(models_) + "\n\t}\n}\n")
+
+
 def game_houses():
     """The town's houses, one after another: name, model, whether it stands in water, and the thing itself."""
     seed = 20
@@ -274,6 +301,8 @@ def main():
         return game(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tidesend"))))
     if names == ["strand"]:
         return strand(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/strand"))))
+    if names[0] == "quay":                          # and only these of them: quay stern tower
+        return quay(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/quay"))), names[1:])
     if names == ["doors"]:
         return doors(os.path.abspath(opt.get("out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/houses/tidesend"))))
     if names == ["tenements"]:

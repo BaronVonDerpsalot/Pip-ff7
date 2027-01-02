@@ -94,6 +94,9 @@ ALIASES |= {"anatole": "fenwick", "odile": "dorrit", "bastien": "hobb", "mr anan
 # and the people of Spawnbury's Strand (lines/strand.txt)
 ALIASES |= {"pennick": "hobb", "larkin": "gideon", "twill": "tuppence", "tuffet": "ottoline", "mossop": "toad", "burridge": "bulratha", "bix": "fenwick"}
 
+# and the people of Bell Tower Quay (lines/quay.txt)
+ALIASES |= {"mr peel": "mole", "mr plumb": "teeterlow", "mrs plumb": "ottoline", "hesper": "pellicott", "mrs keel": "bulratha", "frog": "drummer", "second frog": "dorrit", "third frog": "pim", "neighbour": "villager", "second neighbour": "squirrel"}
+
 # and Posy Pockett of the travelling shop (lines/posy.txt)
 ALIASES |= {"posy": "dorrit"}
 

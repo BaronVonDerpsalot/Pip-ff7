@@ -27,7 +27,7 @@ const SLICE := 3                 ## milliseconds a frame for building one that i
 const SOON_SLICE := 6            ## one he could soon see, and for putting away,
 const HURRY_SLICE := 10          ## and one he is all but in, or that is in sight when a game has just been loaded
 const JUST_IN := 12000           ## milliseconds after loading that this goes on
-const DRESSED: Array[String] = ["divide", "strand_road", "strand"]   ## no longer plain grey, so their boxes show most: built first of those in sight
+const DRESSED: Array[String] = ["divide", "strand_road", "strand", "quay"]   ## no longer plain grey, so their boxes show most: built first of those in sight
 const OVER := 0.6                ## metres past the edge before he changes hands, so he can't flicker between the two
 const SAVE_GAP := 10.0           ## seconds between autosaves at the least
 ## Until the story gets to Tidesend it keeps saves of its own here, so that looking round it never touches the player's game.
@@ -477,6 +477,8 @@ func set_hour(look: String) -> void:
 func _keep_the_hour() -> void:
 	var divide := here.get("quest") as DivideQuest
 	var hour := divide.tad.hour() if divide != null else TadDay.hour_now()
+	if here.has_method("hour_here") and String(here.call("hour_here")) != "":   # he has sat and watched the evening come in (quay.gd)
+		hour = here.call("hour_here")
 	if TownDusk.held != "":
 		hour = TownDusk.held
 	for town: Node3D in [here] + _standing():

@@ -37,7 +37,7 @@ const STOPS := {
 	"road": "The Strand road east, and fights",
 	"strand": "Spawnbury's Strand, the beach",
 	"reach": "Croaksworth's Reach, in plain grey",
-	"quay": "Bell Tower Quay, in plain grey",
+	"quay": "Bell Tower Quay, first version",
 	"sluice": "Sluice Works, in plain grey",
 	"floating_market": "Floating Market, in plain grey",
 	"cypress": "Cypress Banks, in plain grey",
@@ -80,7 +80,7 @@ const WHERE := {
 	"road": "The road that leaves The Divide eastwards, from the Duchess's bank.",
 	"strand": "At the far end of the Strand road. The row of houses and the beach are ahead of you.",
 	"reach": "The causeway runs straight ahead of you, up to the manor.",
-	"quay": "The road ahead climbs Net Hill. The tall red block is the bell tower.",
+	"quay": "You are on the road in from The Divide. The bell tower is the tall one, straight ahead up the hill.",
 	"sluice": "You are at the bottom. The locks climb away from you, with a towpath on each side.",
 	"floating_market": "You are up on the bluff. The town and the water are below you.",
 	"cypress": "You are at the top, behind the manor. The road zigzags down to the water, 22 metres below.",
@@ -101,11 +101,12 @@ const SPOT_AT := {"divide_town": [DIVIDE, 22.0, 230.0], "tad": [DIVIDE, 38.0, 22
 const PARTS := {
 	"swamp": "The Swamp Wood",
 	"strand": "Spawnbury's Strand",
+	"quay": "Bell Tower Quay",
 	"divide": "The Divide",
 	"shared": "Shared things, judged once",
 	"rest": "Everything else",
 }
-const SPOT_PART := {"swamp_wood": "swamp", "strand": "strand", "divide_town": "divide", "tad": "divide",
+const SPOT_PART := {"swamp_wood": "swamp", "strand": "strand", "quay": "quay", "divide_town": "divide", "tad": "divide",
 		"divide_race": "divide", "divide_blocks": "divide", "divide_land": "divide"}
 const REST := "rest"
 const OTHER := "other"

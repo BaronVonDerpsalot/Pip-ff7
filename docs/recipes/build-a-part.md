@@ -207,6 +207,14 @@ the other districts in grey and joined up, then the main story roughly from star
 - **Order that worked:** story page, houses, models, lines, dressing, people, game, quest, pictures, then voices and faces. The whole-quest test player found more than pictures did.
 - **The lines went in before the user had read them,** on his say-so for this one. That is no rule for the next.
 
+**What building one in a single night taught** (Bell Tower Quay, 2027-01-02, THE-478, not yet judged by the user; the whole account is on THE-475).
+- **The list to agree first.** "A district MVP" meant nothing until it was written down. This is what the user agreed to: dressed, with day and night looks; its one new mechanic; its story, with new characters and
+  lines; its foes and a fight; one side quest and some loot; music, sounds and review items.
+- **What the user adds every time, so offer it unasked:** buildings as unlike the last district's as the Strand's are from The Divide's; one or two things that are only there to be beautiful; a fun way
+  down; a place to sit that changes with the light; a toy with no point; and the place being two towns (here, high and low tide).
+- **Order that worked:** the plan and the yes, buildings, the new mechanic with a bot that plays it, the map, the spectacle, lines, people, quest, toys, then pictures of each. Build the mechanic first: everything else hangs on it.
+- **A check that plays the quest** found the scene order, the reach of every foe and the pay, in 20 seconds a run. Pictures found everything else: too small, too sparse, a camera inside a roof.
+
 ## Sooner next time
 What Wickwater did late, and what it cost. The history is shown; the lesson drawn from it is suggested.
 
@@ -256,6 +264,7 @@ An empty box means nobody knows yet, so don't copy that thing into a second dist
 | Posy's cart: being called over, the shop, clothes on Pip | 5 | Good, 29 Dec |
 | Tad's voice, and his talk coming out with the story | 5 | Tweak, 29 Dec: needs a way to trigger him at his spot to judge it. Good, 31 Dec: love the voice, though syllables sometimes repeat over each other |
 | The sound mix: one voice at a time, music under it | 5 | Good, 28 Dec |
+| Bell Tower Quay, built in one night: the climb, the bell and the tide, the leaning street | 5 | |
 | The Divide as a whole: is it ready to copy? | 5 | No, 28 Dec (the Heron's stall blocks the bridge) |
 
 **Before starting a new district or region, or as soon as the user calls The Divide ready to copy:** remind him of THE-475

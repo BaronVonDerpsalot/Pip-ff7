@@ -1,0 +1,27 @@
+# What strangers say on Bell Tower Quay (THE-478). Same format and rule as lines/divide_street.txt: Pip hears ONE of these, with nothing
+# before it, so each says what it's about and makes one joke. `when:` uses quay_straight, the flag for "the houses have stood up". Draft: the user hasn't read any of it.
+
+== quay_anytime
+My wife's gone up a ladder to clean the windows. That was before lunch. I've eaten hers.
+There's a bat in the bell tower. There are six hundred, actually. They've got one window.
+I don't climb. I've a cousin who climbed. Lovely man. Very flat.
+The fish here are so fresh, one of them answered me back.
+I put a bell on my roof so I'd know when it was windy. I can also tell by the roof.
+Somebody's put a boat on its back by the point, and there's a lady living in it. She says it's the sea that's upside down.
+I've been knitting this net since spring. It's mostly holes. People say that's the idea.
+
+== quay_leaning
+when: !flag:quay_straight
+I don't know what you mean about the houses. I do know where my dinner is. It's in next door's garden.
+We don't have a front door and a back door. We have a top door and a bottom door.
+I've got one leg longer than the other. I hadn't, when I moved in.
+Nothing wrong with our house. You get to the kitchen much quicker than you used to.
+We play marbles at ours. Nobody's ever lost, and nobody's ever found the marbles.
+
+== quay_upright
+when: flag:quay_straight
+Our house has always been like this. I've just had to buy a new left shoe, that's all.
+I fell out of bed last night. It was the first time I've had the choice.
+I found forty marbles this morning. They were in the middle of the room, waiting.
+I don't know anything about any cheering. It was probably the kettle.
+Something's different about the street. I can't put my finger on it. I put my finger on it, and it didn't roll off.

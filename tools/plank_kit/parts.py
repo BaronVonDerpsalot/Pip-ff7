@@ -46,6 +46,22 @@ STRAND = {
 }
 
 
+# Bell Tower Quay: tarred walls, white trimmings, and a bright door. wall1 is the odd board somebody had left over.
+def _quay(wall, other, door, shutter, roof, patch, cloth, sign, deck=("tan", "grey2")):
+    return {"wall": [wall, other], "odd": [other, shutter], "trim": "cream", "door": door, "shutter": shutter, "deck": list(deck),
+            "roof": roof, "patch": patch, "cloth_a": cloth, "cloth_b": "cream", "sign": sign}
+
+
+QUAY = {
+    "grey": _quay("grey", "grey2", "coral", "teal", "rust", "tin", "coral", "mustard"),
+    "slate": _quay("grey", "brown", "mustard", "mustard", "tealtin", "rust", "mustard", "coral"),
+    "tar": _quay("brown", "grey", "teal", "coral", "tin", "rust", "red", "mustard"),
+    "pitch": _quay("brown", "grey2", "red", "green", "mosstin", "rust", "mustard", "teal"),
+    "deep": _quay("teal", "grey", "mustard", "cream", "rust", "tealtin", "coral", "mustard"),
+    "ox": _quay("red", "brown", "cream", "cream", "tin", "rust", "teal", "mustard"),
+}
+
+
 def slots(skin, skins=None):
     """The picture row for each slot of a skin, in SLOTS' order."""
     s = {k: v if isinstance(v, list) else [v] for k, v in (skins or SKINS)[skin].items()}

@@ -1,0 +1,41 @@
+# What a stranger on Bell Tower Quay says when Pip stops them and talks (THE-478). Same format and names as lines/divide_passing.txt. Draft: the user hasn't read any of it.
+
+== qy_passing_1
+Neighbour: Have you seen a bun go past?
+Pip [surprised]: A bun?
+Neighbour: Currant. About so big. It left the table ten minutes ago.
+
+== qy_passing_1b
+Neighbour: I caught up with the bun. We've decided to see other people.
+
+== qy_passing_2
+Pip [happy]: I'm going to climb THAT!
+Neighbour: The tower? On purpose?
+
+== qy_passing_3
+Neighbour: I used to be taller than my brother. We swapped sides of the street, and now he is.
+
+== qy_passing_4
+Neighbour: The sea's very close today.
+Pip [happy]: Is it nice?
+Neighbour: It's all right. It doesn't say much. It just comes in.
+
+== qy_passing_5
+Neighbour: I've lived here all my life, and I've never once been up that tower.
+Pip [surprised]: Why not?
+Neighbour: Well, you can see it from here.
+
+== qy_passing_before_1
+Neighbour: Lean? What lean?
+(He's holding on to a lamp post.)
+
+== qy_passing_before_2
+Neighbour: I've nailed my slippers to the floor, so they're there in the morning. I had to walk here in these.
+
+== qy_passing_after_1
+Neighbour: I keep walking into the wall. I've been allowing for a slope.
+
+== qy_passing_after_2
+Neighbour: If I DID want to say something to somebody, which I don't, I'd say it was very decent of them.
+Pip [happy]: Who?
+Neighbour: Nobody.

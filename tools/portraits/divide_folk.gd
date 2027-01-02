@@ -34,6 +34,11 @@ const FACES := {
 	"tuffet": [StrandFolk.TUFFET, 0.85, 0.7, -0.3],
 	"mossop": [StrandFolk.MOSSOP, 0.76, 0.72, 0.3],
 	"burridge": [StrandFolk.BURRIDGE, 0.8, 0.66, -0.3],
+	"mr_peel": [QuayFolk.PEEL, 0.74, 0.86, 0.1],
+	"mr_plumb": [QuayFolk.PLUMB, 0.84, 0.62, 0.35],
+	"mrs_plumb": [QuayFolk.PLUMB_LADY, 0.84, 0.62, -0.35],
+	"hesper": [QuayFolk.HESPER, 0.8, 0.7, 0.3],
+	"mrs_keel": [QuayFolk.KEEL, 0.82, 0.66, 0.3],
 	"smallest_mudge": [{"creature": "tadpole"}, 0.6, 1.1, 0.3],
 }
 

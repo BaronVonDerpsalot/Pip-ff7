@@ -310,7 +310,8 @@ func _solid(node: Node3D, id: String) -> void:
 		for part: String in ["floors", "rails"]:
 			var faces := ConcavePolygonShape3D.new()
 			faces.backface_collision = true
-			faces.set_faces((scene.get_node(part) as MeshInstance3D).mesh.get_faces())
+			if scene.has_node(part):   # a house that is only walked through has no rails
+				faces.set_faces((scene.get_node(part) as MeshInstance3D).mesh.get_faces())
 			_shapes[id][part] = faces
 		scene.free()
 	for part: String in ["floors", "rails"]:
@@ -322,7 +323,7 @@ func _solid(node: Node3D, id: String) -> void:
 		body.add_child(shape)
 		node.add_child(body)
 	var trail: PackedVector3Array = []
-	for p: Array in _models[id]["trail"]:
+	for p: Array in _models[id].get("trail", []):
 		trail.append(node.transform * Vector3(p[0], p[1], p[2]))
 	climbs.append({"model": id, "trail": trail, "out": node.transform.basis.z.normalized()})   # `out`: from its front wall
 
