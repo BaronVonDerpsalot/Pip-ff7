@@ -13,7 +13,7 @@ Its answers go on the same page below.
 - **In the user's private sheet,** from any device that has been set up for it, her phone included: `answer-sync.md`.
 - **In the game:** the next time Pip talks to Twitch after her form, she reads it back (once a save).
 - **In the save:** story flags `canon:<question>`.
-- The user confirms a pick before it goes in the Story Room as canon.
+- The user confirms a pick before it counts. Then it goes in `../plans/her-answers.md`, and to the Story Room as a return file (`../story/RETURN.md`).
 
 ## Add a question
 1. Write it in `lines/canon.txt`. The answers go under the line that asks:

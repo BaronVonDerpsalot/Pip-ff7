@@ -3,7 +3,7 @@
 The user's idea (2026-12-23): a few major characters ask Pip multiple choice questions, the way The Witcher 3 asks about
 The Witcher 2. Christine picks what Pip says, and her pick becomes canon. She is never told. The list below is a draft he
 liked and wants as much of as will fit; none of it is canon until she has picked. How it's built, and how to read
-her picks: `docs/recipes/canon-questions.md`. The first batch (step 1 below) went in on 24 Dec.
+her picks: `docs/recipes/canon-questions.md`. A ticked one is answered: `her-answers.md`. The first batch (step 1 below) went in on 24 Dec.
 
 ## Rules for anyone writing lore
 - **Leave these blanks blank.** If a question below settles something, don't settle it elsewhere: no line, glossary entry,
@@ -115,10 +115,10 @@ Owl’s letter already arrives in Wickwater, but Pip never writes back. The post
 
 She has already asked “Who’s her?” and got “She’s warm.” These follow on, so Christine ends up describing herself without being asked. Best spread out, one at a time, and played straight.
 
-- [ ] **24. “You said she’s warm. What else?”**
+- [x] **24. “You said she’s warm. What else?”**
 
   “She’s funny. She doesn’t always know she is.” / “She’s brave. She does it scared.” / “She notices things. Small ones.” *Settles the first thing anyone in the world knows about her.*
-- [ ] **25. “What’s the first thing you’ll say to her?”**
+- [x] **25. “What’s the first thing you’ll say to her?”**
 
   “HELLO!?!” / “Nothing. I’ll just sit next to her.” / “I’ll say sorry I’m late.” *Settles the first line of their meeting, at the end of the last game.*
 - [ ] **26. “What does she sound like when she laughs?”**
@@ -133,7 +133,7 @@ She has already asked “Who’s her?” and got “She’s warm.” These follo
 - [ ] **29. “What’s she doing, when you see her?”**
 
   “Laughing at something I did.” / “Waiting. But not in a cross way.” / “Making something.” *Settles what the next vision shows.*
-- [ ] **30. “Do you think she’s looking for you too?”**
+- [x] **30. “Do you think she’s looking for you too?”**
 
   “Yes.” / “She doesn’t know she is.” / “She doesn’t have to. I’m good at finding.” *Settles her side of the story: whether the woman is searching.*
 - [ ] **31. “What if she’s nothing like the dream?”**
