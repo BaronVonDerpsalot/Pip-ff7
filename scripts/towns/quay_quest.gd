@@ -114,7 +114,7 @@ func recall() -> void:
 
 
 func keep() -> void:
-	if folk.quick or bool(town.get("_auto")):
+	if (folk.quick and not folk.remembers) or bool(town.get("_auto")):
 		return
 	var all := {"heard": folk.heard.duplicate()}
 	for k in KEPT:
@@ -168,7 +168,14 @@ func _up_there() -> bool:
 	return (town.get("pip") as Node3D).position.y > (town.get("bell") as QuayBell).at.y + QuayBell.TOP - 1.0
 
 
+## Home to tell Tad, until the day is over (TidesendDays).
+func goes_on() -> bool:
+	return paid and TadDay.later_evening()
+
+
 func next_step() -> String:
+	if goes_on():
+		return TadDay.HOMEWARD
 	if done:
 		return "" if paid else "Somebody's left something by the door of the bell tower."
 	if rung == 0:
@@ -304,7 +311,9 @@ func _process(delta: float) -> void:
 			var at := (folk.who("peel")["pos"] as Vector3)
 			if sounds != null:
 				for i in 4:
-					get_tree().create_timer(0.5 * i).timeout.connect(func() -> void: sounds.call_out("res://assets/audio/pokes/ting.ogg", at, 4.0, 0.9 + 0.2 * (i % 2)))
+					get_tree().create_timer(0.5 * i).timeout.connect(func() -> void:
+						if is_instance_valid(sounds):   # he may have walked out of the district since
+							sounds.call_out("res://assets/audio/pokes/ting.ogg", at, 4.0, 0.9 + 0.2 * (i % 2)))
 			town.call("say", "Mr Peel's little bell! The sea's on its way back.")
 		if _left <= 0.0:
 			town.call("rush", "high", 12.0)
@@ -348,6 +357,9 @@ func use(what: String) -> void:
 			await _scene("qy_step")
 			folk.paid(PAYS)
 			keep()
+			if TadDay.later_evening():
+				town.set("hour", "")
+				TownDusk.of(town).turn("dusk", 9.0)
 		"handbell":
 			bells.strike(bells.near(pip.position))
 			_lunge()
@@ -776,3 +788,44 @@ func check(ok: Callable) -> void:
 	for i in [0, 1, 2, 0]:
 		bells.strike(i)
 	ok.call(bells.answered == 1, "four notes of the tune, and a house sings them back")
+
+
+func acts() -> Array[String]:
+	return ["peel", "plumb", "plumb_lady", "hesper", "keel", "frogs", "ring", "lickers", "one", "late", "kettle", "graveyard", "thanks"]
+
+
+func act(what: String) -> void:
+	var pip: TownWalker = town.get("pip")
+	match what:
+		"ring":
+			if rang():
+				town.call("set_tide", "low", true)
+		"late":   # he has dawdled, and the sea is back
+			if _left > 0.0:
+				_left = 0.01
+				_process(0.1)
+		"lickers", "one":
+			for i in _suckers.size():
+				if _suckers[i]["gone"] or ground.tide != "low":
+					continue
+				var on := (_suckers[i]["on"] as Node3D).global_basis * (_suckers[i]["out"] as Vector3)
+				var p := (_suckers[i]["node"] as Node3D).global_position
+				pip.put(Vector3(p.x + on.x * 1.2, 1.0, p.z + on.z * 1.2))
+				if near(pip.position) == "licker":
+					use("licker")
+				if what == "one":
+					break
+		"kettle":
+			if ground.tide == "low" and not kettle:
+				pip.put(_pot.global_position)
+				await use("kettle")
+		"graveyard":
+			if freed.size() >= houses() and not done:
+				await _last_stand()
+		"thanks":
+			pip.put(_thanks.position)
+			if near(pip.position) == "thanks":
+				await use("thanks")
+		_:
+			if not folk.who(what).is_empty() and not folk.who(what).has("gone"):
+				await folk.talk(folk.who(what))

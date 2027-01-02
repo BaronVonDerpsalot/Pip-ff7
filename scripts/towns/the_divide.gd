@@ -228,7 +228,7 @@ func _offer(near: String) -> String:
 		return "look at the gate"
 	if near == "bench":
 		return "sit on the bench"
-	if near == "garage" and TadDay.second_evening():
+	if near == "garage" and TadDay.later_evening():
 		return "home"
 	if near == "quest":
 		return quest.offer(quest.near(pip.position))
@@ -243,7 +243,7 @@ func _use() -> void:
 		"bench": _sit()
 		"again": quest.start_again()
 		"race": race.ask()
-		"garage": folk.talk(folk.who("tad")) if TadDay.second_evening() else race.open_garage()
+		"garage": folk.talk(folk.who("tad")) if TadDay.later_evening() else race.open_garage()
 		"folk": folk.talk(folk.near(pip.position, true))
 		"stranger": folk.talk(folk.near(pip.position))
 		"words": folk.read_out(folk.words_near(pip.position))

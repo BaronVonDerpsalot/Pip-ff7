@@ -39,3 +39,15 @@ func place_words(_id: String) -> String:
 ## Who the map names: id to name.
 func people() -> Dictionary:
 	return {}
+
+
+# --- For the test player that wanders (tools/wanderer, docs/recipes/tidesend-days.md) -----------------------------------------------------
+
+## Everything a player can do here that the story might notice. They are tried in any order, whether or not it is time.
+func acts() -> Array[String]:
+	return []
+
+
+## Tries one, as a player would, with the talks gone through at once (`folk.quick`).
+func act(_what: String) -> void:
+	pass

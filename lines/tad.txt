@@ -1,7 +1,7 @@
 # Everything Tad Fairweather says in The Divide (THE-360), from docs/plans/pilot-mentor.md. Same format as lines/slice.txt.
 # How he talks: docs/plans/voice-sheet.md, "Tad Fairweather". The user said yes to all of these on 2026-12-27.
-# Played so far: all of Day 1 (THE-362) and Day 2 (THE-456) but dv_tad_checking, by scripts/towns/tad_day.gd, and what he says in the garage, by
-# scripts/kart/kart_garage.gd. Day 3 onwards waits to be built. Scenes are staged on how a line begins, so after changing one, run the check in docs/recipes/divide-quest.md.
+# Played so far: all of Day 1 (THE-362) and Day 2 (THE-456), and what lines/days.txt names, by scripts/towns/tad_day.gd, and what he says in the garage,
+# by scripts/kart/kart_garage.gd. The rest of Day 3 onwards waits to be built. Scenes are staged on how a line begins, so after changing one, run the check in docs/recipes/divide-quest.md.
 #
 # Pip can meet him in any order, so every talk stands alone. The end of a name says when it plays, as in lines/divide.txt:
 #   dv_tad           the first talk                      dv_tad_1, _2     small talk, each when the story gets to it (TadDay.ready_for)
@@ -357,6 +357,15 @@ Pip [surprised]: Were you WATCHING?
 Tad: I was only lookin' at the weather.
 Firefly: There isn't any.
 Tad: No, ma'am. I've been keepin' an eye on it.
+
+== dv_tad_rang
+# Pip comes home in the dusk, once the houses on Bell Tower Quay stand up straight. He climbed the tower and rang the big bell. Not agreed by the user yet.
+Tad: I heard a bell today. Nice and loud.
+Pip [happy]: That was ME!
+Tad: I did wonder. What did you ring it with?
+Pip [happy]: My head!
+Firefly: There wasn't a rope.
+Tad: No, ma'am. Then a head's the next best thing.
 
 == dv_tad_supper_ready
 # The choice under it is "Go in" or "Not yet".

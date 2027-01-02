@@ -1,0 +1,67 @@
+{
+	"no": 388,
+	"who": "me",
+	"stop": "divide_town",
+	"title": "Home to Tad after the Quay",
+	"hint": "a new evening, about two minutes",
+	"look": [
+		"It's dusk and there's a lamp in Tad's window. Talk to him, then go in.",
+		"The seven lines at the door about the bell are new, and you haven't read them. Supper and the late talk are ones you've agreed.",
+		"Does it make you want to come home again?"
+	],
+	"card": "THE-479",
+	"added": "2027-01-02",
+	"order": 5,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			54,
+			222
+		],
+		"heading": -1.57,
+		"flags": {
+			"firefly_joined": true,
+			"tad_measured": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1,
+					"dv_tad_runway": 1,
+					"dv_tad": 1,
+					"dv_tad_measure": 1,
+					"dv_tad_shelf": 1,
+					"dv_tad_barge": 1
+				},
+				"drained": true,
+				"flooded": true,
+				"held": true,
+				"morning": true
+			},
+			"strand": {
+				"done": true
+			},
+			"quay": {
+				"done": true,
+				"paid": true,
+				"rung": 3,
+				"all_freed": true
+			},
+			"kart": {
+				"races": 1
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

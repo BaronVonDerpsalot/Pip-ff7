@@ -1,0 +1,33 @@
+# Tidesend's days (scripts/towns/tidesend_days.gd; how to add one: docs/recipes/tidesend-days.md). THE ONE FILE that says what ends a day, and what
+# an evening at Tad's holds. The plan they come from is "The seven days" in docs/plans/pilot-mentor.md. Day 1 is The Divide's and has its own code.
+#
+# "== day <district>" is a district whose main quest ends a day. It can be done in any order, and so can any other.
+#   over: <check>       when its day is over (a check from lines/quests.txt). Evening falls over all of Tidesend until Pip has been home to bed.
+#   door: <talk>        what he and Tad say about it at Tad's door, in lines/tad.txt
+# Their order here is only the order the strip suggests them in, once nothing else is under way.
+#
+# "== night <name>" is an evening indoors. They go in this order whichever district came first, so that Pip tries the bed before anything else.
+#   supper: <talk> if <check>   said over supper (the check is optional, and without it there is no supper)
+#   late: <talk>        Tad and Firefly, once Pip's eyes are shut. The night has been had once this has been heard.
+#   staged: bed         it has scenes of its own (TadSecondNight), and supper: and late: only say what is in them
+# After the last one, every night is a quiet one: he gets into bed, and it is still his size.
+#
+# Waiting to be built: the lamp (dv_tad_lamp, dv_tad_lamp_mended, dv_tad_night_4) comes the night after Tad has let Pip hold the stick, so it needs
+# the flight to the Sluice Works first.
+
+== day strand
+over: town:strand:done
+door: dv_tad_barge
+
+== day quay
+over: town:quay:paid
+door: dv_tad_rang
+
+== night bed
+staged: bed
+supper: dv_tad_supper
+late: dv_tad_night_2
+
+== night race
+supper: dv_tad_race_supper if town:kart:races
+late: dv_tad_night_3

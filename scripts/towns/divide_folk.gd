@@ -98,8 +98,10 @@ func _ready() -> void:
 	_make_swirl()
 	bridge_moved()
 	if bool(town.get("gently")):
-		await fetch([DUKE, DUKES_MAN, DUCHESS, DUCHESSS_MAID, TANSLEY, POBBLE, TOLLIVER, DILLY, NETTLE, ORRIN, MAUDIE, PLASHETT, OAKES, PELL, CUTHBERT, TAD, DivideCave.WILF, DivideCave.ENID, PosyCart.WHO,
-				DivideWays.ANATOLE, DivideWays.ODILE, DivideWays.BASTIEN, DivideWays.ANAND, DivideWays.PILLAI, DivideWays.KAMALA] + NebulaPlay.CAST)
+		var all: Array[Dictionary] = [DUKE, DUKES_MAN, DUCHESS, DUCHESSS_MAID, TANSLEY, POBBLE, TOLLIVER, DILLY, NETTLE, ORRIN, MAUDIE, PLASHETT, OAKES, PELL, CUTHBERT, TAD, DivideCave.WILF, DivideCave.ENID, PosyCart.WHO,
+				DivideWays.ANATOLE, DivideWays.ODILE, DivideWays.BASTIEN, DivideWays.ANAND, DivideWays.PILLAI, DivideWays.KAMALA]
+		all.append_array(NebulaPlay.CAST)   # `+` makes an untyped array, and then the town never finishes building when he comes in from another
+		await fetch(all)
 	for part: Callable in [_greeters, _cousins, _landing, _shop, _fifteen, _far_bank, _moles, _two_ways]:
 		await part.call()
 	for id: String in PAYS:
@@ -784,7 +786,7 @@ func _talk(n: Dictionary) -> void:
 				paid(PAYS[n["id"]])
 				return
 		"tad":
-			if quest != null and TadDay.second_evening():
+			if quest != null and TadDay.later_evening():
 				await quest.tad.supper_time()
 				return
 		"posy":

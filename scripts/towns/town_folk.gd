@@ -40,6 +40,7 @@ var alone := false           ## a close picture of somebody: Firefly keeps out o
 var heard := {}              ## conversation -> times
 var puffed := false          ## the fart a talk is about to tell of has been seen already
 var quick := false           ## for checks: conversations are looked up and counted, not shown
+var remembers := false       ## for the wandering test player: what it does while `quick` is kept as in play (TownQuest.act)
 var said: Array[String] = [] ## what has been played, in order
 var _active_npcs: Array[Dictionary]
 var _pip: Node3D

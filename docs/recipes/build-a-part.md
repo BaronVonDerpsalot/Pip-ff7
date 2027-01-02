@@ -28,6 +28,7 @@ more quests, a new set of bosses". Counts are Wickwater's on that day: a guide t
 | Houses and props of its own | one shared set of houses | a kit made by script, no credits: `plank-kit.md`; bought models: `house-models.md`, `new-models.md` |
 | Story chapters | 8 | `story-weaving.md`, `story-spine.md` |
 | Quests | 8 main, 10 side | `quests.md` |
+| Logic that holds in any order: lists, days, conditions, a player who wanders | from Tidesend on | required: step 7, `tidesend-days.md` |
 | Named villagers | about 20, plus the crowd | `npc-look.md`, `npc-routines.md`, `story-3d.md` |
 | Minigames | 11 hosts | `minigame-spots.md`, `minigames-3d.md` |
 | Rooms to walk into | 11, each with a lost thing | `rooms.md` |
@@ -179,7 +180,10 @@ the other districts in grey and joined up, then the main story roughly from star
 - A quest is not finished without its marks, trail and map entry (`quests.md`, "Making a quest easy to spot"), and a line from
   whoever Pip just helped saying who is next (`story-spine.md`).
 - Teach the playthrough bot the part, playing it well and badly on purpose (`playthrough-bot.md`).
-- **Gate:** the bot finishes it from the last part's save, and the user has played it through once.
+- **Its logic is checked, in every section** (the user, 2027-01-02, DECISIONS; `tidesend-days.md`): `tools/districts/district.py <id>` has nothing missing,
+  its day is in `lines/days.txt`, `tools/conditions/check.py` finds no condition that can't come true, and the player who wanders
+  (`run_tests.py --probes wander-1 wander-2 wander-day`) finishes the story with it in.
+- **Gate:** the bot finishes it from the last part's save, those checks pass, and the user has played it through once.
 
 ### 8. The set pieces
 - Minigames, bosses and any side quest that crosses districts, each as its own staged build. Minigames are 3D from the start.

@@ -414,3 +414,52 @@ static func second_morning(room: TadSecondNight) -> void:
 			room._on_tad(-0.3, 1.9))
 	room.tad.play_clip("idle")
 	await room._linger(1.6, 0.05)
+
+
+# --- Any night after that ----------------------------------------------------------------------------------------------------------------
+
+## Supper, if there is something to say over it, and then bed. What Tad and Firefly say afterwards is heard from outside (TadDay._outside).
+static func later_night(room: TadSecondNight, supper: String) -> void:
+	if supper != "":
+		room._supper_laid()
+		await room._wait(1.0)
+		await room._over_supper(supper)
+		await room._day.quest.fade(1.0, 0.5)
+	room._hushed = true
+	room.home.make_bed(TadHome.Bed.BARE)
+	room.home.chair.rotation.y = TadHome.CHAIR_TURN
+	room._put_pip(EDGE, PI * 0.5, 0.0, 0.0, 0.0, 1.0)
+	room._face.mood = &"happy"
+	room._by = Vector3(-0.45, 1.25, -0.85)
+	room._put_tad(Vector3(-2.15, 0, -5.35), EDGE)
+	room._shot(Vector3(-1.35, 1.35, -2.1), Vector3(-2.95, 0.85, -4.0))
+	if supper != "":
+		await room._day.quest.fade(0.0, 0.5)
+	await room._linger(1.2, 0.03)
+	await room._play("dv_tad_checking", func(text: String) -> void:
+		if text.begins_with("(Pip gets in"):
+			room._lies_on_it())
+	room._on_it_now()
+	await room._quilt(BED_TOP, true)
+	await room._linger(2.6, 0.04)
+	room.create_tween().tween_property(room.home, "lamp", TadHome.LOW, 1.6).set_trans(Tween.TRANS_SINE)
+	await room._linger(1.8, 0.03)
+
+
+## The camera on whoever is talking, and back on the two of them for what happens.
+func _over_supper(id: String) -> void:
+	await _day._say(id, Callable(), func(box: DialogueBox) -> void:
+		var see := func(i: int) -> void:
+			var who := box.speaker_at(i)
+			tad.play_clip("talk" if who == "Tad" else "idle")
+			tad.look_at_spot(pip.position + Vector3.UP * 0.6, 0.6)
+			_face.mood = &"happy" if who == "Pip" else &"neutral"
+			if who == "Tad":
+				_tad_seated(0.35)
+			elif who == "":
+				_shot(Vector3(0.15, 1.35, -1.75), Vector3(-2.75, 0.7, -1.05))
+			else:
+				_on_pip_sat()
+		box.line_shown.connect(see)
+		see.call(0))
+	await _linger(1.4)

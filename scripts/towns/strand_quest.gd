@@ -89,7 +89,7 @@ func recall() -> void:
 
 
 func keep() -> void:
-	if folk.quick or bool(town.get("_auto")):
+	if (folk.quick and not folk.remembers) or bool(town.get("_auto")):
 		return
 	for id: String in dig.spots:
 		half_dug[id] = (dig.spots[id]["hole"] as BeachDig.Hole).depth
@@ -173,7 +173,7 @@ func place_words(_id: String) -> String:
 
 ## Home to tell Tad, until the day is over (TadDay).
 func goes_on() -> bool:
-	return done and TadDay.second_evening()
+	return done and TadDay.later_evening()
 
 
 func next_step() -> String:
@@ -777,3 +777,34 @@ func _bot(id: String, ok: Callable) -> void:
 	ok.call(dig.active == "" and secs < 60.0, "%s is up in %.0f s" % [id, secs])
 	for i in 20:
 		await get_tree().process_frame
+
+
+func acts() -> Array[String]:
+	return ["duchess", "pennick", "larkin", "twill", "tuffet", "mossop", "d1", "d2", "d3", "d4", "d5", "anchor", "half", "tide", "hatch"]
+
+
+func act(what: String) -> void:
+	match what:
+		"tide":
+			town.call("set_tide", "low" if ground.tide == "high" else "high", true)
+		"hatch":
+			town.call("put_pip", ground.pin("d5") + Vector2(-1.2, 0))
+			if near((town.get("pip") as Node3D).position) == "hatch":
+				await use("hatch")
+		"d1", "d2", "d3", "d4", "d5", "anchor", "half":   # half: he starts on one, and the sea has it back
+			var id := "d2" if what == "half" else what
+			town.call("put_pip", dig.spots[id]["at"] + Vector2(-1.6, 0))
+			if near((town.get("pip") as Node3D).position) != id:
+				return
+			if id == "anchor" and not _may_lift():
+				await use(id)
+			elif what == "half":
+				dig.begin(id)
+				for i in 6:
+					dig.paw(-1 if i % 2 == 0 else 1)
+				dig._finish("left")
+			else:
+				await _bot(id, func(_yes: bool, _what: String) -> void: pass)
+		_:
+			if not folk.who(what).is_empty() and not folk.who(what).has("gone"):
+				await folk.talk(folk.who(what))
