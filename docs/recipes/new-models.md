@@ -83,7 +83,16 @@ free with nothing visible lost, and to 5,699 (`--target`) with only small trim m
   `owl` with `_lady`, all ending in `_bright`. Same words with the clothes, eyelashes or eyebrows swapped; knee-length dresses move better than long ones. None needed `rebind.py`.
   **Download the rig with `animation: walking`**: the plain character has no clip in it, so it stands still in the game and nothing says why.
 - **More kinds in a crowd, no more people** (2027-01-02): strangers are `looks[n % size]`, so adding to `LOOKS_HERE` or `TownCrowd.LOOKS` changes who they are and not how many (39 in The Divide
-  before and after). Anyone `_bright` is passed over for the mime's jersey, which would hide their clothes. `scratch/animal_audit/strangers.tscn` counts and photographs them.
+  before and after). Anyone `_bright` but the slim frogs is passed over for the mime's jersey, which would hide their clothes, so the crowd by the Archduke comes from `JERSEYS`
+  (ten mimes). `scratch/animal_audit/strangers.tscn` counts and photographs them, `strand_strangers.tscn` the Strand's, `kids.tscn` The Divide's children.
+- **Wings, a skirt and crossed legs in one rig** (2027-01-02, the two bats, from the user's own pictures with `image_to_3d`, `a-pose`, 35 credits each): the rigger ties wings to the arms, so
+  they flap with every wave. `rebind.py` ties them to `Spine` (`parts`), coat tails to `Hips`, and sorts out two legs standing one behind the other, where the skin and the ankle and toe
+  joints of both are mixed up (`legs`). Run it once on a fresh copy, never twice on one file.
+- **Win: children and frogs from words, ten out of ten** (2027-01-02, 35 credits each): `frog_child`, `badger_child`, `rabbit_child`, `mole_child`, and `frog`, `frog_slim` and `toad` with `_gent` and
+  `_lady`, all `_bright`. For a child: "very big round head, tiny body, toddler proportions" and children's clothes; a shrunk adult wears the wrong ones. `bat_bright` is the fifth child. Knitted
+  or furry ones stay near 9,000 triangles in `ready.py`, so give them `--target=5000`.
+- **A hat on a head with eyes on top** (2027-01-02): `KitOutfit._skull_top` puts it above a frog's eyes and under a rabbit's ears. `scratch/animal_audit/dressed.tscn` shows any outfit on any bodies.
+- **The old frog bodies are still worn** by the Archduke, the Duchess and their servants, because the clothes kit was fitted to them, and by everybody in Wickwater.
 
 ## Shared clips
 There are 81 in `assets/creatures/_clips/`, in five files: the first two, `everyday_clips`, `mean_clips` and `fight_clips`. Any

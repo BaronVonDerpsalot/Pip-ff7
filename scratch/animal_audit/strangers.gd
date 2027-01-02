@@ -21,7 +21,7 @@ func _ready() -> void:
 		mimes += int(f.has("mime"))
 		var body: KitCreature = f["body"]
 		n[body.creature] = n.get(body.creature, 0) + 1
-		if (body.creature.contains("_lady_bright") or body.creature.contains("_gent_") or body.creature.contains("grandpa")) and not shot.has(body.creature):
+		if (body.creature.contains("bat_") or body.creature.contains("frog_") or body.creature.contains("toad_") or body.creature.contains("_child_")) and not shot.has(body.creature):
 			shot[body.creature] = body
 	print("STRANGERS ", total, " mimes ", mimes, " ", n)
 	for c: String in shot:

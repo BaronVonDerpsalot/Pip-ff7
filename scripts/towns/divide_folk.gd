@@ -40,13 +40,16 @@ const STALLS := {"biff": [Vector2(175.5, 160.5), Vector2(177.5, 154)], "tuck": [
 const PAYS := {"archduke": 60, "duchess": 61}   ## for the bridge, each of them, the first time he asks after it
 const PURPLE := Color(0.50, 0.12, 0.78)
 const CHALK := Color("f6f4ec")
-const LOOKS_HERE: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2, 0.0], ["otter", "", 1.2, 0.0], ["frog", "toad_grump", 1.05, 0.0], ["frog_granny_bright", "", 1.0, 0.0],
-		["newt_bright", "", 1.1, 0.0], ["frog_slim", "", 1.25, 0.08], ["frog", "", 1.15, 0.12], ["hedgehog", "", 1.0, 0.0], ["squirrel_lady", "", 1.15, 0.0], ["frog_slim", "", 1.05, 0.9],
+const LOOKS_HERE: Array[Array] = [["frog_gent_bright", "", 1.1, 0.0], ["frog_slim_lady_bright", "", 1.2, 0.0], ["otter", "", 1.2, 0.0], ["toad_gent_bright", "", 1.05, 0.0], ["frog_granny_bright", "", 1.0, 0.0],
+		["newt_bright", "", 1.1, 0.0], ["frog_slim_gent_bright", "", 1.25, 0.0], ["frog_lady_bright", "", 1.1, 0.0], ["hedgehog", "", 1.0, 0.0], ["squirrel_lady", "", 1.15, 0.0], ["toad_lady_bright", "", 1.0, 0.0],
 		["squirrel_gent", "", 1.2, 0.0], ["frog_granny_bright", "", 0.95, 0.1],
 		# the second time round, the bright partners, as many of them women as men. A longer list changes who people are, never how many
-		["frog", "", 1.1, 0.0], ["newt_lady_bright", "", 1.05, 0.0], ["badger_gent_bright", "", 1.15, 0.0], ["donkey_lady_bright", "", 1.2, 0.0], ["frog_slim", "", 1.2, 0.0],
+		["bat_lady_bright", "", 1.3, 0.0], ["newt_lady_bright", "", 1.05, 0.0], ["badger_gent_bright", "", 1.15, 0.0], ["donkey_lady_bright", "", 1.2, 0.0], ["frog_slim_gent_bright", "", 1.2, 0.0],
 		["goat_lady_bright", "", 1.2, 0.0], ["frog_grandpa_bright", "", 1.05, 0.0], ["beetle_lady_bright", "", 1.0, 0.0], ["rabbit_gent_bright", "", 1.1, 0.0], ["owl_lady_bright", "", 1.1, 0.0],
-		["frog", "toad_grump", 1.05, 0.0], ["mole_lady_bright", "", 0.95, 0.0], ["squirrel_gent", "", 1.2, 0.0]]
+		["bat_gent_bright", "", 1.3, 0.0], ["mole_lady_bright", "", 0.95, 0.0], ["squirrel_gent", "", 1.2, 0.0]]
+## Who the ones by the Archduke are: nobody whose own clothes a mime's jersey would hide.
+const JERSEYS: Array[Array] = [["frog_slim_gent_bright", "", 1.2, 0.0], ["frog_slim_lady_bright", "", 1.2, 0.0], ["squirrel_gent", "", 1.2, 0.0], ["squirrel_lady", "", 1.15, 0.0],
+		["otter", "", 1.2, 0.0], ["frog_slim_lady_bright", "", 1.25, 0.0]]
 
 var quest: DivideQuest                   ## set by the town
 var freeing := false                ## the fart in hand is the one that clears the hinges
@@ -113,7 +116,9 @@ func _ready() -> void:
 	await town.call("_apart", work.look_further)
 	var at_work: int = await town.call("_apart", work.hire.bind(WORKERS))
 	await town.call("_apart", add.bind(STRANGERS - at_work))
+	looks = JERSEYS
 	await town.call("_apart", add.bind(HIS_OWN, HIS_SQUARE, 26.0))
+	looks = LOOKS_HERE
 	if bool(town.get("gently")):   # all of them now, or he would walk in among a new one every frame
 		while waiting():
 			(_due.pop_front() as Callable).call()
@@ -202,7 +207,7 @@ func _dress_stranger(body: KitCreature, at: Vector3) -> Dictionary:
 		return {}
 	_west += 1
 	var turn := _west % 5 in [1, 2, 4]
-	if body.creature.ends_with("_bright"):   # their own clothes are the point of them: the next one along is the mime
+	if body.creature.ends_with("_bright") and not body.creature.begins_with("frog_slim"):   # their own clothes are the point of them: the next one along is the mime (the slim frogs look right in a jersey)
 		_owed += int(turn)
 		return {}
 	if not turn:
@@ -283,12 +288,12 @@ const POBBLE := {"creature": "frog", "skin": "bulratha", "height": 1.0, "width":
 const TOLLIVER := {"creature": "teeterlow", "height": 1.55, "tint": Color(0.82, 0.9, 1.0)}
 const DILLY := {"creature": "otter", "height": 1.15, "outfit": "cap"}
 const NETTLE := {"creature": "mouse_child", "height": 0.92, "bright": 1.05, "tint": Color(1.0, 0.76, 0.56), "outfit": "vole"}
-const ORRIN := {"creature": "frog", "skin": "toad_grump", "height": 1.0, "width": 1.1, "outfit": "cap"}
-const MAUDIE := {"creature": "frog", "skin": "toad_grump", "height": 0.94, "width": 1.0, "hue": 0.03, "bright": 1.2, "outfit": "straw"}
+const ORRIN := {"creature": "toad_gent_bright", "height": 1.0, "outfit": "cap"}
+const MAUDIE := {"creature": "toad_lady_bright", "height": 0.94, "outfit": "straw"}
 const PLASHETT := {"creature": "newt_bright", "height": 1.0, "outfit": "beret"}
 const OAKES := {"creature": "otter", "height": 1.02, "bright": 1.25, "rich": 0.45, "outfit": "captain"}
 const PELL := {"creature": "squirrel_gent", "height": 0.95}
-const CUTHBERT := {"creature": "frog_slim", "height": 1.12, "hue": 0.93, "outfit": "beret"}
+const CUTHBERT := {"creature": "frog_slim_gent_bright", "height": 1.12, "outfit": "beret"}
 const TAD := {"creature": "tad", "height": Tad.TALL, "scale": 1.0}   ## what he does is TadDay's
 
 func _cousins() -> void:
@@ -555,7 +560,7 @@ func _far_bank() -> void:
 		var z := 5.4 - (i / 2) * 0.42       # two by two up the steps, with room to pass between them, and the last one at the top
 		var x := (-0.62 if i % 2 == 0 else 0.62) + 0.06 * sin(i * 3.0)
 		var spot3 := _in(W, x, clampf(0.45 * (5.55 - z) / 1.45, 0.05, 0.47), z)
-		var small := {"creature": "tadpole" if i == 8 else "frog", "height": 0.42 + 0.05 * (i % 4), "hue": [0.9, 0.95, 0.0, 0.86, 0.03][i % 5]}
+		var small := {"creature": "tadpole" if i == 8 else "frog_child_bright", "height": 0.46 + 0.05 * (i % 4)}
 		await town.call("_breath")
 		var n := person("mudges" if first else "mudge_%d" % i, small, [{"at": spot3, "turn": (_blocks[W]["node"] as Node3D).rotation.y + 0.25 * sin(i * 2.0), "clip": ["sit", "sit_talk", "sit_clap", "sit"][i % 4]}])
 		n["mudge"] = true

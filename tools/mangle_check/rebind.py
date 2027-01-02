@@ -27,6 +27,11 @@ FIX = {
     'beetle_bright': {'parts': [(lambda x, y, z: (z < -0.12) & (y < 1.1), lambda x, y, z: (z > 0.05) | (y > 1.25), 'Spine02')], 'mirror': 0.01, 'belly': True,
         'arm': ('Left', (0.42, 0.83, 0.28), (0.54, 0.73, 0.37), lambda x, y, z: (x > 0.3) & (z > 0.15) & (y < 1.05))},
     'frog_granny_bright': {'knee': 'Right'},
+    'bat_gent_bright': {'parts': [(lambda x, y, z: (y > 0.72) & (abs(x) > 0.26) | (y > 0.93) & (abs(x) > 0.2), lambda x, y, z: (y < 0.7) | (z > -0.035) | (abs(x) < 0.12), 'Spine'),
+        (lambda x, y, z: (z < -0.11) & (y < 0.5), lambda x, y, z: (z > -0.06) | (y > 0.62), 'Hips')], 'belly': True},
+    'bat_lady_bright': {'parts': [(lambda x, y, z: (z < -0.07) & (abs(x) > 0.2) & (y > 0.85), lambda x, y, z: (z > -0.05) | (abs(x) < 0.06) | (y < 0.8), 'Spine'),
+        (lambda x, y, z: y > 1.27 + 9 * (abs(x) > 0.18), lambda x, y, z: (y < 1.22) | (abs(x) > 0.2), 'Head')], 'belly': True,
+        'legs': (0.45, lambda x, y, z: (x > 0.03) & (y < 0.05), lambda x, y, z: (x < -0.05) & (y < 0.05))},
     'old_mole': {'belly': True}, 'hedgehog': {'belly': True}, 'mushroom_king': {'belly': True}, 'frog': {'belly': True},
 }
 
@@ -61,6 +66,8 @@ def rebind(g, fix):
         arm(g, one, at, *fix['arm'])
     if 'knee' in fix:
         knee(g, fix['knee'])
+    if 'legs' in fix:
+        legs(g, one, at, near, *fix['legs'])
     if fix.get('belly'):
         for side in ['Left', 'Right']:
             top = np.linalg.inv(g.ibm[bone(side + 'UpLeg')].reshape(4, 4).T.astype(float))[1, 3]
@@ -155,6 +162,30 @@ def knee(g, side):
     other = 'Left' if side == 'Right' else 'Right'
     off = (joint(g, other + 'Leg') - joint(g, other + 'UpLeg'))[:3, 3] * [-1, 1, 1]
     place(g, {side + 'Leg': joint(g, side + 'UpLeg')[:3, 3] + off})
+
+
+def legs(g, one, at, near, hem, left, right):
+    """One leg stands behind the other, and the skin of the two is mixed up: below `hem` each spot goes with the foot it is nearer to
+    along the surface, and the ankle and toe joints go to the middle of the leg that is really theirs."""
+    bone = g.names.index
+    low = at[:, 1] < hem
+    inside = diags(low.astype(float)) @ near @ diags(low.astype(float))
+    inside.eliminate_zeros()
+    far = [dijkstra(inside, indices=np.flatnonzero(f(*at.T)), min_only=True) for f in (left, right)]
+    for side, mine in (('Left', low & (far[0] < far[1])), ('Right', low & (far[1] < far[0]))):
+        ankle = joint(g, side + 'Foot')[1, 3]
+        ring = mine & (abs(at[:, 1] - ankle) < 0.05)
+        toes = mine & (at[:, 1] < 0.06)
+        front = at[toes][np.argsort(at[toes][:, 2])[-max(4, toes.sum() // 4):]].mean(0)
+        heel = at[ring].mean(0)
+        print(side, 'leg', mine.sum(), 'spots, ankle', heel.round(3), 'toes', front.round(3))
+        place(g, {side + 'Foot': np.r_[heel[0], ankle, heel[2]], side + 'ToeBase': (heel * [1, 0, 1] + front * 2) / 3})
+        foot = np.clip((ankle + 0.03 - at[:, 1]) / 0.06, 0, 1)
+        shin = np.clip((hem - at[:, 1]) / 0.06, 0, 1)   # into what it was, at the hem
+        for v in np.flatnonzero(mine):
+            one[v] *= 1 - shin[v]
+            one[v, bone(side + 'Leg')] += shin[v] * (1 - foot[v])
+            one[v, bone(side + 'Foot')] += shin[v] * foot[v]
 
 
 def place(g, to):

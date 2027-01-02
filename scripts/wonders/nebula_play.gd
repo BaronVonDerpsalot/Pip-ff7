@@ -7,9 +7,9 @@ extends Node3D
 const TALK := "dv_splashers"
 const POOL := "nebula1"              ## on the town's map
 const CAST: Array[Dictionary] = [   ## in the order they copy him, the smallest last
-	{"creature": "frog", "height": 0.8, "skin": "spawnbury", "bright": 1.1}, {"creature": "mouse_child", "height": 0.82},
-	{"creature": "frog", "height": 0.68, "hue": 0.03, "rich": 1.5, "bright": 1.2}, {"creature": "frog_slim", "height": 0.9, "hue": 0.1, "rich": 1.5, "bright": 1.2},
-	{"creature": "tadpole", "height": 0.62}]
+	{"creature": "badger_child_bright", "height": 0.82}, {"creature": "rabbit_child_bright", "height": 0.86},
+	{"creature": "bat_bright", "height": 0.72}, {"creature": "mole_child_bright", "height": 0.7},
+	{"creature": "frog_child_bright", "height": 0.62}]
 const AIR := 0.5                     ## seconds a jump takes
 const HIGH := 0.55                   ## metres, for him; theirs is less
 const THEIRS := 0.4

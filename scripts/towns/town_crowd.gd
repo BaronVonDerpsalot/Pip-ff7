@@ -12,13 +12,13 @@ const PERSONAL := 0.8          ## nobody stands or walks nearer than this to one
 const PAIR := 1.15           ## metres between two who talk
 const MANNERS := 1.3         ## a walker waits for Pip this far off
 ## creature, skin, height in Pips, turn of its colour. Frogs first: it is their town.
-const LOOKS: Array[Array] = [["frog", "", 1.1, 0.0], ["frog_slim", "", 1.2, 0.0], ["otter", "", 1.2, 0.0], ["frog", "toad_grump", 1.05, 0.0], ["frog_granny_bright", "", 1.0, 0.0],
-		["newt_bright", "", 1.1, 0.0], ["frog_slim", "", 1.25, 0.3], ["mouse_child", "", 0.7, 0.0], ["frog", "", 1.15, 0.12], ["hedgehog", "", 1.0, 0.0],
-		["squirrel_lady", "", 1.15, 0.0], ["frog_slim", "", 1.05, 0.55], ["squirrel_gent", "", 1.2, 0.0], ["frog_granny_bright", "", 0.95, 0.1],
+const LOOKS: Array[Array] = [["frog_gent_bright", "", 1.1, 0.0], ["frog_slim_lady_bright", "", 1.2, 0.0], ["otter", "", 1.2, 0.0], ["toad_gent_bright", "", 1.05, 0.0], ["frog_granny_bright", "", 1.0, 0.0],
+		["newt_bright", "", 1.1, 0.0], ["frog_slim_gent_bright", "", 1.25, 0.0], ["rabbit_child_bright", "", 0.72, 0.0], ["frog_lady_bright", "", 1.1, 0.0], ["hedgehog", "", 1.0, 0.0],
+		["squirrel_lady", "", 1.15, 0.0], ["toad_lady_bright", "", 1.0, 0.0], ["squirrel_gent", "", 1.2, 0.0], ["frog_granny_bright", "", 0.95, 0.1],
 		# the second time round, the bright partners, as many of them women as men. A longer list changes who people are, never how many
-		["frog", "", 1.1, 0.0], ["newt_lady_bright", "", 1.05, 0.0], ["badger_gent_bright", "", 1.15, 0.0], ["donkey_lady_bright", "", 1.2, 0.0], ["frog_slim", "", 1.2, 0.0],
+		["bat_lady_bright", "", 1.3, 0.0], ["newt_lady_bright", "", 1.05, 0.0], ["badger_gent_bright", "", 1.15, 0.0], ["donkey_lady_bright", "", 1.2, 0.0], ["badger_child_bright", "", 0.72, 0.0],
 		["goat_lady_bright", "", 1.2, 0.0], ["frog_grandpa_bright", "", 1.05, 0.0], ["beetle_lady_bright", "", 1.0, 0.0], ["rabbit_gent_bright", "", 1.1, 0.0], ["owl_lady_bright", "", 1.1, 0.0],
-		["frog", "toad_grump", 1.05, 0.0], ["mole_lady_bright", "", 0.95, 0.0], ["squirrel_gent", "", 1.2, 0.0], ["newt_bright", "", 1.1, 0.0]]
+		["bat_gent_bright", "", 1.3, 0.0], ["mole_lady_bright", "", 0.95, 0.0], ["squirrel_gent", "", 1.2, 0.0], ["newt_bright", "", 1.1, 0.0]]
 const CHAT: Array[String] = ["talk", "chat", "talk_big", "idle_2", "argue", "talk_hip", "idle"]
 
 var ground: TownGround
