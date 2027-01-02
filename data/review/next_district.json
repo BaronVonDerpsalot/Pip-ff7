@@ -1,0 +1,24 @@
+{
+	"no": 408,
+	"part": "shared",
+	"who": "me",
+	"stop": "talk",
+	"title": "The trail on to the next district",
+	"hint": "new: with nothing left to do, the gold arrow leads to the Strand",
+	"look": [
+		"Follow the strip and the arrow from Tad's garage. Do they take you to the Strand without a wrong turn?",
+		"Is an arrow right here, or would you rather it only said the name and left you to wander?"
+	],
+	"card": "THE-493",
+	"added": "2027-01-02",
+	"order": 8,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"needs": [
+			"day_after"
+		],
+		"told": true
+	},
+	"new": true
+}

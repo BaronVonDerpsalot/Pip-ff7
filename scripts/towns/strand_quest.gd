@@ -181,6 +181,8 @@ func next_step() -> String:
 		return TadDay.HOMEWARD if goes_on() else ""
 	if not day_two():
 		return "Have a look round the beach."
+	if not folk.heard.has("st_arrive") and not folk.heard.has("st_duchess") and not folk.quick:
+		return "Have a look round the beach."   # he hasn't seen the barge yet
 	if signed:
 		if folk.heard.has("st_larkin_anchor"):
 			return "Dig up the anchor, under the back of the barge." + _when_dry()
@@ -209,6 +211,9 @@ func targets() -> Array[Dictionary]:
 			out.append({"at": dig.spots["anchor"]["node"].position, "id": "anchor", "quest": MAIN, "kind": "step", "lift": 2.6})
 		else:
 			to.call("larkin")
+			var barge: StrandBarge = town.get("barge")
+			if not barge.has_him((town.get("pip") as Node3D).position):   # to the foot of her gangplank, not to the side of the hull Mr Larkin is behind
+				out[-1]["at"] = barge.climb()[0]
 	elif pieces() == 3 or not folk.heard.has("st_duchess"):
 		to.call("duchess")
 	elif not folk.heard.has("st_pennick_form"):

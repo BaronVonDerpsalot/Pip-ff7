@@ -101,9 +101,14 @@ static func supper(night: Dictionary) -> String:
 
 ## Where to go when nothing else is under way, "" for nowhere: the first district on the list whose day isn't over. `here`: he is there already.
 static func next_place(here := "") -> String:
+	var id := next_id(here)
+	return "" if id == "" else TownWaypoint.district_name(id)
+
+
+static func next_id(here := "") -> String:
 	if not _heard("dv_tad_bed") or not due().is_empty():
 		return ""
 	for d in days():
 		if not QuestLog.passes(d["over"]):
-			return "" if d["id"] == here else TownWaypoint.district_name(d["id"])
+			return "" if d["id"] == here else String(d["id"])
 	return ""

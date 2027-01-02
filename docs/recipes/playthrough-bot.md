@@ -78,3 +78,13 @@ It logs every line in the order a player meets it (`LINE`), so it is also the wa
 - **Gotcha** (2026-12-30): the quest's own `--check` puts Pip where each step happens, so it passes even where he can't walk there.
 - **Gotcha** (2026-12-30): `STUCK` is him caught on something, then finding his own way round, as a person would. It keeps to
   the same trail as the map's, so a `STUCK` is often the trail's fault. "Talk is for 'maudie'" means the bot stood nearer somebody else, not a bug.
+
+## A newcomer
+`newcomer.tscn` beside it goes only by what the screen says, from the morning after Day 1: the strip, the trail and its arrow.
+`-- --bot --leg=<district>` walks there from The Divide (`--at=<district>` starts elsewhere, or there already), and `--quest` plays the Strand's or the
+Quay's quest once he is there. Use `--fixed-fps 60`, headless, and a fresh `XDG_DATA_HOME`. The Strand takes about 80 seconds; the Quay stops at the tower,
+which he can't climb (`quay.tscn -- --check=climb` does). Roads with fights stop him too: he can't fight.
+- Read `LOST` (the strip names a place and there is no trail: confusing), `QUIET` (over 15 s with nothing said, met or offered: dull) and `STUCK`, which names
+  what he is against.
+- **Gotcha** (2027-01-02): a headless run is faster than the next district is built, so he waits at an edge until it is there.
+- `scratch/newcomer/roads.tscn` prints how long the road is between any two districts at each tide; `solid.tscn` draws what is solid round a spot.
