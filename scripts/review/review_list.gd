@@ -41,7 +41,7 @@ const STOPS := {
 	"floating_market": "Floating Market, in plain grey",
 	"cypress": "Cypress Banks, looks only",
 	"sluice": "Sluice Works, looks only",
-	"sunken": "Sunken Quarter, in plain grey",
+	"sunken": "Sunken Quarter, looks only",
 	"wilds": "The wild country between districts",
 	"divide_tests": "The two test towns",
 	"anywhere": "Anywhere: moving, noises and talk",

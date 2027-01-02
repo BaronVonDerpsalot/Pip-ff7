@@ -1,0 +1,28 @@
+{
+	"no": 399,
+	"who": "me",
+	"stop": "sunken",
+	"title": "The Sunken Quarter after dark",
+	"hint": "new",
+	"look": [
+		"Walk the ribs at night: shell lamps, anemones that shut as he comes near, and the glass garden at the far end."
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 10,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "sunken",
+		"at": [
+			140,
+			160
+		],
+		"heading": 1.4,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true,
+		"light": "night"
+	},
+	"new": true
+}

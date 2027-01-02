@@ -30,6 +30,9 @@ PALETTES = {
     # Sunken Quarter: grey is white stone, grey2 the same wet, brown driftwood, teal sea glass, red anemone; the tins are the insides of shells
     "sunken": {"grey": "#dfe6df", "grey2": "#9fb7b6", "brown": "#7c6a66", "tan": "#eed9bd", "teal": "#74cfc6", "mustard": "#edc056", "coral": "#f57f6c",
                "red": "#c9457f", "green": "#3d7d66", "cream": "#f8f2e4", "rust": "#ee9aa4", "tin": "#8b9bd6", "tealtin": "#43b2b0", "mosstin": "#b78ad4"},
+    # Floating Market: plain wood in the grey, and everything else as loud as it would go
+    "market": {"grey": "#cba87e", "grey2": "#a67c5d", "brown": "#6f453b", "tan": "#f0cd90", "teal": "#2fa9a6", "mustard": "#ffc13b", "coral": "#f46a4e",
+               "red": "#a9356f", "green": "#649f4e", "cream": "#fff0d2", "rust": "#dc5340", "tin": "#4b70b8", "tealtin": "#2d9d8c", "mosstin": "#8f62b3"},
 }
 ROWS, _y = {}, 0
 for _n in [*WOOD, *PAINT]:

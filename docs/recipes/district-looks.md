@@ -44,3 +44,7 @@ Tidesend's last five districts got their buildings, streets, light and spectacle
 - 2027-01-02: a landmark keeps its roof's colour with `"roof"` on its pin. Any other house is dealt one from the four tins.
 - 2027-01-02: shared shows, for the next place that wants one: `steam.gd` (chimney smoke, sparks, rings that answer him), `weir.gd` (water down over any ground, with a rainbow), `turning.gd` (wheels, and riders on a rope). `k.smoke` in a kit puts a chimney's top in `kit.json`.
 - 2027-01-02: a kit tube bent tighter than its own width comes apart into petals. A shell is made from rings instead (`whorl` in `sunken.py`).
+- 2027-01-02: a street that is bare only at low tide is a `mud path` with a duckboard down it. `w["board"]` on the way makes the boards wider, and `PlankWays.floating_paint` keeps the tide's green off them: that is how the Sunken Quarter's slabs are made. Lamps on one need `"wet": true` in their row.
+- 2027-01-02: what swims or flies round a town goes by a loop kept in a small picture that the shader reads (`shoal.gd`): hundreds of fish, no work for the processor, and they still part round Pip.
+- 2027-01-02: a model on a narrow foot (a shell, a tree) needs a `BOX` as wide as it spreads, or `rows.py` packs the street with nothing else.
+- 2027-01-02: `looks.room(at=...)` moves what its `fill` hangs up as well. The Sunken Quarter's and the Market's `room` doesn't: there a window goes where you say.
