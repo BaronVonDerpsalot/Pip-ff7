@@ -90,6 +90,8 @@ func _draw_marks(on: CanvasItem) -> void:
 		spots.append_array(town.people())
 		for p: Dictionary in spots:
 			_taken.append(Rect2(to_screen(p["pos"]) - Vector2.ONE * 7.0, Vector2.ONE * 14.0))
+		for at in finds:   # and clear of every "?"
+			_taken.append(Rect2(to_screen(at) - Vector2.ONE * 12.0, Vector2.ONE * 24.0))
 	for g: Dictionary in town.gates:
 		_gate_icon(on, to_screen(g["pos"]), false)
 	var font := get_theme_default_font()
@@ -100,7 +102,7 @@ func _draw_marks(on: CanvasItem) -> void:
 	for p: Dictionary in town.places:
 		_place_icon(on, to_screen(p["pos"]), "door")
 		if full:
-			_name(on, font, String(p["name"]), to_screen(p["pos"]), -16.0, 18, INK)
+			_name(on, font, String(p["name"]), to_screen(p["pos"]), -23.0, 18, INK)
 
 
 ## The trail, with the stretch that is a boat ride drawn as water rather than a path to walk, and the waypoint he set at the end of it.
@@ -169,7 +171,7 @@ func _name(on: CanvasItem, font: Font, text: String, pin: Vector2, off: float, f
 ## On the 3D map the key needs paper of its own to be read against.
 func _legend(font: Font) -> void:
 	if _model != null:
-		var strip := Rect2(36.0, size.y - 56.0, 706.0, 44.0)
+		var strip := Rect2(36.0, size.y - 56.0, 850.0, 44.0)
 		draw_rect(strip, Color(PAPER, 0.92))
 		draw_rect(strip, Color(INK, 0.7), false, 2.0)
 	super(font)

@@ -77,6 +77,7 @@ func _ready() -> void:
 	view.pip = _pip
 	view.pip_dir = _dir
 	view.markers = data.quest_markers()
+	view.finds = data.finds()
 	view.trail = _trail
 	view.lakes = _lakes
 	board.add_child(view)
@@ -297,8 +298,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_zoom_by(1)
 	elif not event.is_echo() and event is InputEventJoypadButton and event.is_action_pressed("menu"):
 		close()
-		PauseMenu.open()  # Start opened the map; Start again goes on to the pause menu (items, save, options)
-	elif not event.is_echo() and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("talk")
+		PauseMenu.open()  # Start on the map goes on to the pause menu (items, save, options)
+	elif not event.is_echo() and (WorldMapHud.is_select(event) or event.is_action_pressed("ui_cancel") or event.is_action_pressed("talk")
 			or event.is_action_pressed("cancel") or event.is_action_pressed(WorldMapHud.MAP_KEY)):
 		close()
 	else:

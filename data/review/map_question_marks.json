@@ -1,0 +1,23 @@
+{
+	"no": 414,
+	"who": "me",
+	"stop": "divide_town",
+	"part": "shared",
+	"title": "Purple ? on the map, and Select for the map",
+	"hint": "Select opens the map, Start the menu",
+	"look": [
+		"Press Select for the map. Do the purple ?s make you want to go and find them?",
+		"Walk up to one: it should be gone next time you look. Too many, or anything missing that you'd want hunted?",
+		"Start now opens the menu straight away. Does the pair feel right?"
+	],
+	"added": "2027-01-02",
+	"order": 2,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [60, 120],
+		"heading": 0.0,
+		"flags": {"firefly_joined": true}
+	},
+	"new": true
+}
