@@ -240,6 +240,8 @@ def look(id, out, only=()):
             models_[name] = {"model": model, "water": wet, **({"asked": True} if model in mod.ASKED else {}), **export_game(kit, name, out)}
             if hasattr(kit, "smoke"):                 # the tops of its chimneys, in the game's own axes
                 models_[name]["smoke"] = [[round(x, 2), round(z, 2), round(-y, 2)] for x, y, z in kit.smoke]
+            if hasattr(kit, "lights"):                # its lanterns, the same way, and how big each is
+                models_[name]["lights"] = [[round(x, 2), round(z, 2), round(-y, 2), round(r, 2)] for x, y, z, r in kit.lights]
         if name in getattr(mod, "BOX", {}):
             models_[name]["box"] = mod.BOX[name]
     for name, make in mod.PROPS.items():

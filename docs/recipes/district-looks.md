@@ -25,7 +25,7 @@ Tidesend's last five districts got their buildings, streets, light and spectacle
 6. Add it to `DRESSED` in `tidesend.gd`, change its line in `STOPS` (`review_list.gd`), and give it review items.
 
 ## What makes one its own
-- A different answer to "what is a house made of": stilts and net huts at the Quay, sugared-almond terraces at the Reach, trees at Cypress Banks, dead machines at the Sluice Works, a drowned marble city and shells in the Sunken Quarter. New colours on old shapes read as the same place.
+- A different answer to "what is a house made of": stilts and net huts at the Quay, sugared-almond terraces at the Reach, trees at Cypress Banks, dead machines at the Sluice Works, a drowned marble city and shells in the Sunken Quarter, boats that were teapots and boots at the Floating Market. New colours on old shapes read as the same place.
 - Five or six shapes at least that differ in outline, not in trim. Squint at the contact sheet: if two are the same blob, change one.
 - One thing that answers Pip as he walks (the Reach's frogs, the butterflies at Cypress Banks), and one that only comes at night (the lilies, the toadstools).
 - Light the big building from below and give lamps an order, so that they come on one after another.
@@ -48,3 +48,6 @@ Tidesend's last five districts got their buildings, streets, light and spectacle
 - 2027-01-02: what swims or flies round a town goes by a loop kept in a small picture that the shader reads (`shoal.gd`): hundreds of fish, no work for the processor, and they still part round Pip.
 - 2027-01-02: a model on a narrow foot (a shell, a tree) needs a `BOX` as wide as it spreads, or `rows.py` packs the street with nothing else.
 - 2027-01-02: `looks.room(at=...)` moves what its `fill` hangs up as well. The Sunken Quarter's and the Market's `room` doesn't: there a window goes where you say.
+- 2027-01-02: a boat that is a shop is a pin on the map like any house, in a model listed as wet. `fleet.gd` then moves it with the tide, with its windows; the lamps and smoke on it go along by what it sits on (`aboard`). `k.lights` in a kit puts its lanterns in `kit.json`, as `k.smoke` does chimneys.
+- 2027-01-02: `ground.deck()` says nothing about a floating way that is shut at this tide. To keep clear of one, measure from its line.
+- 2027-01-02: anything that isn't in `shows` or `lights` is not ticked when a picture is taken (`stage.gd`), and looks broken only there.
