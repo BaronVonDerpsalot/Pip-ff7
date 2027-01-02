@@ -86,16 +86,31 @@ func _shy() -> void:
 
 func _heavy() -> void:
 	await _stand(Vector2(503.3, 640.1), Vector2(-10, 11))
-	wild._yaw = PI + 0.74
-	await _talk("4_heavy_talk")
+	wild._yaw = PI - 0.74   # behind him, as it is for the player
+	await _talk("4a_heavy_talk")
+	await _frames(60)
+	await _shot("4b_turn_round")
 	wild.pip.look.rotation.y = atan2(wood.teacher.at.x - 503.3, wood.teacher.at.y - 640.1)
+	wild._yaw = wild.pip.look.rotation.y + PI
+	await _frames(40)
+	await _shot("4c_the_one")
 	await _press("talk")
 	print("%s  she goes to the lamp" % ["PASS" if wood.sent.distance_to(wood.teacher.at) < 1.6 else "FAIL"])
 	wild.pip.look.rotation.y = atan2(-10.0, 11.0)
+	wild._yaw = PI - 0.74
+	await _frames(40)
+	await _shot("4d_now_the_log")
 	await _press("talk")
+	await _frames(100)
+	await _shot("5a_heaving")
 	await _frames(200)
 	print("%s  heaving" % ["PASS" if wood.heaving == "heavy" else "FAIL"])
-	await _shot("5_heaving")
-	await _frames(200)
-	await _talk("6_heavy_up", true)
+	await _shot("5b_heaving")
+	await _frames(100)
+	await _shot("6a_over")
+	await _frames(60)
+	await _talk("6b_heavy_up", true)
 	await _shot("7_open")
+	wild._yaw = 0.9
+	await _frames(40)
+	await _shot("7b_from_the_side")

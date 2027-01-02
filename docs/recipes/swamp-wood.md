@@ -12,11 +12,19 @@ Firefly's beams are in `tidesend-look.md` too, and her lamp in a fight in `road-
 | `scripts/towns/firefly_light.gd` | Firefly as a real lamp, the only light with shadows. How far she reaches says how much she has left |
 | `scripts/towns/swamp_tree.gdshader`, `firefly_beams.gdshader` | Trees that thin in front of the camera; beams in the mist |
 | `scripts/towns/wood_camp.gd` (`WoodCamp`) | A camp: fire, log, and the scenes when Firefly rests (`_first`, `_horse`, `_again`). `SwampWood._camp_scene` says which is due |
+| `scripts/towns/shadow_horse.gd` (`ShadowHorse`) | The horse Pip makes at the last camp: flat shapes on the mist, moved by `up`, `trot` and `rear` |
 | `scripts/towns/wood_finale.gd` (`WoodFinale`) | The old one's scenes: `meet` (his entrance, once), `reels` (three seconds after rounds one and two), `end` (the lights go home, the day comes in, the jar). The wood's side is `_meet_old`, `_hurt_old`, `_free`, `_dark_now` |
 | `scripts/towns/wood_scene.gd` (`WoodScene`) | What the camps and the finale share: a camera, talks with something done on each line, silences, the skip |
 | `scripts/towns/light_swarm.gd` | Hundreds of flying lights in one draw |
 | `lines/wood.txt` | What Firefly says when a trick is first needed, the two camp talks and the old one's two |
 | `scripts/towns/wild_growth.gd` | The dark trees past the wood's edge. Looks only |
+
+## The old one's rounds
+
+`SwampWood._old_tick`, with its numbers at `OLD_RUN_UP`. Looked at, he hides and nothing touches him. With Pip's back to him he takes a run-up
+(`backs`), `comes`, and opens his jar to grab (`open`): a big fart let go then is a round. Any other time he `shuts` it and starts again. In round two
+he stops short first. In round three he `rages`: he hides from nobody, no fart stops him, and it is always a fight. Being grabbed in the first two
+is a fight as well, and winning it counts. `_coach` keeps what to do next at the top of the screen, here and at the first log.
 
 Switches are under F1 > Light, sky and fog (`wood_...`).
 
@@ -26,7 +34,7 @@ Switches are under F1 > Light, sky and fog (`wood_...`).
 - `xvfb-run -a godot ... res://scratch/swamp_wood/check.tscn -- --pics=<dir>` takes pictures along the way. Under xvfb without `--fixed-fps` the two "Firefly's reach" lines fail falsely, as her light eases over real time.
 - `teach_shot.tscn -- --pics=<dir> --only=shy|heavy` plays Firefly's two lessons with real talks and buttons. `fight_shot.tscn` and `light_shot.tscn` picture a fight and her light.
 - `camp_shot.tscn -- --pics=<dir> --only=first|horse|again|skip` plays a camp scene with real buttons and checks that everything is handed back. Headless it only checks.
-- `finale_shot.tscn -- --pics=<dir> --only=meet|rounds|end|fight|fight_end|skip_meet|skip_end` does the same for the old one. `fight` and `fight_end` win a round by a real fight on autopilot.
+- `finale_shot.tscn -- --pics=<dir> --only=meet|chase|rounds|end|fight|fight_end|skip_meet|skip_end` does the same for the old one. `chase` lures him and holds the real button. `fight` and `fight_end` win a round by a real fight on autopilot.
 - `jump.tscn` goes to review item 337 through the real review list, in Tidesend, and walks in.
 - Pictures need Forward+ (`apt-get install mesa-vulkan-drivers`), or the day's sky shows between the trunks. Add `--fixed-fps 60`: the shot scenes then draw only what they save.
 - Frame rate has never been measured on the user's laptop. Cloud pictures say nothing about it.
@@ -44,7 +52,11 @@ Switches are under F1 > Light, sky and fog (`wood_...`).
 - 2027-01-01: the wood notices Pip in `_process`, which needn't run between two physics ticks without `--fixed-fps`. A probe that moves him must also wait for process frames (`_stand` in the check).
 - 2027-01-01: a roamer reaching Pip opens a fight and upsets the check's fight count, so the check sets `hunters = 0` outside the roamer section.
 - 2027-01-01: `host.held = true` gives a scene the camera and Pip, but the wood took it for Pip having left and let the day back in. `_process` counts a camp that is playing (`_resting`) as being there. A new scene in the wood needs the same.
-- 2027-01-01: Pip's horse is his real shadow, from the fire's light on a lit, see-through card of mist (`_hang_mist`). Anything by the fire throws one as well, so the stones stop casting while he does it. Nearer to the fire is bigger.
+- 2027-01-02: the user saw no horse. The shadow drew properly on the phone's renderer too, but it was only Pip's shape with his arms out. A picture the joke depends on has to be that thing, so it is drawn (`ShadowHorse`). Look at a shot and ask what somebody who hasn't read the script would call it.
+- 2027-01-02: "Face the lamp: Talk sends Firefly to it. Face the root: Talk heaves it up" made no sense to the user: both tricks at once, and nobody had said what "the lamp" was. Give one step at a time, name what is on the screen, point at it, and keep it up until it's done (`_coach`).
+- 2027-01-02: a log lifted straight up and left there floats. It has an end on the ground now, and a tree planted for it to lean on (`_log_side`).
+- 2027-01-02: farts at the old one only had to be big and near, so three in a row did it. What he is doing is read when the button is let go (`_caught`), as the fart comes out a third of a second later.
+- 2027-01-01: Pip's own shadow comes before the horse, from the fire's light on a lit, see-through card of mist (`_hang_mist`). Anything by the fire throws one as well, so the stones stop casting while he does it. Nearer to the fire is bigger.
 - 2027-01-01: a glow card (`LampCarrier.glow`) that looks right from the play camera is a fog over everything from 3 m. Shrink it for a close shot.
 - 2027-01-01: Firefly's `jump_to` takes a place in the world, `her_place` one in the wild's metres. In `wilds.tscn` they are the same and in Tidesend they aren't, so a probe there misses a mix-up (`camp_shot` moves the wild to catch it).
 - 2027-01-01: everything the old one does in play happens behind Pip, which is behind the camera or right on top of it. So a round cuts to a camera in front of Pip (`reels`), and his own materials thin out near the camera (`LampCarrier.clears`), which has to be off in a scene or he vanishes from close shots.

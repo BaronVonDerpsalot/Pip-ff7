@@ -30,6 +30,10 @@ func _after() -> void:
 func _big_one() -> void:
 	wood.old_one.down = 0.0
 	wood.old_one.at = wood._pip() - wood._ahead() * 3.0
+	if wood._last_round():   # which is a fight, and this is how winning it ends
+		wood._hurt_old()
+		return
+	wood._old_goes("open")
 	wood.hit(1.5)
 
 
@@ -69,6 +73,32 @@ func _run() -> void:
 			wild.place_pip(wood.ground_at(Vector2(420, 606)), PI)
 			await _frames(30)
 			await _snap()
+		"chase":   # for real, on the button: a hold, let go as he grabs
+			wild.place_pip(wood.ground_at(Vector2(420, 608)), PI)
+			await _frames(60)
+			await _snap()
+			wild.pip.look.rotation.y = 0.0
+			Input.action_press("fart")
+			for way: String in ["backs", "comes", "open"]:
+				for i in 900:
+					if wood.old_way == way:
+						break
+					await _frames(1)
+				await _frames(25 if way != "backs" else 5)
+				await _snap()
+			Input.action_release("fart")
+			await _frames(60)
+			_ok(wood.old_hurt == 1, "a real hold let go on the word counts")
+			await _frames(240)
+			wood.old_hurt = 2
+			wood._old_goes("hides")
+			wood.old_one.down = 0.0
+			wild.place_pip(wood.ground_at(Vector2(420, 610)), PI)
+			await _frames(50)
+			await _snap()
+			wood._busy = true
+			await _frames(5)
+			wood._busy = false
 		"fight", "fight_end":   # a round won by letting him touch Pip, fought for real
 			Combat.autopilot = true
 			wood.old_one.at = wood._pip() - wood._ahead() * 1.5

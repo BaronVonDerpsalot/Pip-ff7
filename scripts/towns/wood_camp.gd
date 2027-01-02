@@ -28,12 +28,14 @@ var _flames: Array[MeshInstance3D] = []
 var _fire := OmniLight3D.new()
 var _halo: Sprite3D
 var _mist: MeshInstance3D
+var _steed: ShadowHorse
 var _anim: AnimationPlayer
 var _face: PipFace
 var _rest: PipRester
 var _puppet: PipTalkPose
 var _mats: Array[ShaderMaterial] = []
 var _crackle := AudioStreamPlayer3D.new()
+var _sound := AudioStreamPlayer.new()
 var _lamps_to := FAR
 var _lamps_pace := 0.0
 var _t := 0.0
@@ -85,6 +87,9 @@ func _ready() -> void:
 	_crackle.volume_db = -6.0
 	_crackle.finished.connect(_crackle.play)
 	add_child(_crackle)
+	_sound.stream = load("res://assets/audio/rooms/whoomph.ogg")
+	_sound.volume_db = -6.0
+	add_child(_sound)
 
 
 func _process(delta: float) -> void:
@@ -192,6 +197,8 @@ func _clear_up() -> void:
 	if _mist != null:
 		_mist.queue_free()
 		_mist = null
+		_steed.queue_free()
+		_steed = null
 	_fire.shadow_enabled = false
 	_fire.position.y = 0.75
 	_only_his_shadow(false)
@@ -239,9 +246,13 @@ func _horse() -> void:
 		elif text.begins_with("They don't like"):
 			_on_pip()
 		elif text.begins_with("I've never"):
-			_wide()
+			_shadow_shot()
 	, {"They don't like": _makes_a_horse})
-	_wide()
+	if _steed == null:
+		_wide()
+	if _steed != null:   # and off it goes, back into the ground
+		_moving().tween_property(_steed, "up", 0.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN).set_delay(0.9)
+		_moving().tween_property(_puppet, "puppet", 0.0, 0.5).set_delay(0.9)
 	await _comes_back(3.0)
 
 
@@ -300,28 +311,42 @@ func _keeps_watch() -> void:
 	await _quiet(2.6, 0.05)
 
 
-## Up on his feet, arms out. Behind him, on the mist, it is as tall as the trees.
+## Up on his feet, arms out. Behind him on the mist is his own shadow, and then it's a horse, as tall as the trees.
 func _makes_a_horse() -> void:
 	_hang_mist()
 	_shadow_shot()
 	var up := _moving()
 	up.tween_property(_rest.pose, "sit", 0.0, 0.5)
-	up.parallel().tween_property(pip, "position", _on_ground(HORSE_AT), 0.5)   # the nearer the fire, the bigger the horse
+	up.parallel().tween_property(pip, "position", _on_ground(HORSE_AT), 0.5)   # the nearer the fire, the bigger his shadow
 	up.parallel().tween_property(_fire, "position:y", 0.5, 0.5)
 	_only_his_shadow(true)
-	up.parallel().tween_property(_mist.material_override, "albedo_color:a", 0.95, 1.0)
-	up.tween_property(_puppet, "puppet", 1.0, 0.7).set_trans(Tween.TRANS_BACK)
+	up.parallel().tween_property(_mist.material_override, "albedo_color:a", 0.95, 0.8)
+	up.tween_property(_puppet, "puppet", 1.0, 0.5).set_trans(Tween.TRANS_BACK)
 	_face.mood = &"happy"
-	await _quiet(4.2, 0.04)
+	await _quiet(2.0, 0.02)
+	if skipped:
+		return
+	_fire.shadow_enabled = false   # his own goes, and it's in its place
+	_sound.play()
+	_moving().tween_property(_steed, "up", 1.0, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_moving().tween_property(_steed, "trot", 1.0, 0.4).set_delay(0.8)
+	await _quiet(2.9, 0.02)
+	if skipped:
+		return
+	var rears := _moving()
+	rears.tween_property(_steed, "trot", 0.0, 0.2)
+	rears.parallel().tween_property(_steed, "rear", 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Feel.rumble(&"fart", 0.5)
+	await _quiet(1.5, 0.0)
 	if skipped:
 		return
 	# what they see, from over his shoulder, and what they make of it
 	_at_lamps(true)
-	await _quiet(1.1, 0.0)
+	await _quiet(0.9, 0.0)
 	_lamps_to = FAR + 5.0
 	_lamps_pace = 2.6
-	await _quiet(2.6, 0.03)
-	_moving().tween_property(_puppet, "puppet", 0.0, 0.4)
+	await _quiet(2.4, 0.03)
+	_moving().tween_property(_steed, "rear", 0.0, 0.3)
 
 
 func _lamps_tick(delta: float) -> void:
@@ -399,3 +424,7 @@ func _hang_mist() -> void:
 	_mist.position = Vector3(0, 5.5, MIST_AT)
 	_mist.rotation.y = PI   # its face to the fire
 	add_child(_mist)
+	_steed = ShadowHorse.new(2.5, Color(0.78, 0.66, 0.5))
+	_steed.position = _on_ground(Vector2(1.2, MIST_AT - 0.15))
+	_steed.rotation.y = PI   # facing right, as the camera has it
+	add_child(_steed)

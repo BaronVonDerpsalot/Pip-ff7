@@ -76,6 +76,7 @@ func reels(hurt: int) -> void:
 	wood.strength = 0.35   # the one he has just fed her would fill it with orange
 	wood.her_lamp.flare = 0.0
 	var old := wood.old_one
+	old.hot = 0.0
 	old.clears(false)
 	var pip := wood._pip()
 	var to_him := (old.at - pip).normalized()
@@ -321,6 +322,7 @@ func _set_out() -> void:
 	old.position = wood.ground_at(old.at)
 	old.rotation = Vector3.ZERO
 	old.down = 0.0
+	old.hot = 0.0
 	old.pose(1.0, false)
 	for r: Dictionary in wood._roamers:
 		(r["c"] as Node3D).visible = false
