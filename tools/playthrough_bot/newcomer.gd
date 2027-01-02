@@ -85,6 +85,12 @@ func _tick() -> void:
 		_bark = up
 		if _frame % 20 == 0 and people.folk.any(func(n: Dictionary) -> bool: return (n["body"] as Node3D).visible and (n["pos"] as Vector3).distance_to(pip) < ROUND):
 			_still_quiet()
+	var roadside := town.get("folk_about") as RoadPeople
+	if roadside != null:
+		for p: Dictionary in roadside.people:
+			if (p["label"] as Label3D).visible and _bark != p["label"].text:
+				_bark = p["label"].text
+				_event("BARK", _bark)
 	var told := (town.get("_said") as Label).text if town.get("_said") != null else ""
 	if told != _told and told != "":
 		_event("SAYS", told)
