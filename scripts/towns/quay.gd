@@ -436,6 +436,11 @@ func hour_here() -> String:
 	return hour
 
 
+## He has rested since he sat on the ledge.
+func hour_passed() -> void:
+	hour = ""
+
+
 # --- Every frame ------------------------------------------------------------------------------------------------------------------------
 
 func busy_here() -> bool:

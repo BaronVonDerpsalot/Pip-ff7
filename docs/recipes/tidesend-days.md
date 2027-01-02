@@ -33,3 +33,6 @@ a failure names its seed, and `--seed=<n> --log` does exactly the same again.
   The Divide it meant the town never finished building if he came in from another district, and no test noticed. `append_array` keeps the type.
 - **A timer outlives the district** (2027-01-02): a lambda on `create_timer` still runs after he has walked out. Ask `is_instance_valid` first.
 - **The lamp evening waits for the flight** (2027-01-02): `dv_tad_lamp` says he has flown a plane that day, so it comes with the Sluice Works.
+- **He can rest until night whenever he likes** (the user, 2027-01-02): "Pip's bed" in Tad's garage (`KartTown.rest`) sets `tidesend_late`, and again
+  clears it. `TadDay.hour_now` reads it, under an evening that is due; a slept-on day clears it. A district that holds its own hour drops it in
+  `hour_passed()` (the Quay).

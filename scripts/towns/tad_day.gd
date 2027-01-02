@@ -74,6 +74,8 @@ func _ready() -> void:
 		_evening_falls(0.0)
 	elif later_evening():
 		dusk.turn("dusk")
+	elif late():
+		dusk.turn("night")
 
 
 func heard(id: String) -> bool:
@@ -90,15 +92,24 @@ static func later_evening() -> bool:
 	return not TidesendDays.due().is_empty()
 
 
+## He has rested in his bed until night (KartTown.rest): night all over Tidesend until he rests again or a day is slept on.
+static func late() -> bool:
+	return GameState.get_flag(TidesendDays.LATE) == true
+
+
 ## What the light is like all over Tidesend (TownDusk.LOOKS): by what is kept, and by what has just happened here.
 static func hour_now() -> String:
 	var divide: Dictionary = GameState.towns.get(DivideQuest.KEY, {})
 	var first: bool = divide.get("done", false) and not (divide.get("heard", {}) as Dictionary).has("dv_tad_bed")
-	return "dusk" if first or later_evening() else "day"
+	if first or later_evening():
+		return "dusk"
+	return "night" if late() else "day"
 
 
 func hour() -> String:
-	return "dusk" if evening() or later_evening() else "day"
+	if evening() or later_evening():
+		return "dusk"
+	return "night" if late() else "day"
 
 
 ## Where the trail leads in the other districts once it is evening, as TownWaypoint has it; {} when he needn't go home.

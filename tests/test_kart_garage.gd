@@ -157,3 +157,39 @@ func test_the_garage() -> void:
 	garage.free()
 	check(not get_viewport().disable_3d, "the town is still dark")
 	_after()
+
+
+func test_his_bed_rests_till_night_and_till_morning() -> void:
+	_before()
+	var garage := KartGarage.new()
+	garage.quick = true
+	add_child(garage)
+	check(not garage.has_bed(), "a bed before he was given one")
+	garage.free()
+	GameState.set_flag(KartGarage.BED)
+	garage = KartGarage.new()
+	garage.quick = true
+	var rests := [0]
+	garage.rest.connect(func() -> void: rests[0] += 1)
+	add_child(garage)
+	check(garage.has_bed(), "no bed to rest in")
+	garage.rest_in_bed()
+	garage.pick_row(-1)
+	check(garage.on_bed(), "the bed isn't the last row")
+	garage.change(1)
+	garage.pick_row(1)
+	check(garage.row == 0, "the rows don't come round past the bed")
+	check(rests[0] == 1, "he didn't rest")
+	garage.free()
+	GameState.set_flag(TidesendDays.LATE)
+	check(TadDay.hour_now() == "night", "he rested till night and it is %s" % TadDay.hour_now())
+	TidesendDays.sleep()
+	check(TadDay.hour_now() == "day", "a night's end left it %s" % TadDay.hour_now())
+	for to_morning: bool in [false, true]:
+		var room := TadSecondNight.new()
+		add_child(room)
+		room.lie_down(to_morning)
+		check(room.pip.position == TadHome.FLOOR_SPOT, "he hasn't tried the bed, and he is on it")
+		await room.stay()
+		room.free()
+	_after()

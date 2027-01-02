@@ -4,6 +4,7 @@ extends RefCounted
 ## `over` check passes, and it is evening everywhere until Pip has been home to bed. Two done on one day are one evening. Day 1 is TadDay's own.
 
 const SLEPT := "slept:"                     ## the flag, and the district whose day Pip has been to bed after
+const LATE := "tidesend_late"               ## the flag: he rested until night (TadDay.late)
 const QUIET := {"id": "quiet", "supper": "", "needs": "", "late": "", "staged": ""}
 
 ## Tests point it at their own file, then call `reread()`.
@@ -56,6 +57,11 @@ static func _load() -> void:
 			now[key] = rest
 
 
+## He has slept on it, not beside it (dv_tad_checking, or a game that had its second night before that was said).
+static func tried_the_bed() -> bool:
+	return _heard("dv_tad_checking") or _heard("dv_tad_night_2")
+
+
 static func _heard(id: String) -> bool:
 	return ((GameState.towns.get(DivideQuest.KEY, {}) as Dictionary).get("heard", {}) as Dictionary).has(id)
 
@@ -76,12 +82,14 @@ static func slept_on(id: String) -> bool:
 
 ## Pip has been to bed, or has just been given one: nobody wakes up to another evening. Every day that is over is marked, and not only what is due, or an older game's Strand would be owed again after the Quay.
 static func sleep() -> void:
+	GameState.clear_flag(LATE)
 	for d in days():
 		if QuestLog.passes(d["over"]):
 			GameState.set_flag(SLEPT + String(d["id"]))
 
 
 static func forget() -> void:
+	GameState.clear_flag(LATE)
 	for d in days():
 		GameState.clear_flag(SLEPT + String(d["id"]))
 

@@ -103,7 +103,7 @@ func _process(delta: float) -> void:
 
 
 ## The doors still open and the lamps lit, on the evening outside (TownDusk's "dusk").
-func dusk() -> void:
+func dusk(late := false) -> void:
 	night(false)
 	lamp = 0.7
 	_env.background_color = Color("f2a878")
@@ -111,6 +111,12 @@ func dusk() -> void:
 	_sun.light_color = Color("ffb486")
 	_sun.light_energy *= 0.8
 	_outside.albedo_color = Color(0.93, 0.62, 0.55)
+	if late:
+		_env.background_color = Color(0.07, 0.09, 0.19)
+		_env.ambient_light_color = Color("7a80b4")
+		_sun.light_color = Color("93a4e0")
+		_sun.light_energy *= 0.5
+		_outside.albedo_color = Color(0.22, 0.25, 0.36)
 	_process(0.0)
 
 
