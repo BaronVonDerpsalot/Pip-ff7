@@ -45,9 +45,12 @@ def save_state(s: dict) -> None:
 
 
 def script() -> list:
-    """Every part to record: setting up, then the lines the game picks from by itself, then the rest."""
+    """Every part to record: setting up, then any marked "top", then the lines the game picks from by itself, then the rest."""
     parts = json.loads((HERE / "script.json").read_text(encoding="utf-8"))["parts"]
-    return parts[:1] + json.loads((REPO / "assets/voice/pip_lines.json").read_text(encoding="utf-8"))["parts"] + parts[1:]
+    rest = sorted(parts[1:], key=lambda p: not p.get("top", False))
+    top = sum(p.get("top", False) for p in rest)
+    game = json.loads((REPO / "assets/voice/pip_lines.json").read_text(encoding="utf-8"))["parts"]
+    return parts[:1] + rest[:top] + game + rest[top:]
 
 
 def use() -> dict:

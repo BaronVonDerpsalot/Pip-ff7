@@ -594,6 +594,280 @@
      "takes": 3
     }
    ]
+  },
+  {
+   "id": "say_yes",
+   "name": "Generic: okay and yes",
+   "why": "Everyday answers, for anywhere. Make the three takes different: quick, slow, and however you like.",
+   "top": true,
+   "lines": [
+    {
+     "id": "say_okay",
+     "say": "Okay!",
+     "how": "Bright. Already doing it.",
+     "takes": 3
+    },
+    {
+     "id": "say_okayunsure",
+     "say": "Okay...?",
+     "how": "Going along with it. No idea why.",
+     "takes": 3
+    },
+    {
+     "id": "say_okeydokey",
+     "say": "Okey-dokey!",
+     "how": "Bouncy.",
+     "takes": 3
+    },
+    {
+     "id": "say_rightthen",
+     "say": "Right then!",
+     "how": "Rolling up sleeves you haven't got.",
+     "takes": 3
+    },
+    {
+     "id": "say_yesplease",
+     "say": "Yes please!",
+     "how": "Before they've finished asking.",
+     "takes": 3
+    },
+    {
+     "id": "say_nothanks",
+     "say": "No thank you.",
+     "how": "Very polite. Quite firm.",
+     "takes": 3
+    }
+   ]
+  },
+  {
+   "id": "say_unsure",
+   "name": "Generic: hmm, not sure",
+   "why": "Thinking, or trying to look like it.",
+   "top": true,
+   "lines": [
+    {
+     "id": "say_dontknow",
+     "say": "Hmm, I don't know.",
+     "how": "Really thinking about it.",
+     "takes": 3
+    },
+    {
+     "id": "say_dontknowyet",
+     "say": "I don't know! ...YET!",
+     "how": "Cheerful. Finding out is the good bit.",
+     "takes": 3
+    },
+    {
+     "id": "say_letmethink",
+     "say": "Hmm. Let me think.",
+     "how": "Serious face.",
+     "takes": 3
+    },
+    {
+     "id": "say_um",
+     "say": "Ummm...",
+     "how": "Stalling.",
+     "takes": 3
+    },
+    {
+     "id": "say_maybe",
+     "say": "Maybe!",
+     "how": "Could go either way, and that's exciting.",
+     "takes": 3
+    },
+    {
+     "id": "say_meaning",
+     "say": "What does that mean?",
+     "how": "Honest and interested. Not embarrassed.",
+     "takes": 3
+    }
+   ]
+  },
+  {
+   "id": "say_wow",
+   "name": "Generic: oh wow",
+   "why": "Seeing something, being given something, being told something.",
+   "top": true,
+   "lines": [
+    {
+     "id": "say_ohwow",
+     "say": "Oh WOW!",
+     "how": "The best thing since the last best thing.",
+     "takes": 3
+    },
+    {
+     "id": "say_oh",
+     "say": "Oh!",
+     "how": "A happy little surprise, not the quiet sad one.",
+     "takes": 3
+    },
+    {
+     "id": "say_oohwhat",
+     "say": "Ooh, what's that?",
+     "how": "Leaning in.",
+     "takes": 3
+    },
+    {
+     "id": "say_brilliant",
+     "say": "Brilliant!",
+     "how": "Completely meant.",
+     "takes": 3
+    },
+    {
+     "id": "say_really",
+     "say": "Really?!",
+     "how": "Hoping it's true.",
+     "takes": 3
+    },
+    {
+     "id": "say_what",
+     "say": "What?!",
+     "how": "Can't believe your ears. Not cross.",
+     "takes": 3
+    },
+    {
+     "id": "say_lookatthat",
+     "say": "Look at THAT!",
+     "how": "Somebody else has to see this.",
+     "takes": 3
+    },
+    {
+     "id": "say_ohno",
+     "say": "Oh no!",
+     "how": "Real worry.",
+     "takes": 3
+    }
+   ]
+  },
+  {
+   "id": "say_manners",
+   "name": "Generic: getting on with it",
+   "why": "Small useful things.",
+   "top": true,
+   "lines": [
+    {
+     "id": "say_thankyou",
+     "say": "Thank you!",
+     "how": "As if it's the nicest thing anyone's done.",
+     "takes": 3
+    },
+    {
+     "id": "say_welcome",
+     "say": "You're welcome!",
+     "how": "Pleased, even if you're not sure what you did.",
+     "takes": 3
+    },
+    {
+     "id": "say_excuseme",
+     "say": "Excuse me!",
+     "how": "Trying to get their attention, nicely.",
+     "takes": 3
+    },
+    {
+     "id": "say_hangon",
+     "say": "Hang on!",
+     "how": "Had a thought.",
+     "takes": 3
+    },
+    {
+     "id": "say_comeon",
+     "say": "Come on!",
+     "how": "Already setting off.",
+     "takes": 3
+    },
+    {
+     "id": "say_illdoit",
+     "say": "Me! I'll do it!",
+     "how": "Volunteering before knowing what it is.",
+     "takes": 3
+    },
+    {
+     "id": "say_bye",
+     "say": "Byeee!",
+     "how": "Waving with your whole arm.",
+     "takes": 3
+    }
+   ]
+  },
+  {
+   "id": "idle",
+   "name": "Walking about",
+   "top": true,
+   "why": "Little things to himself as he wanders. The big words are only the scene: say, hum or mutter whatever comes. Keep each one short, and leave quiet around it. Make every take different.",
+   "lines": [
+    {
+     "id": "idle_any",
+     "say": "(walking along, anywhere)",
+     "how": "Carefree. A bit of a hum, a 'la la la', a little 'dum de dum'.",
+     "takes": 3
+    },
+    {
+     "id": "idle_marsh",
+     "say": "(the marsh, where it all starts)",
+     "how": "Somewhere new and damp. Curious. Is that a frog? Squelch.",
+     "takes": 3
+    },
+    {
+     "id": "idle_wickwater",
+     "say": "(Wickwater, lanterns and stalls)",
+     "how": "Festival evening. Nosy and happy. Something smells like it might be pudding.",
+     "takes": 3
+    },
+    {
+     "id": "idle_pond",
+     "say": "(whispering by the Organ's pond)",
+     "how": "Tiptoeing. Something very big is asleep. Don't wake it. Nearly forget to whisper.",
+     "takes": 3
+    },
+    {
+     "id": "idle_baths",
+     "say": "(Wickwater's steam baths)",
+     "how": "Warm and floppy. Aaah, steamy.",
+     "takes": 3
+    },
+    {
+     "id": "idle_divide",
+     "say": "(The Divide, a town split in two)",
+     "how": "Two sides in a sulk. Puzzled, friendly to both. Where's all the water gone?",
+     "takes": 3
+    },
+    {
+     "id": "idle_strand",
+     "say": "(the Strand, a seaside town)",
+     "how": "Carefree. Sea air, sand between your toes, gulls, shells. Is it ice cream weather? It always is.",
+     "takes": 3
+    },
+    {
+     "id": "idle_quay",
+     "say": "(Bell Tower Quay, everything leans)",
+     "how": "Walking wonky and enjoying it. Wooo. Nobody here admits it, so neither do you... much.",
+     "takes": 3
+    },
+    {
+     "id": "idle_wood",
+     "say": "(the Swamp Wood, dark, with lamps)",
+     "how": "Brave, but only just. Humming to keep yourself company. What was THAT?",
+     "takes": 3
+    },
+    {
+     "id": "idle_banks",
+     "say": "(Cypress Banks, petals and fireflies)",
+     "how": "Dreamy and slow. Catching petals. Soft little noises.",
+     "takes": 3
+    },
+    {
+     "id": "idle_road",
+     "say": "(a long road between places)",
+     "how": "Marching. Making up a walking song with not many words.",
+     "takes": 3
+    },
+    {
+     "id": "idle_tired",
+     "say": "(a very long walk on little legs)",
+     "how": "Puffing a bit. Still cheerful. Are we nearly there?",
+     "takes": 3
+    }
+   ]
   }
  ]
 }

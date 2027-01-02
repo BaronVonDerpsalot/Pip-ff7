@@ -6,6 +6,9 @@ http://localhost:8765 with every line still to record. Closing the black window 
 - **The list** is `tools/voice/studio/script.json`, and `assets/voice/pip_lines.json` for his hellos and fart lines, which the
   game reads too (`hello.md`, "Pip's lines"). To ask him for a recording, add a line there (its part, a new id,
   what to say, how to say it, how many takes) and commit. Never change or reuse an id that has recordings.
+  A part with `"top": true` is listed straight after "Setting up"; use it for what he wants to record next. The
+  generic reactions (`say_*`) and the walking-about clips (`idle_*`, the words are only an acting prompt) are there.
+  Nothing plays either yet.
 - **The takes** are 24-bit mono WAVs in `..\kept-assets\voice\studio\<line id>\`, with `studio.json` beside them
   (ticked takes, notes, his own lines). Any account reads them from the PC's folder; a cloud session with the PC off
   can't. Count what's recorded from the files, not from memory or the board.
