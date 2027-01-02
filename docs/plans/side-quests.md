@@ -91,7 +91,7 @@ The pause menu's Quests page already lists every quest Pip has taken on, and you
 2. **Posy's cart and her quest,** with treats and things to wear for fun, and pebbles paid in The Divide.
 3. **The shouting, the handkerchiefs and the list.** The Divide gets a minimap, marks and a trail here too.
 4. **Gear with numbers,** and the first bonk shop and outfitter.
-5. **The other five quests,** after you've read their lines.
+5. **The other five quests,** after you've read their lines. The lines: `divide-roadside-lines.md`.
 6. **The restaurant,** and then the bad corners as each district gets built.
 7. **The cart in Wickwater,** much later, since nobody will be back there for a while.
 
