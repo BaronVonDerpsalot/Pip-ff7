@@ -18,6 +18,12 @@ PALETTES = {
     # Bell Tower Quay: boards tarred blue-black and brown-black, like net huts, under copper, slate and verdigris, with one bright door each
     "quay": {"grey": "#4b5467", "grey2": "#5b6274", "brown": "#5d4842", "tan": "#a98a63", "teal": "#2f7f88", "mustard": "#f2b93f", "coral": "#ee6f4e",
              "red": "#b8352f", "green": "#4c7d5c", "cream": "#f1e6c9", "rust": "#bd6340", "tin": "#73879a", "tealtin": "#58a698", "mosstin": "#858a52"},
+    # Croaksworth's Reach: sugared almonds. grey lilac, grey2 pistachio, tan butter, coral rose, teal sky; red is aubergine, green is swan-pond green, and the tins are slates
+    "reach": {"grey": "#cfb4dc", "grey2": "#a7cf93", "brown": "#8a5b46", "tan": "#f6d27a", "teal": "#86c3d8", "mustard": "#f2b632", "coral": "#f39c8e",
+              "red": "#7a2f5e", "green": "#15705a", "cream": "#fcf3df", "rust": "#6a5596", "tin": "#4f6b92", "tealtin": "#2f8f86", "mosstin": "#c27a6c"},
+    # Cypress Banks: bark, limewash and willow, and the loud colours things go when they grow on a tree. tin is plum toadstool, rust fox, tealtin fern, mosstin moss
+    "cypress": {"grey": "#9d8f7b", "grey2": "#7b6c60", "brown": "#69452f", "tan": "#cfa566", "teal": "#4d9a92", "mustard": "#f0ac38", "coral": "#e2703f",
+                "red": "#a93a3c", "green": "#64934a", "cream": "#f3e8cc", "rust": "#b4562c", "tin": "#85649a", "tealtin": "#3f8f78", "mosstin": "#8ba643"},
 }
 ROWS, _y = {}, 0
 for _n in [*WOOD, *PAINT]:

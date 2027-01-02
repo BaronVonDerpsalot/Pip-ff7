@@ -36,7 +36,7 @@ const STOPS := {
 	"divide_land": "The cliff, cave and estuary",
 	"road": "The Strand road east, and fights",
 	"strand": "Spawnbury's Strand, the beach",
-	"reach": "Croaksworth's Reach, in plain grey",
+	"reach": "Croaksworth's Reach, looks only",
 	"quay": "Bell Tower Quay, first version",
 	"sluice": "Sluice Works, in plain grey",
 	"floating_market": "Floating Market, in plain grey",

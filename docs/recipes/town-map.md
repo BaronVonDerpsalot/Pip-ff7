@@ -20,7 +20,7 @@ The page: https://claude.ai/artifact/AwpyhEqTX3pBkYW3pxb9rG (wgv's artifact). So
 4. The picked one: `python3 tools/town_map/drafts/tidesend.py --map reach B` writes `maps/reach.json`. From then on that file is the map. Bake it with `bake.js`.
 
 ## A plain district
-`scripts/towns/plain_district.gd` walks any baked map in grey, natural things and all: a scene with that script and `map` set (`scenes/grey/reach.tscn`).
+`scripts/towns/plain_district.gd` walks any baked map in grey, natural things and all: a scene with that script and `map` set (`scenes/grey/market.tscn`; the dressed ones extend `looks_district.gd`, `district-looks.md`).
 - `<scene> -- --check=low` (or `mid`, `high`, `land`) runs to every named place and along every open way, both ways, at that tide. One part takes 10 to 90 s, so run four side by side.
 - `--shot=<dir>` takes the pictures listed in the map's `shots`: [name, x, y, facing x, facing y, tide].
 - Heights: `town-land.md`, "Up and down". Joining it to its neighbours: a row in `joins.json` and its place in `world.json`, then `tools/town_map/world.py` (`one-map.md`; run that after any change to a district's map), then `tidesend.tscn -- --around=<district>` walks out and in again all round it.

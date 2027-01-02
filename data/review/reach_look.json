@@ -1,0 +1,28 @@
+{
+	"no": 389,
+	"who": "me",
+	"stop": "reach",
+	"title": "Croaksworth's Reach, dressed",
+	"hint": "new: looks only, nobody lives there yet",
+	"look": [
+		"Walk the causeway from the gilt gate to the manor and see what the golden frogs do.",
+		"Then go round by the lanes: are the houses as much their own as the Strand's?"
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 6,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "reach",
+		"at": [
+			300,
+			130
+		],
+		"heading": -1.57,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true
+	},
+	"new": true
+}

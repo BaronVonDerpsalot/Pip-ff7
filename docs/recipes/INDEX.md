@@ -87,6 +87,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change levels, what gives experience, or what a level brings | `levels.md` |
 | end a day in Tidesend, add an evening at Tad's, write a condition (`when:`, `starts:`, `case:`), or check the districts work in any order | `tidesend-days.md` |
 | dress a new district of Tidesend, or find out why somebody there has no voice, face or music | `tools/districts/district.py <id>` (`build-a-part.md`, "The lists") |
+| give a district of Tidesend its buildings, lamps, colours and spectacle before its story; or change Croaksworth's Reach | `district-looks.md` |
 | change Bell Tower Quay, its climb, its bell, its tide, its stilt-lickers or who lives there; or put a climb or a ring of light in another district | `quay.md` |
 | change Spawnbury's Strand, its digging, its tide, its barge or who lives there | `strand.md` |
 | change the Swamp Wood: its lamps, posts, roots, camps, or Firefly's light in it | `swamp-wood.md` |

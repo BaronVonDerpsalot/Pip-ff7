@@ -17,17 +17,24 @@ const SIGN_UP := {"exit": 4.6, "building": 10.5, "place": 3.6}
 var _lumps: Array[Dictionary] = []   ## boulders and bushes: {at, r, bush}
 
 
+## Until it is dressed. One that is (looks_district.gd) says so, and wears Tidesend's look.
+func _dressed() -> bool:
+	return false
+
+
 func _map_id() -> String:
 	return map
 
 
 func _called() -> String:
-	return "%s, drawn plain" % ground.data["name"]
+	return "%s, drawn plain" % ground.data["name"] if not _dressed() else String(ground.data["name"])
 
 
 ## Boulders and bushes are plots nothing is built on, so that the plan of the ground goes round them.
 func _town() -> TownGround:
 	var g := super()
+	if _dressed():   # TownScatter's then, cut out of the cliff's own stone
+		return g
 	for p in g.pins:
 		if p["kind"] == "boulder":
 			_lump(g, Vector2(p["x"], p["y"]), float(p["r"]), false)
@@ -56,17 +63,20 @@ func _lump(g: TownGround, at: Vector2, r: float, bush: bool) -> void:
 	g.houses[-1]["lump"] = true
 
 
-# Plain until it is dressed: take these out, and _stand_houses, and it wears Tidesend's look.
+# Plain until it is dressed, every one of these.
 func _earth() -> Array[String]:
 	return []
 
 
 func _housed() -> void:
-	pass
+	if _dressed():
+		super()
 
 
 ## Gravel is only a colour of the ground.
 func _land_mesh() -> ArrayMesh:
+	if _dressed():
+		return super()
 	var beds := []
 	for s: Dictionary in ground.data["shapes"]:
 		if s["layer"] == "gravel":
@@ -89,20 +99,28 @@ func _land_mesh() -> ArrayMesh:
 	return out
 
 
-func _dress_land(_mi: MeshInstance3D) -> void:
+func _dress_land(mi: MeshInstance3D) -> void:
+	if _dressed():
+		super(mi)
+		return
 	_paint_ground = ShaderMaterial.new()   # nothing wears it
 
 
-func _dress_space(_mi: MeshInstance3D, _s: Dictionary) -> void:
-	pass
+func _dress_space(mi: MeshInstance3D, s: Dictionary) -> void:
+	if _dressed():
+		super(mi, s)
 
 
-func _dress_rock(_mi: MeshInstance3D, _part: String, _rock: TownRock) -> void:
-	pass
+func _dress_rock(mi: MeshInstance3D, part: String, rock: TownRock) -> void:
+	if _dressed():
+		super(mi, part, rock)
 
 
 ## Bridges and piers have rails he can't walk through. A raised one's are part of it.
-func _dress_way(_mi: MeshInstance3D, w: Dictionary) -> void:
+func _dress_way(way: MeshInstance3D, w: Dictionary) -> void:
+	if _dressed():
+		super(way, w)
+		return
 	if w["kind"] != "bridge" or float(w["up"]) > 0.0:
 		return
 	var mi := MeshInstance3D.new()
@@ -138,6 +156,8 @@ func _stand_houses() -> PlankHouses:
 
 func _raise() -> void:
 	await super()
+	if _dressed():
+		return
 	await _breath()
 	_build_lumps()
 	await _breath()
@@ -248,6 +268,8 @@ func _many(mesh: Mesh, at: Array[Transform3D], paint: PackedColorArray) -> Multi
 
 ## Names over everything, since there is nothing yet to know a place by. Seen from near by.
 func _build_signs() -> void:
+	if _dressed():
+		return
 	var before := get_child_count()
 	for p in ground.pins:
 		var up: float = SIGN_UP.get(p["kind"], 0.0)
