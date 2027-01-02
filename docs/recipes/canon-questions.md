@@ -9,7 +9,8 @@ Its answers go on the same page below.
 ## Read what she picked
 - **Her computer:** `the_minutes.txt`, in `%APPDATA%\Godot\app_userdata\Pip FF7\` (paste that into the Explorer address bar).
   Date, question, answer, newest at the bottom. It is only ever added to, so a new game doesn't wipe it. If a question is there
-  twice, she played it twice; ask the user which counts. Nothing is sent anywhere.
+  twice, she played it twice; ask the user which counts.
+- **In the user's private sheet,** from any device that has been set up for it, her phone included: `answer-sync.md`.
 - **In the game:** the next time Pip talks to Twitch after her form, she reads it back (once a save).
 - **In the save:** story flags `canon:<question>`.
 - The user confirms a pick before it goes in the Story Room as canon.
@@ -30,7 +31,7 @@ Its answers go on the same page below.
    Change the count in `tests/test_canon.gd`.
 
 ## Use an answer
-- A check, anywhere checks go: `canon:crate=all` (that answer), `canon:crate` (any), `!canon:crate` (not asked yet).
+- A check, anywhere checks go: `canon:crate=all` (that answer, here or on another of her devices), `canon:crate` (any, in this save), `!canon:crate` (not asked yet).
 - Her words in a line: `"{canon:crate}"`. If it hasn't been asked, that whole line is left out, so the talk must work without it.
 
 ## Gotchas

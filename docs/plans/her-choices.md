@@ -73,10 +73,11 @@ the world lore based on that. That way the writing list never gets massive, and 
 - If she starts a new game and answers differently, the facts are the newest finished answers, or ask the user.
 - It becomes a skill once one round has been done by hand and worked (`../recipes/build-a-part.md`, "When something new turns up").
 
-## Proposed: getting her answers to us, and to all her devices
-**Waiting on the user's yes.** It changes a decision of 2026-12-23: "Her picks stay in her save and in a text file on her own computer; nothing is sent."
+## Agreed: getting her answers to us, and to all her devices
+Asked on a card, the user picked "Yes, a private Google Sheet" (2027-01-02). It replaces "nothing is sent" from 2026-12-23. How it works and how to set it up:
+`../recipes/answer-sync.md`.
 
-**Recommended: a private Google Sheet with a small script on it as the post box** (Google Apps Script, no cost expected).
+**A private Google Sheet with a small script on it as the post box** (Google Apps Script, no cost expected).
 - Each copy of the game sends an answer when it is picked, and asks for the others when it starts. With no internet it keeps them and tries again later.
 - The user sees them in the sheet, and Claude can read the sheet through Drive.
 - It sends the question, the answer, the time, which device, and how far she has got. No name, and nothing else.
@@ -92,12 +93,9 @@ the world lore based on that. That way the writing list never gets massive, and 
 **Her answers sync, her save doesn't.** Each answer counts on every device, but where she has got to stays on each. Carrying on the same game on another device
 means sending the save too: the same post box could hold it, but two devices played offline would need a "which one?" question. A later step.
 
-**First steps, after a yes:** the sheet and script, then one test answer from a PC and one from an Android phone, then the in-game side.
-
 ## Before building
 - **Tidesend keeps saves of its own for now** (`_try_out` in `tidesend.gd`; `../recipes/district-joins.md`, "Saving"), so nothing she answered in Wickwater reaches it until
   the story gets there and that is dropped.
-- On a phone her written answers can't easily be read from outside the game (`../recipes/canon-questions.md`). The post box would solve that; without it, show
-  them in the game somewhere only the user looks.
+- On a phone her written answers can't easily be read from outside the game (`../recipes/canon-questions.md`). The post box solves that once the phone is set up.
 
 Board: THE-471 (the gate guard).
