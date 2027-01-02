@@ -1,0 +1,30 @@
+{
+	"no": 407,
+	"part": "shared",
+	"who": "me",
+	"stop": "talk",
+	"title": "Pip and Firefly chatting, all over Tidesend",
+	"hint": "new: about 680 little chats, every place has its own",
+	"look": [
+		"Wander a few minutes and let them talk. Are they as sweet as Wickwater's?",
+		"Do they talk about the right amount, or too much?",
+		"They notice the music too. Does that suit, with Pip humming only in words for now?"
+	],
+	"card": "THE-490",
+	"added": "2027-01-02",
+	"order": 9,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "cypress",
+		"at": [
+			128,
+			247
+		],
+		"heading": 1.57,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true
+	},
+	"new": true
+}

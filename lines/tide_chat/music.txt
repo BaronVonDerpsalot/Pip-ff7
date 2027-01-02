@@ -1,0 +1,301 @@
+# Pip and Firefly in Tidesend: the music that is playing, and Pip humming along to it (the user, 2027-01-02). What `near:` can ask for here:
+#   music      a song is playing            no_music      the rest between two songs
+#   new_song   one has just come on         song_duchess, song_archduke     the song each bank of The Divide has for its own
+# Any song may be playing, so a chat never says what sort it is, unless it asks for that one. Draft wording, not canon.
+
+# --- Humming along -----------------------------------------------------------------------------------------------------------
+
+== tmu_hum_along
+near: music
+Pip: Hmm hmm HMMM hm.
+Firefly: That's nearly it.
+Pip: It's the song that's nearly it. I'm doing it RIGHT.
+
+== tmu_hum_words
+near: music
+Pip: Hm hmmm, hm hm, TROUSERS.
+Firefly: I don't think that's the words.
+Pip: It is NOW.
+
+== tmu_hum_low
+near: music
+Pip: Mmmmmmmmm.
+Firefly: Is that the tune?
+Pip: No, I'm the floor. The tune stands on me.
+
+== tmu_hum_stop
+near: music
+Firefly: You've stopped humming.
+Pip: I was letting the song have a go.
+
+== tmu_hum_breath
+near: music
+Pip: Hmmmmmmmmmmmmmmm.
+Firefly: You can breathe, you know.
+Pip: There wasn't a gap!
+
+== tmu_hum_both
+near: music
+Firefly: Hm hm hmm.
+Pip: You're doing it TOO!
+Firefly: I'm doing it quietly. That's different.
+
+== tmu_hum_apple
+near: music
+Pip: It's hard to hum and smile.
+Firefly: Which one are you going to stop?
+Pip: I'm going to go WONKY.
+
+== tmu_hum_lost
+near: music
+Pip: Hm hm hm... I've lost it. Where are we?
+Firefly: Just keep going till it comes back round.
+Pip: That's what I do with ROADS.
+
+== tmu_hum_nose
+near: music
+Pip: I've found out I hum through my nose.
+Firefly: Everybody does.
+Pip: Then what's my mouth been DOING?
+
+# --- The song itself ----------------------------------------------------------------------------------------------------------
+
+== tmu_where
+near: music
+Pip: Where's the music coming from?
+Firefly: I thought it was you.
+Pip: I thought it was YOU.
+
+== tmu_where_again
+when: flag:chat_tmu_where
+near: music
+Pip: I looked behind a wall for the music.
+Firefly: And?
+Pip: It had moved.
+
+== tmu_where_sky
+when: flag:chat_tmu_where_again
+near: music
+Firefly: Perhaps the music's just there. Like weather.
+Pip: Then it's a lovely day for it.
+
+== tmu_walk
+near: music
+Firefly: You're walking in time.
+Pip: I'm not. It's playing in time with my FEET.
+
+== tmu_best_bit
+near: music
+Pip: Shh! This is the best bit.
+Firefly: You said that about the last bit.
+Pip: It keeps getting the best bit WRONG.
+
+== tmu_dance
+near: music
+Firefly: Your bottom's dancing.
+Pip: It hears things before I do.
+
+== tmu_band
+near: music
+Pip: If you were in the band, what would you be?
+Firefly: The lights.
+Pip: I'd be the trumpet. I've already been practising.
+
+== tmu_join_in
+near: music
+Pip: There's a gap in this song that's just my size.
+Firefly: Please don't fart in it.
+Pip: I was going to CLAP.
+
+== tmu_sad
+near: music
+Pip: Can a song be happy and sad at once?
+Firefly: The good ones can.
+Pip: Like the last biscuit.
+
+== tmu_story
+near: music
+Pip: I think this song's about a duck.
+Firefly: There aren't any words in it.
+Pip: No, he's a shy duck.
+
+== tmu_follow
+near: music
+Pip: The music's following us.
+Firefly: Do you mind?
+Pip: No! I keep slowing down so it can catch up.
+
+== tmu_friends
+near: music
+Pip: I wish Owl could hear this one.
+Firefly: Hum it to him when we get home.
+Pip: I'd better keep it WARM, then.
+
+== tmu_face
+near: music
+Firefly: What's that face for?
+Pip: It's my listening face. My ears are pulling it.
+
+# --- One has just come on -----------------------------------------------------------------------------------------------------
+
+== tmu_new_ooh
+near: new_song
+Pip: Ooh! It's a different one.
+Firefly: Do you like it?
+Pip: I don't know yet. We've only just met.
+
+== tmu_new_favourite
+near: new_song
+Pip: This is my favourite song!
+Firefly: It's only just started.
+Pip: I KNOW. And look how well it's doing!
+
+== tmu_new_legs
+near: new_song
+Pip: New song! Hang on, I need to change legs.
+Firefly: Change them to what?
+Pip: The same ones, but FASTER.
+
+== tmu_new_last
+near: new_song
+Firefly: You're still humming the last one.
+Pip: It hadn't finished with me.
+
+# --- And the quiet in between -------------------------------------------------------------------------------------------------
+
+== tmu_none_gone
+near: no_music
+Pip: The music's stopped.
+Firefly: It's having a rest.
+Pip: I'll look after the tune till it gets back. Hm hm hmm.
+
+== tmu_none_quiet
+near: no_music
+Firefly: It's nice, this. Just the quiet.
+Pip: Yes.
+Pip: I can hear my eyebrows.
+
+== tmu_none_request
+near: no_music
+Pip: Can we ask for a song?
+Firefly: Who would we ask?
+Pip: HELLO? ANOTHER ONE, PLEASE!
+
+== tmu_none_mine
+near: no_music
+Pip: If nobody's playing one, I'll do mine.
+Firefly: How does yours go?
+Pip: You'll hear it. It's only a matter of TIME.
+
+# --- The Divide, where each bank has its own -----------------------------------------------------------------------------------
+
+== tmu_archduke
+at: divide
+near: song_archduke
+Pip: This side's music sounds like cheese.
+Firefly: The Archduke would be delighted.
+Pip: So would the cheese!
+
+== tmu_archduke_moustache
+at: divide
+near: song_archduke
+Pip: This song's got a moustache.
+Firefly: I can hear it too, actually.
+
+== tmu_duchess
+at: divide
+near: song_duchess
+Pip: My shoulders have started doing something.
+Firefly: It's the Duchess's music. It does that.
+Pip: They never asked ME.
+
+== tmu_duchess_swap
+at: divide
+near: song_duchess
+Firefly: It's a different song on this side of the water.
+Pip: What does it do in the middle?
+Firefly: It goes quiet and looks at its feet.
+
+== tmu_all_hum
+near: music
+Pip: Hm hm HMMM, hm.
+Firefly: You've got a nice hum.
+Pip: It's second-hand. I got it off the song.
+
+== tmu_hum_bees
+near: music
+Firefly: Do you know you're humming?
+Pip: I thought that was the bees.
+
+== tmu_all_hum_end
+near: music
+Pip: Hmm hmm, hm-hm-hm, TA-DA!
+Firefly: The song's still going.
+Pip: I got there FIRST.
+
+== tmu_hum_goose
+near: music
+Pip: I taught this tune to a goose.
+Firefly: How did it go?
+Pip: HONK.
+
+== tmu_all_follow
+near: music
+Pip: Firefly, why's there always music?
+Firefly: There isn't for everybody.
+Pip: What, they just WALK?
+
+== tmu_all_conduct
+near: music
+Firefly: Why are you waving your arms?
+Pip: I'm telling the music where to go.
+Firefly: And is it going there?
+Pip: It was going there ANYWAY. That's how good I am.
+
+== tmu_all_slow
+near: music
+Pip: If I walk slowly, does the song last longer?
+Firefly: No.
+Pip: It's worth doing, though.
+
+== tmu_all_wings
+near: music
+Pip: Do your wings know this one?
+Firefly: They only know one note.
+Pip: It's a GOOD note.
+
+== tmu_all_tum
+near: music
+Pip: My tummy's joining in.
+Firefly: I thought that was the tune.
+Pip: It's the low part. It's asking for cake.
+
+== tmu_all_ear
+near: music
+Pip: I've got a song stuck in my ear.
+Firefly: Tilt your head.
+Pip: No! I LIKE it in there.
+
+== tmu_all_new
+near: new_song
+Pip: They've changed the song!
+Firefly: You were enjoying the other one.
+Pip: I can enjoy them in a ROW.
+
+== tmu_all_new_know
+near: new_song
+Pip: I know this one!
+Firefly: How does it go?
+Pip: Shh. It's just telling me.
+
+== tmu_all_none
+near: no_music
+Pip: Where did the song go?
+Firefly: It finished.
+Pip: Nobody said GOODBYE to it.
+
+== tmu_all_none_fill
+near: no_music
+Firefly: You can hum, if you like. There's room.
+Pip: Hmmm. Hm hm.
+Pip: It's harder when people are WAITING.

@@ -1,0 +1,404 @@
+# Pip and Firefly in Tidesend: the country between the districts. Dealt at random. Draft wording, not canon.
+# `near:` here is also what the land is like (meadow, moor, flats) and whose it is (by_reach, by_cypress and so on, near that district).
+
+# --- Anywhere out there ------------------------------------------------------------------------------------------------------
+
+== twd_sky
+at: wild
+Firefly: I used to think the whole world had a roof on it.
+Pip: It's a good sky, isn't it?
+Firefly: It's a very good sky.
+
+== twd_tower
+at: wild
+Firefly: You can always see the bell tower. If we get lost, we go that way.
+Pip: What if the tower gets lost?
+Firefly: Then it's a different sort of day.
+
+== twd_nearly
+at: wild
+Pip: Are we nearly there?
+Firefly: Where?
+Pip: I don't MIND!
+
+== twd_shout
+at: wild
+Pip: There's nobody here. I could shout ANYTHING.
+Firefly: Go on, then.
+Pip: ...BOTTOMS!
+Firefly: I don't know what I expected.
+
+== twd_wide
+at: wild
+Firefly: There's so much of it, and nobody's put a wall round it.
+Pip: Where would they even START?
+
+== twd_follow
+at: wild
+Pip: That flower's following us.
+Firefly: There's just a lot of them, Pip.
+Pip: That's what it WANTS you to think.
+
+== twd_family
+at: wild
+light: night
+Pip: There's little lights in the grass! Are they your family?
+Firefly: I've never met them. I'd know them anywhere, though.
+Pip: HELLO, Firefly's family!
+
+== twd_dark
+at: wild
+light: night
+Pip: It's very dark, out here.
+Firefly: I've got you.
+Pip: I know. I was just telling you, in case you wanted to show off.
+
+== twd_sunset
+at: wild
+light: dusk
+Firefly: There's nothing in the way of it, out here.
+Pip: They should sell TICKETS.
+Firefly: Don't give them ideas.
+
+== twd_meadow
+near: meadow
+light: day
+Pip: Nobody's told us to be anywhere.
+Firefly: No.
+Pip: I like this bit.
+
+== twd_clouds
+near: meadow
+light: day
+Pip: That cloud looks like a spoon.
+Firefly: They all look like clouds to me.
+Pip: You have to look at them from lower DOWN.
+
+== twd_grass
+near: meadow
+Pip: The grass is tickling my knees.
+Firefly: It's waving at the rest of you.
+
+== twd_moor
+near: moor
+Pip: You can see EVERYTHING from up here! There's the sea! There's the town! There's us!
+Firefly: We're here, Pip.
+Pip: I know. I found us first.
+
+== twd_moor_wind
+near: moor
+Firefly: It's a bit windy, for somebody my size.
+Pip: Hold on to my ear.
+Firefly: ...Thank you.
+
+== twd_flats
+near: flats
+Pip: It's so FLAT.
+Firefly: They call it the flats.
+Pip: I can see tomorrow from here.
+
+== twd_flats_sea
+near: flats
+Firefly: Keep an eye on the sea, while we're out here.
+Pip: Which eye?
+Firefly: The one on that side.
+
+== twd_flats_prints
+near: flats
+Pip: Look! Somebody's been here before us. Little feet!
+Firefly: That's a bird.
+Pip: It went that way. Shall we see if it's all right?
+
+# --- Whose country it is ----------------------------------------------------------------------------------------------------
+
+== twd_by_reach
+near: by_reach
+Firefly: Even the wild flowers are standing up straight round here.
+Pip: That one isn't. GOOD for you!
+
+== twd_by_cypress
+near: by_cypress
+Firefly: The trees round here don't seem to know when to stop.
+Pip: I hope nobody tells them.
+
+== twd_by_sluice
+near: by_sluice
+Pip: There's bits of old machine in the flowers.
+Firefly: Nobody came back for them.
+Pip: The flowers did.
+
+== twd_by_sunken
+near: by_sunken
+Firefly: There's bits of an old city all over these fields.
+Pip: They should put a lid on it, next time.
+
+== twd_by_market
+near: by_market
+Pip: I can smell toffee!
+Firefly: It's probably just the wind, off the market.
+Pip: I want to live in THAT wind.
+
+== twd_by_strand
+near: by_strand
+Firefly: Everything's leaning the same way. It's the wind off the sea.
+Pip: I'm doing it too! ...I can't stop.
+
+== twd_by_quay
+near: by_quay
+Pip: Everything's gone blue!
+Firefly: It's all flowers.
+Pip: It's like walking on the sky's DOORMAT.
+
+== twd_by_divide
+near: by_divide
+Firefly: It's funny. The flowers go right across, both sides, all the same.
+Pip: Nobody's told them which side they're on.
+
+# --- What grows there --------------------------------------------------------------------------------------------------------
+
+== twd_clock
+near: dandelion
+Firefly: They call them clocks. You blow on them to tell the time.
+Pip: Pffffff. ...It's gone o'clock!
+
+== twd_clock_seeds
+near: dandelion
+Pip: I only walked past it, and it all blew AWAY.
+Firefly: That's what it's for. Now there'll be more of them.
+Pip: Oh! Then you're WELCOME, everybody!
+
+== twd_clock_wish
+near: dandelion
+Firefly: You're meant to make a wish.
+Pip: I did.
+Firefly: What was it?
+Pip: That you'd get one as well.
+
+== twd_sunflower
+near: sunflower
+light: day
+Pip: What are they all looking at?
+Firefly: The sun. They follow it round all day.
+Pip: And it's never once said hello BACK.
+
+== twd_sunflower_night
+near: sunflower
+light: night
+Firefly: They've got nothing to look at, at night.
+Pip: They can look at YOU.
+
+== twd_sunflower_tall
+near: sunflower
+Pip: That flower's taller than me.
+Firefly: It started out smaller than you.
+Pip: Everybody does.
+
+== twd_bellflower
+near: bellflower
+Pip: DING!
+Firefly: They don't ring, Pip.
+Pip: Nobody's ASKED them.
+
+== twd_bellflower_hat
+near: bellflower
+Firefly: I could stand up inside one of those.
+Pip: You'd be the ding!
+
+== twd_poppies
+near: poppies
+Pip: I like that one best.
+Firefly: Which? There are thousands.
+Pip: THAT one. I've told it.
+
+== twd_lupins
+near: lupins
+Pip: They look like ice creams!
+Firefly: Everything looks like ice cream to you.
+Pip: That's because it's the best SHAPE.
+
+== twd_tulips
+near: tulips
+Firefly: Somebody's planted them in stripes.
+Pip: The field's wearing its PYJAMAS.
+
+== twd_heather
+near: heather
+Pip: The hill's gone purple!
+Firefly: It's only heather.
+Pip: Phew. I thought it was poorly.
+
+== twd_daisies
+near: daisies
+Firefly: Why are you walking like a heron?
+Pip: I'm not treading on ANY of them.
+
+== twd_roses
+near: roses
+Pip: Ow! It bit me.
+Firefly: That's so nobody picks them.
+Pip: It could've just SAID.
+
+== twd_pampas
+near: pampas
+Pip: That grass has got TAILS!
+Firefly: Don't pull them.
+Pip: I'd never. I know how that feels.
+
+== twd_thrift
+near: thrift
+Firefly: They grow right on the edge, those. In the salt, and the wind, and everything.
+Pip: And they still came out PINK.
+
+== twd_samphire
+near: samphire
+Firefly: You can eat that.
+Pip: What does it taste of?
+Firefly: The sea.
+Pip: Then I've already had some, by accident.
+
+== twd_gorse
+near: gorse
+Pip: That bush smells of PUDDING.
+Firefly: It's gorse. It's all spikes.
+Pip: So it's a pudding that says no.
+
+== twd_great_cap
+near: great_cap
+Pip: If it rains, we're all right.
+Firefly: We'd have to share it with a lot of snails.
+Pip: GOOD!
+
+== twd_toadstools
+near: toadstools
+Firefly: Don't eat those.
+Pip: I wasn't going to!
+Firefly: You were leaning.
+Pip: I was SMELLING. With my mouth open.
+
+== twd_fern
+near: fern
+Pip: That one's still curled up. It's not ready to come out.
+Firefly: There's no hurry.
+Pip: Take your time, fern!
+
+== twd_seapine
+near: seapine
+Firefly: The wind's been pushing that tree over its whole life.
+Pip: And it's still HERE!
+
+== twd_coral
+at: wild
+near: coral_tree + coral_fan
+Pip: There's coral, growing in a field.
+Firefly: I think the sea forgot it.
+Pip: It's being really brave about it.
+
+# --- What stands there ------------------------------------------------------------------------------------------------------
+
+== twd_arch
+near: rose_arch
+Pip: It's a doorway made of flowers, and there isn't a HOUSE.
+Firefly: I think somebody just wanted you to feel welcome.
+Pip: It worked!
+
+== twd_stone
+near: stone
+Pip: Who put the big stones here?
+Firefly: Nobody knows.
+Pip: They must be so cross. They'll have looked EVERYWHERE for them.
+
+== twd_stone_still
+near: stone
+Firefly: Some people say they're dancers, and they only move when nobody's looking.
+Pip: I'll shut my eyes. ...Did they do it?
+Firefly: Beautifully.
+
+== twd_dolmen
+near: dolmen
+Pip: It's a table, for somebody HUGE.
+Firefly: Let's hope they've eaten.
+
+== twd_wall
+near: wall
+Pip: What's this wall keeping out?
+Firefly: Sheep, I should think.
+Pip: There aren't any sheep.
+Firefly: Then it's working.
+
+== twd_pinwheel
+near: pinwheel
+Pip: I blew, and they ALL went round!
+Firefly: That was the wind, Pip.
+Pip: We did it together.
+
+== twd_pinwheel_why
+near: pinwheel
+Firefly: Somebody's stuck a whole lot of pinwheels in a field.
+Pip: What for?
+Firefly: I don't think it's for anything.
+Pip: That's the best REASON.
+
+== twd_jar_post
+near: jar_post
+light: dusk + night
+Firefly: Somebody walks all the way out here to light these.
+Pip: Every night?
+Firefly: Every night. For whoever's late.
+
+== twd_jar_post_day
+near: jar_post
+Pip: There's a jam jar on that stick.
+Firefly: It's so you can find the road in the dark.
+Pip: I've got YOU for that.
+Firefly: Not everybody has.
+
+== twd_pipes
+near: pipes
+Pip: That wasn't ME.
+Firefly: I know. It was the pipe.
+Pip: It was a good one, though.
+
+== twd_cog
+at: wild
+near: big_cog
+Firefly: That's come a long way from the Sluice Works.
+Pip: It wanted to see the flowers.
+
+== twd_skiff
+at: wild
+near: skiff
+Pip: There's a boat up here, and there's no water.
+Firefly: It must have got here somehow.
+Pip: I bet it WALKED.
+
+== twd_column
+at: wild
+near: column_up + column_down + column_stub
+Firefly: A pillar, all by itself in the grass.
+Pip: It's holding the sky up, just here. Well done!
+
+== twd_crates
+at: wild
+near: crates + buoy
+Firefly: Somebody's dropped all this on the way to market.
+Pip: Shall we take it to them?
+Firefly: All of it?
+Pip: ...Shall we tell them it's here?
+
+== twd_hedge
+at: wild
+near: topiary_frog + topiary_swan + topiary_twist
+Pip: Somebody came all the way out here to give that bush a haircut.
+Firefly: They couldn't help themselves.
+
+== twd_clipped
+near: clipped
+Firefly: They've even clipped the bushes by the road.
+Pip: They look like they're about to SING something.
+
+== twd_stake
+near: stake
+Pip: Who's put a stick in the mud?
+Firefly: Somebody who wanted to find this bit again.
+Pip: What's good about this bit?
+Firefly: There's a stick in it.

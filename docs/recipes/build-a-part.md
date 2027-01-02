@@ -37,6 +37,7 @@ more quests, a new set of bosses". Counts are Wickwater's on that day: a guide t
 | Bosses | none: fights are switched off (`fights` in `lines/menu.cfg`) | none yet, see step 8 |
 | Music, place sounds, voices | a track a district, and a shared pool. The Divide's song reacts to the story, and its race has its own | `music.md`, `../plans/stems.md`, `place-sounds.md`, `babble-voices.md` (a new character's voice), `sound-mix.md` (who may speak over what) |
 | Light through the day | morning to golden, then the story's own hours | `story-spine.md`, `night-look.md` |
+| Pip and Firefly chatting as they walk: about the place, what stands in it, and every story event | about 900, in bubbles | `npc-routines.md`, "Chat on the road" |
 | Small life and jokes | wildlife, weather, bins, signs, things to poke | `wildlife.md`, `rain-shower.md`, `bins.md`, `surprises.md` |
 | Map, glossary, photo captions | its own entries in each | `map.md`, `glossary.md`, `photo-and-stats.md` |
 
@@ -106,11 +107,15 @@ Everything in it, to the standard Christine would get. The order The Divide took
 4. **The lines**, and what people wear. The user reads them before they go in.
    Somebody on the main path isn't seen, and gives nothing away, before their moment in the story: their place is shut until then, and their
    talk comes out one new thing a visit (`divide-quest.md`, "Tad's talk comes with the story").
+   **Pip and Firefly's chats are part of these lines** (the user, 2027-01-02, DECISIONS): 20 to 40 about the place and its things, and one for each story event: every main
+   step and every side quest (`npc-routines.md`, "Chat on the road"). A place still without its story gets the ones about its looks, and the rest with the quest.
 5. **The people** (`town-folk.md`). Doors that don't open still answer a knock.
 6. **The minigame or race, and the quest** (`kart.md`, `divide-quest.md`).
    **Then its side quests**, which belong to the district like its houses do (see "Side quests" below).
 7. **The song**, reacting to what the quest does (`../plans/stems.md`).
 - Anything to buy for the whole part is costed from this district, with a yes before spending (`CLAUDE.md`, "Money").
+- **Before it is signed off:** `tools/districts/district.py <id>` says that Pip and Firefly chat about it and that story events set their chats off. In the playthrough, hear at
+  least one come up straight after something has happened.
 - **Gate:** the user has played it start to end and says it is ready to copy, and its polish cards are closed or put off by him.
 
 #### Ten questions for every district

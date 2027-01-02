@@ -74,6 +74,17 @@ Christine goes back to everybody, so a named villager needs more than a hello an
 - In the murk chapter only chats with `ch:wk_murk` in their `when:` are used.
 - It waits for passers-by to finish, passers-by wait for it, and any talk, race, carry, fight, minigame or interior cuts it off (`free_to_chat` in `district_3d.gd`). One that is cut before its last line comes round again, not sooner than 90 s.
 - Check: `only=road_chat`; `tools/road_chat_probe/probe.tscn` wanders for four hours in half a minute and says when they first repeat themselves (`--say` prints every word); `town.tscn` beside it takes pictures in the village.
+- **The music** (2027-01-02): `near: music` (a song is playing), `no_music` (the rest between two), `new_song` (on for under 50 s), `song_duchess` and `song_archduke` (The Divide's two). From `RoadChat._hearing`, but only Tidesend has any, in `music.txt` (the old game stays as it is). The first two take turns with the anytime chats. Never say what sort of song it is: any may be playing.
+
+### In Tidesend
+- Its chats are in `lines/tide_chat/`, and neither town ever hears the other's. `scripts/towns/tide_chat.gd` (`TideChat`, kept by `tidesend.gd`) goes with him from district to district and says where he is, what is beside him and when he is free. Not in the Swamp Wood, which has its own words.
+- `at:` is a street or a space by its name on the map, or a whole district by its id (`divide`, `strand_road`, `strand`, `quay`, `reach`, `cypress`, `sluice`, `sunken`, `market`, `wild`). A street breaks the quiet; a district takes turns with the anytime ones.
+- `near:` is a model's name without its number (`townhouse`, `net_rack`), plus `tide_low`, `tide_mid`, `tide_high`, `high`, `still`, `farted` and what he is up to. In the wild: what grows there (`GROWS` in `tide_chat.gd`), `by_<district>`, `meadow`, `moor`, `flats`. To see what stands in a place: `scratch/tide_chat/seen.tscn -- --in=<district>`.
+- `light:` is `TownDusk.LOOKS`. `when: town:<id>:<key>` is anything that town remembers or a talk heard there, and `!` in front means not yet.
+- **Story events set them off:** `story.txt`. A talk or a deed kept in the town's memory is news at once, with nothing to call. Every main step and side quest has one, ending with `+ !town:<id>:done` if it would be stale afterwards. `tools/districts/district.py <id>` fails a place with fewer than 20 chats or a story step with none; it is part of signing a place off (`build-a-part.md`).
+- A district with no people yet has chats that claim nobody is about. Add theirs when they move in.
+- Check: `only=tide_chat`, then `tools/road_chat_probe/tide.tscn -- --in=<district>` (half a minute): stands him by everything there, fails a chat that can never come up, and plays a story talk to hear them mention it. `--pics=<dir>` with `--fixed-fps 60` takes two pictures.
+- **A chat can ask for a thing that is in the kit and nowhere on the ground** (2027-01-02): the unit test passed one about a signpost that is never planted in the wild. Only the probe caught it, so run it after adding `near:` words.
 
 ## Rules
 - Pathing: straight at the spot, sidestepping blockers (fixed buildings and props) by 35 to 110 degrees, on the district's walk ground. Other villagers are ignored, so nobody blocks anybody. A watchdog puts a villager on the spot after 5 s without progress and counts it; the probe fails on any, so fix the spot, not the watchdog.

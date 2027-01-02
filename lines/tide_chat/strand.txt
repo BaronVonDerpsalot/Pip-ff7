@@ -1,0 +1,226 @@
+# Pip and Firefly in Tidesend: Spawnbury's Strand. Dealt at random. Draft wording, not canon.
+
+# --- Anywhere on it -----------------------------------------------------------------------------------------------------------
+
+== tsd_shell
+at: strand
+Pip: If you hold a shell to your ear, you can hear the sea!
+Firefly: You can hear it anyway. It's just there.
+Pip: It WORKS!
+
+== tsd_sand
+at: strand
+Pip: Who made all this sand?
+Firefly: The sea. It makes it out of rocks.
+Pip: On purpose?
+Firefly: It's never said.
+
+== tsd_castle
+at: strand
+Pip: If I built a sandcastle, could we live in it?
+Firefly: Until the tide came in.
+Pip: That's AGES!
+
+== tsd_gull
+at: strand
+Pip: A gull asked me if I was going to eat that.
+Firefly: Eat what?
+Pip: He wouldn't say.
+
+== tsd_late
+at: strand
+Firefly: Nobody's in a hurry here. I like it.
+Pip: What do they do if they're late?
+Firefly: Arrive.
+
+== tsd_ears
+at: strand
+Pip: I've got sand in my ears.
+Firefly: We've hardly been on the beach.
+Pip: I was quick.
+
+== tsd_seaside
+at: strand
+Pip: Is this the seaside, or the landside?
+Firefly: It depends who you ask.
+Pip: I'll ask a crab. They do both.
+
+== tsd_first_sea
+at: strand
+Firefly: The first time I saw the sea, I thought somebody had left it on.
+Pip: Left what on?
+Firefly: All of it.
+
+== tsd_out
+at: strand
+near: tide_low
+Pip: The sea's gone!
+Firefly: It does that. It'll be back.
+Pip: Did it leave a note?
+Firefly: There's a whole board of them. Somebody here's paid to look after it.
+
+== tsd_out_room
+at: strand
+near: tide_low
+Firefly: Look how much beach there is now.
+Pip: It was hiding it under the WATER.
+
+== tsd_in
+at: strand
+near: tide_high
+Firefly: The sea's come right up.
+Pip: It wanted to see the houses!
+
+== tsd_barge
+at: strand
+when: !town:strand:done
+Pip: Somebody's parked their boat on the beach.
+Firefly: I don't think they meant to.
+Pip: It's a very good bit of beach, though. I'd have picked that bit.
+
+== tsd_barge_gone
+when: town:strand:done
+Pip: I miss the barge.
+Firefly: It was in everybody's way.
+Pip: That's how you could tell it was THERE.
+
+# --- Its streets --------------------------------------------------------------------------------------------------------------
+
+== tsd_pier
+at: Strand Pier
+Pip: They started a bridge, and then they ran out.
+Firefly: It's a pier. It's meant to stop.
+Pip: So you walk all the way out...
+Firefly: And then you walk back.
+Pip: That's BRILLIANT.
+
+== tsd_pier_end
+at: Strand Pier
+Pip: Can you see the end of the sea?
+Firefly: No.
+Pip: Go up a bit.
+Firefly: ...Still no.
+
+== tsd_pier_gaps
+at: Strand Pier
+Pip: I can see the sea through the gaps!
+Firefly: Don't think about it.
+Pip: It can see me TOO!
+
+== tsd_prom
+at: The Promenade
+Firefly: It's a promenade. You walk along it slowly, so that people can look at you.
+Pip: What if I do it fast?
+Firefly: They'll see you less, and remember you longer.
+
+== tsd_prom_posh
+at: The Promenade
+Pip: How do you do. How do you DO. How DO you do.
+Firefly: Who are you talking to?
+Pip: I'm practising, in case somebody posh happens.
+
+== tsd_front
+at: Strand Front
+Firefly: Every window on this street is looking at the sea.
+Pip: That's why it keeps waving!
+
+== tsd_doily
+at: Doily Cut
+Pip: What's a doily?
+Firefly: It's a little lace mat. You put it under a cake.
+Pip: There's CAKE?
+Firefly: Only the mat, Pip.
+
+== tsd_lace_backs
+at: Lace Backs
+Firefly: This is round the back, where they keep the bins and the ladders.
+Pip: I like backs. Nobody's tidied up for us.
+
+== tsd_steps
+at: Tide Steps
+near: tide_high
+Pip: Where have the bottom steps gone?
+Firefly: Under the water. They'll be back.
+Pip: They must be very good at holding their breath.
+
+== tsd_karts
+at: The Duchess's kart yard + Yard Lane
+Pip: I can smell FAST.
+Firefly: That's oil.
+Pip: Fast oil.
+
+== tsd_gala
+at: Gala Pavilion + Pavilion Walk
+Pip: What's a gala?
+Firefly: It's a party where you're not allowed to sit on the floor.
+Pip: Then where do you go when you're having a NICE time?
+
+== tsd_gala_dance
+at: Gala Pavilion
+Firefly: I think it's for dancing.
+Pip: I can only do the one dance.
+Firefly: I've seen it. Mind the furniture.
+
+== tsd_cove
+at: Cove Climb
+Pip: Is a cove the same as a cave?
+Firefly: It's a cave with no lid.
+Pip: So it's a BEACH.
+Firefly: ...Yes. All right. It's a beach.
+
+== tsd_lookout_sea
+at: Lookout Climb
+Firefly: You can see every wave from up here.
+Pip: That one's mine. And that one's yours. Oh. Mine's gone.
+Firefly: Have half of mine.
+
+# --- Its houses ---------------------------------------------------------------------------------------------------------------
+
+== tsd_villa
+near: villa
+Pip: The Duchess's house is wearing lampshades TOO!
+Firefly: She's found what she likes.
+
+== tsd_lampshade
+near: lampshade
+Pip: There's a lampshade big enough for a house!
+Firefly: Don't look at me. I like the fresh air.
+
+== tsd_lampshade_lamps
+near: villa + lampshade
+Pip: If everybody's wearing the lampshades, what are the lamps wearing?
+Firefly: I try not to think about it.
+
+== tsd_hat_ears
+near: hat_shop
+Pip: If I had a tall hat, where would my ears go?
+Firefly: Out.
+Pip: OUT! That's so clever.
+
+== tsd_hat_thimble
+near: hat_shop
+Pip: Would they make a hat for you?
+Firefly: It'd be a thimble.
+Pip: You'd look so SMART in a thimble.
+
+== tsd_tearoom
+near: tearoom
+Pip: Does a tearoom have to have tea in it?
+Firefly: It's the main thing, yes.
+Pip: Then I've been in LOADS of rooms, and they were all wrong.
+
+== tsd_tearoom_finger
+near: tearoom
+Firefly: You're meant to stick your little finger out, when you drink it.
+Pip: Out of the WINDOW?
+
+== tsd_guest
+near: guesthouse
+Pip: What do people do in a guesthouse?
+Firefly: Look at the sea, and complain about the egg.
+Pip: Poor egg.
+
+== tsd_guest_home
+near: guesthouse
+Firefly: You pay, and they let you stay in somebody else's bed.
+Pip: Where's somebody else gone?

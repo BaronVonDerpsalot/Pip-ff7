@@ -1,0 +1,249 @@
+# Pip and Firefly in Tidesend: the Sunken Quarter. Dealt at random. Draft wording, not canon.
+# Looks only for now: nobody lives here yet, and the kitchen, the glass garden and the library have a story of their own coming, so nothing here
+# says anything about those three, or why the sea came.
+
+# --- Anywhere in it -----------------------------------------------------------------------------------------------------------
+
+== tsk_fish
+at: sunken
+Pip: There's fish in the AIR.
+Firefly: Shh. I don't think they've noticed.
+
+== tsk_fish_round
+at: sunken
+Pip: They all go round me! I'm a rock!
+Firefly: You're a very popular rock.
+
+== tsk_fish_speak
+at: sunken
+Pip: Blub blub. Blub.
+Firefly: What did you say to them?
+Pip: I don't know. But they've all gone to tell somebody.
+
+== tsk_breath
+at: sunken
+Pip: PHWAAAAH.
+Firefly: Were you holding your breath?
+Pip: There's FISH! I thought you had to!
+
+== tsk_light
+at: sunken
+light: day
+Pip: The ground's gone wobbly.
+Firefly: It's only light. It looks like that when it comes through water.
+Pip: But where's the water?
+Firefly: I've been wondering that myself.
+
+== tsk_lovely
+at: sunken
+Firefly: It must have been lovely here, once.
+Pip: It's lovely NOW. It's just damp.
+
+== tsk_doorstep
+at: sunken
+Firefly: There's a starfish on that doorstep.
+Pip: Ooh, have they been to the seaside?
+Firefly: I think the seaside's been to them.
+
+== tsk_weed
+at: sunken
+Pip: That seaweed's waving at us.
+Firefly: There's no wind, and there's no water.
+Pip: So it's doing it ON PURPOSE! Hello!
+
+== tsk_dry
+at: sunken
+Firefly: Everything here's been at the bottom of the sea.
+Pip: It's dried really NICELY.
+
+== tsk_marble
+at: sunken
+Pip: Everything's so white.
+Firefly: It was probably painted. The sea's washed it off.
+Pip: It didn't even ask what colour they liked.
+
+== tsk_neighbours
+at: sunken
+Pip: Who lives next door to a fish?
+Firefly: Another fish.
+Pip: That's nice. Somebody to borrow water from.
+
+== tsk_small_light
+at: sunken
+light: dusk + night
+Firefly: There's light coming out of everything.
+Pip: You fit right in!
+Firefly: ...I do, don't I?
+
+# --- Its streets -------------------------------------------------------------------------------------------------------------
+
+== tsk_sea_wall
+at: Sea Wall
+Pip: Is this wall meant to keep the sea out?
+Firefly: It was. Yes.
+Pip: It had a really good try.
+
+== tsk_long_street
+at: The Long Street
+Firefly: This was the high street, I think. All shops.
+Pip: And now it's all fish.
+Firefly: Same hours, probably.
+
+== tsk_old_square
+at: Old Square
+Pip: Can you hear that?
+Firefly: No.
+Pip: Me neither. It's REALLY quiet.
+
+== tsk_old_square_feet
+at: Old Square
+Firefly: Look how worn the stones are. Thousands of people must have walked over these.
+Pip: And now me! I'm on the LIST!
+
+== tsk_tide_steps
+at: Tide Steps
+Firefly: The steps go right down into the water.
+Pip: That's so the fish can come up.
+
+# --- What stands there -------------------------------------------------------------------------------------------------------
+
+== tsk_ribs
+near: ribs
+Pip: Somebody's left their ribs in the road.
+Firefly: It was a whale. A long time ago.
+Pip: Excuse us! We're just going through your tummy!
+
+== tsk_ribs_big
+near: ribs
+Firefly: It must have been as big as the whole street.
+Pip: And I bet somebody called him "little one".
+Firefly: ...His mum, I suppose.
+Pip: His ENORMOUS mum.
+
+== tsk_clam
+near: clam
+light: dusk + night
+Pip: There's a light on in that clam.
+Firefly: It's a pearl.
+Pip: It's a BEDSIDE lamp.
+
+== tsk_clam_shut
+near: clam
+Pip: If that shell shut, would you say "good night", or "help"?
+Firefly: I'd say both. Quite quickly.
+
+== tsk_nautilus
+near: nautilus
+Firefly: The rooms in that shell get smaller and smaller, the further in you go.
+Pip: Who lives in the very last one?
+Firefly: Somebody my size.
+
+== tsk_nautilus_dizzy
+near: nautilus
+Pip: Do you have to run round and round to get to the bathroom?
+Firefly: I'd set off early.
+
+== tsk_conch
+near: conch
+Pip: If you lived in a shell, would you hear the sea ALL the time?
+Firefly: You'd have to shout over it at dinner.
+
+== tsk_conch_moved
+near: conch
+Firefly: Whatever used to live in that shell moved out.
+Pip: Where did it go?
+Firefly: Somewhere bigger.
+Pip: BIGGER?
+
+== tsk_insula
+near: insula
+Firefly: That's leaned for a thousand years, and it's never fallen down.
+Pip: It's just having a good look at something.
+
+== tsk_stairs
+near: stairhead
+Pip: Those stairs go up, and up, and then they STOP.
+Firefly: There used to be something at the top.
+Pip: They're still going, just in case it comes back.
+
+== tsk_stairs_up
+near: stairhead
+Firefly: Don't go up those, Pip. There's nothing there.
+Pip: I like to check.
+
+== tsk_amphora
+near: amphora
+Firefly: That's a jar. It came off a ship, and now it's got a front door.
+Pip: How do they get out in the morning?
+Firefly: I expect somebody tips it.
+
+== tsk_amphora_olives
+near: amphora
+Firefly: It smells of olives.
+Pip: I'd have to live in a DIFFERENT jar.
+
+== tsk_temple
+near: temple
+Firefly: Look at all those pillars.
+Pip: It's got so many legs. Is it going to RUN?
+
+== tsk_temple_socks
+near: temple
+Firefly: People used to come here to ask for things.
+Pip: What sort of things?
+Firefly: Good weather, mostly.
+Pip: ...I don't think they were specific enough.
+
+== tsk_rotunda
+near: rotunda
+Pip: The roof's got a hole in it.
+Firefly: The light comes in that way now.
+Pip: I like it better. You can see who's up there.
+
+== tsk_aqueduct
+near: aqueduct
+Firefly: They built that to bring water to the city.
+Pip: It worked REALLY well.
+
+== tsk_column
+near: column_up + column_stub
+Firefly: I don't know what that pillar was holding up. It's gone, whatever it was.
+Pip: It's still standing there like it's important.
+Firefly: It is, a bit.
+
+== tsk_column_down
+near: column_down
+Pip: That pillar's having a lie down.
+Firefly: I think it's earned it.
+
+== tsk_colossus
+near: colossus
+Firefly: It's the bottom of a pillar. Nobody knows what stood on it.
+Pip: Somebody with ENORMOUS feet.
+
+== tsk_coral
+near: coral_tree
+Firefly: Did you just lick that coral?
+Pip: ...It's a very salty tree.
+
+== tsk_fans
+near: coral_fan
+Firefly: Those are called sea fans.
+Pip: I'm one too! I think it's GREAT.
+
+== tsk_sponges
+near: sponges
+Pip: Sponges! Where's the bath?
+Firefly: We're standing in it. Somebody's let the water out.
+
+== tsk_idol
+near: idol
+Firefly: He was facing the sea when it came in.
+Pip: He doesn't look very surprised.
+Firefly: He's had time to get his face right.
+
+== tsk_shell_lamp
+near: shell_lamp
+Pip: Who lights all the shells?
+Firefly: I don't think anybody does.
+Pip: They just do it themselves? Like YOU?

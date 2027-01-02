@@ -1,0 +1,348 @@
+# Pip and Firefly in Tidesend, any time, anywhere in it. What has happened there is in story.txt. Dealt at random, except that a follow-on
+# (`when: flag:chat_<id>`) waits until the one before it has been heard. Draft wording, not canon.
+# Never a joke at her expense, and never her name.
+
+# --- A letter to Badger ------------------------------------------------------------------------------------------------------
+
+== tan_letter_1
+Pip: Can we write to Badger?
+Firefly: I'll do the writing. What do you want to say?
+Pip: "Dear Badger. HELLO."
+
+== tan_letter_2
+when: flag:chat_tan_letter_1
+Firefly: So far we've got "Dear Badger, hello".
+Pip: Is that all? It felt like more.
+
+== tan_letter_3
+when: flag:chat_tan_letter_2
+Pip: Tell Badger there's a SEA.
+Firefly: What shall I say about it?
+Pip: That it's wet, and there's too much of it, and he'd love it.
+
+== tan_letter_4
+when: flag:chat_tan_letter_3
+Pip: Put that I'm being very good.
+Firefly: "He says he's being very good."
+Pip: Why did you put "he says"?
+
+== tan_letter_5
+when: flag:chat_tan_letter_4
+Firefly: How do you want to finish the letter?
+Pip: "Love from Pip. And love from Firefly."
+Firefly: I can put my own.
+Pip: Put both. He'll want seconds.
+
+== tan_letter_6
+when: flag:chat_tan_letter_5
+Pip: Has Badger written back yet?
+Firefly: We haven't posted it.
+Pip: Oh. He's probably just BUSY, then.
+
+# --- An animal --------------------------------------------------------------------------------------------------------------
+
+== tan_animal_1
+Pip: I'm thinking of an animal.
+Firefly: Has it got legs?
+Pip: I can't tell you. It's a SECRET.
+
+== tan_animal_2
+when: flag:chat_tan_animal_1
+Firefly: Is it a big animal?
+Pip: Is what a big animal?
+Firefly: The one you were thinking of.
+Pip: Oh! I let it go.
+
+== tan_animal_3
+when: flag:chat_tan_animal_2
+Pip: It came back!
+Firefly: What did?
+Pip: The ANIMAL! It was a goose!
+Firefly: I'd have got there in the end.
+
+# --- Another story by Pip ----------------------------------------------------------------------------------------------------
+
+== tan_crab_1
+Pip: Once upon a time there was a crab who wanted to go FORWARDS.
+Firefly: And did he?
+Pip: Give him a chance. He's only just started.
+
+== tan_crab_2
+when: flag:chat_tan_crab_1
+Firefly: How's that crab getting on?
+Pip: He turned round. So now his sideways IS forwards.
+Firefly: ...That's rather clever.
+Pip: I know. I didn't help him.
+
+== tan_crab_3
+when: flag:chat_tan_crab_2
+Pip: The crab got there!
+Firefly: Got where?
+Pip: The end!
+
+# --- Sea things, from anywhere -----------------------------------------------------------------------------------------------
+
+== tan_tide_where
+Pip: Where does the sea go, when it goes out?
+Firefly: Somewhere else has it for a bit.
+Pip: Oh, good. I hope they're enjoying it.
+
+== tan_salt
+Pip: Who put the salt in the sea?
+Firefly: Nobody's ever owned up.
+Pip: It could have been LEMONADE.
+
+== tan_waves
+Pip: How many waves are there?
+Firefly: I don't think anybody's ever counted.
+Pip: Ninetyleventy.
+Firefly: ...Well, now somebody has.
+
+== tan_fish_wet
+Pip: Do fish know they're wet?
+Firefly: Do you know you're dry?
+Pip: ...I do NOW.
+
+== tan_wave_back
+Pip: I waved at a boat.
+Firefly: Did it wave back?
+Pip: It went up and down. I think that's yes.
+
+== tan_crab_walk
+Pip: Crabs walk sideways. I tried it.
+Firefly: How was it?
+Pip: I missed where I was going.
+
+== tan_ice_sea
+Pip: If the sea was ice cream, would you swim in it?
+Firefly: I can't swim.
+Pip: You wouldn't NEED to. You'd need a spoon.
+
+== tan_skim
+Firefly: Did you skim that stone?
+Pip: Yes!
+Firefly: How many times did it bounce?
+Pip: It didn't. It went straight in to have a look.
+
+== tan_boat_legs
+Firefly: They say you get sea legs, if you live on boats.
+Pip: Do you get to keep the ones you've got?
+
+== tan_tide_late
+Firefly: The sea goes out and comes back every day, and it's never once been late.
+Pip: Does anybody tell it well done?
+
+# --- The two of them ---------------------------------------------------------------------------------------------------------
+
+== tan_brave
+Firefly: Were you ever scared? All that way?
+Pip: Yes.
+Firefly: You didn't look it.
+Pip: I was looking at you.
+
+== tan_wing
+Pip: Does your wing hurt?
+Firefly: Only when I think about it.
+Pip: Do you want to think about DUCKS?
+
+== tan_wing_wiggle
+Firefly: I can nearly fly in a straight line again.
+Pip: Wiggly's better. You see more.
+
+== tan_thank_light
+Pip: Thank you for the light.
+Firefly: It's only light.
+Pip: It's always THERE, though.
+
+== tan_dim
+Firefly: Nobody's told me to dim it all day.
+Pip: Do you want me to?
+Firefly: No.
+Pip: Good. I wasn't going to.
+
+== tan_leaf
+Pip: What do you do, when I'm resting my eyes?
+Firefly: I watch your leaf go up and down.
+Pip: Is it GOOD?
+Firefly: It's the best part of the night.
+
+== tan_ears_hear
+Pip: How do you hear me, without any ears?
+Firefly: Everybody can hear you, Pip.
+
+== tan_following
+Pip: Am I following you, or are you following me?
+Firefly: I thought you were following me.
+Pip: ...Who's been DRIVING?
+
+== tan_lead
+Pip: How do you always know which way to go?
+Firefly: I go where you go, and then I say it was this way.
+
+== tan_small
+Pip: Is it funny, being small?
+Firefly: I'm not small. Everybody else just got carried away.
+
+== tan_like_you
+Firefly: Do you know what I like about you, Pip?
+Pip: My EARS?
+Firefly: I was going to say something else. But yes. The ears.
+
+== tan_heavy
+Pip: Am I going too fast for you?
+Firefly: No.
+Pip: Am I going too slow?
+Firefly: You're going just right. Mind that puddle.
+
+== tan_favourite
+Pip: What's been your favourite bit of today?
+Firefly: The bit where nothing happened.
+Pip: I liked that bit TOO!
+
+== tan_picturesque
+Pip: What does "picturesque" mean?
+Firefly: It means you ought to stop and look at it.
+Pip: Then YOU'RE picturesque.
+Firefly: ...Keep walking.
+
+== tan_alone
+Firefly: Do you ever want a bit of peace and quiet?
+Pip: I've got you for the quiet.
+Firefly: And what am I getting?
+Pip: The REST of it!
+
+== tan_shoulder
+Firefly: I might sit on your shoulder for a bit.
+Pip: It's yours. I only look after it.
+
+# --- Pip, thinking ----------------------------------------------------------------------------------------------------------
+
+== tan_stick
+Pip: I found a really good stick!
+Firefly: Where is it?
+Pip: I put it back. Somebody else might need a good stick.
+
+== tan_thought
+Pip: I just had a thought!
+Firefly: What was it?
+Pip: I didn't catch it. It was going too fast.
+
+== tan_plan
+Firefly: What's the plan?
+Pip: We go that way.
+Firefly: And then?
+Pip: Then there'll be a NEW that way!
+
+== tan_hungry
+Firefly: When did you last eat?
+Pip: Before.
+Firefly: Before what?
+Pip: Before I got hungry.
+
+== tan_knock
+Pip: Knock knock!
+Firefly: Who's there?
+Pip: ME! I've been here the whole time!
+
+== tan_towel
+Firefly: What gets wetter, the more it dries?
+Pip: Me!
+Firefly: It's a towel.
+Pip: I've never even BEEN a towel.
+
+== tan_today
+Pip: Is it still today?
+Firefly: It's always today.
+Pip: That's LUCKY.
+
+== tan_sorry
+Pip: Sorry in advance.
+Firefly: What for?
+Pip: I don't know yet.
+
+== tan_soup
+Pip: Why do people put vegetables in soup?
+Firefly: That's mostly what soup is.
+Pip: Somebody should've stopped them.
+
+== tan_hum
+Firefly: What's that you're humming?
+Pip: I don't know. It was already in there.
+
+== tan_left
+Pip: I've been leading with my left foot all day.
+Firefly: How's the right one taking it?
+Pip: It's right behind me.
+
+== tan_map
+Firefly: I'm keeping a map of all this in my head.
+Pip: Is there ROOM in there?
+Firefly: It's a small map.
+
+== tan_elbow
+Pip: I've just remembered I've got elbows!
+Firefly: Had you forgotten?
+Pip: They're so QUIET.
+
+== tan_nap_cloud
+Pip: If I ate a cloud, would it rain in my tummy?
+Firefly: I think you'd just feel a bit misty.
+Pip: I feel like that NOW!
+
+# --- Her, and the ones at home -----------------------------------------------------------------------------------------------
+
+== tan_her_sea
+home
+Pip: Do you think she's ever seen the sea?
+Firefly: She might be looking at it now.
+Pip: Then we're looking at the same thing!
+Firefly: ...Yes. You are.
+
+== tan_her_best
+home
+Pip: When I find her, I'm going to show her the best bit.
+Firefly: Which bit's that?
+Pip: I'm keeping a list. It's nearly all of it.
+
+== tan_her_hello
+home
+Firefly: You've gone quiet.
+Pip: I'm working out what to say to her.
+Firefly: What have you got so far?
+Pip: "Hello."
+Firefly: That's a good start.
+
+== tan_mole_sea
+home
+Pip: I want to tell Old Mole about the sea.
+Firefly: How would you even start?
+Pip: Slowly. So he gets all of it.
+
+== tan_mole_salt
+home
+Firefly: Old Mole would make a lolly out of the sea.
+Pip: It'd be a SALTY one.
+Firefly: You'd still eat it.
+Pip: I'd be very brave about it.
+
+== tan_snail_home
+home
+Firefly: If Snail had set off when we did, he'd be about at the first gate by now.
+Pip: And he'd be having a LOVELY time.
+
+== tan_owl_sea
+home
+Pip: What would Owl say about the sea?
+Firefly: That she'd told us so.
+Pip: She never said it was this LOUD!
+
+== tan_badger_boat
+home
+Firefly: Badger would be good on a boat.
+Pip: He'd carry it.
+
+== tan_home_all
+home
+Pip: We should bring everybody here. ALL of them.
+Firefly: Where would they stay?
+Pip: Here!

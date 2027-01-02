@@ -14,6 +14,7 @@ TOWNS, REVIEW = "scripts/towns/tidesend.gd", "scripts/review/review_list.gd"
 PANES, PANES_TEST = "tools/plank_kit/panes.py", "tests/test_window_rooms.gd"
 LINES_CHECK, FACES = "tools/lines_check/divide.gd", "tools/portraits/divide_folk.gd"
 VOICES, PRESETS = "tools/voice/pack_voices.py", "assets/voice/presets.json"
+CHAT, CHATS_LEAST = "lines/tide_chat", 20                            # Pip and Firefly as they walk, and how many a place wants of its own
 MUSIC, QUESTS, DAYS = "assets/music/screen_music.json", "lines/quests.txt", "lines/days.txt"
 SPOTS = {"market": "floating_market", "divide": "divide_town"}       # what the review list calls them
 KITS = {"divide": "tidesend"}                                        # whose houses are in another folder
@@ -113,6 +114,7 @@ class District:
             self.songs(os.path.basename(scene).removesuffix(".tscn"))
         self.say("a quest in the log", re.search(rf"^town: {d}$", read(QUESTS), re.M) is not None, f"write its quests in {QUESTS}, with `town: {d}`")
         self.logic()
+        self.chats()
         self.review()
         index = read("docs/recipes/INDEX.md")
         recipe = f"{d}.md" if there(f"docs/recipes/{d}.md") else f"{d}-quest.md"
@@ -124,6 +126,30 @@ class District:
         if self.id != "divide":                                      # Day 1 has its own code
             self.say("its day ends, and Tad knows", re.search(rf"^== day {self.id}$", read(DAYS), re.M) is not None, f"`== day {self.id}` in {DAYS}, and a talk for Tad's door in lines/tad.txt")
         self.say("the wandering test player can play it", there(quest) and "func acts()" in read(quest) and "func act(" in read(quest), f"acts() and act() in {quest} (TownQuest)")
+
+    def chats(self):
+        """Pip and Firefly have something to say about the place, and about every story event in it (docs/recipes/npc-routines.md, "Chat on the road")."""
+        d = self.id
+        own = f"{CHAT}/{d}.txt"
+        have = len(re.findall(r"^== ", read(own), re.M)) if there(own) else 0
+        self.say("Pip and Firefly chat about it", have >= CHATS_LEAST, f"{have} chats in {own}, and a place wants {CHATS_LEAST} or more")
+        asked = set()
+        for f in os.listdir(os.path.join(ROOT, CHAT)):
+            for when in re.findall(r"^when: (.*)$", read(f"{CHAT}/{f}"), re.M):
+                for c in when.split(" + "):                          # "!" is until when, not since when
+                    if c.startswith(f"town:{d}:"):
+                        asked.update(c.split(":")[2].split("/"))
+        quiet = []
+        for quest in re.split(r"^== ", read(QUESTS), flags=re.M)[1:]:
+            if not re.search(rf"^town: {d}$", quest, re.M):
+                continue
+            steps = [(m[1], set(re.findall(rf"town:{d}:([a-z_0-9]+)", m[2])) | set(re.findall(r"\+([a-z_0-9]+)", m[2]))) for m in re.finditer(r"^step (\w+) \| ([^|]+)", quest, re.M)]
+            name = quest.split("\n")[0].strip()
+            if re.search(r"^kind: main$", quest, re.M):
+                quiet += [f"{name}, {step}" for step, keys in steps if not keys & asked]
+            elif not any(keys & asked for _, keys in steps):
+                quiet.append(name)
+        self.say("story events set their chats off", not quiet, f"no chat in {CHAT}/story.txt for: {'; '.join(quiet)}")
 
     def houses(self):
         kit = KITS.get(self.id, self.id)

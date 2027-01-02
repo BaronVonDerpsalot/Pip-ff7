@@ -1,0 +1,266 @@
+# Pip and Firefly in Tidesend: the Sluice Works. Dealt at random. Draft wording, not canon.
+# Looks only for now: nobody lives here yet, so nothing here says that anybody is about.
+
+# --- Anywhere in it -----------------------------------------------------------------------------------------------------------
+
+== tsl_weir
+at: sluice
+Pip: What's that whooshing?
+Firefly: That's the weir.
+Pip: Where?
+Firefly: Yes.
+
+== tsl_gauge
+at: sluice
+Pip: That needle's pointing at the red bit.
+Firefly: Is that good?
+Pip: Red's the BEST colour.
+Firefly: ...Let's walk a bit faster.
+
+== tsl_valve
+at: sluice
+Pip: If I just turn this...
+Firefly: No.
+Pip: But it's ROUND.
+
+== tsl_clank
+at: sluice
+Firefly: You've started walking in time to it.
+Pip: Clank. Hiss. Clank. Glug. ...I like the glug.
+
+== tsl_mouldworks
+at: sluice
+Firefly: Hot metal. It smells a bit like the Mouldworks.
+Pip: Do you want to go?
+Firefly: No. It's all right. Nobody here's locked the door.
+
+== tsl_copper
+at: sluice
+Pip: I can see myself in the copper!
+Firefly: How do you look?
+Pip: Mostly nose.
+
+== tsl_rainbow
+at: sluice
+light: day
+Firefly: There's a rainbow, where the water comes over the weir.
+Pip: Who left it there?
+
+== tsl_what_for
+at: sluice
+Pip: What's all this FOR?
+Firefly: It tells the water where to go.
+Pip: Does the water listen?
+Firefly: I think they've got an understanding.
+
+== tsl_warm
+at: sluice
+Pip: Even the floor's warm!
+Firefly: There's pipes under it.
+Pip: I might just lie down for a bit. For SCIENCE.
+
+== tsl_rainbow_steal
+at: sluice
+Firefly: Don't touch anything that's hissing.
+Pip: What if it hisses first?
+
+# --- Its roads ---------------------------------------------------------------------------------------------------------------
+
+== tsl_catwalk
+at: Top catwalk + Low catwalk
+Firefly: It's called a catwalk.
+Pip: Miaow.
+Firefly: You don't have to do that.
+Pip: ...Miaow.
+
+== tsl_catwalk_holes
+at: Top catwalk + Low catwalk
+Pip: I can see through the floor!
+Firefly: It's so the rain doesn't stay.
+Pip: And so you can say hello to people's heads.
+
+== tsl_runway
+at: The runway
+Pip: It's a big wide road, and it just STOPS.
+Firefly: It's a runway. You're meant to go up.
+Pip: Where's the up bit?
+Firefly: I think you bring that yourself.
+
+== tsl_locks
+at: The locks' floor
+Pip: We're at the bottom of the water.
+Firefly: There isn't any water.
+Pip: I know. I'm being careful, in case it remembers.
+
+== tsl_tow
+at: East Tow + West Tow
+Firefly: It's a towpath. Somebody used to walk along here, pulling the boats.
+Pip: All day?
+Firefly: All day.
+Pip: I hope the boats said thank you.
+
+== tsl_yard
+at: Sluice Yard
+Firefly: Everything in this yard's busy doing something.
+Pip: What are WE doing?
+Firefly: Walking through it.
+Pip: We're doing it really well.
+
+== tsl_chain
+at: Chain Gallery
+Pip: Those are the biggest chains I've ever seen.
+Firefly: They're for lifting gates.
+Pip: Oh, good. They're HELPING chains.
+
+== tsl_outflow
+at: Outflow Causeway
+Firefly: This is where it all comes out.
+Pip: All what?
+Firefly: I've decided not to wonder.
+
+# --- Its houses and machines -------------------------------------------------------------------------------------------------
+
+== tsl_wheel
+near: water_wheel + wheel_house
+Pip: The water's turning the wheel.
+Firefly: Yes.
+Pip: And what's turning the water?
+Firefly: ...The moon, I think. It gets complicated.
+
+== tsl_wheel_go
+near: water_wheel + wheel_house
+Pip: Can I have a go on it?
+Firefly: You'd go over the top, and then under the water.
+Pip: And then over the top AGAIN!
+
+== tsl_bucket
+near: bucket
+Pip: The buckets are going for a ride!
+Firefly: It saves carrying them.
+Pip: Can I be a bucket?
+
+== tsl_bucket_flowers
+near: bucket
+Firefly: Somebody's planted flowers in one of those buckets.
+Pip: It must be that one's day off.
+
+== tsl_organ
+near: organ
+Pip: That pipe burped!
+Firefly: It's letting off steam.
+Pip: That's what I'M going to call it.
+
+== tsl_organ_colours
+near: organ
+Pip: It does them in COLOURS.
+Firefly: Don't get competitive, Pip.
+
+== tsl_organ_tune
+near: organ
+Pip: Is it playing a tune?
+Firefly: It's just pressure.
+Pip: So's mine, and you said mine was a tune.
+Firefly: I said it was a noise.
+
+== tsl_kiln
+near: kiln
+Firefly: That house used to be an oven. For baking bricks.
+Pip: What did they do with the crusts?
+
+== tsl_kiln_bottle
+near: kiln
+Pip: It's shaped like a bottle.
+Firefly: So the smoke goes up and out.
+Pip: I'd be forever checking if somebody was going to put the cork in.
+
+== tsl_boiler
+near: boiler
+Firefly: Somebody's put a front door in an old boiler.
+Pip: Do they come out when they're done?
+
+== tsl_gasholder
+near: gasholder
+Pip: What do they keep in the big round one?
+Firefly: It was for gas. They used to store it.
+Pip: You can STORE it?
+
+== tsl_gasholder_why
+near: gasholder
+Firefly: They used to save up the gas in there, and light the lamps with it.
+Pip: I've been WASTING mine!
+
+== tsl_tank
+near: tank_tower
+Firefly: That was a water tank. Now somebody lives in it.
+Pip: I hope they let the water out first.
+
+== tsl_tank_legs
+near: tank_tower
+Pip: Why's it on such long legs?
+Firefly: For the view.
+Pip: I'd be up and down all day, telling people about it.
+
+== tsl_sawtooth
+near: sawtooth
+Pip: That roof's got teeth.
+Firefly: They're to let the light in.
+Pip: So are mine!
+
+== tsl_stepped
+near: stepped
+Pip: There's stairs on the roof, and they don't go anywhere.
+Firefly: They're just for show.
+Pip: Somebody should tell the stairs. Gently.
+
+== tsl_stepped_pipes
+near: stepped
+Firefly: They've put all the pipes on the outside of the house.
+Pip: So you can see it having its dinner!
+
+== tsl_gas_lamp
+near: gas_lamp
+light: dusk + night
+Pip: The lamps are hissing.
+Firefly: It's the gas.
+Pip: Are they cross with you?
+Firefly: I think they're jealous. I can go for walks.
+
+== tsl_cog
+near: big_cog
+Pip: That's the biggest biscuit I've EVER seen.
+Firefly: It's a cog.
+Pip: I thought it had gone a bit hard.
+
+== tsl_winch_hall
+near: winch_hall
+Firefly: That whole enormous building's for one winch.
+Pip: It must feel SO important.
+
+== tsl_lodge
+near: lodge
+Firefly: The Keeper's Lodge. Somebody in there looks after all of this.
+Pip: Who looks after THEM?
+
+== tsl_clog
+near: clog
+Firefly: It's the Main Sluice. Everybody calls it the Clog.
+Pip: Why?
+Firefly: It's blocked.
+Pip: Has it tried SOUP?
+
+== tsl_clog_doors
+near: clog
+Firefly: Everything anybody's ever put down a drain is behind those doors.
+Pip: ...Do you think my spoon's in there?
+
+== tsl_pipe_arch
+near: pipe_arch
+Pip: Something's gurgling, over our heads.
+Firefly: It's only the pipes.
+Pip: It's telling everybody what it had for lunch.
+
+== tsl_pylon
+near: pylon
+Pip: What's holding the rope up?
+Firefly: That is.
+Pip: It's doing it with its arms OUT. That's the hard way.

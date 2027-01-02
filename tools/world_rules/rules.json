@@ -1,6 +1,6 @@
 {
 	"about": "What tools/world_rules/check.py goes by. docs/recipes/world-rules.md. A line goes in `allowed` only with a reason, and `asked` only until the user has answered.",
-	"tidesend": ["divide", "strand", "quay", "tad", "posy", "cave", "wood", "town_work"],
+	"tidesend": ["divide", "strand", "quay", "tad", "posy", "cave", "wood", "town_work", "chat"],
 	"allowed": {
 		"divide/dv_oakes_2": "four thousand is Pip's boast about his age, and stays",
 		"tad/dv_tad_rested": "Tad asks how he slept, and Pip puts him right",

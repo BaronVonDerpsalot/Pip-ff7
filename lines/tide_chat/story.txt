@@ -1,0 +1,302 @@
+# Pip and Firefly in Tidesend: what has just happened there. A chat here comes up within seconds of its `when:` coming true, ahead of anything about where
+# they are, for four minutes; after that it is an ordinary one (docs/recipes/npc-routines.md, "News"). One that would be wrong later on says until when, with "!".
+# `town:<town>:<key>`: what that town remembers (KEPT in its _quest.gd), or any talk Pip has heard there. Every main step and every side quest has one.
+# Draft wording, not canon.
+
+# --- The Divide and Tad -----------------------------------------------------------------------------------------------------
+
+== tev_sides
+when: town:divide:dv_arrive_quarrel + !town:divide:done
+Pip: Why did they want to know whose side I'm on?
+Firefly: So they can stop counting.
+Pip: I still think we should've picked the DUCK.
+
+== tev_tolliver
+when: town:divide:dv_tolliver_gate + !town:divide:drained
+Firefly: You told him we weren't for anybody, and he had to sit down.
+Pip: Was it a nice sit down?
+Firefly: I think it was the best one he's had all year.
+
+== tev_handles
+when: town:divide:dv_winch_empty + !town:divide:drained
+Pip: If I was a handle, where would I hide?
+Firefly: Somewhere you'd never think of looking.
+Pip: Then I've already thought of it!
+
+== tev_first_handle
+when: town:divide:has_drain/has_flood + !town:divide:drained + !town:divide:done
+Pip: We've got a HANDLE!
+Firefly: We should put it on its lever.
+Pip: In a minute. It's enjoying the walk.
+
+== tev_dilly
+when: town:divide:owned_up + !town:divide:has_hold + !town:divide:done
+Pip: Dilly isn't bad. She was just worried about Susan.
+Firefly: It's mostly that, with people.
+
+== tev_drained
+when: town:divide:drained + !town:divide:flooded + !town:divide:done
+Pip: I pulled the plug out of a whole HARBOUR.
+Firefly: And nobody's told you off.
+Pip: It was a really good plug.
+
+== tev_handle_found
+when: town:divide:has_hold + !town:divide:flooded + !town:divide:done
+Firefly: That's the last of the handles.
+Pip: I'm going to miss looking for them.
+
+== tev_flooded
+when: town:divide:flooded + !town:divide:done
+Firefly: All the boats that were lying down have got up again.
+Pip: They look so RESTED.
+
+== tev_held
+when: town:divide:held + !town:divide:done
+Firefly: There's something purple stuck in the gate's hinges.
+Pip: I get that with toffee.
+
+== tev_wobble
+when: town:divide:dv_gate_wobble + !town:divide:done
+Pip: That was my best one, and it only wobbled.
+Firefly: It was your best one so far.
+
+== tev_soup
+when: town:divide:dv_tolliver_soup + !town:divide:done
+Firefly: That was the last soup they ever made together.
+Pip: I know. I can feel them getting on.
+
+== tan_tad_boat
+when: town:divide:dv_tad_bed
+Pip: We live in a BOAT. And it's upside down.
+Firefly: I know. I live there too.
+Pip: I just like saying it.
+
+== tan_tad_old
+when: town:divide:dv_tad_bed
+Firefly: Tad calls you Young Master Pip. You're four thousand years old.
+Pip: I know. I didn't want to embarrass him.
+
+== tan_tad_bring
+when: town:divide:dv_tad_bed
+Pip: Shall we take something home for Tad?
+Firefly: Like what?
+Pip: US!
+
+== tan_tad_miss
+when: town:divide:dv_tad_bed
+Pip: Tad calls you "Miss Firefly".
+Firefly: I know. I've been flying a bit straighter.
+
+== tan_gate_bridge
+when: town:divide:done
+Pip: They turned the gate into a BRIDGE!
+Firefly: It fell over. Then everybody agreed to call it a bridge.
+Pip: That's the best kind of falling over.
+
+== tan_gate_cousins
+when: town:divide:done
+Pip: Will the cousins stay friends, do you think?
+Firefly: They'll be arguing again by teatime.
+Pip: But on the same SIDE!
+
+== tan_posy_cart
+when: town:divide:posy_out
+Pip: Posy's cart went UP!
+Firefly: You got underneath it and farted.
+Pip: I think that's how all carts work.
+
+== tan_moles
+when: town:divide:cave_view
+Firefly: He kept his ear to that wall the whole time she was gone.
+Pip: I'd listen to a wall for you.
+Firefly: ...Same.
+
+== tan_race
+when: town:kart:races
+Pip: I was going so FAST. I nearly caught up with myself.
+Firefly: I had my eyes shut.
+
+== tev_sign
+when: town:divide:sign_said
+Pip: I helped with a SIGN!
+Firefly: It might be the only true one in town.
+Pip: What does it say again?
+
+== tev_sopwells
+when: town:divide:dv_sopwells + !town:divide:done
+Firefly: There's a line down the middle of their house, and she still passes him his tea.
+Pip: It was only a THIN line.
+
+== tev_tea_friends
+when: town:divide:dv_friends + !town:divide:done
+Pip: Why did they say they'd never met?
+Firefly: I think they've got something nice, and they don't want to be made to pick.
+Pip: We won't tell ANYBODY.
+
+== tev_cafe
+when: town:divide:dv_odile
+Pip: I relaxed as hard as I COULD.
+Firefly: I know. I saw your face.
+
+== tev_humble
+when: town:divide:dv_anand
+Firefly: So he's the humblest person on that whole bank.
+Pip: He must be! He SAID so!
+
+== tev_socks
+when: town:divide:washed + town:divide:dv_nettle_won
+Firefly: One of those socks is green, and one of them's enormous.
+Pip: They only met today, and they're already a pair.
+
+== tev_tapping
+when: town:divide:cave_wilf + !town:divide:cave_found
+Firefly: She keeps on tapping, so he knows that she's there.
+Pip: I'll do it as well. Tap tap. That's US.
+
+== tev_moles_found
+when: town:divide:cave_found + !town:divide:cave_view
+Pip: They both went the wrong way, so that they'd be in the right place.
+Firefly: That's what comes of knowing somebody really well.
+
+# --- The Swamp Wood, once he is out of it ----------------------------------------------------------------------------------
+
+== tev_wood
+when: flag:wood_free
+Firefly: That whole jar was full of other people's lights.
+Pip: And now they've all gone HOME.
+
+== tev_wood_dark
+when: flag:wood_free
+Pip: Were you scared in there?
+Firefly: Yes. Were you?
+Pip: Only when you went out of sight.
+
+# --- Spawnbury's Strand -----------------------------------------------------------------------------------------------------
+
+== tev_nobodys
+when: town:strand:st_duchess + !town:strand:signed + !town:strand:done
+Firefly: It isn't hers, and it isn't his. Nobody'll say whose it is.
+Pip: Poor boat. I'll say it's mine, if it gets lonely.
+
+== tev_form
+when: town:strand:st_pennick_form + !town:strand:signed + !town:strand:done
+Pip: Why does a boat need a form?
+Firefly: So that if it all goes wrong, it was the form.
+
+== tev_piece
+when: town:strand:has_the/has_pair/has_us + !town:strand:st_pieces_done + !town:strand:signed
+Pip: I found a bit of a NAME!
+Firefly: There's more of it out there somewhere.
+Pip: I hope the other bits aren't worried.
+
+== tev_signed
+when: town:strand:signed + !town:strand:done
+Firefly: She knew whose boat it was the whole time.
+Pip: Why didn't she SAY?
+Firefly: I think she was hoping somebody else would say it first.
+
+== tev_anchor
+when: town:strand:st_larkin_anchor + !town:strand:done
+Firefly: They each thought that the other one was seeing to the anchor.
+Pip: Is that why it's stuck?
+Firefly: It's why most things are.
+
+== tev_bargehand
+when: town:strand:st_bargehand
+Pip: I'm a BARGEHAND.
+Firefly: He said it was only a small box.
+Pip: I can sit down in a small box!
+
+== tev_mossop
+when: town:strand:found_mossop
+Firefly: He's been buried in that beach since Thursday.
+Pip: And he only got cold on his NECK!
+
+== tev_burridge
+when: town:strand:st_burridge
+Firefly: Two chairs, and she didn't know why she'd got two.
+Pip: I know why. One was mine.
+
+== tev_burridge_stamp
+when: town:strand:st_burridge_after
+Pip: I said I'd go and stamp for Mrs Burridge.
+Firefly: On Tuesdays.
+Pip: What's today?
+Firefly: I'd just go, Pip.
+
+== tev_bix
+when: town:strand:st_bix_lamp
+Pip: Bix budged up, so there was room for you.
+Firefly: He did, didn't he?
+Pip: In a LAMP!
+
+== tev_hat
+when: town:strand:tuffet_sold
+Firefly: She said to bring it back, if the sea asks for it.
+Pip: I hope it says please.
+
+# --- Bell Tower Quay --------------------------------------------------------------------------------------------------------
+
+== tev_crooked
+when: town:quay:qy_plumb + !town:quay:done
+Pip: He said I was standing crooked.
+Firefly: You weren't.
+Pip: I've straightened up anyway. He looked so worried.
+
+== tev_knee
+when: town:quay:qy_peel + !town:quay:rung
+Pip: Poor Mr Peel, and his knee.
+Firefly: I don't think it's his knee, Pip.
+Pip: Is it the OTHER one?
+
+== tev_hesper
+when: town:quay:qy_hesper + !town:quay:done
+Pip: There was a lady in the BELL.
+Firefly: I don't think she was expecting you, either.
+Pip: Next time, I'll knock LESS.
+
+== tev_first_house
+when: town:quay:qy_house_1 + !town:quay:all_freed + !town:quay:done
+Firefly: Somebody looked out, when that house stood up.
+Pip: Did they wave?
+Firefly: No. They looked for quite a long time, though.
+
+== tev_all_ran
+when: town:quay:all_freed + !town:quay:done
+Pip: They all ran off the same way!
+Firefly: Yes. And now we've got to go that way as well.
+
+== tev_hooray
+when: town:quay:qy_nobody
+Pip: They all said hooray.
+Firefly: Very, very quietly.
+Pip: I still heard it. I heard ALL of it.
+
+== tev_nobody
+when: town:quay:paid
+Firefly: "Found this. Must be yours. Nobody."
+Pip: Nobody's so KIND.
+
+== tev_holy
+when: town:quay:qy_frogs
+Pip: Why did they all lie down when I said it was me?
+Firefly: I think they've decided that you're holy.
+Pip: It was only a BURP.
+
+== tev_kettle
+when: town:quay:kettle + !town:quay:gloves
+Pip: This kettle's pinching me.
+Firefly: There's a crab in it.
+Pip: Then I'll carry it more quietly.
+
+== tev_gloves
+when: town:quay:gloves
+Firefly: Those gloves are nearly as big as you are.
+Pip: That's so I can hold MORE.
+
+== tev_ledge
+when: town:quay:qy_ledge
+Firefly: That was a good sit, up there.
+Pip: Let's do it again, when we're old.
+Firefly: Pip. You're four thousand.
+Pip: When we're OLDER, then.

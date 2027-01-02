@@ -1,0 +1,290 @@
+# Pip and Firefly in Tidesend: the Floating Market. Dealt at random. Draft wording, not canon.
+# Looks only for now: nobody sells anything here yet, so nothing here says that anybody is about.
+
+# --- Anywhere in it -----------------------------------------------------------------------------------------------------------
+
+== tmk_buy
+at: market
+Firefly: If you could have anything here, what would you get?
+Pip: Something for you.
+Firefly: ...And after that?
+Pip: ICE CREAM.
+
+== tmk_ice_boat
+at: market
+Pip: There's a boat that's a pie, and a boat that's a cheese. Is there one that's an ice cream?
+Firefly: We haven't seen it yet.
+Pip: You said YET!
+
+== tmk_ahoy
+at: market
+Firefly: You don't have to say "ahoy" to every boat.
+Pip: I've missed out LOADS. Ahoy! Ahoy! Ahoy!
+
+== tmk_lost
+at: market
+Firefly: Remember where we came in, Pip.
+Pip: It was next to a boat.
+
+== tmk_string
+at: market
+Pip: If it's all floating, what's keeping it here?
+Firefly: String, mostly.
+Pip: I LOVE string.
+
+== tmk_wobble
+at: market
+Pip: My legs have gone all wobbly.
+Firefly: It's the boards. They're floating.
+Pip: Oh, good. I thought it was a feeling.
+
+== tmk_used_to
+at: market
+Firefly: I think every boat here used to be something else.
+Pip: What did I used to be?
+Firefly: Shorter.
+
+== tmk_mud
+at: market
+near: tide_low
+Pip: All the boats are sitting in the mud.
+Firefly: They're waiting for the tide to come back.
+Pip: They look like me after pudding.
+
+== tmk_street_floats
+at: market
+near: tide_high
+Firefly: The whole street's floating.
+Pip: If I jump, does it go DOWN?
+Firefly: Please don't find out.
+
+== tmk_lights
+at: market
+light: dusk + night
+Pip: There's lights in the water as well!
+Firefly: Those are reflections.
+Pip: They've gone for a swim.
+
+== tmk_kites
+near: flag_mast
+Pip: Who's flying all the kites?
+Firefly: Nobody. They're tied on to the boats.
+Pip: So the kites are flying the BOATS.
+
+== tmk_kites_wave
+near: flag_mast
+Firefly: They must put the flags up so people can find them.
+Pip: I find people by shouting. It's cheaper.
+
+# --- Its ways about ----------------------------------------------------------------------------------------------------------
+
+== tmk_bridge
+at: The Long Bridge
+Pip: What's all the bunting for? Is it a party?
+Firefly: I think it's just because they've got a bridge.
+Pip: I'd have a party about that.
+
+== tmk_bridge_long
+at: The Long Bridge
+Firefly: It's called the Long Bridge.
+Pip: Did they build it first, or name it first?
+
+== tmk_gang
+at: Reach Gangway + Strand Gangway
+Firefly: It's a gangway.
+Pip: Which gang?
+Firefly: It's only for walking on.
+Pip: Can WE be the gang?
+
+== tmk_pontoon
+at: Pontoon Walk + Quay Pontoons
+Firefly: Walk in the middle, and it won't tip.
+Pip: What if we both walk on the same side?
+Firefly: I'm flying, Pip.
+Pip: Then it's all up to ME.
+
+== tmk_shore
+at: Shore Row
+Firefly: This bit's on proper ground.
+Pip: It feels like it's moving.
+Firefly: That's you now.
+
+# --- Its boats ---------------------------------------------------------------------------------------------------------------
+
+== tmk_teapot
+near: teapot
+Pip: That boat's a TEAPOT!
+Firefly: If it springs a leak, they can say it's pouring.
+
+== tmk_teapot_stir
+near: teapot
+Pip: I wonder if it goes round if you stir it.
+Firefly: You'd need a big spoon.
+Pip: I KNOW about big spoons.
+
+== tmk_teacup
+near: teacup
+Firefly: A boat that's a teacup. Don't say it.
+Pip: I was only going to say "where's the biscuit?"
+
+== tmk_teacup_bath
+near: teacup
+Pip: You could have that one as a bath!
+Firefly: I could have it as a lake.
+
+== tmk_boot
+near: boot
+Pip: It's a boot! Where's the other one?
+Firefly: Somewhere out there, somebody enormous has got one wet foot.
+
+== tmk_boot_lace
+near: boot
+Pip: Do they have to lace it up every morning?
+Firefly: Only to go out.
+
+== tmk_carp
+near: carp
+Firefly: It's a boat that looks like a fish.
+Pip: Do the other fish think it's the KING?
+
+== tmk_carp_mouth
+near: carp
+Pip: You go in through its MOUTH.
+Firefly: It's a shop, Pip.
+Pip: That's how it gets you.
+
+== tmk_galleon
+near: galleon
+Firefly: That's a tiny little warship.
+Pip: For tiny little wars?
+Firefly: I think it's given up on those.
+Pip: GOOD.
+
+== tmk_junk
+near: junk
+Pip: It opened its sails when I walked past!
+Firefly: Like a fan.
+Pip: I've got a FAN!
+
+== tmk_junk_again
+near: junk
+Firefly: Walk past it again. See if it does it twice.
+Pip: I don't want to wear it out.
+
+== tmk_snail
+near: snail
+Firefly: They've made a boat out of a snail shell.
+Pip: It'll get there.
+
+== tmk_snail_rush
+near: snail
+Pip: What do they deliver?
+Firefly: Nothing urgent, I should think.
+
+== tmk_top_hat
+near: tophat
+Pip: It's a hat you can LIVE in.
+Firefly: They must dread a windy day.
+
+== tmk_top_hat_rabbit
+near: tophat
+Pip: What's in the hat?
+Firefly: A shop.
+Pip: I was hoping for a rabbit, but a shop's bigger.
+
+== tmk_pumpkin
+near: pumpkin
+Pip: What happens when it goes off?
+Firefly: I don't think it's a real pumpkin.
+Pip: Then it's lasted REALLY well.
+
+== tmk_cheese
+near: cheese
+Pip: I don't trust that one.
+Firefly: It's only a boat.
+Pip: It's a CHEESE boat.
+
+== tmk_cheese_holes
+near: cheese
+Firefly: It's full of holes, and it still floats.
+Pip: I don't think anything could sink a cheese. I've tried.
+
+== tmk_pie
+near: pie
+Pip: That's a savoury pie.
+Firefly: It's a boat, Pip.
+Pip: It's a savoury BOAT.
+
+== tmk_pie_inside
+near: pie
+Pip: What's in the pie?
+Firefly: A shop. And whoever keeps it.
+Pip: That's the worst filling I've ever heard of.
+
+== tmk_paddler
+near: paddler
+Firefly: It's got a great big wheel to push it along, and it's tied to a post.
+Pip: It must be so STRONG. That's a very strong post.
+
+== tmk_gramophone
+near: gramophone
+Pip: What's the enormous ear for?
+Firefly: It's a horn. The music comes out of it.
+Pip: So if I shout in it, does the music go back IN?
+
+== tmk_luggage
+near: luggage
+Pip: They live in a pile of SUITCASES!
+Firefly: I think they came for the weekend, and never unpacked.
+
+== tmk_luggage_pack
+near: luggage
+Firefly: If you had a suitcase, what would you put in it?
+Pip: You. And the lid open.
+
+== tmk_stern
+at: market
+near: stern
+Firefly: That's the back end of a ship, and somebody's living in it.
+Pip: The back end's the best end. Ask anybody.
+
+== tmk_barrels
+near: barrels
+Pip: They live in barrels!
+Firefly: It must be snug. Everything would roll into the middle.
+Pip: EVERYBODY would roll into the middle. That's why I'd do it.
+
+== tmk_heap
+near: heap
+Firefly: That house is just boats, piled on top of boats.
+Pip: If there's a flood, do they all get one each?
+
+== tmk_pavilion
+near: pavilion
+Firefly: It's a tent, with a chandelier in it.
+Pip: That's how I'd camp.
+
+== tmk_lantern_boat
+near: lantern_boat
+Pip: It's a tree, made of lanterns, growing on a boat.
+Firefly: I haven't got anything to add to that.
+
+== tmk_lantern_boat_look
+near: lantern_boat
+light: dusk + night
+Firefly: Can we just look at it, for a minute?
+Pip: We can look at it for ALL the minutes.
+
+== tmk_lantern_pole
+near: lantern_pole
+light: dusk + night
+Firefly: They've hung a light on every pole, all the way along.
+Pip: You could stop and say hello to each one.
+Firefly: We'd be here till morning.
+Pip: I'm not busy.
+
+== tmk_crates
+near: crates
+Pip: Is there ice cream in any of those?
+Firefly: You always ask that.
+Pip: One day you'll say yes!

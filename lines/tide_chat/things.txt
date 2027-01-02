@@ -1,0 +1,252 @@
+# Pip and Firefly in Tidesend: things that stand about in more than one place. `near:` is the name of the model (docs/recipes/npc-routines.md).
+# Dealt at random. Draft wording, not canon.
+
+== tth_net_holes
+near: net_rack
+Pip: They've hung all their holes out to dry.
+Firefly: That's a net.
+Pip: It's MOSTLY holes.
+
+== tth_net_fish
+near: net_rack
+Firefly: That's how they catch the fish.
+Pip: But the fish can see through it.
+Firefly: I don't think anybody's told the fish.
+
+== tth_crab_door
+near: crab_pot
+Pip: It's a little house with a front door and no windows.
+Firefly: It's for catching crabs.
+Pip: ...I'm going to leave the door open.
+
+== tth_flower_boat
+near: flower_boat
+Pip: That boat's full of flowers!
+Firefly: It had a hole in it, I expect. So they gave it something else to do.
+Pip: That's what I want, when I've got a hole in me.
+
+== tth_flower_boat_sail
+near: flower_boat
+Firefly: It's a boat that isn't going anywhere.
+Pip: The flowers don't know that. Look at them. They're so EXCITED.
+
+== tth_sign_honest
+near: signpost
+Pip: What does the sign say?
+Firefly: It says everything's a bit further than you'd like.
+Pip: That's a very honest post.
+
+== tth_sign_arms
+near: signpost
+Pip: He's been pointing all day. His arms must ache.
+Firefly: It's a signpost, Pip.
+Pip: We've seen it, thank you! You can put them down!
+
+== tth_bench_hand
+near: bench
+Firefly: There's a bench, if your legs want one.
+Pip: My legs said no. But my bottom put its hand up.
+
+== tth_bench_room
+near: bench
+Pip: If I sit in the middle, there's room for somebody on both sides.
+Firefly: And if nobody comes?
+Pip: Then I've kept it warm for them.
+
+== tth_bench_sea
+near: bench
+Firefly: Somebody put a bench here just so people could stop.
+Pip: That's the nicest thing you can do with wood.
+
+== tth_barrel_fish
+near: barrel
+Pip: What's in the barrel?
+Firefly: It could be anything.
+Pip: ...It smells like it could be fish.
+
+== tth_barrel_round
+near: barrel
+Pip: Why are barrels round?
+Firefly: So you can roll them.
+Pip: I'm round, and nobody ever rolls ME.
+
+== tth_crate_nose
+near: crate
+Firefly: That crate isn't ours, Pip.
+Pip: I'm only looking with my nose.
+
+== tth_crate_up
+near: crate
+Firefly: It says "This way up".
+Pip: Is it?
+Firefly: No.
+Pip: Do you think that's why it's gone quiet?
+
+== tth_lamp_polite
+near: lamp_post
+light: dusk + night
+Firefly: Evening.
+Pip: Who are you talking to?
+Firefly: The lamp. We're in the same trade.
+
+== tth_lamp_tall
+near: lamp_post
+Pip: Why's the lamp all the way up there?
+Firefly: So everybody gets some.
+Pip: That's why I hold you up high as well!
+
+== tth_houseboat
+near: houseboat
+Pip: Is it a house, or is it a boat?
+Firefly: It's a houseboat.
+Pip: They couldn't decide EITHER!
+
+== tth_houseboat_move
+near: houseboat
+Firefly: If they don't like their neighbours, they can just row away.
+Pip: And if they DO like them?
+Firefly: Then they tie a better knot.
+
+== tth_skiff
+near: skiff
+Pip: Can you drive a boat?
+Firefly: I can sit at the front and glow.
+Pip: That's the main bit!
+
+== tth_skiff_names
+near: skiff
+Pip: Do little boats grow up into big boats?
+Firefly: No. They're done when they're done.
+Pip: Like me!
+
+== tth_boathouse
+near: boathouse
+Firefly: It's where the boats go, to get out of the rain.
+Pip: But they're already WET.
+Firefly: ...I've got nothing for that.
+
+== tth_lookout
+near: lookout
+Pip: What are they looking out for, up there?
+Firefly: Boats. Weather. Anything coming.
+Pip: Let's wave, then. So they've had something nice.
+
+== tth_shop
+near: shop
+Pip: Can we go in the shop?
+Firefly: You don't need anything.
+Pip: I might, once I've SEEN it!
+
+== tth_grand
+near: grand
+Pip: That one's got its best hat on.
+Firefly: That's the roof.
+Pip: It suits it.
+
+== tth_row
+near: row
+Firefly: Look at all those houses, propping each other up.
+Pip: If the end one went for a walk, they'd all fall over.
+
+== tth_corner
+near: corner
+Pip: That house goes round the corner!
+Firefly: So it can see both streets.
+Pip: I'd live in the corner bit, and never miss ANYTHING.
+
+== tth_oak_beard
+near: moss_oak
+Pip: That tree's got a green beard.
+Firefly: It's moss.
+Pip: Don't say it so loudly. He's probably very proud of it.
+
+== tth_oak_climb
+near: moss_oak
+Pip: I could climb that.
+Firefly: Could you climb down again?
+Pip: I don't know! That's the next tree's problem.
+
+== tth_oak_old
+near: moss_oak
+Firefly: It was here before the town, that tree.
+Pip: And nobody asked it to move?
+Firefly: No. They went round.
+
+== tth_cypress_feet
+near: cypress
+Pip: That tree's got KNEES.
+Firefly: They grow like that.
+Pip: I bet it does a little dance when nobody's looking.
+
+== tth_birch
+near: birch
+Pip: Somebody's drawn all over that tree!
+Firefly: It's just bark.
+Pip: Like a DOG?
+
+== tth_rowan
+near: rowan
+Firefly: That's a rowan. They say it keeps bad luck away.
+Pip: How do you do it, tree?
+Firefly: It's a tree, Pip.
+Pip: Shh. It's thinking.
+
+== tth_willow
+near: willow
+Pip: That tree's sad.
+Firefly: It's a willow. They're all like that.
+Pip: I'll give it a hug, in case nobody's checked.
+
+== tth_snag
+near: snag
+Pip: That tree's got nothing on!
+Firefly: It's very old. It's stopped bothering.
+
+== tth_blossom
+near: blossom_tree
+Pip: I caught a petal! ...Do I put it back?
+Firefly: I think you're allowed that one.
+
+== tth_blossom_snow
+near: blossom_tree
+Firefly: It only does this for about a week.
+Pip: And we came in the RIGHT WEEK!
+
+== tth_stools
+near: stool_tree
+Pip: Who put all those little seats up that tree?
+Firefly: They're toadstools.
+Pip: So they ARE seats!
+
+== tth_log_hello
+near: fallen_log
+Pip: HELLOOOO! ...It said hello back!
+Firefly: It's hollow.
+Pip: It's got MY voice!
+
+== tth_log_down
+near: fallen_log
+Firefly: That tree's fallen over.
+Pip: It's having a lie down. I'd be tired too, if I'd stood up that long.
+
+== tth_boulder
+near: boulder
+Firefly: That rock's been here longer than anybody.
+Pip: It must be SO good at waiting.
+
+== tth_boulder_push
+near: boulder
+Pip: I'm pushing it, and it won't budge!
+Firefly: Why do you want it to?
+Pip: So it can have a go over there.
+
+== tth_driftwood
+near: driftwood
+Firefly: That's come all the way in from the sea.
+Pip: It must be worn out. Let's not sit on it.
+
+== tth_spoke_wind
+near: skiff + houseboat + flower_boat
+Pip: If you had a boat, what would you call it?
+Firefly: I'd have to think. What would you call yours?
+Pip: "BOAT!"

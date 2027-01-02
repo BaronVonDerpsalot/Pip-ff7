@@ -6,9 +6,12 @@ extends Node3D
 ## unless its last line was up. Only when there is nothing new left for here and now does an old one come round again. They
 ## notice where they are, what is beside them, what he is up to, what light it is, what has just happened and how far the
 ## story has got.
+## Tidesend has words of its own (lines/tide_chat/, and who asks for them is towns/tide_chat.gd): neither place ever hears the other's.
 
 const FILE := "res://lines/road_chat.txt"
 const BANK := "res://lines/road_chat/"
+const TIDE := "res://lines/tide_chat/"   ## Tidesend's
+const TIDESEND := "tidesend"   ## how a place in Tidesend ends: "The Causeway|reach|tidesend", the street, the district and this
 const FIRST_GAP := 9.0     ## seconds of Pip being free to roam before the first chat
 const GAP := Vector2(24.0, 40.0)  ## and between one and the next
 const FARTED := "farted"   ## the `near:` word for him having just let one off
@@ -36,8 +39,13 @@ const HEARD := "chat_"     ## the flag for a chat he has heard is this and its i
 const TINT := {"Pip": Color("fff6d8"), "Firefly": Color("ffdf9e")}
 
 ## Things that are everywhere, so a chat about anything rarer goes ahead of one about these.
-const COMMON: Array[String] = ["bush", "fence", "lowwall", "rock", "house", "stall", "lamp", "grass", "crate", "stilt", "tree", "bin", "bench"]
+const COMMON: Array[String] = ["bush", "fence", "lowwall", "rock", "house", "stall", "lamp", "grass", "crate", "stilt", "tree", "bin", "bench", "moss_oak", "cypress", "lamp_post"]
 ## What he is up to, rather than what is beside him: ahead of the rest.
+const DISTRICTS: Array[String] = ["divide", "strand_road", "strand", "quay", "reach", "cypress", "sluice", "sunken", "market", "wild"]
+## What can be heard. These two are true nearly all the time, so a chat that only asks for one of them takes its turn with the anytime ones.
+const SONG: Array[String] = ["music", "no_music"]
+const SILENT_DB := -50.0   ## the player has the music turned off
+const NEW_SONG_S := 50.0   ## how long a song is a `new_song`
 const DOING: Array[String] = ["running", "wet", "back", "still", "high"]
 
 static var _chats: Array[Dictionary] = []
@@ -47,6 +55,7 @@ static var _news := {}                      # chat id -> when what it is about h
 static var _was_true := {}
 static var _news_of: Variant = null         # the run (GameState.flags) that _was_true is about
 static var _recent: Array[String] = []
+static var _up: RoadChat                     # whoever spoke last
 
 var _host: Node3D
 var _her: Node3D
@@ -71,6 +80,8 @@ var _farts_seen := -1
 var _place := ""
 var _left_at := {}      # square -> when he was last in it
 var _back := false
+var _song := ""         # the last one heard, and since when
+var _song_at := -INF
 
 
 static func chats() -> Array[Dictionary]:
@@ -80,12 +91,15 @@ static func chats() -> Array[Dictionary]:
 	for file in DirAccess.get_files_at(BANK):
 		if file.ends_with(".txt"):
 			_read(BANK + file)
+	for file in DirAccess.get_files_at(TIDE):
+		if file.ends_with(".txt"):
+			_read(TIDE + file, TIDESEND)
 	for i in _chats.size():
 		var c := _chats[i]
 		c["order"] = i
 		var needs: Array[String] = c["at"] if not (c["at"] as Array).is_empty() else c["near"]
 		for key in needs if not needs.is_empty() else ([""] as Array[String]):
-			(_by.get_or_add(key, []) as Array).append(c)
+			(_by.get_or_add(String(c["land"]) + key, []) as Array).append(c)
 		if kind_of(c) == "story" and not c["called"] and c["id"] != CHASE and not (c["when"] as Array).all(_is_heard_check):
 			_story.append(c)
 	return _chats
@@ -95,13 +109,13 @@ static func _is_heard_check(check: String) -> bool:
 	return check.trim_prefix("!").begins_with("flag:" + HEARD)
 
 
-static func _read(path: String) -> void:
+static func _read(path: String, land := "") -> void:
 	for raw in FileAccess.get_file_as_string(path).split("\n"):
 		var line := raw.strip_edges()
 		if line.is_empty() or line.begins_with("#"):
 			continue
 		if line.begins_with("== "):
-			_chats.append({"id": line.trim_prefix("== "), "flag": HEARD + line.trim_prefix("== "), "deep": path != FILE, "when": [] as Array[String], "at": [] as Array[String],
+			_chats.append({"id": line.trim_prefix("== "), "flag": HEARD + line.trim_prefix("== "), "deep": path != FILE, "land": land, "when": [] as Array[String], "at": [] as Array[String],
 					"near": [] as Array[String], "light": [] as Array[String], "first": false, "home": false, "called": false, "lines": [] as Array[Dictionary]})
 		elif line.begins_with("when: "):
 			for check in line.trim_prefix("when: ").split("+", false):
@@ -120,17 +134,22 @@ static func _read(path: String) -> void:
 
 
 ## Every chat that would make sense now and hasn't been heard (or, with `heard`, that has been). `near` is what is beside him
-## (things_near in district_3d.gd) and what he is up to (_doing).
+## (things_near in district_3d.gd) and what he is up to (_doing). A `place` in Tidesend is several, from the smallest to the whole of it.
 static func ready_now(place: String, near: Array[String], light: String, heard := false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var grim := QuestLog.passes(GRIM) and not QuestLog.passes(GRIM + "_done")
 	chats()
-	var could: Array = (_by.get("", []) as Array).duplicate()
-	if place != "":
-		could.append_array(_by.get(place, []))
+	var land := TIDESEND if place.ends_with(TIDESEND) else ""
+	grim = grim and land == ""
+	var could: Array = (_by.get(land, []) as Array).duplicate()
 	var twice := {}
+	for p in place.trim_suffix(TIDESEND).split("|", false):
+		for c: Dictionary in _by.get(land + p, []):
+			if not twice.has(c["id"]):
+				twice[c["id"]] = true
+				could.append(c)
 	for thing in near:
-		for c: Dictionary in _by.get(thing, []):
+		for c: Dictionary in _by.get(land + thing, []):
 			if not twice.has(c["id"]):
 				twice[c["id"]] = true
 				could.append(c)
@@ -160,14 +179,14 @@ static func ready_now(place: String, near: Array[String], light: String, heard :
 ## place or a thing in a row while there's anything else to say. {} for none left.
 static func pick(place: String, near: Array[String] = [], light := "day", roll := 0.0,
 		skip: Array = [], last := "", news := {}) -> Dictionary:
-	var sets := {"first": [], "now": [], "news": [], "at": [], "near": [], "story": [], "home": [], "any": []}
+	var sets := {"first": [], "now": [], "news": [], "at": [], "near": [], "story": [], "home": [], "land": [], "music": [], "any": []}
 	for c in ready_now(place, near, light):
 		if not skip.has(c["id"]):
 			(sets["news" if news.has(c["id"]) else kind_of(c)] as Array).append(c)
 	for kind: String in ["first", "now", "news", "at", "near"]:
 		if kind != last and not (kind == "near" and last == "at") and not (sets[kind] as Array).is_empty():
 			return _choose(sets[kind])
-	const TURNS := {"story": 4.0, "home": 3.0, "any": 4.0}
+	const TURNS := {"story": 4.0, "land": 6.0, "home": 3.0, "music": 3.0, "any": 4.0}
 	var total := 0.0
 	for kind: String in TURNS:
 		if not (sets[kind] as Array).is_empty():
@@ -242,10 +261,15 @@ static func kind_of(c: Dictionary) -> String:
 		return "first"
 	if (c["near"] as Array).has(FARTED) or (c["near"] as Array).has("spree"):
 		return "now"
-	if not (c["at"] as Array).is_empty():
+	var wide: bool = not (c["at"] as Array).is_empty() and c["land"] != "" and (c["at"] as Array).all(func(p: String) -> bool: return DISTRICTS.has(p))
+	if not (c["at"] as Array).is_empty() and not wide:
 		return "at"
+	if not (c["near"] as Array).is_empty() and (c["near"] as Array).all(func(t: String) -> bool: return SONG.has(t)):
+		return "music"
 	if not (c["near"] as Array).is_empty() or not (c["light"] as Array).is_empty():
 		return "near"
+	if wide:
+		return "land"   # anywhere in a whole district, so it can wait for what is beside him
 	if c["home"]:
 		return "home"
 	return "any" if (c["when"] as Array).is_empty() else "story"
@@ -280,12 +304,17 @@ func talking() -> bool:
 	return not _chat.is_empty()
 
 
+## Whether a chat is up anywhere, so that a stranger can wait for it.
+static func anybody() -> bool:
+	return is_instance_valid(_up) and _up.talking()
+
+
 ## `free`: Pip is walking about with Firefly beside him and nothing else has his attention. `someone`: a passer-by is
 ## speaking. `place`: the name of the square he is in. The host may also say what is beside him (`things_near`) and what
 ## light it is (`light_now`).
 func tick(delta: float, free: bool, someone: bool, place: String) -> void:
 	_clock += delta
-	_watch(place)
+	_watch(place.get_slice("|", place.get_slice_count("|") - 2) if place.ends_with(TIDESEND) else place)
 	if not free or SoundMix.wanted():
 		if talking():
 			_cut[_chat["id"]] = _clock
@@ -321,6 +350,7 @@ func tick(delta: float, free: bool, someone: bool, place: String) -> void:
 		near = _host.call(&"things_near")
 		light = _host.call(&"light_now")
 	near.append_array(_doing())
+	near.append_array(_hearing())
 	if _clock - _now_at < NOW_REST:
 		near.erase(FARTED)
 	var c := pick(place, near, light, randf(),
@@ -369,12 +399,35 @@ func _doing() -> Array[String]:
 	var ran: Variant = _host.get("_ran")
 	if ran != null and float(ran) > RAN:
 		out.append("running")
-	if (_host.get("_pip") as Node3D).position.y < PlayStats.WATER_Y:
+	if bool(_host.call(&"wading")) if _host.has_method(&"wading") else (_host.get("_pip") as Node3D).position.y < PlayStats.WATER_Y:
 		out.append("wet")
 	if _back and _place != "":
 		out.append("back")
 	if _farts.size() == SPREE and _clock - _farts[0] < SPREE_S + 10.0 and _farts[-1] - _farts[0] < SPREE_S:
 		out.append("spree")
+	return out
+
+
+## The music, as `near:` words: is a song on, has it just come on, and is it one of The Divide's two?
+func _hearing() -> Array[String]:
+	var out: Array[String] = []
+	var music := Music.current()
+	var bus := AudioServer.get_bus_index(&"Music")
+	if music == null or music.track_path in ["", "none"] or (bus >= 0 and (AudioServer.is_bus_mute(bus) or AudioServer.get_bus_volume_db(bus) < SILENT_DB)):
+		return out
+	if music.resting:
+		_song = ""
+		out.append("no_music")
+		return out
+	if music.track_path != _song:
+		_song = music.track_path
+		_song_at = _clock
+	out.append("music")
+	if _clock - _song_at < NEW_SONG_S:
+		out.append("new_song")
+	for bank: String in ["duchess", "archduke"]:
+		if ScreenMusic.here("divide_" + bank).has(music.track_path):
+			out.append("song_" + bank)
 	return out
 
 
@@ -434,6 +487,7 @@ func _next_line() -> void:
 	var line := lines[_line]
 	var text := Canon.fill(line["text"])   # {canon:age} is what she picked
 	_left = reading_time(text)
+	_up = self
 	_label.text = Babble.shown(text)
 	_label.modulate = TINT[line["who"]]
 	_label.visible = true
