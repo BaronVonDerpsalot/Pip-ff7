@@ -19,6 +19,7 @@ const TOWER_FAR := 2.6      ## and from half a kilometre off
 
 var wood: SwampWood          ## the Swamp Wood, once it stands
 var giant: Giant             ## the giant in the Broken Hills, once he stands
+var folk_about: WildFolk      ## the odd person along the roads
 var holes: Array[Rect2] = [] ## where the districts are, with the ground each draws past its edge: never solid here
 var _stand_ins := {}         ## district -> what is seen of it from far off
 var _wet := {}
@@ -41,18 +42,25 @@ func _in_wood() -> bool:
 
 
 func _near() -> String:
-	return "wood" if _in_wood() else super()
+	if _in_wood():
+		return "wood"
+	var who := folk_about.near(pip.position) if folk_about != null else ""
+	return who if who != "" else super()
 
 
 func _use() -> void:
 	if _in_wood():
 		wood.use()
+	elif folk_about != null and folk_about.near(pip.position) != "":
+		folk_about.talk(folk_about.near(pip.position))
 	else:
 		super()
 
 
 func _hint_words() -> String:
-	return wood.hint() if _in_wood() else super()
+	if _in_wood():
+		return wood.hint()
+	return "Talk: talk" if folk_about != null and not folk_about.talking and folk_about.near(pip.position) != "" else super()
 
 
 ## Firefly keeps by him, unless he has sent her ahead in the wood.
@@ -148,6 +156,8 @@ func _build() -> void:
 	print_verbose("WildGrowth: %d planted, %d nodes, %d lights, %d solid squares" % [growth.planted, growth.get_child_count(), glow.size(), (found["solid"] as Dictionary).size()])
 	await _breath()
 	await _shows(found)
+	await _breath()
+	folk_about = WildFolk.attach(self)
 	await _breath()
 	wood = SwampWood.attach(self)
 	while not wood.stood:
@@ -348,7 +358,7 @@ func _grow_grass() -> void:
 
 ## Where nothing grows, for what stands there by hand: x, z and a radius.
 func _keep_clear() -> Array[Vector3]:
-	return []
+	return WildFolk.clear_of(ground as WildGround)
 
 
 func _process(delta: float) -> void:

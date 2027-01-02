@@ -17,6 +17,12 @@ Each district's surroundings take after it, and the most isolated land is plain 
 - A new kind: a row in `KINDS`, then name it in a country. One with a radius is solid to Pip. Solid things are on `TownWalker.EDGE`, so the camera isn't shoved by them, and they thin out in front of him.
 - Everything is worked out on another thread (`work_out`), then stood a 60 m square at a time.
 
+## Somebody on a road
+`scripts/towns/wild_folk.gd` (`WHO`) and `lines/wild.txt` (THE-493): a badger who guards the middle of the Quay road, a toad in a boat beside the Market road. The roads had 280 m with nobody.
+- Another: a row in `WHO` (the road's name, how far along, metres out), its talks `wild_<id>_1` and on, and what it stands in. Nothing grows within 6 m of it.
+- The Market road has the sea a few steps off on both sides nearly all the way, so a joke about there being no water is no good there.
+- Check, and pictures: `scratch/newcomer/road_folk.tscn`.
+
 ## See it
 `scratch/looks/stage.tscn -- --town=wilds --set=look --pics=<dir>` under `xvfb-run` (places in `scratch/looks/wilds.json`, in the wild's own metres: the world's plus 740, 760). Busiest of the ten: 1.23 million triangles.
 Then `wilds.tscn -- --check=roads`, `=country`, and `tidesend.tscn -- --around=<district>`.

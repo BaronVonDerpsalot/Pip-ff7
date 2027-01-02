@@ -305,8 +305,9 @@ func _tide_says(to: String) -> String:
 	return {"low": "The tide goes out.", "mid": "Middle tide.", "high": "The tide comes in."}[to]
 
 
+## By itself, for trying out. In Tidesend it says nothing: nobody playing should be told how to work the sea with a button (the user, 2027-01-02).
 func _hint_words() -> String:
-	return "%s    ·    %s    ·    Talk: turn the tide" % [_called(), TIDE_WORDS[ground.tide]]
+	return "" if not alone else "%s    ·    %s    ·    Talk: turn the tide" % [_called(), TIDE_WORDS[ground.tide]]
 
 
 # --- Checking it ------------------------------------------------------------------------------------------------------------------------

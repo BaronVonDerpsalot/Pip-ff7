@@ -1,0 +1,43 @@
+# The odd people on the roads between Tidesend's districts (THE-493; scripts/towns/wild_folk.gd). Same format as lines/divide.txt. Draft: the user hasn't read them yet.
+# _1 is the first meeting, heard once. The rest go round, so each has to make sense by itself. Another talk: write the next number here, and raise `talks` there.
+
+# --- Half way along the Quay road: a badger beside a chalk line and a notice that says THE MIDDLE -----------------------
+
+== wild_middle_1
+Badger: Careful. You're standing in the middle.
+Pip [surprised]: The middle of WHAT?
+Badger: The road. It's as far to Bell Tower Quay from here as it is to The Divide. I counted it, in steps.
+Pip [happy]: Is that your job?
+Badger: Well, somebody ought to know where it is.
+
+== wild_middle_2
+Pip: Has the middle moved?
+Badger: Not while I've been watching it.
+Firefly: What about at night?
+Badger: ...I'll bring a blanket.
+
+== wild_middle_3
+(Pip takes one big step over the chalk line.)
+Pip: Where am I now?
+Badger: Nearer the other end.
+Pip [happy]: Already?
+
+# --- Half way along the Market road: a toad sitting in a rowing boat on the grass, a few steps from the sea -----
+
+== wild_boat_1
+Pip [surprised]: You're in a BOAT!
+Toad: I am.
+Pip: But the water's over THERE.
+Toad: It knows where I am.
+Firefly: You could push the boat in.
+Toad: I could. But then I'd be doing all the work.
+
+== wild_boat_2
+Pip: Can I have a go?
+Toad: If you don't mind rowing.
+(Pip rows as hard as he can. The boat stays where it is.)
+Toad: Lovely. You can really feel the breeze.
+
+== wild_boat_3
+Pip: Do you get seasick?
+Toad: Not so far.
