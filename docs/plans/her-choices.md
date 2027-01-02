@@ -60,7 +60,7 @@ the world lore based on that. That way the writing list never gets massive, and 
 
 **One round**
 1. Her new answers come in, with how far she has got.
-2. Each answer becomes a fixed fact, in plain words, once the user confirms it (`canon-questions.md`). A fact is never rewritten, only added to.
+2. Each answer becomes a fixed fact, in plain words, once the user confirms it (`canon-questions.md`), on `her-answers.md`. A fact is never rewritten, only added to.
 3. Claude lists what the facts touch in the parts she hasn't seen: lines, signs, the glossary, who stands where. Nothing she has seen, or could see before the
    next update arrives, is touched.
 4. Claude rewrites those, and shows the user a short before and after.
