@@ -413,6 +413,37 @@ func discover_at(p: Vector2) -> String:
 	return short
 
 
+# --- Not been there yet -------------------------------------------------------------------------------------------
+
+const VISIT := 7.0   ## metres from a door or a game at which he has been to it
+
+
+func visit(p: Vector2) -> void:
+	MapFinds.walk(_finds(), p)
+
+
+func finds() -> Array[Vector2]:
+	return MapFinds.left(_finds(), quest_markers())
+
+
+## Everything worth a "?": the doors and games, side quests he hasn't taken up, and villagers still to wake. The last two have no
+## `r`: they go when the quest starts or the villager wakes, not when he passes.
+func _finds() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for place: Dictionary in places:
+		if place["kind"] != "sign":
+			out.append({"key": "%s_%s" % [title, place["name"]], "pos": place["pos"], "r": VISIT})
+	for q: Dictionary in QuestLog.quests():
+		var giver := String(q.get("from", ""))
+		if QuestLog.status(q["id"]) == QuestLog.Status.NOT_STARTED and story_pos.has(giver) and is_out(giver) and StorySpine.allows(q):
+			out.append({"key": "quest_%s" % q["id"], "pos": story_pos[giver]})
+	for v: Dictionary in QuestLog.villager_roster():
+		var id := String(v["npc"])
+		if story_pos.has(id) and is_out(id) and GameState.get_npc_flag(id, "woken") != true:
+			out.append({"key": "wake_%s" % id, "pos": story_pos[id]})
+	return out
+
+
 # --- Quest markers ----------------------------------------------------------------------------------------------
 
 ## The map file's key for the chapter Pip is in: "ch:<id>", or "ch:" before the first one opens.

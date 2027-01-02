@@ -34,6 +34,8 @@ var full := false
 var highlight := ""
 var show_all := false
 var markers: Array[Dictionary] = []
+## Where he hasn't been yet (MapFinds), in world metres: a purple "?" each.
+var finds: Array[Vector2] = []
 ## The way to the quest to do now (QuestGuide), in world metres: drawn as gold dots along the streets.
 var trail := PackedVector2Array()
 var _t := 0.0
@@ -205,7 +207,7 @@ static func _burnt(on: CanvasItem, at: Vector2, text: String, fs: int) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if visible and (full or not markers.is_empty()):
+	if visible and (full or not markers.is_empty() or not finds.is_empty()):
 		queue_redraw()   # the quest rings pulse
 
 
@@ -252,6 +254,10 @@ func _draw() -> void:
 			_trim.queue_redraw()
 	_draw_trail()
 	_draw_people()
+	for at in finds:
+		var p := to_screen(at)
+		if _inside(p, 8.0):
+			_find_icon(font, p)
 	for m: Dictionary in markers:
 		_quest_icon(font, to_screen(m["pos"]), String(m["kind"]))
 	_pip_icon(to_screen(pip))
@@ -428,6 +434,13 @@ func _place_icon(on: CanvasItem, p: Vector2, kind: String) -> void:
 			on.draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color("8a6a44"))
 
 
+func _find_icon(font: Font, p: Vector2) -> void:
+	var r := 12.0 if full else 9.0
+	draw_circle(p, r, MapFinds.COLOUR)
+	draw_arc(p, r, 0.0, TAU, 20, INK, 2.0, true)
+	draw_string(NAME_FONT, p + Vector2(-r, r * 0.55), "?", HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, int(r * 1.7), Color.WHITE)
+
+
 func _quest_icon(font: Font, p: Vector2, kind: String) -> void:
 	var pulse := 1.0 + 0.18 * sin(_t * 4.0)
 	match kind:
@@ -484,6 +497,7 @@ func _legend(font: Font) -> void:
 	var items := [["gate", "Gate sign"], ["door", "Door"], ["game", "Game"], ["give", "New quest"], ["step", "Go here"], ["item", "Find it"]]
 	if data is TownMapData:
 		items = [["gate", "Way out"], ["door", "Place"], ["trouble", "Asked for help"], ["step", "Go here"], ["item", "Find it"]]
+	items.append(["find", "Not been"])
 	for it: Array in items:
 		var p := Vector2(x, y)
 		match String(it[0]):
@@ -491,6 +505,8 @@ func _legend(font: Font) -> void:
 				_gate_icon(self, p, false)
 			"door", "game":
 				_place_icon(self, p, String(it[0]))
+			"find":
+				_find_icon(font, p)
 			_:
 				_quest_icon(font, p, String(it[0]))
 		var w := font.get_string_size(String(it[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scratch/map_finds/wickwater.gd" id="1"]
+
+[node name="Wickwater" type="Node"]
+script = ExtResource("1")

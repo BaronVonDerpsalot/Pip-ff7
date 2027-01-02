@@ -40,7 +40,7 @@ func _refresh() -> void:
 			last = p["district"]
 			var head := "Here" if last == here else TownWaypoint.district_name(last)
 			rows.append("[color=#9a3a22]%s[/color]" % head)
-		var mark := "⚑ " if TownWaypoint.is_current(p) else "    "
+		var mark := "⚑ " if TownWaypoint.is_current(p) else "    " if MapFinds.been("%s_%s" % [p["district"], p["name"]]) else " ? "
 		if i == _pick:
 			picked_row = rows.size()
 			rows.append("[bgcolor=#e8b84a]%s%s [/bgcolor]" % [mark, p["name"]])
