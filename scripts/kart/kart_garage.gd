@@ -6,6 +6,7 @@ extends CanvasLayer
 ## The boat and the plane are TadHome, and Tad is by his bench. On later visits he has something to say about what is there to be seen.
 
 signal closed
+signal rest                          ## he has picked his bed: till night, or till morning (KartTown.rest)
 
 const LINES := "res://lines/tad.txt"
 const ROWS: Array[String] = ["body", "wheels", "exhaust", "top", "colour"]
@@ -61,6 +62,7 @@ var _caption: UIWindow
 var _words: Label
 var _arm: LitArm
 var _keys: Label
+var _keys_text := ""
 var _values: Array[Label] = []
 var _names: Array[Label] = []
 var _counts: Array[Label] = []
@@ -147,13 +149,15 @@ func _about(id: String, flag: String, eye: Vector3, at: Vector3) -> void:
 # --- Choosing -----------------------------------------------------------------------------------------------------------------------------
 
 func pick_row(by: int) -> void:
-	row = posmod(row + by, ROWS.size())
+	row = posmod(row + by, ROWS.size() + (1 if has_bed() else 0))
 	Feel.rumble(&"tick")
 	_tell()
 
 
 ## The next thing he owns in this row, either way round.
 func change(by: int) -> void:
+	if on_bed():
+		return
 	var kind := ROWS[row]
 	var have := KartParts.all_of(kind).filter(KartParts.owns)
 	var at := 0
@@ -181,6 +185,23 @@ static func lesson_due(memory: KartMemory) -> String:
 		return "hop"
 	var at: Variant = GameState.get_flag(HOP_AT)
 	return "seat" if memory.sided > int(at if at != null else 0) else ""
+
+
+## Is there a bed of his own to rest in? Not while an evening is waiting: Tad has supper on, and that ends in bed.
+func has_bed() -> bool:
+	return not dusk and shelf_so_far() == TadHome.Bed.MADE
+
+
+func on_bed() -> bool:
+	return row == ROWS.size()
+
+
+## Keeps this kart, and rests till night, or till morning.
+func rest_in_bed() -> void:
+	if busy or not has_bed():
+		return
+	KartParts.keep(build)
+	rest.emit()
 
 
 ## Keeps this kart and goes.
@@ -370,7 +391,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif _age > GUARD and MenuNav.is_pick(event):
 		get_viewport().set_input_as_handled()
-		finish()
+		if on_bed():
+			rest_in_bed()
+		else:
+			finish()
 	elif _age > GUARD and MenuNav.is_back(event):
 		get_viewport().set_input_as_handled()
 		leave()
@@ -382,9 +406,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _build_words() -> void:
 	_window = _plate(Rect2(70, 70, 760, 700))
 	_label(_window, "Tad's garage", 52, Rect2(40, 26, 680, 70), "gold").add_theme_font_override("font", UIStyle.sign_font("place"))
-	for i in ROWS.size():
-		var y := 120 + i * 112
-		var called: String = "Colour" if ROWS[i] == "colour" else (KartParts.kinds()[i] as Dictionary)["name"]
+	var count := ROWS.size() + (1 if has_bed() else 0)
+	var apart := 94 if count > ROWS.size() else 112
+	for i in count:
+		var y := 120 + i * apart
+		var called: String = "Pip's bed" if i == ROWS.size() else "Colour" if ROWS[i] == "colour" else (KartParts.kinds()[i] as Dictionary)["name"]
 		_names.append(_label(_window, called, 30, Rect2(84, y, 360, 40), "dim"))
 		_counts.append(_label(_window, "", 28, Rect2(420, y, 300, 40), "dim", HORIZONTAL_ALIGNMENT_RIGHT))
 		_values.append(_label(_window, "", 42, Rect2(84, y + 38, 640, 60)))
@@ -394,15 +420,30 @@ func _build_words() -> void:
 	_words = _label(_caption, "", 38, Rect2(40, 20, 1700, 112))
 	_words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_caption.visible = false
+	var done := _done_name()
 	var pad := not Input.get_connected_joypads().is_empty()
-	var done := "Done" if _on_a_phone() else GameSettings.pad_button_name(JOY_BUTTON_A) if pad else GameSettings.binding_name(&"talk", false)
 	var fart := "Fart" if _on_a_phone() else GameSettings.binding_name(&"fart", pad)
-	_keys = _label(self, "Up and down: which part    Left and right: change it    %s: try the engine    %s: keep this kart" % [fart, done], 32, Rect2(70, 975, 1780, 50))
+	_keys_text = "Up and down: which part    Left and right: change it    %s: try the engine    %s: " % [fart, done]
+	_keys = _label(self, _keys_text + "keep this kart", 32, Rect2(70, 975, 1780, 50))
 	_keys.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.05, 0.9))
 	_keys.add_theme_constant_override("outline_size", 10)
 
 
+func _done_name() -> String:
+	if _on_a_phone():
+		return "Done"
+	return GameSettings.pad_button_name(JOY_BUTTON_A) if not Input.get_connected_joypads().is_empty() else GameSettings.binding_name(&"talk", false)
+
+
 func _tell() -> void:
+	_keys.text = _keys_text + ("rest" if on_bed() else "keep this kart")
+	if has_bed():
+		var i := ROWS.size()
+		if on_bed():
+			_arm.lay(Rect2(_values[i].position - Vector2(44, 4), Vector2(676, 60)))
+		_values[i].text = "Rest till morning" if TadDay.late() else "Rest till night"
+		_values[i].add_theme_color_override("font_color", UIStyle.colour("text"))
+		_names[i].add_theme_color_override("font_color", UIStyle.colour("text" if on_bed() else "dim"))
 	for i in ROWS.size():
 		var parts := KartParts.all_of(ROWS[i])
 		var have := parts.filter(KartParts.owns).size()
@@ -488,6 +529,8 @@ func _build_world() -> void:
 	home.make_bed(shelf_so_far())
 	if dusk:
 		home.dusk()
+	elif TadDay.late():
+		home.dusk(true)
 	_cam = Camera3D.new()
 	_cam.fov = 50.0
 	_world.add_child(_cam)

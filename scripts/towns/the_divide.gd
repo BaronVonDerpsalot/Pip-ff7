@@ -108,7 +108,7 @@ func tad_home() -> bool:
 
 ## Has the light gone? His garage looks out on it (KartTown).
 func is_evening() -> bool:
-	return quest != null and quest.tad.dusk.look != "day"
+	return quest != null and quest.tad.dusk.look == "dusk"   # not a night he rested into: Tad has no supper waiting
 
 
 func tad_not_yet() -> Array[String]:

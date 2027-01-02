@@ -108,6 +108,10 @@ func open_garage(then := Callable()) -> void:
 		building.not_yet = town.call("tad_not_yet")
 	building.dusk = town.has_method("is_evening") and bool(town.call("is_evening"))
 	add_child(building)
+	building.rest.connect(func() -> void:
+		building.queue_free()
+		building = null
+		rest())
 	building.closed.connect(func() -> void:
 		building.queue_free()
 		building = null
@@ -115,6 +119,47 @@ func open_garage(then := Callable()) -> void:
 			then.call()
 		else:
 			_let_go_of_town())   # "Keep this kart" is the Talk button too, and Pip is still at the door
+
+
+## Pip rests in his bed until night, or from night until morning: a look at him lying there, and out into the new light (the user, 2027-01-02).
+func rest() -> void:
+	var cover := CanvasLayer.new()
+	cover.layer = 70
+	var black := ColorRect.new()
+	black.color = Color(0, 0, 0, 0)
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cover.add_child(black)
+	add_child(cover)
+	var fade := func(to: float, secs: float) -> void:
+		var t := create_tween()
+		t.tween_property(black, "color:a", to, secs)
+		await t.finished
+	await fade.call(1.0, 0.5)
+	var was_late := TadDay.late()
+	var room := TadSecondNight.new()
+	add_child(room)
+	room.lie_down(was_late)
+	await fade.call(0.0, 0.8)
+	await room.stay()
+	await fade.call(1.0, 1.0)
+	if was_late:
+		GameState.clear_flag(TidesendDays.LATE)
+	else:
+		GameState.set_flag(TidesendDays.LATE)
+	room.queue_free()
+	_show_hour()
+	await fade.call(0.0, 1.0)
+	cover.queue_free()
+	_let_go_of_town()
+
+
+## The light he comes out to, here and in whatever stands next door.
+func _show_hour() -> void:
+	var over := town.get_parent()
+	if over.has_method("hour_changed"):
+		over.call("hour_changed")
+	else:
+		TownDusk.of(town).turn(TadDay.hour_now())
 
 
 func near(at: Vector2) -> bool:
