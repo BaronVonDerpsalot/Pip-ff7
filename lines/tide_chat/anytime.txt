@@ -129,6 +129,7 @@ Firefly: They say you get sea legs, if you live on boats.
 Pip: Do you get to keep the ones you've got?
 
 == tan_tide_late
+at: strand
 Firefly: The sea goes out and comes back every day, and it's never once been late.
 Pip: Does anybody tell it well done?
 
@@ -141,9 +142,10 @@ Firefly: You didn't look it.
 Pip: I was looking at you.
 
 == tan_wing
-Pip: Does your wing hurt?
-Firefly: Only when I think about it.
+Firefly: My wing's a bit achy today.
 Pip: Do you want to think about ducks?
+Firefly: Does that help?
+Pip: It's never made it worse.
 
 == tan_wing_wiggle
 Firefly: I can nearly fly in a straight line again.
@@ -307,10 +309,9 @@ Pip: I'm keeping a list. It's nearly all of it.
 == tan_her_hello
 home
 Firefly: You've gone quiet.
-Pip: I'm working out what to say to her.
-Firefly: What have you got so far?
-Pip: "Hello."
-Firefly: That's a good start.
+Pip: I'm practising saying sorry I'm late. For when I find her.
+Firefly: How's it going?
+Pip: I keep starting a bit late.
 
 == tan_mole_sea
 home

@@ -128,7 +128,7 @@ Pip: No! I keep slowing down so it can catch up.
 == tmu_friends
 near: music
 Pip: I wish Owl could hear this one.
-Firefly: Hum it to him when we get home.
+Firefly: Hum it to her when we get home.
 Pip: I'd better keep it warm, then.
 
 == tmu_face

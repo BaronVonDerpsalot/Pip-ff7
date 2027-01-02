@@ -24,7 +24,7 @@ Firefly: Somewhere you'd never think of looking.
 Pip: Then I've already thought of it!
 
 == tev_first_handle
-when: town:divide:has_drain/has_flood + !town:divide:drained + !town:divide:done
+when: town:divide:has_drain/has_flood + town:divide:dv_winch_empty + !town:divide:put_drain + !town:divide:put_flood + !town:divide:drained + !town:divide:done
 Pip: We've got a handle!
 Firefly: We should put it on its lever.
 Pip: In a minute. It's enjoying the walk.
@@ -57,8 +57,9 @@ Pip: I get that with toffee.
 
 == tev_wobble
 when: town:divide:dv_gate_wobble + !town:divide:done
-Pip: That was my best one, and it only wobbled.
-Firefly: It was your best one so far.
+Pip: The purple stuff liked that one.
+Firefly: It only wobbled.
+Pip: That's how you clap, if you're a jelly.
 
 == tev_soup
 when: town:divide:dv_tolliver_soup + !town:divide:done
@@ -95,9 +96,9 @@ Pip: That's the best kind of falling over.
 
 == tan_gate_cousins
 when: town:divide:done
-Pip: Will the cousins stay friends, do you think?
-Firefly: They'll be arguing again by teatime.
-Pip: But on the same side!
+Pip: Are the cousins friends now, do you think?
+Firefly: They're already arguing about whose bridge it is.
+Pip: But it's the same bridge!
 
 == tan_posy_cart
 when: town:divide:posy_out
@@ -174,7 +175,7 @@ Pip: Only when you went out of sight.
 # --- Spawnbury's Strand -----------------------------------------------------------------------------------------------------
 
 == tev_nobodys
-when: town:strand:st_duchess + !town:strand:signed + !town:strand:done
+when: town:strand:st_duchess + town:strand:st_signs + !town:strand:signed + !town:strand:done
 Firefly: It isn't hers, and it isn't his. Nobody'll say whose it is.
 Pip: Poor boat. I'll say it's mine, if it gets lonely.
 
@@ -203,9 +204,9 @@ Firefly: It's why most things are.
 
 == tev_bargehand
 when: town:strand:st_bargehand
-Pip: I'm a bargehand.
-Firefly: He said it was only a small box.
-Pip: I can sit down in a small box!
+Pip: What does a bargehand do?
+Firefly: You've already done it.
+Pip: Phew. I thought there'd be more.
 
 == tev_mossop
 when: town:strand:found_mossop
@@ -214,8 +215,9 @@ Pip: And he only got cold on his neck!
 
 == tev_burridge
 when: town:strand:st_burridge
-Firefly: Two chairs, and she didn't know why she'd got two.
-Pip: I know why. One was mine.
+Pip: I like Mrs Burridge's house.
+Firefly: You were standing on it.
+Pip: I'll do it more softly, now we're friends.
 
 == tev_burridge_stamp
 when: town:strand:st_burridge_after

@@ -1,6 +1,6 @@
 extends "res://scripts/towns/looks_district.gd"
 ## Cypress Banks (THE-486, docs/recipes/district-looks.md): a town in, on and hung from very old trees, going down a bank in three turns to black water, with
-## the back of Sir Ribbert's manor at the top of it. One of the trees in blossom is not in blossom. Its shape is tools/town_map/maps/cypress.json.
+## the back of the Archduke's manor at the top of it. One of the trees in blossom is not in blossom. Its shape is tools/town_map/maps/cypress.json.
 
 ## The big trees: where, how thick a one to walk into, which, and how big. scratch/looks/cypress.json has the same ones, to keep houses off them.
 const GIANTS: Array[Array] = [[50, 128, 2.9, 2, 1.0], [162, 126, 3.2, 1, 1.0], [46, 215, 3.0, 2, 1.1], [162, 224, 3.4, 1, 1.05], [96, 224, 3.0, 0, 1.0], [226, 124, 2.8, 0, 0.9],

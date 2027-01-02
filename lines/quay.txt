@@ -106,7 +106,7 @@ Mr Peel: If anything purple gets in your way up there, let one go under you. I d
 Mr Peel: That was the big bell! What did you ring it with?
 Pip [happy]: My HEAD!
 (Mr Peel takes his cap off, and has a think, and puts it back on.)
-Mr Peel: I've been oiling that bell for thirty years and it never crossed my mind.
+Mr Peel: I've been ringing that bell for thirty years and it never crossed my mind.
 
 == qy_peel_rung_again
 Mr Peel: I'll ring my little one when the sea's on its way back. You'll want to be off the mud by then.
@@ -224,7 +224,7 @@ Firefly: One more house.
 (The last house pulls itself up, with a noise like an old man leaving a chair.)
 Firefly: They're running! Look, they're all going the same way!
 Pip [surprised]: What's over there?
-Firefly: Old boats. Down by the point, past Mrs Keel's. That's about a hundred more things to lick.
+Firefly: Old boats. Down by the point, past the upside-down one. That's about a hundred more things to lick.
 
 == qy_tide_beat
 # The water came back before he'd finished.
@@ -287,7 +287,7 @@ Mrs Keel: I go to bed on the ceiling. It's ever so handy for the light.
 Pip [happy]: A KETTLE!
 Firefly: There's something living in it.
 (A very small crab looks out of the spout. It looks at the view. It goes back in.)
-Firefly: I don't think she'll mind.
+Firefly: I think it comes with the kettle.
 
 == qy_kettle_home
 Pip [happy]: I got your kettle! There's a crab in it!

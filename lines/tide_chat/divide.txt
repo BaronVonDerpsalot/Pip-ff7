@@ -13,6 +13,7 @@ Pip: But they have to shout. If they lived closer, it'd save their voices.
 
 == tdv_green
 at: divide
+when: !town:divide:done
 Firefly: Yellow is for the Archduke, and blue is for the Duchess. You're supposed to pick.
 Pip: I pick green.
 Firefly: Nobody's got green.
@@ -44,6 +45,7 @@ Pip: Hello, old boards. I'll be quick.
 
 == tdv_kind
 at: divide
+when: !town:divide:done
 Firefly: You said hello to a yellow coat and a blue coat in the same breath.
 Pip: Was that wrong?
 Firefly: No. I just don't think anybody here's seen it done.

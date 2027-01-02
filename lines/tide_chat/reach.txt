@@ -111,7 +111,7 @@ Pip: Good.
 
 == trc_slop
 at: Slop Alley
-Pip: Is it really called slop Alley?
+Pip: Is it really called Slop Alley?
 Firefly: I think it's where the nice streets send whatever they don't want.
 Pip: Hello, Slop Alley! We came here on purpose!
 
@@ -209,7 +209,7 @@ Pip: That's the best hiding I've ever seen.
 
 == trc_statue
 near: statue
-Firefly: It's a statue of Sir Ribbert. He paid for it himself.
+Firefly: It's a statue of the Archduke. He paid for it himself.
 Pip: Is it in case he forgets what he looks like?
 
 == trc_statue_pose
@@ -225,8 +225,8 @@ Pip: He must get lost looking for himself.
 == trc_manor_windows
 near: manor
 Pip: I'd have a bed at every window.
-Firefly: You don't even use the one you've got.
-Pip: I'd lie in them. And look out.
+Firefly: You don't even sleep.
+Pip: No. I'd lie in them, and look out.
 
 == trc_orangery
 near: orangery
