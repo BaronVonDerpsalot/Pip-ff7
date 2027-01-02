@@ -19,6 +19,14 @@ func _earth() -> Array[String]:
 	return ["Reach Terrace", "The Gilt Gate"]
 
 
+func _helping() -> HelpingQuest:
+	return ReachHelping.new(self)
+
+
+func _helping_spots() -> Array[Vector3]:
+	return [Vector3(ReachHelping.TIBBS_AT.x, ReachHelping.TIBBS_AT.y, 3.0), Vector3(ReachHelping.HEAD_AT.x, ReachHelping.HEAD_AT.y, 2.0)]
+
+
 func _keep_clear() -> Array[Vector3]:
 	return [Vector3(GATE.x, GATE.y, 11.0), Vector3(89, 130, 24.0), Vector3(66, 130, 12.0)]
 
@@ -86,6 +94,8 @@ func _dress_causeway() -> void:
 			if i % 2 == 0:
 				_houses.stand("swan_lamp", "swan", Vector3(p.x, y - 0.1, p.y), face - PI * 0.5, 1.25)
 				_lamp(Vector3(p.x, y + 4.1, p.y - side * 0.62), Color(1.0, 0.74, 0.36), 2.6, 1.0 - s / long * 0.9, y)
+			elif absf(p.x - ReachHelping.STATUE.x) < 1.0 and side > 0.0:   # Desmond broke this one, and the water comes out of him
+				jets.append(Transform3D(Basis(Vector3.UP, face), Vector3(ReachHelping.DESMOND_AT.x, y + 1.08, ReachHelping.DESMOND_AT.y - 0.42)))
 			else:
 				_houses.stand("spitter", "swan", Vector3(p.x, y - 0.1, p.y), face, 1.15)
 				jets.append(Transform3D(Basis(Vector3.UP, face), Vector3(p.x, y + 1.95, p.y - side * 0.62)))

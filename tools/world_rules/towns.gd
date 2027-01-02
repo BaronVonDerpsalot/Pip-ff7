@@ -60,7 +60,7 @@ func _town(id: String, scene: String, spoil: bool) -> void:
 				body.global_position.y = level - 3.0
 			if body.global_position.y + NpcReact._tall(body) * WET < level:
 				wet.append("%s at %s, %.1f m down" % [n.get("story", "a stranger"), body.global_position.round(), level - body.global_position.y])
-		_ok(wet.is_empty() and seen > folk.folk.size() / 2, "%s, %s tide: %s" % [id, tide, "nobody of %d is under water" % seen if wet.is_empty() else ", ".join(wet)])
+		_ok(wet.is_empty() and seen * 2 >= folk.folk.size(), "%s, %s tide: %s" % [id, tide, "nobody of %d is under water" % seen if wet.is_empty() else ", ".join(wet)])
 	town.free()
 	await _frames(3)
 

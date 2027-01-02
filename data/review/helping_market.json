@@ -1,0 +1,44 @@
+{
+	"no": 417,
+	"who": "me",
+	"stop": "floating_market",
+	"title": "Two lots of trouble in the Floating Market",
+	"hint": "a shopkeeper in a barrel on Shore Row, and two badgers stuck on the Long Bridge with a sofa",
+	"look": [
+		"Help Mr Bundle start again. Did his mistake land?",
+		"Talk to Ern and Stan, twice. Would you sit down with them?"
+	],
+	"card": "THE-495",
+	"added": "2027-01-02",
+	"order": 4,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "market",
+		"at": [
+			168,
+			36
+		],
+		"heading": 0.6,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

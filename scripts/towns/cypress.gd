@@ -20,6 +20,14 @@ func _woods() -> Dictionary:
 	return {"brown": "brown", "tan": "tan", "grey": "tan", "grey2": "brown"}
 
 
+func _helping() -> HelpingQuest:
+	return CypressHelping.new(self)
+
+
+func _helping_spots() -> Array[Vector3]:
+	return [Vector3(CypressHelping.PELLOW_AT.x, CypressHelping.PELLOW_AT.y, 3.0), Vector3(CypressHelping.HUT.x, CypressHelping.HUT.y, 5.0)]
+
+
 func _keep_clear() -> Array[Vector3]:
 	return [Vector3(BUTTERFLIES.x, BUTTERFLIES.y, 9.0), Vector3(160, 268, 10.0)]
 

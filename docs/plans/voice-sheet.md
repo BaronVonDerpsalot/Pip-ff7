@@ -196,6 +196,16 @@ Draft, with `lines/quay.txt`: the user hasn't read either. Nobody here admits th
 - **Mr Hobday**, badger, both hands on a house. Cheerful and sensible about all of it but the one thing. He isn't holding it up, he's leaning.
 - **Captain Pugh**, newt, in a boat in the road. Brave, clipped and naval, and once it's a house, every bit as proud of the doormat.
 - **The small bat**, called Pip, on her first go at being a bat. Shouts everything, and is honest about being scared. "Other Pip" in the box afterwards.
+- **Tibbs**, frog, a footman who was told to hold something. Loyal past the point of sense. He never complains, only reports.
+- **Desmond**, frog, painted gold and standing in for a statue he broke. Guilty, very dry, and a bit proud of how well he's done it.
+- **Mr Pellow**, toad, with a butterfly on his nose. Whispers, hardly moves, and couldn't be crosser or kinder about it.
+- **Mrs Joist**, mole, shut in the house she built. Beams with pride throughout. A missing door is only a detail.
+- **Inspector Grice**, beetle, going round in a bucket. Shouts facts from a clipboard. Going round hasn't dented his manner, only his straight lines.
+- **Miss Treadle**, newt, who looks after the organ. Precise about notes, resigned about geese.
+- **Mr Bundle**, donkey, in a barrel. The happiest salesman alive, and the worst judge of what to keep.
+- **Ern and Stan**, badgers, at two ends of a sofa. Each certain, neither cross. They've done this for years.
+- **Mrs Tidewell**, snail, who used to have stairs. Polite and light about it, until she isn't for one line.
+- **Bartle**, newt, in a diving helmet. Says he isn't scared, and comes round to saying he was.
 
 ## Running gags: how often
 A gag lands when the player half expects it, and wears out when it's every talk. Proposed cadence:

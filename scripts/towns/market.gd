@@ -14,6 +14,14 @@ func _woods() -> Dictionary:
 	return {"grey2": "grey2", "brown": "brown"}
 
 
+func _helping() -> HelpingQuest:
+	return MarketHelping.new(self)
+
+
+func _helping_spots() -> Array[Vector3]:
+	return [Vector3(MarketHelping.BUNDLE_AT.x, MarketHelping.BUNDLE_AT.y, 3.0), Vector3(MarketHelping.SHELL_AT.x, MarketHelping.SHELL_AT.y, 2.0)]
+
+
 func _keep_clear() -> Array[Vector3]:
 	return [Vector3(166, 156, 12)]
 

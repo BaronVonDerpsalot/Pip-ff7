@@ -353,6 +353,65 @@ step stand | town:quay:done | See off the last of them, in the boat graveyard by
 step thanks | town:quay:paid | Somebody's left something by the door of the bell tower.
 done: The whole street stands up straight. It always has, if you ask them.
 
+# People in trouble in the districts with no story yet (THE-495): on the list once Pip has asked.
+== reach_head
+title: Off with his head
+town: reach
+from: desmond
+area: Croaksworth's Reach, on the Causeway
+about: Desmond leaned on a statue, and its head came off. He's been standing in for it since Monday.
+step find | town:reach:head/mended | Find the golden head, down in the mud south of the Causeway. The sea has to be out.
+step back | town:reach:mended | Take the head back to Desmond.
+done: The head's back on. It's on backwards, but nobody's looked.
+
+== cypress_butterfly
+title: Nobody fart
+town: cypress
+from: pellow
+area: Cypress Banks, by the Top Terrace
+about: A butterfly's been sitting on Mr Pellow's nose since Sunday, and he's too polite to move.
+step home | town:cypress:home | Take the butterfly home to the big bright tree, without farting. If it goes, it's gone back to Mr Pellow.
+step tell | town:cypress:thanked | Tell Mr Pellow it got home.
+done: It waved.
+
+== sluice_bucket
+title: An inspection
+town: sluice
+from: grice
+area: Sluice Works, over the roofs
+about: Inspector Grice got into a bucket to measure it, and it set off.
+step stop | town:sluice:stopped | Pull the lever with the red handle, by the Winch Hall.
+done: It's a very good bucket.
+
+== market_shell
+title: Everything must go
+town: market
+from: bundle
+area: Floating Market, on Shore Row
+about: Mr Bundle's so good at selling things that he's got nothing left. He could start again if he had a shell.
+step find | town:market:shell/sold | Find a shell by the water, behind Shore Row.
+step back | town:market:sold | Take the shell to Mr Bundle.
+done: Mr Bundle sold it straight away. Pip bought it.
+
+== sunken_door
+title: Number nine
+town: sunken
+from: tidewell
+area: Sunken Quarter, at the top of the steps
+about: Mrs Tidewell went out to post a letter, and the sea came in. She's never known if she shut the door.
+step look | town:sunken:looked | Look in at number nine, on the Long Street. The sea has to be out.
+step tell | town:sunken:told | Tell Mrs Tidewell about the door.
+done: She'd left it open. Pip left it open too.
+
+== sunken_lamp
+title: Somebody else's lamp
+town: sunken
+from: bartle
+area: Sunken Quarter, on the Long Street
+about: Bartle's lamp went out, and his helmet's all steamed up. Firefly's sitting in the lamp for now.
+step up | town:sunken:up | Lead Bartle up to the sea wall. He can only see where Firefly is.
+done: Bartle's going to try paddling.
+
 # People in trouble on the Strand and the Quay (THE-494): on the list once Pip has asked.
 == strand_towel
 title: Nothing on

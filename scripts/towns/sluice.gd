@@ -10,6 +10,7 @@ const BUCKETS := 16
 const HALL := Vector2(76, 118)      ## the Winch Hall, which looks east
 const BOW: Array[Color] = [Color("ff8a80"), Color("ffb866"), Color("ffe27a"), Color("9fe09a"), Color("7fd6e8"), Color("a5a8ff"), Color("f0a0e0")]
 
+var turning: Turning               ## the wheels, and the buckets on their rope
 var _pipes: Array[Dictionary] = []  ## where the rings of steam come out
 
 
@@ -23,6 +24,14 @@ func _woods() -> Dictionary:
 
 func _earth() -> Array[String]:
 	return ["Sluice Yard"]
+
+
+func _helping() -> HelpingQuest:
+	return SluiceHelping.new(self)
+
+
+func _helping_spots() -> Array[Vector3]:
+	return [Vector3(SluiceHelping.LEVER.x, SluiceHelping.LEVER.y, 3.0), Vector3(SluiceHelping.DOWN.x, SluiceHelping.DOWN.y, 3.0), Vector3(SluiceHelping.TREADLE_AT.x, SluiceHelping.TREADLE_AT.y, 2.0)]
 
 
 func _keep_clear() -> Array[Vector3]:
@@ -67,7 +76,7 @@ func _stood(node: Node3D, thing: Array) -> void:
 
 
 func _shows() -> void:
-	var turning := Turning.new(self)
+	turning = Turning.new(self)
 	for w in WHEELS:
 		var y := maxf(ground.stand(w), ground.height(w))
 		turning.wheel(_houses.stand("water_wheel", "brick", Vector3(w.x, y + 4.1, w.y), 0.0), Vector3.RIGHT, 0.55)

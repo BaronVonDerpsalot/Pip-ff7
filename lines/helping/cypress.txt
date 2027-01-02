@@ -1,0 +1,104 @@
+# People in trouble on Cypress Banks (THE-495, docs/recipes/in-trouble.md; scripts/towns/cypress_helping.gd). Side quests and nothing else.
+# cy_<who>_shouts: what they call out as Pip comes near.   cy_<who>_ok, _ok_1, _ok_2: what they say once he has helped.
+
+# --- Mr Pellow, a toad, with a butterfly on his nose ---
+
+== cy_pellow_shouts
+Mr Pellow: Help. But quietly, please.
+Mr Pellow: Don't run. You'll frighten it.
+Mr Pellow: I'm being landed on.
+
+== cy_pellow
+Pip [happy]: Hoiiiiiii!
+Mr Pellow: Shhh!
+Pip [surprised]: There's a butterfly on your nose.
+Mr Pellow: I know. It's been there since Sunday.
+Firefly: Couldn't you just shake it off?
+Mr Pellow: There's a whole tree of them down the lane, and it picked me. I can't shake it off. It'd be rude.
+Pip [worried]: Haven't you had any dinner?
+Mr Pellow: I've got a bun in my pocket. I've been thinking about it since Sunday.
+Firefly: It might sit on Pip for a while. Could you keep very still, Pip?
+Pip [happy]: I'm BRILLIANT at still!
+(Pip is still for nearly a whole second.)
+(The butterfly opens its wings, and gets on Pip.)
+Firefly: Take it home, Pip, to the big tree with all the others. And don't fart.
+
+== cy_pellow_again
+Mr Pellow: Go on, take it home to its tree. Nice and gently. Don't let anything off.
+
+== cy_butterfly_fart
+(The butterfly leaves.)
+Firefly: It's gone back to Mr Pellow.
+Pip: I held it in for AGES.
+
+== cy_pellow_back
+Mr Pellow: It came back. It looked upset.
+Firefly: He's very sorry. Can we have another go?
+(The butterfly has a good look at Pip. Then it gets on.)
+
+== cy_butterfly_home
+(The butterfly looks up at the tree. Then it goes, in with all the others.)
+Pip: Which one's ours?
+Firefly: That one.
+Pip: How do you know?
+Firefly: It waved.
+
+== cy_pellow_thanks
+(Mr Pellow has eaten the bun. There's jam all over his nose.)
+Pip [happy]: It got home! It's up with all the others!
+Mr Pellow: Oh, good.
+Mr Pellow: It didn't say anything, I suppose?
+Pip: It WAVED.
+(Mr Pellow looks up at the trees for a bit.)
+Mr Pellow: I made it a friend out of the bun bag, in case it got lonely. You have it. It goes on your head.
+
+== cy_pellow_ok
+Mr Pellow: I had soup last night. I put my whole face in it.
+
+== cy_pellow_ok_1
+Mr Pellow: I go and sit under that tree after dinner. I don't know which one's mine, so I say hello to all of them.
+
+== cy_pellow_ok_2
+Mr Pellow: A leaf landed on me yesterday. I kept still for an hour, just in case.
+
+# --- Mrs Joist, a mole, inside the house she has just built ---
+
+== cy_joist_shouts
+Mrs Joist: Hello? I've finished my house!
+Mrs Joist: Come in! Come in! Oh. Wait.
+Mrs Joist: Can anybody out there see a door?
+
+== cy_joist
+(There's a very small house, with a very small window. Somebody's looking out of it.)
+Mrs Joist: I built it all myself! I did it from the inside, so I wouldn't get rained on.
+Pip [happy]: It's LOVELY! Where's the door?
+(Mrs Joist looks behind her. She looks for quite a long time.)
+Mrs Joist: I knew there was something.
+Firefly: Is there any way to get you out?
+Mrs Joist: The front's a bit loose. It moved when I sneezed. One good gust would do it.
+(Pip puts his hand up.)
+
+== cy_joist_again
+Mrs Joist: One good gust ought to do it. Stand in front of the window, so I can see you.
+
+== cy_joist_wall
+(The little house creaks.)
+Mrs Joist: Look OUT!
+(The whole front of the house falls down on Pip.)
+(Pip's standing where the window was.)
+Pip: What was that noise?
+Firefly: Nothing, Pip.
+
+== cy_joist_out
+Mrs Joist: Ooh, that's better. You can get right in.
+Firefly: Are you going to put the front back up?
+Mrs Joist: What for? I'd only need a door. Here, have my hat. I've finished with it.
+
+== cy_joist_ok
+Mrs Joist: It's the biggest front door on the Banks. It happens to be lying down.
+
+== cy_joist_ok_1
+Mrs Joist: I'm building an upstairs next. I've drawn the stairs first this time.
+
+== cy_joist_ok_2
+Mrs Joist: Everybody waves as they go by. You don't get that with a wall.

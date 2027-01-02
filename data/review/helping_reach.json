@@ -1,0 +1,44 @@
+{
+	"no": 414,
+	"who": "me",
+	"stop": "reach",
+	"title": "Two people in trouble on the Reach",
+	"hint": "a footman by the gate with a covered dish, and a golden statue that talks, half way along the causeway",
+	"look": [
+		"Follow the shouting, and help both. The second needs the sea out.",
+		"Did the gherkin land, and was it clear where the head had gone?"
+	],
+	"card": "THE-495",
+	"added": "2027-01-02",
+	"order": 4,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "reach",
+		"at": [
+			300,
+			128
+		],
+		"heading": 0.8,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

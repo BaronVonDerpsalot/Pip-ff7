@@ -1,0 +1,93 @@
+# People in trouble in the Sunken Quarter (THE-495, docs/recipes/in-trouble.md; scripts/towns/sunken_helping.gd). Side quests and nothing else. It is a quiet place: hardly any
+# jokes, nobody shouts, and the quarter's own four moments (docs/plans/tidesend-districts.md) aren't touched or mentioned.
+# sk_<who>_shouts: what they call out as Pip comes near.   sk_<who>_ok, _ok_1, _ok_2: what they say once he has helped.
+
+# --- Mrs Tidewell, a snail, at the top of the steps, who used to live down there ---
+
+== sk_tidewell_shouts
+Mrs Tidewell: Excuse me. Are you going down there?
+Mrs Tidewell: Would you look in on my house for me?
+
+== sk_tidewell
+Mrs Tidewell: I used to live down there. Number nine, with the blue door.
+Pip: Is it nice?
+Mrs Tidewell: It had stairs. I went out to post a letter, and the sea came in behind me.
+(She looks round at her shell.)
+Mrs Tidewell: This one's very handy. But it's all on one floor.
+Firefly: Do you ever go back and look?
+Mrs Tidewell: I can't manage the steps now. I don't mind that so much. Only I've never known if I shut the door.
+Pip: We'll go and see.
+
+== sk_tidewell_again
+Mrs Tidewell: It's number nine, with the blue door. You can walk there when the sea's out.
+
+== sk_door
+(It's number nine. The blue door's wide open.)
+(There are fish in the hall. They're going up the stairs, one behind the other.)
+Pip: Hoiiiiiii.
+(One of them stops and looks at him. Then it goes on up.)
+Firefly: Shall we shut the door, Pip?
+Pip: No. They'd have to knock.
+
+== sk_tidewell_told
+Pip: You left it open.
+Mrs Tidewell: Oh, dear. I thought I had.
+Pip: There's fish in it. They go upstairs.
+Mrs Tidewell: That was the children's room.
+Pip: One of them was late for bed.
+(Mrs Tidewell doesn't say anything for a while.)
+Mrs Tidewell: You'd better have the key. I shan't want it locked.
+
+== sk_tidewell_ok
+Mrs Tidewell: I think about them going up to bed. All in a line.
+
+== sk_tidewell_ok_1
+Mrs Tidewell: The third stair creaks. I expect they know that by now.
+
+== sk_tidewell_ok_2
+Mrs Tidewell: I posted that letter in the end. It was to say we'd moved.
+
+# --- Bartle, a newt in a diving helmet, a long way down, whose lamp has gone out. Only when the sea is out ---
+
+== sk_bartle_shouts
+Bartle: Hello? Is that a light?
+Bartle: I'm not lost. I'm just standing here.
+
+== sk_bartle
+Bartle: Is that your light?
+Firefly: I'm not anybody's. Hello.
+Bartle: Mine went out, and then my helmet steamed up. I can't see a thing, so I stopped.
+Pip: What are you waiting for?
+Bartle: I hadn't got that far.
+(He holds up his lamp. There's nothing in it but a bit of sea.)
+Firefly: I could sit in there, if you like. Only as far as the sea wall.
+(Firefly gets into the lamp.)
+Pip [surprised]: You're a LAMP!
+Firefly: I'm visiting.
+
+== sk_bartle_again
+Bartle: I'm right behind you. I can't go very fast. It's the boots.
+
+== sk_bartle_more
+Bartle: Could I borrow her again? I lost sight of you.
+(Firefly gets back into the lamp.)
+
+== sk_bartle_up
+Bartle: I wasn't scared, you know.
+Pip: I was.
+Firefly: So was I, a bit.
+Bartle: Were you?
+(He takes off his helmet. His hands are shaking.)
+Bartle: So was I.
+
+== sk_bartle_helmet
+Bartle: You have it. I think I'm more of a paddler.
+
+== sk_bartle_ok
+Bartle: I had a paddle this morning. I could see my feet the whole time.
+
+== sk_bartle_ok_1
+Bartle: I got the lamp going again. It isn't as nice to talk to.
+
+== sk_bartle_ok_2
+Bartle: If you go down again, could you tell me what the Long Street's like? I had my eyes shut for that bit.
