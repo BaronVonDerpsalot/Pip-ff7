@@ -52,6 +52,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change Pip's hellos, swap in his recorded voice, or change what a fart does to people nearby | `hello.md` |
 | fix a character that comes apart, stretches or bends wrongly when it moves, or check a new rig | `character-rigs.md` |
 | change how a creature or NPC looks | `npc-look.md`, `npc-repaint-bake.md`, `character-expressions.md` |
+| dress somebody, recolour their clothes, or make a new outfit | `clothes-kit.md` |
 | add a foe, group, fart, item or move in battle | `battle-data.md` |
 | add an item or reward | `quests.md` ("Pickups, counters and rewards"), `lines/menu.cfg` |
 | add or move a searchable bin, or change what is in one | `bins.md` |

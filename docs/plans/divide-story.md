@@ -29,7 +29,9 @@ Agreed by the user on 2026-12-27 (THE-352). **✓** was settled before this page
 - The old story's reed crowns sit on top of the hats. Only the cousins have one.
 - Why these: yellow and blue stay apart in haze and for colour-blind players, purple is kept for the murk, and tall against wide still reads when the colour doesn't. Flags and the racing teams copy them, if racing goes ahead (`tidesend-racing.md`).
 
-No models are paid for yet.
+**Since the makeover** (the user, 2027-01-01: "I'd like the archduke and duchess to get the brightest colours and the tallest or most extravagant hats"): the same
+colours and shapes, now a French court coat with lace for him and a sari with a gold border for her. Their clothes shine a little, like the nebula pools, and
+their servants' don't. Made by script (`../recipes/clothes-kit.md`).
 
 ## The makeover: two ways to live
 Agreed by the user on 2027-01-01 ("Niiiice! I love the whole lot!", to the pitch), from his idea: the Indian side cares about karma, spirituality and inner peace, the

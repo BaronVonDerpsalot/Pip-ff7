@@ -103,7 +103,7 @@ static func body_for(who: Dictionary) -> KitCreature:
 static func dress(body: KitCreature, who: Dictionary) -> void:
 	body.show_swirl(false)
 	if who.has("outfit"):
-		KitOutfit.wear(body, who["outfit"])
+		KitOutfit.wear(body, who["outfit"], who.get("colours"))
 
 
 ## Somebody with a name. `who`: {creature, skin, height, width, hue, bright, tint, outfit, eyes (built with the swirls ready)}; `stops`: [{at, turn, clip, secs, path}],

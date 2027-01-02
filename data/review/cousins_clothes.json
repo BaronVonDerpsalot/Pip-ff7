@@ -1,0 +1,42 @@
+{
+	"no": 380,
+	"who": "me",
+	"ask": "divide",
+	"stop": "divide_town",
+	"title": "The Archduke's and the Duchess's new clothes",
+	"look": [
+		"Walk round the Archduke, then cross to the Duchess. Do their clothes look like real clothes now, and do they move well when they talk?",
+		"Is the shine on them right, too much or too little?",
+		"Are their hats silly enough, and do their servants look plainer than they do?"
+	],
+	"card": "THE-473",
+	"added": "2027-01-02",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			74,
+			207
+		],
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tolliver": 1,
+					"dv_archduke": 1,
+					"dv_duchess": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"rev": 1,
+	"new": true,
+	"hint": "no more cones: court coat and sari, mad hats, a soft shine"
+}
