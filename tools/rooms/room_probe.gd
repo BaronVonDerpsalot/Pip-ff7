@@ -435,7 +435,7 @@ func _moth_nook() -> void:
 
 
 func _sweet_shop() -> void:
-	_use("ask for an ice cream")
+	_use("ask for a cone")
 	await _talk_through()
 	for i in 7:
 		await _pass(0.3)
