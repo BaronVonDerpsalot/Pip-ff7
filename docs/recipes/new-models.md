@@ -109,3 +109,4 @@ them is asked for. Debug menu > Animations plays any clip on a mushroom beside P
 - **Grass and shadows round the feet become part of the model**: white them out of the concept first, by hand if need be.
 - The twelve mushrooms (`shroom_*` and `minion_*`) and their heights are in `ClipStage.WHO` and `ClipStage.TALL`. A wide cap
   hides the face in `run` and `charge` from a high camera, so film those from low down.
+- 2027-01-01: a person for a town can be made from words alone, with no picture first: text preview on `latest` (20), texture on `meshy-n1` (10), rig (5), 35 credits each. The cat, peacock and tortoise all came right first time, clothes included (THE-468).

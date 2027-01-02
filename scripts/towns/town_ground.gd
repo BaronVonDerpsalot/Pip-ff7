@@ -52,6 +52,7 @@ var spaces: Array[Dictionary] = []
 var pins: Array[Dictionary] = []
 var stops: Array[Dictionary] = []   ## what stands in the way of a road out that leads nowhere yet: {id, a, b, y, says}, from a to b across it
 var houses: Array[Dictionary] = []   ## {c, w, d, a, h, name}
+var mown: Array[Vector3] = []        ## x, z and a radius: where somebody stands or sells, and no grass grows over it. Set before the town is raised
 var joins: Array[Dictionary] = []    ## the ways through to other districts: {exit, half, at, out, along, z}
 var _nx := 0
 var _nz := 0
