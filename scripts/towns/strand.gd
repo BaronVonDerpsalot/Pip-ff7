@@ -63,6 +63,8 @@ func _dressing_rules() -> Dictionary:
 		keep.append(Vector3(b.x, b.y, 2.0))
 	for t in ON_SAND:
 		keep.append(Vector3(t[1].x, t[1].y, 2.5))
+	for p: Vector2 in [StrandHelping.CHAIR, StrandHelping.DRY, StrandHelping.X, StrandHelping.DOT_BY, StrandHelping.TOWEL]:
+		keep.append(Vector3(p.x, p.y, 2.6))
 	return {"swamp": false, "woods": 0.3, "keep": keep, "view": Vector2(170, 260)}
 
 
@@ -81,6 +83,7 @@ func _stand_houses() -> PlankHouses:
 	_boards = PlankWays.new(ground, kit.rows)
 	for t in ON_SAND:
 		ground._add_house(t[1], t[4], t[4], t[3], t[2] * 0.8, "")
+	ground._add_house(StrandHelping.CHAIR, 1.2, 1.4, StrandHelping.CHAIR_TURN, 1.0, "")
 	dressing = TownDressing.new(ground, kit, _dressing_rules())
 	for b in BENCHES:
 		var at := Vector3(b.x, ground.stand(b, -INF), b.y)
@@ -473,6 +476,10 @@ func _check(only := "") -> void:
 		folk.hurry()
 		await quest.check(_ok)
 		await _check_mooring()
+	if part.call("helping"):
+		folk.quick = true
+		folk.hurry()
+		await quest.helping.check(_ok)
 	print("PASS all" if _bad == 0 else "FAIL %d" % _bad)
 	get_tree().quit(1 if _bad > 0 else 0)
 

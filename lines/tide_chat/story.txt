@@ -237,6 +237,30 @@ when: town:strand:tuffet_sold
 Firefly: She said to bring it back, if the sea asks for it.
 Pip: I hope it says please.
 
+== tev_bunting
+when: town:strand:unfolded
+Pip: That chair was very strong.
+Firefly: It was only a deckchair.
+Pip: I hope we never meet a sofa.
+
+== tev_wadley
+when: town:strand:st_wadley + !town:strand:dried
+Pip: I didn't look at him.
+Firefly: You were looking right at him, Pip.
+Pip: Only at the goose bits.
+
+== tev_cape
+when: town:strand:dried
+Pip: Do capes make you brave?
+Firefly: I think it's mostly for drying your ears.
+Pip: I feel brave AND dry.
+
+== tev_dot
+when: town:strand:treasure
+Pip: She walked all that way, and it was from her.
+Firefly: I thought that was rather nice.
+Pip: I'm going to bury something for me. Don't tell me where.
+
 # --- Bell Tower Quay --------------------------------------------------------------------------------------------------------
 
 == tev_crooked
@@ -302,3 +326,27 @@ Firefly: That was a good sit, up there.
 Pip: Let's do it again, when we're old.
 Firefly: Pip. You're four thousand.
 Pip: When we're older, then.
+
+== tev_hobday
+when: town:quay:sneezed
+Firefly: That's the first time anybody's ever wanted one.
+Pip: I've got lots more.
+Firefly: I know you have.
+
+== tev_mat
+when: town:quay:mat + !town:quay:housed
+Pip: What if Mrs Keel hasn't got a house any more?
+Firefly: Why wouldn't she?
+Pip: I've got her DOORMAT!
+
+== tev_pugh
+when: town:quay:housed
+Pip: I made a HOUSE!
+Firefly: You put down a mat.
+Pip: It was the last bit. That's the hardest bit.
+
+== tev_other_pip
+when: town:quay:bat_down
+Pip: Now there's a spare me.
+Firefly: She's a bat, and you're you.
+Pip: If somebody shouts "Pip", I'll let her go first.

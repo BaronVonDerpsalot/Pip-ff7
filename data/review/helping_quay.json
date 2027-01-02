@@ -1,0 +1,53 @@
+{
+	"no": 409,
+	"who": "me",
+	"stop": "quay",
+	"title": "Three people in trouble on the Quay",
+	"hint": "a badger holding up the first house on the hill, a boat in the road under the arch, and a bat up a pole by the basin",
+	"look": [
+		"Follow the shouting, and help all three. They work with the sea in or out.",
+		"Could you tell what Mr Hobday needed?",
+		"Did the two Pips land?"
+	],
+	"card": "THE-494",
+	"added": "2027-01-02",
+	"order": 6,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "quay",
+		"at": [
+			40,
+			134
+		],
+		"heading": -2.5,
+		"flags": {
+			"firefly_joined": true
+		},
+		"towns": {
+			"divide": {
+				"done": true,
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tad_flypast": 1,
+					"dv_tad_bed": 1,
+					"dv_tad_night_1": 1,
+					"dv_tad_night_2": 1
+				}
+			},
+			"strand": {
+				"done": true
+			},
+			"quay": {
+				"heard": {
+					"qy_arrive": 1
+				}
+			}
+		},
+		"told": true
+	},
+	"new": true
+}

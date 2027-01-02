@@ -80,6 +80,8 @@ static func model_of(id: String) -> MeshInstance3D:
 		return _jar_lamp()
 	if String(Inventory.item(id, "model", id)) == "burridge_key":
 		return _door_key()
+	if PipMade.has(String(Inventory.item(id, "model", id))):
+		return PipMade.make(String(Inventory.item(id, "model", id)))
 	if _paint == null:
 		_paint = StandardMaterial3D.new()
 		_paint.albedo_texture = load(PICTURE)

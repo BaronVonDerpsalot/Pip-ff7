@@ -353,6 +353,45 @@ step stand | town:quay:done | See off the last of them, in the boat graveyard by
 step thanks | town:quay:paid | Somebody's left something by the door of the bell tower.
 done: The whole street stands up straight. It always has, if you ask them.
 
+# People in trouble on the Strand and the Quay (THE-494): on the list once Pip has asked.
+== strand_towel
+title: Nothing on
+town: strand
+from: wadley
+area: Spawnbury's Strand, in the shallows
+about: Mr Wadley went in for a dip, and the sea went over his towel. He won't come out without it.
+step find | town:strand:towel/dried | Dig up his stripy towel, by the big sandcastle. The sea has to be out.
+step back | town:strand:dried | Take it back to Mr Wadley, and don't look.
+done: Mr Wadley is dressed again. It covers his neck.
+
+== strand_x
+title: X
+town: strand
+from: dot
+area: Spawnbury's Strand, in the cove
+about: Dot has walked all her life to get to an X, and she's lost her spade.
+step dig | town:strand:treasure | Dig where Dot's X is, in the cove.
+done: Dot buried it herself, when she was six. She likes it very much.
+
+== quay_doormat
+title: Going down with the ship
+town: quay
+from: pugh
+area: Bell Tower Quay, in the middle of the road
+about: Captain Pugh can't leave his boat while it's a boat. If it had a doormat, it would be a house.
+step mat | town:quay:mat/housed | Ask Mrs Keel for her doormat, on her houseboat.
+step back | town:quay:housed | Put it down by Captain Pugh's boat.
+done: It's a house. He's popped out for some milk.
+
+== quay_bat
+title: The other Pip
+town: quay
+from: little_bat
+area: Bell Tower Quay, up a pole by the basin
+about: A small bat has climbed a pole, and doesn't dare let go of it.
+step up | town:quay:bat_down | Climb the pole by the basin and see what she needs.
+done: She's a bat. Pip isn't.
+
 == quay_kettle
 title: Mrs Keel's other kettle
 town: quay
