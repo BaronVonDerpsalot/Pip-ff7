@@ -1,5 +1,6 @@
 extends "res://scripts/towns/plain_district.gd"
-## The wild country between Tidesend's districts, in plain grey (THE-439, docs/recipes/one-map.md). tidesend.gd keeps one of these standing the whole
+## The wild country between Tidesend's districts, in the colours of whoever is nearest (THE-439, THE-486, docs/recipes/one-map.md,
+## wild-country.md). tidesend.gd keeps one of these standing the whole
 ## time, so that every district is seen where it really is, and gives Pip to it whenever he walks off a district's own ground.
 ## A district that is built stands in a hole in it. One that isn't is seen from far off as plain boxes.
 ##   godot --headless --fixed-fps 60 --path . res://scenes/grey/wilds.tscn -- --check      every road run both ways, and straight across country
@@ -10,6 +11,7 @@ const FINE_TO := 230.0       ## metres from its middle at which a square is draw
 const SOLID := 32            ## cells a side of one solid square: 64 m
 const LAID := 72.0           ## solid ground is laid this far round Pip
 const LIFTED := 200.0        ## and taken up again this far off
+const LOOK := preload("res://scripts/towns/wild_ground.gdshader")
 const HOLES := 10            ## every district there is, and one over
 const TOWER_BIG := 1.2      ## how big the bell tower is close to,
 const TOWER_FAR := 2.6      ## and from half a kilometre off
@@ -23,7 +25,12 @@ var _wet_by := {}            ## district -> the sheet of water where it lies
 var _tower: Node3D
 var _tower_coat: ShaderMaterial
 var _solids := {}            ## square -> its shape
-var _skin: ShaderMaterial
+var country: WildCountry     ## whose land is whose
+var growth: WildGrowth
+const GLOOM := {"day": 0.0, "dusk": 0.55, "night": 1.0}
+var night := 0.0             ## as looks_district.gd's
+var lights: TownLights
+var shows: Array[Node3D] = []
 
 
 # --- In the Swamp Wood -------------------------------------------------------------------------------------------------
@@ -68,30 +75,39 @@ func _town() -> TownGround:
 	return g
 
 
-## The plain grey, cut away wherever a district really stands.
+## The painted ground, cut away wherever a district really stands.
 func _cut_out() -> ShaderMaterial:
-	if _skin == null:
-		_skin = ShaderMaterial.new()
-		_skin.shader = Shader.new()
-		_skin.shader.code = _plain().shader.code.replace("varying float up;", "varying float up;\nvarying vec2 own;\nuniform vec4 holes[%d];   // from x, z to x, z, in its own metres" % HOLES) \
-				.replace("void vertex() {", "void vertex() {\n\town = VERTEX.xz;") \
-				.replace("void fragment() {", "void fragment() {\n\tfor (int i = 0; i < %d; i++) {\n\t\tif (own.x > holes[i].x && own.y > holes[i].y && own.x < holes[i].z && own.y < holes[i].w) {\n\t\t\tdiscard;\n\t\t}\n\t}" % HOLES)
-	return _skin
+	return _paint_ground
 
 
 func _build() -> void:
 	var wild := ground as WildGround
-	_paint_ground = ShaderMaterial.new()   # nothing wears it
+	wild.kept = [Rect2(SwampWood.BOUNDS)]
+	for r in holes:
+		wild.kept.append(r)
+	country = WildCountry.new(wild)
+	_paint_ground = ShaderMaterial.new()
+	_paint_ground.shader = LOOK
+	_paint_ground.set_shader_parameter("paint", PAINT)
+	_paint_ground.set_shader_parameter("country", ImageTexture.create_from_image(await _apart(country.picture)))
+	_paint_ground.set_shader_parameter("wide", ground.size)
 	_land = StaticBody3D.new()
 	add_child(_land)
 	await _squares(4)
-	_houses = _stand_houses()
+	_houses = await _apart(_stand_houses)
 	add_child(_houses)
 	_edges()
 	for w in ground.ways:
+		var over: bool = w["kind"] == "bridge"
 		var mi := _show_mesh(await _apart(ground.way_mesh.bind(w, _way_colour(w))))
 		_way_nodes[w["id"]] = mi
 		_solid(mi)
+		if over:
+			mi.mesh = await _apart(_boards.boards.bind(w))
+			mi.material_override = _houses.paint("grey")
+			_wood(mi, await _apart(_boards.rails.bind(w, 2.4, true)), true)
+		else:
+			mi.mesh = null   # only to walk on: the ground itself is painted with it (wild_ground.gdshader)
 		await _breath()
 	for id: String in wild.spots:
 		var seen := _show_mesh(await _apart(wild.boxes.bind(id)))
@@ -108,14 +124,33 @@ func _build() -> void:
 	await _squares(1)
 	var crag: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Giant.FOLDER + "crag.json"))
 	var wood_at := Rect2(SwampWood.BOUNDS)
-	var growth := WildGrowth.new()
+	growth = WildGrowth.new()
 	growth.name = "Growth"
-	var found: Dictionary = await _apart(WildGrowth.work_out.bind(wild, wood_at, Vector2(crag["at"][0], crag["at"][1]) - wild.origin))
-	await _breath()
+	var found: Dictionary = await _apart(WildGrowth.work_out.bind(wild, country, wood_at, Vector2(crag["at"][0], crag["at"][1]) - wild.origin, _keep_clear()))
 	add_child(growth)
-	growth.plant(found)
+	for kit in WildGrowth.KITS:   # their pictures and models are read from the disk here, not as they are stood
+		growth.hang(kit, await _apart(WildGrowth.kit_of.bind(ground, kit)))
+		await _breath()
+	for kind: String in WildGrowth.KINDS:
+		await _apart(growth.wear.bind(ground, kind))
+	for square: Vector2i in found["squares"]:
+		await _breath()
+		growth.plant(ground, square, found["squares"][square])
+	for square: Vector2i in found["solid"]:
+		await _breath()
+		growth.firm_up(square, found["solid"][square])
+	lights = TownLights.new(self)
+	var glow: Array[Dictionary] = []
+	glow.assign(found["glow"])
+	lights.lit(glow)
+	add_child(lights)
+	print_verbose("WildGrowth: %d planted, %d nodes, %d lights, %d solid squares" % [growth.planted, growth.get_child_count(), glow.size(), (found["solid"] as Dictionary).size()])
 	await _breath()
 	wood = SwampWood.attach(self)
+	while not wood.stood:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	await _breath()
 	giant = Giant.attach(self)
 	await giant.build()
@@ -153,6 +188,9 @@ func _build_tower() -> void:
 ## The haze over the bell tower goes with the hour (TownDusk). `day` is what the air is by day, which the tower's own is a little off.
 func haze_is(now: Color, day: Color) -> void:
 	_tower_coat.set_shader_parameter("haze", Color(HAZE.r * now.r / day.r, HAZE.g * now.g / day.g, HAZE.b * now.b / day.b))
+	if asleep and lights != null:   # seen from a district, where none of this runs
+		night = GLOOM[TownDusk.found(self).look]
+		lights.tick(night)
 
 
 ## Only the end of the world: a district's own edge is no wall any more.
@@ -259,6 +297,37 @@ func lay_round(at: Vector2, most := 1) -> void:
 				return
 
 
+func _raise() -> void:
+	await super()
+	await _grow_grass()
+	if not gently:
+		_open_air()
+
+
+func _grow_grass() -> void:
+	grass = WildGrass.new(ground as WildGround, country)
+	add_child(grass)
+	if not gently:
+		grass.tick(Vector2(pip.position.x, pip.position.z), 250000)
+
+
+## Where nothing grows, for what stands there by hand: x, z and a radius.
+func _keep_clear() -> Array[Vector3]:
+	return []
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	var dusk := TownDusk.found(self)
+	night = move_toward(night, GLOOM[dusk.look if dusk != null else "day"], delta * 0.14)
+	if lights != null and not asleep:
+		lights.tick(night)
+		for s in shows:
+			s.call("tick", delta)
+	if growth != null and pip != null:
+		growth.tick(pip.global_position, clampf(_dist - 1.2, 4.0, 14.0))
+
+
 func _physics_process(delta: float) -> void:
 	if alone and pip != null:
 		lay_round(Vector2(pip.position.x, pip.position.z), 1)
@@ -339,6 +408,14 @@ func _check(only := "") -> void:   # =roads or =country for one half of it
 					break   # a district begins
 				var ahead := at + Vector2.from_angle(TAU * k / 8.0) * 4.0
 				if gone < 2.0 and ground.firm(ahead) and ground.height(ahead) > ground.level and not giant.is_cliff(ahead):
+					var clear := false   # square against a trunk, as anybody is now and then: a step to one side must get him by
+					for side: float in [1.1, -1.1]:
+						for i in 90:
+							pip.walk(Vector2.from_angle(TAU * k / 8.0 + (side if i < 30 else 0.0)), RUN, 1.0 / 60.0)
+						clear = clear or Vector2(pip.position.x - last.x, pip.position.z - last.z).dot(Vector2.from_angle(TAU * k / 8.0)) > 3.0
+					if clear or holes.any(func(r: Rect2) -> bool: return r.grow(2.0).has_point(_here())):   # by it, or on to where a district begins
+						last = pip.position
+						continue
 					stuck += 1
 					print("  stuck at %s on the way %d from %s" % [pip.position.round(), k, named])
 					break

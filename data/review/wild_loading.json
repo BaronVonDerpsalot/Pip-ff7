@@ -1,0 +1,27 @@
+{
+	"no": 405,
+	"who": "me",
+	"stop": "wilds",
+	"title": "The next district, as you walk up to it",
+	"hint": "changed: built only when you set out",
+	"look": [
+		"Walk from Cypress Banks to the Sluice Works. The Sluice is built as you go: say if you see it pop in, or if the road stutters."
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 7,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "cypress",
+		"at": [
+			262,
+			150
+		],
+		"heading": 0.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true
+	},
+	"new": true
+}

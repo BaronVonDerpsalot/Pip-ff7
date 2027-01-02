@@ -5,6 +5,8 @@ extends Node
 ## --still builds nothing but the wild, for what a place costs by itself; --work prints the milliseconds of script and physics a frame, each second.
 ## Under xvfb-run with --rendering-method forward_plus it also counts the pipelines made on the way; --pics=<dir> takes a picture every 3 s.
 
+const Town := preload("res://scripts/towns/grey_town.gd")
+
 var whole: Node3D
 var _args := {}
 
@@ -28,6 +30,8 @@ func _ready() -> void:
 	(whole.get("here") as Node3D).set("_auto", false)
 	if _args.has("from"):
 		_put(_points(_args["from"])[0])
+	if _args.has("pieces"):   # --pieces=1: and which steps of the building were the longest
+		Town.time_pieces = true
 	Music.ensure(self)   # in the game something is always on already
 	var path := _points(_args.get("to", ""))
 	var t0 := Time.get_ticks_usec()
@@ -86,6 +90,10 @@ func _ready() -> void:
 	all.sort()
 	print("%d frames: middle %.1f ms, 99th %.1f, longest %.1f; ended at %s in %s; %d MB, %d nodes" % [all.size(), all[all.size() / 2], all[int(all.size() * 0.99)], all[-1],
 			_where().round(), whole.get("here_id"), OS.get_static_memory_usage() / 1000000, tree.get_node_count()])
+	var rows := Town.pieces.keys().map(func(k: String) -> Array: return [Town.pieces[k][0], k])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	for r: Array in rows.slice(0, 24):
+		print("  %6.1f ms  %s" % r)
 	tree.quit()
 
 

@@ -122,7 +122,7 @@ func _build_map() -> void:
 
 ## One built next door gets its sky, haze and water dressed here, out of sight. Left until Pip walked in, they changed in front of him, with a stutter.
 func stand_next_door(at: Vector2) -> void:
-	if air == null and dressing != null:
+	if air == null and (dressing != null or grass != null):
 		_open_air()
 		air.rest(true)
 		for i in 2:   # it dresses at the end of a frame, and needs the sky before this is put by
@@ -202,7 +202,7 @@ func _land_mesh() -> ArrayMesh:
 
 func _dress_space(mi: MeshInstance3D, s: Dictionary) -> void:
 	if _earth().has(String(s["name"])):
-		mi.mesh = ground.painted(mi.mesh)
+		mi.mesh = await _apart(ground.painted.bind(mi.mesh))
 		mi.material_override = _paint_ground
 		return
 	# the plain square stays, a finger lower and dark, as what shows between the boards
@@ -211,7 +211,7 @@ func _dress_space(mi: MeshInstance3D, s: Dictionary) -> void:
 	(mi.get_child(0) as Node3D).position.y = 0.03
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var box: Rect2 = s["box"]
-	_wood(self, _boards.deck(s, 0.09 if box.size.x > box.size.y else PI * 0.5 + 0.09))
+	_wood(self, await _apart(_boards.deck.bind(s, 0.09 if box.size.x > box.size.y else PI * 0.5 + 0.09)))
 
 
 func _dress_rock(mi: MeshInstance3D, part: String, rock: TownRock) -> void:
@@ -244,22 +244,22 @@ func _dress_rock(mi: MeshInstance3D, part: String, rock: TownRock) -> void:
 func _dress_way(mi: MeshInstance3D, w: Dictionary) -> void:
 	match String(w["over"] if w["over"] != "" else w["kind"]):
 		"street":
-			mi.mesh = ground.painted(mi.mesh)
+			mi.mesh = await _apart(ground.painted.bind(mi.mesh))
 			mi.material_override = _paint_ground
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		"planks":
-			mi.mesh = _boards.boards(w)
+			mi.mesh = await _apart(_boards.boards.bind(w))
 			mi.material_override = PlankWays.floating_paint(_houses.paint("grey"))
 		"mud path":
 			var narrow := w.duplicate()
 			narrow["w"] = TownGround.board_width(w)
-			mi.mesh = _boards.boards(narrow)
+			mi.mesh = await _apart(_boards.boards.bind(narrow))
 			mi.material_override = _houses.paint("grey")
 		_:
-			mi.mesh = _boards.boards(w)
+			mi.mesh = await _apart(_boards.boards.bind(w))
 			mi.material_override = _houses.paint("grey")
 			if (w["kind"] == "bridge" and w["open"] == "") or w["over"] == "bridge":
-				_wood(mi, _boards.rails(w, 2.4, float(w["up"]) > 0.0), true)
+				_wood(mi, await _apart(_boards.rails.bind(w, 2.4, float(w["up"]) > 0.0)), true)
 				if float(w["up"]) <= 0.0:   # a climb's are felt already (TownGround._bumps)
 					_fence(_boards.rail_walls(w))
 

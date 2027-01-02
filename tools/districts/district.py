@@ -105,7 +105,6 @@ class District:
         joins = json.loads(read("data/town_maps/joins.json"))["districts"]
         scene = joins[d]["scene"].removeprefix("res://")
         self.say("scene", there(scene), f"joins.json says {scene}, which isn't there")
-        self.say("built first when in sight", holds(TOWNS, "DRESSED", d), f"DRESSED in {TOWNS}", lambda: add(TOWNS, "DRESSED", f'"{d}"'))
         self.houses()
         for f in self.lines:
             self.say(f"{f} is checked", holds(LINES_CHECK, "FILES", "res://" + f), f"FILES in {LINES_CHECK}", lambda f=f: add(LINES_CHECK, "FILES", f'"res://{f}"'))

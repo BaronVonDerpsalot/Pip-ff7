@@ -41,8 +41,9 @@ func _dressing_rules() -> Dictionary:
 
 
 ## The colours of its ground, by tidesend_ground.gdshader's own names: lane_deep, lane_pale, grass_deep, grass_pale, grass_dry, mud and the rest.
+## The country round it takes them from the same place.
 func _earth_colours() -> Dictionary:
-	return {}
+	return WildCountry.EARTH.get(_map_id(), {})
 
 
 func _dress_land(mi: MeshInstance3D) -> void:
@@ -103,7 +104,9 @@ func _stand_houses() -> PlankHouses:
 func _raise() -> void:
 	await super()
 	lights = TownLights.new(self)
+	await _breath()
 	_stand_things()
+	await _breath()
 	_stand_lamps()
 	await _breath()
 	await _shows()
@@ -121,6 +124,11 @@ func _show(what: Node3D) -> void:
 	shows.append(what)
 	if what.get_parent() == null:
 		add_child(what)
+
+
+## Something to show that takes long to work out, made on another thread while the district is built gently. It may touch nothing in the scene until it is in it.
+func _made_apart(make: Callable) -> Node3D:
+	return await _apart(make)
 
 
 ## A light that comes on at dusk: where, its colour, how big its glow, and when (0 with the first of them, 1 with the last). `floor_`: what it shines on, INF for none. `core` 0: no bulb to be seen, only what it lights.

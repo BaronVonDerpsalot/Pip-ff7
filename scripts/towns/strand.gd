@@ -128,7 +128,7 @@ func _housed() -> void:
 ## the ground, until there is room to walk under it.
 func _dress_way(mi: MeshInstance3D, w: Dictionary) -> void:
 	if w["kind"] != "bridge" or float(w["up"]) > 0.0:
-		super(mi, w)
+		await super(mi, w)
 		return
 	var skirt := PackedVector3Array()
 	var line: PackedVector2Array = w["line"]
@@ -148,7 +148,7 @@ func _dress_way(mi: MeshInstance3D, w: Dictionary) -> void:
 					var b1 := Vector3(b.x, top, b.y)
 					var down := Vector3.DOWN * (drop + 0.4)
 					skirt.append_array([a1 + down, b1 + down, b1, a1 + down, b1, a1])
-	super(mi, w)   # its boards and rails, now that the gaps are known
+	await super(mi, w)   # its boards and rails, now that the gaps are known
 	if not skirt.is_empty():
 		var boards := SurfaceTool.new()
 		boards.begin(Mesh.PRIMITIVE_TRIANGLES)

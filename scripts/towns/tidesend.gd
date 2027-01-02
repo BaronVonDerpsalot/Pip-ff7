@@ -2,7 +2,8 @@ extends Node3D
 ## Tidesend as one place to walk about in, with no loading screen (THE-378, THE-439, docs/recipes/one-map.md).
 ## Every district is a map and a scene of its own (grey_town.gd) with a place on one map (data/town_maps/world.json). Between them lies the wild
 ## country (wilds.gd), which stands the whole time. This holds the one of them Pip is in, and builds all the others behind his back, a little a
-## frame, the nearest first. They then stay built, and are drawn from `_seen_from_afar` on; before that they are plain boxes of the wild's. A phone
+## frame, as he comes out onto the open road towards them (`_wanted`). They then stay built, and are drawn from `_seen_from_afar` on; before that
+## they are plain boxes of the wild's. While he is about in a town nothing else is built, since that cost it half its frames (2 Jan 2027). A phone
 ## has no room for that: there one is built as he comes near and taken down again far off. He may walk out of a district anywhere: where one's ground ends the next begins, and there he changes hands.
 ## The one he is in always stands with its corner at the middle of the world, so none ever has to know where it is: when he changes hands they
 ## are all moved, not Pip's surroundings as he sees them.
@@ -22,12 +23,12 @@ const NEAR := 95.0               ## on a phone: metres off at which a district i
 const FAR := 125.0               ## and at which it is put away again
 const UNSEEN := 45.0             ## how far off a fight can do without it
 const SWAP := 25.0               ## another must be this much nearer before it takes its place
+const SETTING_OUT := 80.0        ## on a PC: this near another he is taken to be on his way out of the town he is in
+const OPEN: Array[String] = [WILD, "strand_road"]   ## where there is time to build: open country, with little of its own to draw
 const CLOSE := 30.0              ## this near one it is built even while another stands, and more of each frame goes into it
 const SLICE := 3                 ## milliseconds a frame for building one that is out of sight,
 const SOON_SLICE := 6            ## one he could soon see, and for putting away,
 const HURRY_SLICE := 10          ## and one he is all but in, or that is in sight when a game has just been loaded
-const JUST_IN := 12000           ## milliseconds after loading that this goes on
-const DRESSED: Array[String] = ["divide", "strand_road", "strand", "quay", "reach", "cypress", "sluice", "sunken", "market"]   ## no longer plain grey, so their boxes show most: built first of those in sight
 const OVER := 0.6                ## metres past the edge before he changes hands, so he can't flicker between the two
 const SAVE_GAP := 10.0           ## seconds between autosaves at the least
 ## Until the story gets to Tidesend it keeps saves of its own here, so that looking round it never touches the player's game.
@@ -48,7 +49,6 @@ var next_id: String:             ## which that is, or the one being built
 	get: return _coming if others.is_empty() else _nearest(others.keys())
 var ready_next: bool:
 	get: return not others.is_empty()
-var _since := Time.get_ticks_msec()   ## when this was loaded
 var keeps_all := not (OS.has_feature("mobile") or OS.has_feature("web"))   ## all of them stand at once, or only those near him
 var building_ms := 0             ## how long the last one took, for the check
 var _maps: Dictionary
@@ -287,8 +287,11 @@ func _physics_process(_delta: float) -> void:
 	if _coming != "":
 		if is_instance_valid(_making):
 			var off := _far_off(_coming)
-			_making.set("slice", HURRY_SLICE if off < CLOSE * 2.0 or (off < _seen_from_afar() and Time.get_ticks_msec() - _since < JUST_IN) else SOON_SLICE if off < SEEN else SLICE)
-			_making.set("waits", held)   # a race wants the whole of every frame
+			if _coming == WILD:
+				_making.set("slice", HURRY_SLICE if _from_edge() < CLOSE * 2.0 else SOON_SLICE)
+			else:
+				_making.set("slice", HURRY_SLICE if off < CLOSE * 2.0 else SOON_SLICE if off < NEAR else SLICE)
+			_making.set("waits", held or (_coming != WILD and not _time_to_build()))   # a race wants the whole of every frame, and so does a town
 	elif not held:
 		var wanted := _wanted()
 		if wanted != "":
@@ -317,12 +320,24 @@ func _physics_process(_delta: float) -> void:
 ## The next one to build, or "".
 func _wanted() -> String:
 	if keeps_all:
-		var left := _all().filter(func(id: String) -> bool: return not others.has(id))
-		var first := _nearest(left.filter(func(id: String) -> bool: return id in DRESSED and _far_off(id) < _seen_from_afar()))
-		var close := _nearest(left)
-		return first if first != "" and _far_off(close) > CLOSE else close
+		var left := _nearest(_all().filter(func(id: String) -> bool: return not others.has(id)))
+		return left if left != "" and _time_to_build() and _far_off(left) < maxf(_seen_from_afar(), SETTING_OUT) else ""
 	var nearest := _nearest(_all())
 	return nearest if not others.has(nearest) and _far_off(nearest) < (NEAR if others.is_empty() else CLOSE if others.size() < 2 else 0.0) else ""
+
+
+## Whether what he is doing leaves room for building: he is out on the open road, or all but there. On a phone it is begun only as he comes near.
+func _time_to_build() -> bool:
+	return not keeps_all or here_id in OPEN or _all().any(func(id: String) -> bool: return not others.has(id) and _far_off(id) < SETTING_OUT)
+
+
+## How far in from the edge of the district he is in.
+func _from_edge() -> float:
+	if here_id == WILD:
+		return 0.0
+	var at := _pip_at()
+	var far := _size(here_id)
+	return minf(minf(at.x, at.y), minf(far.x - at.x, far.y - at.y))
 
 
 func _wet_wrong(town: Node3D, ground: TownGround) -> bool:
@@ -691,7 +706,8 @@ func _check_road() -> void:
 	_ok(here_id == "strand", "he runs the whole road and into %s in %.0f s, slowest frame %.0f ms" % [here_id, (Time.get_ticks_msec() - from) / 1000.0, along["slowest"]])
 	await _run(_path_out("xDivide"), 20.0)
 	await _back_from_a_save()
-	_ok(await _until(func() -> bool: return others.size() == _all().size(), 120.0), "all the other districts are built behind him, %d of %d" % [others.size(), _all().size()])
+	_ok(await _until(func() -> bool: return _coming == "" and _all().all(func(id: String) -> bool: return others.has(id) or _far_off(id) >= _seen_from_afar()), 120.0),
+			"every district he could see from the road is built behind him, %d of %d" % [others.size(), _all().size()])
 	print("  nodes now %d, memory %d MB" % [get_tree().get_node_count(), OS.get_static_memory_usage() / 1000000])
 	# on a phone, those far off are put away
 	keeps_all = false
@@ -780,7 +796,7 @@ func _check_around() -> void:
 		for i in 12:
 			await get_tree().physics_frame
 		var near := _nearest(_all())   # with no window he outruns the building
-		await _until(func() -> bool: return _coming == "" and (others.has(near) or _far_off(near) > CLOSE))
+		await _until(func() -> bool: return (_coming == "" or (is_instance_valid(_making) and bool(_making.get("waits")))) and (others.has(near) or _far_off(near) > CLOSE))
 		var level: float = g.level
 		var run := await _run(PackedVector2Array([at + way * 40.0]), 12.0)
 		var there := here_id

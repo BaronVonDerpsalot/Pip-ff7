@@ -51,10 +51,6 @@ func _things() -> Array[Array]:
 	return out
 
 
-func _earth_colours() -> Dictionary:
-	return {"lane_deep": Color("6b5452"), "lane_pale": Color("a58878"), "crust": Color("bf9c80"), "grass_deep": Color("4d7350"), "grass_pale": Color("88a65c"), "grass_dry": Color("b59f5c"), "mud": Color("4b3a4d")}
-
-
 func _lamp_rows() -> Array[Array]:
 	var gas := {"light": Vector3(0, 3.3, 0), "colour": Color(1.0, 0.78, 0.36), "big": 3.2, "tall": 1.15}
 	return [["w0", "gas_lamp", "brick", 9.0, gas], ["w1", "gas_lamp", "brick", 9.0, gas], ["w9", "gas_lamp", "brick", 12.0, gas]]
@@ -95,8 +91,8 @@ func _shows() -> void:
 	turning.ride(posts, buckets, rope)
 	_show(turning)
 	await _breath()
-	_show(Weir.new(self, [{"from": Vector2(130, 120.5), "to": Vector2(130, 135.5), "half": 11.5, "top": 6.2, "foot": 1.8},
-			{"from": Vector2(130, 196.5), "to": Vector2(130, 209), "half": 11.5, "top": 1.8, "foot": 0.0}]))
+	_show(await _made_apart(func() -> Node3D: return Weir.new(self, [{"from": Vector2(130, 120.5), "to": Vector2(130, 135.5), "half": 11.5, "top": 6.2, "foot": 1.8},
+			{"from": Vector2(130, 196.5), "to": Vector2(130, 209), "half": 11.5, "top": 1.8, "foot": 0.0}])))
 	var smoke: Array[Vector3] = []
 	var hot: Array[Vector3] = []
 	for n in _houses.get_children():
@@ -109,7 +105,7 @@ func _shows() -> void:
 				if String(n.get_meta("model")) == "kiln":   # and the glow of it out of the door
 					var door := (n as Node3D).transform * Vector3(0, 1.2, 4.2)
 					_lamp(door, Color(1.0, 0.45, 0.15), 6.5, 0.4, door.y - 1.1, 0.0)
-	_show(Steam.new(self, smoke, hot, _pipes))
+	_show(await _made_apart(func() -> Node3D: return Steam.new(self, smoke, hot, _pipes)))
 	for i in 5:   # the doors, lit from below as if somebody were watching them
 		var p := Vector2(117.2 + i * 6.4, 42.0)
 		_lamp(Vector3(p.x, ground.height(p) + 1.5, p.y), Color(0.72, 0.38, 1.0), 9.0, 0.3 + i * 0.08, INF, 0.0)

@@ -37,10 +37,6 @@ func _things() -> Array[Array]:
 
 
 ## Raked every morning: white shell with a blush to it, and lawns.
-func _earth_colours() -> Dictionary:
-	return {"lane_deep": Color("b59a8e"), "lane_pale": Color("dccbbb"), "crust": Color("efe2d2"), "grass_deep": Color("5b8a4c"), "grass_pale": Color("8cb765"), "grass_dry": Color("a9c878")}
-
-
 func _lamp_rows() -> Array[Array]:
 	var swan := {"light": Vector3(0.5, 3.3, 0), "colour": Color(1.0, 0.74, 0.36), "big": 3.0, "tall": 1.15, "turned": -PI * 0.5}
 	return [["w2", "swan_lamp", "swan", 15.0, swan], ["w3", "swan_lamp", "swan", 15.0, swan], ["w0", "swan_lamp", "swan", 11.0, swan.merged({"both": true})]]
@@ -55,7 +51,7 @@ func _shows() -> void:
 		var p := Vector2(58.5, 130.0 + (i - 4) * 6.6)
 		_lamp(Vector3(p.x - 1.0, ground.height(p) + 3.5, p.y), Color(1.0, 0.72, 0.38), 8.5, 0.6 + absf(i - 4.0) * 0.1, ground.height(p), 0.0)
 	await _breath()
-	_show(NightLilies.new(self, 950, [Color(1.0, 0.45, 0.62), Color(1.0, 0.74, 0.34), Color(0.95, 0.92, 1.0)]))
+	_show(await _made_apart(func() -> Node3D: return NightLilies.new(self, 950, [Color(1.0, 0.45, 0.62), Color(1.0, 0.74, 0.34), Color(0.95, 0.92, 1.0)])))
 
 
 func _raise_gate() -> void:

@@ -1,0 +1,28 @@
+{
+	"no": 403,
+	"who": "me",
+	"stop": "cypress",
+	"title": "Cypress Banks, without the stutter",
+	"hint": "fixed: it stuttered by the butterflies",
+	"look": [
+		"Give it 20 seconds after it opens, then run past the butterfly tree. It should stay smooth.",
+		"If it still stutters, press F7 while it does."
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 5,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "cypress",
+		"at": [
+			170,
+			196
+		],
+		"heading": 0.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true
+	},
+	"new": true
+}

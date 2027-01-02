@@ -26,7 +26,7 @@ func _town() -> TownGround:
 
 
 func _dress_way(mi: MeshInstance3D, w: Dictionary) -> void:
-	super(mi, w)
+	await super(mi, w)
 	if w["kind"] == "mud path":   # stone: the tide leaves no green on it
 		mi.material_override = PlankWays.floating_paint(_houses.paint("grey"))
 
@@ -61,10 +61,6 @@ const SPOTS: Array[Array] = [["coral_tree_3", 203, 42, 1.3, 1.0], ["coral_fan", 
 		["coral_tree", 138, 98, 1.2, 1.0], ["sponges", 108, 100, 1.3, 1.1], ["coral_tree_2", 84, 176, 1.3, 0.9], ["coral_fan", 58, 180, 1.3, 1.0], ["coral_tree_3", 210, 146, 1.2, 1.0]]
 
 
-func _earth_colours() -> Dictionary:
-	return {"lane_deep": Color("c9b394"), "lane_pale": Color("efe0c0"), "crust": Color("fbf1d8"), "mud": Color("d6bf9e"), "grass_deep": Color("4b8a78"), "grass_pale": Color("8cc29a"), "grass_dry": Color("c9c287")}
-
-
 func _lamp_rows() -> Array[Array]:
 	var shell := {"light": Vector3(0, 2.7, 0.35), "colour": Color(0.55, 0.95, 0.90), "big": 3.4, "tall": 1.15, "wet": true}
 	return [["w1", "shell_lamp", "rose", 13.0, shell], ["w0", "shell_lamp", "chalk", 11.0, shell], ["w4", "shell_lamp", "rose", 15.0, shell], ["w5", "shell_lamp", "chalk", 15.0, shell]]
@@ -80,15 +76,15 @@ func _shows() -> void:
 	for i in RIBS.size() - 1:   # the back of it, along the top
 		var p := RIBS[i].lerp(RIBS[i + 1], 0.5)
 		_houses.stand("spine", "chalk", Vector3(p.x, ground.height(p) + (7.5 if i > 0 and i < 4 else 7.0), p.y), RIBS_FACE, 1.5)
-	_show(SeaLight.new(self, ["w0", "w3", "w4", "w5"], 9.0, [Vector3(178, 194, 24), Vector3(110, 240, 34), Vector3(118, 104, 18)]))
+	_show(await _made_apart(func() -> Node3D: return SeaLight.new(self, ["w0", "w3", "w4", "w5"], 9.0, [Vector3(178, 194, 24), Vector3(110, 240, 34), Vector3(118, 104, 18)])))
 	await _breath()
-	_show(SeaGarden.new(self, 700, ["w0", "w3", "w4", "w5"], [Color("ff6f7d"), Color("ffb03f"), Color("c662e0"), Color("3fd0c0"), Color("ff8fc0")],
-			[Vector4(165, 92, 12, 110), Vector4(41, 110, 14, 90), Vector4(170, 267, 15, 80), Vector4(218, 112, 9, 40), Vector4(98, 176, 9, 40)]))
+	_show(await _made_apart(func() -> Node3D: return SeaGarden.new(self, 700, ["w0", "w3", "w4", "w5"], [Color("ff6f7d"), Color("ffb03f"), Color("c662e0"), Color("3fd0c0"), Color("ff8fc0")],
+			[Vector4(165, 92, 12, 110), Vector4(41, 110, 14, 90), Vector4(170, 267, 15, 80), Vector4(218, 112, 9, 40), Vector4(98, 176, 9, 40)])))
 	await _breath()
-	_show(Shoal.new(self, [Vector3(212, 3.4, 55), Vector3(180, 3.0, 61), Vector3(150, 3.6, 60), Vector3(126, 2.6, 61), Vector3(100, 3.2, 69), Vector3(84, 3.6, 78), Vector3(74, 2.6, 104), Vector3(82, 3.0, 124),
+	_show(await _made_apart(func() -> Node3D: return Shoal.new(self, [Vector3(212, 3.4, 55), Vector3(180, 3.0, 61), Vector3(150, 3.6, 60), Vector3(126, 2.6, 61), Vector3(100, 3.2, 69), Vector3(84, 3.6, 78), Vector3(74, 2.6, 104), Vector3(82, 3.0, 124),
 			Vector3(100, 3.4, 144), Vector3(122, 2.6, 156), Vector3(145, 3.0, 162), Vector3(172, 3.0, 166.6), Vector3(198, 3.4, 176), Vector3(214, 3.0, 192), Vector3(212, 3.4, 220), Vector3(192, 3.0, 236), Vector3(166, 3.4, 236),
 			Vector3(160, 4.0, 214), Vector3(150, 3.4, 190), Vector3(128, 4.4, 178), Vector3(106, 4.0, 160), Vector3(108, 9.0, 138), Vector3(134, 12.0, 128), Vector3(150, 9.0, 112), Vector3(146, 5.0, 88), Vector3(168, 4.0, 74), Vector3(200, 4.0, 66)], 900, 9,
-			[Color("7fd8e8"), Color("ffb25e"), Color("ff8fa3"), Color("bfa2ff"), Color("ffe08a")]))
+			[Color("7fd8e8"), Color("ffb25e"), Color("ff8fa3"), Color("bfa2ff"), Color("ffe08a")])))
 	for n in _houses.get_children():
 		match n.get_meta("model", ""):
 			"clam":   # the light in it is its own

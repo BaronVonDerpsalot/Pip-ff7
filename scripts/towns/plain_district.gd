@@ -108,7 +108,7 @@ func _dress_land(mi: MeshInstance3D) -> void:
 
 func _dress_space(mi: MeshInstance3D, s: Dictionary) -> void:
 	if _dressed():
-		super(mi, s)
+		await super(mi, s)
 
 
 func _dress_rock(mi: MeshInstance3D, part: String, rock: TownRock) -> void:
@@ -119,7 +119,7 @@ func _dress_rock(mi: MeshInstance3D, part: String, rock: TownRock) -> void:
 ## Bridges and piers have rails he can't walk through. A raised one's are part of it.
 func _dress_way(way: MeshInstance3D, w: Dictionary) -> void:
 	if _dressed():
-		super(way, w)
+		await super(way, w)
 		return
 	if w["kind"] != "bridge" or float(w["up"]) > 0.0:
 		return

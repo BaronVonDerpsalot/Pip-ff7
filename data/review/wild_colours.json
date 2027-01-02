@@ -1,0 +1,28 @@
+{
+	"no": 404,
+	"who": "me",
+	"stop": "wilds",
+	"title": "The land between the districts",
+	"hint": "new: each country has its own",
+	"look": [
+		"Walk out of any district and along the road to the next. The ground, the flowers and the trees change as you get near somebody else's country.",
+		"Out in the middle, far from everybody, it is plain meadow and heather."
+	],
+	"card": "THE-486",
+	"added": "2027-01-02",
+	"order": 6,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			1070,
+			215
+		],
+		"heading": 0.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true
+	},
+	"new": true
+}

@@ -328,7 +328,7 @@ func _build() -> void:
 		var square := _show_mesh(ground.space_mesh(s, Color(0.69, 0.67, 0.62)))
 		_solid(square)
 		await _breath()
-		_dress_space(square, s)
+		await _dress_space(square, s)
 	for w in ground.ways:
 		await _breath()
 		if w["kind"] == "ferry":
@@ -353,7 +353,7 @@ func _build() -> void:
 			_way_nodes[w["id"]] = _show_mesh(await _apart(ground.way_mesh.bind(w, _way_colour(w))))
 		_solid(_way_nodes[w["id"]])
 		await _breath()
-		_dress_way(_way_nodes[w["id"]], w)
+		await _dress_way(_way_nodes[w["id"]], w)
 	_sheet = await _apart(_water_sheet)
 	_build_water()
 	await _breath()
@@ -1240,7 +1240,9 @@ func stand_next_door(at: Vector2) -> void:
 	asleep = true
 	if get_tree().node_added.is_connected(_came):
 		get_tree().node_added.disconnect(_came)
+	await _find_paints(gently)
 	move_to(at)
+	await _breath()
 	_tuck()
 	for body in _bodies():
 		await _breath()
@@ -1279,8 +1281,21 @@ func move_to(at: Vector2) -> void:
 ## Materials whose pattern lies in the world, so that it goes with the town when the town is moved.
 func _paints() -> Array[ShaderMaterial]:
 	if _painted.is_empty():
+		_find_paints()   # at once, if it was not stood next door
+	return _painted
+
+
+static var _has_home := {}   ## shader -> whether its pattern lies in the world: asking costs a stop for the drawing
+
+
+func _find_paints(bit_by_bit := false) -> void:
+	if _painted.is_empty():
+		var found: Array[ShaderMaterial] = []
 		var seen := {}
-		for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		for n: Variant in find_children("*", "GeometryInstance3D", true, false):
+			if not is_instance_valid(n):   # gone since, while he had a frame
+				continue
+			var g := n as GeometryInstance3D
 			var mats: Array[Material] = [g.material_override]
 			var mesh: Mesh = (g as MeshInstance3D).mesh if g is MeshInstance3D else (g as MultiMeshInstance3D).multimesh.mesh if g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null else null
 			if mesh != null and g.material_override == null:
@@ -1289,9 +1304,14 @@ func _paints() -> Array[ShaderMaterial]:
 			for m in mats:
 				if m is ShaderMaterial and not seen.has(m) and (m as ShaderMaterial).shader != null:
 					seen[m] = true
-					if (m as ShaderMaterial).shader.get_shader_uniform_list().any(func(u: Dictionary) -> bool: return u["name"] == "home"):
-						_painted.append(m)
-	return _painted
+					var by := (m as ShaderMaterial).shader
+					if not _has_home.has(by):
+						_has_home[by] = by.get_shader_uniform_list().any(func(u: Dictionary) -> bool: return u["name"] == "home")
+					if _has_home[by]:
+						found.append(m)
+			if bit_by_bit:
+				await _breath()
+		_painted = found
 
 
 ## How Pip, the camera and the water stand, for the district he is walking into.
