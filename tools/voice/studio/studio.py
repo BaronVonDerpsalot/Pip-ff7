@@ -3,7 +3,7 @@
     python tools/voice/studio/studio.py          (or double-click start.bat)
 
 The list of lines is script.json beside this file, and assets/voice/pip_lines.json (his hellos and fart lines, which the
-game reads too). Recordings stay outside git: one folder per line, every take
+game reads too), plus one "hum along" line for every music track this PC has. Recordings stay outside git: one folder per line, every take
 kept and numbered, with studio.json (the takes ticked for the game, notes, his own extra lines) beside them. Nothing is deleted:
 a binned take moves to _binned/. Only this computer can reach the page.
 """
@@ -27,6 +27,56 @@ TAKE = re.compile(r"^[a-z0-9_-]{1,80}__\d{2,4}\.wav$")
 MAX_BYTES = 64 * 1024 * 1024
 LOCK = threading.Lock()
 USING = threading.Lock()
+# Where each track or pool is heard, in the order the hum-along list shows them.
+PLACES = {"marsh": "the marsh", "marsh_own": "the marsh", "sky": "the marsh", "wickwater": "around Wickwater",
+          "organ": "the Organ Courtyard", "market": "the Lantern Market", "reeds": "Reed Row", "band": "Bandstand Green",
+          "hall": "Committee Hall", "baths": "the Steam Baths", "festival": "the festival", "murk": "the murk fight",
+          "exit": "the end card", "credits": "the credits", "divide_duchess": "The Divide, the Duchess's bank",
+          "divide_archduke": "The Divide, the Archduke's bank", "race": "the kart race", "vespa": "the kart race",
+          "uppbeat_road": "Tidesend's roads and the Strand", "quay_songs": "Bell Tower Quay", "uppbeat_night": "Tad's evening",
+          "uppbeat_fight": "road fights"}
+
+
+def music() -> dict:
+    """The tracks this PC can play, in the repo or in the private local_music/: id -> name and [(stem file, gain)].
+    A track in stems is heard as the game's first (calmest) mood."""
+    found = {}
+    for root in (REPO / "assets/music", REPO / "local_music/tracks"):
+        for info in sorted(root.glob("*/track.json")):
+            tid = info.parent.name
+            if tid == "placeholder" or not ID.match("hum_" + tid):
+                continue
+            try:
+                d = json.loads(info.read_text(encoding="utf-8"))
+                files = [(info.parent / d["stems"][s], g) for s, g in d["moods"][0]["mix"].items() if g > 0]
+                name = str(d.get("name", tid)).split(" (")[0]   # without the notes on where it came from
+            except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+                continue
+            if files and all(f.is_file() for f, _ in files):
+                name = name if " " in name else name.replace("-", " ")
+                found[tid] = {"name": name[:1].upper() + name[1:], "files": files}
+    return found
+
+
+def hum() -> list:
+    """The "hum along" part: one line a track, those with a known place first. Empty when there is no music here."""
+    game = json.loads((REPO / "assets/music/screen_music.json").read_text(encoding="utf-8"))
+    folder = {tid: path.split("/")[-2] for tid, path in game["tracks"].items()}   # the game's id -> the track's folder
+    heard = {}
+    for place, where in PLACES.items():
+        for tid in game.get("pools", {}).get(place, [place]):
+            heard.setdefault(folder.get(tid, tid), []).append(where)
+    found = music()
+    order = [t for t in heard if t in found] + sorted(t for t in found if t not in heard)
+    lines = [{"id": "hum_" + t, "say": found[t]["name"], "takes": 1, "music": t, "gains": [g for _, g in found[t]["files"]],
+              "how": "Heard: " + ", ".join(dict.fromkeys(heard[t])) + "." if t in heard else "A minigame or spare tune."}
+             for t in order]
+    missing = len(set(folder.values()) - set(found))
+    why = ("Headphones on. Press Record: the track starts with you. Press Record again when you've had enough. "
+           "Hum, la-la or whistle it as Pip. Do as few or as many as you like.")
+    if missing:
+        why += f" ({missing} of the game's tracks aren't on this PC, so they aren't listed.)"
+    return [{"id": "hum", "name": "Hum along", "why": why, "lines": lines}] if lines else []
 
 
 def state() -> dict:
@@ -50,7 +100,7 @@ def script() -> list:
     rest = sorted(parts[1:], key=lambda p: not p.get("top", False))
     top = sum(p.get("top", False) for p in rest)
     game = json.loads((REPO / "assets/voice/pip_lines.json").read_text(encoding="utf-8"))["parts"]
-    return parts[:1] + rest[:top] + game + rest[top:]
+    return parts[:1] + rest[:top] + hum() + game + rest[top:]
 
 
 def use() -> dict:
@@ -114,6 +164,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, (HERE / "studio.html").read_bytes(), "text/html; charset=utf-8")
         if url.path == "/api/all":
             return self.json({"parts": script(), "takes": takes(), "folder": str(DATA), **state()})
+        if url.path == "/music" and q.get("n", "").isdigit():
+            files = music().get(q.get("track", ""), {}).get("files", [])
+            if int(q["n"]) < len(files):
+                return self.send(200, files[int(q["n"])][0].read_bytes(), "audio/ogg")
         if url.path == "/take" and ID.match(q.get("line", "")) and TAKE.match(q.get("file", "")):
             path = DATA / q["line"] / q["file"]
             if path.is_file():
