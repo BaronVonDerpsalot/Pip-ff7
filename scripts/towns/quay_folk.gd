@@ -33,8 +33,8 @@ func _init(for_town: Node3D) -> void:
 func _ready() -> void:
 	super()
 	if bool(town.get("gently")):
-		await fetch([PEEL, PLUMB, PLUMB_LADY, HESPER, KEEL])
-	for part: Callable in [_by_the_tower, _on_the_wharf, _sheets]:
+		await fetch([PEEL, PLUMB, PLUMB_LADY, HESPER, KEEL, QuayHelping.HOBDAY, QuayHelping.PUGH, QuayHelping.BAT])
+	for part: Callable in [_by_the_tower, _on_the_wharf, _in_trouble, _sheets]:
 		await part.call()
 		await town.call("_breath")
 	work = TownWork.new(self)
@@ -78,6 +78,15 @@ func _on_the_wharf() -> void:
 	person("keel", KEEL, [_stop(hers[0], hers[1], STAND)])
 	_board("THE STRAIGHTEST STREET IN TIDESEND", _on(Vector2(246.5, 168.5)), 0.1, 2.1)
 	to_read.append({"at": _on(Vector2(246.5, 169.0)) + Vector3.UP * 0.2, "talk": "qy_sign_wharf"})
+
+
+## The three who need help (QuayHelping, which puts each of them where they really are).
+func _in_trouble() -> void:
+	person("hobday", QuayHelping.HOBDAY, [_stop(QuayHelping.HOUSE, QuayHelping.HOUSE + Vector2(0, -5))])
+	await town.call("_breath")
+	person("pugh", QuayHelping.PUGH, [_stop(QuayHelping.SHIP, QuayHelping.SHIP + Vector2(1, 1), "cheer")])
+	await town.call("_breath")
+	person("little_bat", QuayHelping.BAT, [_stop(QuayHelping.POLE, QuayHelping.POLE + Vector2(0, 5))])
 
 
 ## A step out from the door of a house of its own on the map, and what is straight ahead of it.
@@ -151,6 +160,10 @@ func _talk(n: Dictionary) -> void:
 	var id: String = n["id"]
 	if id.begins_with("frog"):
 		id = "frogs"
+	if id == "keel" and quest.kettle and not quest.gloves:
+		pass   # her kettle first
+	elif await quest.helping.talk(id):
+		return
 	if id == "peel" and quest.rung > 0 and not quest.done and not heard.has("qy_peel_rung") and not heard.has("qy_peel"):
 		await play("qy_peel_rung")
 		return
@@ -190,6 +203,14 @@ func stale(id: String) -> bool:
 	if id in ["qy_peel_1", "qy_peel_2", "qy_peel_3", "qy_plumb_2"]:
 		return true
 	return quest.done and id in ["qy_plumb_1", "qy_plumb_lady_1", "qy_plumb_lady_2", "qy_hesper_ring2"]
+
+
+func _takes_it_their_own_way(n: Dictionary) -> bool:
+	return quest.helping.wants_a_fart(n)
+
+
+func _farted_on(_n: Dictionary) -> void:
+	await quest.helping.sneeze()
 
 
 func street_talk() -> String:

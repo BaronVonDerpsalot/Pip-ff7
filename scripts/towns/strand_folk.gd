@@ -41,8 +41,8 @@ func _init(for_town: Node3D) -> void:
 func _ready() -> void:
 	super()
 	if bool(town.get("gently")):
-		await fetch([DivideFolk.DUCHESS, PENNICK, LARKIN, TWILL, TUFFET, MOSSOP])
-	for part: Callable in [_front, _afloat, _under, _hermit]:
+		await fetch([DivideFolk.DUCHESS, PENNICK, LARKIN, TWILL, TUFFET, MOSSOP, StrandHelping.BUNTING, StrandHelping.WADLEY, StrandHelping.DOT])
+	for part: Callable in [_front, _afloat, _under, _in_trouble, _hermit]:
 		await part.call()
 		await town.call("_breath")
 	work = TownWork.new(self)
@@ -140,6 +140,17 @@ func _under() -> void:
 	n["reach"] = 0.4
 
 
+## The three who need help (StrandHelping, which puts each of them where they really are).
+func _in_trouble() -> void:
+	person("bunting", StrandHelping.BUNTING, [_stop(StrandHelping.CHAIR, StrandHelping.CHAIR + Vector2(0, 5), "sit_floor")])
+	await town.call("_breath")
+	var goose := person("wadley", StrandHelping.WADLEY, [_stop(StrandHelping.DRY, StrandHelping.DRY + Vector2(0, 5))])
+	goose["reach"] = 3.0
+	goose["over"] = 2.5
+	await town.call("_breath")
+	person("dot", StrandHelping.DOT, [_stop(StrandHelping.X, StrandHelping.X + Vector2(-3, 5))])
+
+
 ## Found, so that he is there at any tide that leaves him his hat.
 func show_mossop(on: bool) -> void:
 	var n := who("mossop")
@@ -232,6 +243,8 @@ func talk_to_bix() -> void:
 
 func _talk(n: Dictionary) -> void:
 	var id: String = n["id"]
+	if await quest.helping.talk(id):
+		return
 	match id:
 		"duchess":
 			if quest.done and heard.has("st_duchess_after") and not heard.has("st_duchess_letters"):
@@ -288,6 +301,8 @@ func _next(as_who: String) -> String:
 
 ## Small talk about the barge as it was, or a beach with it on.
 func stale(id: String) -> bool:
+	if id == "st_bunting_ok_1":   # the towel goes on when nobody is looking
+		return not quest.helping._cloth.visible
 	return quest != null and quest.done and id in ["st_larkin_1", "st_larkin_2"]
 
 

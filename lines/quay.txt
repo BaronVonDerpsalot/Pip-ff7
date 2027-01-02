@@ -371,3 +371,162 @@ Firefly: Somebody's written underneath. "With what?"
 Firefly: "Bell Tower Quay. Voted the straightest street in Tidesend."
 Pip [surprised]: Who voted?
 Firefly: "By the residents."
+
+# --- People in trouble on the quay (THE-494, docs/recipes/in-trouble.md; scripts/towns/quay_helping.gd) -----------------------------------
+# qy_<who>_shouts: what they call out as Pip comes near.   qy_<who>_ok, _ok_1, _ok_2: what they say once he has helped.
+
+# --- Mr Hobday, a badger, on Net Hill with both hands on a house ---
+
+== qy_hobday_shouts
+Mr Hobday: Could somebody do my nose?
+Mr Hobday: It's on the left! The left of the nose!
+Mr Hobday: I'd do it myself, but I'm leaning!
+
+== qy_hobday
+Pip [surprised]: Are you holding that house UP?
+Mr Hobday: No, no. It stands up by itself. I'm only leaning.
+Firefly: You could stop, then.
+Mr Hobday: I could.
+(He doesn't.)
+Mr Hobday: It's my nose that's the trouble. It itches something dreadful. Can you reach?
+(Pip reaches up as high as he can. He scratches Mr Hobday's bottom button.)
+Mr Hobday: That's a button. Thank you, though. What I want is a good sneeze. But I'd need something to set me off.
+(Firefly looks at Pip.)
+Pip: What?
+
+== qy_hobday_straight
+# The first talk, if the whole street has already stood up straight.
+Pip [happy]: The house is standing up! You can let go!
+Mr Hobday: I daren't. What if it was me?
+(He keeps both hands where they are.)
+Mr Hobday: And my nose itches something dreadful. What I want is a good sneeze, but I'd need something to set me off.
+(Firefly looks at Pip.)
+Pip: What?
+
+== qy_hobday_again
+Mr Hobday: Still itching. All I need is one good sneeze. If only there was something in the air.
+
+== qy_hobday_sneeze
+(It reaches Mr Hobday. His nose twitches. Then his ears do.)
+Mr Hobday: Ah. Ahh. AHHH...
+(CHOO! The whole house jumps. Inside it, everything falls off every shelf.)
+(From upstairs, somebody says, "Bless you.")
+Mr Hobday: Oh, that's better. That's LOVELY. There's some pebbles for you in my back pocket. You'll have to get them yourself. I can't just now.
+
+== qy_hobday_ok
+Mr Hobday: The nose is perfect, thank you. It's gone to my ear.
+
+== qy_hobday_ok_1
+Mr Hobday: I had my supper out here last night. Mrs Hobday threw it. She's a very good shot.
+
+== qy_hobday_ok_2
+Mr Hobday: It's a nice house, this. You notice more, up close.
+
+== qy_hobday_after
+Mr Hobday: I let go this morning, just to see.
+(Both his hands are on the house.)
+Mr Hobday: I missed it.
+
+# --- Captain Pugh, a newt, going down with his ship in the middle of the road ---
+
+== qy_pugh_shouts
+Captain Pugh: Abandon ship! Everybody but me!
+Captain Pugh: She's going down! It may take a while!
+Captain Pugh: I'm staying with her! Don't try to stop me!
+
+== qy_pugh
+Pip [surprised]: Your boat's in the ROAD!
+Captain Pugh: She's sinking.
+Firefly: She's on dry land.
+Captain Pugh: That's how far down we've got.
+Pip [worried]: Can't you get out?
+Captain Pugh: A captain goes down with his ship. If she was a house, now, I could come and go as I liked.
+Firefly: She could be a house.
+Captain Pugh: A house has a doormat. Do you see a doormat?
+Pip [happy]: I'll get you one!
+Captain Pugh: Mrs Keel's got one, on her houseboat, out by the point. That's how you know it's a house.
+
+== qy_pugh_again
+Captain Pugh: No doormat, no house. Mrs Keel has got one, on the houseboat. I'd go myself, but I'm sinking.
+
+== qy_keel_mat
+Pip [happy]: Can Captain Pugh have your doormat? He can't get out of his boat until it's a house!
+Mrs Keel: That man. Go on, then, take it. It's been on the ceiling since the storm, so it's hardly been used.
+
+== qy_pugh_mat
+(Pip puts the doormat down by the boat. Firefly straightens it.)
+(Captain Pugh looks at it for a long time.)
+Captain Pugh: That's a house, that is.
+(He climbs out. He wipes his feet, though he's on his way out.)
+Captain Pugh: It doesn't go up and down at all!
+Firefly: What will you do first?
+Captain Pugh: Pop out for some milk. I've always wanted to.
+
+== qy_pugh_hat
+Captain Pugh: You'd better have my best hat. It won't go through a front door.
+Pip [happy]: It's pointy at both ENDS!
+Firefly: That's so nobody can tell which way you're running.
+
+== qy_pugh_ok
+Captain Pugh: I've been out and in again all morning. I wiped my feet every time.
+
+== qy_pugh_ok_1
+Captain Pugh: I'm having a letterbox put in. If the sea comes for her now, it'll have to knock.
+
+== qy_pugh_ok_2
+Firefly: She's still a bit lower than she was.
+Captain Pugh: Settling. Houses settle.
+
+# --- A small bat, up a pole, on her first day ---
+
+== qy_bat_shouts
+Small bat: I'm not stuck! I'm just up!
+Small bat: Don't look down! I did that!
+Small bat: Can somebody come up? Or bring the ground?
+
+== qy_bat_below
+Pip [happy]: Hoiiiiiii! What are you doing up there?
+Small bat: Being a bat! It's my first go!
+Pip: Is it nice?
+Small bat: I'll tell you when I open my eyes!
+Firefly: There are pegs all the way up that pole, Pip.
+
+== qy_bat_below_again
+Small bat: Are you coming up? There's pegs! I held on to every one of them!
+
+== qy_bat
+Small bat: Who's that?
+Pip [happy]: I'm Pip!
+Small bat: No. I'M Pip.
+(They look at each other. One of them is upside down.)
+Small bat: It's short for Pipistrelle. What's yours short for?
+Pip: It isn't. I'm just short.
+Firefly: Are you coming down?
+Small bat: You have to let go. That's how bats do it. But what if I let go, and I'm not a bat?
+(Pip thinks about it.)
+Pip: I'll go first. Then you'll know where the ground is.
+
+== qy_bat_jump
+Pip [happy]: It's HERE! The ground's HERE!
+Small bat: Is it soft?
+Pip: It is where I am!
+(The small bat shuts her eyes again. Then she lets go.)
+(She doesn't come down. She goes along.)
+Small bat: I'm a BAT!
+Pip [happy]: I'm NOT!
+
+== qy_bat_bell
+(She lands on her feet, which surprises her.)
+Small bat: You have my bell. It's so people can find me. I'll just shout.
+Firefly: It suits you, Pip.
+Small bat: Thank you.
+
+== qy_bat_ok
+Other Pip: I only had my eyes shut for the first half.
+
+== qy_bat_ok_1
+Other Pip: Hello, Pip.
+Pip [happy]: Hello, Pip!
+
+== qy_bat_ok_2
+Other Pip: I fell off the roof this morning. On purpose. It went on for ages.
