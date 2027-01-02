@@ -92,7 +92,7 @@ free with nothing visible lost, and to 5,699 (`--target`) with only small trim m
   `_lady`, all `_bright`. For a child: "very big round head, tiny body, toddler proportions" and children's clothes; a shrunk adult wears the wrong ones. `bat_bright` is the fifth child. Knitted
   or furry ones stay near 9,000 triangles in `ready.py`, so give them `--target=5000`.
 - **A hat on a head with eyes on top** (2027-01-02): `KitOutfit._skull_top` puts it above a frog's eyes and under a rabbit's ears. `scratch/animal_audit/dressed.tscn` shows any outfit on any bodies.
-- **The old frog bodies are still worn** by the Archduke, the Duchess and their servants, because the clothes kit was fitted to them, and by everybody in Wickwater.
+- **The old frog bodies are still worn** by everybody in Wickwater.
 
 ## Shared clips
 There are 81 in `assets/creatures/_clips/`, in five files: the first two, `everyday_clips`, `mean_clips` and `fight_clips`. Any

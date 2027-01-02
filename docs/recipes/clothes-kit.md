@@ -20,8 +20,14 @@ nobody else `gold` or `royal`, and nobody else the shine (`SILK`).
 4. Look: `tools/clothes_kit/fit.tscn -- --out=/tmp/fit.png --turns=0,35,180 duke frog:spawnbury:1.1:1.2:duchess:teal`, and in a talking clip too
    (`--clip=argue --at=1.1`). It always cuts afresh. `bones.tscn -- <creature>` prints a body's joints and girth.
 5. **Bake:** `godot --headless --path . tools/clothes_kit/fit.tscn -- --bake`, every time a piece changes. The game loads `assets/clothes/*.res`.
-   For another creature than the frog, add it to the bake; with no file it is cut on the spot, which takes about a tenth of a second.
+   It bakes for everybody in `PEOPLE` in `fit.gd`, so add a new wearer there; with no file it is cut on the spot, about a tenth of a second.
 6. New clothes on a named person mean a new picture in the talk box: `tools/portraits/divide_folk.tscn -- archduke archduke_swirl`.
+
+## Another body
+Pieces are drawn on the old frog, and `theirs(height)` moves them to the same knees, hips, neck and crown on anybody else, so most bodies just work.
+Hats go by the size of the head. Somebody modelled in clothes of their own (the `_bright` frogs and toads) also loses the triangles the new clothes
+hide (`_still_shows`, kept with the cut mesh), or theirs would poke through. Somebody who gets the murk's swirls needs their eyes in
+`KitCreature.KIT`: draw the head's texture seen from the front and read the middles off it.
 
 ## The look
 - **One mesh and one cloth for a whole outfit**, so it draws like one more body however many buttons it has. 8,000 to 12,000 triangles: fine for named
@@ -34,5 +40,5 @@ nobody else `gold` or `royal`, and nobody else the shine (`SILK`).
 - **Compatibility does its sums on colours as shown, Forward+ on light.** Dividing a texture by a fixed number comes out different in each, and too
   bright in one. Divide by a colour the shader was given instead (`area_mode` 3).
 - **Three lampshades on top of each other are a Christmas tree.** One enormous one and a little one knocked sideways read as a hat.
-- **The shoulders' skin runs up into the frog's jaw**, so a sleeve cut from skin gives it a beard: `_off_jaw`.
+- **The shoulders' skin runs up into the jaw**, so a sleeve cut from skin gives it a beard: `_off_jaw`.
 - **Collars go on `Spine`, not `neck`.** The neck leans in the talking clips and takes the collar off the coat with it.

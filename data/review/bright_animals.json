@@ -3,11 +3,10 @@
 	"who": "me",
 	"stop": "strand",
 	"title": "The bright new animals, frogs and children",
-	"hint": "new: every old frog and toad has been redone but the cousins and their servants, both bats have big wings, and there are five children",
+	"hint": "new: every old frog and toad has been redone, both bats have big wings, and there are five children",
 	"look": [
 		"Meet Mrs Burridge (knock on the hatch), Larkin, Miss Tuffet and Pennick here, and dig up Grandad Mossop. In The Divide: the children in the sky pool by Loft Walk, the Mudges on their steps, Orrin, Maudie and Cuthbert, the mimes round the Archduke, and both bats in the streets.",
 		"Do they look happy and bright enough, and does anyone look wrong when they move?",
-		"The Archduke, the Duchess and their servants still have the old frog bodies under their new clothes. Do they look out of place now?",
 		"Next to the animals that still have the thick line, would you rather have thin for everyone, or none at all?"
 	],
 	"card": "THE-472",
@@ -54,6 +53,6 @@
 		},
 		"told": true
 	},
-	"rev": 3,
+	"rev": 4,
 	"new": true
 }

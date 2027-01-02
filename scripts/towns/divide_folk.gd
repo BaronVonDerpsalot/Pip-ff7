@@ -279,12 +279,12 @@ func _by_stairs(block: String, from: Vector3, to: Vector3) -> PackedVector3Array
 
 # --- The cousins ---------------------------------------------------------------------------------------------------------------------
 
-const DUKE := {"creature": "frog", "skin": "croaksworth", "height": 1.55, "width": 0.72, "outfit": "archduke", "eyes": true}
-const DUKES_MAN := {"creature": "frog", "height": 1.3, "width": 0.76, "outfit": "archduke_servant"}
-const DUCHESS := {"creature": "frog", "skin": "spawnbury", "height": 1.08, "width": 1.25, "outfit": "duchess", "eyes": true}
-const DUCHESSS_MAID := {"creature": "frog", "skin": "bulratha", "height": 0.95, "width": 1.15, "outfit": "duchess_servant"}
-const TANSLEY := {"creature": "frog", "height": 1.34, "width": 0.74, "hue": 0.05, "outfit": "archduke_servant"}
-const POBBLE := {"creature": "frog", "skin": "bulratha", "height": 1.0, "width": 1.2, "bright": 1.1, "outfit": "duchess_servant"}
+const DUKE := {"creature": "frog_slim_gent_bright", "height": 1.62, "outfit": "archduke", "eyes": true}
+const DUKES_MAN := {"creature": "frog_gent_bright", "height": 1.3, "width": 0.9, "outfit": "archduke_servant"}
+const DUCHESS := {"creature": "frog_lady_bright", "height": 1.1, "width": 1.2, "outfit": "duchess", "eyes": true}
+const DUCHESSS_MAID := {"creature": "toad_lady_bright", "height": 0.95, "width": 1.1, "outfit": "duchess_servant"}
+const TANSLEY := {"creature": "toad_gent_bright", "height": 1.26, "width": 0.9, "outfit": "archduke_servant"}
+const POBBLE := {"creature": "frog_lady_bright", "height": 1.0, "width": 1.1, "outfit": "duchess_servant"}
 const TOLLIVER := {"creature": "teeterlow", "height": 1.55, "tint": Color(0.82, 0.9, 1.0)}
 const DILLY := {"creature": "otter", "height": 1.15, "outfit": "cap"}
 const NETTLE := {"creature": "mouse_child", "height": 0.92, "bright": 1.05, "tint": Color(1.0, 0.76, 0.56), "outfit": "vole"}
