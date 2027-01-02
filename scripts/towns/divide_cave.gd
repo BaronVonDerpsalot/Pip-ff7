@@ -7,7 +7,7 @@ extends Node3D
 const LINES := "res://lines/cave.txt"
 const QUEST := "divide_dig"
 const WILF := {"creature": "mole_bright", "height": 0.98, "outfit": "miner"}
-const ENID := {"creature": "mole_bright", "height": 0.86, "hue": 0.03, "outfit": "miner_red"}
+const ENID := {"creature": "mole_lady_bright", "height": 0.9, "outfit": "miner_red"}
 const MIDDLE := Vector2(171, 6.6)        ## of the cave, about
 const FOUND: Array[String] = ["cave_flask", "cave_sandwich", "cave_found"]   ## what he comes back with from each dig
 const PAYS := 20

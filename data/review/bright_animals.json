@@ -3,9 +3,9 @@
 	"who": "me",
 	"stop": "strand",
 	"title": "The bright new animals",
-	"hint": "new: the dark old animals are gone from Tidesend, and the ink line on the new ones is thin",
+	"hint": "new: each bright animal but the bat now has an opposite-sex partner, and the partners are some of the strangers in the streets",
 	"look": [
-		"Meet Mrs Burridge (knock on the hatch), Larkin, Miss Tuffet and Pennick here. In The Divide: Plashett, Wilf and Enid in the cave, Biff and Tuck at their stalls, and Bastien at his easel.",
+		"Meet Mrs Burridge (knock on the hatch), Larkin, Miss Tuffet and Pennick here. In The Divide: Plashett, Wilf and Enid in the cave, Biff and Tuck at their stalls, Bastien at his easel, and the new ladies and gentlemen in the streets.",
 		"Do they look happy and bright enough, and does anyone look wrong when they move?",
 		"Next to the animals that still have the thick line, would you rather have thin for everyone, or none at all?"
 	],
@@ -53,6 +53,6 @@
 		},
 		"told": true
 	},
-	"rev": 1,
+	"rev": 2,
 	"new": true
 }
