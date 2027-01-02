@@ -1,21 +1,22 @@
 # What a stranger on Bell Tower Quay says when Pip stops them and talks (THE-478). Same format and names as lines/divide_passing.txt. Draft: the user hasn't read any of it.
+# before_ while the street leans, after_ once it's straight, high_ while the sea is in (QuayFolk.tags_at).
 
-== qy_passing_1
+== qy_passing_before_3
 Neighbour: Have you seen a bun go past?
 Pip [surprised]: A bun?
 Neighbour: Currant. About so big. It left the table ten minutes ago.
 
-== qy_passing_1b
+== qy_passing_before_3b
 Neighbour: I caught up with the bun. We've decided to see other people.
 
 == qy_passing_2
 Pip [happy]: I'm going to climb THAT!
 Neighbour: The tower? On purpose?
 
-== qy_passing_3
+== qy_passing_before_4
 Neighbour: I used to be taller than my brother. We swapped sides of the street, and now he is.
 
-== qy_passing_4
+== qy_passing_high_1
 Neighbour: The sea's very close today.
 Pip [happy]: Is it nice?
 Neighbour: It's all right. It doesn't say much. It just comes in.

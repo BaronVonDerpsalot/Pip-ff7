@@ -26,6 +26,9 @@ further. To climb something new, append a face and give the top a floor (`quay_q
 It goes by the bell, not a clock. The first ring sends it out for 150 s of mud; Mr Peel's little bell warns him 25 s before it is back, and ringing again sends it out again. It waits
 while anybody talks. Once all four houses are free it stays as he rings it. Coming back to a save finds it out.
 
+A line that says what the sea is doing may only play while it is: small talk goes through `QuayFolk.stale`, and a stranger's talk takes the tide in its name (`qy_passing_high_1`), or `before`/`after`
+for the street's lean. Mr Plumb used to say the sea had gone out with it up to his knees.
+
 ## The lean
 `quay.gd`, `_tip`: every street house in `TIPSY` is tipped 5 to 8 degrees when the town is built, and `straighten(secs)` stands them all up in a wave. Under about 4 degrees nobody can see it, because the kit
 is crooked to begin with. Window panes are one mesh laid where the walls were, so call `_houses._hang_rooms()` after moving a house.

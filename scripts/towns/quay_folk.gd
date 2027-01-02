@@ -185,6 +185,8 @@ func _count_up() -> bool:
 func stale(id: String) -> bool:
 	if quest == null or (quest.rung == 0 and not quest.done):
 		return false
+	if id == "qy_plumb_rung":   # he's looking at what's on his legs, so the sea is out and they're still there
+		return ground.tide != "low" or quest.freed.has(0)
 	if id in ["qy_peel_1", "qy_peel_2", "qy_peel_3", "qy_plumb_2"]:
 		return true
 	return quest.done and id in ["qy_plumb_1", "qy_plumb_lady_1", "qy_plumb_lady_2", "qy_hesper_ring2"]
@@ -199,7 +201,7 @@ func door_talk() -> String:
 
 
 func tags_at(_at: Vector3) -> Array[String]:
-	return ["after" if quest != null and quest.done else "before"]
+	return ["after" if quest != null and quest.done else "before", ground.tide]
 
 
 func file_of(id: String) -> String:
