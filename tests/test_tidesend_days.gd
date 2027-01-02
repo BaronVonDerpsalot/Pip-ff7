@@ -102,3 +102,42 @@ func test_where_next() -> void:
 	TidesendDays.sleep()
 	check(TidesendDays.next_place("divide") == "Bell Tower Quay", "it doesn't say the Quay is next")
 	GameState.reset()
+
+
+## With nothing under way, the strip and the trail go to the first district whose day isn't over, and never to the one he is in.
+func test_the_next_place() -> void:
+	GameState.reset()
+	check(TidesendDays.next_id("divide") == "", "sent on before he has a bed")
+	_home()
+	check(TidesendDays.next_id("divide") == "strand" and TidesendDays.next_id("wild") == "strand", "not sent to the Strand")
+	check(TidesendDays.next_id("strand") == "", "sent to where he is")
+	GameState.towns["strand"] = {"done": true}
+	check(TidesendDays.next_id("divide") == "", "sent on in the evening, when he should go home")
+	TidesendDays.sleep()
+	check(TidesendDays.next_id("divide") == "quay" and TidesendDays.next_place("divide") == TownWaypoint.district_name("quay"), "not sent to the Quay")
+
+
+## The big map's list: plain houses have no name, and there are a thousand of them.
+func test_the_maps_list_has_no_blanks() -> void:
+	var all := TownWaypoint.places("divide")
+	check(all.size() > 20 and all.all(func(p: Dictionary) -> bool: return String(p["name"]).strip_edges() != ""), "the list of %d has a row with no name" % all.size())
+
+
+func test_the_map_keeps_the_cove_to_itself() -> void:
+	GameState.reset()
+	var named := func() -> bool: return TownWaypoint.places("strand").any(func(p: Dictionary) -> bool: return p["name"] == "The hidden cove")
+	check(not named.call(), "the map gives the hidden cove away")
+	GameState.set_flag("found_strand_cove")
+	check(named.call(), "he has been to the cove and the map still won't say")
+
+
+## Everybody along the roads has all their talks, and after the first one the rest go round.
+func test_the_people_on_the_roads() -> void:
+	GameState.reset()
+	for w in RoadPeople.WHO:
+		for i in int(w["talks"]):
+			check(not DialogueBox.load_conversation("wild_%s_%d" % [w["id"], i + 1], RoadPeople.LINES).is_empty(), "%s has no talk %d" % [w["id"], i + 1])
+	var had: Array[String] = []
+	for i in 5:
+		had.append(RoadPeople.next_talk("middle", 3).right(1))
+	check("".join(had) == "12323", "the badger's talks went %s" % "".join(had))

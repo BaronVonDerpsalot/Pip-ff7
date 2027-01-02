@@ -53,5 +53,11 @@ Check: `tools/map_probe/probe.tscn` (`-- --maps=<dir>` for pictures; `--shot` is
 - The big map of a Tidesend town lists places (`TownWaypoint.places`: each district's `building` and `place` pins, plus The Divide's stalls, garage, cart and
   ferry) in `TownMapPanel`. The one picked is kept in the save and leads through `joins.json` when it is in another district.
 - `TownTrail` (made by `TownMapHud`, one a district) draws the trail and arrow, to the waypoint or else to what `TownGuide` wants.
+- **With nothing under way, the trail goes on to the next district** (`TownTrail._bound`, `TidesendDays.next_id`, 2027-01-02): in every district and on the
+  roads between. `TownGuide` sets `idle`. Until then the strip named a place and nothing led to it. Christine's first-play build is left out.
+- **A road under water is said, not walked round in silence** (`WildRoads.shorter_when_dry`): from The Divide to the Sluice Works is 300 m at low tide and 1.6 km otherwise.
+- **Gotcha** (2027-01-02): `TownPaths._shut` looks along his middle as well as his two sides. A fence askew to the grid passed between the sides, and The Divide's first trail went through the causeway's railing.
+- **A mark on something up on a deck** wants its `at` where he can get on (`StrandQuest.targets`, Mr Larkin), or the trail ends at the hull.
+- A pin's name in `tools/town_map/maps/` is read by the player on the big map: no notes to ourselves in it ("with foes").
 - **Grass costs barely more than street** (`TownPaths.GRASS`, 2026-12-31): at twice the cost the trail sent him back to go round by the road.
 - **A town's ferry is a straight jump in the ways** (2026-12-31): it is drawn as waves and named on the strip, or it reads as "walk over the lake".

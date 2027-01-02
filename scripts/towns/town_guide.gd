@@ -91,8 +91,7 @@ func lines() -> Dictionary:
 		if other != id and others.size() < QuestStrip.MORE:
 			others.append(String(QuestLog.quest(other)["title"]))
 	var text := what_to_do(id) if id != "" else ""
-	var next := TidesendDays.next_place(quest.town_id()) if text == "" and others.is_empty() and not Release.first_play() else ""
-	return {"text": "Have a look at %s. It's on the map." % next if next != "" else text, "where": where, "others": others}
+	return {"text": text, "where": where, "others": others}   # with nothing to do here, TownTrail says where next
 
 
 ## The Quests page and Firefly ask what now: the same answer as the strip.
@@ -171,6 +170,8 @@ func refresh() -> void:
 	_read_trend(hunted)
 	if way() != null:
 		way().quest_goal = _goal
+		way().idle = (id == "" or what_to_do(id) == "") and QuestLog.active_in(quest.town_id()).is_empty()
+	folk.wanted.assign(_shown.map(func(t: Dictionary) -> String: return t["id"]))
 	people = []
 	var names := quest.people()
 	for person: String in names:

@@ -8,6 +8,15 @@ const KEY := "waypoint"
 const KINDS: Array[String] = ["building", "place"]
 
 
+## Places the list leaves out until he has been there: "district/pin" -> the flag that says so.
+const SECRET := {"strand/cove": "found_strand_cove"}
+
+
+static func secret(id: String, pin: String) -> bool:
+	var flag := String(SECRET.get("%s/%s" % [id, pin], ""))
+	return flag != "" and GameState.get_flag(flag) != true
+
+
 static func current() -> Dictionary:
 	return GameState.towns.get(KEY, {})
 
@@ -25,8 +34,13 @@ static func is_current(place: Dictionary) -> bool:
 	return not now.is_empty() and now["district"] == place["district"] and now["name"] == place["name"]
 
 
+static var _joined := {}
+
+
 static func _joins() -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/joins.json"))
+	if _joined.is_empty():
+		_joined = JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/joins.json"))
+	return _joined
 
 
 static func district_name(id: String) -> String:
@@ -41,7 +55,7 @@ static func places(here: String) -> Array[Dictionary]:
 		var map: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/town_maps/%s.json" % id))
 		if map is Dictionary:
 			for p: Dictionary in map.get("pins", []):
-				if KINDS.has(String(p["kind"])):
+				if KINDS.has(String(p["kind"])) and String(p["name"]) != "" and not secret(id, String(p["id"])):   # with no name it is a plain house, and there are a thousand of those
 					found.append({"district": id, "name": String(p["name"]), "at": [float(p["x"]), float(p["y"])]})
 		if id == "divide":
 			var garage := KartTown.garage("divide")

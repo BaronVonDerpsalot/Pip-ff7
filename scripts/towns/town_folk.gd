@@ -9,6 +9,7 @@ signal farted(at: Vector2, near: int)   ## he let one go himself, with `near` of
 
 const WORK := "res://lines/town_work.txt"   ## what the ones with jobs say about them, in any town
 const TALK := 2.6            ## metres: near enough to talk to
+const WANTED := 0.7          ## metres: of two standing close, whoever has the gold mark counts as this much nearer
 const KNOCK := 1.7
 const EARSHOT := 3.4         ## a stranger's line shows from here
 const SAME_FLOOR := 1.5
@@ -21,6 +22,7 @@ const WOOD := Color("7d6248")
 const FACE := 5.0            ## how fast somebody turns, radians a second or so
 const CLOUD := preload("res://scripts/fart/fluid_fart_cloud.gd")
 
+var wanted: Array[String] = []   ## who has a mark over them just now (TownGuide)
 var town: Node3D             ## the scene (grey_town.gd)
 var lines := ""              ## the file of conversations
 var react := NpcReact.new()
@@ -319,8 +321,9 @@ func near(pip: Vector3, names := false) -> Dictionary:
 		if (names and not named) or absf(p.y - pip.y) > float(n.get("over", SAME_FLOOR)) or not (n["body"] as Node3D).visible:
 			continue
 		var d := Vector2(p.x, p.z).distance_to(Vector2(pip.x, pip.z)) - float(n.get("reach", 0.0)) + (0.0 if named else 1.0)
-		if d < bd:
-			bd = d
+		var rank := d - (WANTED if wanted.has(String(n.get("id", ""))) else 0.0)
+		if d < TALK and rank < bd:
+			bd = rank
 			best = n
 	return best
 

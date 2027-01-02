@@ -1,0 +1,28 @@
+{
+	"no": 413,
+	"who": "me",
+	"stop": "wilds",
+	"title": "The badger in the middle of the Quay road",
+	"hint": "new: half way from The Divide to the Quay",
+	"look": [
+		"Talk to him three times. Is he funny?",
+		"Is one odd person half way along enough for this road?"
+	],
+	"card": "THE-493",
+	"added": "2027-01-02",
+	"order": 5,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "wild",
+		"at": [
+			1031,
+			590
+		],
+		"heading": 0.0,
+		"flags": {
+			"firefly_joined": true
+		},
+		"told": true
+	},
+	"new": true
+}

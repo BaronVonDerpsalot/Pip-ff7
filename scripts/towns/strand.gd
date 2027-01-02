@@ -411,6 +411,8 @@ func _process(delta: float) -> void:
 	if folk == null:
 		return
 	folk.tick(delta, cam, pip.position)
+	if not asleep and TownWaypoint.secret("strand", "cove") and Vector2(pip.position.x, pip.position.z).distance_to(ground.pin("cove")) < 14.0:
+		GameState.set_flag(TownWaypoint.SECRET["strand/cove"])   # the big map lists it from now on
 	if folk.talking:
 		_hint.text = ""
 

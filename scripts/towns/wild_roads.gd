@@ -110,6 +110,18 @@ static func exits_towards(here: String, there: String, level := 0.0) -> Array[St
 	return out
 
 
+## How long the road from `here` to `there` would be at low tide, when the low roads are dry and the one there is now is over twice as long; else 0.
+static func shorter_when_dry(here: String, there: String, level: float) -> float:
+	var now := _shortest(here, there, level)
+	var dry := _shortest(here, there, float(TownGround.LEVELS["low"]))
+	return dry if dry < INF and dry * 2.0 < now else 0.0
+
+
+static func _shortest(here: String, there: String, level: float) -> float:
+	var ways := exits_towards(here, there, level)
+	return INF if ways.is_empty() else _long(_way(_exits[here][ways[0]], there))
+
+
 ## Every district, the nearest by road first, with `here` before them all.
 static func order_from(here: String) -> Array[String]:
 	_tide(TownGround.LEVELS["low"])

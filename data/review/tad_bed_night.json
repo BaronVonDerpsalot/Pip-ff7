@@ -1,0 +1,22 @@
+{
+	"no": 411,
+	"new": true,
+	"who": "benefit",
+	"stop": "tad",
+	"title": "Rest till night in Pip's bed",
+	"look": [
+		"Go in at Tad's boat doors, press Up once to reach Pip's bed, and press Talk: Rest till night. Does lying there look right?",
+		"Come out to the night town, go back in, and rest till morning."
+	],
+	"added": "2027-01-02",
+	"order": 1,
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"needs": ["day_after"],
+		"flags": {"firefly_joined": true, "tad_met": true, "tad_garage": true},
+		"at": [38, 226],
+		"see": [{"at": [38, 226], "say": "Go into Tad's boat and rest in Pip's bed."}],
+		"told": true
+	}
+}

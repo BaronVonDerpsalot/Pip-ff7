@@ -227,7 +227,7 @@ Pip: It's got MY voice!
 == tth_log_down
 near: fallen_log
 Firefly: That tree's fallen over.
-Pip: It's having a lie down. I'd be tired too, if I'd stood up that long.
+Pip: I'd fall over too, if I'd stood up that long.
 
 == tth_boulder
 near: boulder

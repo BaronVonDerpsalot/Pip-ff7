@@ -497,6 +497,14 @@ func set_hour(look: String) -> void:
 	_keep_the_hour()
 
 
+## He has rested till night or till morning (KartTown.rest): whatever hour a district was holding, that has gone by.
+func hour_changed() -> void:
+	for town: Node3D in [here] + _standing():
+		if town.has_method("hour_passed"):
+			town.call("hour_passed")
+	_keep_the_hour()
+
+
 ## Evening is the whole town's (TadDay.hour_now): whichever district he walks into has the light of the one he left. The scene that brings the
 ## evening turns its own district's light slowly, and the rest have it by the time he can see them.
 func _keep_the_hour() -> void:
