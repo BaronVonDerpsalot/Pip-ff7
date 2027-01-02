@@ -194,7 +194,10 @@ the other districts in grey and joined up, then the main story roughly from star
   related: its own paint, trims, roofs and a few shapes nobody else has (the user, 2027-01-01, DECISIONS). Made by script in `tools/plank_kit/`,
   so it costs no credits. Meshy is for what the kit can't make: the landmark and the odd things.
 - **Meshy models start from a picture made in Meshy**, asked for in the usual Ghibli wording (`new-models.md`, "The steps").
-- **Gate:** each district is seen by the user as it lands, not all at the end.
+- **How many at once** (the user, 2027-01-02, DECISIONS). For now he plays each district and reads its lines before the next one starts, because mistakes copy. He expects that to
+  pay less each time as the lessons go into this page, and to play several new ones together later. Suggested test for when: two districts running come back with notes only about
+  themselves, and nothing the next one would have repeated. Then build two at a time, then three. One with a big new trick (the insult game, the Sunken Quarter) still goes alone.
+- **Gate:** each district is seen by the user as it lands, until the line above says otherwise.
 
 ### 10. The big moments
 - Staging, camera and music for the arrival, the turn, the finale and one scene a district, on top of a story that already
