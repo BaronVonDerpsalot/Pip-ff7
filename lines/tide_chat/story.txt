@@ -347,6 +347,6 @@ Pip: It was the last bit. That's the hardest bit.
 
 == tev_other_pip
 when: town:quay:bat_down
-Pip: There's two of me now.
+Pip: Now there's a spare me.
 Firefly: She's a bat, and you're you.
 Pip: If somebody shouts "Pip", I'll let her go first.
