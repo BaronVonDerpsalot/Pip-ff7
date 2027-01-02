@@ -5,6 +5,7 @@ extends Node3D
 
 const MODEL := preload("res://assets/creatures/murk_wraith/murk_wraith_live.glb")
 const FLAME := Color(1.0, 0.84, 0.42)
+const HOT := Color(1.0, 0.25, 0.1)
 const LAMPLIGHTER := Color(1.0, 0.93, 0.72)
 const GLASS := preload("res://scripts/towns/jar_glass.gdshader")
 const FULL := 46              ## lights in the old one's jar
@@ -16,6 +17,7 @@ var tall := 2.2
 var big := false              ## the old one at the far end
 var down := 0.0               ## seconds it is still out of it
 var hidden := 0.0             ## 0 coming, 1 ducked behind its lamp
+var hot := 0.0                ## the old one after Pip: 0 his own yellow, 1 red and as good as on him
 var freed := false            ## the murk is off it for good
 var flame_at: Node3D
 var _body := Node3D.new()     ## what ducks and leans
@@ -210,7 +212,7 @@ func pose(delta: float, seen: bool) -> void:
 		_lamp.position = Vector3(0.2, 0.1, 0.14) * tall
 		_halo.modulate.a = 0.25 + 0.1 * sin(_t * 9.0)
 		return
-	_halo.modulate = Color(LAMPLIGHTER if freed else FLAME, 0.75)
+	_halo.modulate = Color(LAMPLIGHTER if freed else FLAME.lerp(HOT, hot), 0.75)
 	if freed:
 		_body.rotation.x = 0.0
 		_body.position.y = bob

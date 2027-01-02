@@ -90,6 +90,14 @@ func _reach(shut: Array) -> Array:
 	return SwampWood.ROOMS.keys().filter(func(r: String) -> bool: return seen.has(Vector2i(_mid(r))))
 
 
+func _until(way: String, most: int) -> bool:
+	for i in most:
+		if wood.old_way == way:
+			return true
+		await _frames(1)
+	return false
+
+
 func _walk(to: Vector2, frames := 240) -> void:
 	for i in frames:
 		if (to - _here()).length() < 0.6:
@@ -339,17 +347,48 @@ func _run() -> void:
 	var o := wood.old_one
 	await _stand(_mid("old") + Vector2(2, 8), Vector2(-0.2, -1))
 	await _shot("8_old_one")
+	var hid := o.at
+	await _frames(60)
+	_ok(wood.old_way == "hides" and o.at == hid and wild._said.text.contains("Turn Pip's back"), "looked at, he hides and stays put, and the words say to turn round")
+	o.at = _here() + Vector2(0, -3.0)   # right behind him, and not yet chasing
 	_face(Vector2(0, 1))
-	o.at = _here() + Vector2(0, -3.0)
-	wood.hit(1.0)
-	_ok(wood.old_hurt == 0, "a tap does nothing to the old one")
-	for i in 3:
-		o.down = 0.0
-		o.at = _here() + Vector2(0, -3.0)
+	wood.hit(2.2)
+	_ok(wood.old_hurt == 0, "a big one at him while he hides does nothing")
+	await _frames(100)
+	for i in 2:
+		_ok(await _until("comes", 400), "round %d: with Pip's back to him he takes a run-up and comes" % (i + 1))
+		_ok(wood._his_ring.visible and wood._reach_ring.visible, "and the rings show it")
 		wood.hit(1.5)
+		_ok(wood.old_hurt == i and wood.old_way == "shuts", "let go too soon, he shuts his jar")
+		_ok(await _until("open", 900), "he comes again and opens it")
 		if i == 0:
-			_ok(GameState.get_flag("wood_old_hurt") == 1 and wood.hint().contains("2 to go"), "the first is remembered, and it says two to go")
-	_ok(GameState.get_flag("wood_free") == true, "three big ones and they are all free")
+			wood.hit(1.0)
+			_ok(wood.old_hurt == 0, "a tap does nothing to him")
+			_ok(await _until("open", 900), "and he has another go")
+		await _shot("8_open_%d" % i)
+		var open_for := 0
+		var fought := wood.fights
+		if i == 1:   # not let go at all: how long there was
+			while wood.fights == fought and open_for < 300:
+				await _frames(1)
+				open_for += 1
+			_ok(wood.fights > fought and open_for > 40 and open_for < 80, "left too long he has Pip: %.2f s to let go in" % (open_for / 60.0))
+		else:
+			wood.hit(1.5)
+			_ok(GameState.get_flag("wood_old_hurt") == 1 and wood.hint().contains("2 to go"), "let go as he grabs, it counts, is remembered, and it says two to go")
+	_ok(wood.old_hurt == 2, "a fight won counts as a round")
+	_face(o.at - _here())
+	var fights_then := wood.fights
+	_ok(await _until("rages", 500), "two rounds down he comes whether he is looked at or not")
+	wood.hit(2.2)
+	_ok(wood.old_hurt == 2, "and no fart stops him")
+	for i in 400:
+		if wood.fights > fights_then:
+			break
+		_face(o.at - _here())
+		await _frames(1)
+	_ok(wood.fights == fights_then + 1, "so the last round is always a fight")
+	_ok(GameState.get_flag("wood_free") == true, "and winning it frees them all")
 	await _stand(SwampWood.PRIZE_AT + Vector2(0, 4), Vector2(0, -1))
 	await _shot("9_prize")
 	await _stand(SwampWood.PRIZE_AT, Vector2(0, 1))

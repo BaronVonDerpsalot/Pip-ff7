@@ -10,15 +10,16 @@ Pip [worried]: I like your light.
 Firefly: Thank you, Pip. Send me over there, and they'll get out of your way.
 
 == wood_heavy
-# A great fallen root, and a lamp somewhere behind them.
-Firefly: This one doesn't care about light. It wants lifting.
-Pip [happy]: I can lift it!
-Firefly: With both hands. And there's a lamp behind us.
-Pip [worried]: I can't lift AND look at it.
-Firefly: You lift. I'll look at it. It won't move while I'm shining on it.
+# A great fallen log, and a creature with a lamp somewhere behind them.
+(A great big log, right across the way.)
+Pip [happy]: I can lift that!
+Firefly: You'll need both hands. And there's one of those creatures behind us.
+Pip [worried]: It'll get me while I'm lifting!
+Firefly: Not if I watch it for you. It can't move while I'm shining on it.
+Pip [happy]: You do the looking. I'll do the log!
 
 == wood_heavy_up
-# The root is up, and the lamp never got there.
+# The log is up against a tree, and the creature never got there.
 Pip [happy]: Did you see me lift it?
 Firefly: No. I was looking at the other one. That was the whole idea.
 Pip: It was REALLY good.
@@ -54,7 +55,9 @@ Pip [happy]: The moon's come up!
 Firefly: Somebody's holding it, Pip.
 # It goes on coming up, with the old one under it. All round the clearing, lamps come on.
 Pip [worried]: There's LOADS of him.
-Firefly: That jar's full of everybody's lights. Three big ones should break it.
+Firefly: That jar's full of everybody's lights. He only opens it to grab somebody.
+Pip [happy]: He can grab ME!
+Firefly: Let him chase you, then. And when he grabs, let him have a big one.
 Pip [happy]: Big ones are my BEST ones.
 
 == wood_old_gone

@@ -4,11 +4,11 @@
 	"stop": "swamp_wood",
 	"title": "Swamp Wood: the old one's finale",
 	"look": [
-		"The whole thing, from his lamp coming up to walking off with the jar. Does it feel big enough?",
-		"Each of the three rounds cuts to him reeling, over Pip's shoulder. Good, or in the way?",
-		"How it sounds: the jar breaking, the lamps chiming on one by one. Nobody has heard it yet."
+		"Is it obvious now that he has to chase you? The words at the top and the two rings on the ground are new.",
+		"Two farts, each let go just as he grabs. He tries to trick you the second time. Fair, too hard, still too easy?",
+		"The third round is always a fight. Does it make a good end?"
 	],
-	"hint": "Walk on into the clearing. Face away, let him come close, hold for a big fart. Three times. Winning a fight with him counts too",
+	"hint": "changed: he only opens his jar as he grabs, so timing matters; too soon does nothing; the last round is a fight you can't skip",
 	"card": "THE-444",
 	"added": "2027-01-01",
 	"order": 1,
@@ -27,6 +27,6 @@
 		}
 	},
 	"new": true,
-	"rev": 2,
+	"rev": 3,
 	"pr": 1142
 }

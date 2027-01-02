@@ -46,6 +46,10 @@ const LINES := "res://lines/wood.txt"
 const SHY_OF := 5.0          ## metres from her at which the shy roots curl up
 const HEAVE := 6.0           ## seconds to get a heavy one up,
 const HEAVE_FROM := 2.8      ## how near he has to stand,
+const LOG := Vector2(8.0, 0.62)     ## a heavy one is a log, this long and this thick from its middle. One end stays on the ground:
+const LOG_HELD := 12.5       ## degrees it is up when he has it over his head,
+const LOG_LEANS := 104.0     ## and stood on that end, leaning on LOG_TREE
+const LOG_TREE := 6.9        ## metres to the side of the way
 const HURRY := 2.2           ## and how much faster they come while his hands are full
 const TEACHER := Vector2(509.7, 635.3)   ## the one that stands behind him at the first heavy one
 const TEACHER_ROOM := Vector3(506, 638, 9)
@@ -68,14 +72,22 @@ const HUNTS_FROM := 14.0     ## metres from Pip a roamer starts for him,
 const LEASH := 16.0          ## and how far from its own place it will go
 
 const CREEP := 0.8           ## metres a second
-const OLD_CREEP := 0.65
 const TOUCH := 0.8
 const SEES := 0.2            ## how far round he can see: the dot of his facing and the way to it (about 78 degrees each side)
 const BEHIND := -0.4         ## what a fart reaches: within 66 degrees of straight behind
 const REACH := 3.0           ## metres a tap of a fart reaches, times its size
 const FARTED_DOWN := 25.0    ## seconds out of it after a fart,
 const BEATEN_DOWN := 90.0    ## and after losing a fight
-const OLD_NEEDS := 3         ## big farts, or wins, to fell the old one
+const OLD_NEEDS := 3         ## rounds to fell the old one: two big farts let go as he grabs, and then a fight. A lost race is a fight too
+## The old one's rounds (_old_tick). Looked at, he hides behind his jar and nothing touches him. With Pip's back to him he takes a run-up and
+## comes, and opens the jar to grab: that is when a big one has to be let go. Two rings round Pip show it, his closing on a fixed one.
+const OLD_RUN_UP := 8.0      ## metres he starts from,
+const OLD_PACE := [1.9, 2.5]      ## how fast he comes, by round,
+const OLD_OPENS := [3.9, 3.6]     ## how near he opens the jar,
+const OLD_GRAB := [1.7, 2.3]      ## and how fast he comes from there
+const OLD_TOUCH := 1.5
+const OLD_SHUTS := 1.5       ## seconds he sulks behind it after one let go too soon
+const OLD_RAGE := 3.4        ## the last round: how fast he comes, hiding from nobody, and faster every second
 const HER_LASTS := 210.0     ## seconds of Firefly by his side
 const HER_AHEAD := 100.0     ## and out on her own
 const HER_LIGHT := 4.5       ## metres her light holds them, at her brightest
@@ -93,6 +105,14 @@ var stump_lamp := 1          ## which of the three is swaying
 var lit_posts := [false, false, false]
 var old_hurt := 0
 var fights := 0
+var old_way := "hides"       ## what the old one is up to: hides, backs (taking his run-up), comes, open, shuts, rages
+var _old_t := 0.0            ## seconds he has been at it
+var _old_stop := 0.0         ## seconds left of a feint
+var _old_feint := 0.0        ## how near the next one is
+var _caught := false         ## the fart on its way out was let go with the jar open
+var _reach_ring: MeshInstance3D    ## how near he opens the jar, and how near he is
+var _his_ring: MeshInstance3D
+var _mark: MeshInstance3D    ## points at whoever or whatever the words on the screen mean
 var hunters := 2             ## roamers that may be after him at once
 var quick := false           ## for the probe: no black between places, and no fights opened
 var _open_at := PackedFloat32Array()   ## per cell, metres inside open ground (negative: outside it)
@@ -119,6 +139,7 @@ var _day := {}               ## the wild's own light, to put back
 var _fart: TownFart
 var _cloud := FluidFartCloud.new()
 var _sounds := PipSounds.new()
+var _thump := AudioStreamPlayer.new()
 var _farting := false
 var _busy := false           ## a fight, or being carried somewhere
 var _black: ColorRect
@@ -140,6 +161,8 @@ func _ready() -> void:
 	_rng.seed = 444
 	add_child(_cloud)
 	add_child(_sounds)
+	_thump.volume_db = -5.0
+	add_child(_thump)
 	TownEffects.wood = true
 	_fart = TownFart.give(self)
 	var layer := CanvasLayer.new()
@@ -335,6 +358,12 @@ func _plant() -> void:
 	var heads: Array[Transform3D] = []
 	var roots: Array[Transform3D] = []
 	var boughs: Array[Transform3D] = []
+	for id: String in GATES:
+		if GATES[id][3] == "heavy":   # one for each log to end up against
+			var p := _log_tree(id, _log_side(id))
+			trunks.append(Transform3D(Basis().scaled(Vector3(1.3, 16.0, 1.3)), ground_at(p) + Vector3.UP * 7.7))
+			roots.append(Transform3D(Basis().scaled(Vector3.ONE * 1.1), ground_at(p) + Vector3.UP * 0.4))
+			her_lamp.trunk(p, 0.52 * 1.3)
 	var step := 3.4
 	var z := BOUNDS.position.y
 	while z < BOUNDS.end.y:
@@ -438,10 +467,15 @@ func _furnish() -> void:
 		var node := _spot(g[0])
 		node.rotation.y = atan2((g[1] as Vector2).x, (g[1] as Vector2).y)
 		if g[3] == "heavy":
+			var to := _log_side(id) * LOG.x * 0.5
+			var hinge := Node3D.new()   # the end that stays on the ground
+			hinge.name = "Hinge"
+			hinge.position = Vector3(to, 0.5, 0)
+			node.add_child(hinge)
 			var bark := _flat(Color(0.33, 0.24, 0.17))
-			_part(node, _rod(0.62, 8.0, 9), bark, Vector3(0, 0.75, 0), Vector3(0, 0, PI / 2.0))
-			for i in 6:   # stubs of what it was the root of
-				_part(node, _rod(0.16, 1.5, 5), wood, Vector3((i - 2.5) * 1.15, 1.2, 0.1), Vector3((i % 3 - 1) * 0.5, 0, (i % 2 * 2 - 1) * 0.5))
+			_part(hinge, _rod(LOG.y, LOG.x, 9), bark, Vector3(-to, 0, 0), Vector3(0, 0, PI / 2.0))
+			for i in 6:   # stubs of branches
+				_part(hinge, _rod(0.16, 1.5, 5), wood, Vector3((i - 2.5) * 1.15 - to, 0.45, 0.1), Vector3((i % 3 - 1) * 0.5, 0, (i % 2 * 2 - 1) * 0.5))
 		else:
 			var paint := _flat(Color(0.56, 0.42, 0.52)) if g[3] == "shy" else wood
 			for i in 9:
@@ -643,6 +677,27 @@ func _lamps() -> void:
 	gold.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_her_ring = _part(self, ring, gold, Vector3.ZERO)
 	_her_ring.visible = false
+	for i in 2:
+		var paint := _flat(Color(0.5, 1.0, 0.45, 0.9), true)
+		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		paint.no_depth_test = true
+		var round_him := _part(self, ring.duplicate() as TorusMesh, paint, Vector3.ZERO)
+		(round_him.mesh as TorusMesh).inner_radius = 0.95 if i == 0 else 0.97
+		round_him.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		round_him.visible = false
+		if i == 0:
+			_reach_ring = round_him
+		else:
+			_his_ring = round_him
+	var arrow := CylinderMesh.new()
+	arrow.top_radius = 0.3
+	arrow.bottom_radius = 0.0
+	arrow.height = 0.6
+	arrow.radial_segments = 4
+	arrow.rings = 0
+	_mark = _part(self, arrow, _flat(Color(1.0, 0.84, 0.3), true), Vector3.ZERO)
+	_mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mark.visible = false
 
 
 # --- The day in there ---------------------------------------------------------------------------------------------------
@@ -688,6 +743,8 @@ func _leave() -> void:
 	sent = Vector2.INF
 	_her_light.visible = false
 	_her_ring.visible = false
+	_rest_old()
+	_mark.visible = false
 	her_lamp.rest()
 	if host.firefly != null:
 		host.firefly.lamp = 1.0
@@ -796,6 +853,7 @@ func _light_nearest() -> void:
 		if i < flames.size():
 			var c := flames[i] as LampCarrier
 			_lights[i].global_position = c.flame_at.global_position + Vector3.UP * 0.2
+			_lights[i].light_color = LampCarrier.FLAME.lerp(LampCarrier.HOT, c.hot)
 			_lights[i].light_energy = 0.4 if c.down > 0.0 else 2.0
 			_lights[i].omni_range = 16.0 if c.big else 10.0
 	# the three at the stump: one sways, the others are held
@@ -841,6 +899,9 @@ func _her_tick(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not inside or _busy:
+		if _mark.visible or _his_ring.visible:
+			_mark.visible = false
+			_rest_old()
 		return
 	_her_tick(delta)
 	var pip := _pip()
@@ -851,26 +912,178 @@ func _physics_process(delta: float) -> void:
 	_gates_tick(delta, pip, free)
 	if _busy:   # somebody has started talking
 		return
+	_coach(pip)
+	if not free and _old_tick(delta, pip):
+		return
 	for c in carriers:
+		if c.big and not free:
+			continue
 		var seen := watched(c.at)
 		if c.down > 0.0:
 			c.down = maxf(0.0, c.down - delta)
 		var here := pip.distance_to(Vector2(c.room.x, c.room.y)) < c.room.z + 2.0
 		if c.down <= 0.0 and not seen and here and not free:
-			var step := c.at.move_toward(pip, (OLD_CREEP + 0.12 * old_hurt if c.big else CREEP) * (1.25 if strength <= 0.0 else 1.0) * (HURRY if heaving != "" else 1.0) * delta)
+			var step := c.at.move_toward(pip, CREEP * (1.25 if strength <= 0.0 else 1.0) * (HURRY if heaving != "" else 1.0) * delta)
 			for other in carriers:
 				if other != c and step.distance_to(other.at) < 0.9 and step.distance_to(other.at) < c.at.distance_to(other.at):
 					step = c.at + (c.at - other.at).normalized().orthogonal() * CREEP * delta
 			var mid := Vector2(c.room.x, c.room.y)
 			c.at = mid + (step - mid).limit_length(c.room.z)
 			c.rotation.y = lerp_angle(c.rotation.y, atan2(pip.x - c.at.x, pip.y - c.at.y), minf(1.0, delta * 6.0))
-			if c.at.distance_to(pip) < TOUCH * (2.0 if c.big else 1.0):
+			if c.at.distance_to(pip) < TOUCH:
 				_touched(c)
 				return
 		c.position = ground_at(c.at)
 		c.pose(delta, seen and not free)
 		_posts_tick(c)
 	_roamers_tick(delta, pip, free)
+
+
+## One step of the old one, and true if it came to a fight. See OLD_RUN_UP.
+func _old_tick(delta: float, pip: Vector2) -> bool:
+	var c := old_one
+	var round_ := clampi(old_hurt, 0, 1)
+	var far := c.at.distance_to(pip)
+	var seen := watched(c.at)
+	if c.down > 0.0:
+		c.down = maxf(0.0, c.down - delta)
+		_old_goes("hides")
+	elif pip.distance_to(Vector2(c.room.x, c.room.y)) > c.room.z + 2.0:
+		_old_goes("hides")
+	elif _farting:   # whatever he was doing when it was let go is what it finds him doing
+		pass
+	elif _last_round():
+		_old_goes("rages")
+		_old_step(pip, (OLD_RAGE + 0.5 * _old_t) * delta)
+	elif old_way == "shuts":
+		if _old_t < 0.4:
+			_old_step(pip, -7.0 * delta)
+		elif _old_t > OLD_SHUTS:
+			_old_goes("hides")
+	elif seen:
+		_old_goes("hides")
+	elif old_way == "hides":
+		_old_goes("backs")
+	elif old_way == "backs":
+		var was := c.at
+		if far < OLD_RUN_UP:
+			_old_step(pip, -6.0 * delta)
+		if far >= OLD_RUN_UP or c.at.distance_to(was) < 3.0 * delta or _old_t > 2.0:   # far enough, or there are trees behind him
+			_old_goes("comes")
+			_old_feint = _rng.randf_range(4.6, 6.4)
+	elif old_way == "comes":
+		if _old_stop > 0.0:
+			_old_stop -= delta
+		else:
+			_old_step(pip, OLD_PACE[round_] * delta)
+			if round_ > 0 and far < _old_feint:   # the second time he stops short, to have it let go too soon
+				_old_stop = _rng.randf_range(0.5, 1.1)
+				_old_feint = 0.0
+		if c.at.distance_to(pip) < OLD_OPENS[round_]:
+			_old_goes("open")
+			_fart._shout("NOW!", Color(0.5, 1.0, 0.45), 64)
+			_noise("res://assets/audio/pokes/ting.ogg", 1.2)
+			Feel.rumble(&"fart", 0.7)
+	elif old_way == "open":
+		_old_step(pip, OLD_GRAB[round_] * delta)
+	_old_t += delta
+	c.hot = move_toward(c.hot, 1.0 if old_way in ["open", "rages"] else 0.45 if old_way == "comes" else 0.0, delta * 4.0)
+	c.position = ground_at(c.at)
+	c.pose(delta, old_way in ["hides", "shuts"])
+	_old_rings(pip)
+	if old_way in ["open", "rages"] and not _farting and c.at.distance_to(pip) < OLD_TOUCH:
+		_touched(c)
+		return true
+	return false
+
+
+func _old_goes(way: String) -> void:
+	if old_way != way:
+		old_way = way
+		_old_t = 0.0
+		_old_stop = 0.0
+
+
+## Towards Pip, or away from him, inside his clearing.
+func _old_step(pip: Vector2, by: float) -> void:
+	var c := old_one
+	var mid := Vector2(c.room.x, c.room.y)
+	c.at = mid + (c.at + c.at.direction_to(pip) * by - mid).limit_length(c.room.z - 1.0)
+	c.rotation.y = atan2(pip.x - c.at.x, pip.y - c.at.y)
+
+
+func _old_rings(pip: Vector2) -> void:
+	var on := old_way in ["backs", "comes", "open"]
+	_reach_ring.visible = on
+	_his_ring.visible = on
+	if not on:
+		return
+	var at := ground_at(pip) + Vector3.UP * 0.12
+	var near: float = OLD_OPENS[clampi(old_hurt, 0, 1)]
+	_reach_ring.position = at
+	_reach_ring.scale = Vector3(near, 1.0, near)
+	_his_ring.position = at
+	var far := minf(old_one.at.distance_to(pip), OLD_RUN_UP + 2.0)
+	_his_ring.scale = Vector3(far, 1.0, far)
+	var open := old_way == "open"
+	(_his_ring.material_override as StandardMaterial3D).albedo_color = Color(1.0, 0.3, 0.12, 0.95) if open else Color(1.0, 0.72, 0.25, 0.9)
+	(_reach_ring.material_override as StandardMaterial3D).albedo_color = Color(0.55, 1.0, 0.45, 1.0 if open else 0.55)
+
+
+func _rest_old() -> void:
+	_old_goes("hides")
+	_reach_ring.visible = false
+	_his_ring.visible = false
+
+
+## Two rounds down he has stopped hiding, and only a fight will do.
+func _last_round() -> bool:
+	return old_hurt >= OLD_NEEDS - 1
+
+
+## What to do next, up for as long as it's true, where a trick is being learnt: the first log, and the old one.
+func _coach(pip: Vector2) -> void:
+	var words := ""
+	var at := Vector3.INF
+	var always := false
+	var g: Dictionary = _gates["heavy"]
+	if GameState.get_flag("wood_free"):
+		pass
+	elif _in_old():
+		always = true
+		words = _old_words(pip)
+	elif not g["open"] and GameState.get_flag("wood_told_heavy") and _learning(pip):
+		if heaving == "heavy":
+			words = "Up it goes! Stand still and keep lifting."
+		elif sent != Vector2.INF and teacher.at.distance_to(sent) < her_reach():
+			words = "2 of 2: Firefly is watching it. Now go to the log and press Talk to lift."
+			at = ground_at(GATES["heavy"][0]) + Vector3.UP * 2.4
+		else:
+			words = "That's the one. Press Talk to send Firefly to watch it." if _lamp_ahead() == teacher \
+					else "1 of 2: There's a creature with a lamp behind Pip. Turn round and face it."
+			at = teacher.position + Vector3.UP * 3.1
+	_mark.visible = at != Vector3.INF
+	if _mark.visible:
+		_mark.position = at + Vector3.UP * 0.18 * sin(_t * 4.0)
+		_mark.rotation.y = _t * 1.5
+		_mark.scale = Vector3.ONE * clampf(_mark.global_position.distance_to(get_viewport().get_camera_3d().global_position) / 9.0, 0.3, 1.2)
+	if words != "" and (always or host._said_t <= 0.3 or host._said.text == ""):   # anything else that was said gets its time first
+		host.say(words)
+		host._said_t = 0.3
+
+
+func _old_words(pip: Vector2) -> String:
+	if old_one.down > 0.0:
+		return ""   # Firefly is saying something
+	match old_way:
+		"rages": return "He's stopped hiding. He's coming for Pip!"
+		"shuts": return "He shut his jar! Let go of a big one just as he grabs."
+		"backs": return "That's it. Keep Pip's back to him, and he'll give chase."
+		"comes": return "He's chasing you! Hold Fart. Let go when his ring reaches the green one."
+		"open": return "NOW! Let it go!"
+	if sent != Vector2.INF and old_one.at.distance_to(sent) < her_reach() and _ahead().dot((old_one.at - pip).normalized()) <= SEES:
+		return "He won't chase while Firefly is shining on him. Press Talk to call her back."
+	return "He hides when Pip looks at him. Turn Pip's back, and he'll chase."
 
 
 ## The ones among the trees are no more solid than smoke, so the nearest couple come through the trunks for him. One that is looked at
@@ -883,7 +1096,7 @@ func _roamers_tick(delta: float, pip: Vector2, free: bool) -> void:
 		var c: LampCarrier = r["c"]
 		return c.down <= 0.0 and c.at.distance_to(pip) < HUNTS_FROM and c.home.distance_to(pip) < LEASH)
 	near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["c"] as LampCarrier).at.distance_squared_to(pip) < (b["c"] as LampCarrier).at.distance_squared_to(pip))
-	near = near.slice(0, 0 if free or at_camp or _dark_now() or heaving != "" or _learning(pip) else hunters)
+	near = near.slice(0, 0 if free or at_camp or _in_old() or heaving != "" or _learning(pip) else hunters)
 	var out := _dark_now()
 	for r in _roamers:
 		var c: LampCarrier = r["c"]
@@ -949,9 +1162,12 @@ func _gates_tick(delta: float, pip: Vector2, free: bool) -> void:
 		if kind == "shy":
 			_shy_tick(id, g, pip, far, delta)
 		elif heaving == id:
-			_heave_tick(id, g, pip, far, delta)
+			_heave_tick(id, g, delta)
 		elif g["up"] > 0.0:
 			_lift(id, g, maxf(0.0, g["up"] - delta * 3.0))
+			if g["up"] <= 0.0 and kind == "heavy":
+				_noise("res://assets/audio/pokes/slam.ogg", 0.9)
+				Feel.rumble(&"fart", 0.5)
 
 
 ## Curled up while her light is on them, and for good once he has been through.
@@ -973,23 +1189,63 @@ func _shy_tick(id: String, g: Dictionary, pip: Vector2, far: float, delta: float
 func _lift(id: String, g: Dictionary, to: float) -> void:
 	g["up"] = to
 	(g["shape"] as CollisionShape3D).set_deferred("disabled", to >= 0.9)
-	(g["node"] as Node3D).position = (g["foot"] as Vector3) + Vector3.UP * to * _goes(id)
+	if GATES[id][3] == "heavy":
+		_tilt(id, LOG_HELD * to)
+	else:
+		(g["node"] as Node3D).position = (g["foot"] as Vector3) + Vector3.UP * to * ROOTS_GO
 
 
-## How far each kind moves to be out of the way: roots into the ground, a heavy one over his head.
-func _goes(id: String) -> float:
-	return 2.5 if GATES[id][3] == "heavy" else -3.4
+## How far roots go into the ground to be out of the way.
+const ROOTS_GO := -3.4
+
+
+## Which side of the way a log's foot is on, and the tree it ends up against: the one with more wood to it.
+func _log_side(id: String) -> float:
+	var side := func(s: float) -> float: return open_by(_log_tree(id, s))
+	return 1.0 if side.call(1.0) < side.call(-1.0) else -1.0
+
+
+func _log_tree(id: String, side: float) -> Vector2:
+	var way := (GATES[id][1] as Vector2).normalized()
+	return (GATES[id][0] as Vector2) + Vector2(way.y, -way.x) * side * LOG_TREE
+
+
+func _tilt(id: String, degrees: float) -> void:
+	((_gates[id]["node"] as Node3D).get_node("Hinge") as Node3D).rotation.z = -_log_side(id) * deg_to_rad(degrees)
 
 
 func _heave(id: String) -> void:
 	heaving = id
-	var way := (GATES[id][0] as Vector2) - _pip()
-	host.pip.look.rotation.y = atan2(way.x, way.y)
+	_gates[id]["side"] = -1.0 if (_pip() - (GATES[id][0] as Vector2)).dot(GATES[id][1]) < 0.0 else 1.0
+	_under(id, 0.0)
+	_noise("res://assets/audio/rooms/creak.ogg", 0.8)
+
+
+## Where he stands to it, nearer its loose end: up against it, and under it once it's up.
+func _under(id: String, up: float) -> void:
+	var way := (GATES[id][1] as Vector2).normalized()
+	var at := (GATES[id][0] as Vector2) - Vector2(way.y, -way.x) * _log_side(id) * 1.2 + way * float(_gates[id]["side"]) * lerpf(1.1, 0.15, smoothstep(0.35, 1.0, up))
+	host.pip.put(ground_at(at))
+	var ahead := -way * float(_gates[id]["side"])
+	host.pip.look.rotation.y = atan2(ahead.x, ahead.y)
+
+
+func _arms_up(how: float) -> void:
+	var face := PipFace.of(host.pip.look)
+	if face != null:
+		face._pose.lift = how
+		face.mood = &"strain" if how > 0.0 else &"neutral"
+
+
+func _noise(path: String, pitch: float) -> void:
+	_thump.stream = load(path)
+	_thump.pitch_scale = pitch
+	_thump.play()
 
 
 ## Both hands full: he can't look round or send her anywhere. Moving lets go of it.
-func _heave_tick(id: String, g: Dictionary, pip: Vector2, far: float, delta: float) -> void:
-	if far > HEAVE_FROM + 0.5 or Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.5:
+func _heave_tick(id: String, g: Dictionary, delta: float) -> void:
+	if Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.5:
 		_let_go()
 		return
 	if _farting:
@@ -1001,6 +1257,8 @@ func _heave_tick(id: String, g: Dictionary, pip: Vector2, far: float, delta: flo
 	host._anim.speed_scale = 0.7
 	var was: float = g["up"]
 	_lift(id, g, minf(1.0, was + delta / HEAVE))
+	_under(id, g["up"])
+	_arms_up(smoothstep(0.0, 0.3, g["up"]))
 	if int(was * 6.0) != int(g["up"] * 6.0):
 		Feel.rumble(&"fart", 0.2 + 0.3 * g["up"])
 	if g["up"] < 1.0:
@@ -1008,13 +1266,21 @@ func _heave_tick(id: String, g: Dictionary, pip: Vector2, far: float, delta: flo
 	_let_go()
 	GameState.set_flag(GATES[id][2])
 	_open_gate(id)
-	if id == "heavy":
+	if id != "heavy" or quick:
+		host.say("Up it goes, and it stays there.")
+		return
+	_busy = true   # he watches it go over, and then they talk about it
+	host.still_for = 1.6
+	await get_tree().create_timer(1.5, true, true).timeout
+	if is_inside_tree():
 		_tell("heavy_up")
-	else:
-		host.say("Up it goes, and it stays up.")
 
 
 func _let_go() -> void:
+	if heaving != "":
+		_arms_up(0.0)
+		if _gates[heaving]["up"] < 1.0:   # out from under it, before it comes down
+			_under(heaving, 0.0)
 	heaving = ""
 
 
@@ -1037,7 +1303,7 @@ func _tell(id: String) -> void:
 	_busy = false
 	match id:
 		"shy": _read("Face the roots. Talk sends Firefly ahead, the way Pip is looking.")
-		"heavy": _read("Face the lamp: Talk sends Firefly to it. Face the root: Talk heaves it up.")
+		"heavy": host.say("")   # _coach has it from here
 
 
 func _open_gate(id: String, at_once := false) -> void:
@@ -1047,7 +1313,19 @@ func _open_gate(id: String, at_once := false) -> void:
 	g["open"] = true
 	(g["shape"] as CollisionShape3D).set_deferred("disabled", true)
 	var node: Node3D = g["node"]
-	var down: Vector3 = (g["foot"] as Vector3) + Vector3.UP * _goes(id)
+	var down: Vector3 = (g["foot"] as Vector3) + Vector3.UP * ROOTS_GO
+	if GATES[id][3] == "heavy":   # one last shove, and it goes over against the tree
+		if at_once or quick:
+			_tilt(id, LOG_LEANS)
+			return
+		var t := create_tween()
+		t.tween_method(func(d: float) -> void: _tilt(id, d), LOG_HELD * float(g["up"]), LOG_LEANS, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		t.tween_callback(func() -> void:
+			Feel.rumble(&"fart", 1.0)
+			_noise("res://assets/audio/pokes/slam.ogg", 0.7))
+		t.tween_method(func(d: float) -> void: _tilt(id, d), LOG_LEANS, LOG_LEANS - 4.0, 0.14)
+		t.tween_method(func(d: float) -> void: _tilt(id, d), LOG_LEANS - 4.0, LOG_LEANS, 0.16)
+		return
 	if g["up"] >= 1.0:
 		return
 	if at_once or quick:
@@ -1102,7 +1380,7 @@ func _touched(c: LampCarrier) -> void:
 	if c == teacher and not _gates["heavy"]["open"]:
 		Feel.rumble(&"fart", 0.8)
 		c.at = c.home
-		host.say("A cold hand on his shoulder. He lets go, and the root comes down." if held != "" else "A cold hand on his shoulder. He jumps, and so does it.")
+		host.say("It touched him! He drops the log. Send Firefly to watch it first." if held != "" else "A cold hand on his shoulder. He jumps, and so does it.")
 		return
 	_busy = true
 	fights += 1
@@ -1147,12 +1425,13 @@ func _hurt_old() -> void:
 			host.held = false
 			host.still_for = 0.3
 			_busy = false
-		c.down = 7.0
+		c.down = 3.5
 		c.at = c.home
 		c.position = ground_at(c.at)
 		c.pose(1.0, false)
+		_old_goes("hides")
 		GameState.set_flag("wood_old_hurt", old_hurt)
-		_read("Firefly: \"%s\"" % ("That's one. Two more like that." if old_hurt == 1 else "That's two. One more. Everybody else has gone out."))
+		_read("Firefly: \"%s\"" % ("That's one! He'll be craftier next time." if old_hurt == 1 else "That's two! He's not hiding any more, Pip. Here he comes!"))
 		_save()
 		return
 	if not quick:
@@ -1196,6 +1475,8 @@ func _free() -> void:
 	old_one.at = old_one.home
 	old_one.position = ground_at(old_one.at)
 	old_one.crack(0)
+	old_one.hot = 0.0
+	_rest_old()
 	old_one.flame_at.visible = false   # Pip has it
 	strength = 1.0
 	sent = Vector2.INF
@@ -1223,7 +1504,6 @@ func _meet_old() -> void:
 		return
 	host.held = false
 	host.still_for = 0.6
-	_read("Turn his back on it, let it come close, then hold for a big one.")
 	await _blink(true)
 	_busy = false
 
@@ -1268,7 +1548,7 @@ func talk_offer() -> Dictionary:
 	for id: String in _gates:
 		var to := (GATES[id][0] as Vector2) - pip
 		if GATES[id][3] == "heavy" and not _gates[id]["open"] and to.length() < HEAVE_FROM and _ahead().dot(to.normalized()) > 0.3:
-			return {"id": "heave", "words": "heave it up", "gate": id}
+			return {"id": "heave", "words": "lift the log", "gate": id}
 	if sent != Vector2.INF:
 		return {"id": "call", "words": "call Firefly back"}
 	return {"id": "send", "words": "send Firefly ahead"}
@@ -1401,6 +1681,7 @@ func let_fart(size := 1.0) -> void:
 	if _farting:
 		return
 	_farting = true
+	_caught = old_way == "open"   # it takes a moment to come out, and it's when he let go that counts
 	host.still_for = 1.1
 	var anim: AnimationPlayer = host._anim
 	anim.get_animation("pip_fart").loop_mode = Animation.LOOP_NONE
@@ -1432,12 +1713,19 @@ func hit(size: float) -> void:
 		return
 	for c in carriers:
 		var to := c.at - pip
-		if c.down > 0.0 or to.length() > REACH * size * (1.3 if c.big else 1.0) or ahead.dot(to.normalized()) > BEHIND:
+		if c.down > 0.0 or to.length() > (INF if c.big else REACH * size) or ahead.dot(to.normalized()) > BEHIND:
 			continue
 		if not c.big:
 			c.down = FARTED_DOWN
+		elif _busy:   # he is still reeling from the last
+			pass
+		elif _last_round():
+			host.say("He doesn't even slow down.")
+		elif old_way != "open" and not _caught:
+			_old_goes("shuts")
+			_noise("res://assets/audio/pokes/pop.ogg", 0.6)
 		elif size > 1.0:
-			if not _busy:   # he is still reeling from the last
-				_hurt_old()
+			_hurt_old()
 		else:
-			host.say("It doesn't so much as blink. It'll take a bigger one. Hold it.")
+			_old_goes("shuts")
+			_fart._shout("Bigger!", Color(1.0, 0.8, 0.4), 48)
