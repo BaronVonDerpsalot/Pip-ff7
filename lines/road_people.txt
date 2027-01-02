@@ -1,4 +1,4 @@
-# The odd people on the roads between Tidesend's districts (THE-493; scripts/towns/wild_folk.gd). Same format as lines/divide.txt. Draft: the user hasn't read them yet.
+# The odd people on the roads between Tidesend's districts (THE-493; scripts/towns/road_people.gd). Same format as lines/divide.txt. Draft: the user hasn't read them yet.
 # _1 is the first meeting, heard once. The rest go round, so each has to make sense by itself. Another talk: write the next number here, and raise `talks` there.
 
 # --- Half way along the Quay road: a badger beside a chalk line and a notice that says THE MIDDLE -----------------------

@@ -4,7 +4,7 @@ extends Node
 
 const FILES: Array[String] = ["res://lines/divide.txt", "res://lines/tad.txt", "res://lines/posy.txt", "res://lines/strand.txt",
 		"res://lines/strand_street.txt", "res://lines/strand_doors.txt", "res://lines/strand_passing.txt", "res://lines/quay.txt", "res://lines/quay_street.txt", "res://lines/quay_doors.txt",
-		"res://lines/quay_passing.txt", "res://lines/wood.txt", "res://lines/divide_doors.txt", "res://lines/divide_passing.txt", "res://lines/divide_street.txt"]
+		"res://lines/quay_passing.txt", "res://lines/wood.txt", "res://lines/divide_doors.txt", "res://lines/divide_passing.txt", "res://lines/divide_street.txt", "res://lines/road_people.txt"]
 
 
 func _ready() -> void:

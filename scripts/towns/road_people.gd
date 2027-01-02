@@ -1,9 +1,9 @@
-class_name WildFolk
+class_name RoadPeople
 extends Node3D
 ## The odd person met half way along a road between two districts, where there was nobody for 280 m (THE-493, docs/recipes/wild-country.md): what they
-## stand in, what they call out as Pip comes up, and a few talks that go round. Nobody here wants anything of him. Their words are lines/wild.txt.
+## stand in, what they call out as Pip comes up, and a few talks that go round. Nobody here wants anything of him. Their words are lines/road_people.txt.
 
-const LINES := "res://lines/wild.txt"
+const LINES := "res://lines/road_people.txt"
 const TALK := 2.8            ## metres at which Talk is for them
 const CALLS := 13.0          ## and at which they call out to him, once until he has gone away again
 const SEEN := 95.0
@@ -21,9 +21,9 @@ var people: Array[Dictionary] = []   ## {id, body, at, calls, label, called}
 var talking := false
 
 
-static func attach(to: Node3D) -> WildFolk:
-	var f := WildFolk.new()
-	f.name = "WildFolk"
+static func attach(to: Node3D) -> RoadPeople:
+	var f := RoadPeople.new()
+	f.name = "RoadPeople"
 	f.host = to
 	to.add_child(f)
 	return f

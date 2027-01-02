@@ -18,9 +18,10 @@ Each district's surroundings take after it, and the most isolated land is plain 
 - Everything is worked out on another thread (`work_out`), then stood a 60 m square at a time.
 
 ## Somebody on a road
-`scripts/towns/wild_folk.gd` (`WHO`) and `lines/wild.txt` (THE-493): a badger who guards the middle of the Quay road, a toad in a boat beside the Market road. The roads had 280 m with nobody.
+`scripts/towns/road_people.gd` (`WHO`) and `lines/road_people.txt` (THE-493): a badger who guards the middle of the Quay road, a toad in a boat beside the Market road. The roads had 280 m with nobody.
 - Another: a row in `WHO` (the road's name, how far along, metres out), its talks `wild_<id>_1` and on, and what it stands in. Nothing grows within 6 m of it.
 - The Market road has the sea a few steps off on both sides nearly all the way, so a joke about there being no water is no good there.
+- **Gotcha** (2027-01-02): a file called `<something>_folk.gd` in `scripts/towns/`, or `lines/<something>.txt` beside it, is taken for a new district by `tools/districts/district.py`.
 - Check, and pictures: `scratch/newcomer/road_folk.tscn`.
 
 ## See it

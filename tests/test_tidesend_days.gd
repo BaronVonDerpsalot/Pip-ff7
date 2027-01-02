@@ -134,10 +134,10 @@ func test_the_map_keeps_the_cove_to_itself() -> void:
 ## Everybody along the roads has all their talks, and after the first one the rest go round.
 func test_the_people_on_the_roads() -> void:
 	GameState.reset()
-	for w in WildFolk.WHO:
+	for w in RoadPeople.WHO:
 		for i in int(w["talks"]):
-			check(not DialogueBox.load_conversation("wild_%s_%d" % [w["id"], i + 1], WildFolk.LINES).is_empty(), "%s has no talk %d" % [w["id"], i + 1])
+			check(not DialogueBox.load_conversation("wild_%s_%d" % [w["id"], i + 1], RoadPeople.LINES).is_empty(), "%s has no talk %d" % [w["id"], i + 1])
 	var had: Array[String] = []
 	for i in 5:
-		had.append(WildFolk.next_talk("middle", 3).right(1))
+		had.append(RoadPeople.next_talk("middle", 3).right(1))
 	check("".join(had) == "12323", "the badger's talks went %s" % "".join(had))

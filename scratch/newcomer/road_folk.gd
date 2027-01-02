@@ -20,9 +20,9 @@ func _go() -> void:
 	get_tree().root.add_child(t)
 	while not bool(t.get("built")):
 		await get_tree().process_frame
-	var f: WildFolk = t.get("folk_about")
-	for w in WildFolk.WHO:
-		var s := WildFolk.spot(t.get("ground"), w)
+	var f: RoadPeople = t.get("folk_about")
+	for w in RoadPeople.WHO:
+		var s := RoadPeople.spot(t.get("ground"), w)
 		var along: Vector2 = s["along"]
 		t.call("put_pip", (s["mid"] as Vector2) - along * 8.0)
 		t.set("_yaw", atan2(-along.x, -along.y))
