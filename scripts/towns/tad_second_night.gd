@@ -416,6 +416,31 @@ static func second_morning(room: TadSecondNight) -> void:
 	await room._linger(1.6, 0.05)
 
 
+# --- A rest, whenever he likes --------------------------------------------------------------------------------------------------------
+
+## His eyes shut and the leaf up until the light has changed (KartTown.rest): on the bed once he has tried it, on the floor beside it before.
+## `to_morning`: it is night as he lies down. Called before the picture comes up, so that he is never seen stood there first.
+func lie_down(to_morning: bool) -> void:
+	var tried := TidesendDays.tried_the_bed()
+	var at := ON_BED if tried else TadHome.FLOOR_SPOT
+	home.make_bed(TadHome.Bed.BARE)
+	home.night(to_morning)
+	if not to_morning:
+		_daylight()
+	_put_pip(at, 0.0, 1.0, 1.0, 1.0)
+	_by = Vector3(0.85, 1.05, 0.5) if tried else Vector3(-0.85, 0.9, -0.45)
+	firefly.jump_to(at + _by)
+	home.chair.rotation.y = TadHome.CHAIR_TURN
+	_put_tad(Vector3(-1.85, 0, -5.55), at)
+	_shot(Vector3(-1.0, 1.75, -2.5), Vector3(-3.2, 0.5, -4.1))
+	_quilt(BED_TOP if tried else 0.0)
+
+
+## Nobody says anything, and a press of Talk cuts it short.
+func stay() -> void:
+	await _linger(3.0, 0.05)
+
+
 # --- Any night after that ----------------------------------------------------------------------------------------------------------------
 
 ## Supper, if there is something to say over it, and then bed. What Tad and Firefly say afterwards is heard from outside (TadDay._outside).
