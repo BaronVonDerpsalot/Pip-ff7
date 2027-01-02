@@ -89,6 +89,7 @@ ALIASES |= {"post box": "teeterlow"}
 ALIASES |= {"archduke": "marshal", "duchess": "tamsin", "tolliver": "teeterlow", "tansley": "wendle", "pobble": "ottoline", "dilly": "barnaby", "orrin": "toad", "maudie": "dorrit"}
 ALIASES |= {"nettle": "tuppence", "plashett": "fenwick", "captain oakes": "hobb", "pell": "squirrel", "cuthbert": "drummer", "mudge": "tadpole"}
 ALIASES |= {"another mudge": "tadpole", "smallest mudge": "pim", "behind the door": "villager", "behind the next door": "villager"}
+ALIASES |= {"anatole": "fenwick", "odile": "dorrit", "bastien": "hobb", "mr anand": "gideon", "mrs pillai": "ottoline", "kamala": "bulratha"}
 
 # and the people of Spawnbury's Strand (lines/strand.txt)
 ALIASES |= {"pennick": "hobb", "larkin": "gideon", "twill": "tuppence", "tuffet": "ottoline", "mossop": "toad", "burridge": "bulratha", "bix": "fenwick"}

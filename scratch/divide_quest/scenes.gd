@@ -161,8 +161,8 @@ func _board_shot(b: Node3D, what: String) -> void:
 func mimes() -> void:
 	for id in ["dv_tolliver_gate", "dv_row_west", "dv_row_east"]: folk.heard[id] = 1
 	var all := folk.folk.filter(func(f: Dictionary) -> bool: return f.has("mime"))
-	print("MIMES ", all.size(), " of ", folk._east)
-	put_pip(Vector2(146, 192)); _turn_to(Vector3(165, 1, 190)); await _wait_frames(60); await _shot("mime_wide")
+	print("MIMES ", all.size(), " of ", folk._west)
+	put_pip(Vector2(64, 196)); _turn_to(Vector3(80, 1, 190)); await _wait_frames(60); await _shot("mime_wide")
 	var close := all.filter(func(f: Dictionary) -> bool: return f.has("again"))
 	for i in mini(3, close.size()):
 		var f: Dictionary = close[i]

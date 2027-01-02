@@ -1,0 +1,44 @@
+{
+	"no": 377,
+	"who": "me",
+	"stop": "divide_town",
+	"ask": "divide",
+	"card": "THE-468",
+	"added": "2027-01-02",
+	"order": 1,
+	"new": true,
+	"title": "The good life on the Archduke's bank",
+	"look": [
+		"Talk to the goose and the cat at the cafe, a few times each. Are they funny?",
+		"Walk off towards the ferry, then come back and look for a lit window near the cafe. Could you tell that somebody was in there?",
+		"Find the donkey who paints, on the far west side by the sea. Do you like him?"
+	],
+	"hint": "the mimes live on this bank now too",
+	"jump": {
+		"scene": "res://scenes/grey/tidesend.tscn",
+		"district": "divide",
+		"at": [
+			40,
+			199
+		],
+		"heading": 0.8,
+		"told": true,
+		"towns": {
+			"divide": {
+				"heard": {
+					"dv_arrive_sight": 1,
+					"dv_arrive": 1,
+					"dv_arrive_quarrel": 1,
+					"dv_arrive_after": 1,
+					"dv_tolliver": 1,
+					"dv_tolliver_gate": 1,
+					"dv_tolliver_bribe": 1,
+					"dv_row_west": 1,
+					"dv_row_east": 1,
+					"dv_archduke": 1,
+					"dv_duchess": 1
+				}
+			}
+		}
+	}
+}

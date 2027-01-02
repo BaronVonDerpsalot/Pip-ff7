@@ -34,6 +34,8 @@ var _pieces: Array[Dictionary] = []
 ## Puts `outfit` on a creature that is already built. Call again if it is ever built anew.
 ## Returns the pieces, for whoever may want to take them off again.
 static func wear(body: KitCreature, outfit: String) -> Array[Node3D]:
+	if outfit == "critic":
+		return _critic_on(body)
 	var put_on: Array[Node3D] = []
 	var skel := body._skeleton
 	var found := body._body.find_children("*", "MeshInstance3D", true, false)
@@ -550,3 +552,41 @@ func _mime() -> void:
 	var r := _round("Head").size.x * 0.46
 	_rigid("Head", _head_top() - Vector3(0.0, 0.05, 0), [
 		{"colour": Color("26222b"), "rings": [[0.085, 0.0], [0.07, r * 0.9], [0.03, r * 1.25], [0.0, r * 0.85]]}], Vector3(-0.1, 0, 0.18))
+
+
+## A food critic: a big napkin round the neck and a dark beret. The goose has no bones to hang an outfit on, so they are set on him by hand.
+static func _critic_on(body: KitCreature) -> Array[Node3D]:
+	var put_on: Array[Node3D] = []
+	var tall := body.height
+	var bib := PrismMesh.new()
+	bib.size = Vector3(0.24, 0.24, 0.02) * tall
+	var ring := CylinderMesh.new()
+	ring.bottom_radius = 0.1 * tall
+	ring.top_radius = 0.085 * tall
+	ring.height = 0.06 * tall
+	var beret := CylinderMesh.new()
+	beret.bottom_radius = 0.1 * tall
+	beret.top_radius = 0.06 * tall
+	beret.height = 0.05 * tall
+	for p: Array in [[ring, Color("e8a0a0"), Vector3(0, 0.62, 0.215), Vector3(-0.25, 0, 0)], [bib, Color("e8a0a0"), Vector3(0, 0.49, 0.325), Vector3(-0.12, 0, PI)], [beret, Color("3a2f4a"), Vector3(0, 1.0, 0.16), Vector3(-0.15, 0, -0.25)]]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = p[0]
+		mi.transform = body._body.transform.affine_inverse() * Transform3D(Basis.from_euler(p[3]), p[2] * tall)
+		var m := ShaderMaterial.new()
+		m.shader = KitCreature.TOON
+		m.set_shader_parameter("use_texture", false)
+		m.set_shader_parameter("base_colour", p[1])
+		m.next_pass = body._body_mats[0].next_pass
+		mi.material_override = m
+		body._body.add_child(mi)
+		put_on.append(mi)
+	return put_on
+
+
+## A painter: a loose blue smock with its sleeves rolled up, and a beret.
+func _painter() -> void:
+	_coat(Color("5f86b8"), 0.02, 0.3, 0.03)
+	_shell(["LeftArm", "RightArm", "LeftShoulder", "RightShoulder"], 0.02, Color("5f86b8"), Callable(), ["LeftForeArm", "RightForeArm"])
+	var r := _round("Head").size.x * 0.4
+	_rigid("Head", _skull_top() - Vector3(0.0, 0.07, 0), [
+		{"colour": Color("a4503a"), "rings": [[0.085, 0.0], [0.07, r * 0.9], [0.03, r * 1.25], [0.0, r * 0.85]]}], Vector3(-0.1, 0, 0.18))

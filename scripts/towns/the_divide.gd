@@ -48,6 +48,7 @@ var race: KartTown                   ## the kart race, its starter and the winne
 func _raise() -> void:
 	await super()
 	var puddles := TownPuddles.new(self, LATE_PUDDLE)
+	puddles.also = [DivideWays.PUDDLE]   # the one Mrs Pillai helps people over
 	await _apart(puddles.prepare)
 	add_child(puddles)
 	await _breath()
@@ -303,7 +304,10 @@ func _ride() -> void:
 
 func _under_way() -> void:
 	if quest != null and not _auto:   # a check has nobody to press Talk, and the ferry waited for good
-		quest.about_susan(_boat)
+		if folk.ways.riding():
+			quest.with_friends(_boat)
+		else:
+			quest.about_susan(_boat)
 
 
 func _ride_pace(t: float) -> float:
@@ -475,6 +479,7 @@ func _dressing_rules() -> Dictionary:
 	keep.append(Vector3(DivideFolk.POSY_AT.x, DivideFolk.POSY_AT.y, 5.5))
 	for stall: Array in DivideFolk.STALLS.values():
 		keep.append(Vector3(stall[0].x, stall[0].y, 4.5))
+	keep.append_array(DivideWays.keep())
 	return {"lap": LAP, "keep": keep, "broad": ["w14"]}   # the Mud Cut: a race may want it wider (THE-357)
 
 
@@ -484,6 +489,7 @@ func _stand_houses() -> PlankHouses:
 		ground._add_house(h["post"], 1.9, 1.9, 0.0, 9.0, "")
 	KartHut.plot(ground, KartTown.garage("divide"))
 	PosyCart.plot(ground, DivideFolk.POSY_AT, DivideFolk.POSY_FACES)
+	DivideWays.plot(ground)
 	for stall: Array in DivideFolk.STALLS.values():
 		GearStall.plot(ground, stall[0], stall[1])
 	_strew(kit)

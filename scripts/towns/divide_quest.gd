@@ -1063,7 +1063,7 @@ func _duchess_comes() -> void:
 	caught(lady)
 
 
-var _susan := false      ## Dilly is on about her now
+var _aboard_talk := false      ## somebody is talking on the way over now
 
 ## Under way for the first time, and she introduces the boat (the user, 2026-12-31: "Dilly should start the ride talking about susan and how prud he is of her").
 func about_susan(boat: Node3D) -> void:
@@ -1075,7 +1075,7 @@ func about_susan(boat: Node3D) -> void:
 	var held: bool = folk.talking
 	folk.talking = true
 	folk.hush()
-	_susan = true
+	_aboard_talk = true
 	var dilly: Dictionary = folk.who("dilly")
 	var gate := Node3D.new()
 	add_child(gate)
@@ -1090,16 +1090,36 @@ func about_susan(boat: Node3D) -> void:
 			_play("res://assets/audio/rooms/creak.ogg", 1.2, 2.0)
 		elif i == 6:
 			dilly["faces"] = gate)
-	_susan = false
+	_aboard_talk = false
 	dilly.erase("faces")
 	gate.queue_free()
 	folk.film = []
 	folk.talking = held
 
 
-## The camera goes over with them: 0 both of them, 1 Pip, and 2 Dilly from behind, with the gate past her.
+## Under way with the two friends aboard, and what they have to say about it.
+func with_friends(boat: Node3D) -> void:
+	var id := folk.ways.ride_talk()
+	if id == "":
+		return
+	folk.talking = true
+	folk.hush()
+	_aboard_talk = true
+	folk.who("bastien")["faces"] = folk._pip
+	folk._turn_pip(boat.to_global(Vector3(-1.0, 0, -0.8)))
+	var shot := [3]
+	_ride_along(boat, shot, Vector3.ZERO)
+	await folk.play(id, func(i: int, _t: String) -> void:
+		shot[0] = 1 if folk._speaker(id, i) == "Pip" else 3 if i == 0 else 4)
+	_aboard_talk = false
+	folk.who("bastien").erase("faces")
+	folk.film = []
+	folk.talking = false
+
+
+## The camera goes over with them: 0 both of them, 1 Pip, and 2 Dilly from behind, with the gate past her; 3 everybody, and 4 the two on the bench.
 func _ride_along(boat: Node3D, shot: Array, gate: Vector3) -> void:
-	while _susan and is_inside_tree():
+	while _aboard_talk and is_inside_tree():
 		var on := Transform3D(Basis(Vector3.UP, boat.rotation.y), boat.position)
 		var eye := on * Vector3(0.9, 1.9, 5.4)
 		var at := on * Vector3(0.7, 0.65, 0.2)
@@ -1112,13 +1132,19 @@ func _ride_along(boat: Node3D, shot: Array, gate: Vector3) -> void:
 			var out := (gate - her).normalized()
 			at = her + Vector3.UP * 0.7 + out * 2.0
 			eye = her - out * 2.4 + out.cross(Vector3.UP) * 0.9 + Vector3.UP * 1.5
+		elif shot[0] == 3:
+			eye = on * Vector3(-2.3, 1.9, 3.9)
+			at = on * Vector3(-0.5, 0.75, -0.4)
+		elif shot[0] == 4:
+			eye = on * Vector3(-1.5, 1.5, 2.2)
+			at = on * Vector3(-1.05, 0.95, -0.8)
 		folk.film = [Transform3D(Basis.IDENTITY, eye).looking_at(at, Vector3.UP), 48.0]
 		await get_tree().process_frame
 
 
 ## She doesn't hurry while she is talking, and they never get to `most` of the way before she has finished.
 func ride_pace(t: float, most := 0.8) -> float:
-	return clampf((most - t) * 6.0, 0.0, 0.55) if _susan else 1.0
+	return clampf((most - t) * 6.0, 0.0, 0.55) if _aboard_talk else 1.0
 
 
 ## Halfway over, the rope goes slack.
@@ -1133,7 +1159,7 @@ func dilly_owns_up() -> void:
 	var boat: Node3D = town.get("_boat")
 	about_susan(boat)
 	var t := 0.0
-	while (t < 0.45 or _susan) and is_inside_tree():
+	while (t < 0.45 or _aboard_talk) and is_inside_tree():
 		t = 0.45 if folk.quick else minf(0.45, t + get_physics_process_delta_time() * 7.0 * ride_pace(t, 0.45) / line[0].distance_to(line[-1]))
 		town.call("_moor", 1.0 - t if back else t)
 		pip.walk(Vector2.ZERO, 0.0, 1.0 / 60.0)
