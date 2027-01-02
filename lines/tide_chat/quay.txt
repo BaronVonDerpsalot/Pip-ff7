@@ -1,0 +1,245 @@
+# Pip and Firefly in Tidesend: Bell Tower Quay. Dealt at random. Draft wording, not canon.
+
+# --- Anywhere in it -----------------------------------------------------------------------------------------------------------
+
+== tqu_tiptoe
+at: quay
+Pip: All the houses are on tiptoe!
+Firefly: They're keeping their floors dry.
+Pip: I do that when I've spilt something.
+
+== tqu_little_bells
+at: quay
+Firefly: Every house has got a little bell on its roof.
+Pip: That's so the big one isn't lonely.
+
+== tqu_smell
+at: quay
+Pip: What's that smell?
+Firefly: Tar, and rope, and fish.
+Pip: It's not me, then!
+Firefly: Not this time.
+
+== tqu_ladders
+at: quay
+Firefly: You need a ladder to get to half of these front doors.
+Pip: What if you forget something?
+Firefly: Then you go up again.
+Pip: I'd live in the garden.
+
+== tqu_boats_up
+at: quay
+Pip: Half of these houses used to be boats.
+Firefly: And some of the boats used to be houses.
+Pip: It's nice that they swapped.
+
+== tqu_legs
+at: quay
+near: tide_low
+Pip: I can see everybody's legs!
+Firefly: The houses' legs, you mean.
+Pip: They've got ever such muddy knees.
+
+== tqu_floorboards
+at: quay
+near: tide_high
+Firefly: The water's nearly up to their floorboards.
+Pip: You could fish from your bed!
+
+== tqu_licked
+when: town:quay:done
+Pip: The houses have stopped wobbling.
+Firefly: Nothing's licking their legs any more.
+Pip: I'd have wobbled too.
+
+== tqu_rang
+when: town:quay:rung
+Pip: I rang the biggest bell in the world.
+Firefly: The biggest one in Tidesend.
+Pip: That's where we are!
+
+== tqu_bell_kind
+when: town:quay:rung
+Firefly: We had a bell, in the Mouldworks. It only ever told you to hurry.
+Pip: What does this one say?
+Firefly: "The sea's here." That's all. It's just letting you know.
+Pip: That's a much better bell.
+
+# --- Its streets --------------------------------------------------------------------------------------------------------------
+
+== tqu_square
+at: Bell Square
+Firefly: If that bell ever fell, this is exactly where it'd land.
+Pip: Should we stand somewhere else?
+Firefly: I'm already hovering somewhere else.
+
+== tqu_steps
+at: Bell Steps
+Pip: I've been counting the steps!
+Firefly: How many?
+Pip: Elevenforty.
+
+== tqu_steps_up
+at: Bell Steps
+Pip: Why's the tower at the top of the steps?
+Firefly: So it's nearer the sky.
+Pip: It's already a tower. That's greedy.
+
+== tqu_wharf
+at: The Wharf
+Pip: Wharf.
+Firefly: It's where the boats get unloaded.
+Pip: I know. I just like it. Wharf.
+
+== tqu_basin
+at: Basin Row
+Pip: Is a basin the thing you wash in?
+Firefly: This one's where the boats wait.
+Pip: And do they have a wash?
+Firefly: Constantly.
+
+== tqu_piling
+at: Piling Row
+Firefly: It's all held up on great big posts.
+Pip: How do they get them in the mud?
+Firefly: They hit them very hard.
+Pip: And then the posts have to hold the houses? That's very forgiving.
+
+== tqu_boneyard
+at: The Boneyard
+Pip: What do the old boats come here to do?
+Firefly: Nothing. They've finished.
+Pip: ...I think they did really well.
+
+== tqu_boneyard_ribs
+at: The Boneyard
+Firefly: It's called the Boneyard. Don't worry, it's only boats.
+Pip: Boats have got ribs, though. Look.
+Firefly: ...So they have.
+
+== tqu_boneyard_whisper
+at: The Boneyard
+Pip: Shall I tell them about the sea? In case they miss it?
+Firefly: I think they'd like that.
+Pip: It's still wet, everybody!
+
+== tqu_net_bridge
+at: Net Bridge
+Pip: What does it catch?
+Firefly: It's called Net Bridge. I don't think it catches anything.
+Pip: It's caught US.
+
+== tqu_net_hill
+at: Net Hill
+Pip: If I rolled down this hill, would a net catch me?
+Firefly: It's only called that, Pip.
+Pip: So... no?
+
+== tqu_under_arch
+at: Under the Arch
+Pip: There's somebody's kitchen on top of us.
+Firefly: So walk quietly.
+Pip: They should walk quietly. We're downstairs!
+
+== tqu_over_arch
+at: Over the Arch
+Firefly: We're going over the road we could've gone under.
+Pip: Wave, in case we're down there.
+
+# --- Its houses ---------------------------------------------------------------------------------------------------------------
+
+== tqu_tower
+near: tower
+Pip: Does it know how tall it is?
+Firefly: It can see everybody's roof. I think it's worked it out.
+
+== tqu_tower_crooked
+near: tower
+Firefly: It gets more crooked the higher up you look.
+Pip: It's wriggling to get through the clouds.
+
+== tqu_keel
+near: keel
+Pip: That house is an upside-down boat.
+Firefly: Yes. The bottom's the roof, and the roof's the cellar.
+Pip: So where do you wipe your feet?
+
+== tqu_keel_ours
+near: keel
+when: town:divide:dv_tad_bed
+Pip: That one's upside down as well. Just like Tad's!
+Firefly: It must be the fashion.
+
+== tqu_stern
+at: quay
+near: stern
+Firefly: The inn's made out of the back half of a ship.
+Pip: Where's the front half?
+Firefly: Still going, for all I know.
+
+== tqu_stern_windows
+at: quay
+near: stern
+Pip: How did they get a ship up here?
+Firefly: I think it got itself up here. Then somebody put a door in.
+Pip: That's what you do! If you can't get it out, put a door in.
+
+== tqu_lamp
+near: lamp_house
+Pip: It's a great big one of YOU!
+Firefly: It never gets to go anywhere, though.
+Pip: Let's wave, then.
+
+== tqu_lamp_night
+near: lamp_house
+light: dusk + night
+Firefly: It's been on for years, and hardly any ships come.
+Pip: Does it know that?
+Firefly: I think it just likes to be sure.
+
+== tqu_rope
+near: rope_works
+Pip: What do they make in there?
+Firefly: Rope.
+Pip: What do they make it out of?
+Firefly: Thinner rope.
+
+== tqu_clock
+near: bridge_house
+Pip: What time is it?
+Firefly: I don't know. That clock's stopped.
+Pip: Then it's whatever time we like!
+
+== tqu_clock_right
+near: bridge_house
+Firefly: A stopped clock's still right twice a day.
+Pip: That's better than me!
+
+== tqu_stack
+near: stack
+Pip: Somebody's put a house on a house.
+Firefly: On a house.
+Pip: Do they have to ask the bottom one first?
+
+== tqu_wheelhouse
+near: wheelhouse
+Firefly: That's the bit of a ship you steer from.
+Pip: Where are they steering the street?
+
+== tqu_twins
+near: twins
+Firefly: Those two would've fallen over years ago, if they weren't falling on each other.
+Pip: That's what we do!
+
+== tqu_net_hut
+near: net_hut
+Pip: That house is so thin.
+Firefly: It's only for nets.
+Pip: They must be standing up very straight in there.
+
+== tqu_plumbs
+near: plumbs
+when: !town:quay:done
+Pip: That one's leaning a lot.
+Firefly: I'd call it more of a slide.
+Pip: I'd live there. You'd never have to push your chair in.

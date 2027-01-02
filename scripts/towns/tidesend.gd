@@ -51,6 +51,7 @@ var ready_next: bool:
 	get: return not others.is_empty()
 var keeps_all := not (OS.has_feature("mobile") or OS.has_feature("web"))   ## all of them stand at once, or only those near him
 var building_ms := 0             ## how long the last one took, for the check
+var chat: TideChat               ## Pip and Firefly, talking as they go; none in a check
 var _maps: Dictionary
 var _coming := ""                ## what is being built now
 var _making: Node3D
@@ -88,6 +89,9 @@ func _ready() -> void:
 	if spot.get("position") is Vector3:
 		here.call("place_pip", spot["position"], float(spot.get("heading", 0.0)))
 	_remember()
+	if not _probe:
+		chat = TideChat.new(self)
+		add_child(chat)
 	for a in OS.get_cmdline_user_args():
 		if a == "--check":
 			_check.call_deferred()

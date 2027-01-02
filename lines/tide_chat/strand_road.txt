@@ -1,0 +1,139 @@
+# Pip and Firefly in Tidesend: the Strand road. Dealt at random. Draft wording, not canon.
+
+== trd_guard
+near: scarecrow
+Firefly: The sign says "Guard on duty".
+Pip: He's got a bucket on.
+Firefly: I don't think it's a difficult duty.
+
+== trd_guard_halt
+near: scarecrow
+Pip: Halt! Who goes there?
+Firefly: That's meant to be his line.
+Pip: He was taking ages.
+
+== trd_guard_arms
+near: scarecrow
+Pip: I think he wants a hug.
+Firefly: His arms are just like that.
+Pip: So he's always wanted one.
+
+== trd_cart
+near: cart_wreck
+Firefly: It says "Back in five minutes".
+Pip: How long's it been?
+Firefly: There's moss on it.
+Pip: Then he's nearly here!
+
+== trd_wheel
+near: cart_wheel
+Pip: That wheel's run away from its cart.
+Firefly: It didn't get far.
+Pip: It's hard, on your own.
+
+== trd_toll
+near: toll_bar
+Firefly: "Toll, two pebbles. Murk goes free."
+Pip: Who do we give them to?
+Firefly: There's nobody here.
+Pip: Then I'll just say thank you to the stick.
+
+== trd_toll_murk
+near: toll_bar
+Pip: Why does the murk get to go free?
+Firefly: I don't think anybody fancied asking it.
+
+== trd_hut
+at: strand_road
+near: hut
+Pip: Who lives in the little hut?
+Firefly: Whoever took the tolls. They've gone.
+Pip: They should've left the door open. Somebody might want a sit down.
+
+== trd_signs
+near: sign_board
+Pip: Who writes all these signs?
+Firefly: Somebody with a lot of paint, and nobody to talk to.
+Pip: We should leave them one. "HELLO."
+
+== trd_signs_read
+near: sign_board
+Pip: Does it say anything about me?
+Firefly: No.
+Pip: There's room at the bottom.
+
+== trd_somewhere
+at: strand_road
+Firefly: There's a sign along here that says "Nearly somewhere".
+Pip: We're always nearly somewhere.
+Firefly: ...That's rather nice, actually.
+
+== trd_short
+at: strand_road
+Firefly: There's a sign for a short cut. Underneath, somebody's put "It isn't".
+Pip: Then it's a long cut! Those are better. You get more.
+
+== trd_stumps
+near: stump
+Firefly: Somebody's been leaving things out on the tree stumps.
+Pip: Who for?
+Firefly: Whoever comes along, I suppose.
+Pip: That's US!
+
+== trd_quiet
+at: First clearing + Middle clearing + Far clearing
+Firefly: It's very quiet in here.
+Pip: I can make it louder.
+Firefly: I never doubted it.
+
+== trd_monsters
+at: strand_road
+Pip: Are there monsters on this road?
+Firefly: Some.
+Pip: Do they know we're here?
+Firefly: They will, if you start singing.
+
+== trd_manners
+at: strand_road
+Pip: If I meet a monster, do I say "excuse me" or "HELLO"?
+Firefly: Try hello. Then try running.
+
+== trd_trees
+at: strand_road
+Firefly: The trees meet over the top here.
+Pip: They're holding hands so the road doesn't get wet.
+
+== trd_town
+at: strand_road
+Firefly: No houses. No lamps. Just a road.
+Pip: And us!
+Firefly: And us. I'd sort of forgotten how quiet it goes.
+
+== trd_who
+at: strand_road
+Pip: Who made the road?
+Firefly: Feet, mostly. Lots of them, all going the same way.
+Pip: I'm helping!
+
+== trd_lead
+at: strand_road
+Pip: I'll go first, in case there's something horrible.
+Firefly: And what shall I do?
+Pip: You light it up, so I can say hello to it.
+
+== trd_high
+at: The high crossing
+Pip: Don't look down.
+Firefly: I don't mind looking down.
+Pip: I was talking to ME.
+
+== trd_round
+at: The way round + The long way, north + The long way, south
+Firefly: This is the long way.
+Pip: Good. I wasn't finished.
+
+== trd_rails
+near: rail_post
+Pip: What's the fence for?
+Firefly: To stop carts going over the edge.
+Pip: ...That cart didn't read it.

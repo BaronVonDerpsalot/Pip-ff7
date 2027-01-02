@@ -330,7 +330,7 @@ func near(pip: Vector3, names := false) -> Dictionary:
 func _strangers(pip: Vector3) -> void:
 	var best := {}
 	var bd := EARSHOT
-	if not talking and not _farting and not SoundMix.wanted():
+	if not talking and not _farting and not SoundMix.wanted() and (not RoadChat.anybody() or not _speaking.is_empty()):   # Pip and Firefly may finish what they are saying
 		for n in folk:
 			if n.get("named", false) or n.has("reacting") or n.has("busy") or absf((n["pos"] as Vector3).y - pip.y) > SAME_FLOOR:
 				continue

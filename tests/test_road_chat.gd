@@ -22,6 +22,8 @@ func test_every_chat_is_right() -> void:
 	var follows := {}
 	for c in RoadChat.chats():
 		var id: String = c["id"]
+		if c["land"] == RoadChat.TIDESEND:   # tests/test_tide_chat.gd
+			continue
 		check(not seen.has(id), "two chats called " + id)
 		seen[id] = true
 		var lines: Array[Dictionary] = c["lines"]

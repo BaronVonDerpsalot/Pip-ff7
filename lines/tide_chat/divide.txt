@@ -1,0 +1,247 @@
+# Pip and Firefly chatting as they walk about Tidesend: The Divide. How a chat is written: the top of lines/road_chat.txt.
+# What is different here, and every word that `at:`, `near:` and `light:` can ask for: docs/recipes/npc-routines.md, "Chat on the road".
+# Dealt at random. Draft wording, not canon. Pip doesn't do numbers in Tidesend, and can't read.
+
+# --- Anywhere in it -----------------------------------------------------------------------------------------------------------
+
+== tdv_shouting
+at: divide
+when: !town:divide:done
+Pip: Why do they live on opposite sides?
+Firefly: So they can't hear each other.
+Pip: But they have to shout. If they lived closer, it'd save their voices.
+
+== tdv_green
+at: divide
+Firefly: Yellow is for the Archduke, and blue is for the Duchess. You're supposed to pick.
+Pip: I pick green.
+Firefly: Nobody's got green.
+Pip: Then I'm winning!
+
+== tdv_cousins
+at: divide
+when: !town:divide:done
+Firefly: They're cousins, you know. The two who won't talk.
+Pip: Have they tried waving?
+Firefly: ...I honestly don't think anybody's suggested it.
+
+== tdv_middle
+at: divide
+Pip: Who lives in the middle?
+Firefly: Nobody. It's water.
+Pip: The water must hear both sides. It must know everything.
+
+== tdv_wonky
+at: divide
+Firefly: There isn't one straight wall in this whole town.
+Pip: I thought it was me!
+
+== tdv_planks
+at: divide
+Pip: Creak. Creak. Creak. The floor's talking.
+Firefly: They're old boards.
+Pip: Hello, old boards. I'll be quick.
+
+== tdv_kind
+at: divide
+Firefly: You said hello to a yellow coat and a blue coat in the same breath.
+Pip: Was that wrong?
+Firefly: No. I just don't think anybody here's seen it done.
+
+# --- Its streets --------------------------------------------------------------------------------------------------------------
+
+== tdv_bluff
+at: Under the Bluff
+Pip: Is that rock going to fall on us?
+Firefly: It hasn't yet, and it's been there for ever.
+Pip: So it's due?
+
+== tdv_bluff_hello
+at: Under the Bluff
+Pip: Good morning, rock.
+Firefly: Why are you whispering?
+Pip: I don't want to make it jump.
+
+== tdv_halfway
+at: Halfway Path
+Firefly: This is called Halfway Path.
+Pip: Halfway to where?
+Firefly: It's halfway from both ends.
+Pip: So whichever way we go, we've already done half!
+
+== tdv_ledge
+at: Ledge Lane
+Firefly: Stay on the inside, Pip. It's a ledge.
+Pip: What does a ledge do?
+Firefly: It stops.
+
+== tdv_steps
+at: Quay Steps
+Firefly: You missed a step.
+Pip: Oh no. Was it upset?
+
+== tdv_steps_turn
+at: Quay Steps
+Pip: I'm using a different foot for each step, so they all feel special.
+Firefly: You've only got the two feet.
+Pip: I'm being very fair with them.
+
+== tdv_hop
+at: Reed Hop
+Pip: Hop. Hop. Hop.
+Firefly: You don't have to hop. It's only the name.
+Pip: It'd be rude not to!
+
+== tdv_tanner
+at: Tanners' Back
+Firefly: This is Tanners' Back.
+Pip: Does he know we're walking on it?
+
+== tdv_lace
+at: Lace Row
+Pip: Lace like on a shoe?
+Firefly: Lace like on a curtain.
+Pip: Who ties the curtains up?
+
+== tdv_winch
+at: Winch Deck + Winch Walk + Winch Flat
+Firefly: There's a Winch Walk, a Winch Deck and a Winch Flat.
+Pip: Which?
+Firefly: Winch.
+Pip: That's what I said!
+
+== tdv_lookout_hill
+at: Lookout Climb
+Pip: Is this hill getting bigger?
+Firefly: No. Your legs are getting tired.
+Pip: Phew. I thought it was growing while we were on it.
+
+== tdv_lookout_view
+at: Lookout Climb
+Firefly: You can see both sides at once, up here.
+Pip: It's all the same town!
+Firefly: It's easier to see from above. They should all come up.
+
+== tdv_duchess_bridge
+at: Spawnbury Bridge
+Firefly: This bridge is named after the Duchess.
+Pip: Does it hurt her when we jump?
+
+== tdv_archduke_bridge
+at: Croaksworth Bridge
+Firefly: This one's the Archduke's bridge.
+Pip: He's very kind, letting us walk on it.
+Firefly: I don't think he knows, Pip.
+Pip: Then he's even kinder than he thought.
+
+== tdv_pontoon
+at: Pontoon Walk
+Pip: The floor's breathing.
+Firefly: It's floating. It goes up and down with the water.
+Pip: In... and out... Oh no. Now I've got to do it as well.
+
+== tdv_mud_foot
+at: Mud Cut + Mudflat Causeway
+near: tide_low
+Pip: The mud's eaten my foot!
+Firefly: Pull.
+Pip: It gave it back! It didn't like the taste.
+
+== tdv_mud_prints
+at: Mud Cut + Mudflat Causeway
+near: tide_low
+Firefly: Look behind you. You've left footprints.
+Pip: That's so I can visit them on the way home.
+
+== tdv_drain
+at: Drain Walk + The drain
+Pip: What's that smell?
+Firefly: It's a drain.
+Pip: Well, it's trying its best.
+
+== tdv_front
+at: West Front
+Firefly: They've put all their best windows on this side.
+Pip: So the harbour's got something nice to look at!
+
+== tdv_loft
+at: Net Loft Alley + Loft Walk
+Pip: What do they keep in a net loft?
+Firefly: Nets.
+Pip: I knew that one! I knew it!
+
+# --- Its houses and things ----------------------------------------------------------------------------------------------------
+
+== tdv_fifteen
+near: tenement
+Firefly: It's called the Leaning Fifteen. I've counted twenty-five doors.
+Pip: Maybe the others are just visiting.
+
+== tdv_fifteen_listen
+near: tenement
+Pip: It's leaning over to listen to us.
+Firefly: It's leaning because it's old.
+Pip: Say something nice about its windows, just in case.
+
+== tdv_fifteen_hug
+near: tenement
+Pip: If everybody inside ran to the other side, would it stand up straight?
+Firefly: For a second.
+Pip: We should tell them!
+
+== tdv_longhouse
+near: longhouse
+Firefly: That's a very long house.
+Pip: Or it's lots of short ones, holding hands.
+
+== tdv_warren
+near: warren
+Pip: There's doors everywhere! How do they know which one's theirs?
+Firefly: I expect they knock, and see who looks cross.
+Pip: I'd never get home. I'd be having tea with ALL of them.
+
+== tdv_wheel
+near: gate_wheel
+when: !town:divide:done
+Pip: That's a big wheel. Where's the rest of the cart?
+Firefly: It's for working the gate.
+Pip: So it's got a wheel, and it still can't go anywhere. Poor gate.
+
+== tdv_stuck
+near: gate_post
+when: !town:divide:done
+Pip: The gate's stuck halfway.
+Firefly: So is everybody in this town.
+Pip: They're all stuck in the gate?
+
+== tdv_cross_again
+at: The Jammed Gate
+when: town:divide:done
+Pip: Shall we go over it again?
+Firefly: We don't need anything on the other side.
+Pip: The bridge doesn't know that.
+
+== tdv_cross_slow
+at: The Jammed Gate
+when: town:divide:done
+Firefly: It was a gate for keeping the water in, and now it's for letting people across.
+Pip: It looks much happier lying down.
+
+== tdv_pants
+near: wash_mast
+when: !town:divide:washed
+Pip: Somebody's put up flags!
+Firefly: Those are pants.
+Pip: Which country's that?
+
+== tdv_jar
+near: jar_lamp
+Firefly: Is there anybody in that jar?
+Pip: I'll look! ...No. It's only a candle.
+Firefly: Good.
+
+== tdv_winch_house
+near: winch_house
+Pip: Is that where the winches live?
+Firefly: It's one winch. And it's where it works.
+Pip: I hope it's got somewhere to go home to.

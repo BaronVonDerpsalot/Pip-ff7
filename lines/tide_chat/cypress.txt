@@ -1,0 +1,256 @@
+# Pip and Firefly in Tidesend: Cypress Banks. Dealt at random. Draft wording, not canon.
+# Looks only for now: nobody lives here yet, so nothing here says that anybody is about.
+
+# --- Anywhere in it -----------------------------------------------------------------------------------------------------------
+
+== tcy_little
+at: cypress
+Pip: Were these trees ever little?
+Firefly: Everything was little once.
+Pip: Even YOU?
+Firefly: ...Look at me, Pip.
+
+== tcy_whisper
+at: cypress
+Firefly: It's so quiet under here.
+Pip: Should I whisper?
+Firefly: You could try.
+Pip: THIS IS ME WHISPERING.
+
+== tcy_tea
+at: cypress
+Pip: Why's the water so brown?
+Firefly: It's the leaves. They've been soaking in it for years.
+Pip: It's tea!
+Firefly: Don't.
+
+== tcy_up
+at: cypress
+Firefly: Everybody here lives up a tree.
+Pip: What if you forget your hat?
+Firefly: I expect you learn to like not having one.
+
+== tcy_birds
+at: cypress
+Pip: Do the birds mind everybody living in their trees?
+Firefly: They were probably glad of the company.
+Pip: I'd bring them a cake, if I moved in.
+
+== tcy_light_stripes
+at: cypress
+light: day
+Pip: The sun's coming down in stripes.
+Firefly: It has to squeeze between the leaves.
+Pip: Come on, sun! You can do it!
+
+== tcy_caps
+at: cypress
+light: night
+Pip: The toadstools have come on!
+Firefly: I'd like it noted that I was doing it first.
+
+== tcy_home
+at: cypress
+Firefly: I think I could live here.
+Pip: In a tree?
+Firefly: On one. Just a leaf, somewhere high up. And you could shout.
+Pip: I'd be really good at the shouting.
+
+# --- Its paths ---------------------------------------------------------------------------------------------------------------
+
+== tcy_crown
+at: Crown Walk + Crown Walk North
+Pip: We're up where the birds are!
+Firefly: I'm always up where the birds are. It's nice to have somebody with me.
+
+== tcy_crown_drop
+at: Crown Walk + Crown Walk North
+Firefly: Don't drop anything off the edge, Pip.
+Pip: I already did. I'm waiting to hear it land.
+
+== tcy_crown_sway
+at: Crown Walk + Crown Walk North
+Pip: The tree's rocking us.
+Firefly: It's only the wind.
+Pip: It's doing it very kindly, though.
+
+== tcy_haul
+at: The Long Haul
+Pip: Why's it called the Long Haul?
+Firefly: Ask me again when we get to the end.
+Pip: When's that?
+Firefly: That's why.
+
+== tcy_low_roots
+at: Low roots
+Pip: Mind your head!
+Firefly: I'm the size of a plum.
+Pip: Mind your plum!
+
+== tcy_root_lane
+at: Root Lane
+Firefly: It's roots, all the way along. The tree was here before the road.
+Pip: Sorry, tree. Sorry. Sorry, tree. Sorry.
+
+== tcy_root_stair
+at: Root Stair
+Pip: The tree's made us a staircase!
+Firefly: I don't think it was for us.
+Pip: Then who's it for? Other trees?
+
+== tcy_terraces
+at: Top Terrace + Upper Terrace
+Firefly: There's an Upper Terrace and a Top Terrace.
+Pip: Which one's higher?
+Firefly: I think they're still talking about it.
+
+== tcy_halfway_cut
+at: Halfway Cut
+Pip: If this is halfway, where's the cake?
+Firefly: What cake?
+Pip: You always get cake halfway. I've just decided.
+
+# --- Its trees and houses ----------------------------------------------------------------------------------------------------
+
+== tcy_giant
+near: giant
+Pip: Is that all ONE tree?
+Firefly: One tree.
+Pip: It's been trying so hard.
+
+== tcy_giant_round
+near: giant
+Firefly: It'd take thirty of you to reach all the way round that.
+Pip: I'll do this bit. Somebody else can do the rest.
+
+== tcy_giant_hut
+near: giant
+Pip: There's a hut, right up there!
+Firefly: Somebody climbs that every night to go to bed.
+Pip: You'd have to start before you were tired.
+
+== tcy_trunk
+near: trunk_house
+Firefly: I think it's all stairs, that house. Right up the middle.
+Pip: Where do they keep the rest of it?
+Firefly: On the stairs.
+
+== tcy_trunk_ask
+near: trunk_house
+Pip: If you lived in a tree, would you have to ask it before you put a shelf up?
+Firefly: I'd hope so.
+
+== tcy_trunk_ticklish
+near: trunk_house
+Pip: Do you think the tree can feel them walking about inside?
+Firefly: I expect it tickles.
+Pip: I get that after pudding.
+
+== tcy_knees
+near: knees
+Pip: That tree's picked up a cottage!
+Firefly: The roots must have grown up underneath it.
+Pip: It's giving it a piggyback.
+
+== tcy_knees_post
+near: knees
+Firefly: They'll have gone to bed on the ground, and had to jump down in the morning.
+Pip: That's my dream house.
+
+== tcy_pods
+near: pods
+Firefly: Those baskets have got families in.
+Pip: So when it's windy, does your dinner swing past?
+Firefly: You'd have to be quick.
+Pip: I'm very quick at dinner.
+
+== tcy_pods_mat
+near: pods
+Firefly: The bottom one's put a doormat out.
+Pip: But it's in the air. What are they wiping off?
+Firefly: Sky, I suppose.
+
+== tcy_burrow
+near: burrow
+Pip: There's a letterbox in that hill.
+Firefly: There's a house under it.
+Pip: Are we standing on their ceiling?
+
+== tcy_burrow_fall
+near: burrow
+Pip: If I had a burrow, I'd have the door in the top.
+Firefly: Why?
+Pip: Then you'd always come home by falling in.
+
+== tcy_parasol
+near: parasol
+Pip: It's a toadstool with a front door!
+Firefly: Four floors of it, by the windows.
+Pip: I'd live at the top, and say "I'm in the lid".
+
+== tcy_parasol_rain
+near: parasol
+Firefly: You'd never need an umbrella, living in that.
+Pip: You'd have to hold it up, though.
+Firefly: It holds itself up, Pip.
+Pip: What a good idea!
+
+== tcy_leaf_house
+near: longleaf
+Pip: That house is made of leaves.
+Firefly: I wonder what they do in the autumn.
+Pip: Hold on.
+
+== tcy_frog_old
+near: frog_porch
+Firefly: It's called Old Frog's Porch.
+Pip: Is he older than me?
+Firefly: You'd have to compare.
+Pip: I'll be polite about it.
+
+== tcy_frog_sit
+near: frog_porch
+Firefly: Look at the steps. Somebody's sat there so often that they've worn a dip in the wood.
+Pip: That's how you know it's a good sit.
+
+== tcy_pie
+near: pie_window
+Pip: I can smell pie!
+Firefly: Sweet, or savoury?
+Pip: ...I don't want to find out.
+
+== tcy_pie_oven
+near: pie_window
+Firefly: Somebody's put an oven in a tree.
+Pip: Does the tree mind?
+Firefly: It's the warmest one in the wood. I don't think so.
+
+== tcy_butterflies
+near: butterfly_tree
+light: day
+Pip: That blossom's looking at me.
+Firefly: Go a bit nearer. Slowly.
+Pip: ...It's all butterflies!
+
+== tcy_butterfly_nose
+near: butterfly_tree
+Pip: One of them sat on my nose.
+Firefly: What did you do?
+Pip: Nothing! I was being a flower.
+
+== tcy_root_arch
+near: root_arch
+Firefly: The root's gone right over the road.
+Pip: It lifted its leg up for us! Thank you, tree!
+
+== tcy_seed
+near: seed_lamp
+Firefly: They've hung a light in a seed.
+Pip: If you planted it, would you get a lamp tree?
+Firefly: I'd visit that.
+
+== tcy_manor_back
+near: manor_back
+Pip: They forgot to paint this side.
+Firefly: They didn't forget. They only painted the side people look at.
+Pip: But we're looking at it!

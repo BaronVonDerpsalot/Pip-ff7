@@ -96,6 +96,7 @@ const DEPTH := {"flat": -0.35, "red": 1.15}    ## how low things lie on the flat
 var planted := 0
 var lamps: Array[Dictionary] = []    ## what lights up at night: {at, colour, big}
 var smoke: Array[Vector3] = []
+var _stands := {}                    ## square -> what was planted in it, for near()
 var _him := Vector3(0, -99, 0)
 var _soft: Array[ShaderMaterial] = []
 var _tall: Array[ShaderMaterial] = []
@@ -434,6 +435,7 @@ func wear(ground: TownGround, kind: String) -> Array:
 
 ## Stands one square of it.
 func plant(ground: TownGround, at: Vector2i, kinds: Dictionary) -> void:
+	_stands[at] = kinds
 	var mid := Vector3((at.x + 0.5) * SQUARE, 0.0, (at.y + 0.5) * SQUARE)
 	for kind: String in kinds:
 		var worn := wear(ground, kind)
@@ -449,6 +451,21 @@ func plant(ground: TownGround, at: Vector2i, kinds: Dictionary) -> void:
 			_many(mid, kinds[kind], meshes[2], worn[0], NEAR, ends)
 			Quality.tag_ink(_many(mid, kinds[kind], meshes[1], worn[1], 0.0, INKED))
 		planted += int(kinds[kind][1])
+
+
+## The kinds that stand within `r` metres of a place in the wild's own metres. Only the square it is in is looked through.
+func near(p: Vector2, r: float) -> Array[String]:
+	var out: Array[String] = []
+	var square := Vector2i((p / SQUARE).floor())
+	var from := p - (Vector2(square) + Vector2(0.5, 0.5)) * SQUARE
+	var kinds: Dictionary = _stands.get(square, {})
+	for kind: String in kinds:
+		var all: PackedFloat32Array = kinds[kind][0]
+		for i in range(0, all.size(), 12):   # a MultiMesh's rows: its place is the last of each four
+			if absf(all[i + 3] - from.x) < r and absf(all[i + 11] - from.y) < r:
+				out.append(kind)
+				break
+	return out
 
 
 func _many(mid: Vector3, what: Array, mesh: Mesh, paint: Material, from: float, to: float) -> MultiMeshInstance3D:

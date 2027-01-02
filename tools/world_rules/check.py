@@ -40,6 +40,7 @@ class World:
         self.rules = json.loads((HERE / "rules.json").read_text(encoding="utf-8"))
         self.given = json.loads(GIVEN.read_text(encoding="utf-8")) if GIVEN.exists() else {}
         self.lines = {p.stem: p.read_text(encoding="utf-8") for p in sorted((root / "lines").glob("*.txt"))}
+        self.lines |= {"chat_" + p.stem: p.read_text(encoding="utf-8") for p in sorted((root / "lines/tide_chat").glob("*.txt"))}   # Pip and Firefly, as they walk
         self.menu = (root / "lines/menu.cfg").read_text(encoding="utf-8")
         self.towns = {p.stem: p.read_text(encoding="utf-8") for p in sorted((root / "scripts/towns").glob("*.gd"))}
         self.clothes = (root / "scripts/clothes_kit.gd").read_text(encoding="utf-8")
