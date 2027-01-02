@@ -171,6 +171,9 @@ func open(at: Page = Page.PARTY) -> void:
 	_nav.rest()
 	MenuSound.play(MenuSound.Kind.PICK)
 	_show(at)
+	# the windows drop in on their ropes
+	_root.position.y = -70.0
+	create_tween().tween_property(_root, "position:y", 0.0, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.12)
 
@@ -847,6 +850,8 @@ func _window(rect: Rect2) -> UIWindow:
 	w.position = rect.position
 	w.custom_minimum_size = rect.size
 	_pages.add_child(w)
+	if rect.position.y < 100.0:
+		w.hang()   # the top row of windows hangs on ropes
 	return w
 
 

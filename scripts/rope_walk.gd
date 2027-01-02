@@ -114,7 +114,7 @@ func _ready() -> void:
 	layer.layer = 11
 	add_child(layer)
 	_panel = RopePanel.new()
-	_panel.position = Vector2(20, 80)
+	_panel.position = Vector2(40, 96)
 	_panel.visible = false
 	layer.add_child(_panel)
 	_show(false)

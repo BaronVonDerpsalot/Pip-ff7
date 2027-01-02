@@ -166,7 +166,7 @@ var _waiting_tag: Label
 var _help: BattleWindow
 var _help_text: Label
 var _combo: Node2D            ## the buttons of the fart the cursor is on
-var _pointer: Label
+var _pointer: UICursor
 var _foe_win: BattleWindow
 var _party_win: BattleWindow
 var _foe_rows: Array[Dictionary] = []
@@ -2484,7 +2484,7 @@ func _show_menus() -> void:
 		var alive := _alive()
 		target_index = clampi(target_index, 0, maxi(alive.size() - 1, 0))
 		var f := alive[target_index]
-		_pointer.position = _head(f, 30.0) - Vector2(30, 70)
+		_pointer.position = _head(f, 30.0) + Vector2(24, -96)   # turned, it lies to the left of its position
 		_help_text.text = "%s   HP %d/%d" % [f.name, f.hp, f.max_hp]
 		return
 	if menu == Menu.COMMANDS or pip_window:
@@ -3113,8 +3113,11 @@ func _build() -> void:
 		_list_costs.append(cost)
 	_cursor = LitArm.new()
 	_cmd_win.add_child(_cursor)
-	_pointer = BattleWindow.text(_ui, Vector2.ZERO, "▼", 72)
-	_pointer.add_theme_color_override("font_color", GOLD)
+	_pointer = UICursor.new()   # the menus' glove, turned to point down at the foe
+	_pointer.clicks = false
+	_pointer.rotation = PI * 0.5
+	_pointer.scale = Vector2.ONE * 1.7
+	_ui.add_child(_pointer)
 	_pointer.visible = false
 	_end_win = BattleWindow.make(Vector2(660, 300), Vector2(600, 330))
 	_ui.add_child(_end_win)

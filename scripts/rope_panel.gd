@@ -21,11 +21,10 @@ var _bar := RopeBar.new()
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color(0.09, 0.08, 0.2, 0.78)
-	back.set_corner_radius_all(10)
-	back.set_content_margin_all(12)
-	add_theme_stylebox_override("panel", back)
+	var pad := StyleBoxEmpty.new()
+	pad.set_content_margin_all(24)
+	add_theme_stylebox_override("panel", pad)
+	LanternPane.behind(self)
 	var col := VBoxContainer.new()
 	add_child(col)
 	_words.add_theme_font_size_override("font_size", 30)
