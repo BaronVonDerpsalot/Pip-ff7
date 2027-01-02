@@ -11,6 +11,7 @@ Each is an entry in `data/town_maps/<id>.json`. The map page can't draw the ones
 |---|---|
 | shape on `water`, `mud`, `land` | the tide's water, mud that is bare at low tide, an isle. An estuary is all three |
 | shape on `pond` *, with `h` | water that never moves, `h` metres up. The bank is brought to just over it all round |
+| shape on `nebula`, `late`, `h` 0 | a nebula pool, knee deep, on level ground (`nebula-pools.md`) |
 | way of kind `stream` *, with `h` and `to` | runs level at `h`, then drops to `to` over its last 5 m. Goes under a street through a pipe |
 | shape on `cliff` *, with `h` | a block of rock with turf on top at `h`. Optional `cave` {w, tall, line} right through it, and `brook` {w, line, to} over its edge |
 | way with `climb` * (0 to 1) | a boardwalk up a cliff: at the top by that share of its length |

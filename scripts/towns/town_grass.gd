@@ -219,6 +219,8 @@ func _grow(key: Vector2i, thick: float, ways: Array[Dictionary], houses: Array[P
 		var chance := rng.randf()
 		if not _own.has_point(p):
 			continue
+		if ground.nebula_at(p) > -0.25 - 0.5 * chance:
+			continue
 		var wet := ground.water_at(p)
 		var reeds := wet > REEDS.x and wet < REEDS.y
 		if not reeds and (wet >= REEDS.y or chance > 0.35 + 0.65 * smoothstep(-0.25, 0.15, _patches.get_noise_2dv(p))):

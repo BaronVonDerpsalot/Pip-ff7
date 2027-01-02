@@ -6,8 +6,12 @@ extends MeshInstance3D
 const PAINT := preload("res://assets/houses/tidesend/ground_paint_base.png")
 const SURFACE := preload("res://scripts/wonders/nebula_pool.gdshader")
 const GLINT := preload("res://scripts/wonders/nebula_glint.gdshader")
-const FLASHES := 260
+const FLASHES := 2.0         ## to a square metre
 const RINGS := 8
+# Flashing (docs/recipes/nebula-pools.md): a spot on the screen may not flash more than three times a second, however Pip or the camera moves.
+const RING_GAP := 0.36        ## seconds between two rings, whoever makes them
+const STEADY := 0.5           ## metres a second the picture may slide past with every shard lit. At ten times that a tenth of them are left
+const SETTLES := 1.2          ## seconds for them all to come back once it stands still; they go at once
 
 var shore := Callable()       ## (at: Vector2) -> float: metres in from the edge, below 0 outside
 var flashes: MultiMeshInstance3D
@@ -16,6 +20,10 @@ var _glint := ShaderMaterial.new()
 var _rings: Array[Vector4] = []
 var _next := 0
 var _now := 0.0
+var _rung := -1.0
+var _keep := 1.0
+var _eye := Transform3D()
+var _seen := false
 
 
 ## `reach`: metres from its middle that hold all of it.
@@ -59,8 +67,11 @@ func _scatter(reach: float) -> void:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = QuadMesh.new()
-	mm.instance_count = FLASHES
-	for i in FLASHES:
+	var wet := 0
+	for i in 400:
+		wet += 1 if float(shore.call(Vector2(rng.randf_range(-reach, reach), rng.randf_range(-reach, reach)))) > 0.0 else 0
+	mm.instance_count = maxi(1, roundi(wet / 400.0 * reach * reach * 4.0 * FLASHES))
+	for i in mm.instance_count:
 		var at := Vector2.ZERO
 		for tries in 60:
 			at = Vector2(rng.randf_range(-reach, reach), rng.randf_range(-reach, reach))
@@ -85,6 +96,9 @@ func set_night(n: float, sun_way: Vector3) -> void:
 
 ## A step into it, or something dropped in.
 func splash(at: Vector2, hard := 1.0) -> void:
+	if _now - _rung < RING_GAP:
+		return
+	_rung = _now
 	_rings[_next] = Vector4(at.x, at.y, 0.0, hard)
 	_next = (_next + 1) % RINGS
 
@@ -95,5 +109,23 @@ func _process(delta: float) -> void:
 		_rings[i].z += delta
 		if _rings[i].z > 4.0:
 			_rings[i].w = 0.0
+	_steady(delta)
 	_paint.set_shader_parameter("rings", PackedVector4Array(_rings))
 	_glint.set_shader_parameter("now", _now)
+
+
+## Every shard is as bright as ever, but the faster the picture goes past, the fewer there are: each spot on the screen then meets less than three
+## a second. Stood still, all of them blaze.
+func _steady(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null or delta <= 0.0:
+		return
+	var eye := cam.global_transform
+	if _seen:
+		var turned := eye.basis.z.angle_to(_eye.basis.z) * eye.origin.distance_to(global_position)
+		var slides := (eye.origin.distance_to(_eye.origin) + turned) / delta
+		_keep = minf(move_toward(_keep, 1.0, delta / SETTLES), STEADY / maxf(slides, STEADY))
+	_eye = eye
+	_seen = true
+	for m: ShaderMaterial in [_paint, _glint]:
+		m.set_shader_parameter("keep", _keep)
