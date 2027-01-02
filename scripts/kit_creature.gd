@@ -48,6 +48,16 @@ const KIT := {
 		"facing": [Vector3(-0.52, 0.23, 0.82), Vector3(0.49, 0.22, 0.85)],
 		"eye_size": 0.095,
 	},
+	"frog_slim_gent_bright": {
+		"eyes": [Vector3(-0.17, 1.78, 0.028), Vector3(0.144, 1.838, 0.015)],
+		"facing": [Vector3(-0.28, 0.1, 0.96), Vector3(0.28, 0.27, 0.92)],
+		"eye_size": 0.12,
+	},
+	"frog_lady_bright": {
+		"eyes": [Vector3(-0.214, 1.751, 0.103), Vector3(0.186, 1.782, 0.1)],
+		"facing": [Vector3(-0.44, 0.25, 0.86), Vector3(0.39, 0.34, 0.86)],
+		"eye_size": 0.13,
+	},
 	"squirrel": {
 		"eyes": [Vector3(-0.146, 0.71, 0.233), Vector3(0.019, 0.702, 0.237)],
 		"facing": [Vector3(-0.62, 0.03, 0.79), Vector3(0.73, -0.04, 0.69)],

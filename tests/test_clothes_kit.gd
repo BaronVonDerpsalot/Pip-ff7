@@ -3,10 +3,12 @@ extends SmokeTest
 
 
 func test_every_outfit_goes_on() -> void:
-	for outfit: String in ClothesKit.WARDROBE:
-		check(ResourceLoader.exists(ClothesKit.CUT % ["frog", outfit]), "%s isn't cut for the frog: run fit.tscn -- --bake" % outfit)
+	for who: Dictionary in [DivideFolk.DUKE, DivideFolk.DUKES_MAN, DivideFolk.DUCHESS, DivideFolk.DUCHESSS_MAID, DivideFolk.TANSLEY, DivideFolk.POBBLE]:
+		var outfit: String = who["outfit"]
+		check(ResourceLoader.exists(ClothesKit.CUT % [who["creature"], outfit]), "%s isn't cut for %s: run fit.tscn -- --bake" % [outfit, who["creature"]])
+		check(not who.has("eyes") or not KitEyes.of(who["creature"]).is_empty(), "%s has nowhere to put the murk's swirls" % who["creature"])
 		var body := KitCreature.new()
-		body.creature = "frog"
+		body.creature = who["creature"]
 		add_child(body)
 		await get_tree().process_frame
 		var on := KitOutfit.wear(body, outfit)

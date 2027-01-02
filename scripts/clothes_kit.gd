@@ -35,6 +35,12 @@ const SPINES: Array[String] = ["Hips", "Spine", "Spine01", "Spine02", "LeftShoul
 const LEAST := 24          ## how many ways round the body is measured
 const FLOORS := 30         ## and at how many heights
 
+## Every pattern here is drawn on the plain frog, in shares of his height. These are his heights that matter, and `_measure` finds the same ones on
+## whoever is being dressed, so that a coat's waist comes at their waist: [sole, knee, hips, under the chin, top of the head].
+const DRAWN_ON: Array[float] = [0.0, 0.204, 0.374, 0.688, 1.0]
+const DRAWN_HEAD := 0.453  ## how wide his head is, and his neck, for hats and collars
+const DRAWN_NECK := 0.205
+
 static var fresh := false  ## cut again even where there is a file (the fitting room, and the bake)
 
 var _v := PackedVector3Array()
@@ -44,7 +50,11 @@ var _b := PackedInt32Array()
 var _w := PackedFloat32Array()
 var _i := PackedInt32Array()
 var _reach := PackedFloat32Array()
+var _who := ""             ## the creature
 var _mid := -0.037         ## the middle of the body, front to back
+var _theirs: Array[float] = DRAWN_ON.duplicate()
+var _head := 1.0           ## how wide their head is beside his
+var _neck_wide := 1.0
 var _near := {}            ## "trunk" or "LeftForeArm" ... -> corners of the body that can hold cloth
 
 
@@ -58,6 +68,7 @@ static func put_on(body: KitCreature, outfit: String, colours: Variant = null) -
 	var mi := found[0] as MeshInstance3D
 	var piece := MeshInstance3D.new()
 	piece.mesh = cut(body.creature, outfit, mi, skel)
+	_bared(mi, piece.mesh, "%s/%s/body%s" % [body.creature, outfit, "/eyes" if body._swirl_ready else ""])
 	piece.set_meta("outfit", true)
 	skel.add_child(piece)
 	piece.skin = mi.skin
@@ -93,6 +104,35 @@ static func recolour(piece: MeshInstance3D, colours: Variant) -> void:
 	m.set_shader_parameter("marking_colour", c["metal"])
 
 
+## The body without what the clothes hide, for somebody modelled in clothes of their own, which would show through. Its eyes stay marked.
+static func _bared(mi: MeshInstance3D, cloth: ArrayMesh, key: String) -> void:
+	if not cloth.has_meta("kept"):
+		return
+	if not _made.has(key):
+		var a := mi.mesh.surface_get_arrays(0)
+		a[Mesh.ARRAY_INDEX] = cloth.get_meta("kept")
+		var flags: int = mi.mesh.surface_get_format(0) & ~((1 << Mesh.ARRAY_MAX) - 1) & ~Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags & 0xffffffff)
+		_made[key] = mesh
+	mi.mesh = _made[key]
+
+
+## The triangles of the body that still show: all but the trunk and legs between the chin and `low` (a height on the frog).
+func _still_shows(low: float) -> PackedInt32Array:
+	var kept := PackedInt32Array()
+	var idx: PackedInt32Array = _arrays[Mesh.ARRAY_INDEX]
+	for t in range(0, idx.size(), 3):
+		var under := true
+		for k in 3:
+			var v := idx[t + k]
+			var y := _share(v).y
+			under = under and (TORSO.has(_main[v]) or _main[v] in ["LeftArm", "RightArm"]) and y > theirs(low) and y < theirs(0.74)
+		if not under:
+			kept.append_array([idx[t], idx[t + 1], idx[t + 2]])
+	return kept
+
+
 static func cut(creature: String, outfit: String, mi: MeshInstance3D, skel: Skeleton3D) -> ArrayMesh:
 	var key := creature + "/" + outfit
 	if not _made.has(key):
@@ -101,10 +141,13 @@ static func cut(creature: String, outfit: String, mi: MeshInstance3D, skel: Skel
 			_made[key] = load(file)
 		else:
 			var k := ClothesKit.new()
+			k._who = creature
 			k._read(mi, skel)
 			k._measure()
 			k.call("_cut_" + outfit)
 			_made[key] = k._sewn()
+			if creature.ends_with("_bright"):
+				(_made[key] as ArrayMesh).set_meta("kept", k._still_shows(0.10 if outfit.begins_with("duchess") else 0.062))
 	return _made[key]
 
 
@@ -116,6 +159,9 @@ func _share(v: int) -> Vector3:
 
 ## How far out the trunk comes, every way round at every height, arms left out. Gaps are filled from their neighbours.
 func _measure() -> void:
+	_theirs = [0.0, _in_shares(_joint("LeftLeg")).y, _in_shares(_joint("Hips")).y, _in_shares(_joint("neck")).y, 1.0]
+	_mid = _in_shares(_joint("Spine02")).z - 0.003
+	_head = _round("Head").size.x / DRAWN_HEAD
 	_reach.resize(FLOORS * LEAST)
 	_reach.fill(0.0)
 	var trunk: Array[int] = []
@@ -146,12 +192,21 @@ func _measure() -> void:
 						many += 1
 				if many > 0:
 					_reach[y * LEAST + a] = maxf(sum / many, was[y * LEAST + a] * 0.97)
+	_neck_wide = clampf(maxf(reach(PI * 0.5, 0.66), reach(PI, 0.66)) / DRAWN_NECK, 0.5, 1.3)
+
+
+## From a height on the frog to the same place on them.
+func theirs(y: float) -> float:
+	for i in range(1, DRAWN_ON.size()):
+		if y <= DRAWN_ON[i] or i == DRAWN_ON.size() - 1:
+			return remap(y, DRAWN_ON[i - 1], DRAWN_ON[i], _theirs[i - 1], _theirs[i])
+	return y
 
 
 ## Radians round from the front (his left is positive), share of the height -> how far from the middle the trunk is.
 func reach(a: float, y: float) -> float:
 	var af := fposmod(a / TAU, 1.0) * LEAST
-	var yf := clampf(y, 0.0, 1.0) * (FLOORS - 1)
+	var yf := clampf(theirs(y), 0.0, 1.0) * (FLOORS - 1)
 	var a0 := int(af)
 	var y0 := int(yf)
 	var get_at := func(i: int, j: int) -> float: return _reach[mini(j, FLOORS - 1) * LEAST + posmod(i, LEAST)]
@@ -173,10 +228,14 @@ func sheet(f: Callable, nu: int, nv: int, hold: String, region: String, how := {
 	var thick: float = how.get("thick", 0.008)
 	var way := -1.0 if how.get("flip", false) else 1.0
 	var wide := nu + 1
+	var on_body := hold in ["trunk", "hang", "Left", "Right", "Hips"] or hold.begins_with("Spine")
 	var spots: Array[Vector3] = []
 	for j in nv + 1:
 		for i in wide:
-			spots.append(f.call(float(i % nu if round_it else i) / nu, float(j) / nv))
+			var spot: Vector3 = f.call(float(i % nu if round_it else i) / nu, float(j) / nv)
+			if on_body:
+				spot.y = theirs(spot.y)
+			spots.append(spot)
 	var norms: Array[Vector3] = []
 	for j in nv + 1:
 		for i in wide:
@@ -243,7 +302,7 @@ func _held(p: Vector3, hold: String, stiff: float) -> Array:
 		b[0] = _bind(hold)
 		w[0] = 1.0
 		return [b, w]
-	var hips := 0.385
+	var hips := theirs(0.385)
 	if hold == "hang" and p.y < hips:
 		var push := (1.0 - stiff) * smoothstep(hips, hips - 0.17, p.y)
 		var left := smoothstep(-0.09, 0.09, p.x)
@@ -372,6 +431,15 @@ func _sewn() -> ArrayMesh:
 
 # --- Pieces several outfits share ------------------------------------------------------------------------------------------------
 
+## Hats sit over the middle of the head.
+func _skull_z() -> float:
+	return _round("Head").get_center().z - 0.033
+
+
+func _over_eyes() -> float:
+	return super() if _who == "frog" else _round("Head").end.y - 0.012
+
+
 func reeds(stand: Transform3D, r: float) -> void:
 	sheet(func(u: float, v: float) -> Vector3:
 		var a := u * TAU
@@ -384,11 +452,14 @@ func reeds(stand: Transform3D, r: float) -> void:
 
 ## The shoulders' skin runs on up into the jaw: cloth stops short of it.
 func _off_jaw(p: Vector3) -> bool:
-	return p.y < 0.695 or absf(p.x) > 0.19 and p.y < 0.72
+	var arm := _in_shares(_joint("LeftArm")).x
+	if absf(p.x) < arm * 0.62:   # the coat itself covers the rest
+		return false
+	return p.y < theirs(0.695) or absf(p.x) > arm and p.y < theirs(0.688) + 0.03
 
 
 func _court_coat(loose: float) -> void:
-	var neck := 0.715
+	var neck := 0.728
 	var hem := 0.10
 	sheet(func(u: float, v: float) -> Vector3:
 		var y := lerpf(neck, hem, v)
@@ -423,8 +494,8 @@ func _stiff_collar(high: float) -> void:
 		var a := lerpf(0.98, TAU - 0.98, u)
 		var front := pow(absf(u * 2.0 - 1.0), 3.0)      # it rises to a point each side of his chin
 		var up := (1.0 - v) * (high + 0.035 * front)
-		var r := 0.212 + up * 0.52 - 0.02 * front
-		return Vector3(sin(a) * r, 0.690 + up, -0.015 + cos(a) * (r * 0.98)), 24, 3, "Spine", "trim", {"lined": "main", "flip": false, "thick": 0.011, "part": [0.0, 0.0, 1.0, 0.8]})
+		var r := 0.212 * _neck_wide + up * 0.52 - 0.02 * front
+		return Vector3(sin(a) * r, 0.690 + up, _mid + 0.022 + cos(a) * (r * 0.98)), 24, 3, "Spine", "trim", {"lined": "main", "flip": false, "thick": 0.011, "part": [0.0, 0.0, 1.0, 0.8]})
 
 
 func _waistcoat() -> void:
@@ -453,6 +524,10 @@ func _lace(tiers: int) -> void:
 
 ## Breeches gathered at the knee, and white stockings.
 func _breeches() -> void:
+	sheet(func(u: float, v: float) -> Vector3:   # the seat of them
+		var a := u * TAU + PI
+		var y := lerpf(0.46, 0.27, v)
+		return out_at(a, y, (reach(a, y) + 0.004) * (1.0 - 0.25 * smoothstep(0.7, 1.0, v))), 24, 6, "hang", "trim", {"round": true, "thick": 0.0})
 	for side: String in ["Left", "Right"]:
 		var skin: Array[int] = []
 		for v in _verts.size():
@@ -464,7 +539,7 @@ func _breeches() -> void:
 			var first := true
 			for v: int in skin:
 				var p := _share(v)
-				if absf(p.y - y) < 0.016:
+				if absf(p.y - theirs(y)) < 0.016:
 					box = AABB(p, Vector3.ZERO) if first else box.expand(p)
 					first = false
 			return Vector3(box.get_center().x, maxf(box.size.x, box.size.z) * 0.5, box.get_center().z)
@@ -480,11 +555,11 @@ func _breeches() -> void:
 					r += 0.014 * sin(v * PI) - 0.008 * smoothstep(0.85, 1.0, v) + 0.004 * cos(a * 7.0) * v
 				return Vector3(at.x + sin(a) * r, lerpf(cloth[0], cloth[1], v), at.z + cos(a) * r), 14, cloth[4], side, cloth[2], {"round": true, "thick": 0.0})
 		var knee: Vector3 = slice.call(0.19)
-		bead(side + "UpLeg", Vector3(knee.x + (0.07 if side == "Left" else -0.07), 0.196, knee.z + 0.045), 0.011)
+		bead(side + "UpLeg", Vector3(knee.x + (1.0 if side == "Left" else -1.0) * minf(knee.y * 0.72 + 0.012, 0.07), 0.196, knee.z + 0.045), 0.011)
 
 
 func _tall_hat(high: float, grand: bool) -> void:
-	var on := Transform3D(Basis.from_euler(Vector3(-0.10, 0, 0.05)), Vector3(0.0, _over_eyes() - 0.012, -0.018))
+	var on := Transform3D(Basis.from_euler(Vector3(-0.10, 0, 0.05)).scaled(Vector3.ONE * _head), Vector3(0.0, _over_eyes() - 0.012, _skull_z()))
 	var bend := Vector3(-0.045, 0, -0.02) * high / 0.6
 	var r := 0.118
 	var rings := [[high, 0.0], [high - 0.002, r * 1.06], [high - 0.022, r * 1.16]]
@@ -526,7 +601,7 @@ func _cut_archduke() -> void:
 	_cuffs(true)
 	_stiff_collar(0.145)
 	_lace(3)
-	_tall_hat(0.74, true)
+	_tall_hat(0.74 / minf(_head, 1.0), true)
 
 
 func _cut_archduke_servant() -> void:
@@ -543,7 +618,7 @@ func _cut_archduke_servant() -> void:
 
 func _skirt_out(a: float, y: float) -> float:
 	var down := clampf((0.50 - y) / 0.425, 0.0, 1.0)
-	return maxf(reach(a, maxf(y, 0.42)) + 0.016, 0.0) + 0.02 * down + 0.15 * pow(down, 2.2)
+	return maxf(reach(a, maxf(y, 0.42)) + 0.016 + 0.02 * down + 0.15 * pow(down, 2.2), reach(a, y) + 0.012)   # clear of a skirt of their own
 
 
 func _skirt(region: String) -> void:
@@ -596,9 +671,9 @@ func _frill() -> void:
 	for k in 2:
 		sheet(func(u: float, v: float) -> Vector3:
 			var a := u * TAU
-			var r := lerpf(0.175, 0.300 - k * 0.05, v)
+			var r := lerpf(0.175, 0.300 - k * 0.05, v) * _neck_wide
 			var y := 0.712 + k * 0.016 - 0.055 * v * v + 0.016 * v * cos(a * 17.0 + k)
-			return Vector3(sin(a) * r * 1.06, y, -0.012 + cos(a) * r), 68, 3, "Spine", "lace", {"round": true, "thick": 0.006})
+			return Vector3(sin(a) * r * 1.06, y, _mid + 0.025 + cos(a) * r), 68, 3, "Spine", "lace", {"round": true, "thick": 0.006})
 
 
 ## One lampshade: ribbed, printed, corded top and bottom, with beads hanging.
@@ -616,7 +691,7 @@ func _shade(on: Transform3D, top: float, low: float, high: float, beads: int, dr
 
 
 func _lampshade(grand: bool) -> void:
-	var on := Transform3D(Basis.from_euler(Vector3(-0.25, 0, 0.07)), Vector3(0.0, _over_eyes() + 0.016, -0.02))
+	var on := Transform3D(Basis.from_euler(Vector3(-0.25, 0, 0.07)).scaled(Vector3.ONE * _head), Vector3(0.0, _over_eyes() + 0.016, _skull_z()))
 	var high := 0.40 if grand else 0.22
 	_shade(on, 0.105, 0.345 if grand else 0.235, high, 40 if grand else 20)
 	lathe("Head", on, [[0.10, 0.155], [0.0, 0.165], [-0.06, 0.15]], "trim", {"thick": 0.0, "sides": 18})   # down on to her head
