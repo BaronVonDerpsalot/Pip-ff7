@@ -3,6 +3,10 @@
 Find the recipe at the moment you need it. Read the page before starting; if a recipe is missing for what you are
 about to do, say so and write one when you finish (`/reflect`). Anything over one session: also `staged-build.md`.
 
+**Read only what bears on the job.** For a long recipe, list its headings and gotcha titles first
+(`grep -noE '^#{1,3} .*|^- \*\*[^*]*\*\*' docs/recipes/<file>.md`), then read just those lines. A gotcha
+without a bold title doesn't show, so read the whole recipe if you are about to change how that system works.
+
 | When you are about to... | Read |
 |---|---|
 | build a whole part of the game (the next region), or work out what comes next in one | `build-a-part.md` |
@@ -21,6 +25,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | write anything about King Mothrag, the Spool or the moth, or add a question whose answer shows up in the world | `her-canon.md` |
 | stage a big moment in 3D (planned shots, light, band, parade, murk) or change the barrow race | `cinematics-3d.md` |
 | change how Pip walks, runs or looks (moods, blinks, his talking picture), or put him in a new scene | `pip-loops.md`; new clips or props from his rig: `pip-blender.md` |
+| add or change a villager or creature model, its clips, colours or face | `creature-kit.md` |
 | make or change Pip's LoRA training set | `pip-lora.md` |
 | change the sleeping giant in the cliff, give him another head, or bury anything else huge in the land | `giant.md` |
 | find a bone, axis or weight limit on Pip's rig | `pip-rig.md` (work on a copy) |
@@ -121,11 +126,15 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | hunt visual bugs: people in tables, walking on the spot, floating, clipping, camera in walls, text over text | `visual-sweep.md` |
 | review the game for polish: what falls flat, dead stretches, unanswered presses | `game-critic.md` |
 | spend spare quota fast, or sweep for bugs, soft locks or contradictions with many helpers | `quota-sweep.md` |
-| run Godot, tests, probes or screenshots | `ci.md` ("Run them yourself"), `godot.md`, `playtest-helper.md` |
+| run Godot, tests, probes or screenshots | `ci.md` ("Run them yourself"), `godot.md`, `playtest-helper.md`; in a cloud thread `godot-cloud.md`, on the PC `godot-ziva.md` |
+| write GDScript | `godot.md` ("Gotchas") |
+| change shaders or 3D rendering, or chase frame time | `godot-3d.md`, `renderer.md` |
+| use git or GitHub, delete branches or files, or work across worktrees | `git-and-github.md` |
 | have a bot play the story through, or check a place can be walked to | `playthrough-bot.md` |
 | give a character a babble voice, or change one | `babble-voices.md` |
 | ask the user to record something, or use one of their recordings | `voice-studio.md` |
 | save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |
+| make or fix an Android or TV-stick build | `android.md`, then `delivery.md` ("Gotchas") |
 | send Christine new content after she has the game | `updates.md` |
 | swap accounts ("nearly there", "swapping"), or ask whether past jobs had the right model | `look-back.md`, `../model-log.md` |
 | use the board, Linear, artifacts | `board-and-tools.md`, `review-pack.md` |

@@ -5,7 +5,7 @@ A standing reviewer that builds nothing. After each batch of fixes lands on main
 ## The run
 `tools/critic/critic.gd` plays the game through the real buttons in a throwaway copy, reads dialogue at a human pace, saves 960x540 stills and writes `log.tsv`. It changes nothing in the repo.
 
-1. Get Godot 4.7.2 and, for Forward+ in the cloud, `mesa-vulkan-drivers` (`godot.md`, "cloud threads can get Godot from GitHub" and "the cloud can run Forward+ in software"). Set `GODOT=<binary>` if it isn't at `/tmp/gd/`.
+1. Get Godot 4.7.2 and, for Forward+ in the cloud, `mesa-vulkan-drivers` (`godot-cloud.md`, "cloud threads can get Godot from GitHub" and "the cloud can run Forward+ in software"). Set `GODOT=<binary>` if it isn't at `/tmp/gd/`.
 2. `tools/critic/run.sh prep` copies the repo to `/tmp/critic/game` and imports it (about 4 minutes from clean).
 3. `tools/critic/run.sh fast <leg>` gives timings only. `RENDERER=forward_plus tools/critic/run.sh leg <leg>` adds pictures. Output: `/tmp/critic/out/<leg>[-fast]/`. `--max=<seconds>` caps the game time.
 
