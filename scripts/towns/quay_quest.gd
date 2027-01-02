@@ -722,7 +722,7 @@ func check(ok: Callable) -> void:
 	var pip: TownWalker = town.get("pip")
 	var missing: Array[String] = []
 	for id: String in ["qy_arrive", "qy_top", "qy_hesper", "qy_hesper_ring2", "qy_hesper_ring3", "qy_sea_gone", "qy_house_1", "qy_house_2", "qy_house_3", "qy_all_up", "qy_tide_beat", "qy_stand", "qy_stand_2", "qy_rope", "qy_nobody",
-			"qy_step", "qy_kettle", "qy_kettle_home", "qy_ledge", "qy_ledge_again", "qy_ledge_morning", "qy_bells", "qy_bells_tune", "qy_bells_cross", "qy_sign_tower", "qy_sign_wharf", "qy_door_1", "qy_passing_1"]:
+			"qy_step", "qy_kettle", "qy_kettle_home", "qy_ledge", "qy_ledge_again", "qy_ledge_morning", "qy_bells", "qy_bells_tune", "qy_bells_cross", "qy_sign_tower", "qy_sign_wharf", "qy_door_1", "qy_passing_2"]:
 		if not folk.has(id):
 			missing.append(id)
 	ok.call(missing.is_empty(), "every scene has its lines %s" % [missing])
@@ -741,9 +741,12 @@ func check(ok: Callable) -> void:
 	await get_tree().physics_frame
 	_process(0.0)
 	ok.call(targets().size() == houses() + 1, "a mark on each house in the basin: %d" % targets().size())
+	ok.call(not folk.stale("qy_plumb_rung") and not folk.tags_at(Vector3.ZERO).has("high"), "at low water Mr Plumb can see his house's legs, and nobody says the sea's close")
 	_left = 0.01
 	_process(0.1)
 	ok.call(tide() == "high" and next_step().contains("Ring"), "out of time, the sea comes back and he has to ring again")
+	town.call("set_tide", "high", true)
+	ok.call(folk.stale("qy_plumb_rung") and folk.tags_at(Vector3.ZERO).has("high"), "with the sea in, he can't")
 	rang()
 	town.call("set_tide", "low", true)
 	await get_tree().physics_frame
@@ -761,6 +764,7 @@ func check(ok: Callable) -> void:
 				else:
 					farted(pip.position)
 	ok.call(freed.size() == houses() and targets().any(func(t: Dictionary) -> bool: return t["id"] == "stand"), "all %d houses up, and the rest have run" % freed.size())
+	ok.call(ground.tide == "low" and folk.stale("qy_plumb_rung"), "nor with nothing left on them")
 	var mast := Vector3(MAST.x, ground.height(MAST), MAST.y)
 	pip.put(mast + Vector3(0, 0.4, 1.5))
 	var t := 0
